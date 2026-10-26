@@ -168,8 +168,8 @@ openscad -o strecha-a180-1_87.stl \
         · Provedení: zeslabené / normální / zesílené
       </p>
       <ul class="dl-list">
-        <a href="https://github.com/Vilda007/rop2stl/raw/main/scad/ropik-a.scad" download>⬇ ropik-a.scad (typ A, volitelná varianta)</a>
-        <a href="https://github.com/Vilda007/rop2stl" target="_blank" rel="noopener">⟶ GitHub repozitář</a>
+        <a href="ropik-a.scad" download>⬇ ropik-a.scad (typ A, volitelná varianta)</a>
+        <a href="https://github.com/Vilda007/rop2stl" target="_blank" rel="noopener">⟶ GitHub repozitář (privátní)</a>
       </ul>
     </div>
 
