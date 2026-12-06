@@ -33,7 +33,7 @@
 <body>
 <header>
   <a href="objekt.php?id=a-180">← ŘOP Katalog</a>
-  <h1>LO vz. 37 — A-180 v10</h1>
+  <h1>LO vz. 37 — A-180 v11</h1>
   <span class="sub">parametrický model · měřítko 1:87 (H0) · půdorys-kotel dle REF STL (fit 0,02 m)</span>
 </header>
 
@@ -164,18 +164,24 @@ function dimLine(p1, p2, text, cls='lbl') {
   dimsGroup.add(lo);
 }
 const P = MODEL.params, Smm = m => m*1000/S;
-const mW  = Smm(P.W)/2, mHL = Smm(P.HL), mTy = Smm(P.Tyl)/2;
-const mVy = Smm(P.V_podlaha + P.V_int), mVyAll = mVy + Smm(P.V_strecha);
-// W — přes uši (kupola), v rovině u středu hloubky, 0,9 m od čelo
-dimLine(new THREE.Vector3(-mW, Smm(4.67), 1), new THREE.Vector3(mW, Smm(4.67), 1), 'W 8,70 [DENK]');
-// HL — podél hloubky po boku
-dimLine(new THREE.Vector3(-mW - 8, -Smm(2.65), 1), new THREE.Vector3(-mW - 8, Smm(2.65), 1), 'HL 5,30 [REF]', 'lbl lbl-blue');
-// výšky u týlu
-dimLine(new THREE.Vector3(0, -mTy - 6, mVyAll), new THREE.Vector3(0, -mTy - 6, 0), 'V 0,29+2,00+0,80');
+const mW  = Smm(P.W)/2, mTy = Smm(P.Tyl)/2;
+const mYf = Smm(-(P.HL + P.MZ)/2), mYt = mYf + Smm(P.HL), mYb = mYt + Smm(P.MZ);
+// W — přes rohová ústí (čelo), tipy ~0,6 m za čelem
+const mYtip = mYf + Smm(0.6);
+dimLine(new THREE.Vector3(-mW, mYtip, 1), new THREE.Vector3(mW, mYtip, 1), 'W 8,70 [DENK]');
+// HL — hloubka bloku + meziprostor (podél y), po boku
+const mxEdge = -mW - 8;
+dimLine(new THREE.Vector3(mxEdge, mYf, 1), new THREE.Vector3(mxEdge, mYt, 1), 'HL 3,45 [DENK]', 'lbl lbl-blue');
+dimLine(new THREE.Vector3(mxEdge, mYt, 1), new THREE.Vector3(mxEdge, mYb, 1), 'MEZ. 0,50 [DENK-vid]', 'lbl lbl-blue');
+// výšky (u týlu): 0,50 + 2,15 + 0,80
+const mVtop = Smm(P.V_podlaha + P.V_int + P.V_strecha);
+dimLine(new THREE.Vector3(0, mYt - 6 + Smm(P.MZ), mVtop), new THREE.Vector3(0, mYt - 6 + Smm(P.MZ), 0), 'V 0,50+2,15+0,80');
 // týl
-dimLine(new THREE.Vector3(0, -mTy, -1), new THREE.Vector3(0, mTy, -1), 'TÝL 3,98 [REF]', 'lbl lbl-blue');
-// vchod
-dimLine(new THREE.Vector3(0, -Smm(0.325), -1), new THREE.Vector3(0, Smm(0.325), -1), 'VCHOD 0,65×1,40');
+const mYtL = mYt - 3;
+dimLine(new THREE.Vector3(0, mYtL, -1), new THREE.Vector3(0, -mTy, -1), 'TÝL 7,40 [ZDENK-px]', 'lbl lbl-blue');
+dimLine(new THREE.Vector3(mW, mYtL, -1), new THREE.Vector3(0, -mTy, -1), 'TÝL 7,40 [ZDENK-px]', 'lbl lbl-blue');
+// vchod (v tílní stěně)
+dimLine(new THREE.Vector3(-Smm(0.325), mYt + Smm(P.MZ)*0.5, -1), new THREE.Vector3(Smm(0.325), mYt + Smm(P.MZ)*0.5, -1), 'VCHOD 0,65×1,40');
 function setDims(visible) {
   dimsGroup.traverse(o => { o.visible = visible; });
   dimsBtnState = visible;
