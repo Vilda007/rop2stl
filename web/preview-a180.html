@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A-180 v10 — interaktivní 3D náhled | ŘOP Katalog</title>
+<style>
+  :root { --bg:#12151a; --panel:#1a1f27; --accent:#d9a441; --blue:#6b8cae; --text:#e8e6e3; --dim:#9aa3af; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font: 14px/1.5 Inter, system-ui, sans-serif; }
+  header { padding: 10px 16px; background: var(--panel); border-bottom: 1px solid #2a3038; display:flex; gap:14px; align-items:baseline; flex-wrap:wrap; }
+  header a { color: var(--accent); text-decoration: none; }
+  header h1 { font-size: 1.05rem; font-weight: 600; }
+  header .sub { color: var(--dim); font-size: .85rem; }
+  .controls { display: flex; gap: 8px; padding: 10px 16px 4px; flex-wrap: wrap; }
+  .controls button { background: #262c35; color: var(--text); border: 1px solid #39424e; padding: 6px 12px; border-radius: 7px; cursor: pointer; font-size: .85rem; }
+  .controls button.active { background: var(--accent); color: #15171a; border-color: var(--accent); font-weight: 600; }
+  .controls button:hover { border-color: var(--blue); }
+  #scene { position: relative; height: 62vh; min-height: 420px; border-bottom: 1px solid #2a3038; }
+  .lbl { color: var(--accent); font: 600 11px "JetBrains Mono", monospace; background: rgba(18,21,26,.82); padding: 1px 6px; border: 1px solid rgba(217,164,65,.45); border-radius: 5px; white-space: nowrap; }
+  .lbl-blue { color: var(--blue); border-color: rgba(107,140,174,.5); }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; padding: 14px 16px 22px; }
+  .card { background: var(--panel); border: 1px solid #2a3038; border-radius: 10px; padding: 12px 14px; }
+  .card h2 { font-size: .9rem; color: var(--accent); margin-bottom: 8px; font-weight: 600; }
+  .card table { width: 100%; border-collapse: collapse; font-size: .82rem; }
+  .card td, .card th { padding: 3px 6px; border-bottom: 1px solid #242a33; text-align: left; }
+  .card td.num { font-family: "JetBrains Mono", monospace; color: var(--text); }
+  .card .hint { color: var(--dim); font-size: .78rem; }
+  .q { color: var(--dim); font-size: .8rem; margin-top: 6px; }
+  .q b { color: var(--blue); }
+</style>
+</head>
+<body>
+<header>
+  <a href="objekt.php?id=a-180">← ŘOP Katalog</a>
+  <h1>LO vz. 37 — A-180 v10</h1>
+  <span class="sub">parametrický model · měřítko 1:87 (H0) · půdorys-kotel dle REF STL (fit 0,02 m)</span>
+</header>
+
+<div class="controls">
+  <button id="m-assembled" class="active">Střecha na (složeno)</button>
+  <button id="m-open">Prohlídka (střecha zvednutá)</button>
+  <button id="m-no-roof">Střecha mimo</button>
+  <span style="flex:1"></span>
+  <button id="v-3d" class="active">3D</button>
+  <button id="v-top">Shora</button>
+  <button id="v-bottom">Zespodu</button>
+  <button id="v-rear">Z týlu</button>
+  <button id="v-dims">Kóty</button>
+</div>
+
+<div id="scene"></div>
+
+<div class="cards">
+  <div class="card">
+    <h2>Hlavní kóty — provenience</h2>
+    <table>
+      <tr><td>Max šířka přes uši <span class="hint">(kupola @88 %)</span></td><td class="num">8,70 m</td><td class="hint">[DENK]</td></tr>
+      <tr><td>Hloubka (týl → čelní okraj)</td><td class="num">5,30 m</td><td class="hint">[REF]</td></tr>
+      <tr><td>Týl (rovná hrana)</td><td class="num">3,98 m</td><td class="hint">[REF]</td></tr>
+      <tr><td>Rozvíření k ramenům</td><td class="num">7,44 m @30 %</td><td class="hint">[REF]</td></tr>
+      <tr><td>Vnitřní podlaha (deska)</td><td class="num">0,29 m</td><td class="hint">[REF]</td></tr>
+      <tr><td>Světla výška interiéru</td><td class="num">2,00 m</td><td class="hint">[≈ REF 1,99]</td></tr>
+      <tr><td>Strop — oddělávací deska</td><td class="num">0,80 m</td><td class="hint">[DENK provedení]</td></tr>
+      <tr><td>Vchod (průchod + portálek)</td><td class="num">0,65×1,40 +0,50</td><td class="hint">[DENK/REF/Vilda]</td></tr>
+    </table>
+    <p class="q">
+      <b>Otevřené:</b> přesná výška střílnových otvorů nad podlahou 1,00 m [≈] — ověřit proti
+      KST A140Z řezům; hloubka dle Denkschriftu 3,45 m je v konfliktu s REF 5,30 m (uvádíme obě).
+    </p>
+  </div>
+  <div class="card">
+    <h2>Díly</h2>
+    <table>
+      <tr><th>#</th><th>Díl</th><th>Rozměr @1:87 (mm)</th><th>K čemu</th></tr>
+      <tr><td class="num">1</td><td>Korpus</td><td class="num">60,9 × 100 × 26,3</td><td>podlaha + stěny, otevřený strop</td></tr>
+      <tr><td class="num">2</td><td>Střecha (oddělávací)</td><td class="num">61,4 × 100,5 × 9,2</td><td>strop deska, lehá na korpus</td></tr>
+    </table>
+    <p class="hint">Měřítka parametrem <code>scale_denom</code> (87, 72, 48, 35, 144…); provedení zeslabené/normální/zesílené mění tloušťky stěn a stropu; varianta 120–220 mění šířku v ústí.</p>
+  </div>
+  <div class="card">
+    <h2>Sestavení</h2>
+    <table>
+      <tr><td class="num">1.</td><td>Napoj korpus plochou na podložku (dutina nahoru).</td></tr>
+      <tr><td class="num">2.</td><td>Střechu (desku) polož na stěny korpusu — sedí spočinutím, bez lepidla (prohlídka interiéru kdykoli zvednutím).</td></tr>
+    </table>
+    <p class="q">Tisk: bez podpor (printcheck OK); střechu tiskni dle Z=0 desku na podložku. STL/Stěny výroba: <code>openscad -D "scale_denom=87" -D "part=0|1"</code> (viz karta objektu).</p>
+  </div>
+</div>
+
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+}}
+</script>
+<script src="meshes-a180.js"></script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
+
+const MODEL = window.MODEL;
+const S = MODEL.scale;              // jmenovatel měřítka — souřadnice STL už jsou v mm modelu
+const box = document.getElementById('scene');
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x12151a);
+const camera = new THREE.PerspectiveCamera(45, box.clientWidth/box.clientHeight, 0.1, 5000);
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(box.clientWidth, box.clientHeight);
+box.appendChild(renderer.domElement);
+const labelRenderer = new CSS2DRenderer();
+labelRenderer.setSize(box.clientWidth, box.clientHeight);
+labelRenderer.domElement.style.position = 'absolute';
+labelRenderer.domElement.style.top = '0';
+box.appendChild(labelRenderer.domElement);
+
+// světla — neutrální hemisféra + slabý klíč (nebo přebije barvy)
+scene.add(new THREE.HemisphereLight(0xffffff, 0x404652, 1.5));
+const key = new THREE.DirectionalLight(0xffffff, 0.55);
+key.position.set(120, 200, 160);
+scene.add(key);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+
+// ---- díly ----
+function buildPart(part, offsetZ) {
+  const v = part.v;    // neindexovaná ne-indexovaná trojúhelníková sada
+  const pos = new Float32Array(v);
+  const geom = new THREE.BufferGeometry();
+  geom.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  geom.computeVertexNormals();
+  const mat = new THREE.MeshStandardMaterial({ color: part.color, roughness: .85, metalness: .05 });
+  const mesh = new THREE.Mesh(geom, mat);
+  mesh.position.z += offsetZ;
+  return mesh;
+}
+
+const zSeat = MODEL.parts.strecha.sit_z;   // místo střechy na korpusem
+const LIFT  = 40;                          // výška otevřené střechy (mm modelu)
+const korpus = buildPart(MODEL.parts.korpus, 0);
+const strewa = buildPart(MODEL.parts.strecha, zSeat);
+
+// střed modelu (X=šířka, Y=hloubka, Z=výška) — rotace do three.js souhlasu (Z-up model → Y-up svět)
+const centerPt = new THREE.Box3().setFromObject(korpus).getCenter(new THREE.Vector3());
+korpus.position.set(-centerPt.x, -centerPt.y, 0);
+strewa.position.set(-centerPt.x, -centerPt.y, zSeat);
+
+const dimsGroup = new THREE.Group();
+const root = new THREE.Group();          // model je v model-souřadnicích Z-up
+root.add(korpus, strewa, dimsGroup);
+root.rotation.x = -Math.PI / 2;          // model-Z (výška) → svět +Y
+scene.add(root);
+
+// ---- kóty (definovány před root; viditelnost RUČNĚ — CSS2D pitfall) ----
+function dimLine(p1, p2, text, cls='lbl') {
+  const geo = new THREE.BufferGeometry().setFromPoints([p1, p2]);
+  dimsGroup.add(new THREE.Line(geo, new THREE.LineBasicMaterial({ color: 0xd9a441 })));
+  const el = document.createElement('div'); el.textContent = text; el.className = cls;
+  const lo = new CSS2DObject(el);
+  lo.position.set((p1.x+p2.x)/2, (p1.y+p2.y)/2, (p1.z+p2.z)/2);
+  dimsGroup.add(lo);
+}
+const P = MODEL.params, Smm = m => m*1000/S;
+const mW  = Smm(P.W)/2, mHL = Smm(P.HL), mTy = Smm(P.Tyl)/2;
+const mVy = Smm(P.V_podlaha + P.V_int), mVyAll = mVy + Smm(P.V_strecha);
+// W — přes uši (kupola), v rovině u středu hloubky, 0,9 m od čelo
+dimLine(new THREE.Vector3(-mW, Smm(4.67), 1), new THREE.Vector3(mW, Smm(4.67), 1), 'W 8,70 [DENK]');
+// HL — podél hloubky po boku
+dimLine(new THREE.Vector3(-mW - 8, -Smm(2.65), 1), new THREE.Vector3(-mW - 8, Smm(2.65), 1), 'HL 5,30 [REF]', 'lbl lbl-blue');
+// výšky u týlu
+dimLine(new THREE.Vector3(0, -mTy - 6, mVyAll), new THREE.Vector3(0, -mTy - 6, 0), 'V 0,29+2,00+0,80');
+// týl
+dimLine(new THREE.Vector3(0, -mTy, -1), new THREE.Vector3(0, mTy, -1), 'TÝL 3,98 [REF]', 'lbl lbl-blue');
+// vchod
+dimLine(new THREE.Vector3(0, -Smm(0.325), -1), new THREE.Vector3(0, Smm(0.325), -1), 'VCHOD 0,65×1,40');
+function setDims(visible) {
+  dimsGroup.traverse(o => { o.visible = visible; });
+  dimsBtnState = visible;
+}
+let dimsBtnState = false;
+setDims(false);
+
+// ---- režimy ----
+const btns = { assembled: document.getElementById('m-assembled'),
+               open: document.getElementById('m-open'),
+               no: document.getElementById('m-no-roof') };
+function setMode(mode, btn) {
+  strewa.visible = mode !== 'no';
+  strewa.position.z = zSeat + (mode === 'open' ? LIFT : 0);
+  Object.values(btns).forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+btns.assembled.onclick = () => setMode('assembled', btns.assembled);
+btns.open.onclick      = () => setMode('open', btns.open);
+btns.no.onclick        = () => setMode('no', btns.no);
+
+// ---- kamery (world coords po rotaci; výška = malá Y) ----
+const wbbox = new THREE.Box3().setFromObject(root);
+const wc = wbbox.getCenter(new THREE.Vector3());
+const wsize = wbbox.getSize(new THREE.Vector3());
+function view(preset) {
+  const d = Math.max(wsize.x, wsize.y, wsize.z) * 1.35;
+  if (preset === 'top')    camera.position.set(0, 1.9*d, 0.01);        // shora na půdorys
+  if (preset === 'bottom') camera.position.set(0, -1.9*d, 0.01);      // zespodu (tvar kotle)
+  if (preset === 'rear')   camera.position.set(-1.6*d, 0.35*d, 0);    // z týlu (−X = týl)
+  if (preset === '3d')     camera.position.set(0.95*d, 0.55*d, 1.05*d);
+  camera.up.set(0, 1, 0);
+  controls.target.set(wc.x, wc.y, wc.z);
+}
+const vb = { 'v-3d': '3d', 'v-top': 'top', 'v-bottom': 'bottom', 'v-rear': 'rear' };
+for (const id in vb) {
+  const b = document.getElementById(id);
+  b.onclick = () => { view(vb[id]);
+    document.querySelectorAll('#v-3d,#v-top,#v-bottom,#v-rear').forEach(x => x.classList.remove('active'));
+    b.classList.add('active'); };
+}
+const dimsBtn = document.getElementById('v-dims');
+dimsBtn.onclick = () => {
+  setDims(!dimsBtnState);
+  dimsBtn.classList.toggle('active', dimsBtnState);
+};
+
+// ---- init + URL parametry (?mode=open|no&koty=1&view=top|bottom|rear) ----
+const qp = new URLSearchParams(location.search);
+view(qp.get('view') || '3d');
+if (qp.get('koty') === '1') { setDims(true); dimsBtn.classList.add('active'); }
+if (qp.get('mode') === 'open') setMode('open', btns.open);
+if (qp.get('mode') === 'no') setMode('no', btns.no);
+
+window.__preview = { W: P.W, HL: P.HL, V: P.V_podlaha + P.V_int, bbox_mm: [Math.round(wsize.x), Math.round(wsize.y), Math.round(wsize.z)], parts: Object.keys(MODEL.parts) };
+
+function animate() {
+  requestAnimationFrame(animate);
+  controls.update();
+  renderer.render(scene, camera);
+  labelRenderer.render(scene, camera);
+}
+animate();
+window.addEventListener('resize', () => {
+  camera.aspect = box.clientWidth/box.clientHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(box.clientWidth, box.clientHeight);
+  labelRenderer.setSize(box.clientWidth, box.clientHeight);
+});
+</script>
+</body>
+</html>
