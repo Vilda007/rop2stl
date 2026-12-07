@@ -15,3 +15,4 @@
       meshes-a180.js regen, preview-a180.html update (naráz na v11 STL), php -l
 - [x] T9 deploy (mirror sync + FTP + curl live) + push + ls-remote
 - [x] T10 report Vildovi — odeslán, čeká na potvrzení (model v11 + karta v11)
+- Dodatek (7.12.): denik 6.12. 14:5x uvadel bridge vchod 7,5 mm — spravne: strilna 3,4 / vchod 16,1 / meziprostor 7,5 mm. Reprodukovatelna QA = tools/qa-v11.py (run PASS). Komplexni dokumentace pushnuta v 82e04fc.
