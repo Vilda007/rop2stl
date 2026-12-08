@@ -151,3 +151,34 @@ Re-čtení buněk 8.12. ~17:45 (buňkový crop + Lanczos 2×–6×, tight zoomy)
 Rozměrové řady se čtou z vykrojených zoomů listů (`pdftoppm -r 110/200` → PIL crop → `view_image`);
 celé listy model nečte na úroveň jednotlivých kót. Každá kóta → tabulka níže s [VUA] proveniencí
 (karton/jednotka/list).
+
+
+## A-120N pixelové měření (20:15–20:55, 600 dpi render `pdftoppm -r 600`, 12614×7076 px)
+
+**Cíl:** ověřit kandidáta čela ~5,00 m (236+263,5=499,5) pixelově; dočíst chybějící kóty půdorysu.
+**Výsledek: čelo NEPOTVRZENO ANI VYVRÁCENO pixelově — zůstává otevřené (NEHÁDÁT).**
+
+- **Kalibrace 1:25 POTVRZENA na předloze:** stadium/kapsle „kamenná předloha" — rovná část,
+  měřeno na erozovanou tl. linku v pásmu y1200–1700: rozpětí ≈ 6050 px ≈ 640,3 cm vs. psaná
+  kóta **645** (−0,7 %; tisk + eroze). Teoreticky 645 cm = 6094 px @600dpi (9,4488 px/cm).
+  Kontrole odpovídá i horní vnější kótovací řada: 8299 px = 8,78 m (dřívější čtení 8,79 m ✓, @300dpi 4154×2).
+- **Čelo (přední hrana tělesa, y≈2408–2432, x≈3600→7425, 3825 px ≈ 4,05 m vodorovné promítání):**
+  hrana je lomená/svisle posunutá (levá část výš, pravá níž — konzistentní s lomeným čelem
+  při rozevření 120°). Pokud by čelo tvořily 2 úseky 236+263,5 cm skloněné k ose (projekce
+  cos), celé promítání by činilo ~4,33 m (30°) až ~4,79 m (15°) — měření 4,05 m je proti
+  čisté horizontále 4,995 m (−19 %), proti šikmé projekci blízko. **Rozlišení na kandidátovi
+  neprovede korektně, protože nejsou číslicově vyznačeny tiky řetězce 236/263,5 na měřeném
+  pásu — nepovažovat za výsledek, jen za směrový signál.**
+- **Hodnota na čele: NEČITELNÉ číslicově** (číslice vedle šrafování; blob-CC lokalizace numerálů
+  vracela smíšený šum — vision čtení nelze oddělit od linkového inku).
+- **Dočtení kót 2,15 / 0,80 / 0,50 / 0,65 / 3,45 na A120N: NEPODÁŘILO se číslicově.** Vision
+  nápovědy na 600 dpi cropech (jen orientační, NIKOLI důkaz): svislá „50" ve vnitřním řetězci
+  horního pásma (x≈5650, y≈1150–1400), neúplné „6,5" (kandidát 0,65 vstup), „80" v čelní
+  oblasti (czelo crop; kandidát svislé 80). Tyto kóty zůstávají v kartách dle [DENK]; číslicové
+  potvrzení vyžaduje čtení po mini-cropech (≤500 px, 3× zoom) s oddělením od šrafování —
+  nezvládnuto v limitu 30 min, NENÍ NEČITELNÉ, jen NEPŘEČTENO.
+- Skriptovací artefakt: `/tmp/a120n/pg-1.png` (600 dpi) — nesdíleno do repa (PDF/plány necommitovat).
+
+**Závěr pro rodinnou tabulku:** A-120 čelo zůstává **NEČITELNÉ [DENK] + NEČÍSLICOVĚ NEPOTVRZENÉ
+pixelově [KST]**; kandidát 499,5 cm (236+263,5) zůstává jediným sladěným čtením z [KST] A120N
+(číslicově 16:05) a korektnost měřítka 1:25 je nyní zároveň pixelově podepřená (předloha −0,7 %).

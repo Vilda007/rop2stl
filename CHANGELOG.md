@@ -113,3 +113,8 @@ Formát: každá tvarová i architektonická iterace modelu A-180 = jeden zázna
 
 ## v1–v10 (23. 10. – 6. 12. 2026)
 - Rané pilotní a experimentální iterace (ropiky.cz SVG, KST chevron pokus, referenční tiskovka REF STL). Historie viz [docs/HISTORIE-MODELU-A-180.md](docs/HISTORIE-MODELU-A-180.md).
+
+## 8. 12. 2026 — [KST] A120N: kalibrace 1:25 pixelově podepřena; čelo ~5,00 m stále ověřeno jen číselně
+- 600 dpi pixelové měření generálního půdorysu: předloha „645" vs. ~6050 px (−0,7 %) — měřítko 1:25 ✓; horní vnější řada 8,78 m odpovídá dřívějšímu 8,79 ✓.
+- Čelo A-120: pixelově NEČÍSLICOVĚ NEPOTVRZENO (hrana lomená, promítání ~4,05 m — v rozporu s 4,995 m horizontále, bližší šikmé projekci lomeného čela; není jednoznačné). Kandidát 499,5 cm (236+263,5 [KST] digit 16:05) zůstává otevřený; detail v docs/ANALYZA-A-typu.md.
+- Kóty 2,15/0,80/0,50/0,65/3,45 na A120N číslicově NEPŘEČTENY (vision nápovědy „50"/„80"/„6,5" — nedůkazné).
