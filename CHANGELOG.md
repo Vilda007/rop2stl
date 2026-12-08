@@ -3,6 +3,12 @@
 Formát: každá tvarová i architektonická iterace modelu A-180 = jeden záznam. Podrobný popis viz
 [docs/HISTORIE-MODELU-A-180.md](docs/HISTORIE-MODELU-A-180.md) a [specs/a-180-v16/spec.md](specs/a-180-v16/spec.md).
 
+## 8. 12. 2026 — v19 — osádka A-180 doplněna na historických 7 mužů
+- **Pravidlo ownera (Vilda 8.12.2026): počet osádky vždy dle historického stavu objektu — platí pro VŠECHNY objekty katalogu.**
+  - `spec.crew` v SSOT `lo37-a.js`: velitel (periskop vlevo), 2× střelec R245, 2× nabíječ střílny, sluha ventilátoru R244, svědek pravého periskopu R246; pozice výrazů rel. k `yFrontIn`/`yEmbrAxis` → platí ve stejném poměru pro provedení N i Z.
+  - Nový deterministický QA nástroj `tools/crew-collision-check.mjs` (Møller tri-tri): kolize figur vs. korpus/kov/výdřeva/nábytek/dveře+mříž (dveře 0°/90°), vzájemné odstupy figur; **kontaktní toleranční model** (PEN_TOL 1,5 mm; kov výš >1,05 m = ruce na lafetě/zbrani povoleny do 30 mm — [FOTO] střelci), FIG_GAP 5 cm bbox.
+  - 3 nové figury rozmístěny grid-scanem volného interiéru (1250 kandidátů pod tri-tri kontrolou vs. celé vybavení vč. dveří 90°); wiring do QA (`qa-a180.mjs`: N/Z × dveře 0/90 — ALL PASS).
+
 ## 8. 12. 2026 — nový pramen `[MOS]` — Modely opevnění.cz (tvarová reference)
 - Pokyn Vilda: uložit jako zdroj informací (fotografií modelů) https://www.modely-opevneni.cz/interaktivni-pruvodce-byberem/ — modely jako reference správného tvaru.
 - Strojeově zmapováno: Heureka feed `products.xml` (864 produktů) + mapování `pruvodce.xml` (530 variant) + wizard `lo-wizard.js` → **kompletní rodina typ A: A-120..A-220 × N/Z (10 objektů) + 4 atypické lomené** (A-120Z lomený vlevo, A-140Z VII/LI/27, A-160Z III/10/3114, A-160Z XXXVI/41), měřítka 1/16–1/144, fotografie per měřítko.

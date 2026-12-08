@@ -19,6 +19,7 @@ Jak se v katalogu **rop2stl** určuje tvarová pravda modelů. Toto je **závazn
 2. **Jediný zdroj pravdy (Single Source of Truth):** všechny rozměry a souřadnice A-180 žijí výhradně v [web/js/geometry/lo37-a.js](../web/js/geometry/lo37-a.js). Z něj živě čte 3D generátor ([a180-builder.js](../web/js/mesh/a180-builder.js)), CAD SVG generátor ([svg-a180.js](../web/js/drawings/svg-a180.js)), tabulka rozměrů na kartě ([app-object.js](../web/js/app-object.js)) i QA ([qa-a180.mjs](../tools/qa-a180.mjs)).
 3. **Žádná tichá deformace rozměrů:** případná ochrana minimální tisknutelné tloušťky u malých měřítek (N / TT) je uživatelsky vypínatelná a doprovázená varováním.
 4. **Každá změna prochází automatickou QA** (`node tools/qa-a180.mjs`) + vizuální kontrolou vyrenderovaných 3D náhledů před publikací.
+5. **Osádka (pravidlo ownera 8.12.2026, standard celého katalogu):** počet figur vždy dle historického stavu objektu (typ A = 7 mužů). Rozmístění v SSOT (`spec.crew`, pozice relativní k `yFrontIn`/`yEmbrAxis`) a kolizně validované `tools/crew-collision-check.mjs`: žádná figura neproniká do korpusu/výdřevy/vybavenství/dveří; výjimkou je rolový toleranční model kovu (ruce/rukáv nad 1,05 m = kontakt ≤ 30 mm — střelec fyzicky drží zbraň, [FOTO]) a kontaktní rozestup figur (bbox clearance ≥ 5 cm, reálně se osádka u zbraně tiskne).
 
 ---
 

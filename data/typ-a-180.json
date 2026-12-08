@@ -67,5 +67,17 @@
     "stitok": "[MOS]",
     "popis": "3D tištěné modely shopu Modely opevnění (modely-opevneni.cz) — kompletní rodina typ A vč. atypických lomených; slouží jako tvarová/siluetová reference, ne rozměrový pramen",
     "index": "data/mos-modely-opevneni.json"
+  },
+  "posadka": {
+    "pocet": 7,
+    "zdroj": "spec.crew v web/js/geometry/lo37-a.js (SSOT) — pravidlo Vildy 8.12.2026: počet osádky vždy dle historického stavu objektu",
+    "roles": [
+      "velitel — periskop vlevo [KST/a-180n.png]",
+      "střelec levé střílny R245, nabíječ levé střílny",
+      "střelec pravé střílny R245, nabíječ pravé střílny",
+      "sluha ventilátoru R244",
+      "svědek pravého periskopu R246"
+    ],
+    "rozmistení": "SSOT spec.crew.positions (kolizně validováno tools/crew-collision-check.mjs N/Z × dveře 0/90° — kontaktní toleranční model: ruce na lafetě povoleny, tělo nikdy neproniká)"
   }
 }
