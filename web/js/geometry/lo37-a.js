@@ -47,6 +47,18 @@ export const VARIANTY_A = [
   { id: 'A-220', angleDeg: 220, faceWidthM: 8.70, depthM: 3.45, status: 'confirmed' },
 ];
 
+// Lom čela / rozevření čela v plánu [KST] — viz docs/ANALYZA-A-typu.md sekci „Lom čela / rozevření v plánu [KST]".
+// frontWingTilt(R) = (R − 180)/2 [°], znaménko: R>180 → křídla rozevřená ven (proti nepříteli, +Y).
+// Ověření [KST]: A-200 ±10,4/11,1°, A-220 ±20,0°, A-120 ≈±30° POTVRZENO (magnitude);
+// A-160 měřeno ≈±20° → per-type override; A-140 NEZMĚŘENO (vzorec = −20°); A-180 rovné čelo (0°).
+export const FRONT_WING_TILT_OVERRIDES = { 160: 20.0 };
+
+export function frontWingTiltDeg(angleDeg) {
+  const a = Math.round(Number(angleDeg));
+  if (FRONT_WING_TILT_OVERRIDES[a] != null) return FRONT_WING_TILT_OVERRIDES[a];
+  return ((a - 180) / 2) || 0;
+}
+
 // Konstanty řezu rodiny A [KST A140Z]
 export const REZ_A_CONSTANTS = {
   interiorDepthM: 2.15,       // [DENK 2.15 & KST: 1.00+0.50+0.65]
@@ -130,6 +142,14 @@ export function computeA180Spec(userOpts = {}) {
   const halfWBody = wBody / 2;           // 2.925 m (N) / 3.125 m (Z)
   const wEars = opts.faceWidthM != null ? Number(opts.faceWidthM) : (isZ ? 9.50 : 8.70);       // [DENK 8.70 N; 9.50 Z; šířka čela = parametr varianty]
   const halfWEars = wEars / 2;           // 4.35 m (N) / 4.75 m (Z)
+
+  // --- Lom čela dle rozevření [KST, docs/ANALYZA-A-typu.md]: křídla čela za lomem na ±halfWBody
+  //     se v půdorysu stáčí o frontWingTilt(angleDeg) zrcadlově (chevron) — shear: ΔY = (|x|−halfWBody)·tan(tilt).
+  //     Střední díl rovnoběžný s osou; A-180 → tilt=0 → bit-identický půdorys v14. Svislé posuny dílů
+  //     zůstávají dle [DENK]/[KST] řezů (lom je čistě planární v půdorysu).
+  const wingTiltDeg = frontWingTiltDeg(angleDeg);
+  const wingTiltRad = (wingTiltDeg * Math.PI) / 180;
+  const wingTiltTan = Math.tan(wingTiltRad);
 
   const dTotal = opts.depthM != null ? Number(opts.depthM) : (tFront + dInt + tRear);  // 3.45 m (N) / 4.15 m (Z) — parametr varianty
   const hKorpus = hFloor + hInt;         // 2.50 m
@@ -397,6 +417,14 @@ export function computeA180Spec(userOpts = {}) {
     pts.push([-xInFront,  yF]);
     pts.push([-xRimFront, yF]);
 
+    // Lom čela (rozevření křídel) — shear celého křídla (uši) za lomem na ±halfWBody
+    if (wingTiltRad !== 0) {
+      for (const p of pts) {
+        const ax = Math.abs(p[0]);
+        if (ax > halfWBody) p[1] += (ax - halfWBody) * wingTiltTan;
+      }
+    }
+
     return pts;
   }
 
@@ -542,6 +570,7 @@ export function computeA180Spec(userOpts = {}) {
     variant: {
       id: `A-${angleDeg}`,
       angleDeg,
+      frontWingTiltDeg: wingTiltDeg,
       faceWidthM: wEars,
       depthM: dTotal,
       status: variantRow ? variantRow.status : 'custom',

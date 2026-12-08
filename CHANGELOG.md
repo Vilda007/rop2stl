@@ -3,6 +3,20 @@
 Formát: každá tvarová i architektonická iterace modelu A-180 = jeden záznam. Podrobný popis viz
 [docs/HISTORIE-MODELU-A-180.md](docs/HISTORIE-MODELU-A-180.md) a [specs/a-180-v16/spec.md](specs/a-180-v16/spec.md).
 
+## 8. 12. 2026 — Lom čela dle rozevření [KST] implementován v SSOT (parametr angleDeg)
+- Sekce „Lom čela / rozevření v plánu [KST]" v docs/ANALYZA-A-typu.md: křídla čela se v půdorysu stáčí o
+  `frontWingTilt(R) = (R−180)/2`° zrcadlově (chevron), override `{160: 20}` (měřeno ≈±20°). Ověření: A-200 ±10,4/11,1°,
+  A-220 ±20,0°, A-120 ≈±30° (magnitude); A-140 NEZMĚŘENO (vzorec −20°); svislé posuny beze změn dle [DENK]/[KST].
+- SSOT `web/js/geometry/lo37-a.js`: nový export `frontWingTiltDeg()` + `FRONT_WING_TILT_OVERRIDES`; shear křídel
+  za lomem na ±halfWBody uvnitř `buildOuterRing()` (ΔY = (|x|−halfWBody)·tan(tilt)); `spec.variant.frontWingTiltDeg`.
+  **A-180 bit-identická** (baseline hash /tmp/lo37-a-baseline2.json, `tools/check-lo37-a-baseline.mjs`, SHA 09e52c4d…) —
+  QA A-180 v16 ALL PASS (38/38). Střední díl čela rovnobězný s osou; interiér beze změn.
+- Sanity `tools/render-a-variants.mjs` A-140/160/200/220: ALL PASS 4/4 (tilt dle KST, bbox D ∈ [depth, depth+shear],
+  shear < hloubky ucha, 0 NaN, watertight) + STL/SVG regenerovány do `renders/` s lomeným půdorysem.
+- Banner na variantních kartách (`web/js/app-object.js`) nahrazen informací „Půdorys dle [KST]: lom čela … implementován".
+- Pozn.: A-120 (čelo 5,00 < šířka tělesa 5,86 m) nemá mimo těleso žádná křídla → lom se v půdorysu neprojeví;
+  A-120 zůstává pending-verify (job 20.12.2026 20:15).
+
 ## 8. 12. 2026 — [KST] A120N: čelo A-120 číslicově potvrzeno (mini-cropy 600 dpi)
 - Řetězec čela **236 + 263,5 = 499,5 cm** přečten číslicově ve všech hodnotách (mini-cropy, Lanczos 2–5×) → čelo A-120 = **4,995 m**; rodinná tabulka aktualizována (A-140 6,95 … A-220 8,70 beze změny).
 - Svislé kóty **50/50/80 cm** (→ 0,50/0,50/0,80 m) na plánu číslicově potvrzeny; jímka 25/…/45 v souladu; armatura R245 + 1×h7/1×h22 kontext ✓.
