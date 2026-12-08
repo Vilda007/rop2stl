@@ -143,6 +143,15 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
   const controls = new OrbitControls(camera, renderer.domElement);
   controls.enableDamping = true;
   controls.dampingFactor = 0.08;
+  // Ochrana proti patologickému dolly (Chrome/pointer quirky): kamera nesmí
+  // vlézt dovnitř modelu ani odletět do nezmizitelné dálky.
+  const clampOrbitDistance = () => {
+    if (!currentBuild) return;
+    const s = currentBuild.spec.dimsMm;
+    const span = Math.max(s.wEars, s.dTotal, s.hTotal);
+    controls.minDistance = span * 0.45;
+    controls.maxDistance = span * 4.5;
+  };
 
   // Root holds model in Z-up architectural coordinates, rotated -90 deg around X into Three.js Y-up
   const root = new THREE.Group();
@@ -216,6 +225,7 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
     if (preset === 'front')  camera.position.set(0, dist * 0.35, -dist * 1.15);
     if (preset === 'side')   camera.position.set(dist * 1.25, dist * 0.35, 0);
     camera.up.set(0, 1, 0);
+    clampOrbitDistance();
     controls.target.set(0, midY, 0);
     controls.update();
   }
