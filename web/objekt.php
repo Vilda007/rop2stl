@@ -193,7 +193,7 @@
       </div>
 
       <div class="panel">
-        <h2>Varianty typu A <span class="hint">— rozevření os střílen</span></h2>
+        <h2>Varianty typu A <span class="hint">— úhel os protilehlých střílen (A-180 = naproti sobe)</span></h2>
         <table class="variants" id="obj-variants"></table>
       </div>
 
