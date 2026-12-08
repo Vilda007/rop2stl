@@ -1,4 +1,11 @@
-// lo37-a.js — Single Source of Truth parametric geometry for LO vz. 37 typ A (A-180, v14)
+// lo37-a.js — Single Source of Truth parametric geometry for LO vz. 37 typ A (A-XXX rodina, v15)
+// [PARAMETRIZACE 8.12.2026 | owner rozhodnutí 16:21, commit c6fb007: designace A-XXX = úhel ve stupních,
+//  A-180 = střílny naproti sobě]. Model typ A přijímá parametry:
+//   opts.angleDeg   — úhel rozevření os protilehlých střílen (120–220°, default 180)
+//   opts.faceWidthM — šířka čela v m (default dle VARIANTY_A / 8.70 N, 9.50 Z)
+//   opts.depthM     — hloubka v m (default 3.45 = 0.80 čelo + 2.15 interiér + 0.50 tyl [KST])
+// Výstup pro A-180 (180°, čelo 8.70, hloubka 3.45) je GEOMETRICKY identický s v14 (baseline hash /tmp/lo37-a-baseline.json).
+// Generování karet/STL ostatních variant = další krok (čeká na ověření A-120 čela 5.00 m — job 20:15).
 // Primary sources verified directly against drawings & photographs:
 //   [DENK]  Denkschrift OKH 1941 (lo37-typ-a.jpg): A-180 plan (W=8.70, D=3.45 = 0.80+2.15+0.50, door=0.65, 180° axes, 60° arcs)
 //   [KST]   A140Z_rezy.pdf (1937, identical sections I-I' & II-II' for A-120..A-220):
@@ -26,6 +33,34 @@ export const SCALE_PRESETS = [
   { id: '35',   label: '1:35',        denom: 35  },
 ];
 
+// --- Rodina A-XXX: tabulka variant [DENK + KST A140Z; provenience v komentářích] ---
+// Úhel = úhel rozevření os protilehlých střílen (A-180 = naproti sobě, owner 16:21 8.12.2026, c6fb007).
+// Řez (interiér 2.15, stěny 0.80/0.50, vchod 0.65, křídla 60°) je shodný pro celou rodinu [KST: „identical
+// sections I-I' & II-II' for A-120..A-220"]. Hloubka konstantní 3.45 m.
+// A-120 čelo 5.00 m je KANDIDÁT — PENDING VERIFY (job 20:15), nespouštět generování!
+export const VARIANTY_A = [
+  { id: 'A-120', angleDeg: 120, faceWidthM: 5.00, depthM: 3.45, status: 'pending-verify', note: 'čelo kandidát 5,00 m — čeká ověření (job 20.12.2026 20:15)' },
+  { id: 'A-140', angleDeg: 140, faceWidthM: 6.95, depthM: 3.45, status: 'confirmed' },
+  { id: 'A-160', angleDeg: 160, faceWidthM: 7.40, depthM: 3.45, status: 'confirmed' },
+  { id: 'A-180', angleDeg: 180, faceWidthM: 8.70, depthM: 3.45, status: 'confirmed', note: 'střílny naproti sobě [DENK, owner 16:21 8.12.2026]' },
+  { id: 'A-200', angleDeg: 200, faceWidthM: 8.40, depthM: 3.45, status: 'confirmed' },
+  { id: 'A-220', angleDeg: 220, faceWidthM: 8.70, depthM: 3.45, status: 'confirmed' },
+];
+
+// Konstanty řezu rodiny A [KST A140Z]
+export const REZ_A_CONSTANTS = {
+  interiorDepthM: 2.15,       // [DENK 2.15 & KST: 1.00+0.50+0.65]
+  frontWallM: 0.80,           // N [DENK] / 1.20 Z [KST A140Z]
+  rearWallM: 0.50,            // N [DENK] / 0.80 Z [KST A140Z]
+  doorWidthM: 0.65,           // vchod [DENK]
+  wingsAngleDeg: 60,          // křídla malých zídek [DENK]
+};
+
+export function resolveVariantA(angleDeg) {
+  const a = Math.round(Number(angleDeg));
+  return VARIANTY_A.find((v) => v.angleDeg === a) || null;
+}
+
 export const DEFAULT_OPTIONS = {
   provedeni: 'N',          // 'N' (Normální) | 'Z' (Zesílený)
   scaleDenom: 87,          // 1:87 (H0) default; any positive number allowed
@@ -41,6 +76,9 @@ export const DEFAULT_OPTIONS = {
     grassMound: false,     // volitelný zához (tráva): v interiéru jen na stropnici; v exteriéru i před čelem (uši odkryté)
     doorsGrille: true,     // funkční otočná mříž vstupní chodbičky R238 + pancéřové dveře R239 (od měřítka ≤ 1:100)
   },
+  angleDeg: 180,           // úhel rozevření os protilehlých střílen (120–220°; A-180 = naproti sobě) [OWNER 16:21 8.12.2026]
+  faceWidthM: null,        // šířka čela m (null = dle VARIANTY_A pro úhel; N 8.70 / Z 9.50)
+  depthM: null,            // hloubka m (null = výpočet ze stěn, default 3.45 N / 4.15 Z)
   grilleOpenDeg: 0,        // úhel otevření vstupní mříže R238 v 3D náhledu (0°–90°, nezávisle na dveřích!)
   doorOpenDeg: 0,          // úhel otevření vnitřních pancéřových dveří R239 v 3D náhledu (0°–90°)
   equipment: {
@@ -59,6 +97,14 @@ export function computeA180Spec(userOpts = {}) {
     details: { ...DEFAULT_OPTIONS.details, ...(userOpts.details || {}) },
     equipment: { ...DEFAULT_OPTIONS.equipment, ...(userOpts.equipment || {}) },
   };
+
+  // --- A-XXX parametry: úhel rozevření, šířka čela, hloubka (defaults = A-180, bit-identická geometrie v14) ---
+  const angleDegRaw = opts.angleDeg == null ? 180 : Number(opts.angleDeg);
+  if (!Number.isFinite(angleDegRaw) || angleDegRaw < 120 || angleDegRaw > 220) {
+    throw new Error(`A-XXX: úhel rozevření mimo rozsah 120–220° (dáno ${opts.angleDeg})`);
+  }
+  const angleDeg = Math.round(angleDegRaw);            // designace A-XXX dle ownera (celé stupně)
+  const variantRow = resolveVariantA(angleDeg);
 
   const isZ = opts.provedeni === 'Z';
   const scaleDenom = Math.max(5, Math.min(1000, Number(opts.scaleDenom) || 87));
@@ -82,10 +128,10 @@ export function computeA180Spec(userOpts = {}) {
 
   const wBody = wInt + 2 * tSide;        // 5.85 m (N) / 6.25 m (Z)
   const halfWBody = wBody / 2;           // 2.925 m (N) / 3.125 m (Z)
-  const wEars = isZ ? 9.50 : 8.70;       // [DENK 8.70 N; 9.50 Z (vsestudy 8.95 pro 100cm čelo)]
+  const wEars = opts.faceWidthM != null ? Number(opts.faceWidthM) : (isZ ? 9.50 : 8.70);       // [DENK 8.70 N; 9.50 Z; šířka čela = parametr varianty]
   const halfWEars = wEars / 2;           // 4.35 m (N) / 4.75 m (Z)
 
-  const dTotal = tFront + dInt + tRear;  // 3.45 m (N) / 4.15 m (Z)
+  const dTotal = opts.depthM != null ? Number(opts.depthM) : (tFront + dInt + tRear);  // 3.45 m (N) / 4.15 m (Z) — parametr varianty
   const hKorpus = hFloor + hInt;         // 2.50 m
   const hTotal = hFloor + hInt + hRoof;  // 3.10 m (N) / 3.50 m (Z)
 
@@ -491,8 +537,16 @@ export function computeA180Spec(userOpts = {}) {
   };
 
   return {
-    id: 'a-180',
-    name: `LO vz. 37 — typ A-180 (${isZ ? 'zesílený Z' : 'normální N'})`,
+    id: `a-${angleDeg}`,
+    name: `LO vz. 37 — typ A-${angleDeg} (${isZ ? 'zesílený Z' : 'normální N'})`,
+    variant: {
+      id: `A-${angleDeg}`,
+      angleDeg,
+      faceWidthM: wEars,
+      depthM: dTotal,
+      status: variantRow ? variantRow.status : 'custom',
+      table: variantRow || null,
+    },
     opts,
     isZ,
     scaleDenom,

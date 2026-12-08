@@ -6,6 +6,7 @@ Otevřená databáze pevnostních objektů meziválečného československého o
   - Databáze objektů: `https://klepeto.kuzelovi.cz/rop/index.php`
   - Pilotní karta **LO vz. 37 — typ A-180**: `https://klepeto.kuzelovi.cz/rop/objekt.php?id=a-180`
   - Celoobrazovkový 3D prohlížeč: `https://klepeto.kuzelovi.cz/rop/preview-a180.html`
+- **Rodina A-XXX (v19, 8.12.2026):** SSOT `web/js/geometry/lo37-a.js` je parametrizovaný — `angleDeg` (120–220°), `faceWidthM`, `depthM`; designace A-XXX = úhel rozevření os protilehlých střílen (A-180 = naproti sobě). Tabulka variant `VARIANTY_A` v SSOT; generování ostatních variant následuje po ověření čela A-120.
 - **Aktuální stav:** pilotní objekt **LO vz. 37 — typ A-180 (v18)** — ověřeno **38/38** vodotěsných STL konfigurací (`bnd=0, nm=0`), **12/12** QA testů (včetně 10 ray-castů a kontroly spodního 0,50 mm razítka), **3/3** živé CAD SVG výkresy.
 - **Dokumentace a pravidla:**
   - [CONTRIBUTING.md](CONTRIBUTING.md) — jak hlásit chyby (povinná hlavička Issue), navrhovat nové objekty a přispívat
