@@ -601,7 +601,7 @@ function addAuthenticVentilation(metalMb, spec) {
  * multi-joint arms & gripped hands, sculpted head + authentic Czech vz. 32 helmet!
  * `pose`: 'gunner' | 'ventilator' | 'commander' | 'loader'
  */
-function addCzechSoldier1938(crewMb, x, y, facingAngle, hFloor, pose = 'gunner') {
+export function addCzechSoldier1938(crewMb, x, y, facingAngle, hFloor, pose = 'gunner') {
   const c = Math.cos(facingAngle), s = Math.sin(facingAngle);
   const H = 1.042; // vertical scale so bare head crown = exact 1.750 m (175 cm), helmet top = 1.79 m!
   const pt = (lx, ly, lz) => [x + lx * c - ly * s, y + lx * s + ly * c, hFloor + lz * H];
@@ -839,6 +839,7 @@ export function buildInteriorEquipmentGroups(spec) {
   const woodFurniture = new MeshBuilder(1e-5);
   const woodLining = new MeshBuilder(1e-5);
   const crew = new MeshBuilder(1e-5);
+  const crewParts = [];
 
   const eq = spec.opts.equipment;
   const { hFloor, yEmbrAxis } = spec.dimsM;
@@ -887,19 +888,22 @@ export function buildInteriorEquipmentGroups(spec) {
     woodFurniture.addBox(-pierHalfW - 0.29, yBaffleFront - 0.24, z0, -pierHalfW - 0.22, yBaffleFront - 0.16, hFloor + 0.43);
   }
 
-  // 5. Postavy osádky ČS 1938 (175 cm) — audited coordinates for ZERO collisions with wing walls, tables, bench, crates, R239 door, or R244 crank!
+  // 5. Postavy osádky ČS 1938 (175 cm) — pozice & počet přichází ze SSOT (spec.crew — historicky správný počet
+  //    pro daný typ; bezkoliznost pozic hlídá tools/crew-collision-check.mjs v QA).
   if (eq.crew) {
-    // Left gunner behind left TK vz. 37 spade grips
-    addCzechSoldier1938(crew, -1.42, yEmbrAxis, Math.PI, hFloor, 'gunner');
-    // Right gunner behind right TK vz. 37 spade grips
-    addCzechSoldier1938(crew, +1.42, yEmbrAxis, 0, hFloor, 'gunner');
-    // Ventilator operator (obsluha R244) in front corridor reaching cleanly toward +Y crank inside U-niche!
-    addCzechSoldier1938(crew, +0.16, yFrontIn - 0.30, -Math.PI / 2 - 0.42, hFloor, 'ventilator');
-    // Commander observing at left periscope (clear of left wing wall at -0.825, chest & left gunner!)
-    addCzechSoldier1938(crew, -1.28, yFrontIn - 0.36, Math.PI / 2, hFloor, 'commander');
+    for (const p of (spec.crew && spec.crew.positions) || []) {
+      const mb = new MeshBuilder(1e-5);
+      addCzechSoldier1938(mb, p.x, p.y, p.facing, hFloor, p.pose);
+      crewParts.push({ role: p.role || 'osádka', pose: p.pose, x: p.x, y: p.y, mb });
+    }
+    for (const cp of crewParts) {
+      const off = crew.verts.length;
+      for (const v of cp.mb.verts) crew.addVertex(v[0], v[1], v[2]);
+      for (const f of cp.mb.faces) crew.faces.push([f[0] + off, f[1] + off, f[2] + off]);
+    }
   }
 
-  return { metal, woodFurniture, woodLining, crew };
+  return { metal, woodFurniture, woodLining, crew, crewParts };
 }
 
 /**

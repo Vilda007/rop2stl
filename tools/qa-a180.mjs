@@ -17,6 +17,7 @@ import { computeA180Spec } from '../web/js/geometry/lo37-a.js';
 import { buildA180Model } from '../web/js/mesh/a180-builder.js';
 import { meshToBinarySTL } from '../web/js/mesh/stl-exporter.js';
 import { renderPlanSVG, renderSection1SVG, renderSection2SVG } from '../web/js/drawings/svg-a180.js';
+import { runCrewCollisionCheck } from './crew-collision-check.mjs';
 
 // Moller-Trumbore ray-triangle intersection (returns sorted positive t values along ray)
 function raycastMesh(meshBuilder, origin, dir) {
@@ -152,6 +153,16 @@ for (const prov of ['N', 'Z']) {
   });
   const recessOk = recessVerts.length > 200 && recessVerts.every(([, , z]) => Math.abs(z * specInt.mmPerM - 0.5) < 0.002);
   assert(recessOk, `${prov} R6 SPODNÍ RAZÍTKO KLEPETO: ${recessVerts.length} vrcholů v přesné hloubce 0,50 mm`);
+}
+
+// Osádka: historický počet (spec.crew.count) + kolizní kontrola figur vs. vybavení/stěny/dveře.
+// Provede se pro oba stavy dveří — zavřené i otevřené 90° (nejcitlivější). Pravidlo Vildy 8.12.2026.
+console.log('\n[crew] kontrola osádky a kolizí...');
+for (const doorDeg of [0, 90]) {
+  const crewRes = runCrewCollisionCheck({ provedeni: 'N', scaleDenom: 87, doorOpenDeg: doorDeg, grilleOpenDeg: 85 });
+  assert(crewRes.pass,
+    `A-180 crew-check (dveře ${doorDeg}°): ${(crewRes.problems || []).join('; ')}`);
+  assert(crewRes.spec.crew.count === 7, 'A-180 počet osádky = 7 mužů (spec.crew)');
 }
 
 // Export reference STLs & SVGs to output dir (default renders/, override with --out <dir>)

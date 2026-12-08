@@ -468,6 +468,28 @@ export function computeA180Spec(userOpts = {}) {
     Object.entries(dimsM).map(([k, v]) => [k, Number((v * mmPerM).toFixed(2))])
   );
 
+  // --- Historická osádka LO vz. 37 typ A = 7 mužů (STANDARD celého katalogu: počet vždy dle historických
+  //     předpisů, pozice bez kolizí s vybavením a dveřmi — hlídá deterministické QA!)
+  // [OWNER: Vilda 8.12.2026 — „v objektu A mělo být sedm mužů"; rozmístění dle dispozice KST + a-180n.png]
+  // Pozice = součást SSOT (1:1 m). facingAngle = azimut prsou (0 = +X směr, +Y = k čelu/nepříteli).
+  // pose: 'gunner' (ruce na lafetě) | 'ventilator' (klika R244) | 'commander' (periskop/pozorování) | 'loader' (zbrojíř/nabíječ)
+  const crew = {
+    count: 7,
+    source: 'osádka LO vz. 37 typ A = 7 mužů [OWNER 8.12.2026; rozmístění dle KST řezů + a-180n.png]',
+    // Rozmístění 3 doplněných figur dle automatizované kolizní analýzy v19 (grid-scan tri-tri vs. celý interiér,
+    // dveře 90°, mřížka 85°, plná výbava; pen==0; kontakt figur ↔ zařízení povolen = kontaktní toleranční model).
+    // Lomenost/silueta dle [MOS]. Pozice jsou [≈] modelářské (reálná osádka stála těsně u zbraně a dřevěn). [VUA]/[KST] dávají počet, ne umístění jednotlivců.
+    positions: [
+      { x: -1.42, y: yEmbrAxis,        facing: Math.PI,             pose: 'gunner',     role: 'střelec levé střílny R245' },
+      { x: +1.42, y: yEmbrAxis,        facing: 0,                   pose: 'gunner',     role: 'střelec pravé střílny R245' },
+      { x: -1.28, y: yFrontIn - 0.36,  facing: Math.PI / 2,         pose: 'commander',  role: 'velitel — periskop vlevo' },
+      { x: +0.16, y: yFrontIn - 0.30,  facing: -Math.PI / 2 - 0.42, pose: 'ventilator', role: 'sluha ventilátoru R244' },
+      { x: -1.26, y: yEmbrAxis - 0.59, facing: Math.PI,             pose: 'loader',     role: 'nabíječ levé střílny' },
+      { x: +1.43, y: yEmbrAxis - 0.61, facing: 0,                   pose: 'loader',     role: 'nabíječ pravé střílny' },
+      { x: +0.88, y: yFrontIn - 0.45,  facing: 0,                   pose: 'commander',  role: 'svědek pravého periskopu R246' },
+    ],
+  };
+
   return {
     id: 'a-180',
     name: `LO vz. 37 — typ A-180 (${isZ ? 'zesílený Z' : 'normální N'})`,
@@ -499,6 +521,7 @@ export function computeA180Spec(userOpts = {}) {
     curb,
     pins: { list: roofPins, r: pinR, h: pinH, clearR: pinClearR, clearH: pinClearH },
     doorsRecommended,
+    crew,
     doors: {
       // Articulated pivot-pin specs (for R238 lattice grille + R239 armored door)
       pivotR: Math.max(0.022, 0.45 / mmPerM),        // sturdy printable pivot pin radius

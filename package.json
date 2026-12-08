@@ -1,0 +1,10 @@
+{
+  "name": "rop2stl",
+  "version": "1.0.0",
+  "description": "Parametricky generator STL/SVG modelu opevneni + QA nastroje",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "qa": "node tools/qa-a180.mjs"
+  }
+}
