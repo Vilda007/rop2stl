@@ -3,6 +3,13 @@
 Formát: každá tvarová i architektonická iterace modelu A-180 = jeden záznam. Podrobný popis viz
 [docs/HISTORIE-MODELU-A-180.md](docs/HISTORIE-MODELU-A-180.md) a [specs/a-180-v16/spec.md](specs/a-180-v16/spec.md).
 
+## 8. 12. 2026 — v18 (live na klepeto.kuzelovi.cz/rop/)
+- **Spodní negativní razítko na každém modelu (`web/js/geometry/bottom-stamp.js` + `font-arial-black.js`):** každý generovaný model (v režimu *Exteriér* i na *Korpusu* v režimu *Oddělávací střecha*) nese zespodu na ploše `Z = 0` negativní propad **přesně 0,50 mm** (ve výsledném měřítku tisku, automaticky omezeno pod tloušťku podlahové desky) vygenerovaný pravým vektorovým fontem **Arial Black** (103 glyphů vč. české diakritiky):
+  - 1. řádek: **`KLEPETO`**
+  - 2. řádek: přesný typ objektu (např. **`LO vz. 37 — A-180 - N`** / **`LO vz. 37 — A-180 - Z`**)
+- **Znovupoužitelná architektura pro celý katalog:** modul `addBottomCapWithStamp()` automaticky centruje, orientuje pro normální čtení zleva doprava při pohledu zespodu (bez zrcadlení), kontroluje bezpečný odstup od okraje základny a generuje 100 % vodotěsnou topologii včetně vnitřních ostrůvků (`O`, `P`, `A`, `0`, `8`, …).
+- **QA v18:** `38/38` vodotěsných STL (`bnd=0, nm=0`), `12/12` kontrol (včetně nového testu `R6` ověřujícího přesnou hloubku propadu `0,50 mm` pro `N` i `Z`), `0 NaN` v SVG.
+
 ## 7. 12. 2026 — v17 (live na klepeto.kuzelovi.cz/rop/)
 - **Výklenek pro ventilátor R244 a střílnu R241A (`malé zídky`):** po obou stranách centrálního výklenku (`x = ±0,56..±0,825 m`) doplněny boční betonové zídky přesně dle půdorysného schématu A-180 a dobové fotodokumentace ze Stachelbergu (včetně stropní a stěnové výdřevy výklenku).
 - **Výklenek ve stěně vstupní chodbičky pro mříž R238:** 6vrcholová vstupní chodbička s 9 cm hlubokou levou kapsou (`vestRecessX = 0,44 m`), do které se otevřená mříž R238 při `90°` zcela zasune bez zúžení průchodu.
