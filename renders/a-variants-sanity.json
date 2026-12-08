@@ -1,0 +1,358 @@
+{
+  "generated": "2026-12-08T19:52:35.566Z",
+  "variants": [
+    {
+      "id": "A-140",
+      "angleDeg": 140,
+      "faceWidthM": 6.95,
+      "depthM": 3.45,
+      "status": "confirmed",
+      "source": "SSOT lo37-a.js VARIANTY_A [DENK 502f877]",
+      "stropN": "0.60 m [KST/VUA rovné nezesílené]",
+      "crew": {
+        "count": 7,
+        "placed": false,
+        "note": "pozice validovány jen pro A-180 — TODO per-variant placement"
+      },
+      "dimsM": {
+        "wEars": 6.95,
+        "wBody": 5.8500000000000005,
+        "wInt": 4.65,
+        "dTotal": 3.45,
+        "dInt": 2.15,
+        "tFront": 0.8,
+        "tSide": 0.6,
+        "tRear": 0.5,
+        "hFloor": 0.5,
+        "hInt": 2,
+        "hRoof": 0.6,
+        "hKorpus": 2.5,
+        "hTotal": 3.1,
+        "rRoof": 0.4,
+        "rEar": 0.4,
+        "rRearCorner": 0.4,
+        "doorOuterW": 0.65,
+        "doorOuterH": 1.56,
+        "doorOuterSillZ": 0.6799999999999999,
+        "doorInnerW": 0.6,
+        "doorInnerH": 1.5,
+        "doorInnerSillZ": 0.64,
+        "yEmbrAxis": -1.75,
+        "zEmbrAxis": 1.8
+      },
+      "parts": {
+        "korpus": {
+          "xM": 6.95,
+          "yM": 3.45,
+          "zM": 2.7088,
+          "triangles": 4148,
+          "watertight": true
+        },
+        "equipment": {
+          "xM": 5.21,
+          "yM": 2.1581,
+          "zM": 1.985,
+          "triangles": 3900,
+          "watertight": true
+        },
+        "strecha": {
+          "xM": 6.95,
+          "yM": 3.45,
+          "zM": 0.9714,
+          "triangles": 2380,
+          "watertight": true
+        },
+        "doorsGrille": {
+          "xM": 1.43,
+          "yM": 1.594,
+          "zM": 0.118,
+          "triangles": 340,
+          "watertight": true
+        }
+      },
+      "files": [
+        "a140-n-1_87-exterier.stl",
+        "a140-n-1_87-korpus.stl",
+        "a140-n-1_87-strecha.stl",
+        "a140-n-1_87-mriz-dvere.stl",
+        "a140-n-pudorys.svg",
+        "a140-n-rez1.svg",
+        "a140-n-rez2.svg"
+      ],
+      "sanity": {
+        "wEars": true,
+        "dTotal": true,
+        "angleDeg": true,
+        "hRoof = 0.60 (rovné N)": true,
+        "korpus bbox W = wEars": true,
+        "korpus bbox D = depth": true,
+        "crew = 7 (počet, bez umístění)": true
+      }
+    },
+    {
+      "id": "A-160",
+      "angleDeg": 160,
+      "faceWidthM": 7.4,
+      "depthM": 3.45,
+      "status": "confirmed",
+      "source": "SSOT lo37-a.js VARIANTY_A [DENK 502f877]",
+      "stropN": "0.60 m [KST/VUA rovné nezesílené]",
+      "crew": {
+        "count": 7,
+        "placed": false,
+        "note": "pozice validovány jen pro A-180 — TODO per-variant placement"
+      },
+      "dimsM": {
+        "wEars": 7.4,
+        "wBody": 5.8500000000000005,
+        "wInt": 4.65,
+        "dTotal": 3.45,
+        "dInt": 2.15,
+        "tFront": 0.8,
+        "tSide": 0.6,
+        "tRear": 0.5,
+        "hFloor": 0.5,
+        "hInt": 2,
+        "hRoof": 0.6,
+        "hKorpus": 2.5,
+        "hTotal": 3.1,
+        "rRoof": 0.4,
+        "rEar": 0.4,
+        "rRearCorner": 0.4,
+        "doorOuterW": 0.65,
+        "doorOuterH": 1.56,
+        "doorOuterSillZ": 0.6799999999999999,
+        "doorInnerW": 0.6,
+        "doorInnerH": 1.5,
+        "doorInnerSillZ": 0.64,
+        "yEmbrAxis": -1.75,
+        "zEmbrAxis": 1.8
+      },
+      "parts": {
+        "korpus": {
+          "xM": 7.4,
+          "yM": 3.45,
+          "zM": 2.7088,
+          "triangles": 4148,
+          "watertight": true
+        },
+        "equipment": {
+          "xM": 5.21,
+          "yM": 2.1581,
+          "zM": 1.985,
+          "triangles": 3900,
+          "watertight": true
+        },
+        "strecha": {
+          "xM": 7.4,
+          "yM": 3.45,
+          "zM": 0.9714,
+          "triangles": 2380,
+          "watertight": true
+        },
+        "doorsGrille": {
+          "xM": 1.43,
+          "yM": 1.594,
+          "zM": 0.118,
+          "triangles": 340,
+          "watertight": true
+        }
+      },
+      "files": [
+        "a160-n-1_87-exterier.stl",
+        "a160-n-1_87-korpus.stl",
+        "a160-n-1_87-strecha.stl",
+        "a160-n-1_87-mriz-dvere.stl",
+        "a160-n-pudorys.svg",
+        "a160-n-rez1.svg",
+        "a160-n-rez2.svg"
+      ],
+      "sanity": {
+        "wEars": true,
+        "dTotal": true,
+        "angleDeg": true,
+        "hRoof = 0.60 (rovné N)": true,
+        "korpus bbox W = wEars": true,
+        "korpus bbox D = depth": true,
+        "crew = 7 (počet, bez umístění)": true
+      }
+    },
+    {
+      "id": "A-200",
+      "angleDeg": 200,
+      "faceWidthM": 8.4,
+      "depthM": 3.45,
+      "status": "confirmed",
+      "source": "SSOT lo37-a.js VARIANTY_A [DENK 502f877]",
+      "stropN": "0.60 m [KST/VUA rovné nezesílené]",
+      "crew": {
+        "count": 7,
+        "placed": false,
+        "note": "pozice validovány jen pro A-180 — TODO per-variant placement"
+      },
+      "dimsM": {
+        "wEars": 8.4,
+        "wBody": 5.8500000000000005,
+        "wInt": 4.65,
+        "dTotal": 3.45,
+        "dInt": 2.15,
+        "tFront": 0.8,
+        "tSide": 0.6,
+        "tRear": 0.5,
+        "hFloor": 0.5,
+        "hInt": 2,
+        "hRoof": 0.6,
+        "hKorpus": 2.5,
+        "hTotal": 3.1,
+        "rRoof": 0.4,
+        "rEar": 0.4,
+        "rRearCorner": 0.4,
+        "doorOuterW": 0.65,
+        "doorOuterH": 1.56,
+        "doorOuterSillZ": 0.6799999999999999,
+        "doorInnerW": 0.6,
+        "doorInnerH": 1.5,
+        "doorInnerSillZ": 0.64,
+        "yEmbrAxis": -1.75,
+        "zEmbrAxis": 1.8
+      },
+      "parts": {
+        "korpus": {
+          "xM": 8.4,
+          "yM": 3.45,
+          "zM": 2.7088,
+          "triangles": 4148,
+          "watertight": true
+        },
+        "equipment": {
+          "xM": 5.21,
+          "yM": 2.1581,
+          "zM": 1.985,
+          "triangles": 3900,
+          "watertight": true
+        },
+        "strecha": {
+          "xM": 8.4,
+          "yM": 3.45,
+          "zM": 0.9714,
+          "triangles": 2380,
+          "watertight": true
+        },
+        "doorsGrille": {
+          "xM": 1.43,
+          "yM": 1.594,
+          "zM": 0.118,
+          "triangles": 340,
+          "watertight": true
+        }
+      },
+      "files": [
+        "a200-n-1_87-exterier.stl",
+        "a200-n-1_87-korpus.stl",
+        "a200-n-1_87-strecha.stl",
+        "a200-n-1_87-mriz-dvere.stl",
+        "a200-n-pudorys.svg",
+        "a200-n-rez1.svg",
+        "a200-n-rez2.svg"
+      ],
+      "sanity": {
+        "wEars": true,
+        "dTotal": true,
+        "angleDeg": true,
+        "hRoof = 0.60 (rovné N)": true,
+        "korpus bbox W = wEars": true,
+        "korpus bbox D = depth": true,
+        "crew = 7 (počet, bez umístění)": true
+      }
+    },
+    {
+      "id": "A-220",
+      "angleDeg": 220,
+      "faceWidthM": 8.7,
+      "depthM": 3.45,
+      "status": "confirmed",
+      "source": "SSOT lo37-a.js VARIANTY_A [DENK 502f877]",
+      "stropN": "0.60 m [KST/VUA rovné nezesílené]",
+      "crew": {
+        "count": 7,
+        "placed": false,
+        "note": "pozice validovány jen pro A-180 — TODO per-variant placement"
+      },
+      "dimsM": {
+        "wEars": 8.7,
+        "wBody": 5.8500000000000005,
+        "wInt": 4.65,
+        "dTotal": 3.45,
+        "dInt": 2.15,
+        "tFront": 0.8,
+        "tSide": 0.6,
+        "tRear": 0.5,
+        "hFloor": 0.5,
+        "hInt": 2,
+        "hRoof": 0.6,
+        "hKorpus": 2.5,
+        "hTotal": 3.1,
+        "rRoof": 0.4,
+        "rEar": 0.4,
+        "rRearCorner": 0.4,
+        "doorOuterW": 0.65,
+        "doorOuterH": 1.56,
+        "doorOuterSillZ": 0.6799999999999999,
+        "doorInnerW": 0.6,
+        "doorInnerH": 1.5,
+        "doorInnerSillZ": 0.64,
+        "yEmbrAxis": -1.75,
+        "zEmbrAxis": 1.8
+      },
+      "parts": {
+        "korpus": {
+          "xM": 8.7,
+          "yM": 3.45,
+          "zM": 2.7088,
+          "triangles": 4148,
+          "watertight": true
+        },
+        "equipment": {
+          "xM": 5.21,
+          "yM": 2.1581,
+          "zM": 1.985,
+          "triangles": 3900,
+          "watertight": true
+        },
+        "strecha": {
+          "xM": 8.7,
+          "yM": 3.45,
+          "zM": 0.9714,
+          "triangles": 2380,
+          "watertight": true
+        },
+        "doorsGrille": {
+          "xM": 1.43,
+          "yM": 1.594,
+          "zM": 0.118,
+          "triangles": 340,
+          "watertight": true
+        }
+      },
+      "files": [
+        "a220-n-1_87-exterier.stl",
+        "a220-n-1_87-korpus.stl",
+        "a220-n-1_87-strecha.stl",
+        "a220-n-1_87-mriz-dvere.stl",
+        "a220-n-pudorys.svg",
+        "a220-n-rez1.svg",
+        "a220-n-rez2.svg"
+      ],
+      "sanity": {
+        "wEars": true,
+        "dTotal": true,
+        "angleDeg": true,
+        "hRoof = 0.60 (rovné N)": true,
+        "korpus bbox W = wEars": true,
+        "korpus bbox D = depth": true,
+        "crew = 7 (počet, bez umístění)": true
+      }
+    }
+  ],
+  "ok": true
+}
