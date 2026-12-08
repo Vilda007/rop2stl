@@ -117,6 +117,29 @@ označení A-XXX = délka objektu v cm (A-120 = 12,0 m; ověřit na A-220 „220
 - **Na A-220N leží otočený znak „220"** (u oblouku dolního středu, nečitelné zda „220°" či „R220"). → **HYPOTÉZA k ověření: A-XXX = úhel rozevření palby** (A-180 = osy střílen 180° — fakt karty). Ověřit v typologii [KST] Pril-37-detaily / [DENK] rodinné tabulce.
 - Dál chybí: přepis segmentového řetězce čel na obou plánech (čísla vedle šrafování, čtení po malých cropech).
 
+## ROZHODNUTÍ: význam označení A-XXX (16:30, [DENK] + [KST])
+
+**A-XXX = úhel rozevření palbového vějíře, NIKOLI metry.** Důkazy:
+- [DENK] denkschrift-lo37-typ-a.jpg, řez II–II′ variant: A-160 = čelo **7,40 m**, střední úhel **160°**; A-220 = čelo **8,70 m**, střední úhel **220°**; boční úhly 60°.
+- A-180 pilot: osy střílen 180° (karta, [KST]+[DENK]) ✓; „130°" na A-120 buňce = nejspíš misread **120°** (re-čitět).
+- [KST] razítko 1:25 (A-120N) → A-120 ≠ 12 m — vyloučeno.
+- KST půdorys A-120N: 499,5 s segment — kandidát čela **~5,00 m pro A-120** (menší rozpon → kratší čelo; ověřit na DENK buňce).
+
+### Rodinná tabulka rovných variant ([DENK], m)
+| typ | čelo (šířka) | hloubka | rozevření |
+|-----|-----|-----|-----|
+| A-120 | ~5,00?? (ověřit; KST 499,5) | 3,45 | 120° |
+| A-140 | 6,95 | 3,45 | 140° |
+| A-160 | 7,40 | 3,45 | 160° |
+| A-180 | 8,70 | 3,45 | 180° |
+| A-200 | 8,40 | 3,45 | 200° |
+| A-220 | 8,70 | 3,45 | 220° |
+
+- Konstanty řezu (všechny varianty dle [DENK] buněk): hloubka 3,45; interiér šířka 2,15; 0,80 (chodbička?); 0,50; vchod 0,65; křídla 60°. (Pozice 0,80/0,50 dořešit vč. směru.)
+- Stropní deska ~0,60–1,00 m dle [VUA] souprav (A-180: strop 60 v Z). Zesílené Z varianty: strop 100 (karta dle [KST] Z).
+- Pozn. A-200/A-220 čelo 8,70 = shodné s A-180 — liší se rozevření + tvar křídel, NE šířka.
+- Důsledek pro parametrizaci SSOT lo37-a.js: klíčový parametr = ROZEVŘENÍ úhel (úhel bočních stěn/uší) + šířka čela; korpus/interiér se drží konstant; lomené varianty přidávají lom [MOS]+[KST] rezy.
+
 ## Metodika čtení kót (zavedeno 8.12.)
 
 Rozměrové řady se čtou z vykrojených zoomů listů (`pdftoppm -r 110/200` → PIL crop → `view_image`);
