@@ -122,11 +122,40 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
   scene.background = new THREE.Color(0x11151b);
 
   const camera = new THREE.PerspectiveCamera(42, Math.max(1, sceneBox.clientWidth) / Math.max(1, sceneBox.clientHeight), 0.1, 10000);
-  const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-  renderer.setSize(sceneBox.clientWidth, sceneBox.clientHeight);
-  renderer.shadowMap.enabled = true;
-  sceneBox.appendChild(renderer.domElement);
+  // WebGL may fail on some mobile browsers (Android Chrome context creation / GPU limits).
+  // Never let it kill the whole object page: try decreasing settings, then fall back gracefully.
+  const mkRenderer = (opts) => {
+    try { return new THREE.WebGLRenderer(opts); }
+    catch (e) { return null; }
+  };
+  const makeNoGLNote = () => {
+    const note = document.createElement('div');
+    note.style.cssText = 'position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;color:#dbe4ef;z-index:5';
+    note.innerHTML = `
+      <div style="font-size:1.05rem;font-weight:700">3D prohlížeč se na tomto zařízení nepodařilo spustit (WebGL nedostupné).</div>
+      <div style="font-size:.9rem;color:#9fb0c3;max-width:34ch">Technické výkresy, rozměry i STL soubory níže na kartě fungují dál normálně.</div>
+      <a href="preview-a180.html?id=${encodeURIComponent(id)}" style="display:inline-block;padding:10px 18px;border:1px solid #39506e;border-radius:8px;color:#dbe4ef;text-decoration:none;font-size:.95rem">Zkusit 3D ve fullscreen →</a>`;
+    return note;
+  };
+  let renderer = mkRenderer({ antialias: true, preserveDrawingBuffer: true })
+    || mkRenderer({ antialias: false, preserveDrawingBuffer: true })
+    || mkRenderer({ antialias: false, preserveDrawingBuffer: false, powerPreference: 'low-power' });
+  const noGL = !renderer;
+  if (noGL) {
+    sceneBox.appendChild(makeNoGLNote());
+  } else {
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(sceneBox.clientWidth, sceneBox.clientHeight);
+    renderer.shadowMap.enabled = true;
+    sceneBox.appendChild(renderer.domElement);
+    renderer.domElement.addEventListener('webglcontextlost', (ev) => {
+      ev.preventDefault();
+      try { renderer.dispose(); } catch (e) {}
+      renderer = null;
+      sceneBox.innerHTML = '';
+      sceneBox.appendChild(makeNoGLNote());
+    });
+  }
 
   const labelRenderer = new CSS2DRenderer();
   labelRenderer.setSize(sceneBox.clientWidth, sceneBox.clientHeight);
@@ -149,13 +178,15 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
   const gridHelper = new THREE.GridHelper(240, 24, 0x3b4554, 0x1e242e);
   scene.add(gridHelper);
 
-  const controls = new OrbitControls(camera, renderer.domElement);
-  controls.enableDamping = true;
-  controls.dampingFactor = 0.08;
+  const controls = noGL ? null : new OrbitControls(camera, renderer.domElement);
+  if (controls) {
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.08;
+  }
   // Ochrana proti patologickému dolly (Chrome/pointer quirky): kamera nesmí
   // vlézt dovnitř modelu ani odletět do nezmizitelné dálky.
   const clampOrbitDistance = () => {
-    if (!currentBuild) return;
+    if (!currentBuild || !controls) return;
     const s = currentBuild.spec.dimsMm;
     const span = Math.max(s.wEars, s.dTotal, s.hTotal);
     controls.minDistance = span * 0.45;
@@ -235,8 +266,8 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
     if (preset === 'side')   camera.position.set(dist * 1.25, dist * 0.35, 0);
     camera.up.set(0, 1, 0);
     clampOrbitDistance();
-    controls.target.set(0, midY, 0);
-    controls.update();
+    controls?.target.set(0, midY, 0);
+    controls?.update();
   }
 
   function applyRoofMode() {
@@ -662,12 +693,13 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
     const h = Math.max(1, sceneBox.clientHeight);
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
-    renderer.setSize(w, h);
+    if (renderer) renderer.setSize(w, h);
     labelRenderer.setSize(w, h);
   };
   window.addEventListener('resize', onResize);
 
   function animate() {
+    if (!renderer) return; // no WebGL: fallback UI stays, render loop not needed
     requestAnimationFrame(animate);
     controls.update();
     renderer.render(scene, camera);
