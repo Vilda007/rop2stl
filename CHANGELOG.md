@@ -155,3 +155,6 @@ Formát: každá tvarová i architektonická iterace modelu A-180 = jeden zázna
   zůstává A-180 — úhel `angleDeg` v SSOT zatím ovlivňuje jen názvy. Implementace lomu čela čeká na
   čtení generálních plánů [KST] A140Z/A160Z/A200N_lp/A220N (job 9.12. naplánován). Na karty variant
   přidán viditelný banner nad 3D viewerem (žádné falešné tvary, dle pravidla provenience).
+## [8.12.2026 ~23:15] Lom čela / rozevření v plánu [KST]
+- ANALYZA-A-typu: nová sekce — Hough měření 600 dpi (A200N/A220N/A160Z/A120N): A-200 ±10,4/11,1°, A-220 ±20,0°, A-160 ≈±20° (NESOUHLAS s hypotézou), A-120 ≈30°; kalibrace délek na listech NEověřena, směr lomu + svislé posuny NEPOTVRZENY.
+- Navržen SSOT vzorec frontWingTilt(R) = (R−180)/2 s per-type override pro A-160; NEIMPLEMENTOVÁNO (11:15 job).
