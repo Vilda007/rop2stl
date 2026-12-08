@@ -52,6 +52,49 @@ křídla + zkosení) NEZAPSÁN — žádný čitelný úplný rozměrový řetě
   rozpěří obrysu plánu b (x≈509–1579 @150dpi, 1070 px ≈ 18,1 cm na papíře) dává ~453 cm POUZE
   při potvrzeném měřítku, ne ověřeno.
 
+## Kóty A-120 [KST] — půdorys A120N.pdf (PO 11, kreslil Týnek, 1937)
+
+**Stav 8.12.2026 (run 15:15): číslice kót SE NEPŘEPSALY SPOLEHLIVĚ — žádnou kótovací hodnotu nelze
+citlivě přiřadit konkrétní kótě.** Tři čtecí průchody (render 300 dpi = 6307×3538 px, 8–13 cropů
+na volání, crop ×2–3, ASCII-rendery číslicových blobů): číslice jsou křivé, zamíchané s vedlejšími
+linkami a šrafováním; hromadná čtení vracela nekonzistentní pozice i hodnoty. Zapsány jen hodnoty/
+texty potvrzené minimálně 2× nezávislým čtením:
+
+| hodnota/text | pozice na listu (px @300dpi) | co označuje | spolehlivost |
+|---|---|---|---|
+| „kamenná předloha“, „645“ | horní pás, x≈2100–2400, y≈300–560 | popis kamenné předlohy; význam čísla 645 NEURČEN (odpovídá ani délce předlohy na plánu při 1:25, ani 1:30 — nemapovat na rozpěří) | 2× čteno ✓ |
+| „posun o 10 cm“ | horní vnitřní řada vpravo, x≈4100–4500 | posun osy střílny (dřívější zápis „posun osy střílny o 10 cm“) | 2× ✓ |
+| „Va 1 x h 7 / 1 x h 22“ | horní vnitřní řada vpravo (t3/t6) | výstroj/střílna (armaturní značení, ne kóta) | 2× ✓ |
+| „Šalování z prken 33 mm“ | pozice NEJISTÁ (1× vlevo nahoře, 1× vlevo dole) | tl. šalungu stěn | 2×, pozice konfliktní |
+| „Kamenná dlažba pouze před …“ | dolní pás | poznámka u dlažby | 1× |
+| razítko: A-120, PŮDORYS, PO 11, kreslil Týnek, 1937, Měř. „1:25“ | pravý dolní roh (x≈5600–6300, y≈3150–3500) | titulní údaje; číslice měřítka digitálně NEověřeny (tisk zahuštěný, obsahuje polotón — ASCII i zoom se nepovedlo) | obsah 2×, měřítko jen vision |
+
+### Geometrie listu (měřeno, 300 dpi)
+
+- Obrys celého tělesa v plánu: **x 445–5096 (4651 px = 39,37 cm papíru), výška ≈1950 px (16,5 cm)**;
+  přímé stěny (tl. čáry) jen uprostřed: horní x2016–3357, dolní x1763–3333 — konceobloukovité.
+- **4 rozměrové linky** (přerušované, zbytek šrafování oddělen): horní vnější y≈356 (x587–4741,
+  4154 px), horní vnitřní y≈499 (x670–4655, 3985 px), dolní vnější y≈2700 (x752–4726, 3974 px),
+  dolní vnitřní y≈2811 (x817–4575, 3758 px). Hodnota hlavní kóty leží na středu horních linek
+  (klastr x2722–2869); střed linek = x≈2664.
+- **Svislé rozměrové sloupce vlevo/vpravo NENÍ** — okraje plánu (x<440, x>5100) jsou prázdné;
+  vlevo dole jen poznámky a razítko schválení, vpravo razítko. Hlubší rozměry (svislé) na tomto
+  listu nejsou vyznačeny ven z obrysu.
+- Přepočet při tisknutém 1:25: linky = **8,79 / 8,43 / 8,43 / 7,96 m**; těleso **9,84 × 4,1 m**.
+  Při (neověřeném) 1:30: 10,55 / 10,12 / 10,12 / 9,55 m; těleso 11,81 m.
+
+### Odpověď na hypotézy
+
+- **A-120 = 12,0 m (hodnota „1200“)?** Při tisknutém měřítku 1:25 **NEPODPORUJENO**: těleso měří
+  9,84 m a žádná rozměrová linka ani rozsah řad nedává 12 m (max 8,79 m). Hodnota „1200“ (dřívější
+  zápis z celolistu) klapá jen při měřítku ≈1:30, které tisk 1:25 neověřuje — **rozpor mezi
+  geometrií a dřívějším zápisem ZŮSTÁVÁ NEVYŘEŠEN; nerozhoduje o něm sčítání hodnot, ale čtení
+  číslic** (a) hlavní kótové hodnoty (klastr x2722–2869) a (b) tisknuté měřítky vrazítce.
+- **Čelo ≈ 8,7 m?** SLUČITELNÉ: horní vnější kótovací linka při 1:25 dává 8,79 m (±1 % od 8,7),
+  vnitřní 8,43 m. Přímý důkaz číslicí („870“/„879“) chybí — hodnota na středu linky nečitelná.
+- Vše měřené zapsáno v px; přepočty na cm jsou podmíněné tisknutým 1:25 (jednooptické neověřené
+  čtení) — proto v tabulce níž NIKDY nesčítat do součtů.
+
 ## PRIORITA: generální výkresy [KST] (data/kst/) nad armaturními soupravami
 
 V repu jsou od listopadu kótované generální výkresy **jedna strana, měřítko 1:25**:
