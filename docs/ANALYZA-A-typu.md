@@ -108,6 +108,15 @@ soupravy A-120/140 obsahují POUZE armaturu+bedění+tabulky — plány/řezy 1:
 (pilot A-180 měl rozměry z [DENK]+[KST]); typ A-120 = "1200" v rozměrové řadě půdorysu —
 označení A-XXX = délka objektu v cm (A-120 = 12,0 m; ověřit na A-220 „2200"). [KST]
 
+## Kóty A-120/A-220 z generálních půdorysů [KST] (16:05, ověřeno číslicově)
+
+- **Razítko A-120N: MĚŘ. = 1:25** — číslicově ověřeno na cropu 600 dpi (titulní blok pravý dolní, „Tynek", 22.1.1937). To definitivně **zamítá hypotézu A-120 = 12,0 m délky** (při 1:25 by 12 m = 48 cm papíru > listu).
+- **Předlohy (kamenná předloha) se mezi typy LIŠÍ:** A-120N šířka předlohy **645 cm**; A-220N celková délka předlohy **872 cm** (side 290 / 212,5; spodní 502,5). Korekce dřívějšího čtení: hodnota „8,79 m čelo-řada" z 15:15 byla měřena nad předlohou, NE čelo — čelo objektu má SEGMENTOVÝ řetězec.
+- **Segmentové kóty A-120N** (cm): 236, 263,5, 499,5; r=40; jímka 25/25/45; svislé 50/50/80. **A-220N** (cm): 308,5, 212,5 (předloha 872/502,5/290/212,5); jímka 25/25/15.
+- Oba plány: „Šalování z prken 33 mm", „Va 1×h7, 1×h22" (arm. řada), R245/R246/R241-B1 (A-120N), R239 + R248 (A-220N).
+- **Na A-220N leží otočený znak „220"** (u oblouku dolního středu, nečitelné zda „220°" či „R220"). → **HYPOTÉZA k ověření: A-XXX = úhel rozevření palby** (A-180 = osy střílen 180° — fakt karty). Ověřit v typologii [KST] Pril-37-detaily / [DENK] rodinné tabulce.
+- Dál chybí: přepis segmentového řetězce čel na obou plánech (čísla vedle šrafování, čtení po malých cropech).
+
 ## Metodika čtení kót (zavedeno 8.12.)
 
 Rozměrové řady se čtou z vykrojených zoomů listů (`pdftoppm -r 110/200` → PIL crop → `view_image`);
