@@ -1,6 +1,7 @@
 # Vygenerované binární a dočasné soubory
 *.stl
 *.png
+*.svg
 !renders/.gitkeep
 
 # Lokální přihlašovací údaje (NIKDY necommitovat!)
