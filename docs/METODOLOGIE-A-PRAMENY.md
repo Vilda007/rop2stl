@@ -8,7 +8,7 @@ Jak se v katalogu **rop2stl** určuje tvarová pravda modelů. Toto je **závazn
 |---|---|---|
 | `[DENK]` | Denkschrift OKH 1941 (*Denkschrift über die tschecho-slowakische Landesbefestigung*, list typ A) | **primární** |
 | `[KST]` | Originální stavební výkresy ŘOP 1937 (`data/kst/`: `A140Z_rezy.pdf`, `A160Z.pdf`, `A120N.pdf`, `A220N.pdf`, `Pril-37-detaily-a.pdf`) | **primární** |
-| `[VUA]` | Originální plánová složka ŘOP 1937, digitalizovaná ve VHA Badatelně — fond Ředitelství opevňovacích prací (NAD 960), karton 574, poř. č. 1 „Plány lehkého opevnění, typ A - 180", 27 PDF; index s přímými URL: `data/vua-a180-plany.json` | **primární (originál, nadřazeno kopím [DENK]/[KST])** |
+| `[VUA]` | Originální plánová dokumentace ŘOP 1937, digitalizovaná ve VHA Badatelně — fond Ředitelství opevňovacích prací (NAD 960): kartony 571–579 (LO vz. 37 typ A, rozevření A-120..A-220 vč. lomených/zesílených, 76 jednotek) + 584–587 (LO vz. 36 B1/B2/C1/C2/D1/E, 26 jednotek); index s přímými URL `data/vua-plany-lo.json`, stahování `tools/vua-fetch.py` | **primární (originál, nadřazeno kopím [DENK]/[KST])** |
 | `[FOTO]` | Ověřená dobová / muzejní fotodokumentace a zaměřené výkresy (`ropiky.net/draws/a-180n.png`, `stachelberg.cz`, `majdalena.estranky.cz`, `bunkry.cz`, `opevneni.eu`, `martinmarek.eu`, `bazos.cz`) | **primární pro detaily a vybavení** |
 | `[≈]` | Odvozený / modelářský rozměr (např. tiskové vůle pantů nebo ochrana min. tloušťky stěn) | vždy explicitně označen |
 
@@ -33,7 +33,7 @@ Jak se v katalogu **rop2stl** určuje tvarová pravda modelů. Toto je **závazn
 | `stachelberg.cz` (`367_106.jpg`) & `bazos.cz` (`226457005.jpg`) | Reálný ruční ventilátor R244: sací příruba vzadu, spirální buben, hranatá převodovka vpředu, **klika v ose `+Y` do chodby**, kónický výfukový komín s čtvercovou mřížkou | kompletní geometrie a orientace R244 |
 | `majdalena.estranky.cz` (`snimek-004.jpg`, `snimek-009.jpg`) | Široký mělký obloukový lapač zplodin nad střílnou + odtahová roura uvnitř lapače + lícující vnější výdech | lapače zplodin + lícující výdechy |
 | `opevneni.eu`, `martinmarek.eu`, `ropiky.cz` | Ocelolitinové 5-stupňové hlavní střílny R245 s úzkou svislou štěrbinou (bez dodatečných spodních ok) | vložky střílen R245 a R241A |
-| [VHA Badatelna — karton 574](https://vuapraha.cz/badatelna/fondy/1/b6303256-7a34-4557-9f0a-5556de819e17) | Originální plánová složka „Plány lehkého opevnění, typ A - 180" (1937): soupravy výkresů (plány/řezy, tabulky želez A-24); 27 digitalizovaných PDF — strojově čitelný index `data/vua-a180-plany.json` | Originál [VUA] — rozlišení sporů mezi prameny a dozvorná kontrola kót (ověřeno přístupné 8.12.2026) |
+| [VHA Badatelna — fond ŘOP NAD 960](https://vuapraha.cz/badatelna/fondy/1/b6303256-7a34-4557-9f0a-5556de819e17) | **Kompletní archivní plány LO** (8.12.2026 zmapováno): kartony 571–579 = LO vz. 37 typ A **76 jednotek** (A-120/140/160/180/200/220 × rovný/lomený/zesílený/lomený zesílený, k574–575 celá rodina A-180), kartony 584–587 = **LO vz. 36 B1/B2 (RO 80/90/100) + C1/C2/D1/E/Ez 26 jednotek**; k582–583 TO B-S (20 jednotek, index). Struktura: soupravy = titulní index + desky + plány/řezy/armaturní listy | Originál `[VUA]` — rozličení sporů, měření chybějících kót (typ E!), armatury detailů; strojově čitelný index `data/vua-plany-lo.json`, PDF stahuje `tools/vua-fetch.py` do `data/vua/` (lokově, v repu jen index) |
 
 ---
 

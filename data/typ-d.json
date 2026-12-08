@@ -4,6 +4,11 @@
     "zdroj": "Denkschrift OKH 1941 scan (ropiky.cz/img/typologie/denkschrift/lo37-typ-c-d.jpg), extrakce view_image 23.10.2026",
     "poznamka": "D = boční ochrana těžkých objektů (vchody tvrzí, okolí srubů), ~4,6 % realizovaných; dvě boční střílny do úzkého sektoru."
   },
+  "zdroj_archiv_nalez": {
+    "stitok": "[VUA]",
+    "nalez": "VHA fond ŘOP, karton 587 poř. č. 3: „Plány D1 - půdorys, řezy, armaturní řez, armovací plán, zastávka“ (96 MB); index data/vua-plany-lo.json",
+    "otazka_owner": "Rodina (vz. 37 vs. vz. 36) potvrdit dle obsahu soupravy."
+  },
   "varianty": {
     "D": {"sirka_zaklad": 4.75, "hloubka": 3.85, "vnitrni_hloubka": 2.85}
   },

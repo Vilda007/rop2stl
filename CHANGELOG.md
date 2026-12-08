@@ -3,6 +3,23 @@
 Formát: každá tvarová i architektonická iterace modelu A-180 = jeden záznam. Podrobný popis viz
 [docs/HISTORIE-MODELU-A-180.md](docs/HISTORIE-MODELU-A-180.md) a [specs/a-180-v16/spec.md](specs/a-180-v16/spec.md).
 
+## 8. 12. 2026 — zmapována celá archivní série plánů LO (`[VUA]`) + nástroj `vua-fetch.py`
+- **Prohledán celý fond ŘOP (NAD 960) ve VHA Badatelně (2 866 jednotek)** — nalezena kompletní
+  plánová dokumentace lehkého opevnění: **kartony 571–579 = LO vz. 37 typ A, 76 jednotek**
+  (všechna rozevření A-120..A-220 × provedení rovný/lomený/zesílený/lomený zesílený; ~7,2 GB) a
+  **kartony 584–587 = LO vz. 36, 26 jednotek** (B1/B2 pro odolnosti 80/90/100 cm; C1; C2; D1; E; E zesílený;
+  ~2,6 GB) — soubory titulních indexů, desek souprav, plánů/řezů/armaturních listů.
+- **Nový `data/vua-plany-lo.json`:** strojově čitelný index 102 jednotek (unitId, karton, poř. č.,
+  soubory s přímými download URL, citační blok). **`data/vua-plany-to.json`:** index 20 jednotek TO
+  B-S (kartony 582–583, ~1,2 GB; pro budoucí katalog TO).
+- **Nový nástroj `tools/vua-fetch.py`:** `index` (přegenerování indexů z API Badatelny),
+  `download [--kartony …]` (resumable download PDF do `data/vua/<karton>/<slug>/`, delay 0,25 s),
+  `status`. PDF jen lokálně (`.gitignore`), do repa patří index + nástroj.
+- **`data/typ-*.json`:** `typ-vz36` (zdroj_archiv, 26 jednotek k584–587), `typ-b/c/d/e`
+  (zdroj_archiv_nalez — designace B1/B2 × 80/90/100, C1/C2, D1, E/Ez; rodina vz. 36/37 potvrdit
+  ownerem dle obsahu), `typ-a-180` (zdroj_archiv_fond — série k571–579).
+- **A-180 typ E:** chybějící rozměry typ E lze nyní měřit přímo z archivních souprav (k587 poř. 4–5).
+
 ## 8. 12. 2026 — nový primární pramen: archivní originál `[VUA]`
 - Do metodologie a dat doplněn odkaz na **digitalizovaný originál plánové dokumentace A-180**
   z roku 1937: VHA Badatelna, fond Ředitelství opevňovacích prací (NAD 960), karton 574,
