@@ -119,7 +119,9 @@ označení A-XXX = délka objektu v cm (A-120 = 12,0 m; ověřit na A-220 „220
 
 ## ROZHODNUTÍ: význam označení A-XXX (16:30, [DENK] + [KST])
 
-**A-XXX = úhel rozevření palbového vějíře, NIKOLI metry.** Důkazy:
+**A-XXX = úhel ve stupních, který svírají osy protilehlých střílen, NIKOLI metry**
+(přesné zadání ownera, Vilda 8.12.2026 16:21: „XXX je úhel ve stupních deg, které svírají osy
+protilehlých střílen. A-180 tak znamená, že střílny jsou přímo naproti sobe."). Důkazy:
 - [DENK] denkschrift-lo37-typ-a.jpg, řez II–II′ variant: A-160 = čelo **7,40 m**, střední úhel **160°**; A-220 = čelo **8,70 m**, střední úhel **220°**; boční úhly 60°.
 - A-180 pilot: osy střílen 180° (karta, [KST]+[DENK]) ✓; „130°" na A-120 buňce = nejspíš misread **120°** (re-čitět).
 - [KST] razítko 1:25 (A-120N) → A-120 ≠ 12 m — vyloučeno.

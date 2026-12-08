@@ -59,6 +59,9 @@ Jak se v katalogu **rop2stl** určuje tvarová pravda modelů. Toto je **závazn
 | Zaoblení stropu (`rRoof`) | **0,40 m** | **0,60 m** | `[KST Pril-37-detaily-a]` |
 | Zapuštěná vana stropu (okraj / hloubka / sklon) | **0,10 m / 0,10 m / 1:3** | **0,10 m / 0,10 m / 1:3** | `[KST]` — otevřená k nepříteli |
 | Osa hlavních střílen R245 | **180°**, `z = +1,30 m` nad podlahou | **180°**, `z = +1,30 m` | `[DENK & KST]` |
+- **Designace A-XXX** (typ A): XXX = úhel ve stupních, který svírají **osy protilehlých střílen**.
+  A-180 = osy bezprostředně protilehlé (střílny naproti sobe); A-120..A-220 = rozevření od 120° do 220°.
+  Zadání ownera 8.12.2026; potvrzeno buňkami [DENK] (160°/220° čitelné na řezech).
 | Vchod R238 / práh ven | `0,65 × 1,56 m` / `+0,18 m` | `0,65 × 1,56 m` / `+0,18 m` | `[DENK & KST]` |
 | Vnitřní pancéřové dveře R239 / práh dovnitř | `0,60 × 1,50 m` / `+0,14 m` | `0,60 × 1,50 m` / `+0,14 m` | `[KST & a-180n.png]` |
 | Granátový skluz C | `Ø 0,16 m`, sklon `~52°`, vlevo od vchodu | `Ø 0,16 m`, sklon `~52°` | `[KST & a-180n.png]` |
