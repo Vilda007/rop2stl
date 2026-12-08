@@ -3,6 +3,11 @@
 Formát: každá tvarová i architektonická iterace modelu A-180 = jeden záznam. Podrobný popis viz
 [docs/HISTORIE-MODELU-A-180.md](docs/HISTORIE-MODELU-A-180.md) a [specs/a-180-v16/spec.md](specs/a-180-v16/spec.md).
 
+## 8. 12. 2026 — Three.js 0.187 + ochrana kamery (oprava zoom v Chrome)
+- 3D prohlížeč: three 0.160.0 → **0.187.0** (importmap v objekt.php i preview-a180.html). r160 OrbitControls měl známou třídu bugů pointer-handlingu (Chromium/Wayland: rotace tažením se může přepnout do pinch/dolly cesty = „rotace = zoom", druhá rotace kamera vleze do modelu = zmizí). r187 má kompletně přepsané zacházení s pointery.
+- app-object.js: `controls.minDistance`/`maxDistance` dynamicky z rozměrů objektu (0,45×–4,5× rozpětí) — patologické dolly už nemůže model „ztratit".
+- Ověřeno v Chromium: drag = rotace, 17× kolečko přez staré limity = model viditelný, 0 konzolových chyb (lokálně i na živé karte).
+
 ## 8. 12. 2026 — v19 — osádka A-180 doplněna na historických 7 mužů
 - **Pravidlo ownera (Vilda 8.12.2026): počet osádky vždy dle historického stavu objektu — platí pro VŠECHNY objekty katalogu.**
   - `spec.crew` v SSOT `lo37-a.js`: velitel (periskop vlevo), 2× střelec R245, 2× nabíječ střílny, sluha ventilátoru R244, svědek pravého periskopu R246; pozice výrazů rel. k `yFrontIn`/`yEmbrAxis` → platí ve stejném poměru pro provedení N i Z.
