@@ -40,6 +40,36 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
   const qp = new URLSearchParams(location.search);
   const id = qp.get('id') || 'a-180';
 
+  // ==== ROP DIAG — dočasná diagnostika mobilního 3D (?) (?diag=1) ====
+  if (qp.get('diag') === '1') {
+    const entries = [];
+    const flush = () => { const el = document.getElementById('rop-diag'); if (el) el.textContent = entries.join('\n'); };
+    const push = (t) => { entries.push(String(t).slice(0, 300)); flush(); };
+    window.__ropDiag = push;
+    const install = () => {
+      const ov = document.createElement('div');
+      ov.style.cssText = 'position:fixed;bottom:0;left:0;right:0;z-index:99999;background:rgba(0,26,51,.92);color:#cfe;color:rgb(204,255,238);margin:0;padding:10px;font-family:monospace;font-size:11px;white-space:pre-wrap;max-height:42vh;overflow:auto;border-top:2px solid #39506e';
+      ov.innerHTML = '<b style="color:#ffd66e">ROP DIAG</b> <button id="rop-diag-copy" style="margin-left:8px;padding:2px 10px">Kopírovat</button><pre id="rop-diag" style="margin:6px 0 0"></pre>';
+      document.body.appendChild(ov);
+      ov.querySelector('#rop-diag-copy').onclick = () => { try { navigator.clipboard?.writeText(entries.join('\n')); } catch (e) {} };
+      flush();
+    };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', install); else install();
+    window.addEventListener('error', (e) => push('ERR ' + (e.message || '') + ' @' + String(e.filename || '').split('/').pop() + ':' + e.lineno));
+    window.addEventListener('unhandledrejection', (e) => push('REJ ' + ((e.reason && (e.reason.message || e.reason)) || e.reason)));
+    push('UA ' + navigator.userAgent);
+    push('DPR ' + (window.devicePixelRatio || 1) + ' VP ' + innerWidth + 'x' + innerHeight + ' ' + (screen.width + 'x' + screen.height));
+    const glprobe = (() => { try { const t = document.createElement('canvas'); return JSON.stringify({ g2: !!t.getContext('webgl2'), g1: !!t.getContext('webgl') }); } catch (e) { return 'ERR ' + e.message; } })();
+    push('GLPROBE ' + glprobe);
+    setTimeout(() => {
+      const box = document.getElementById('scene-3d');
+      const c = box?.querySelector('canvas');
+      push('SCENE ' + (box ? box.clientWidth + 'x' + box.clientHeight : 'CHYBÍ'));
+      push('CANVAS ' + (c ? c.width + 'x' + c.height : 'NEEXISTUJE'));
+      flush();
+    }, 7000);
+  }
+
   const objData = await loadObjectData(id);
   if (!objData) {
     const main = document.querySelector('main');
@@ -126,7 +156,7 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
   // Never let it kill the whole object page: try decreasing settings, then fall back gracefully.
   const mkRenderer = (opts) => {
     try { return new THREE.WebGLRenderer(opts); }
-    catch (e) { return null; }
+    catch (e) { window.__ropDiag?.('renderer pokus selhal: ' + (e.message || e)); return null; }
   };
   const makeNoGLNote = () => {
     const note = document.createElement('div');
@@ -141,6 +171,7 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
     || mkRenderer({ antialias: false, preserveDrawingBuffer: true })
     || mkRenderer({ antialias: false, preserveDrawingBuffer: false, powerPreference: 'low-power' });
   const noGL = !renderer;
+  window.__ropDiag?.('renderer: ' + (noGL ? 'NULL — fallback' : 'OK three r' + THREE.REVISION));
   if (noGL) {
     sceneBox.appendChild(makeNoGLNote());
   } else {
@@ -152,6 +183,7 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
       ev.preventDefault();
       try { renderer.dispose(); } catch (e) {}
       renderer = null;
+      window.__ropDiag?.('webglcontextlost → fallback');
       sceneBox.innerHTML = '';
       sceneBox.appendChild(makeNoGLNote());
     });

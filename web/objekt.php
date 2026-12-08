@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Karta objektu — ŘOP2STL</title>
 <meta name="description" content="Karta pevnostního objektu s technickými výkresy SVG, rozměry z primárních pramenů a online generátorem 3D STL modelů v libovolném měřítku.">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=4af1825">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <script type="importmap">
 {
@@ -220,7 +220,7 @@ openscad -o a180-h0.stl -D 'scale_denom=87' -D 'provedeni="N"' -D 'part="korpus"
 </footer>
 
 <script type="module">
-  import { initObjectPage } from './js/app-object.js';
+  import { initObjectPage } from './js/app-object.js?v=4af1825';
   initObjectPage();
 </script>
 </body>
