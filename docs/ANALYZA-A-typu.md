@@ -123,19 +123,23 @@ označení A-XXX = délka objektu v cm (A-120 = 12,0 m; ověřit na A-220 „220
 (přesné zadání ownera, Vilda 8.12.2026 16:21: „XXX je úhel ve stupních deg, které svírají osy
 protilehlých střílen. A-180 tak znamená, že střílny jsou přímo naproti sobe."). Důkazy:
 - [DENK] denkschrift-lo37-typ-a.jpg, řez II–II′ variant: A-160 = čelo **7,40 m**, střední úhel **160°**; A-220 = čelo **8,70 m**, střední úhel **220°**; boční úhly 60°.
-- A-180 pilot: osy střílen 180° (karta, [KST]+[DENK]) ✓; „130°" na A-120 buňce = nejspíš misread **120°** (re-čitět).
+- A-180 pilot: osy střílen 180° (karta, [KST]+[DENK]) ✓; „130°" na A-120 buňce = misread **120°** — tight-zoom re-čením potvrzeno 8.12. (REŠENO).
 - [KST] razítko 1:25 (A-120N) → A-120 ≠ 12 m — vyloučeno.
-- KST půdorys A-120N: 499,5 s segment — kandidát čela **~5,00 m pro A-120** (menší rozpon → kratší čelo; ověřit na DENK buňce).
+- KST půdorys A-120N: 499,5 s segment — kandidát čela **~5,00 m pro A-120** (menší rozpon → kratší čelo; DENK buňka 8.12.: číslicově NEČITELNÁ, koncovka „…,40" — kandidát zůstává otevřený, potřebuje ≥600 dpi scan).
 
 ### Rodinná tabulka rovných variant ([DENK], m)
-| typ | čelo (šířka) | hloubka | rozevření |
-|-----|-----|-----|-----|
-| A-120 | ~5,00?? (ověřit; KST 499,5) | 3,45 | 120° |
-| A-140 | 6,95 | 3,45 | 140° |
-| A-160 | 7,40 | 3,45 | 160° |
-| A-180 | 8,70 | 3,45 | 180° |
-| A-200 | 8,40 | 3,45 | 200° |
-| A-220 | 8,70 | 3,45 | 220° |
+Re-čtení buněk 8.12. ~17:45 (buňkový crop + Lanczos 2×–6×, tight zoomy): **A-140** 6,95/3,45/140°/60°/0,65/2,15/0,80 ✓; **A-200** 8,40/3,45/200°/60°/0,65/0,80 ✓; **A-120** 3,45/60°/0,65/2,15/0,80 ✓ + střední úhel **120°** potvrzen tight zoomem (dřívější „130°" = misread, REŠENO). Čelo A-120 digit-level NEČITELNÉ (viz řádek) — výslovně nehádat; vyšší dpi scenu (≥600) může později vyřešit.
+
+| typ | čelo (šířka) | hloubka | rozevření | asymetrie |
+|-----|-----|-----|-----|-----|
+| A-120 | **NEČITELNÉ** — viditelná jen koncovka „…,40"; první číslice na scenu fyzicky poškozená (3 čtení: 0,40 / 0,40 / 8,40 se zakrytou 1. číslicí). Kandidát **~5,00** dle [KST] 499,5 (cross-source, NIKOLI [DENK] čtení) | 3,45 | 120° | symetr. |
+| A-140 | 6,95 | 3,45 | 140° | symetr. |
+| A-160 | 7,40 | 3,45 | 160° | symetr. |
+| A-180 | 8,70 | 3,45 | 180° | symetr. |
+| A-200 | 8,40 | 3,45 | 200° | symetr. |
+| A-220 | 8,70 | 3,45 | 220° | symetr. |
+
+- Asymetrie: žádná z [DENK] buněk nevyznačuje delší stranu — tvary čteny jako symetrické (A-120/A-140/A-200 ověřeno 8.12.; ostatní beze změny).
 
 - Konstanty řezu (všechny varianty dle [DENK] buněk): hloubka 3,45; interiér šířka 2,15; 0,80 (chodbička?); 0,50; vchod 0,65; křídla 60°. (Pozice 0,80/0,50 dořešit vč. směru.)
 - Stropní deska ~0,60–1,00 m dle [VUA] souprav (A-180: strop 60 v Z). Zesílené Z varianty: strop 100 (karta dle [KST] Z).
