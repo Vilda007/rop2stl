@@ -132,7 +132,7 @@ Re-čtení buněk 8.12. ~17:45 (buňkový crop + Lanczos 2×–6×, tight zoomy)
 
 | typ | čelo (šířka) | hloubka | rozevření | asymetrie |
 |-----|-----|-----|-----|-----|
-| A-120 | **NEČITELNÉ** — viditelná jen koncovka „…,40"; první číslice na scenu fyzicky poškozená (3 čtení: 0,40 / 0,40 / 8,40 se zakrytou 1. číslicí). Kandidát **~5,00** dle [KST] 499,5 (cross-source, NIKOLI [DENK] čtení) | 3,45 | 120° | symetr. |
+| A-120 | **4,995 m (≈5,00)** — [KST] A120N: číslicově potvrzeno digit 16:05 + mini-crop 22:00 (řetězec 236 + 263,5 = 499,5, všechny hodnoty přečteny). [DENK] buňka fyzicky poškozená („…,40"), NEČITELNÁ | 3,45 | 120° | symetr. |
 | A-140 | 6,95 | 3,45 | 140° | symetr. |
 | A-160 | 7,40 | 3,45 | 160° | symetr. |
 | A-180 | 8,70 | 3,45 | 180° | symetr. |
@@ -178,6 +178,36 @@ celé listy model nečte na úroveň jednotlivých kót. Každá kóta → tabul
   potvrzení vyžaduje čtení po mini-cropech (≤500 px, 3× zoom) s oddělením od šrafování —
   nezvládnuto v limitu 30 min, NENÍ NEČITELNÉ, jen NEPŘEČTENO.
 - Skriptovací artefakt: `/tmp/a120n/pg-1.png` (600 dpi) — nesdíleno do repa (PDF/plány necommitovat).
+
+### MINI-CROP ČTENÍ A120N (8.12. ~22:00, pdftoppm 600 dpi → /tmp/a120n2/; Lanczos 2–5×, view_image mini-cropy)
+
+**PROVENIENCE: [KST] A120N, způsob čtení:** 600 dpi render; rozměrová pásma lokalizována dle
+vision nápověd z 20:15 + hustotní analýza; čteno výhradně po mini-cropech (≤500–1300 px, Lanczos
+2–5×, binarizace u sporných číslic); NEHÁDÁNO — sporné zapsány NEPOTVRZENO.
+
+**Číslicově POTVRZENO:**
+- **Řetězec čela: 236 + 263,5 → 499,5 cm** — všechny TŘI hodnoty přečteny číslicově nezávisle
+  („236“ v pásu x≈4250/y≈2600–3400; „263,5“ u vstupu x≈6450–7000; „499,5“ vč. desetinné čárky
+  ve stejné řadě) → **kandidát čela A-120 = 499,5 cm (≈5,00 m) ČÍSLICOVĚ POTVRZEN**
+  (navíc k digit čtení 16:05).
+- **Svislé 50 + 50** (horní pás x≈4200–5400/y≈900–1700) a **80** (levý horní + střední pás,
+  3× nezávislé čtení) → **svislé kóty 50/50/80 cm = 0,50/0,50/0,80 m číslicově potvrzeny**
+  na plánu (koresponduje s [DENK] konstantami 0,50/0,80).
+- jímka **25** (a hodnota 45 v oblasti jímky) — v souladu s [KST] 16:05 (25/25/45).
+- Armatura („245“ = R245) + řada 1×h7/1×h22 + 60 — kontext potvrzen.
+- Předloha **645** znovu pročtena (mid pásmo) — kalibrace 1:25 drží.
+
+**NEPOTVRZENO (NEHÁDÁNO):**
+- **2,15:** v pravé horní oblasti (x≈7250–7600/y≈900–1300) čtena desetinná kóta „?,15“ —
+  desetinná část „,15“ čitelná, PRVNÍ ČÍSLICE 2/5 NEURČITELNÁ (3 čtení vč. binarizace 5×).
+  „5,15“ nemá korelát v [DENK]; kandidát 2,15 (interiér [DENK]) číslicově NEPOTVRZEN.
+- **0,65 (vstup):** levý horní pás opakovaně „66“ — neoddělitelné od šrafování; „0,65“ vs. 66
+  NEVYŘEŠENO → NEPOTVRZENO.
+- **3,45 (hloubka):** na půdorysu číslicově NENALEZENO (zřejmě nekótováno; zůstává jen [DENK]).
+
+**Závěr A-120 čelo:** řetězec [KST] **236 + 263,5 = 499,5 cm** je nyní číslicově potvrzen ve všech
+hodnotách → čelo A-120 **4,995 m (≈5,00 m)**. [DENK] buňka zůstává fyzicky poškozená („…,40“),
+NEČITELNÁ; hodnota 5,00 m nese výhradně [KST] (digit 16:05 + mini-crop 22:00).
 
 **Závěr pro rodinnou tabulku:** A-120 čelo zůstává **NEČITELNÉ [DENK] + NEČÍSLICOVĚ NEPOTVRZENÉ
 pixelově [KST]**; kandidát 499,5 cm (236+263,5) zůstává jediným sladěným čtením z [KST] A120N
