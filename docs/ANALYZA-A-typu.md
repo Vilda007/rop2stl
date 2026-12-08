@@ -212,3 +212,56 @@ NEČITELNÁ; hodnota 5,00 m nese výhradně [KST] (digit 16:05 + mini-crop 22:00
 **Závěr pro rodinnou tabulku:** A-120 čelo zůstává **NEČITELNÉ [DENK] + NEČÍSLICOVĚ NEPOTVRZENÉ
 pixelově [KST]**; kandidát 499,5 cm (236+263,5) zůstává jediným sladěným čtením z [KST] A120N
 (číslicově 16:05) a korektnost měřítka 1:25 je nyní zároveň pixelově podepřená (předloha −0,7 %).
+
+---
+
+## Lom čela / rozevření v plánu [KST] (8.12.2026 22:45–23:15, cron měření)
+
+**Metoda:** pdftoppm 600 dpi (data/kst/), půdorysná část listu → OpenCV HoughLinesP
+(600 dpi plné rozlišení, threshold 100–150, minLineLength 200 px), segmenty s |úhel|<35°
+proti plánové vodorovné; shluky více nezávislých segmentů. ÚHEL = střední hodnota shluku ±σ.
+KALIBRACE délek: na A140Z/A160Z/A200N/A220N neověřena známou kótou (pouze A120N 1:25 ověřena
+dříve, −0,7 %) → **délky segmentů v této sekci NEPOTVRZENY [cm]**, jen vzájemné poměry px.
+Směr (dopředu/dozadu v plánu) závisí na orientaci listu, která nebyla na listech A200N/A220N/
+A160Z číslicově ukotvena (razítko v limitu nepřečteno) → **směr lomu NEPOTVRZEN**.
+
+### Zjištěné úhly lomu čela (proti plánové ose)
+
+| Typ | Úhel křídelního dílu čela | Úhel středního dílu | σ | Nezávislé segmenty | Provenience | Hodnocení vs. hyp. ±(|R−180|/2)° |
+|---|---|---|---|---|---|---|
+| A-200 [KST] A200N_lp.pdf | **−10,4°** (pravé), **+11,1°** (levé) | 0,0° | 0,19 / 0,73 | 10 + 6 | Hough 600 dpi | POTVRZENO (≈±10°, R=200) |
+| A-220 [KST] A220N.pdf | **+20,0°** a **−20,1°** (2× −10,2/+10,8 též přítomny) | 0,0° | 0,05…0,15 | 4×20° + 2×10° | Hough 600 dpi | ±20° POTVRZENO (R=220); 2× ~10° vysvětleno NE |
+| A-160 [KST] A160Z_ll.pdf | **+19,4°** a **−20,8°** (dále +36,5°) | 0,0° | ±1 | 3 | Hough 600 dpi | **NEPODPORUJE** hyp. ±10° — měřeno ≈±20° |
+| A-120 [KST] A120N.pdf | **−30,5°**, **+28,0°**, **+34,8…35,3°** | 0,0° | ±1–3 | 4 | Hough 600 dpi | ±30° částečně POTVRZENO (+28/+35 rozpad NEVYVĚŠEN) |
+| A-140 [KST] A140Z_rezy.pdf | na půdorysné části žádné šikmé čelo >200 px (list dominuje řezům; půdorysné pásmo vykrojeno) | — | — | — | Hough 600 dpi | NEZMĚŘENO (crop listu neobsáhl celý plán) |
+| A-180 | rovné čelo (0°) — konzistentní s [KST] A180N/A-180 referencí | — | — | — | [KST]+dokumentace | dle definice rozevření |
+
+**Číslicové kóty segmentů (lomy):** na listech A200N/A220N/A160Z v limitu NEPŘEČTENY →
+úhlová hypotéza nemá číslicové kotvové potvrzení délek; úhly jsou čistě pixelové.
+
+### Vyhodnocení testovací hypotézy
+- „Lom čela = ±(rozevření − 180)/2°" proti ose domu: **podporována pro A-200 (±10,4/11,1°)
+  a A-220 (±20,0°), částečně A-120 (≈±30°); A-160 vykazuje ≈±20° → NESPASOVÁNO.**
+- Symetrie (levé/pravé zrcadlově) drží v rámci ≈0,5° u A-200/A-220.
+- „Osa palby ~rovnoběžná s přísl. křídlem"/„střílny v jedné ose při 180°" — vyžaduje čtení
+  střílnových os v plánu, v limitu NEZVĚŘENO.
+- Druhá úhlová rodina (~±10° na A220N, ~±20° na A200N a A160Z) naznačuje v plánu i šikmé
+  křídelní/podélné stěny — topologie čela vs. křídel je nutné odrazit na číslicových kótách
+  segmentů (příště číst kóty „?°"-lomů na plánech, mini-cropy), NEHÁDÁNO.
+
+### Navrhovaný analytický vzorec pro SSOT (pouze vzorec, NEIMPLEMENTOVAT — 11:15 job)
+Parametr rodiny `angleDeg = rozevření R`. Čelní lom (odchylka křídelního dílu čela proti
+kolmici na osu objektu; znaménko = směr křídel od středních dílů):
+
+```
+frontWingTilt(R) = (R − 180) / 2        // [°], znaménko: R>180 → křídla rozevřená ven
+// per-type override kvůli A-160 (měřeno ≈20°, vzorec dává 10°):
+overrides: { 160: 20.0 }  // dokud není číslicově vyvráteno/potvrzeno
+```
+Souřadnice čela pak: střední díly rovnoběžné s osou, každé křídlo lomené na konci středních
+dílů o `frontWingTilt(R)` (jedno zrcadlově), lom uložen v XZ rovině (půdorys), svislé posuny
+dílů zůstávají dle [DENK] čel (6,95/7,40/8,40/8,70) a [KST] řezů — **svislé posuny v této
+sekci NEMĚŘENY** (plány neposkytują výšky; vyžaduje A140Z/A160Z rezy).
+
+**Pozn. proveditelnosti:** výsledky jsou pixelové bez kalibrace délek; pro fúzi do SSOT je
+nutné číslicové potvrzení lomových kót na plánech (kandidátní pásma kót u lomů A200N/A220N).
