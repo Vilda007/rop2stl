@@ -1,0 +1,621 @@
+// svg-a180.js — Technical CAD-style SVG blueprint generator for LO vz. 37 A-180 (v13).
+// Reads directly from computeA180Spec(opts) (Single Source of Truth with 3D model!).
+// Generates:
+//   1. renderPlanSVG(spec)     — Půdorys (čelo NAHOŘE, týl DOLE, 5-stupňové střílny, 4 čepy, skluz C + poklop)
+//   2. renderSection1SVG(spec) — Podélný řez I–I' (recesní obruba 1:3, polokoule R246, lapače zplodin, volitelný zához)
+//   3. renderSection2SVG(spec) — Příčný řez II–II' (snížená chodbička + práh ven i dovnitř, schodková R241A, 1:3 zához)
+
+function fmtM(v) {
+  return v.toFixed(2).replace('.', ',');
+}
+
+function fmtDual(vM, spec) {
+  const mm = vM * spec.mmPerM;
+  return `${fmtM(vM)} m (${mm.toFixed(1)} mm)`;
+}
+
+function ptsToPath(pts, mapPt) {
+  return 'M ' + pts.map(p => {
+    const [sx, sy] = mapPt(p[0], p[1]);
+    return `${sx.toFixed(1)},${sy.toFixed(1)}`;
+  }).join(' L ') + ' Z';
+}
+
+function dimLineH(x1, x2, y, label, extFromY = null, color = '#d9a441') {
+  const parts = [];
+  if (extFromY !== null) {
+    const dy = y > extFromY ? 4 : -4;
+    parts.push(`<line x1="${x1.toFixed(1)}" y1="${extFromY.toFixed(1)}" x2="${x1.toFixed(1)}" y2="${(y + dy).toFixed(1)}" stroke="${color}" stroke-width="0.7" opacity="0.55"/>`);
+    parts.push(`<line x1="${x2.toFixed(1)}" y1="${extFromY.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${(y + dy).toFixed(1)}" stroke="${color}" stroke-width="0.7" opacity="0.55"/>`);
+  }
+  parts.push(`<line x1="${x1.toFixed(1)}" y1="${y.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y.toFixed(1)}" stroke="${color}" stroke-width="1"/>`);
+  for (const x of [x1, x2]) {
+    parts.push(`<line x1="${(x - 3).toFixed(1)}" y1="${(y + 3).toFixed(1)}" x2="${(x + 3).toFixed(1)}" y2="${(y - 3).toFixed(1)}" stroke="${color}" stroke-width="1.2"/>`);
+  }
+  const mx = (x1 + x2) / 2;
+  parts.push(`<rect x="${(mx - label.length * 3.1 - 4).toFixed(1)}" y="${(y - 13).toFixed(1)}" width="${(label.length * 6.2 + 8).toFixed(1)}" height="12" rx="2" fill="#13171d" opacity="0.88"/>`);
+  parts.push(`<text x="${mx.toFixed(1)}" y="${(y - 4).toFixed(1)}" text-anchor="middle" fill="${color}" font-size="10" font-family="JetBrains Mono, monospace">${label}</text>`);
+  return parts.join('\n');
+}
+
+function dimLineV(x, y1, y2, label, extFromX = null, color = '#6b9ac4') {
+  const parts = [];
+  if (extFromX !== null) {
+    const dx = x > extFromX ? 4 : -4;
+    parts.push(`<line x1="${extFromX.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${(x + dx).toFixed(1)}" y2="${y1.toFixed(1)}" stroke="${color}" stroke-width="0.7" opacity="0.55"/>`);
+    parts.push(`<line x1="${extFromX.toFixed(1)}" y1="${y2.toFixed(1)}" x2="${(x + dx).toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${color}" stroke-width="0.7" opacity="0.55"/>`);
+  }
+  parts.push(`<line x1="${x.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${color}" stroke-width="1"/>`);
+  for (const y of [y1, y2]) {
+    parts.push(`<line x1="${(x - 3).toFixed(1)}" y1="${(y + 3).toFixed(1)}" x2="${(x + 3).toFixed(1)}" y2="${(y - 3).toFixed(1)}" stroke="${color}" stroke-width="1.2"/>`);
+  }
+  const my = (y1 + y2) / 2;
+  parts.push(`<text x="${(x + 12).toFixed(1)}" y="${my.toFixed(1)}" text-anchor="middle" fill="${color}" font-size="10" font-family="JetBrains Mono, monospace" transform="rotate(-90 ${(x + 12).toFixed(1)} ${my.toFixed(1)})">${label}</text>`);
+  return parts.join('\n');
+}
+
+function svgDefs(uid) {
+  return `<defs>
+    <pattern id="hatch-${uid}" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="8" height="8" fill="#232a34"/>
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#536070" stroke-width="1.4"/>
+    </pattern>
+    <pattern id="grid-${uid}" width="20" height="20" patternUnits="userSpaceOnUse">
+      <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#1e242d" stroke-width="0.6"/>
+    </pattern>
+  </defs>`;
+}
+
+/**
+ * Build a stepped 2D plan/section cutout polygon for a stepped embrasure.
+ */
+function steppedCutoutPts(xOut, xIn, cMid, steps, innerSize, sideSign, swapXZ = false) {
+  const t = Math.abs(xOut - xIn);
+  const topPts = [];
+  const botPts = [];
+  for (let i = 0; i < steps.length; i++) {
+    const st = steps[i];
+    const x = xOut - sideSign * t * st.d;
+    const h = (swapXZ ? st.h : st.w) / 2;
+    if (i > 0) {
+      const prevH = (swapXZ ? steps[i - 1].h : steps[i - 1].w) / 2;
+      topPts.push([x, cMid + prevH]);
+      botPts.push([x, cMid - prevH]);
+    }
+    topPts.push([x, cMid + h]);
+    botPts.push([x, cMid - h]);
+  }
+  // Throat exit & inner splay
+  const last = steps[steps.length - 1];
+  const xThEnd = xOut - sideSign * t * Math.min(0.84, last.d + 0.08);
+  const hLast = (swapXZ ? last.h : last.w) / 2;
+  topPts.push([xThEnd, cMid + hLast]);
+  botPts.push([xThEnd, cMid - hLast]);
+  topPts.push([xIn, cMid + innerSize / 2]);
+  botPts.push([xIn, cMid - innerSize / 2]);
+  return [...topPts, ...botPts.reverse()];
+}
+
+/**
+ * 1. PŮDORYS (Floor Plan) — Čelo (+Y) NAHOŘE, Týl (-Y) DOLE!
+ */
+export function renderPlanSVG(spec) {
+  const W = 760, H = 450;
+  const s = 54;
+  const cx = W / 2 - 10;
+  const cyFront = 112;
+  const map = (x, y) => [cx + x * s, cyFront - y * s];
+
+  const { wEars, wBody, wInt, dTotal, dInt, tFront, tSide, tRear, yEmbrAxis, doorOuterW, doorInnerW } = spec.dimsM;
+  const { halfWEars, halfWBody, halfWInt, yFrontOut, yFrontIn, yRearIn, yRearOut, yVestFront, yBaffleFront, vestHalfW, pierHalfW } = spec.coords;
+  const { embrasure, entrEmbr, grenadeChute, periscopes } = spec;
+  const eq = spec.opts.equipment;
+  const det = spec.opts.details;
+
+  const dOuter = ptsToPath(spec.outerRing, map);
+  const dRoom  = ptsToPath(spec.roomPolyCCW, map);
+  const dVest  = ptsToPath(spec.vestibulePolyCCW, map);
+
+  const elements = [];
+  elements.push(`<rect width="${W}" height="${H}" fill="#12161c"/>`);
+  elements.push(`<rect width="${W}" height="${H}" fill="url(#grid-plan)"/>`);
+
+  elements.push(`<text x="18" y="24" fill="#e8e6e3" font-size="13" font-weight="600" font-family="Inter, system-ui, sans-serif">PŮDORYS — ${spec.name}</text>`);
+  elements.push(`<text x="18" y="40" fill="#8f9aa8" font-size="10" font-family="JetBrains Mono, monospace">Měřítko 1:${spec.scaleDenom} · 1 m = ${spec.mmPerM.toFixed(2)} mm · Prameny: [DENK 1941] + [KST 1937]</text>`);
+  elements.push(`<text x="${cx}" y="62" text-anchor="middle" fill="#d97762" font-size="10.5" font-weight="600" font-family="Inter, sans-serif">▲ SMĚR K NEPŘÍTELI (ČELO) ▲</text>`);
+
+  // Concrete walls (hatched)
+  elements.push(`<path d="${dOuter} ${dRoom} ${dVest}" fill="url(#hatch-plan)" fill-rule="evenodd" stroke="#d9a441" stroke-width="1.8" stroke-linejoin="round"/>`);
+  elements.push(`<path d="${dRoom}" fill="#171c24" fill-opacity="0.78" stroke="${eq.lining ? '#c9964c' : '#8a95a5'}" stroke-width="${eq.lining ? '2.4' : '1.1'}"/>`);
+  elements.push(`<path d="${dVest}" fill="#171c24" fill-opacity="0.78" stroke="#8a95a5" stroke-width="1.1"/>`);
+
+  // 5-step historically faithful main embrasures R245 + 60° firing cones!
+  for (const side of [-1, +1]) {
+    const xOut = side * halfWBody;
+    const xIn  = side * halfWInt;
+    const poly = steppedCutoutPts(xOut, xIn, yEmbrAxis, embrasure.steps, embrasure.innerW, side, false);
+    elements.push(`<path d="${ptsToPath(poly, map)}" fill="#12161c" stroke="#6b9ac4" stroke-width="1.1"/>`);
+
+    const xThroat = xOut - side * tSide * embrasure.dThroat;
+    const [tx, ty] = map(xThroat, yEmbrAxis);
+    const coneLen = 2.65 * s;
+    const a1 = (side > 0 ? 0 : Math.PI) - Math.PI / 6;
+    const a2 = (side > 0 ? 0 : Math.PI) + Math.PI / 6;
+    const x1 = tx + coneLen * Math.cos(a1), y1 = ty - coneLen * Math.sin(a1);
+    const x2 = tx + coneLen * Math.cos(a2), y2 = ty - coneLen * Math.sin(a2);
+    elements.push(`<path d="M ${tx.toFixed(1)},${ty.toFixed(1)} L ${x1.toFixed(1)},${y1.toFixed(1)} A ${coneLen.toFixed(1)},${coneLen.toFixed(1)} 0 0,0 ${x2.toFixed(1)},${y2.toFixed(1)} Z" fill="rgba(107,154,196,0.08)" stroke="#6b9ac4" stroke-width="0.9" stroke-dasharray="4,3"/>`);
+    const [lx, ly] = map(xOut + side * 1.45, yEmbrAxis + 0.16);
+    elements.push(`<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" fill="#6b9ac4" font-size="9.5" font-family="JetBrains Mono, monospace">60°</text>`);
+  }
+
+  // 180° collinear embrasure axis
+  const [axL, ayL] = map(-halfWEars - 0.65, yEmbrAxis);
+  const [axR]      = map(+halfWEars + 0.65, yEmbrAxis);
+  elements.push(`<line x1="${axL.toFixed(1)}" y1="${ayL.toFixed(1)}" x2="${axR.toFixed(1)}" y2="${ayL.toFixed(1)}" stroke="#6b9ac4" stroke-width="0.9" stroke-dasharray="10,4,2,4"/>`);
+  elements.push(`<text x="${cx}" y="${(ayL - 5).toFixed(1)}" text-anchor="middle" fill="#6b9ac4" font-size="9.5" font-family="JetBrains Mono, monospace">← OSA STŘÍLEN 180° →</text>`);
+
+  // Outer entrance door R238 + threshold line (práh ven)
+  const [dL, dBot] = map(-doorOuterW / 2, yRearOut);
+  const [dR, dTop] = map(+doorOuterW / 2, yRearIn);
+  elements.push(`<rect x="${dL.toFixed(1)}" y="${dTop.toFixed(1)}" width="${(dR - dL).toFixed(1)}" height="${(dBot - dTop).toFixed(1)}" fill="#12161c" stroke="#8a95a5" stroke-width="1"/>`);
+  // Threshold highlight line at outer wall
+  elements.push(`<line x1="${dL.toFixed(1)}" y1="${(dBot - 3).toFixed(1)}" x2="${dR.toFixed(1)}" y2="${(dBot - 3).toFixed(1)}" stroke="#d9a441" stroke-width="1.6"/>`);
+  const rDoorPx = doorOuterW * s;
+  elements.push(`<path d="M ${dR.toFixed(1)},${dTop.toFixed(1)} A ${rDoorPx.toFixed(1)},${rDoorPx.toFixed(1)} 0 0,0 ${dL.toFixed(1)},${(dTop - rDoorPx).toFixed(1)}" fill="none" stroke="#e8e6e3" stroke-width="0.9" stroke-dasharray="3,2"/>`);
+  elements.push(`<line x1="${dL.toFixed(1)}" y1="${dTop.toFixed(1)}" x2="${dL.toFixed(1)}" y2="${(dTop - rDoorPx).toFixed(1)}" stroke="#e8e6e3" stroke-width="1.4"/>`);
+
+  // Inner armored door R239 (thin wall vestHalfW..r239RoomX, hinge on LEFT viewed from outside = UPPER/FRONT jamb, opening INWARD +X!)
+  const yDoorMid = (yRearIn + yVestFront) / 2;
+  const [r239L, r239Top] = map(vestHalfW, yDoorMid + doorInnerW / 2);
+  const [r239R, r239Bot] = map(spec.coords.r239RoomX, yDoorMid - doorInnerW / 2);
+  elements.push(`<rect x="${r239L.toFixed(1)}" y="${r239Top.toFixed(1)}" width="${(r239R - r239L).toFixed(1)}" height="${(r239Bot - r239Top).toFixed(1)}" fill="#171c24" stroke="#8a95a5" stroke-width="1"/>`);
+  elements.push(`<line x1="${(r239L + 2).toFixed(1)}" y1="${r239Top.toFixed(1)}" x2="${(r239L + 2).toFixed(1)}" y2="${r239Bot.toFixed(1)}" stroke="#d9a441" stroke-width="1.4"/>`);
+  const rInnerPx = doorInnerW * s;
+  elements.push(`<line x1="${r239R.toFixed(1)}" y1="${r239Top.toFixed(1)}" x2="${(r239R + rInnerPx).toFixed(1)}" y2="${r239Top.toFixed(1)}" stroke="#e8e6e3" stroke-width="1.3"/>`);
+  elements.push(`<path d="M ${r239R.toFixed(1)},${r239Bot.toFixed(1)} A ${rInnerPx.toFixed(1)},${rInnerPx.toFixed(1)} 0 0,0 ${(r239R + rInnerPx).toFixed(1)},${r239Top.toFixed(1)}" fill="none" stroke="#e8e6e3" stroke-width="0.8" stroke-dasharray="3,2"/>`);
+
+  // Truly ASYMMETRIC stepped entrance embrasure R241A (RIGHT of baffle: right cheek straight, left cheek widely stepped!)
+  const bafT = Math.abs(yBaffleFront - yVestFront);
+  const r241Left = [], r241Right = [];
+  for (let i = 0; i < entrEmbr.steps.length; i++) {
+    const st = entrEmbr.steps[i];
+    const y = yVestFront + bafT * st.d;
+    const xL = entrEmbr.xVest + st.xL;
+    const xR = entrEmbr.xVest + st.xR;
+    if (i > 0) {
+      const pSt = entrEmbr.steps[i - 1];
+      r241Left.push([entrEmbr.xVest + pSt.xL, y]);
+      r241Right.push([entrEmbr.xVest + pSt.xR, y]);
+    }
+    r241Left.push([xL, y]);
+    r241Right.push([xR, y]);
+  }
+  r241Left.push([entrEmbr.xRoom - entrEmbr.innerW / 2, yBaffleFront]);
+  r241Right.push([entrEmbr.xRoom + entrEmbr.innerW / 2, yBaffleFront]);
+  elements.push(`<path d="${ptsToPath([...r241Left, ...r241Right.reverse()], map)}" fill="#171c24" stroke="#6b9ac4" stroke-width="1"/>`);
+
+  // Ventilator intake pipe & grille (LEFT of R241A, per a-180n.png!)
+  const vi = spec.ventIntake;
+  const [viL, viTop] = map(vi.x - 0.07, yBaffleFront);
+  const [viR, viBot] = map(vi.x + 0.07, yVestFront);
+  elements.push(`<rect x="${viL.toFixed(1)}" y="${viTop.toFixed(1)}" width="${(viR - viL).toFixed(1)}" height="${(viBot - viTop).toFixed(1)}" fill="#2a323c" stroke="#8c97a4" stroke-width="1"/>`);
+
+  // Two FLUSH exterior exhaust vents (`výdechy ventilace` lícující s vnější fasádou na obou zadních zkoseních!)
+  for (const ev of spec.exhaustVents) {
+    const [eoX, eoY] = map(ev.outXY[0], ev.outXY[1]);
+    const [eiX, eiY] = map(ev.inXY[0], ev.inXY[1]);
+    const dx = eoX - eiX, dy = eoY - eiY, dl = Math.hypot(dx, dy) || 1;
+    const tx = -dy / dl * 6, ty = dx / dl * 6;
+    elements.push(`<line x1="${eiX.toFixed(1)}" y1="${eiY.toFixed(1)}" x2="${eoX.toFixed(1)}" y2="${eoY.toFixed(1)}" stroke="#8c97a4" stroke-width="3" stroke-dasharray="3,2"/>`);
+    elements.push(`<line x1="${(eoX - tx).toFixed(1)}" y1="${(eoY - ty).toFixed(1)}" x2="${(eoX + tx).toFixed(1)}" y2="${(eoY + ty).toFixed(1)}" stroke="#d9a441" stroke-width="2.6"/>`);
+  }
+
+  // Circular steep grenade chute C + protruding inner cast-iron pipe & lid (poklop)
+  if (det.grenadeChute) {
+    const [coX, coY] = map(grenadeChute.outXY[0], grenadeChute.outXY[1]);
+    const [ciX, ciY] = map(grenadeChute.inXY[0], grenadeChute.inXY[1]);
+    const dx = ciX - coX, dy = ciY - coY, dl = Math.hypot(dx, dy) || 1;
+    const tipX = ciX + (dx / dl) * (grenadeChute.protrudeIn * s);
+    const tipY = ciY + (dy / dl) * (grenadeChute.protrudeIn * s);
+    elements.push(`<line x1="${coX.toFixed(1)}" y1="${coY.toFixed(1)}" x2="${tipX.toFixed(1)}" y2="${tipY.toFixed(1)}" stroke="#e07a5f" stroke-width="5" stroke-linecap="round"/>`);
+    elements.push(`<circle cx="${tipX.toFixed(1)}" cy="${tipY.toFixed(1)}" r="4.5" fill="#434b54" stroke="#e07a5f" stroke-width="1.2"/>`);
+    elements.push(`<text x="${(coX - 18).toFixed(1)}" y="${(coY + 14).toFixed(1)}" text-anchor="end" fill="#e07a5f" font-size="9" font-family="JetBrains Mono, monospace">skluz C (Ø16 + poklop)</text>`);
+  }
+
+  // 4 Alignment pins (čepy) shown in perimeter walls when interior + roofPins enabled
+  if (spec.opts.mode === 'interior' && det.roofPins) {
+    for (const pin of spec.pins.list) {
+      const [px, py] = map(pin.x, pin.y);
+      elements.push(`<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="4" fill="#d9a441" stroke="#12161c" stroke-width="1"/>`);
+    }
+  }
+
+  // Periscopes R246
+  if (det.periscopes) {
+    for (const p of periscopes) {
+      const [px, py] = map(p.x, p.y);
+      elements.push(`<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="${Math.max(4.5, p.r * s).toFixed(1)}" fill="none" stroke="#d9a441" stroke-width="1.2" stroke-dasharray="2,2"/>`);
+      elements.push(`<text x="${px.toFixed(1)}" y="${(py - 8).toFixed(1)}" text-anchor="middle" fill="#d9a441" font-size="8" font-family="JetBrains Mono, monospace">R246</text>`);
+    }
+  }
+
+  // Optional interior equipment overlay (semantic colors!)
+  if (spec.opts.mode === 'interior') {
+    if (eq.tables) {
+      for (const side of [-1, +1]) {
+        const x1 = side > 0 ? halfWInt - 0.56 : -halfWInt;
+        const x2 = side > 0 ? halfWInt : -halfWInt + 0.56;
+        const [tx1, ty1] = map(x1, yEmbrAxis + 0.48);
+        const [tx2, ty2] = map(x2, yEmbrAxis - 0.48);
+        elements.push(`<rect x="${tx1.toFixed(1)}" y="${ty1.toFixed(1)}" width="${(tx2 - tx1).toFixed(1)}" height="${(ty2 - ty1).toFixed(1)}" fill="rgba(125,83,50,0.45)" stroke="#a3724b" stroke-width="1"/>`);
+        // TK vz. 37 barrel silhouette
+        const [g1x, g1y] = map(side * (halfWInt - 0.62), yEmbrAxis);
+        const [g2x]      = map(side * (halfWInt + 0.25), yEmbrAxis);
+        elements.push(`<line x1="${g1x.toFixed(1)}" y1="${g1y.toFixed(1)}" x2="${g2x.toFixed(1)}" y2="${g1y.toFixed(1)}" stroke="#8c97a4" stroke-width="2.4"/>`);
+      }
+    }
+    if (eq.ventilator) {
+      const [vx, vy] = map(spec.ventIntake.x, yBaffleFront + 0.16);
+      elements.push(`<rect x="${(vx - 8).toFixed(1)}" y="${(vy - 9).toFixed(1)}" width="16" height="18" rx="2" fill="rgba(90,104,120,0.55)" stroke="#8c97a4" stroke-width="1.1"/>`);
+      // Crank shaft oriented along +Y into connecting corridor (parallel to R241A axis!)
+      elements.push(`<line x1="${vx.toFixed(1)}" y1="${(vy - 9).toFixed(1)}" x2="${vx.toFixed(1)}" y2="${(vy - 24).toFixed(1)}" stroke="#d9a441" stroke-width="2"/>`);
+      elements.push(`<text x="${(vx - 11).toFixed(1)}" y="${(vy + 3).toFixed(1)}" text-anchor="end" fill="#9aa5b4" font-size="8" font-family="JetBrains Mono, monospace">R244</text>`);
+      // Wide, shallow bowed fume collector hoods (wall-to-wall!) + exhaust pipe entering INSIDE hood cavity!
+      for (const ev of spec.exhaustVents) {
+        const side = ev.side;
+        const yFrontEdge = yFrontIn - 0.14;
+        const yRearEdge  = (side < 0 ? spec.coords.leftBevelInStart[1] : spec.coords.rightBevelInStart[1]) + 0.10;
+        const yMid = (yFrontEdge + yRearEdge) / 2;
+        const halfSpanY = (yFrontEdge - yRearEdge) / 2;
+        const depth = 0.38;
+        const arcPts = [];
+        for (let k = 0; k <= 10; k++) {
+          const a = -Math.PI / 2 + (Math.PI * k) / 10;
+          const x = side * halfWInt - side * depth * Math.pow(Math.max(0, Math.cos(a)), 0.75);
+          const y = yMid + halfSpanY * Math.sin(a);
+          const [sx, sy] = map(x, y);
+          arcPts.push(`${sx.toFixed(1)},${sy.toFixed(1)}`);
+        }
+        elements.push(`<polyline points="${arcPts.join(' ')}" fill="none" stroke="#8c97a4" stroke-width="2" stroke-dasharray="3,2"/>`);
+        const [pInX, pInY] = map(side * halfWInt - side * 0.16, yRearEdge + 0.24);
+        const [wInX, wInY] = map(ev.inXY[0], ev.inXY[1]);
+        elements.push(`<line x1="${pInX.toFixed(1)}" y1="${pInY.toFixed(1)}" x2="${wInX.toFixed(1)}" y2="${wInY.toFixed(1)}" stroke="#8c97a4" stroke-width="2.4"/>`);
+      }
+    }
+    if (eq.crates) {
+      for (const [x0, y0, x1, y1] of [[-1.72, yRearIn + 0.26, -1.24, yRearIn + 0.56], [-2.22, yFrontIn - 0.40, -1.78, yFrontIn - 0.08], [1.58, yRearIn + 0.42, 2.04, yRearIn + 0.72]]) {
+        const [bx1, by1] = map(x0, y1);
+        const [bx2, by2] = map(x1, y0);
+        elements.push(`<rect x="${bx1.toFixed(1)}" y="${by1.toFixed(1)}" width="${(bx2 - bx1).toFixed(1)}" height="${(by2 - by1).toFixed(1)}" fill="rgba(125,83,50,0.55)" stroke="#b37f52" stroke-width="0.9"/>`);
+      }
+    }
+    if (eq.crew) {
+      for (const [px, py] of [[-1.42, yEmbrAxis], [1.42, yEmbrAxis], [0.16, yFrontIn - 0.30], [-1.28, yFrontIn - 0.36]]) {
+        const [sx, sy] = map(px, py);
+        elements.push(`<circle cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="6" fill="rgba(85,107,69,0.75)" stroke="#8eb372" stroke-width="1.1"/>`);
+      }
+    }
+  }
+
+  // Section cut lines I-I' and II-II'
+  const [s1L, s1Y] = map(-halfWEars - 0.5, yEmbrAxis);
+  const [s1R]      = map(+halfWEars + 0.5, yEmbrAxis);
+  elements.push(`<text x="${(s1L - 10).toFixed(1)}" y="${(s1Y + 4).toFixed(1)}" text-anchor="end" fill="#e8e6e3" font-size="11" font-weight="700">I</text>`);
+  elements.push(`<text x="${(s1R + 10).toFixed(1)}" y="${(s1Y + 4).toFixed(1)}" text-anchor="start" fill="#e8e6e3" font-size="11" font-weight="700">I'</text>`);
+
+  const [s2X, s2Top] = map(0, yFrontOut + 0.42);
+  const [, s2Bot]    = map(0, yRearOut - 0.45);
+  elements.push(`<line x1="${s2X.toFixed(1)}" y1="${s2Top.toFixed(1)}" x2="${s2X.toFixed(1)}" y2="${s2Bot.toFixed(1)}" stroke="#e8e6e3" stroke-width="0.8" stroke-dasharray="8,4,2,4" opacity="0.5"/>`);
+  elements.push(`<text x="${(s2X + 6).toFixed(1)}" y="${(s2Top + 8).toFixed(1)}" fill="#e8e6e3" font-size="10.5" font-weight="700">II</text>`);
+  elements.push(`<text x="${(s2X + 6).toFixed(1)}" y="${(s2Bot - 2).toFixed(1)}" fill="#e8e6e3" font-size="10.5" font-weight="700">II'</text>`);
+
+  // Dimension lines
+  const [earL, frontY] = map(-halfWEars, yFrontOut);
+  const [earR]         = map(+halfWEars, yFrontOut);
+  const [bodyL, rearY] = map(-halfWBody, yRearOut);
+  const [bodyR]        = map(+halfWBody, yRearOut);
+  const [, frontInY]   = map(0, yFrontIn);
+  const [, rearInY]    = map(0, yRearIn);
+
+  elements.push(dimLineH(earL, earR, frontY - 24, fmtDual(wEars, spec), frontY));
+  elements.push(dimLineH(dL, dR, rearY + 24, `vchod ${fmtM(doorOuterW)} m`, rearY, '#e8e6e3'));
+  elements.push(dimLineH(bodyL, bodyR, rearY + 52, `tělo ${fmtDual(wBody, spec)} (interiér ${fmtM(wInt)} m)`, rearY, '#6b9ac4'));
+
+  const xDim1 = earR + 24;
+  const xDim2 = earR + 54;
+  elements.push(dimLineV(xDim1, frontY, frontInY, fmtM(tFront), earR, '#9aa5b4'));
+  elements.push(dimLineV(xDim1, frontInY, rearInY, fmtM(dInt), bodyR, '#9aa5b4'));
+  elements.push(dimLineV(xDim1, rearInY, rearY, fmtM(tRear), bodyR, '#9aa5b4'));
+  elements.push(dimLineV(xDim2, frontY, rearY, fmtDual(dTotal, spec), earR, '#d9a441'));
+
+  elements.push(`<text x="18" y="${H - 14}" fill="#8f9aa8" font-size="9.5" font-family="Inter, sans-serif">Stěny: čelo ${fmtM(tFront)} · boky ${fmtM(tSide)} · týl ${fmtM(tRear)} m · 5-stupňové střílny R245 · 4 čepy stropnice (zlaté tečky)</text>`);
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Půdorys ${spec.name}">
+${svgDefs('plan')}
+${elements.join('\n')}
+</svg>`;
+}
+
+/**
+ * 2. PODÉLNÝ ŘEZ I–I' (Longitudinal section through both 5-step embrasures, exhaust hoods, periscope domes & recessed roof basin)
+ */
+export function renderSection1SVG(spec) {
+  const W = 760, H = 390;
+  const s = 54;
+  const cx = W / 2 - 15;
+  const yGround = 308;
+  const map = (x, z) => [cx + x * s, yGround - z * s];
+
+  const { wEars, wBody, wInt, hFloor, hInt, hRoof, hKorpus, hTotal, rRoof, zEmbrAxis, tSide } = spec.dimsM;
+  const { halfWEars, halfWBody, halfWInt, pierHalfW, vestHalfW } = spec.coords;
+  const { embrasure, periscopes, curb } = spec;
+  const det = spec.opts.details;
+  const eq = spec.opts.equipment;
+
+  const elements = [];
+  elements.push(`<rect width="${W}" height="${H}" fill="#12161c"/>`);
+  elements.push(`<rect width="${W}" height="${H}" fill="url(#grid-sec1)"/>`);
+
+  elements.push(`<text x="18" y="24" fill="#e8e6e3" font-size="13" font-weight="600" font-family="Inter, system-ui, sans-serif">PODÉLNÝ ŘEZ I–I' — ${spec.name}</text>`);
+  elements.push(`<text x="18" y="40" fill="#8f9aa8" font-size="10" font-family="JetBrains Mono, monospace">Řez osou střílen (180°) · Obruba stropu 1:3 · Polokulové periskopy R246 · [KST A140Z_rezy.pdf]</text>`);
+
+  elements.push(`<line x1="20" y1="${yGround}" x2="${W - 20}" y2="${yGround}" stroke="#4e5968" stroke-width="1" stroke-dasharray="6,3"/>`);
+
+  // Optional grass mound silhouette over top of roof
+  const [bLx, zTopY] = map(-halfWBody, hTotal);
+  const [bRx]        = map(+halfWBody, hTotal);
+  const [eLx, eTop]  = map(-halfWEars, hTotal - rRoof);
+  const [eRx, eBot]  = map(+halfWEars, 0);
+  const rPx = rRoof * s;
+
+  if (det.grassMound) {
+    const [, yCrown] = map(0, hTotal + 0.16);
+    const [, yBasin] = map(0, hTotal - curb.drop);
+    const gPath = `M ${(bLx + rPx).toFixed(1)},${zTopY.toFixed(1)} Q ${cx},${(yCrown - 8).toFixed(1)} ${(bRx - rPx).toFixed(1)},${zTopY.toFixed(1)} L ${(bRx - rPx - curb.rimW * s - curb.slopeRun * s).toFixed(1)},${yBasin.toFixed(1)} L ${(bLx + rPx + curb.rimW * s + curb.slopeRun * s).toFixed(1)},${yBasin.toFixed(1)} Z`;
+    elements.push(`<path d="${gPath}" fill="rgba(110,163,84,0.42)" stroke="#6ea354" stroke-width="1.5"/>`);
+  }
+
+  // Protective ears behind cut plane
+  const earPath = [
+    `M ${eLx.toFixed(1)},${eBot.toFixed(1)} L ${eLx.toFixed(1)},${eTop.toFixed(1)}`,
+    `A ${rPx.toFixed(1)},${rPx.toFixed(1)} 0 0,1 ${(eLx + rPx).toFixed(1)},${zTopY.toFixed(1)}`,
+    `L ${(eRx - rPx).toFixed(1)},${zTopY.toFixed(1)}`,
+    `A ${rPx.toFixed(1)},${rPx.toFixed(1)} 0 0,1 ${eRx.toFixed(1)},${eTop.toFixed(1)}`,
+    `L ${eRx.toFixed(1)},${eBot.toFixed(1)} Z`,
+  ].join(' ');
+  elements.push(`<path d="${earPath}" fill="#1a2029" stroke="#536070" stroke-width="1.2" stroke-dasharray="5,3"/>`);
+
+  // Main cut concrete profile WITH historically accurate recessed 1:3 roof basin (obruba záhozu stropu)!
+  const rimPx = curb.rimW * s;
+  const slopePx = curb.slopeRun * s;
+  const dropPx = curb.drop * s;
+  const topSegment = det.roofCurb
+    ? `L ${(bLx + rPx + rimPx).toFixed(1)},${zTopY.toFixed(1)} L ${(bLx + rPx + rimPx + slopePx).toFixed(1)},${(zTopY + dropPx).toFixed(1)} L ${(bRx - rPx - rimPx - slopePx).toFixed(1)},${(zTopY + dropPx).toFixed(1)} L ${(bRx - rPx - rimPx).toFixed(1)},${zTopY.toFixed(1)}`
+    : '';
+  const mainBodyPath = [
+    `M ${bLx.toFixed(1)},${eBot.toFixed(1)} L ${bLx.toFixed(1)},${eTop.toFixed(1)}`,
+    `A ${rPx.toFixed(1)},${rPx.toFixed(1)} 0 0,1 ${(bLx + rPx).toFixed(1)},${zTopY.toFixed(1)}`,
+    topSegment,
+    `L ${(bRx - rPx).toFixed(1)},${zTopY.toFixed(1)}`,
+    `A ${rPx.toFixed(1)},${rPx.toFixed(1)} 0 0,1 ${bRx.toFixed(1)},${eTop.toFixed(1)}`,
+    `L ${bRx.toFixed(1)},${eBot.toFixed(1)} Z`,
+  ].join(' ');
+  elements.push(`<path d="${mainBodyPath}" fill="url(#hatch-sec1)" stroke="#d9a441" stroke-width="1.8"/>`);
+
+  // Removable roof separation line (smooth underside, held by 4 pins!)
+  const [, yCeil] = map(0, hKorpus);
+  const [, yFloor] = map(0, hFloor);
+  if (spec.opts.mode === 'interior') {
+    elements.push(`<line x1="${(eLx - 6).toFixed(1)}" y1="${yCeil.toFixed(1)}" x2="${(eRx + 6).toFixed(1)}" y2="${yCeil.toFixed(1)}" stroke="#e07a5f" stroke-width="1.2" stroke-dasharray="6,3"/>`);
+    elements.push(`<text x="${(eLx - 10).toFixed(1)}" y="${(yCeil + 3).toFixed(1)}" text-anchor="end" fill="#e07a5f" font-size="8.5" font-family="JetBrains Mono, monospace">spára (4 čepy)</text>`);
+  }
+
+  // Interior room cutout (+ ochre timber lining border on walls & ceiling if enabled)
+  const [inLx] = map(-halfWInt, hFloor);
+  const [inRx] = map(+halfWInt, hFloor);
+  elements.push(`<rect x="${inLx.toFixed(1)}" y="${yCeil.toFixed(1)}" width="${(inRx - inLx).toFixed(1)}" height="${(yFloor - yCeil).toFixed(1)}" fill="#141920" stroke="#8a95a5" stroke-width="1.1"/>`);
+  if (spec.opts.mode === 'interior' && eq.lining) {
+    elements.push(`<path d="M ${inLx.toFixed(1)},${yFloor.toFixed(1)} L ${inLx.toFixed(1)},${yCeil.toFixed(1)} L ${inRx.toFixed(1)},${yCeil.toFixed(1)} L ${inRx.toFixed(1)},${yFloor.toFixed(1)}" fill="none" stroke="#c9964c" stroke-width="3"/>`);
+  }
+
+  // Central baffle piers + R241A
+  const [pLx] = map(-pierHalfW, hFloor);
+  const [pRx] = map(+pierHalfW, hFloor);
+  const [vLx] = map(-vestHalfW, hFloor);
+  const [vRx] = map(+vestHalfW, hFloor);
+  elements.push(`<rect x="${pLx.toFixed(1)}" y="${yCeil.toFixed(1)}" width="${(vLx - pLx).toFixed(1)}" height="${(yFloor - yCeil).toFixed(1)}" fill="rgba(45,54,67,0.65)" stroke="#687689" stroke-width="1"/>`);
+  elements.push(`<rect x="${vRx.toFixed(1)}" y="${yCeil.toFixed(1)}" width="${(pRx - vRx).toFixed(1)}" height="${(yFloor - yCeil).toFixed(1)}" fill="rgba(45,54,67,0.65)" stroke="#687689" stroke-width="1"/>`);
+
+  // 5-step main embrasures R245
+  for (const side of [-1, +1]) {
+    const poly = steppedCutoutPts(side * halfWBody, side * halfWInt, zEmbrAxis, embrasure.steps, embrasure.innerH, side, true);
+    elements.push(`<path d="${ptsToPath(poly, map)}" fill="#12161c" stroke="#6b9ac4" stroke-width="1.1"/>`);
+  }
+
+  // Embrasure axis
+  const [eaL, eaY] = map(-halfWEars - 0.35, zEmbrAxis);
+  const [eaR]      = map(+halfWEars + 0.35, zEmbrAxis);
+  elements.push(`<line x1="${eaL.toFixed(1)}" y1="${eaY.toFixed(1)}" x2="${eaR.toFixed(1)}" y2="${eaY.toFixed(1)}" stroke="#6b9ac4" stroke-width="0.9" stroke-dasharray="10,4,2,4"/>`);
+
+  // Periscope tubes R246 ending in hemispherical mushroom dome (polokoule / hříbek!)
+  if (det.periscopes) {
+    const rise = det.grassMound ? 0.34 : 0.22;
+    for (const p of periscopes) {
+      const [px1, pyDomeBase] = map(p.x - p.r, hTotal + rise);
+      const [px2]             = map(p.x + p.r, hKorpus);
+      const pmx = (px1 + px2) / 2;
+      const domeR = (px2 - px1) * 0.72;
+      elements.push(`<rect x="${px1.toFixed(1)}" y="${pyDomeBase.toFixed(1)}" width="${(px2 - px1).toFixed(1)}" height="${(yCeil - pyDomeBase).toFixed(1)}" fill="#2a323c" stroke="#d9a441" stroke-width="1.1"/>`);
+      elements.push(`<path d="M ${(pmx - domeR).toFixed(1)},${pyDomeBase.toFixed(1)} A ${domeR.toFixed(1)},${domeR.toFixed(1)} 0 0,1 ${(pmx + domeR).toFixed(1)},${pyDomeBase.toFixed(1)} Z" fill="#434b54" stroke="#d9a441" stroke-width="1.2"/>`);
+      elements.push(`<text x="${pmx.toFixed(1)}" y="${(pyDomeBase - domeR - 4).toFixed(1)}" text-anchor="middle" fill="#d9a441" font-size="8.5" font-family="JetBrains Mono, monospace">R246</text>`);
+    }
+  }
+
+  // Optional interior tables, TK vz. 37, and exhaust fume hoods (lapače zplodin!)
+  if (spec.opts.mode === 'interior') {
+    for (const side of [-1, +1]) {
+      if (eq.tables) {
+        const xA = side > 0 ? halfWInt - 0.56 : -halfWInt;
+        const xB = side > 0 ? halfWInt : -halfWInt + 0.56;
+        const [tx1, ty1] = map(xA, hFloor + 0.90);
+        const [tx2]      = map(xB, hFloor);
+        elements.push(`<rect x="${tx1.toFixed(1)}" y="${ty1.toFixed(1)}" width="${(tx2 - tx1).toFixed(1)}" height="5" fill="#7d5332"/>`);
+      }
+      if (eq.ventilator) {
+        // Sheet-metal fume extractor hood (lapač zplodin) over each MG
+        const hx = side * (halfWInt - 0.34);
+        const [h1x, h1y] = map(hx - 0.24, hFloor + 1.60);
+        const [h2x]      = map(hx + 0.24, hFloor + 1.60);
+        const [h3x, h3y] = map(hx + 0.08, hFloor + 1.80);
+        const [h4x]      = map(hx - 0.08, hFloor + 1.80);
+        elements.push(`<polygon points="${h1x.toFixed(1)},${h1y.toFixed(1)} ${h2x.toFixed(1)},${h1y.toFixed(1)} ${h3x.toFixed(1)},${h3y.toFixed(1)} ${h4x.toFixed(1)},${h3y.toFixed(1)}" fill="#434b54" stroke="#8c97a4" stroke-width="0.9"/>`);
+      }
+    }
+  }
+
+  // Dimensions
+  const xD1 = eRx + 22;
+  const xD2 = eRx + 52;
+  elements.push(dimLineV(xD1, yFloor, eBot, fmtM(hFloor), bRx, '#9aa5b4'));
+  elements.push(dimLineV(xD1, yCeil, yFloor, fmtM(hInt), bRx, '#9aa5b4'));
+  elements.push(dimLineV(xD1, zTopY, yCeil, fmtM(hRoof), bRx, '#9aa5b4'));
+  elements.push(dimLineV(xD2, zTopY, eBot, fmtDual(hTotal, spec), bRx, '#d9a441'));
+  elements.push(dimLineV(eLx - 22, eaY, yFloor, `osa ${fmtM(1.30)} m`, bLx, '#6b9ac4'));
+
+  elements.push(dimLineH(bLx, bRx, yGround + 26, `tělo ${fmtDual(wBody, spec)} (stěny ${fmtM(tSide)} + interiér ${fmtM(wInt)})`, yGround, '#6b9ac4'));
+  elements.push(dimLineH(eLx, eRx, yGround + 54, `přes uši ${fmtDual(wEars, spec)} · obruba r=${Math.round(rRoof * 100)} cm + 1:3 vana`, yGround, '#d9a441'));
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Podélný řez I-I' ${spec.name}">
+${svgDefs('sec1')}
+${elements.join('\n')}
+</svg>`;
+}
+
+/**
+ * 3. PŘÍČNÝ ŘEZ II–II' (Cross section: front -> corridor -> stepped R241A -> sunken vestibule + outer threshold -> rear)
+ */
+export function renderSection2SVG(spec) {
+  const W = 760, H = 390;
+  const s = 68;
+  const xFront = 210;
+  const yGround = 298;
+  const map = (yModel, z) => [xFront + (-yModel) * s, yGround - z * s];
+
+  const { dTotal, tFront, tRear, hFloor, hInt, hRoof, hKorpus, hTotal, rRoof, doorOuterH, doorOuterSillZ } = spec.dimsM;
+  const { yFrontOut, yFrontIn, yRearIn, yRearOut, yVestFront, yBaffleFront } = spec.coords;
+  const { entrEmbr, curb } = spec;
+  const det = spec.opts.details;
+
+  const elements = [];
+  elements.push(`<rect width="${W}" height="${H}" fill="#12161c"/>`);
+  elements.push(`<rect width="${W}" height="${H}" fill="url(#grid-sec2)"/>`);
+
+  elements.push(`<text x="18" y="24" fill="#e8e6e3" font-size="13" font-weight="600" font-family="Inter, system-ui, sans-serif">PŘÍČNÝ ŘEZ II–II' — ${spec.name}</text>`);
+  elements.push(`<text x="18" y="40" fill="#8f9aa8" font-size="10" font-family="JetBrains Mono, monospace">Čelo → chodba → schodková R241A → snížená vstupní chodbička s prahem · [KST A140Z_rezy.pdf]</text>`);
+
+  const [xRear] = map(yRearOut, 0);
+  elements.push(`<text x="${xFront - 28}" y="170" text-anchor="end" fill="#d97762" font-size="10.5" font-weight="600">◀ NEPŘÍTEL</text>`);
+  elements.push(`<text x="${xFront - 28}" y="184" text-anchor="end" fill="#8f9aa8" font-size="9">(čelo ${fmtM(tFront)} m)</text>`);
+  elements.push(`<text x="${(xRear + 96).toFixed(1)}" y="170" text-anchor="start" fill="#6b9ac4" font-size="10.5" font-weight="600">TÝL / VCHOD ▶</text>`);
+
+  elements.push(`<line x1="20" y1="${yGround}" x2="${W - 20}" y2="${yGround}" stroke="#4e5968" stroke-width="1" stroke-dasharray="6,3"/>`);
+
+  const [, yTop] = map(0, hTotal);
+  const [, yFillet] = map(0, hTotal - rRoof);
+  const rPx = rRoof * s;
+
+  // Optional grass mound profile: roof-only in interior mode; roof + 1:2.5 front slope in exterior mode!
+  if (det.grassMound) {
+    const [, yCrown] = map(0, hTotal + 0.14);
+    const [, yFlat]  = map(0, det.roofCurb ? hTotal - curb.drop : hTotal);
+    if (spec.opts.mode === 'exterior') {
+      const [xSlopeFoot] = map(+(hTotal - 0.02) * 2.55, 0);
+      const gPath = `M ${Math.max(24, xSlopeFoot).toFixed(1)},${yGround.toFixed(1)} L ${(xFront + rPx).toFixed(1)},${yFlat.toFixed(1)} Q ${((xFront + xRear) / 2).toFixed(1)},${(yCrown - 4).toFixed(1)} ${(xRear - rPx - curb.rimW * s).toFixed(1)},${yTop.toFixed(1)} L ${(xRear - rPx - curb.rimW * s - curb.slopeRun * s).toFixed(1)},${yFlat.toFixed(1)} L ${xFront.toFixed(1)},${yFlat.toFixed(1)} L ${xFront.toFixed(1)},${yGround.toFixed(1)} Z`;
+      elements.push(`<path d="${gPath}" fill="rgba(110,163,84,0.36)" stroke="#6ea354" stroke-width="1.5"/>`);
+      elements.push(`<text x="${Math.max(55, xFront - 80).toFixed(1)}" y="${(yGround - 18).toFixed(1)}" text-anchor="middle" fill="#6ea354" font-size="9" font-family="JetBrains Mono, monospace">zához 1:3 (uši odkryté)</text>`);
+    } else {
+      const gRoof = `M ${(xFront + rPx).toFixed(1)},${yFlat.toFixed(1)} Q ${((xFront + xRear) / 2).toFixed(1)},${(yCrown - 4).toFixed(1)} ${(xRear - rPx - curb.rimW * s).toFixed(1)},${yTop.toFixed(1)} L ${(xRear - rPx - curb.rimW * s - curb.slopeRun * s).toFixed(1)},${yFlat.toFixed(1)} Z`;
+      elements.push(`<path d="${gRoof}" fill="rgba(110,163,84,0.42)" stroke="#6ea354" stroke-width="1.5"/>`);
+    }
+  }
+
+  // Outer cut shell WITH OPEN-FRONT roof obruba (front open at z = hTotal - 0.10 so water drains forward; ONLY rear has 10 cm rim + 1:3 slope!)
+  const rimPx = curb.rimW * s;
+  const slopePx = curb.slopeRun * s;
+  const dropPx = curb.drop * s;
+  const yFlatRoof = det.roofCurb ? (yTop + dropPx) : yTop;
+  const yFilletFront = yFlatRoof + rPx;
+  const topSeg = det.roofCurb
+    ? `L ${(xRear - rPx - rimPx - slopePx).toFixed(1)},${yFlatRoof.toFixed(1)} L ${(xRear - rPx - rimPx).toFixed(1)},${yTop.toFixed(1)} L ${(xRear - rPx).toFixed(1)},${yTop.toFixed(1)}`
+    : `L ${(xRear - rPx).toFixed(1)},${yTop.toFixed(1)}`;
+  const outerPath = [
+    `M ${xFront.toFixed(1)},${yGround.toFixed(1)} L ${xFront.toFixed(1)},${yFilletFront.toFixed(1)}`,
+    `A ${rPx.toFixed(1)},${rPx.toFixed(1)} 0 0,1 ${(xFront + rPx).toFixed(1)},${yFlatRoof.toFixed(1)}`,
+    topSeg,
+    `A ${rPx.toFixed(1)},${rPx.toFixed(1)} 0 0,1 ${xRear.toFixed(1)},${yFillet.toFixed(1)}`,
+    `L ${xRear.toFixed(1)},${yGround.toFixed(1)} Z`,
+  ].join(' ');
+  elements.push(`<path d="${outerPath}" fill="url(#hatch-sec2)" stroke="#d9a441" stroke-width="1.8"/>`);
+
+  const [, yCeil] = map(0, hKorpus);
+  const [, yFloor] = map(0, hFloor);
+  if (spec.opts.mode === 'interior') {
+    elements.push(`<line x1="${(xFront - 6).toFixed(1)}" y1="${yCeil.toFixed(1)}" x2="${(xRear + 6).toFixed(1)}" y2="${yCeil.toFixed(1)}" stroke="#e07a5f" stroke-width="1.2" stroke-dasharray="6,3"/>`);
+  }
+
+  const [xFIn] = map(yFrontIn, 0);
+  const [xBafF] = map(yBaffleFront, 0);
+  const [xVestF] = map(yVestFront, 0);
+  const [xRIn] = map(yRearIn, 0);
+
+  // Front corridor & sunken vestibule (EXACT SAME floor level yFloor = hFloor!)
+  elements.push(`<rect x="${xFIn.toFixed(1)}" y="${yCeil.toFixed(1)}" width="${(xBafF - xFIn).toFixed(1)}" height="${(yFloor - yCeil).toFixed(1)}" fill="#141920" stroke="#8a95a5" stroke-width="1.1"/>`);
+  elements.push(`<rect x="${xVestF.toFixed(1)}" y="${yCeil.toFixed(1)}" width="${(xRIn - xVestF).toFixed(1)}" height="${(yFloor - yCeil).toFixed(1)}" fill="#141920" stroke="#8a95a5" stroke-width="1.1"/>`);
+
+  // 3-step entrance embrasure R241A piercing baffle wall (schodky směrem do chodbičky!)
+  const bafT = Math.abs(yBaffleFront - yVestFront);
+  const eTopPts = [], eBotPts = [];
+  for (let i = 0; i < entrEmbr.steps.length; i++) {
+    const st = entrEmbr.steps[i];
+    const ym = yVestFront + bafT * st.d;
+    const hh = st.h / 2;
+    if (i > 0) {
+      const phh = entrEmbr.steps[i - 1].h / 2;
+      eTopPts.push([ym, entrEmbr.z + phh]); eBotPts.push([ym, entrEmbr.z - phh]);
+    }
+    eTopPts.push([ym, entrEmbr.z + hh]); eBotPts.push([ym, entrEmbr.z - hh]);
+  }
+  eTopPts.push([yBaffleFront, entrEmbr.z + entrEmbr.innerH / 2]);
+  eBotPts.push([yBaffleFront, entrEmbr.z - entrEmbr.innerH / 2]);
+  elements.push(`<path d="${ptsToPath([...eTopPts, ...eBotPts.reverse()], map)}" fill="#141920" stroke="#6b9ac4" stroke-width="1.1"/>`);
+  elements.push(`<text x="${((xBafF + xVestF) / 2).toFixed(1)}" y="${(map(0, entrEmbr.z + 0.25)[1]).toFixed(1)}" text-anchor="middle" fill="#6b9ac4" font-size="8.5" font-family="JetBrains Mono, monospace">R241A</text>`);
+
+  // Outer entrance doorway R238 ABOVE raised 18 cm threshold (práh ven!)
+  const [, yDoorTop]  = map(0, doorOuterSillZ + doorOuterH);
+  const [, yDoorSill] = map(0, doorOuterSillZ);
+  elements.push(`<rect x="${xRIn.toFixed(1)}" y="${yDoorTop.toFixed(1)}" width="${(xRear - xRIn).toFixed(1)}" height="${(yDoorSill - yDoorTop).toFixed(1)}" fill="#141920" stroke="#e8e6e3" stroke-width="1.2"/>`);
+  elements.push(`<text x="${((xRIn + xRear) / 2).toFixed(1)}" y="${(yDoorSill + 10).toFixed(1)}" text-anchor="middle" fill="#d9a441" font-size="7.5" font-family="JetBrains Mono, monospace">práh</text>`);
+
+  // Horizontal chain dimensions
+  const yD1 = yGround + 24;
+  const yD2 = yGround + 54;
+  elements.push(dimLineH(xFront, xFIn, yD1, fmtM(tFront), yGround, '#9aa5b4'));
+  elements.push(dimLineH(xFIn, xBafF, yD1, '1,00', yGround, '#9aa5b4'));
+  elements.push(dimLineH(xBafF, xVestF, yD1, '0,45', yGround, '#9aa5b4'));
+  elements.push(dimLineH(xVestF, xRIn, yD1, '0,70', yGround, '#9aa5b4'));
+  elements.push(dimLineH(xRIn, xRear, yD1, fmtM(tRear), yGround, '#9aa5b4'));
+  elements.push(dimLineH(xFront, xRear, yD2, `celková hloubka ${fmtDual(dTotal, spec)}`, yGround, '#d9a441'));
+
+  // Vertical dimensions
+  const xV1 = xRear + 22;
+  const xV2 = xRear + 54;
+  elements.push(dimLineV(xV1, yFloor, yGround, fmtM(hFloor), xRear, '#9aa5b4'));
+  elements.push(dimLineV(xV1, yDoorTop, yDoorSill, fmtM(doorOuterH), xRear, '#e8e6e3'));
+  elements.push(dimLineV(xV1, yTop, yCeil, fmtM(hRoof), xRear, '#9aa5b4'));
+  elements.push(dimLineV(xV2, yTop, yGround, fmtDual(hTotal, spec), xRear, '#d9a441'));
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Příčný řez II-II' ${spec.name}">
+${svgDefs('sec2')}
+${elements.join('\n')}
+</svg>`;
+}

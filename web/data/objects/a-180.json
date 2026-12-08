@@ -1,0 +1,59 @@
+{
+  "id": "a-180",
+  "region": "cs-1935-1938",
+  "category": "lo-vz-37",
+  "engine": "lo37-a",
+  "title": "LO vz. 37 — typ A, varianta A-180",
+  "subtitle": "„řopík“ · lehké opevnění nového typu · 1937–1938",
+  "tags": ["LO vz. 37", "typ A", "A-180", "osy 180°", "N / Z provedení", "boční palba"],
+  "desc": "Oboustranný železobetonový objekt lehkého opevnění vz. 37 (lidově řopík) s dvěma bočními střílnami v jedné ose (rozevření 180°). Čelní stěna je bez střílen a je chráněna kamennou předlohou a zemním záhozem; palba z těžkých nebo lehkých kulometů vede do stran podél obranné linie (palebný vějíř 60° horizontálně, ±20° vertikálně). Vstup je řešen týlovou lomenou chodbičkou chráněnou vchodovou střílnou R241A, mřížovými dveřmi R238 a plynotěsnými pancéřovými dveřmi R239.",
+  "specs": [
+    { "k": "Posádka", "v": "7 mužů" },
+    { "k": "Výzbroj", "v": "2× TK vz. 37 / LK vz. 26" },
+    { "k": "Postaveno (typ A)", "v": "~8 200 ks (85 % LO)" },
+    { "k": "Betonáž", "v": "monolit, 24–30 h" },
+    { "k": "Odolnost N / Z", "v": "105 mm / 155 mm" },
+    { "k": "Osy střílen", "v": "180° (vějíř 60°)" }
+  ],
+  "variants": [
+    { "code": "A-120", "wN": "7,70 m", "note": "rozevření os 120° (KST A120N/Z v archivu)" },
+    { "code": "A-140", "wN": "6,95 m", "note": "rozevření os 140° (KST A140Z řezy totožné pro A-180)" },
+    { "code": "A-160", "wN": "7,40 m", "note": "nejčastější typ (KST A160Z: 6,93 m bez převisu)" },
+    { "code": "A-180", "wN": "8,70 m", "note": "aktivní 3D generátor (N: 8,70 m · Z: 9,50 m)", "active": true },
+    { "code": "A-200", "wN": "8,40 m", "note": "rozevření os 200° (lomené čelo vpřed)" },
+    { "code": "A-220", "wN": "8,70 m", "note": "rozevření os 220° (KST A220N/Z v archivu)" }
+  ],
+  "provenance": "Geometrie je odvozena výhradně z primárních pramenů: (1) Denkschrift über die tschecho-slowakische Landesbefestigung (OKH 1941, list typ A) — půdorys A-180 (šířka 8,70 m, hloubka 3,45 m = 0,80 + 2,15 + 0,50 m, vchod 0,65 m, osy 180°, vějíř 60°); (2) originální KST výkresy ŘOP 1:25 (1937) — A140Z_rezy.pdf (řezy I–I' a II–II' výslovně totožné pro A-120 až A-220: podlaha 0,50 m, světlá výška 2,00 m, strop 1,00 m Z / 0,60 m N, vnitřní šířka 4,65 m, osa střílny 1,30 m, vchod 0,65×1,60 m), Pril-37-detaily-a.pdf (obruba stropu r=40/60 cm + lem 10×10 cm, tabulka granátového skluzu C pro A-180) a půdorysy A120N, A160Z, A220N.",
+  "links": [
+    {
+      "label": "Ropiky.net — výkres A-180N & databáze LO",
+      "url": "https://www.ropiky.net/draws/a-180n.png",
+      "desc": "Detailní půdorys A-180N se vzduchotechnikou, výdechy, asymetrickou R241A a granátovým skluzem."
+    },
+    {
+      "label": "Pražská čára — přehled a výkresy objektů LO",
+      "url": "https://prazskacara.cz/objekty.php",
+      "desc": "Kompletní výkresy, umístění střílen, ventilátorů, záhozů a typologie řopíků."
+    },
+    {
+      "label": "Ropiky.cz — Typologie LO vz. 37 (řopíky)",
+      "url": "https://www.ropiky.cz/ropiky/",
+      "desc": "Přehled typů A–E, popis výzbroje, vybavení (lafety, ventilátor, periskopy) a odolností."
+    },
+    {
+      "label": "Bunkry.cz — Československé opevnění 1935–1938",
+      "url": "https://www.bunkry.cz/",
+      "desc": "Technické články, muzea v ČR a fotodokumentace zrekonstruovaných řopíků."
+    },
+    {
+      "label": "Opevneni.cz — E-databáze těžkého a lehkého opevnění",
+      "url": "https://www.opevneni.cz/",
+      "desc": "Komplexní přehled pevnostní linie, těžkých srubů a tvrzí."
+    },
+    {
+      "label": "GitHub — rop2stl (zdrojové kódy a KST podklady)",
+      "url": "https://github.com/Vilda007/rop2stl",
+      "desc": "Repozitář generátoru, OpenSCAD skripty a QA testy."
+    }
+  ]
+}

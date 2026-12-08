@@ -1,23 +1,25 @@
 #!/usr/bin/env python3
 """
-deploy-ftp.py — bezpečný FTP deploy web/ do klepeto.kuzelovi.cz/rop.
+deploy-ftp.py — bezpečný rekurzivní FTP deploy web/ na produkční hosting.
 
-Zásady (lekce z rop-katalog skill, 26.10.2025 a 6.12.2026):
+Zásady:
   - vždy NEJDŘÍV backup (MDTM → RETR lokálně), pak STOR, poté SIZE aserce
-  - hesla/FTP údaje se čtou z lokálního credentials store, nikdy se nezapisují
-    do repa ani do logu
-  - --dry-run only vypíše, co by se nahrálo
+  - hesla/FTP údaje se čtou z env (FTP_HOST, FTP_USER, FTP_PASS, FTP_PORT)
+    nebo z lokálního souboru .env.local (přepsatelné přes ROP_CREDENTIALS),
+    nikdy se nezapisují do repozitáře ani do logu
+  - automaticky vytváří podadresáře na serveru (data/, data/objects/, js/...)
+  - --dry-run pouze vypíše, co by se nahrálo (bez připojení k FTP)
 
 Použití:
-  python3 tools/deploy-ftp.py --dry-run
-  python3 tools/deploy-ftp.py
+  py -3.12 tools/deploy-ftp.py --dry-run
+  py -3.12 tools/deploy-ftp.py
 
 Konfigurace (env přepíše defaulty):
-  ROP_CREDENTIALS  = ~/.openclaw/credentials/don/ftp.env  (klíče FTP_HOST/FTP_USER/FTP_PASS/FTP_PORT)
+  FTP_HOST, FTP_USER, FTP_PASS, FTP_PORT (default 21)
+  ROP_CREDENTIALS  = <repo>/.env.local (viz .env.example)
   ROP_REMOTEDIR    = rop
-  ROP_LOCALDIR     = ~/.openclaw/workspace/web/klepeto/rop   (mirror)
-  ROP_BACKUPDIR    = ~/.openclaw/workspace/backups (podadresář rop-ftp-<datum>)
-  ROP_FILES        = čárkami oddělené seznam souborů (default dle A-180)
+  ROP_LOCALDIR     = <repo>/web
+  ROP_BACKUPDIR    = <repo>/../rop-ftp-backups
 """
 import ftplib
 import os
@@ -26,71 +28,154 @@ from datetime import datetime
 
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
+
 def env(name, default):
     return os.environ.get(name) or default
 
-CREDS = os.path.expanduser(env('ROP_CREDENTIALS', '~/.openclaw/credentials/don/ftp.env'))
-REMOTE = env('ROP_REMOTEDIR', 'rop')
-LOCALDIR = os.path.expanduser(
-    env('ROP_LOCALDIR', '~/.openclaw/workspace/web/klepeto/rop'))
-BACKUPROOT = os.path.expanduser(env('ROP_BACKUPDIR', '~/.openclaw/workspace/backups'))
-FILES = [f for f in env(
-    'ROP_FILES',
-    'objekt.php,preview-a180.html,meshes-a180.js,korpus-a180-1_87.stl,'
-    'strecha-a180-1_87.stl,ropik-a.scad').split(',') if f]
+
+CREDS = os.path.expanduser(env('ROP_CREDENTIALS', os.path.join(BASE, '.env.local')))
+REMOTE = env('ROP_REMOTEDIR', 'rop').strip('/')
+LOCALDIR = os.path.expanduser(env('ROP_LOCALDIR', os.path.join(BASE, 'web')))
+BACKUPROOT = os.path.expanduser(
+    env('ROP_BACKUPDIR', os.path.join(os.path.dirname(BASE), 'rop-ftp-backups'))
+)
 DRY = '--dry-run' in sys.argv
 
-def creds(path):
-    c = {}
-    for line in open(path, encoding='utf-8'):
-        line = line.strip()
-        if '=' in line and not line.startswith('#'):
-            k, v = line.split('=', 1)
-            c[k.strip()] = v.strip()
-    return c
+# Výchozí seznam souborů v16 web aplikace (bez zastaralého 580 kB meshes-a180.js z v11)
+DEFAULT_WEB_FILES = [
+    'index.php',
+    'objekt.php',
+    'preview-a180.html',
+    'style.css',
+    'favicon.svg',
+    'data/catalog.json',
+    'data/objects/a-180.json',
+    'js/app-catalog.js',
+    'js/app-object.js',
+    'js/geometry/polygon-ops.js',
+    'js/geometry/lo37-a.js',
+    'js/mesh/a180-builder.js',
+    'js/mesh/stl-exporter.js',
+    'js/drawings/svg-a180.js',
+]
+
+FILES = [
+    f.strip().replace('\\', '/')
+    for f in env('ROP_FILES', ','.join(DEFAULT_WEB_FILES)).split(',')
+    if f.strip()
+]
+
+
+def load_creds():
+    if os.environ.get('FTP_HOST') and os.environ.get('FTP_USER') and os.environ.get('FTP_PASS'):
+        return {
+            'FTP_HOST': os.environ['FTP_HOST'],
+            'FTP_USER': os.environ['FTP_USER'],
+            'FTP_PASS': os.environ['FTP_PASS'],
+            'FTP_PORT': os.environ.get('FTP_PORT', '21'),
+        }
+    if os.path.isfile(CREDS):
+        c = {}
+        with open(CREDS, encoding='utf-8') as fp:
+            for line in fp:
+                line = line.strip()
+                if '=' in line and not line.startswith('#'):
+                    k, v = line.split('=', 1)
+                    c[k.strip()] = v.strip().strip('"').strip("'")
+        return c
+    return None
+
+
+def ensure_remote_dirs(ftp, home_dir, base_remote, rel_dir):
+    """Ensure nested remote directories exist starting from the FTP login home directory."""
+    ftp.cwd(home_dir)
+    full_rel = '/'.join(p for p in [base_remote, rel_dir] if p and p != '.')
+    for part in full_rel.split('/'):
+        if not part:
+            continue
+        try:
+            ftp.cwd(part)
+        except ftplib.error_perm:
+            ftp.mkd(part)
+            ftp.cwd(part)
+
 
 def main():
-    bak = os.path.join(BACKUPROOT, 'rop-ftp-' + datetime.now().strftime('%Y%m%d-%H%M'))
-    if not DRY:
-        os.makedirs(bak, exist_ok=True)
-    c = creds(CREDS)
+    print(f'=== deploy-ftp.py (v16) | source={LOCALDIR} -> /{REMOTE}/ ===')
+    missing = False
+    total_bytes = 0
+    for rel in FILES:
+        src = os.path.join(LOCALDIR, *rel.split('/'))
+        if not os.path.isfile(src):
+            print(f'  ✗ {rel}: chybí lokálně ({src})')
+            missing = True
+            continue
+        n = os.path.getsize(src)
+        total_bytes += n
+        if DRY:
+            print(f'  [dry] {rel:34s} {n:8d} B  ->  /{REMOTE}/{rel}')
+
+    if missing:
+        print('CHYBA: Některé soubory chybí lokálně.')
+        sys.exit(1)
+
+    if DRY:
+        print(f'DRY-RUN OK: {len(FILES)} souborů ({total_bytes / 1024:.1f} kB celkem). Nic se nenahrálo.')
+        return
+
+    c = load_creds()
+    if not c:
+        print(
+            'CHYBA: Nenalezeny FTP přihlašovací údaje.\n'
+            'Nastav proměnné prostředí FTP_HOST, FTP_USER, FTP_PASS (volitelně FTP_PORT)\n'
+            f'nebo vytvoř soubor {CREDS}.'
+        )
+        sys.exit(2)
+
+    bak = os.path.join(BACKUPROOT, 'rop-ftp-' + datetime.now().strftime('%Y%m%d-%H%M%S'))
+    os.makedirs(bak, exist_ok=True)
+
     ftp = ftplib.FTP()
     ftp.connect(c['FTP_HOST'], int(c.get('FTP_PORT', 21)), timeout=40)
     ftp.login(c['FTP_USER'], c['FTP_PASS'])
-    ftp.cwd(REMOTE)
+    home_dir = ftp.pwd()
+
     ok = True
-    for f in FILES:
-        src = os.path.join(LOCALDIR, f)
-        if not os.path.isfile(src):
-            print(f"  ✗ {f}: chybí v mirroru ({src})"); ok = False; continue
+    for rel in FILES:
+        src = os.path.join(LOCALDIR, *rel.split('/'))
         n = os.path.getsize(src)
-        if DRY:
-            print(f"  [dry] {f}: {n} B → /{REMOTE}/{f}")
-            continue
+        rel_dir, fname = os.path.split(rel)
+        ensure_remote_dirs(ftp, home_dir, REMOTE, rel_dir)
+
         try:
-            mdtm = ftp.sendcmd('MDTM ' + f)
+            mdtm = ftp.sendcmd('MDTM ' + fname)
         except Exception:
             mdtm = 'nový-soubor'
-        bakf = os.path.join(bak, f)
+
+        bak_path = os.path.join(bak, *rel.split('/'))
+        os.makedirs(os.path.dirname(bak_path), exist_ok=True)
         try:
-            with open(bakf, 'wb') as fp:
-                ftp.retrbinary('RETR ' + f, fp.write)
-            bakinfo = f"bak ✓ ({os.path.getsize(bakf)} B)"
-        except ftplib.error_perm as e:
-            bakinfo = 'bak ✗ ' + str(e)
+            with open(bak_path, 'wb') as fp:
+                ftp.retrbinary('RETR ' + fname, fp.write)
+            bakinfo = f'bak ✓ ({os.path.getsize(bak_path)} B)'
+        except ftplib.error_perm:
+            if os.path.exists(bak_path) and os.path.getsize(bak_path) == 0:
+                os.remove(bak_path)
+            bakinfo = 'bak — (nový soubor)'
+
         with open(src, 'rb') as fp:
-            ftp.storbinary('STOR ' + f, fp)
-        sz = ftp.size(f)
+            ftp.storbinary('STOR ' + fname, fp)
+
+        sz = ftp.size(fname)
         good = (sz == n)
         ok &= good
-        print(f"  {f}: mdtm={mdtm} | {bakinfo} | STOR {n} vs server {sz} "
-              f"{'OK' if good else 'FAIL'}")
+        print(f'  {rel:34s} | {mdtm:18s} | {bakinfo:22s} | {n} vs {sz} {"OK" if good else "FAIL"}')
+
     ftp.quit()
-    if DRY:
-        print('DRY-RUN hotovo (nic se nenahrálo).')
-    else:
-        print('DEPLOY ' + ('OK' if ok else 'S CHYBOU'))
-        sys.exit(0 if ok else 1)
+    print(f'\nBackup uložen do: {bak}')
+    print('DEPLOY ' + ('OK ✓' if ok else 'S CHYBOU ✗'))
+    sys.exit(0 if ok else 1)
+
 
 if __name__ == '__main__':
     main()

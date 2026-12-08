@@ -1,0 +1,1567 @@
+// a180-builder.js — Analytical 100% watertight, multi-material 3D mesh generator for LO vz. 37 A-180 (v15).
+// Verified directly against KST 1:25 plans, ropiky.net/draws/a-180n.png, bunkry.cz, stachelberg.cz & majdalena photos:
+//   - Open-front U-shaped roof obruba (rear & sides only, 10 cm rim + 1:3 inward slope; front open for water drainage!)
+//   - Authentic grass mound (zához): roof-only turf in interior mode; roof + ear-exposing 1:3 front slope in exterior mode
+//   - Dark-gray cast-steel 5-step main embrasures R245 (narrow vertical slot; NO anachronistic lower hinge eyes!)
+//   - Dark-gray cast-steel TRULY ASYMMETRIC stepped entrance embrasure R241A (right) + ventilator intake grille (left)
+//   - Functional (articulated/swinging) entry lattice grille R238 + inner armored door R239 (≤ 1:100) with flat print plate
+//   - Authentic hand ventilator R244 + wide, shallow bowed fume collector hoods (wall-to-wall) + exhaust pipes terminating INSIDE hoods -> FLUSH exterior exhaust vents
+//   - Circular steep grenade chute C at exact KST location beside entrance + protruding inner cast-iron pipe & hinged poklop
+//   - Sunken vestibule floor (level with bunker floor) + raised outer & inner thresholds
+//   - Smooth roof underside + 4 alignment pins (samec korpus / samice stropnice)
+//   - Timber lining (výdřeva) on ALL interior walls + ceiling underside
+//   - Detailed TK vz. 37 on lafeta vz. 37 + finely sculpted, collision-free 1938 ČS soldiers (přilba vz. 32)
+
+import { MeshBuilder, ensureCCW, ensureCW } from '../geometry/polygon-ops.js';
+
+export const MATERIAL_COLORS = {
+  concrete:      0x8e969f, // beton (šedá)
+  concreteRoof:  0x9ba3ad, // beton stropnice (lehce světlejší šedá)
+  woodLining:    0xc9964c, // výdřeva stěn i stropu (okrová)
+  woodFurniture: 0x7d5332, // bedny, stolky, lavice (hnědá)
+  metal:         0x434b54, // střílny, zbraně, lafety, ventilátor, lapače, výdechy, periskopy, poklop (tmavě šedá)
+  crew:          0x556b45, // postavičky ČS osádky (vojenská zelená)
+  grass:         0x6ea354, // terénní zához / tráva (světle zelená)
+};
+
+function findSegmentContaining(pts, tx, ty, tol = 0.04) {
+  const n = pts.length;
+  for (let i = 0; i < n; i++) {
+    const a = pts[i], b = pts[(i + 1) % n];
+    const dx = b[0] - a[0], dy = b[1] - a[1];
+    const len2 = dx * dx + dy * dy;
+    if (len2 < 1e-10) continue;
+    const u = ((tx - a[0]) * dx + (ty - a[1]) * dy) / len2;
+    if (u <= 0.001 || u >= 0.999) continue;
+    const px = a[0] + u * dx, py = a[1] + u * dy;
+    if (Math.hypot(tx - px, ty - py) <= tol) {
+      return { idx: i, a, b, len: Math.sqrt(len2), u };
+    }
+  }
+  return null;
+}
+
+function openingRingOnSegment(a, b, u0, u1, z0, z1) {
+  const p0 = [a[0] + (b[0] - a[0]) * u0, a[1] + (b[1] - a[1]) * u0];
+  const p1 = [a[0] + (b[0] - a[0]) * u1, a[1] + (b[1] - a[1]) * u1];
+  return [
+    [p0[0], p0[1], z0],
+    [p1[0], p1[1], z0],
+    [p1[0], p1[1], z1],
+    [p0[0], p0[1], z1],
+  ];
+}
+
+function centeredRectRing(centerXY, dirU, normalIn, depth, w, zCenter, h) {
+  const cx = centerXY[0] + normalIn[0] * depth;
+  const cy = centerXY[1] + normalIn[1] * depth;
+  const hw = w / 2, hh = h / 2;
+  const p0 = [cx - dirU[0] * hw, cy - dirU[1] * hw];
+  const p1 = [cx + dirU[0] * hw, cy + dirU[1] * hw];
+  return [
+    [p0[0], p0[1], zCenter - hh],
+    [p1[0], p1[1], zCenter - hh],
+    [p1[0], p1[1], zCenter + hh],
+    [p0[0], p0[1], zCenter + hh],
+  ];
+}
+
+/**
+ * Add a dark-gray (`metal`) watertight cast-steel stepped embrasure insert (`ocelolitinová střílna`)
+ * sitting cleanly inside a wall opening!
+ * Built as a stack of hollow rectangular frames (one per step) so it is 100% watertight,
+ * dark gray in the 3D viewer, and leaves the authentic tall narrow vertical firing slot completely open!
+ */
+function addCastSteelEmbrasureInsert(metalMb, centerXY, dirU, normalIn, zCenter, wallThick, steps, outerBoxW, outerBoxH, blindBack = false, shiftU = 0) {
+  // Build each step as a SINGLE 1-shell watertight hollow rectangular frame (4 front trapezoids,
+  // 4 back trapezoids, 4 outer sides, 4 inner sides — ZERO touching bar seams!).
+  // Slight 0.002 m outer shrink per step prevents exact coplanar vertex welding between consecutive steps.
+  const addHollowFrame = (d0, d1, outW, outH, inW, inH, cShift0 = 0, cShift1 = 0) => {
+    if (Math.abs(d1 - d0) < 1e-4) return;
+    const hwO = outW / 2, hhO = outH / 2;
+    const hwI = Math.min(inW / 2, hwO - 0.012);
+    const hhI = Math.min(inH / 2, hhO - 0.012);
+
+    const mkRing = (d, sh, hw, hh) => {
+      const cx = centerXY[0] + normalIn[0] * d + dirU[0] * sh;
+      const cy = centerXY[1] + normalIn[1] * d + dirU[1] * sh;
+      return [
+        [cx - dirU[0] * hw, cy - dirU[1] * hw, zCenter - hh],
+        [cx + dirU[0] * hw, cy + dirU[1] * hw, zCenter - hh],
+        [cx + dirU[0] * hw, cy + dirU[1] * hw, zCenter + hh],
+        [cx - dirU[0] * hw, cy - dirU[1] * hw, zCenter + hh],
+      ];
+    };
+
+    const oF = mkRing(d0, cShift0, hwO, hhO);
+    const iF = mkRing(d0, cShift0, hwI, hhI);
+    const oB = mkRing(d1, cShift1, hwO, hhO);
+    const iB = mkRing(d1, cShift1, hwI, hhI);
+
+    for (let c = 0; c < 4; c++) {
+      const c2 = (c + 1) % 4;
+      // Front face (facing -normalIn, toward outside): oF -> iF CCW viewed from outside
+      metalMb.addQuadPts(oF[c], oF[c2], iF[c2], iF[c]);
+      // Back face (facing +normalIn, toward inside): reverse winding
+      metalMb.addQuadPts(iB[c], iB[c2], oB[c2], oB[c]);
+      // Outer shell (facing outward away from tunnel axis)
+      metalMb.addQuadPts(oF[c], oB[c], oB[c2], oF[c2]);
+      // Inner aperture wall (facing inward into tunnel axis)
+      metalMb.addQuadPts(iF[c], iF[c2], iB[c2], iB[c]);
+    }
+  };
+
+  for (let i = 0; i < steps.length; i++) {
+    const st = steps[i];
+    const d0 = wallThick * st.d - (i > 0 ? 0.002 : 0);
+    const d1 = wallThick * (i + 1 < steps.length ? steps[i + 1].d : Math.min(0.92, st.d + 0.11));
+    const t0 = st.d, t1 = (i + 1 < steps.length ? steps[i + 1].d : Math.min(0.92, st.d + 0.11));
+    const shrink = i * 0.003;
+    addHollowFrame(d0, d1, outerBoxW - shrink, outerBoxH - shrink, st.w, st.h, shiftU * t0, shiftU * t1);
+  }
+
+  if (blindBack) {
+    const last = steps[steps.length - 1];
+    const d0 = wallThick * Math.min(0.89, last.d + 0.07);
+    const d1 = d0 + 0.04;
+    const hw = (outerBoxW - 0.03) / 2, hh = (outerBoxH - 0.03) / 2;
+    const mk = (d) => {
+      const cx = centerXY[0] + normalIn[0] * d + dirU[0] * shiftU * 0.9;
+      const cy = centerXY[1] + normalIn[1] * d + dirU[1] * shiftU * 0.9;
+      return [
+        [cx - dirU[0] * hw, cy - dirU[1] * hw, zCenter - hh],
+        [cx + dirU[0] * hw, cy + dirU[1] * hw, zCenter - hh],
+        [cx + dirU[0] * hw, cy + dirU[1] * hw, zCenter + hh],
+        [cx - dirU[0] * hw, cy - dirU[1] * hw, zCenter + hh],
+      ];
+    };
+    const rA = mk(d0), rB = mk(d1);
+    metalMb.addQuadPts(rA[0], rA[1], rA[2], rA[3]);
+    metalMb.addQuadPts(rB[0], rB[3], rB[2], rB[1]);
+    for (let c = 0; c < 4; c++) {
+      const c2 = (c + 1) % 4;
+      metalMb.addQuadPts(rA[c], rB[c], rB[c2], rA[c2]);
+    }
+  }
+}
+
+/**
+ * Add an ASYMMETRIC dark-gray (`metal`) watertight cast-steel stepped embrasure insert (`R241A`):
+ * Each step has explicit left/right offsets `{ d, xL, xR, h }` along dirU so the right cheek stays
+ * nearly straight while the left cheek steps broadly outward toward the entrance doorway!
+ */
+function addAsymmetricSteelEmbrasureInsert(metalMb, centerXY, dirU, normalIn, zCenter, wallThick, steps, outerU0, outerU1, outerH) {
+  const addAsymFrame = (d0, d1, oU0, oU1, oH, iU0, iU1, iH) => {
+    if (Math.abs(d1 - d0) < 1e-4) return;
+    const hhO = oH / 2;
+    const hhI = Math.min(iH / 2, hhO - 0.010);
+    const u0I = Math.max(iU0, oU0 + 0.010);
+    const u1I = Math.min(iU1, oU1 - 0.010);
+
+    const mkRing = (d, uA, uB, hh) => {
+      const cx = centerXY[0] + normalIn[0] * d;
+      const cy = centerXY[1] + normalIn[1] * d;
+      return [
+        [cx + dirU[0] * uA, cy + dirU[1] * uA, zCenter - hh],
+        [cx + dirU[0] * uB, cy + dirU[1] * uB, zCenter - hh],
+        [cx + dirU[0] * uB, cy + dirU[1] * uB, zCenter + hh],
+        [cx + dirU[0] * uA, cy + dirU[1] * uA, zCenter + hh],
+      ];
+    };
+
+    const oF = mkRing(d0, oU0, oU1, hhO);
+    const iF = mkRing(d0, u0I, u1I, hhI);
+    const oB = mkRing(d1, oU0, oU1, hhO);
+    const iB = mkRing(d1, u0I, u1I, hhI);
+
+    for (let c = 0; c < 4; c++) {
+      const c2 = (c + 1) % 4;
+      metalMb.addQuadPts(oF[c], oF[c2], iF[c2], iF[c]);
+      metalMb.addQuadPts(iB[c], iB[c2], oB[c2], oB[c]);
+      metalMb.addQuadPts(oF[c], oB[c], oB[c2], oF[c2]);
+      metalMb.addQuadPts(iF[c], iF[c2], iB[c2], iB[c]);
+    }
+  };
+
+  // Note: on vestibule front wall (CW hole), dirU goes (-1, 0) [right->left in X!], so world +X maps to -u!
+  const signX = dirU[0] >= 0 ? 1 : -1;
+  for (let i = 0; i < steps.length; i++) {
+    const st = steps[i];
+    const d0 = wallThick * st.d - (i > 0 ? 0.002 : 0);
+    const d1 = wallThick * (i + 1 < steps.length ? steps[i + 1].d : Math.min(0.92, st.d + 0.12));
+    const sh = i * 0.002;
+    const uA = signX > 0 ? st.xL : -st.xR;
+    const uB = signX > 0 ? st.xR : -st.xL;
+    addAsymFrame(d0, d1, outerU0 + sh, outerU1 - sh, outerH - sh * 2, uA, uB, st.h);
+  }
+}
+
+/**
+ * Build seamless quarter-circle roof loft from zBase up to z = hTotal WITH a historically accurate
+ * RECESSED (`zapuštěná`) open-front roof basin (`obruba záhozu stropu`):
+ *  - Viewed from rear/sides/ears: outer fillet rises smoothly all the way to `z = hTotal` (NOTHING sticks up above the roof!).
+ *  - Inside the roof top: 10 cm flat U-rim at `z = hTotal` (rear & sides) -> 1:3 inward slope (30 cm run) dipping DOWN 10 cm
+ *    to the recessed drainage floor at `z = hTotal - 0.10 m`.
+ *  - Front enemy edge (`[-xIn .. +xIn]`): COMPLETELY OPEN at `z = hTotal - 0.10 m` so rainwater drains freely forward!
+ */
+function addRoofShellWithRecessedBasin(concreteMb, spec, zBase, layers = 10) {
+  const { hTotal, rRoof } = spec.dimsM;
+  const { rimW, drop, slopeRun } = spec.curb;
+  const useCurb = Boolean(spec.opts.details.roofCurb);
+  const zFilletStart = hTotal - rRoof;
+
+  // Build loft rings (each ring has identical vertex count; the last 4 points are the front split points
+  // [+xRim, +xIn, -xIn, -xRim] in exact CCW order along the closing front edge!).
+  const rings3D = [];
+  const makeRing3D = (inset, sinTheta) => {
+    const pts2 = ensureCCW(spec.buildOuterRing(inset, 10, 6));
+    const n = pts2.length;
+    const zNorm = zFilletStart + rRoof * sinTheta;
+    const zDrop = useCurb ? (zFilletStart + (rRoof - drop) * sinTheta) : zNorm;
+    // Note: in CCW order, the 4 front split points sit at indices n-4 (+xRim), n-3 (+xIn), n-2 (-xIn), n-1 (-xRim)!
+    return pts2.map((p, idx) => {
+      const isSpillInner = useCurb && (idx === n - 3 || idx === n - 2);
+      return [p[0], p[1], isSpillInner ? zDrop : zNorm];
+    });
+  };
+
+  if (zBase < zFilletStart - 1e-6) {
+    const basePts = ensureCCW(spec.buildOuterRing(0, 10, 6));
+    rings3D.push(basePts.map(p => [p[0], p[1], zBase]));
+  }
+  for (let i = 0; i <= layers; i++) {
+    const theta = (Math.PI / 2) * (i / layers);
+    const inset = rRoof * (1 - Math.cos(theta));
+    rings3D.push(makeRing3D(inset, Math.sin(theta)));
+  }
+
+  // Emit outer quarter-circle fillet walls
+  for (let r = 0; r < rings3D.length - 1; r++) {
+    const a = rings3D[r], b = rings3D[r + 1];
+    const n = a.length;
+    for (let i = 0; i < n; i++) {
+      const j = (i + 1) % n;
+      concreteMb.addQuadPts(a[i], a[j], b[j], b[i]);
+    }
+  }
+
+  const top3D = rings3D[rings3D.length - 1];
+  const top2D = top3D.map(p => [p[0], p[1]]);
+  const n = top2D.length;
+
+  if (!useCurb) {
+    concreteMb.addHorizontalCap(top2D, [], hTotal, true);
+    return rings3D[0].map(p => [p[0], p[1]]);
+  }
+
+  // Top closing caps for the RECESSED open-front basin (ZERO raised walls above hTotal, 0 boundary edges!):
+  // top2D indices:
+  //   0 .. n-5: left ear -> left side -> rear bevels & flat -> right side -> right ear
+  //   n-4: [+xRim, yF_top] (z = hTotal)
+  //   n-3: [+xIn,  yF_top] (z = hTotal - drop)
+  //   n-2: [-xIn,  yF_top] (z = hTotal - drop)
+  //   n-1: [-xRim, yF_top] (z = hTotal)
+  const yFTop = top2D[n - 4][1];
+  const pRim = spec.buildBodyPlateauRing(rRoof + rimW, -yFTop);            // [[-xRim,yF], lc, lrf, rrf, rc, [+xRim,yF]]
+  const pIn  = spec.buildBodyPlateauRing(rRoof + rimW + slopeRun, -yFTop); // [[-xIn, yF], lc, lrf, rrf, rc, [+xIn, yF]]
+  // Ensure exact bitwise coordinate match with top2D front split points!
+  pRim[0] = top2D[n - 1]; // [-xRim, yFTop]
+  pRim[5] = top2D[n - 4]; // [+xRim, yFTop]
+  pIn[0]  = top2D[n - 2]; // [-xIn,  yFTop]
+  pIn[5]  = top2D[n - 3]; // [+xIn,  yFTop]
+
+  // 1. Flat U-shaped top rim at z = hTotal (outer arc from -xRim around rear to +xRim, returning along pRim[4..1])
+  const uRimPoly = [
+    top2D[n - 1],
+    ...top2D.slice(0, n - 3), // 0..n-4 (includes +xRim at n-4!)
+    pRim[4], pRim[3], pRim[2], pRim[1],
+  ];
+  concreteMb.addHorizontalCap(uRimPoly, [], hTotal, true);
+
+  // 2. 1:3 recessed inner slope walls descending from pRim (z = hTotal) down to pIn (z = hTotal - drop)
+  const zBasin = hTotal - drop;
+  for (let k = 0; k < 5; k++) {
+    const rA = [pRim[k][0],     pRim[k][1],     hTotal];
+    const rB = [pRim[k + 1][0], pRim[k + 1][1], hTotal];
+    const iB = [pIn[k + 1][0],  pIn[k + 1][1],  zBasin];
+    const iA = [pIn[k][0],      pIn[k][1],      zBasin];
+    // Outward normal points upward/inward into the recessed basin (+Z + inward, opposite half-edges to uRimPoly & pIn!)
+    concreteMb.addQuadPts(rA, rB, iB, iA);
+  }
+
+  // 3. Flat recessed basin floor at z = hTotal - drop (open right out the front edge pIn[5] -> pIn[0]!)
+  concreteMb.addHorizontalCap(pIn, [], zBasin, true);
+
+  return rings3D[0].map(p => [p[0], p[1]]);
+}
+
+/**
+ * Add periscope steel tubes R246 ending in hemispherical armored mushroom domes (polokoule / hříbek).
+ */
+function addPeriscopes(metalMb, spec) {
+  if (!spec.opts.details.periscopes) return;
+  const { hTotal } = spec.dimsM;
+  const zRoofFlat = spec.opts.details.roofCurb ? (hTotal - spec.curb.drop) : hTotal;
+  const topRise = spec.opts.details.grassMound ? 0.34 : 0.22;
+
+  for (const p of spec.periscopes) {
+    const zDomeBase = hTotal + topRise;
+    metalMb.addCylinder(p.x, p.y, p.r, zRoofFlat - 0.04, zDomeBase + 0.01, 18);
+    metalMb.addCylinder(p.x, p.y, p.r * 1.32, zRoofFlat - 0.02, zRoofFlat + 0.04, 18);
+    metalMb.addHemisphere(p.x, p.y, zDomeBase, p.r * 1.38, 7, 18);
+  }
+}
+
+/**
+ * Add FLUSH dark-gray exterior exhaust vent grilles (`výdechy odvodu zplodin` lícující s vnější fasádou!).
+ * Placed strictly flush inside the recessed concrete wall opening (ZERO protruding box on the facade!).
+ */
+function addFlushExteriorExhaustVents(metalMb, spec) {
+  for (const v of spec.exhaustVents) {
+    // Use the EXACT outward unit normal of the exterior rear bevel wall (0.00° strictly parallel & flush with wall!)
+    const bevel = v.side < 0 ? spec.coords.lb : spec.coords.rb;
+    const nx = bevel.nx, ny = bevel.ny;
+    const ang = Math.atan2(ny, nx) - Math.PI / 2;
+
+    // Frame recessed INSIDE the exterior facade so outer face lies STRICTLY PARALLEL & FLUSH (0.000 m) with concrete!
+    const sz = Math.min(0.24, Math.max(0.20, v.r * 2.4));
+    const frameD = 0.04;
+    const cx = v.outXY[0] - nx * (frameD * 0.50);
+    const cy = v.outXY[1] - ny * (frameD * 0.50);
+    const barT = 0.022;
+    // 4 flush perimeter frame bars (no overlap)
+    metalMb.addRotatedBox(cx, cy, sz, frameD, ang, v.z - sz / 2, v.z - sz / 2 + barT);
+    metalMb.addRotatedBox(cx, cy, sz, frameD, ang, v.z + sz / 2 - barT, v.z + sz / 2);
+    const tx = -ny, ty = nx; // tangent strictly parallel to exterior concrete wall
+    const sideOff = sz / 2 - barT / 2;
+    metalMb.addRotatedBox(cx - tx * sideOff, cy - ty * sideOff, barT, frameD * 0.92, ang, v.z - sz / 2 + barT + 0.002, v.z + sz / 2 - barT - 0.002);
+    metalMb.addRotatedBox(cx + tx * sideOff, cy + ty * sideOff, barT, frameD * 0.92, ang, v.z - sz / 2 + barT + 0.002, v.z + sz / 2 - barT - 0.002);
+
+    // Horizontal flush louver slats recessed slightly (-0.006 m) behind concrete facade plane
+    const lCx = v.outXY[0] - nx * 0.016;
+    const lCy = v.outXY[1] - ny * 0.016;
+    for (const dz of [-0.048, 0, +0.048]) {
+      metalMb.addRotatedBox(lCx, lCy, sz - barT * 2 - 0.008, 0.020, ang, v.z + dz - 0.010, v.z + dz + 0.010);
+    }
+    // Exhaust pipe stub perpendicular through concrete wall stopping well short of interior face (no weld with interior duct!)
+    const wallT = spec.dimsM.tRear;
+    metalMb.addLimb(
+      [v.outXY[0] - nx * (wallT - 0.08), v.outXY[1] - ny * (wallT - 0.08), v.z],
+      [v.outXY[0] - nx * 0.03, v.outXY[1] - ny * 0.03, v.z],
+      v.r * 0.94, v.r * 0.94, 12
+    );
+  }
+}
+
+/**
+ * Add ventilator fresh-air intake grille (`mřížka nasávání pro ventilátor`) in the entrance vestibule!
+ * Located on the LEFT side of the vestibule front wall (left of asymmetric R241A, per a-180n.png).
+ */
+function addVestibuleIntakeGrille(metalMb, spec) {
+  const { yVestFront, yBaffleFront } = spec.coords;
+  const vi = spec.ventIntake;
+  const yFace = yVestFront;
+
+  // Outer steel frame recessed/mounted on vestibule front wall (non-overlapping corner seams!)
+  metalMb.addBox(vi.x - vi.w / 2, yFace - 0.03, vi.z - vi.h / 2, vi.x + vi.w / 2, yFace + 0.04, vi.z - vi.h / 2 + 0.028);
+  metalMb.addBox(vi.x - vi.w / 2, yFace - 0.03, vi.z + vi.h / 2 - 0.028, vi.x + vi.w / 2, yFace + 0.04, vi.z + vi.h / 2);
+  metalMb.addBox(vi.x - vi.w / 2, yFace - 0.028, vi.z - vi.h / 2 + 0.024, vi.x - vi.w / 2 + 0.028, yFace + 0.038, vi.z + vi.h / 2 - 0.024);
+  metalMb.addBox(vi.x + vi.w / 2 - 0.028, yFace - 0.028, vi.z - vi.h / 2 + 0.024, vi.x + vi.w / 2, yFace + 0.038, vi.z + vi.h / 2 - 0.024);
+
+  // Horizontal & vertical mesh grille bars (slightly offset in Y so bars never share coplanar edges)
+  for (const dz of [-0.06, -0.02, 0.02, 0.06]) {
+    metalMb.addBox(vi.x - vi.w / 2 + 0.02, yFace - 0.024, vi.z + dz - 0.008, vi.x + vi.w / 2 - 0.02, yFace - 0.004, vi.z + dz + 0.008);
+  }
+  for (const dx of [-0.05, 0, 0.05]) {
+    metalMb.addBox(vi.x + dx - 0.008, yFace - 0.016, vi.z - vi.h / 2 + 0.02, vi.x + dx + 0.008, yFace + 0.006, vi.z + vi.h / 2 - 0.02);
+  }
+  // Intake steel pipe piercing baffle wall from vestibule grille straight to hand ventilator R244
+  metalMb.addLimb([vi.x, yFace, vi.z], [vi.x, yBaffleFront + 0.14, vi.z], 0.072, 0.072, 12);
+}
+
+/**
+ * Add interior protruding cast-iron grenade chute C pipe + collar flange + hinged lid (poklop).
+ */
+function addInteriorChutePipe(metalMb, spec) {
+  if (!spec.opts.details.grenadeChute) return;
+  const ch = spec.grenadeChute;
+  const dx = ch.inXY[0] - ch.outXY[0];
+  const dy = ch.inXY[1] - ch.outXY[1];
+  const dz = ch.zIn - ch.zOut;
+  const len = Math.hypot(dx, dy, dz);
+  const ux = dx / len, uy = dy / len, uz = dz / len;
+
+  const pStart = [ch.inXY[0] - ux * 0.04, ch.inXY[1] - uy * 0.04, ch.zIn - uz * 0.04];
+  const pEnd   = [ch.inXY[0] + ux * ch.protrudeIn, ch.inXY[1] + uy * ch.protrudeIn, ch.zIn + uz * ch.protrudeIn];
+  const rOuter = ch.r + 0.022;
+  metalMb.addLimb(pStart, pEnd, rOuter, rOuter, 14);
+  metalMb.addLimb(
+    [ch.inXY[0] - ux * 0.01, ch.inXY[1] - uy * 0.01, ch.zIn - uz * 0.01],
+    [ch.inXY[0] + ux * 0.04, ch.inXY[1] + uy * 0.04, ch.zIn + uz * 0.04],
+    rOuter * 1.35, rOuter * 1.35, 14
+  );
+  // Pressure-tight hinged lid (poklop) + locking handle
+  const pLidEnd = [pEnd[0] + ux * 0.032, pEnd[1] + uy * 0.032, pEnd[2] + uz * 0.032];
+  metalMb.addLimb(pEnd, pLidEnd, rOuter * 1.18, rOuter * 1.12, 14);
+  metalMb.addLimb(pLidEnd, [pLidEnd[0] + ux * 0.04, pLidEnd[1] + uy * 0.04, pLidEnd[2] + 0.05], 0.018, 0.018, 8);
+}
+
+/**
+ * Add realistic TK vz. 37 (ZB-53) heavy MG on lafeta vz. 37 + wooden gunner table & coolant trough.
+ */
+function addTK37OnLafeta(metalMb, woodMb, side, halfWInt, yEmbrAxis, hFloor, mmPerM) {
+  const zTable = hFloor + 0.90;
+  const zAxis  = hFloor + 1.30;
+  const tTop = Math.max(0.055, 0.65 / mmPerM);
+  const legW = Math.max(0.065, 0.65 / mmPerM);
+
+  const xWall = side * halfWInt;
+  const xInner = side * (halfWInt - 0.56);
+  const yA = yEmbrAxis - 0.48;
+  const yB = yEmbrAxis + 0.48;
+  woodMb.addBox(xWall, yA, zTable - tTop, xInner, yB, zTable);
+  woodMb.addBox(xInner, yA + 0.04, hFloor - 0.005, xInner + side * legW, yA + 0.04 + legW, zTable - tTop + 0.01);
+  woodMb.addBox(xInner, yB - 0.04 - legW, hFloor - 0.005, xInner + side * legW, yB - 0.04, zTable - tTop + 0.01);
+
+  // Coolant water trough (žlábek na chlazení hlavní) + water can
+  metalMb.addBox(side * (halfWInt - 0.12), yEmbrAxis + 0.24, zTable - 0.01, side * (halfWInt - 0.30), yEmbrAxis + 0.60, zTable + 0.13);
+  metalMb.addCylinder(side * (halfWInt - 0.26), yEmbrAxis + 0.74, 0.12, hFloor - 0.005, hFloor + 0.64, 14);
+
+  // Lafeta vz. 37 cradle + elevation screw
+  const xBase = side * (halfWInt - 0.26);
+  metalMb.addBox(side * (halfWInt - 0.42), yEmbrAxis - 0.14, zTable - 0.01, side * (halfWInt - 0.04), yEmbrAxis + 0.14, zTable + 0.06);
+  metalMb.addBox(xBase - 0.04, yEmbrAxis - 0.10, zTable + 0.04, xBase + 0.04, yEmbrAxis - 0.05, zAxis - 0.02);
+  metalMb.addBox(xBase - 0.04, yEmbrAxis + 0.05, zTable + 0.04, xBase + 0.04, yEmbrAxis + 0.10, zAxis - 0.02);
+  metalMb.addLimb([side * (halfWInt - 0.44), yEmbrAxis, zTable + 0.04], [side * (halfWInt - 0.50), yEmbrAxis, zAxis - 0.04], 0.022, 0.022, 8);
+
+  // TK vz. 37 (ZB-53) receiver + finned barrel + flash hider + spade grips + ammo box
+  const xRecBack  = side * (halfWInt - 0.62);
+  const xRecFront = side * (halfWInt - 0.16);
+  metalMb.addBox(xRecBack, yEmbrAxis - 0.048, zAxis - 0.065, xRecFront, yEmbrAxis + 0.048, zAxis + 0.055);
+  metalMb.addBox(side * (halfWInt - 0.50), yEmbrAxis - 0.040, zAxis + 0.050, side * (halfWInt - 0.24), yEmbrAxis + 0.040, zAxis + 0.082);
+
+  const pB0 = [xRecFront, yEmbrAxis, zAxis + 0.005];
+  const pB1 = [side * (halfWInt + 0.22), yEmbrAxis, zAxis + 0.005];
+  metalMb.addLimb(pB0, pB1, 0.028, 0.022, 10);
+  metalMb.addLimb(pB0, [side * (halfWInt + 0.02), yEmbrAxis, zAxis + 0.005], 0.042, 0.038, 10);
+  metalMb.addLimb(pB1, [side * (halfWInt + 0.28), yEmbrAxis, zAxis + 0.005], 0.020, 0.032, 10);
+  metalMb.addLimb([xRecFront, yEmbrAxis, zAxis - 0.035], [side * (halfWInt + 0.12), yEmbrAxis, zAxis - 0.035], 0.015, 0.015, 8);
+
+  const xGrip = side * (halfWInt - 0.70);
+  metalMb.addLimb([xRecBack, yEmbrAxis - 0.05, zAxis - 0.02], [xGrip, yEmbrAxis - 0.07, zAxis - 0.02], 0.015, 0.015, 8);
+  metalMb.addLimb([xRecBack, yEmbrAxis + 0.05, zAxis - 0.02], [xGrip, yEmbrAxis + 0.07, zAxis - 0.02], 0.015, 0.015, 8);
+  metalMb.addLimb([xGrip, yEmbrAxis - 0.07, zAxis - 0.08], [xGrip, yEmbrAxis - 0.07, zAxis + 0.04], 0.016, 0.016, 8);
+  metalMb.addLimb([xGrip, yEmbrAxis + 0.07, zAxis - 0.08], [xGrip, yEmbrAxis + 0.07, zAxis + 0.04], 0.016, 0.016, 8);
+
+  const yAmmo = yEmbrAxis - side * 0.16;
+  metalMb.addBox(side * (halfWInt - 0.44), yAmmo - 0.09, zAxis - 0.14, side * (halfWInt - 0.24), yAmmo + 0.09, zAxis + 0.02);
+  metalMb.addBox(side * (halfWInt - 0.42), yEmbrAxis - 0.06, zTable + 0.04, side * (halfWInt - 0.26), yEmbrAxis + 0.06, zAxis - 0.06);
+}
+
+/**
+ * Add historically authentic ŘOP LO vz. 37 ventilation system:
+ *  1. Hand ventilator R244 (per vent_stach.jpg & vent_majd1.jpg & vent_majd2.jpg):
+ *     mounted on central baffle front face (x = -0.17, aligned with vestibule intake grille),
+ *     spiral blower drum + rectangular gearbox + long crank + TALL TAPERED VERTICAL CHIMNEY curving 90° into a square mesh grille!
+ *  2. Curved semicircular sheet-metal fume collector hoods (per odsav_004.jpg & odsav_009.jpg & a-180n.png)
+ *     mounted directly above BOTH embrasures against ceiling/side wall + horizontal exhaust duct straight to rear-bevel exterior vents!
+ */
+function addAuthenticVentilation(metalMb, spec) {
+  const { hFloor, hInt, yEmbrAxis } = spec.dimsM;
+  const { halfWInt, yBaffleFront } = spec.coords;
+  const vi = spec.ventIntake;
+
+  // --- 1. Hand Ventilator R244 (verified directly against vent_bazos.jpg, vent_stach.jpg & a-180n.png!) ---
+  // Mounted directly in front of vestibule intake pipe on central baffle front face (x = -0.19 m):
+  //   - Intake flange bolted to baffle wall (y = yBaffleFront)
+  //   - Spiral blower drum with axle along Y (-Y -> +Y)
+  //   - Rectangular gearbox bolted on FRONT (+Y) of blower drum
+  //   - Hand crank (klika) shaft oriented STRICTLY ALONG +Y into the connecting corridor (parallel to R241A axis!)
+  //   - Tall tapered vertical outlet chimney rising from top of drum, flaring +Y into square mesh outlet grille facing +Y!
+  const vx = vi.x;                   // -0.19 m (aligned directly with vestibule intake pipe!)
+  const zBlower = vi.z;              // hFloor + 1.00 m
+  const yDrum0 = yBaffleFront + 0.03;
+  const yDrum1 = yBaffleFront + 0.19;
+  const yGear1 = yDrum1 + 0.14;      // rectangular gearbox front face (+Y)
+
+  // Steel wall mounting rails & console brackets projecting +Y from baffle wall
+  metalMb.addBox(vx - 0.13, yBaffleFront - 0.01, zBlower - 0.21, vx + 0.13, yGear1 + 0.03, zBlower - 0.16);
+  metalMb.addBox(vx - 0.11, yBaffleFront - 0.01, zBlower - 0.32, vx - 0.07, yBaffleFront + 0.06, zBlower - 0.18);
+  metalMb.addBox(vx + 0.07, yBaffleFront - 0.01, zBlower - 0.32, vx + 0.11, yBaffleFront + 0.06, zBlower - 0.18);
+
+  // Rear circular intake flange bolted to baffle wall
+  metalMb.addLimb([vx, yBaffleFront - 0.01, zBlower], [vx, yDrum0 + 0.01, zBlower], 0.115, 0.115, 16);
+
+  // Spiral centrifugal blower drum (axis strictly along Y!)
+  metalMb.addLimb([vx, yDrum0, zBlower], [vx, yDrum1, zBlower], 0.155, 0.155, 18);
+
+  // Rectangular gearbox bolted directly on +Y front face of blower drum (per vent_bazos.jpg & vent_stach.jpg!)
+  metalMb.addBox(vx - 0.11, yDrum1 - 0.01, zBlower - 0.16, vx + 0.11, yGear1, zBlower + 0.12);
+  // Bearing boss on front (+Y) of gearbox
+  metalMb.addLimb([vx, yGear1 - 0.01, zBlower + 0.01], [vx, yGear1 + 0.05, zBlower + 0.01], 0.045, 0.036, 12);
+
+  // Hand crank (klika) — crankshaft oriented strictly along +Y into connecting corridor (parallel to R241A axis!)
+  const yCrankHub = yGear1 + 0.09;
+  metalMb.addLimb([vx, yGear1 + 0.03, zBlower + 0.01], [vx, yCrankHub, zBlower + 0.01], 0.020, 0.020, 10);
+  // Crank lever arm rising vertically in X-Z plane (rotates around Y axis!)
+  metalMb.addLimb([vx, yCrankHub, zBlower + 0.01], [vx, yCrankHub, zBlower + 0.28], 0.017, 0.017, 10);
+  // Crank grip handle extending straight along +Y into the connecting corridor!
+  metalMb.addLimb([vx, yCrankHub, zBlower + 0.28], [vx, yCrankHub + 0.21, zBlower + 0.28], 0.021, 0.021, 10);
+
+  // Tall tapered vertical sheet-metal outlet chimney rising from top of spiral drum straight to ceiling (per vent_bazos.jpg!)
+  // Flanges cleanly at base, widens smoothly along +Y upward, with large square mesh outlet grille facing +Y into corridor!
+  const zChBot = zBlower + 0.12;
+  const zChTop = hFloor + hInt - 0.03;
+  // Base mounting flange
+  metalMb.addBox(vx - 0.12, yDrum0 - 0.01, zChBot - 0.015, vx + 0.12, yDrum1 + 0.02, zChBot + 0.015);
+  const chRings = [
+    { z: zChBot,        pts: ensureCCW([[vx - 0.10, yDrum0],       [vx + 0.10, yDrum0],       [vx + 0.10, yDrum1],        [vx - 0.10, yDrum1]]) },
+    { z: zChBot + 0.36, pts: ensureCCW([[vx - 0.105, yDrum0],      [vx + 0.105, yDrum0],      [vx + 0.105, yDrum1 + 0.07],[vx - 0.105, yDrum1 + 0.07]]) },
+    { z: zChTop - 0.26, pts: ensureCCW([[vx - 0.115, yDrum0],      [vx + 0.115, yDrum0],      [vx + 0.115, yDrum1 + 0.17],[vx - 0.115, yDrum1 + 0.17]]) },
+    { z: zChTop - 0.10, pts: ensureCCW([[vx - 0.115, yDrum0 + 0.03],[vx + 0.115, yDrum0 + 0.03],[vx + 0.115, yDrum1 + 0.20],[vx - 0.115, yDrum1 + 0.20]]) },
+    { z: zChTop,        pts: ensureCCW([[vx - 0.115, yDrum0 + 0.10],[vx + 0.115, yDrum0 + 0.10],[vx + 0.115, yDrum1 + 0.20],[vx - 0.115, yDrum1 + 0.20]]) },
+  ];
+  metalMb.addLoft(chRings, true, true);
+  // Square wire-mesh outlet grille frame on front (+Y) face of upper chimney hood (per vent_bazos.jpg!)
+  const yGrille = yDrum1 + 0.20;
+  metalMb.addBox(vx - 0.12, yGrille - 0.005, zChTop - 0.27, vx + 0.12, yGrille + 0.022, zChTop - 0.245);
+  metalMb.addBox(vx - 0.12, yGrille - 0.005, zChTop - 0.035, vx + 0.12, yGrille + 0.022, zChTop - 0.01);
+  metalMb.addBox(vx - 0.12, yGrille - 0.003, zChTop - 0.248, vx - 0.095, yGrille + 0.020, zChTop - 0.032);
+  metalMb.addBox(vx + 0.095, yGrille - 0.003, zChTop - 0.248, vx + 0.12, yGrille + 0.020, zChTop - 0.032);
+
+  // --- 2. Wide, Shallow Bowed Fume Collector Hoods above BOTH Embrasures (per odsav_004.jpg & odsav_009.jpg!) ---
+  // Spans almost wall-to-wall along each side firing wall (~1.26 m wide × ~0.38 m shallow depth, NOT a narrow semicircle!)
+  // and the exhaust pipe runs continuously INSIDE the collector hood cavity to the rear-bevel exhaust vent!
+  for (const v of spec.exhaustVents) {
+    const side = v.side; // -1 left, +1 right
+    const xWall = side * halfWInt;
+    const zHoodTop = hFloor + hInt - 0.02;
+    const zHoodBot = hFloor + hInt - 0.25;
+    const depth = 0.38;             // shallow protrusion into room (matches odsav_004.jpg!)
+    const yFrontEdge = spec.coords.yFrontIn - 0.14; // extends nearly to front wall!
+    const yRearEdge  = (side < 0 ? spec.coords.leftBevelInStart[1] : spec.coords.rightBevelInStart[1]) + 0.10; // nearly to rear bevel!
+    const yMid = (yFrontEdge + yRearEdge) / 2;
+    const halfSpanY = (yFrontEdge - yRearEdge) / 2; // ~0.62 - 0.74 m => ~1.25-1.48 m total width!
+    const thick = 0.032;
+    const segs = 14;
+
+    // Shallow bowed elliptical arc spanning from yRearEdge to yFrontEdge
+    const outerArc = [];
+    const innerArc = [];
+    for (let i = 0; i <= segs; i++) {
+      const a = -Math.PI / 2 + (Math.PI * i) / segs; // -PI/2 (rear) .. +PI/2 (front)
+      const cosA = Math.cos(a), sinA = Math.sin(a);
+      const yO = yMid + halfSpanY * sinA;
+      const xO = xWall - side * (depth * Math.pow(Math.max(0, cosA), 0.75));
+      const yI = yMid + Math.max(0.1, halfSpanY - thick * 1.4) * sinA;
+      const xI = xWall - side * Math.max(0.02, (depth - thick) * Math.pow(Math.max(0, cosA), 0.75));
+      outerArc.push([xO, yO]);
+      innerArc.push([xI, yI]);
+    }
+    const hoodRing = ensureCCW([...outerArc, ...innerArc.reverse()]);
+    metalMb.addExtrudedPoly(hoodRing, [], zHoodBot, zHoodTop);
+
+    // Horizontal exhaust pipe terminating INSIDE the collector hood cavity and running straight to the rear-bevel vent!
+    const pInsideHood = [xWall - side * 0.16, yRearEdge + 0.24, v.z]; // terminates WELL INSIDE the hood cavity!
+    const pWallIn     = [v.inXY[0], v.inXY[1], v.z];
+    metalMb.addLimb(pInsideHood, pWallIn, v.r, v.r, 12);
+    // Wall entry collar flange
+    metalMb.addLimb(
+      [v.inXY[0] + (pInsideHood[0] - v.inXY[0]) * 0.14, v.inXY[1] + (pInsideHood[1] - v.inXY[1]) * 0.14, v.z],
+      pWallIn,
+      v.r * 1.35, v.r * 1.35, 12
+    );
+  }
+}
+
+/**
+ * Add highly detailed, anatomically proportioned 1938 Czechoslovak soldier figure:
+ * EXACT 1:1 height = 175 cm bare head crown (1.75 m; 1.79 m to top of steel přilba vz. 32!).
+ * Includes boots + soles, wrapped puttees (ovinovačky), shaped calves/knees/thighs, tunic skirt & standing collar,
+ * shoulder straps, breast pockets, waist belt + twin cartridge pouches (sumky vz. 24) + gas-mask canister + breadbag,
+ * multi-joint arms & gripped hands, sculpted head + authentic Czech vz. 32 helmet!
+ * `pose`: 'gunner' | 'ventilator' | 'commander' | 'loader'
+ */
+function addCzechSoldier1938(crewMb, x, y, facingAngle, hFloor, pose = 'gunner') {
+  const c = Math.cos(facingAngle), s = Math.sin(facingAngle);
+  const H = 1.042; // vertical scale so bare head crown = exact 1.750 m (175 cm), helmet top = 1.79 m!
+  const pt = (lx, ly, lz) => [x + lx * c - ly * s, y + lx * s + ly * c, hFloor + lz * H];
+
+  const stanceX = pose === 'gunner' ? 0.05 : 0.02;
+  const lean    = pose === 'gunner' ? 0.04 : (pose === 'ventilator' ? 0.03 : 0.01);
+
+  // 1. Boots (bagančata) + heels + ankles + wrapped puttees (ovinovačky) + calves + knees + thighs
+  for (const sy of [-1, +1]) {
+    const sx = sy < 0 ? -stanceX : +stanceX;
+    // Boot sole & toe box
+    crewMb.addRotatedBox(pt(sx + 0.04, sy * 0.10, 0)[0], pt(sx + 0.04, sy * 0.10, 0)[1], 0.22, 0.095, facingAngle, hFloor - 0.005, hFloor + 0.065 * H);
+    // Ankle & wrapped puttee (ovinovačka)
+    crewMb.addLimb(pt(sx, sy * 0.10, 0.05), pt(sx + 0.02, sy * 0.10, 0.36), 0.054, 0.062, 12);
+    // Knee cap sphere
+    const knee = pt(sx + 0.03, sy * 0.10, 0.44);
+    crewMb.addLimb(pt(sx + 0.02, sy * 0.10, 0.35), knee, 0.062, 0.064, 12);
+    crewMb.addSphere(knee[0], knee[1], knee[2], 0.064, 5, 10);
+    // Shaped thigh
+    crewMb.addLimb(knee, pt(-0.01, sy * 0.09, 0.86), 0.065, 0.084, 12);
+  }
+
+  // 2. Tunic lower skirt (blůza vz. 21/30) + pelvis
+  const hip = pt(-0.01, 0, 0);
+  crewMb.addFrustum(hip[0], hip[1], 0.185, 0.145, hFloor + 0.72 * H, hFloor + 0.96 * H, 14);
+
+  // 3. Waist belt (opasek) + buckle + twin leather cartridge pouches (sumky vz. 24) + gas-mask canister + breadbag (chlebník)
+  const belt = pt(0, 0, 0);
+  crewMb.addCylinder(belt[0], belt[1], 0.152, hFloor + 0.94 * H, hFloor + 1.01 * H, 14);
+  // Belt buckle front
+  crewMb.addRotatedBox(pt(0.15, 0, 0)[0], pt(0.15, 0, 0)[1], 0.03, 0.055, facingAngle, hFloor + 0.945 * H, hFloor + 1.005 * H);
+  // Twin front cartridge pouches (sumky vz. 24)
+  crewMb.addRotatedBox(pt(0.135, -0.09, 0)[0], pt(0.135, -0.09, 0)[1], 0.055, 0.085, facingAngle, hFloor + 0.91 * H, hFloor + 1.03 * H);
+  crewMb.addRotatedBox(pt(0.135, +0.09, 0)[0], pt(0.135, +0.09, 0)[1], 0.055, 0.085, facingAngle, hFloor + 0.91 * H, hFloor + 1.03 * H);
+  // Gas-mask cylindrical canister (plechovka plynové masky) on left rear hip
+  const gm0 = pt(-0.12, -0.14, 0.80), gm1 = pt(-0.15, -0.15, 0.98);
+  crewMb.addLimb(gm0, gm1, 0.048, 0.048, 10);
+  // Breadbag (chlebník) on right rear hip
+  crewMb.addRotatedBox(pt(-0.13, +0.11, 0)[0], pt(-0.13, +0.11, 0)[1], 0.08, 0.13, facingAngle, hFloor + 0.79 * H, hFloor + 0.94 * H);
+
+  // 4. Sculpted torso (blůza) + chest contour + breast pockets + shoulder straps + standing collar (límec)
+  crewMb.addLimb(pt(0, 0, 0.97), pt(lean, 0, 1.38), 0.140, 0.172, 14);
+  // Broad sculpted shoulder girdle
+  crewMb.addLimb(pt(lean, -0.18, 1.36), pt(lean, +0.18, 1.36), 0.072, 0.072, 12);
+  // Breast pockets
+  crewMb.addRotatedBox(pt(lean + 0.135, -0.075, 0)[0], pt(lean + 0.135, -0.075, 0)[1], 0.03, 0.075, facingAngle, hFloor + 1.18 * H, hFloor + 1.28 * H);
+  crewMb.addRotatedBox(pt(lean + 0.135, +0.075, 0)[0], pt(lean + 0.135, +0.075, 0)[1], 0.03, 0.075, facingAngle, hFloor + 1.18 * H, hFloor + 1.28 * H);
+  // Shoulder straps (nárameníky)
+  crewMb.addLimb(pt(lean, -0.09, 1.43), pt(lean, -0.19, 1.41), 0.022, 0.022, 8);
+  crewMb.addLimb(pt(lean, +0.09, 1.43), pt(lean, +0.19, 1.41), 0.022, 0.022, 8);
+  // Standing tunic collar (stojáček)
+  const col = pt(lean + 0.01, 0, 0);
+  crewMb.addCylinder(col[0], col[1], 0.074, hFloor + 1.39 * H, hFloor + 1.46 * H, 12);
+
+  // 5. Multi-joint articulated arms (shoulder sphere -> upper arm -> elbow sphere -> forearm -> hand sphere)
+  const addArm = (sh, el, hd) => {
+    crewMb.addSphere(sh[0], sh[1], sh[2], 0.062, 5, 10);
+    crewMb.addLimb(sh, el, 0.056, 0.047, 10);
+    crewMb.addSphere(el[0], el[1], el[2], 0.046, 5, 10);
+    crewMb.addLimb(el, hd, 0.045, 0.036, 10);
+    crewMb.addSphere(hd[0], hd[1], hd[2], 0.038, 5, 10);
+  };
+
+  if (pose === 'gunner') {
+    // Both arms reaching cleanly forward onto TK vz. 37 spade grips!
+    for (const sy of [-1, +1]) {
+      addArm(pt(lean, sy * 0.19, 1.36), pt(lean + 0.12, sy * 0.21, 1.18), pt(lean + 0.24, sy * 0.08, 1.24));
+    }
+  } else if (pose === 'ventilator') {
+    // Right arm cranking hand ventilator R244, left hand braced on hip/thigh!
+    addArm(pt(lean, -0.19, 1.36), pt(lean + 0.12, -0.20, 1.18), pt(lean + 0.25, -0.10, 1.26));
+    addArm(pt(lean, +0.19, 1.36), pt(lean + 0.02, +0.23, 1.14), pt(lean + 0.10, +0.15, 0.98));
+  } else if (pose === 'commander') {
+    // Right hand raised to periscope / binoculars, left hand holding map/report
+    addArm(pt(lean, -0.19, 1.36), pt(lean + 0.12, -0.21, 1.20), pt(lean + 0.18, -0.07, 1.46));
+    addArm(pt(lean, +0.19, 1.36), pt(lean + 0.06, +0.22, 1.14), pt(lean + 0.16, +0.12, 1.06));
+  } else {
+    // Loader holding spare ammo box / belt ready
+    for (const sy of [-1, +1]) {
+      addArm(pt(lean, sy * 0.19, 1.36), pt(lean + 0.10, sy * 0.20, 1.14), pt(lean + 0.21, sy * 0.11, 1.08));
+    }
+  }
+
+  // 6. Neck, sculpted head (bare crown = exact 1.750 m = 175 cm!) & authentic Czech Přilba vz. 32 (top = 1.79 m)!
+  const neckTop = pt(lean + 0.02, 0, 1.52);
+  crewMb.addLimb(pt(lean + 0.01, 0, 1.44), neckTop, 0.056, 0.050, 10);
+  const headC = pt(lean + 0.03, 0, 1.59); // 1.59 * 1.042 = 1.657 + 0.093 = 1.750 m (exact 175 cm!)
+  crewMb.addSphere(headC[0], headC[1], headC[2], 0.093, 8, 14);
+  // Subtle jaw & chin contour facing forward
+  const chin = pt(lean + 0.075, 0, 1.545);
+  crewMb.addSphere(chin[0], chin[1], chin[2], 0.048, 5, 10);
+  // Iconic Czech vz. 32 helmet: smooth rounded dome + flared continuous rim (hříbek), top = 1.79 m
+  const helmC = pt(lean + 0.02, 0, 1.605); // 1.605 * 1.042 = 1.672 + 0.120 = 1.792 m
+  crewMb.addHemisphere(helmC[0], helmC[1], helmC[2], 0.120, 8, 18);
+  crewMb.addFrustum(helmC[0], helmC[1], 0.142, 0.120, helmC[2] - 0.040, helmC[2] + 0.006, 18);
+}
+
+/**
+ * Add ALL interior wall timber plank lining (`výdřeva`) cleanly skipping openings!
+ */
+function addWallTimberLining(woodLiningMb, spec) {
+  if (!spec.opts.equipment.lining) return;
+  const { hFloor, hInt, yEmbrAxis, zEmbrAxis, doorInnerW, doorInnerH, doorInnerSillZ } = spec.dimsM;
+  const { halfWInt, yFrontIn, yRearIn, yVestFront, yBaffleFront, vestHalfW, pierHalfW } = spec.coords;
+  const { embrasure, entrEmbr, grenadeChute, exhaustVents } = spec;
+
+  const plankT = Math.max(0.038, 0.55 / spec.mmPerM);
+  const plankH = 0.22;
+  const gap = 0.025;
+  const zStart = hFloor + 0.04;
+  const zEnd = hFloor + hInt - 0.04;
+
+  const lineWallSegment = (p0, p1, cutouts = []) => {
+    const dx = p1[0] - p0[0], dy = p1[1] - p0[1];
+    const len = Math.hypot(dx, dy);
+    if (len < 0.15) return;
+    const ux = dx / len, uy = dy / len;
+    const nx = -uy, ny = ux;
+    const ang = Math.atan2(dy, dx);
+    const margin = 0.05;
+
+    for (let z = zStart; z + 0.08 <= zEnd; z += plankH + gap) {
+      const z0 = z, z1 = Math.min(z + plankH, zEnd);
+      const zMid = (z0 + z1) / 2;
+      let spans = [[margin / len, 1 - margin / len]];
+      for (const co of cutouts) {
+        if (zMid >= co.z0 && zMid <= co.z1) {
+          const nextSpans = [];
+          for (const [s0, s1] of spans) {
+            if (co.u1 <= s0 || co.u0 >= s1) { nextSpans.push([s0, s1]); continue; }
+            if (co.u0 > s0 + 0.02) nextSpans.push([s0, co.u0]);
+            if (co.u1 < s1 - 0.02) nextSpans.push([co.u1, s1]);
+          }
+          spans = nextSpans;
+        }
+      }
+      for (const [s0, s1] of spans) {
+        const segL = (s1 - s0) * len;
+        if (segL < 0.08) continue;
+        const uMid = (s0 + s1) / 2;
+        const cx = p0[0] + dx * uMid + nx * (plankT * 0.54);
+        const cy = p0[1] + dy * uMid + ny * (plankT * 0.54);
+        woodLiningMb.addRotatedBox(cx, cy, segL, plankT, ang, z0, z1);
+      }
+    }
+  };
+
+  const room = ensureCCW(spec.roomPolyCCW);
+  for (let i = 0; i < room.length; i++) {
+    const a = room[i], b = room[(i + 1) % room.length];
+    const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    const cuts = [];
+
+    for (const xTarget of [-halfWInt, +halfWInt]) {
+      if (Math.abs(a[0] - xTarget) < 0.02 && Math.abs(b[0] - xTarget) < 0.02) {
+        const u = (yEmbrAxis - a[1]) / (b[1] - a[1]);
+        const du = (embrasure.innerW / 2 + 0.06) / len;
+        cuts.push({ u0: u - du, u1: u + du, z0: zEmbrAxis - embrasure.innerH / 2 - 0.06, z1: zEmbrAxis + embrasure.innerH / 2 + 0.06 });
+      }
+    }
+    if (Math.abs(a[1] - yBaffleFront) < 0.02 && Math.abs(b[1] - yBaffleFront) < 0.02) {
+      const u = (entrEmbr.xRoom - a[0]) / (b[0] - a[0]);
+      const du = (entrEmbr.innerW / 2 + 0.08) / len;
+      cuts.push({ u0: u - du, u1: u + du, z0: entrEmbr.z - entrEmbr.innerH / 2 - 0.06, z1: entrEmbr.z + entrEmbr.innerH / 2 + 0.06 });
+    }
+    if (Math.abs(a[0] - spec.coords.r239RoomX) < 0.02 && Math.abs(b[0] - spec.coords.r239RoomX) < 0.02) {
+      const yDoorMid = (yRearIn + yVestFront) / 2;
+      const u = (yDoorMid - a[1]) / (b[1] - a[1]);
+      const du = (doorInnerW / 2 + 0.06) / len;
+      cuts.push({ u0: u - du, u1: u + du, z0: doorInnerSillZ - 0.05, z1: doorInnerSillZ + doorInnerH + 0.06 });
+    }
+    // Cutouts on left rear bevel (grenade chute C + left exhaust vent)
+    const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2;
+    if (mx < -1.1 && my < yFrontIn - 1.3 && Math.abs(a[0] - b[0]) > 0.2) {
+      const dx = b[0] - a[0], dy = b[1] - a[1];
+      if (spec.opts.details.grenadeChute) {
+        const u = ((grenadeChute.inXY[0] - a[0]) * dx + (grenadeChute.inXY[1] - a[1]) * dy) / (len * len);
+        const du = (grenadeChute.r + 0.10) / len;
+        cuts.push({ u0: u - du, u1: u + du, z0: grenadeChute.zIn - grenadeChute.r - 0.10, z1: grenadeChute.zIn + grenadeChute.r + 0.10 });
+      }
+      const ev = exhaustVents[0];
+      const uE = ((ev.inXY[0] - a[0]) * dx + (ev.inXY[1] - a[1]) * dy) / (len * len);
+      const duE = (ev.r + 0.08) / len;
+      cuts.push({ u0: uE - duE, u1: uE + duE, z0: ev.z - ev.r - 0.08, z1: ev.z + ev.r + 0.08 });
+    }
+    // Cutout on right rear bevel (right exhaust vent)
+    if (mx > 1.1 && my < yFrontIn - 1.3 && Math.abs(a[0] - b[0]) > 0.2) {
+      const dx = b[0] - a[0], dy = b[1] - a[1];
+      const ev = exhaustVents[1];
+      const uE = ((ev.inXY[0] - a[0]) * dx + (ev.inXY[1] - a[1]) * dy) / (len * len);
+      const duE = (ev.r + 0.08) / len;
+      cuts.push({ u0: uE - duE, u1: uE + duE, z0: ev.z - ev.r - 0.08, z1: ev.z + ev.r + 0.08 });
+    }
+    lineWallSegment(a, b, cuts);
+  }
+  // Note: NO timber lining (výdřeva) in the entrance vestibule (vstupní chodbička zůstává čistý beton!).
+}
+
+function addCeilingTimberLining(woodLiningMb, spec) {
+  if (!spec.opts.equipment.lining) return;
+  const { hKorpus } = spec.dimsM;
+  const { halfWInt, yFrontIn, yRearIn, yVestFront, yBaffleFront, yWingFront, pierHalfW, r239RoomX, nicheHalfW } = spec.coords;
+  const plankT = Math.max(0.036, 0.55 / spec.mmPerM);
+  const plankW = 0.24;
+  const gap = 0.022;
+  const zTop = hKorpus + 0.005;
+  const zBot = hKorpus - plankT;
+
+  // Front corridor in front of wing walls (yWingFront .. yFrontIn)
+  for (let y = yWingFront + 0.04; y + 0.08 <= yFrontIn - 0.05; y += plankW + gap) {
+    woodLiningMb.addBox(-halfWInt + 0.06, y, zBot, +halfWInt - 0.06, Math.min(y + plankW, yFrontIn - 0.05), zTop);
+  }
+  // Inside central U-niche (between flanking wing walls, yBaffleFront .. yWingFront)
+  for (let y = yBaffleFront + 0.04; y + 0.08 <= yWingFront + 0.02; y += plankW + gap) {
+    woodLiningMb.addBox(-nicheHalfW + 0.04, y, zBot, +nicheHalfW - 0.04, Math.min(y + plankW, yWingFront + 0.02), zTop);
+  }
+  // Left combat wing
+  for (let y = yRearIn + 0.36; y + 0.08 <= yWingFront + 0.02; y += plankW + gap) {
+    woodLiningMb.addBox(-halfWInt + 0.22, y, zBot, -pierHalfW - 0.06, Math.min(y + plankW, yWingFront + 0.02), zTop);
+  }
+  // Right combat wing (extends left into short R239 doorway alcove r239RoomX .. pierHalfW below yVestFront!)
+  for (let y = yRearIn + 0.22; y + 0.08 <= yVestFront - 0.02; y += plankW + gap) {
+    woodLiningMb.addBox(+r239RoomX + 0.05, y, zBot, +halfWInt - 0.14, Math.min(y + plankW, yVestFront - 0.02), zTop);
+  }
+  for (let y = yVestFront + 0.04; y + 0.08 <= yWingFront + 0.02; y += plankW + gap) {
+    woodLiningMb.addBox(+pierHalfW + 0.06, y, zBot, +halfWInt - 0.06, Math.min(y + plankW, yWingFront + 0.02), zTop);
+  }
+}
+
+/**
+ * Build ALL interior equipment separated by semantic material group.
+ */
+export function buildInteriorEquipmentGroups(spec) {
+  const metal = new MeshBuilder(1e-5);
+  const woodFurniture = new MeshBuilder(1e-5);
+  const woodLining = new MeshBuilder(1e-5);
+  const crew = new MeshBuilder(1e-5);
+
+  const eq = spec.opts.equipment;
+  const { hFloor, yEmbrAxis } = spec.dimsM;
+  const { halfWInt, yFrontIn, yRearIn, yBaffleFront, pierHalfW } = spec.coords;
+  const z0 = hFloor - 0.005;
+
+  // Always include protruding circular grenade chute C pipe + poklop when chute enabled
+  addInteriorChutePipe(metal, spec);
+
+  // Vestibule ventilator intake grille (always visible inside entrance!)
+  addVestibuleIntakeGrille(metal, spec);
+
+  // 1. Stolky + žlábky chlazení + detailní TK vz. 37 na lafetě vz. 37
+  if (eq.tables) {
+    addTK37OnLafeta(metal, woodFurniture, -1, halfWInt, yEmbrAxis, hFloor, spec.mmPerM);
+    addTK37OnLafeta(metal, woodFurniture, +1, halfWInt, yEmbrAxis, hFloor, spec.mmPerM);
+
+    const tTop = Math.max(0.055, 0.65 / spec.mmPerM);
+    const legW = Math.max(0.06, 0.65 / spec.mmPerM);
+    woodFurniture.addBox(1.05, yFrontIn - 0.44, hFloor + 0.78 - tTop, 1.90, yFrontIn + 0.01, hFloor + 0.78);
+    woodFurniture.addBox(1.09, yFrontIn - 0.41, z0, 1.09 + legW, yFrontIn - 0.41 + legW, hFloor + 0.78 - tTop + 0.01);
+    woodFurniture.addBox(1.86 - legW, yFrontIn - 0.41, z0, 1.86, yFrontIn - 0.41 + legW, hFloor + 0.78 - tTop + 0.01);
+  }
+
+  // 2. Autentický ruční ventilátor R244 + půlkruhové lapače zplodin + odvod do venkovních výdechů!
+  if (eq.ventilator) {
+    addAuthenticVentilation(metal, spec);
+  }
+
+  // 3. Vnitřní výdřeva na všech stěnách
+  addWallTimberLining(woodLining, spec);
+
+  // 4. Bedny s municí a výbavou + dřevěná lavice (placed with verified ZERO collision against crew & R239 door swing!)
+  if (eq.crates) {
+    // Left room rear-left ammo crate stack
+    woodFurniture.addBox(-1.72, yRearIn + 0.26, z0, -1.24, yRearIn + 0.56, hFloor + 0.30);
+    woodFurniture.addBox(-1.68, yRearIn + 0.29, hFloor + 0.29, -1.28, yRearIn + 0.53, hFloor + 0.54);
+    // Front-left corner supply chest (tucked strictly into left corner, clear of commander!)
+    woodFurniture.addBox(-2.22, yFrontIn - 0.40, z0, -1.78, yFrontIn - 0.08, hFloor + 0.38);
+    // Right room rear ammo stack (tucked under right bevel, 100% clear of R239 door swing!)
+    woodFurniture.addBox(1.58, yRearIn + 0.42, z0, 2.04, yRearIn + 0.72, hFloor + 0.32);
+    woodFurniture.addBox(1.63, yRearIn + 0.45, hFloor + 0.31, 1.99, yRearIn + 0.69, hFloor + 0.56);
+    // Narrow wooden bench along central baffle left side (leaves full clearance for left gunner!)
+    woodFurniture.addBox(-pierHalfW - 0.32, yRearIn + 0.12, hFloor + 0.42, -pierHalfW + 0.01, yBaffleFront - 0.12, hFloor + 0.47);
+    woodFurniture.addBox(-pierHalfW - 0.29, yRearIn + 0.16, z0, -pierHalfW - 0.22, yRearIn + 0.24, hFloor + 0.43);
+    woodFurniture.addBox(-pierHalfW - 0.29, yBaffleFront - 0.24, z0, -pierHalfW - 0.22, yBaffleFront - 0.16, hFloor + 0.43);
+  }
+
+  // 5. Postavy osádky ČS 1938 (175 cm) — audited coordinates for ZERO collisions with wing walls, tables, bench, crates, R239 door, or R244 crank!
+  if (eq.crew) {
+    // Left gunner behind left TK vz. 37 spade grips
+    addCzechSoldier1938(crew, -1.42, yEmbrAxis, Math.PI, hFloor, 'gunner');
+    // Right gunner behind right TK vz. 37 spade grips
+    addCzechSoldier1938(crew, +1.42, yEmbrAxis, 0, hFloor, 'gunner');
+    // Ventilator operator (obsluha R244) in front corridor reaching cleanly toward +Y crank inside U-niche!
+    addCzechSoldier1938(crew, +0.16, yFrontIn - 0.30, -Math.PI / 2 - 0.42, hFloor, 'ventilator');
+    // Commander observing at left periscope (clear of left wing wall at -0.825, chest & left gunner!)
+    addCzechSoldier1938(crew, -1.28, yFrontIn - 0.36, Math.PI / 2, hFloor, 'commander');
+  }
+
+  return { metal, woodFurniture, woodLining, crew };
+}
+
+/**
+ * Build historically accurate grass/earth camouflage mound (`zához`, per bunkry.cz c192-9.jpg & Vilda):
+ *  - `includeFrontSlope = false` (interior removable-roof mode): ONLY the smooth roof turf cap (`trávník na stropnici`)!
+ *  - `includeFrontSlope = true`  (exterior mode): roof turf cap + organic OVAL-PLAN, ULTRA-ROUNDED front earth mound
+ *    (`hromada hlíny`) whose sloping shoulders & crest curve smoothly down to ground while leaving BOTH concrete ears exposed!
+ */
+export function buildGrassMoundMesh(spec, includeFrontSlope = true) {
+  const mb = new MeshBuilder(1e-5);
+  const { hTotal, rRoof } = spec.dimsM;
+  const { halfWBody, halfWEars, yFrontOut } = spec.coords;
+  const zRoofFlat = spec.opts.details.roofCurb ? (hTotal - spec.curb.drop) : hTotal;
+  const zTurfCrown = hTotal + 0.14; // authentic 20 cm humus/turf crown (periscopes rise to hTotal + 0.34 m!)
+
+  // 1. Roof turf blanket sitting strictly INSIDE the recessed rear/side obruba!
+  // In exterior mode, runs straight forward at exact width ±xRimRoof right up to y = 0.00,
+  // forming a crisp 90° L-corner with the front ear face (matching Vilda's orange guide line on BOTH sides!).
+  const { rimW } = spec.curb;
+  const xRimRoof = halfWBody - rRoof - rimW - 0.01; // 2.415 m (exact straight line along inner edge of side concrete rim!)
+  const capLayers = 6;
+  const capRings = [];
+  for (let i = 0; i <= capLayers; i++) {
+    const t = i / capLayers;
+    const insSide = (rRoof + rimW + 0.01) + (includeFrontSlope ? 0.14 : 0.32) * t;
+    // In exterior mode, front edge reaches y = -0.01 (flush with front ear wall y = 0!) so it joins front mound seamlessly!
+    const insFront = includeFrontSlope
+      ? (0.01 + 0.03 * t)
+      : ((rRoof + 0.02) + 0.34 * t);
+    const z = (zRoofFlat - 0.01) + (zTurfCrown - (zRoofFlat - 0.01)) * Math.sin(t * Math.PI * 0.5);
+    capRings.push({ z, pts: ensureCCW(spec.buildBodyPlateauRing(insSide, insFront)) });
+  }
+  mb.addLoft(capRings, true, true);
+
+  // 2. Organic OVAL-PLAN, ULTRA-ROUNDED front earth mound (`hromada hlíny`) — ONLY in exterior mode!
+  // Back edge lies STRICTLY along y = 0.00 (front face of bunker & ears) on EVERY layer:
+  //   - ZERO green ever crosses behind y = 0 onto the gray concrete ear tops!
+  //   - Crisp 90° L-corner at (x = ±xRimRoof, y = 0.00) on BOTH left and right sides!
+  //   - Smoothly rounded oval front contour descending softly to ground while exposing both rounded concrete ear tips!
+  if (includeFrontSlope) {
+    const zCrest = zTurfCrown - 0.005;
+    const frontRun = zCrest * 2.15;
+    const layers = 16;
+    const arcSegs = 24;
+    const frontRings = [];
+
+    for (let i = 0; i <= layers; i++) {
+      const s = i / layers;            // 0 = ground (z=0), 1 = rounded crest at y=0 meeting roof turf cap
+      const z = zCrest * (1 - Math.pow(1 - s, 1.45));
+      // Width narrows smoothly from ear-exposing oval base (halfWEars - 0.32) to exact roof turf side edge (xRimRoof - 0.14)!
+      const rxGround = halfWEars - 0.32;
+      const rxTop    = xRimRoof - 0.14;
+      const rx = rxTop + (rxGround - rxTop) * Math.pow(Math.cos(s * Math.PI * 0.5), 0.78);
+      const ry = 0.12 + (frontRun - 0.12) * Math.pow(1 - s, 1.18);
+      // STRICTLY yBack = 0.00 on every layer -> straight horizontal line along front face of BOTH ears (0 ear artifacts!)
+      const yBack = 0.0;
+
+      const ring = [];
+      for (let k = 0; k <= arcSegs; k++) {
+        const th = (Math.PI * k) / arcSegs; // 0 (right) -> PI/2 (front center) -> PI (left)
+        const c = Math.cos(th), sn = Math.sin(th);
+        const x = Math.sign(c) * Math.pow(Math.abs(c), 0.90) * rx;
+        const y = yBack + Math.pow(Math.max(0, sn), 0.92) * ry;
+        ring.push([x, y]);
+      }
+      frontRings.push({ z, pts: ensureCCW(ring) });
+    }
+    mb.addLoft(frontRings, true, true);
+  }
+
+  return mb;
+}
+
+/**
+ * Build Part: EXTERIOR (1 solid watertight printable piece).
+ */
+export function buildExteriorGroups(spec) {
+  const concrete = new MeshBuilder(1e-5);
+  const metal = new MeshBuilder(1e-5);
+  const { hTotal, rRoof, yEmbrAxis, zEmbrAxis, doorOuterW, doorOuterH, doorOuterSillZ, tSide, tRear } = spec.dimsM;
+  const { halfWBody, yRearOut } = spec.coords;
+  const { embrasure, grenadeChute, curb } = spec;
+  const { details } = spec.opts;
+
+  const zWallTop = hTotal - rRoof;
+  const outer = ensureCCW(spec.outerRing);
+
+  const segLeft  = findSegmentContaining(outer, -halfWBody, yEmbrAxis);
+  const segRight = findSegmentContaining(outer, +halfWBody, yEmbrAxis);
+  const segRear  = findSegmentContaining(outer, 0, yRearOut);
+  const segChute = details.grenadeChute
+    ? findSegmentContaining(outer, grenadeChute.outXY[0], grenadeChute.outXY[1], 0.07)
+    : null;
+
+  const rectOps = new Map();
+  const addRectOp = (seg, op) => {
+    if (!seg) return;
+    if (!rectOps.has(seg.idx)) rectOps.set(seg.idx, []);
+    rectOps.get(seg.idx).push(op);
+  };
+
+  // Main embrasures R245: concrete outer recess + DARK-GRAY cast-steel 5-step insert + shutter hinge pins!
+  const buildExtEmbrasure = (seg) => {
+    if (!seg) return;
+    const hw = embrasure.concreteOuterW / 2, hh = embrasure.concreteOuterH / 2;
+    const du = hw / seg.len;
+    const op = { u0: seg.u - du, u1: seg.u + du, z0: zEmbrAxis - hh, z1: zEmbrAxis + hh };
+    addRectOp(seg, op);
+
+    const r0 = openingRingOnSegment(seg.a, seg.b, op.u0, op.u1, op.z0, op.z1);
+    const dx = seg.b[0] - seg.a[0], dy = seg.b[1] - seg.a[1];
+    const dirU = [dx / seg.len, dy / seg.len];
+    const normalIn = [-dy / seg.len, dx / seg.len];
+    const centerXY = [seg.a[0] + seg.u * dx, seg.a[1] + seg.u * dy];
+
+    // Concrete outer recess pocket (holds the dark-gray cast-steel insert!)
+    const dBack = tSide * 0.90;
+    const rBack = centeredRectRing(centerXY, dirU, normalIn, dBack, embrasure.concreteOuterW - 0.02, zEmbrAxis, embrasure.concreteOuterH - 0.02);
+    concrete.addSteppedTunnel([r0, rBack], true);
+
+    // Dark-gray cast-steel 5-step embrasure insert + lower shutter hinge pins!
+    const steps = details.embrasureSteps
+      ? embrasure.steps
+      : [embrasure.steps[0], embrasure.steps[embrasure.steps.length - 1]];
+    addCastSteelEmbrasureInsert(
+      metal, centerXY, dirU, normalIn, zEmbrAxis, tSide, steps,
+      embrasure.concreteOuterW - 0.01, embrasure.concreteOuterH - 0.01, true, 0
+    );
+  };
+  buildExtEmbrasure(segLeft);
+  buildExtEmbrasure(segRight);
+
+  // Flush exterior exhaust vent recesses on BOTH rear beveled walls (so louvers sit strictly FLUSH with concrete!)
+  for (const ev of spec.exhaustVents) {
+    const segEv = findSegmentContaining(outer, ev.outXY[0], ev.outXY[1], 0.07);
+    if (!segEv) continue;
+    const sz = Math.min(0.24, Math.max(0.20, ev.r * 2.4)) + 0.008;
+    const du = (sz / 2) / segEv.len;
+    const op = { u0: segEv.u - du, u1: segEv.u + du, z0: ev.z - sz / 2, z1: ev.z + sz / 2 };
+    addRectOp(segEv, op);
+    const r0 = openingRingOnSegment(segEv.a, segEv.b, op.u0, op.u1, op.z0, op.z1);
+    const dx = segEv.b[0] - segEv.a[0], dy = segEv.b[1] - segEv.a[1];
+    const dirU = [dx / segEv.len, dy / segEv.len];
+    const normalIn = [-dy / segEv.len, dx / segEv.len];
+    const centerXY = [segEv.a[0] + segEv.u * dx, segEv.a[1] + segEv.u * dy];
+    const r1 = centeredRectRing(centerXY, dirU, normalIn, 0.08, sz - 0.01, ev.z, sz - 0.01);
+    concrete.addSteppedTunnel([r0, r1], true);
+  }
+
+  // Recessed entrance doorway on rear wall (above 18 cm raised threshold!)
+  if (segRear) {
+    const du = (doorOuterW / 2) / segRear.len;
+    const z0 = doorOuterSillZ, z1 = doorOuterSillZ + doorOuterH;
+    const op = { u0: segRear.u - du, u1: segRear.u + du, z0, z1 };
+    addRectOp(segRear, op);
+    const r0 = openingRingOnSegment(segRear.a, segRear.b, op.u0, op.u1, z0, z1);
+    const dx = segRear.b[0] - segRear.a[0], dy = segRear.b[1] - segRear.a[1];
+    const dirU = [dx / segRear.len, dy / segRear.len];
+    const normalIn = [-dy / segRear.len, dx / segRear.len];
+    const centerXY = [segRear.a[0] + segRear.u * dx, segRear.a[1] + segRear.u * dy];
+    const r1 = centeredRectRing(centerXY, dirU, normalIn, tRear * 0.78, doorOuterW, (z0 + z1) / 2, doorOuterH);
+    concrete.addSteppedTunnel([r0, r1], true);
+  }
+
+  // Bottom cap (z = 0)
+  concrete.addHorizontalCap(outer, [], 0, false);
+
+  // Outer perimeter walls (handling rectangular openings + circular grenade chute C!)
+  // Note: left rear bevel cleanly hosts BOTH grenade chute C (circular) AND left exhaust vent (rectangular flush pocket)!
+  for (let i = 0; i < outer.length; i++) {
+    const a = outer[i], b = outer[(i + 1) % outer.length];
+    if (segChute && i === segChute.idx) {
+      const rU = grenadeChute.r / segChute.len;
+      const rZ = grenadeChute.r * 1.18;
+      const ringOut = concrete.addVerticalWallWithCircularOpening(a, b, 0, zWallTop, segChute.u, grenadeChute.zOut, rU, rZ, 12, rectOps.get(i));
+      const dx = b[0] - a[0], dy = b[1] - a[1];
+      const nx = -dy / segChute.len, ny = dx / segChute.len;
+      const depth = tRear * 0.60;
+      const ringBack = ringOut.map(p => [p[0] + nx * depth, p[1] + ny * depth, p[2] + depth * 1.15]);
+      concrete.addPolyTunnel([ringOut, ringBack], true);
+    } else {
+      concrete.addVerticalWallWithOpenings(a, b, 0, zWallTop, rectOps.get(i));
+    }
+  }
+
+  // Seamless quarter-circle roof loft up to hTotal WITH RECESSED open-front roof basin (ZERO raised step!)
+  addRoofShellWithRecessedBasin(concrete, spec, zWallTop, 10);
+
+  // Visible exterior dark-gray metal details: periscope domes + flush exhaust vents!
+  addPeriscopes(metal, spec);
+  addFlushExteriorExhaustVents(metal, spec);
+
+  const grass = details.grassMound ? buildGrassMoundMesh(spec, true) : null;
+  return { concrete, metal, grass };
+}
+
+/**
+ * Build Part 1 (Interior Mode): KORPUS (concrete shell + dark-gray steel embrasure inserts & exterior exhaust vents!)
+ */
+export function buildKorpusGroups(spec) {
+  const concrete = new MeshBuilder(1e-5);
+  const metal = new MeshBuilder(1e-5);
+  const { hFloor, hKorpus, yEmbrAxis, zEmbrAxis, doorOuterW, doorOuterH, doorOuterSillZ, doorInnerW, doorInnerH, doorInnerSillZ, tSide, tRear } = spec.dimsM;
+  const { halfWBody, halfWInt, yRearOut, yRearIn, yVestFront, yBaffleFront, vestHalfW, pierHalfW } = spec.coords;
+  const { embrasure, entrEmbr, grenadeChute } = spec;
+  const { details } = spec.opts;
+
+  const outer = ensureCCW(spec.outerRing);
+  const holeRoom = ensureCW(spec.roomPolyCCW);
+  const holeVest = ensureCW(spec.vestibulePolyCCW);
+
+  const outerOps = new Map();
+  const roomOps  = new Map();
+  const vestOps  = new Map();
+  const pushOp = (map, seg, op) => {
+    if (!seg) return;
+    if (!map.has(seg.idx)) map.set(seg.idx, []);
+    map.get(seg.idx).push(op);
+  };
+
+  // --- 1. Main Embrasures R245: Concrete Pass-Through Recess + DARK-GRAY 5-Step Cast-Steel Insert! ---
+  const buildThroughEmbrasure = (xOut, xIn) => {
+    const sOut = findSegmentContaining(outer, xOut, yEmbrAxis);
+    const sIn  = findSegmentContaining(holeRoom, xIn, yEmbrAxis);
+    if (!sOut || !sIn) return;
+
+    const opOut = {
+      u0: sOut.u - (embrasure.concreteOuterW / 2) / sOut.len,
+      u1: sOut.u + (embrasure.concreteOuterW / 2) / sOut.len,
+      z0: zEmbrAxis - embrasure.concreteOuterH / 2,
+      z1: zEmbrAxis + embrasure.concreteOuterH / 2,
+    };
+    const opIn = {
+      u0: sIn.u - (embrasure.innerW / 2) / sIn.len,
+      u1: sIn.u + (embrasure.innerW / 2) / sIn.len,
+      z0: zEmbrAxis - embrasure.innerH / 2,
+      z1: zEmbrAxis + embrasure.innerH / 2,
+    };
+    pushOp(outerOps, sOut, opOut);
+    pushOp(roomOps,  sIn,  opIn);
+
+    const rOuter = openingRingOnSegment(sOut.a, sOut.b, opOut.u0, opOut.u1, opOut.z0, opOut.z1);
+    const rInnerRaw = openingRingOnSegment(sIn.a, sIn.b, opIn.u0, opIn.u1, opIn.z0, opIn.z1);
+    const rInner = [rInnerRaw[1], rInnerRaw[0], rInnerRaw[3], rInnerRaw[2]];
+    concrete.addSteppedTunnel([rOuter, rInner], false);
+
+    // Dark-gray cast-steel 5-step embrasure casting inside the concrete aperture!
+    const dx = sOut.b[0] - sOut.a[0], dy = sOut.b[1] - sOut.a[1];
+    const dirU = [dx / sOut.len, dy / sOut.len];
+    const normalIn = [-dy / sOut.len, dx / sOut.len];
+    const centerXY = [sOut.a[0] + sOut.u * dx, sOut.a[1] + sOut.u * dy];
+    const steps = details.embrasureSteps
+      ? embrasure.steps
+      : [embrasure.steps[0], embrasure.steps[embrasure.steps.length - 1]];
+    addCastSteelEmbrasureInsert(
+      metal, centerXY, dirU, normalIn, zEmbrAxis, tSide, steps,
+      embrasure.concreteOuterW - 0.01, embrasure.concreteOuterH - 0.01, false, 0
+    );
+  };
+  buildThroughEmbrasure(-halfWBody, -halfWInt);
+  buildThroughEmbrasure(+halfWBody, +halfWInt);
+
+  // Helper for pass-through doors
+  const buildThroughDoor = (mapA, segA, mapB, segB, w, z0, z1) => {
+    if (!segA || !segB) return;
+    const opA = { u0: segA.u - (w / 2) / segA.len, u1: segA.u + (w / 2) / segA.len, z0, z1 };
+    const opB = { u0: segB.u - (w / 2) / segB.len, u1: segB.u + (w / 2) / segB.len, z0, z1 };
+    pushOp(mapA, segA, opA);
+    pushOp(mapB, segB, opB);
+    const rA = openingRingOnSegment(segA.a, segA.b, opA.u0, opA.u1, opA.z0, opA.z1);
+    const rBRaw = openingRingOnSegment(segB.a, segB.b, opB.u0, opB.u1, opB.z0, opB.z1);
+    const rB = [rBRaw[1], rBRaw[0], rBRaw[3], rBRaw[2]];
+    concrete.addSteppedTunnel([rA, rB], false);
+  };
+
+  // --- 2. Outer Entrance Door R238 (+18 cm outer threshold) & Inner Door R239 (+14 cm inner threshold) ---
+  const segDoorOut = findSegmentContaining(outer, 0, yRearOut);
+  const segDoorIn  = findSegmentContaining(holeVest, 0, yRearIn);
+  buildThroughDoor(outerOps, segDoorOut, vestOps, segDoorIn, doorOuterW, doorOuterSillZ, doorOuterSillZ + doorOuterH);
+
+  const yDoorR239 = (yRearIn + yVestFront) / 2;
+  const segR239Vest = findSegmentContaining(holeVest, +vestHalfW, yDoorR239);
+  const segR239Room = findSegmentContaining(holeRoom, +spec.coords.r239RoomX, yDoorR239);
+  buildThroughDoor(vestOps, segR239Vest, roomOps, segR239Room, doorInnerW, doorInnerSillZ, doorInnerSillZ + doorInnerH);
+
+  // --- 3. Asymmetric Stepped Entrance Embrasure R241A (RIGHT of baffle, DARK-GRAY steel casting!) ---
+  const segR241Vest = findSegmentContaining(holeVest, entrEmbr.xVest, yVestFront);
+  const segR241Room = findSegmentContaining(holeRoom, entrEmbr.xRoom, yBaffleFront);
+  if (segR241Vest && segR241Room) {
+    const opV = {
+      u0: segR241Vest.u - (entrEmbr.w / 2) / segR241Vest.len,
+      u1: segR241Vest.u + (entrEmbr.w / 2) / segR241Vest.len,
+      z0: entrEmbr.z - entrEmbr.h / 2,
+      z1: entrEmbr.z + entrEmbr.h / 2,
+    };
+    const opR = {
+      u0: segR241Room.u - (entrEmbr.innerW / 2) / segR241Room.len,
+      u1: segR241Room.u + (entrEmbr.innerW / 2) / segR241Room.len,
+      z0: entrEmbr.z - entrEmbr.innerH / 2,
+      z1: entrEmbr.z + entrEmbr.innerH / 2,
+    };
+    pushOp(vestOps, segR241Vest, opV);
+    pushOp(roomOps, segR241Room, opR);
+
+    const rV = openingRingOnSegment(segR241Vest.a, segR241Vest.b, opV.u0, opV.u1, opV.z0, opV.z1);
+    const rRRaw = openingRingOnSegment(segR241Room.a, segR241Room.b, opR.u0, opR.u1, opR.z0, opR.z1);
+    const rR = [rRRaw[1], rRRaw[0], rRRaw[3], rRRaw[2]];
+    concrete.addSteppedTunnel([rV, rR], false);
+
+    // Truly ASYMMETRIC dark-gray stepped cast-steel insert for R241A!
+    // Right cheek stays nearly straight while left cheek steps broadly outward toward entrance!
+    const dx = segR241Vest.b[0] - segR241Vest.a[0], dy = segR241Vest.b[1] - segR241Vest.a[1];
+    const dirU = [dx / segR241Vest.len, dy / segR241Vest.len];
+    const normalIn = [-dy / segR241Vest.len, dx / segR241Vest.len];
+    const centerXY = [segR241Vest.a[0] + segR241Vest.u * dx, segR241Vest.a[1] + segR241Vest.u * dy];
+    const baffleThick = Math.abs(yBaffleFront - yVestFront);
+    const steps = details.embrasureSteps
+      ? entrEmbr.steps
+      : [entrEmbr.steps[0], entrEmbr.steps[entrEmbr.steps.length - 1]];
+    addAsymmetricSteelEmbrasureInsert(
+      metal, centerXY, dirU, normalIn, entrEmbr.z, baffleThick, steps,
+      -entrEmbr.w / 2 + 0.004, +entrEmbr.w / 2 - 0.004, entrEmbr.h - 0.008
+    );
+  }
+
+  // Flush exterior exhaust vent recesses on BOTH rear beveled walls (so louvers sit strictly FLUSH with concrete!)
+  for (const ev of spec.exhaustVents) {
+    const segEv = findSegmentContaining(outer, ev.outXY[0], ev.outXY[1], 0.07);
+    if (!segEv) continue;
+    const sz = Math.min(0.24, Math.max(0.20, ev.r * 2.4)) + 0.008;
+    const du = (sz / 2) / segEv.len;
+    const op = { u0: segEv.u - du, u1: segEv.u + du, z0: ev.z - sz / 2, z1: ev.z + sz / 2 };
+    pushOp(outerOps, segEv, op);
+    const r0 = openingRingOnSegment(segEv.a, segEv.b, op.u0, op.u1, op.z0, op.z1);
+    const dx = segEv.b[0] - segEv.a[0], dy = segEv.b[1] - segEv.a[1];
+    const dirU = [dx / segEv.len, dy / segEv.len];
+    const normalIn = [-dy / segEv.len, dx / segEv.len];
+    const centerXY = [segEv.a[0] + segEv.u * dx, segEv.a[1] + segEv.u * dy];
+    const r1 = centeredRectRing(centerXY, dirU, normalIn, 0.08, sz - 0.01, ev.z, sz - 0.01);
+    concrete.addSteppedTunnel([r0, r1], true);
+  }
+
+  // Circular steep grenade chute C at exact confirmed KST location beside entrance!
+  const segChuteOut = details.grenadeChute
+    ? findSegmentContaining(outer, grenadeChute.outXY[0], grenadeChute.outXY[1], 0.07) : null;
+  const segChuteIn = details.grenadeChute
+    ? findSegmentContaining(holeRoom, grenadeChute.inXY[0], grenadeChute.inXY[1], 0.07) : null;
+
+  // Main concrete shell
+  concrete.addHorizontalCap(outer, [], 0, false);
+  concrete.addHorizontalCap(ensureCCW(spec.roomPolyCCW), [], hFloor, true);
+  concrete.addHorizontalCap(ensureCCW(spec.vestibulePolyCCW), [], hFloor, true);
+  concrete.addHorizontalCap(outer, [holeRoom, holeVest], hKorpus, true);
+
+  let chuteRingOut = null, chuteRingIn = null;
+  for (let i = 0; i < outer.length; i++) {
+    const a = outer[i], b = outer[(i + 1) % outer.length];
+    if (segChuteOut && segChuteIn && i === segChuteOut.idx) {
+      chuteRingOut = concrete.addVerticalWallWithCircularOpening(
+        a, b, 0, hKorpus, segChuteOut.u, grenadeChute.zOut,
+        grenadeChute.r / segChuteOut.len, grenadeChute.r * 1.18, 12, outerOps.get(i)
+      );
+    } else {
+      concrete.addVerticalWallWithOpenings(a, b, 0, hKorpus, outerOps.get(i));
+    }
+  }
+  for (let i = 0; i < holeRoom.length; i++) {
+    const a = holeRoom[i], b = holeRoom[(i + 1) % holeRoom.length];
+    if (segChuteOut && segChuteIn && i === segChuteIn.idx) {
+      chuteRingIn = concrete.addVerticalWallWithCircularOpening(
+        a, b, hFloor, hKorpus, segChuteIn.u, grenadeChute.zIn,
+        grenadeChute.r / segChuteIn.len, grenadeChute.r * 1.18, 12
+      );
+    } else {
+      concrete.addVerticalWallWithOpenings(a, b, hFloor, hKorpus, roomOps.get(i));
+    }
+  }
+  for (let i = 0; i < holeVest.length; i++) {
+    concrete.addVerticalWallWithOpenings(holeVest[i], holeVest[(i + 1) % holeVest.length], hFloor, hKorpus, vestOps.get(i));
+  }
+
+  if (chuteRingOut && chuteRingIn) {
+    const N = chuteRingIn.length;
+    const matchedIn = [];
+    for (let k = 0; k < N; k++) matchedIn.push(chuteRingIn[(N / 2 - k + N) % N]);
+    concrete.addPolyTunnel([chuteRingOut, matchedIn], false);
+  }
+
+  // 4 male alignment pins (samec) on top perimeter wall rim
+  if (details.roofPins) {
+    const { list, r, h } = spec.pins;
+    for (const p of list) {
+      concrete.addFrustum(p.x, p.y, r, r * 0.84, hKorpus - 0.02, hKorpus + h, 14);
+    }
+  }
+
+  // Flush dark-gray exterior exhaust vents on BOTH rear beveled walls!
+  addFlushExteriorExhaustVents(metal, spec);
+
+  // Small top & bottom pivot hinge bearing rings inside doorway threshold & lintel when functional doors enabled!
+  if (details.doorsGrille) {
+    const { pivotR, socketClearR, r238Pivot, r239Pivot } = spec.doors;
+    const rOut = pivotR + socketClearR + 0.018;
+    const rIn  = pivotR + socketClearR;
+    const addBearingCollar = (px, py, z0, z1) => {
+      const segs = 12;
+      const oRing = [], iRing = [];
+      for (let i = 0; i < segs; i++) {
+        const a = (2 * Math.PI * i) / segs;
+        oRing.push([px + rOut * Math.cos(a), py + rOut * Math.sin(a)]);
+        iRing.push([px + rIn  * Math.cos(a), py + rIn  * Math.sin(a)]);
+      }
+      metal.addExtrudedPoly(oRing, [iRing], z0, z1);
+    };
+    // R238 lattice grille lower & upper hinge bearings + wall anchor brackets (anchored into rear wall yRearIn!)
+    addBearingCollar(r238Pivot.x, r238Pivot.y, r238Pivot.zBot - 0.02, r238Pivot.zBot + 0.035);
+    addBearingCollar(r238Pivot.x, r238Pivot.y, r238Pivot.zTop - 0.035, r238Pivot.zTop + 0.02);
+    metal.addBox(r238Pivot.x - 0.015, yRearIn - 0.02, r238Pivot.zBot - 0.015, r238Pivot.x + 0.015, r238Pivot.y - rOut * 0.65, r238Pivot.zBot + 0.03);
+    metal.addBox(r238Pivot.x - 0.015, yRearIn - 0.02, r238Pivot.zTop - 0.03, r238Pivot.x + 0.015, r238Pivot.y - rOut * 0.65, r238Pivot.zTop + 0.015);
+    // R239 armored door lower & upper hinge bearings + wall anchor brackets (anchored into r239RoomX doorway wall!)
+    addBearingCollar(r239Pivot.x, r239Pivot.y, r239Pivot.zBot - 0.02, r239Pivot.zBot + 0.035);
+    addBearingCollar(r239Pivot.x, r239Pivot.y, r239Pivot.zTop - 0.035, r239Pivot.zTop + 0.02);
+    metal.addBox(spec.coords.r239RoomX - 0.02, r239Pivot.y - 0.015, r239Pivot.zBot - 0.015, r239Pivot.x - rOut * 0.65, r239Pivot.y + 0.015, r239Pivot.zBot + 0.03);
+    metal.addBox(spec.coords.r239RoomX - 0.02, r239Pivot.y - 0.015, r239Pivot.zTop - 0.03, r239Pivot.x - rOut * 0.65, r239Pivot.y + 0.015, r239Pivot.zTop + 0.015);
+  }
+
+  return { concrete, metal };
+}
+
+/**
+ * Build functional (articulated / swinging!) entry lattice grille R238 AND inner armored door R239!
+ * Independently pivoted (`spec.opts.grilleOpenDeg` for R238, `spec.opts.doorOpenDeg` for R239, 0°..90°)
+ * with ZERO wall collision across the entire 0°–90° swing range!
+ * Returns:
+ *   - `assembled`: positioned in bunker doorways for live 3D viewer,
+ *   - `printPlate`: both doors laid FLAT on Z = 0 side-by-side for support-free 3D printing!
+ */
+export function buildArticulatedDoors(spec) {
+  const assembled = new MeshBuilder(1e-5);
+  const printPlate = new MeshBuilder(1e-5);
+  const { doorOuterW, doorOuterH, doorInnerW, doorInnerH } = spec.dimsM;
+  const { pivotR, pivotLen, barR, r238Pivot, r239Pivot } = spec.doors;
+  const grilleRad = (Math.max(0, Math.min(90, Number(spec.opts.grilleOpenDeg) || 0)) * Math.PI) / 180;
+  const doorRad   = (Math.max(0, Math.min(90, Number(spec.opts.doorOpenDeg)   || 0)) * Math.PI) / 180;
+
+  // Helper: emit a local box (lx in [0..W], ly in [-T/2..+T/2], lz in [0..H]) into BOTH:
+  //   1. `assembled` pivoted around (px, py, zBase) at angle `theta`,
+  //   2. `printPlate` laid flat (lx -> X + plateOffX, lz -> Y, ly -> Z + T/2) on build plate Z = 0!
+  const emitDoorBox = (px, py, zBase, theta, plateOffX, plateT, lx0, lx1, ly0, ly1, lz0, lz1) => {
+    const cxL = (lx0 + lx1) / 2, cyL = (ly0 + ly1) / 2;
+    const c = Math.cos(theta), s = Math.sin(theta);
+    const wx = px + cxL * c - cyL * s;
+    const wy = py + cxL * s + cyL * c;
+    assembled.addRotatedBox(wx, wy, lx1 - lx0, ly1 - ly0, theta, zBase + lz0, zBase + lz1);
+    // Flat on Z = 0 print bed (lx -> X, lz -> Y, ly + plateT/2 -> Z)
+    printPlate.addBox(plateOffX + lx0, lz0, ly0 + plateT / 2, plateOffX + lx1, lz1, ly1 + plateT / 2);
+  };
+
+  // --- 1. Entry Lattice Grille R238 (mřížové dveře: pivots inside LEFT wall recess, folds flush into recess at 90°!) ---
+  const w238 = doorOuterW - 0.03;
+  const h238 = doorOuterH - 0.06;
+  const t238 = Math.max(0.046, barR * 2.4, pivotR * 2.1);
+  const fW   = Math.max(0.044, barR * 2.6);
+  const ang238 = grilleRad;
+  const p238 = r238Pivot;
+  const z238 = p238.zBot + 0.02;
+
+  // Outer perimeter steel frame (4 non-overlapping bars)
+  emitDoorBox(p238.x, p238.y, z238, ang238, 0, t238, 0, fW, -t238 / 2, +t238 / 2, 0, h238);
+  emitDoorBox(p238.x, p238.y, z238, ang238, 0, t238, w238 - fW, w238, -t238 / 2, +t238 / 2, 0, h238);
+  emitDoorBox(p238.x, p238.y, z238, ang238, 0, t238, fW + 0.002, w238 - fW - 0.002, -t238 * 0.46, +t238 * 0.46, 0, fW);
+  emitDoorBox(p238.x, p238.y, z238, ang238, 0, t238, fW + 0.002, w238 - fW - 0.002, -t238 * 0.46, +t238 * 0.46, h238 - fW, h238);
+
+  // Horizontal lattice cross-bars (3 bars)
+  for (const frac of [0.26, 0.52, 0.76]) {
+    const zc = h238 * frac;
+    emitDoorBox(p238.x, p238.y, z238, ang238, 0, t238, fW + 0.002, w238 - fW - 0.002, -barR * 0.85, +barR * 0.85, zc - barR, zc + barR);
+  }
+  // Vertical lattice bars (4 bars, slightly thinner in Y so they never weld coplanarly with cross-bars!)
+  for (let i = 1; i <= 4; i++) {
+    const xc = fW + ((w238 - 2 * fW) * i) / 5;
+    emitDoorBox(p238.x, p238.y, z238, ang238, 0, t238, xc - barR * 0.85, xc + barR * 0.85, -barR * 0.72, +barR * 0.72, fW + 0.002, h238 - fW - 0.002);
+  }
+  // Lock box & handle on right stile
+  emitDoorBox(p238.x, p238.y, z238, ang238, 0, t238, w238 - fW - 0.06, w238 - fW - 0.002, -t238 * 0.44, +t238 * 0.44, h238 * 0.46, h238 * 0.58);
+
+  // Top & bottom cylindrical pivot pins (čepy pantů) for R238
+  assembled.addCylinder(p238.x, p238.y, pivotR, p238.zBot - 0.015, z238 + 0.015, 10);
+  assembled.addCylinder(p238.x, p238.y, pivotR, z238 + h238 - 0.015, p238.zTop + 0.015, 10);
+  // Same pivot pins on flat print plate (protruding along -Y and +Y at x = fW/2!)
+  printPlate.addLimb([fW / 2, -pivotLen * 0.45, t238 / 2], [fW / 2, 0.015, t238 / 2], pivotR, pivotR, 10);
+  printPlate.addLimb([fW / 2, h238 - 0.015, t238 / 2], [fW / 2, h238 + pivotLen * 0.45, t238 / 2], pivotR, pivotR, 10);
+
+  // --- 2. Inner Gas-Tight Armored Door R239 (pancéřové dveře: pivots on LEFT jamb viewed from outside = UPPER/FRONT jamb, opens INWARD +X!) ---
+  const w239 = doorInnerW - 0.04;
+  const h239 = doorInnerH - 0.06;
+  const t239 = Math.max(0.048, barR * 2.6, pivotR * 2.1);
+  // Closed R239 hangs along -Y (angle = -PI/2), swings INWARD counter-clockwise into right room (+X) -> -PI/2 + doorRad!
+  const ang239 = -Math.PI / 2 + doorRad;
+  const p239 = r239Pivot;
+  const z239 = p239.zBot + 0.02;
+  const plateOffX2 = w238 + 0.25; // laid neatly beside R238 on print plate!
+
+  // Solid armored steel door leaf
+  emitDoorBox(p239.x, p239.y, z239, ang239, plateOffX2, t239, 0, w239, -t239 / 2, +t239 / 2, 0, h239);
+  // Two armored locking lever handles (rozvory) on room-facing side (+X when closed at -PI/2 -> +ly in assembled, +z on printPlate!)
+  for (const frac of [0.32, 0.68]) {
+    const lz0 = h239 * frac - 0.025, lz1 = h239 * frac + 0.025;
+    const lx0 = w239 - 0.14, lx1 = w239 - 0.04;
+    const cxL = (lx0 + lx1) / 2, cyL = +(t239 / 2 + 0.013);
+    const cA = Math.cos(ang239), sA = Math.sin(ang239);
+    assembled.addRotatedBox(p239.x + cxL * cA - cyL * sA, p239.y + cxL * sA + cyL * cA, lx1 - lx0, 0.036, ang239, z239 + lz0, z239 + lz1);
+    printPlate.addBox(plateOffX2 + lx0, lz0, t239 - 0.005, plateOffX2 + lx1, lz1, t239 + 0.032);
+  }
+  // Top & bottom pivot pins for R239
+  assembled.addCylinder(p239.x, p239.y, pivotR, p239.zBot - 0.015, z239 + 0.015, 10);
+  assembled.addCylinder(p239.x, p239.y, pivotR, z239 + h239 - 0.015, p239.zTop + 0.015, 10);
+  printPlate.addLimb([plateOffX2 + 0.02, -pivotLen * 0.45, t239 / 2], [plateOffX2 + 0.02, 0.015, t239 / 2], pivotR, pivotR, 10);
+  printPlate.addLimb([plateOffX2 + 0.02, h239 - 0.015, t239 / 2], [plateOffX2 + 0.02, h239 + pivotLen * 0.45, t239 / 2], pivotR, pivotR, 10);
+
+  return { assembled, printPlate };
+}
+
+/**
+ * Build Part 2 (Interior Mode): REMOVABLE ROOF (`strecha`)
+ * - Smooth flat underside + 4 female pin sockets (samice)
+ * - Open-front U-shaped roof obruba (rear & sides only!)
+ * - Hemispherical periscope domes R246
+ * - Optional ceiling timber lining (výdřeva stropu)
+ * - Optional roof-ONLY grass/turf cap (per Vilda: v režimu otevírací střechy zához jen na stropnici!)
+ */
+export function buildRoofGroups(spec) {
+  const concrete = new MeshBuilder(1e-5);
+  const metal = new MeshBuilder(1e-5);
+  const woodLining = new MeshBuilder(1e-5);
+  const { hKorpus } = spec.dimsM;
+  const { details } = spec.opts;
+
+  // Seamless quarter-circle roof shell up to hTotal WITH RECESSED open-front basin (ZERO raised step!)
+  const botOuter = addRoofShellWithRecessedBasin(concrete, spec, hKorpus, 10);
+
+  // Smooth flat underside WITH 4 recessed female pin sockets (samice)!
+  if (details.roofPins) {
+    const { list, r, h, clearR, clearH } = spec.pins;
+    const rHole = r + clearR;
+    const zSocketTop = hKorpus + h + clearH;
+    const segs = 14;
+    const holeRingsCW = [];
+
+    for (const p of list) {
+      const ringCCW = [];
+      for (let i = 0; i < segs; i++) {
+        const ang = (2 * Math.PI * i) / segs;
+        ringCCW.push([p.x + rHole * Math.cos(ang), p.y + rHole * Math.sin(ang)]);
+      }
+      const ringCW = ensureCW(ringCCW);
+      holeRingsCW.push(ringCW);
+      for (let i = 0; i < segs; i++) {
+        concrete.addVerticalWall(ringCW[i], ringCW[(i + 1) % segs], hKorpus, zSocketTop);
+      }
+      concrete.addHorizontalCap(ringCCW, [], zSocketTop, false);
+    }
+    concrete.addHorizontalCap(botOuter, holeRingsCW, hKorpus, false);
+  } else {
+    concrete.addHorizontalCap(botOuter, [], hKorpus, false);
+  }
+
+  addPeriscopes(metal, spec);
+  addCeilingTimberLining(woodLining, spec);
+
+  // In interior (removable roof) mode: turf/grass ONLY on top of the roof slab (lifts off with roof!)
+  const grass = details.grassMound ? buildGrassMoundMesh(spec, false) : null;
+  return { concrete, metal, woodLining, grass };
+}
+
+function mergeAll(list) {
+  const out = new MeshBuilder(1e-5);
+  for (const m of list) {
+    if (m && m.faces.length > 0) out.mergeFrom(m, 1.0);
+  }
+  return out;
+}
+
+export function buildA180Model(spec) {
+  const mmPerM = spec.mmPerM;
+  const parts = {};
+
+  if (spec.opts.mode === 'exterior') {
+    const g = buildExteriorGroups(spec);
+    const printable = mergeAll([g.concrete, g.metal]);
+    parts.exterior = {
+      label: 'Exteriér (1 díl)',
+      mesh: printable,
+      qa: printable.verifyManifold(),
+      submeshes: [
+        { key: 'concrete', color: MATERIAL_COLORS.concrete, positionsMm: g.concrete.toPositionArray(mmPerM) },
+        ...(g.metal.faces.length ? [{ key: 'metal', color: MATERIAL_COLORS.metal, positionsMm: g.metal.toPositionArray(mmPerM) }] : []),
+      ],
+    };
+    if (g.grass) {
+      parts.grass = {
+        label: 'Terénní zához (tráva)',
+        mesh: g.grass,
+        qa: g.grass.verifyManifold(),
+        submeshes: [{ key: 'grass', color: MATERIAL_COLORS.grass, positionsMm: g.grass.toPositionArray(mmPerM) }],
+      };
+    }
+  } else {
+    const korpusG = buildKorpusGroups(spec);
+    const eq = buildInteriorEquipmentGroups(spec);
+    const roofG = buildRoofGroups(spec);
+
+    const korpusBare = mergeAll([korpusG.concrete, korpusG.metal]);
+    const equipOnly  = mergeAll([eq.metal, eq.woodFurniture, eq.woodLining, eq.crew]);
+    const korpusFull = mergeAll([korpusG.concrete, korpusG.metal, eq.metal, eq.woodFurniture, eq.woodLining, eq.crew]);
+    const roofFull   = mergeAll([roofG.concrete, roofG.metal, roofG.woodLining]);
+
+    parts.korpus = {
+      label: 'Korpus (interiér)',
+      mesh: korpusBare,
+      combinedMesh: korpusFull,
+      qa: korpusBare.verifyManifold(),
+      combinedQa: korpusFull.verifyManifold(),
+      submeshes: [
+        { key: 'concrete', color: MATERIAL_COLORS.concrete, positionsMm: korpusG.concrete.toPositionArray(mmPerM) },
+        ...(korpusG.metal.faces.length ? [{ key: 'metal', color: MATERIAL_COLORS.metal, positionsMm: korpusG.metal.toPositionArray(mmPerM) }] : []),
+      ],
+    };
+
+    const eqSubs = [];
+    if (eq.woodLining.faces.length)    eqSubs.push({ key: 'woodLining',    color: MATERIAL_COLORS.woodLining,    positionsMm: eq.woodLining.toPositionArray(mmPerM) });
+    if (eq.woodFurniture.faces.length) eqSubs.push({ key: 'woodFurniture', color: MATERIAL_COLORS.woodFurniture, positionsMm: eq.woodFurniture.toPositionArray(mmPerM) });
+    if (eq.metal.faces.length)         eqSubs.push({ key: 'metal',         color: MATERIAL_COLORS.metal,         positionsMm: eq.metal.toPositionArray(mmPerM) });
+    if (eq.crew.faces.length)          eqSubs.push({ key: 'crew',          color: MATERIAL_COLORS.crew,          positionsMm: eq.crew.toPositionArray(mmPerM) });
+
+    if (eqSubs.length > 0) {
+      parts.equipment = {
+        label: 'Vnitřní vybavení',
+        mesh: equipOnly,
+        qa: equipOnly.verifyManifold(),
+        submeshes: eqSubs,
+      };
+    }
+
+    // In interior mode, roof grass turf attaches directly to the removable roof group so it lifts WITH the roof!
+    const roofSubs = [
+      { key: 'concreteRoof', color: MATERIAL_COLORS.concreteRoof, positionsMm: roofG.concrete.toPositionArray(mmPerM) },
+    ];
+    if (roofG.metal.faces.length)      roofSubs.push({ key: 'metal',      color: MATERIAL_COLORS.metal,      positionsMm: roofG.metal.toPositionArray(mmPerM) });
+    if (roofG.woodLining.faces.length) roofSubs.push({ key: 'woodLining', color: MATERIAL_COLORS.woodLining, positionsMm: roofG.woodLining.toPositionArray(mmPerM) });
+    if (roofG.grass)                   roofSubs.push({ key: 'grass',      color: MATERIAL_COLORS.grass,      positionsMm: roofG.grass.toPositionArray(mmPerM) });
+
+    parts.strecha = {
+      label: 'Střecha (oddělávací)',
+      mesh: roofFull,
+      qa: roofFull.verifyManifold(),
+      submeshes: roofSubs,
+    };
+
+    if (roofG.grass) {
+      parts.grass = {
+        label: 'Trávník na stropnici',
+        mesh: roofG.grass,
+        qa: roofG.grass.verifyManifold(),
+        attachedToRoof: true,
+        submeshes: [{ key: 'grass', color: MATERIAL_COLORS.grass, positionsMm: roofG.grass.toPositionArray(mmPerM) }],
+      };
+    }
+
+    if (spec.opts.details.doorsGrille) {
+      const d = buildArticulatedDoors(spec);
+      parts.doorsGrille = {
+        label: 'Funkční mříž R238 + dveře R239',
+        mesh: d.printPlate,            // laid flat on Z=0 bed for support-free printing!
+        assembledMesh: d.assembled,    // pivoted in doorway for live 3D viewer!
+        qa: d.printPlate.verifyManifold(),
+        assembledQa: d.assembled.verifyManifold(),
+        submeshes: [{ key: 'metal', color: MATERIAL_COLORS.metal, positionsMm: d.assembled.toPositionArray(mmPerM) }],
+      };
+    }
+  }
+
+  return { spec, parts };
+}

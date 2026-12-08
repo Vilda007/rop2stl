@@ -1,0 +1,197 @@
+{
+  "schemaVersion": 2,
+  "title": "ŘOP2STL — Katalog a 3D generátor pevnostních objektů",
+  "updated": "2026-12-07",
+  "regions": [
+    { "id": "cs-1935-1938", "name": "ČS předválečné opevnění (1935–1938)", "flag": "🇨🇿" },
+    { "id": "cs-povalecne", "name": "ČS poválečné opevnění (Železná opona)", "flag": "🛡️" },
+    { "id": "zahranicni",   "name": "Zahraniční opevnění (Maginot, Atlantický val…)", "flag": "🌍" }
+  ],
+  "categories": [
+    { "id": "lo-vz-37", "name": "LO vz. 37 (řopíky)" },
+    { "id": "lo-vz-36", "name": "LO vz. 36" },
+    { "id": "to",       "name": "Těžké opevnění (TO)" },
+    { "id": "atypy",    "name": "Atypy a speciální objekty" },
+    { "id": "jine",     "name": "Jiné oblasti / vlastní" }
+  ],
+  "objects": [
+    {
+      "id": "a-180",
+      "region": "cs-1935-1938",
+      "category": "lo-vz-37",
+      "badge": "PILOT v12",
+      "title": "LO vz. 37 — typ A-180",
+      "subtitle": "Oboustranný řopík · osy střílen 180° · N / Z",
+      "desc": "Nejikoničtější objekt lehkého opevnění s boční palbou v přímce (180°), ochrannými ušima a lomeným vchodem. Plně parametrický 3D generátor (exteriér i oddělávací střecha s interiérem a vybavením) + technické výkresy SVG.",
+      "status": "ready",
+      "engine": "lo37-a",
+      "dataFile": "data/objects/a-180.json",
+      "meta": [
+        "N: 8,70 × 3,45 × 3,10 m",
+        "Z: 9,50 × 4,15 × 3,50 m",
+        "Měřítka: N / TT / H0 / 1:72 / volné",
+        "Exteriér + interiér"
+      ],
+      "links": [
+        { "label": "Ropiky.net — databáze LO", "url": "https://www.ropiky.net/" },
+        { "label": "Ropiky.cz — typ A", "url": "https://www.ropiky.cz/typologie/lo-vz-37/" }
+      ]
+    },
+    {
+      "id": "a-variants",
+      "region": "cs-1935-1938",
+      "category": "lo-vz-37",
+      "badge": "DALŠÍ",
+      "title": "LO vz. 37 — ostatní varianty typu A",
+      "subtitle": "A-120 · A-140 · A-160 · A-200 · A-220",
+      "desc": "Všechny lomené varianty typu A podle úhlu rozevření os střílen. Originální KST výkresy A120N/Z, A140Z řezy, A160Z, A200N, A220N/Z jsou již připraveny v repozitáři.",
+      "status": "data",
+      "engine": null,
+      "meta": ["Postaveno: ~85 % všech řopíků", "KST plány v data/kst/"],
+      "links": [
+        { "label": "Ropiky.net — KST archiv", "url": "https://www.ropiky.net/" }
+      ]
+    },
+    {
+      "id": "lo37-b",
+      "region": "cs-1935-1938",
+      "category": "lo-vz-37",
+      "badge": "",
+      "title": "LO vz. 37 — typ B",
+      "subtitle": "B1 / B2 · B-80 · B-90 · B-100",
+      "desc": "Jedna boční a jedna čelní střílna pro krytí uzávěrů a míst, kde jednu stranu nelze krýt ze sousedního objektu. Posádka 7 mužů.",
+      "status": "data",
+      "engine": null,
+      "meta": ["~7 % realizovaných LO", "Rozměrová data v data/typ-b.json"],
+      "links": [
+        { "label": "Ropiky.cz — LO vz. 37", "url": "https://www.ropiky.cz/typologie/lo-vz-37/" }
+      ]
+    },
+    {
+      "id": "lo37-c",
+      "region": "cs-1935-1938",
+      "category": "lo-vz-37",
+      "badge": "",
+      "title": "LO vz. 37 — typ C",
+      "subtitle": "C1 · C2 — malý čelní objekt",
+      "desc": "Nejmenší objekt vz. 37 s jedinou čelní střílnou pro lehký kulomet. Doplňkový objekt pro týlové a uzávěrové postavení. Posádka 4 muži.",
+      "status": "data",
+      "engine": null,
+      "meta": ["2,30 × 3,10 m", "Data v data/typ-c.json"],
+      "links": []
+    },
+    {
+      "id": "lo37-d",
+      "region": "cs-1935-1938",
+      "category": "lo-vz-37",
+      "badge": "",
+      "title": "LO vz. 37 — typ D",
+      "subtitle": "D1 (levý) · D2 (pravý) — jednostranný boční",
+      "desc": "Jednostranný objekt s jednou boční střílnou určený k obraně hluchých prostorů, vchodů tvrzí a okolí těžkých srubů.",
+      "status": "data",
+      "engine": null,
+      "meta": ["4,75 × 3,85 m", "4,6 % objektů LO vz. 37"],
+      "links": []
+    },
+    {
+      "id": "lo37-e",
+      "region": "cs-1935-1938",
+      "category": "lo-vz-37",
+      "badge": "",
+      "title": "LO vz. 37 — typ E",
+      "subtitle": "Čelní objekt s jedním lehkým kulometem",
+      "desc": "Speciální typ pro čelní palbu na menších dominantních kótách a v lesnatém terénu se snadným zamaskováním. Posádka 2 muži.",
+      "status": "soon",
+      "engine": null,
+      "meta": ["2,9 % objektů LO vz. 37", "KST EN/EZ v seznamu"],
+      "links": []
+    },
+    {
+      "id": "lo37-atypy",
+      "region": "cs-1935-1938",
+      "category": "atypy",
+      "badge": "ATYPY",
+      "title": "Atypy LO vz. 37 (lomené, šikmé, dvoupatrové…)",
+      "subtitle": "Šikmé typy · ZVV Brno · Bratislava · pozorovatelny",
+      "desc": "Objekty upravené pro svažitý terén (sklon do 10 % dle výnosu čj. 30.984/1937), objekty se zvýšenou podlahou, zrcadlové a zesílené atypy.",
+      "status": "planned",
+      "engine": null,
+      "meta": ["Výnos 30.984/37 v data/kst/", "Databáze 9 632 objektů"],
+      "links": [
+        { "label": "Ropiky.net — databáze", "url": "https://www.ropiky.net/" }
+      ]
+    },
+    {
+      "id": "lo-vz-36",
+      "region": "cs-1935-1938",
+      "category": "lo-vz-36",
+      "badge": "",
+      "title": "LO vz. 36 — typy A, B, C",
+      "subtitle": "Starý typ lehkého opevnění (1936–1937)",
+      "desc": "První generace československého LO s čelní palbou a 1–3 střílnami. Vybudováno 864 objektů v odolnostech I a II.",
+      "status": "soon",
+      "engine": null,
+      "meta": ["864 objektů", "Stěny 50/60 cm, strop 60/80 cm"],
+      "links": [
+        { "label": "Ropiky.cz — LO vz. 36", "url": "https://www.ropiky.cz/typologie/lo-vz-36/" }
+      ]
+    },
+    {
+      "id": "to-pechotni-srub",
+      "region": "cs-1935-1938",
+      "category": "to",
+      "badge": "TO",
+      "title": "TO — Samostatný pěchotní srub",
+      "subtitle": "Oboustranný i jednostranný · 6 stupňů odolnosti",
+      "desc": "Dvoupatrové železobetonové pěchotní sruby s pancéřovými zvony, kopulemi, protitankovými kanóny L1 a dvojčaty těžkých kulometů.",
+      "status": "planned",
+      "engine": null,
+      "meta": ["E-databáze opevneni.cz v data/", "Denkschrift scany staženy"],
+      "links": [
+        { "label": "Opevneni.cz — databáze TO", "url": "https://www.opevneni.cz/" },
+        { "label": "Bunkry.cz", "url": "https://www.bunkry.cz/" }
+      ]
+    },
+    {
+      "id": "to-tvrze-zvony",
+      "region": "cs-1935-1938",
+      "category": "to",
+      "badge": "TO",
+      "title": "TO — Dělostřelecké tvrze, věže a zvony",
+      "subtitle": "Dělostřelecké sruby · vchodové objekty · zvony AJ/N",
+      "desc": "Tvrzové objekty (Hanička, Bouda, Stachelberg, Dobrošov, Smolkov…) a samostatné pancéřové prvky (pozorovací zvony, kopule, věže OR/RO).",
+      "status": "planned",
+      "engine": null,
+      "meta": ["Prameny v data/sources/plany/"],
+      "links": [
+        { "label": "Opevneni.cz", "url": "https://www.opevneni.cz/" }
+      ]
+    },
+    {
+      "id": "cs-uz6",
+      "region": "cs-povalecne",
+      "category": "jine",
+      "badge": "ŠABLONA",
+      "title": "ÚŽ-6 — Poválečný prefabrikovaný úkryt",
+      "subtitle": "ČSLA · 1950–1989 · ukázka jiné éry",
+      "desc": "Ukázkový záznam z jiné časové éry (poválečné opevnění ČSSR). Katalog umožňuje libovolně doplňovat objekty mimo meziválečné ČS opevnění.",
+      "status": "planned",
+      "engine": null,
+      "meta": ["Rozšiřitelná databáze", "Vlastní JSON definice"],
+      "links": []
+    },
+    {
+      "id": "de-regelbau-r501",
+      "region": "zahranicni",
+      "category": "jine",
+      "badge": "ZAHRANIČNÍ",
+      "title": "Regelbau 501 / 667 (Atlantický val / Westwall)",
+      "subtitle": "Německo · 1939–1944 · rozšiřitelná oblast",
+      "desc": "Ukázka podpory zahraničních pevnostních linií v databázi (Atlantický val, Maginotova linie, Rupnikova linie…). Každý objekt používá stejné JSON schéma karty.",
+      "status": "planned",
+      "engine": null,
+      "meta": ["Multi-regionální katalog", "Připraveno k doplnění"],
+      "links": []
+    }
+  ]
+}

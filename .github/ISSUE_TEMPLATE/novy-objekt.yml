@@ -1,0 +1,45 @@
+name: Návrh nového objektu do databáze
+description: Podnět pro zařazení nového pevnostního objektu (LO, TO, atyp, poválečné či zahraniční opevnění)
+title: "[Nový objekt] "
+labels: ["enhancement", "novy-objekt"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Chcete do katalogu **ŘOP2STL** doplnit další typ pevnostního objektu? Vyplňte prosím základní identifikaci a prameny.
+
+  - type: input
+    id: object_name
+    attributes:
+      label: Přesný název / typ objektu
+      placeholder: "Např. LO vz. 37 — typ A-140, nebo LO vz. 37 — typ B2-80"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: region
+    attributes:
+      label: Oblast a období
+      options:
+        - "ČS meziválečné opevnění (1935–1938)"
+        - "ČS poválečné opevnění (ČSLA)"
+        - "Zahraniční opevnění (Maginotova linie, Atlantický val, Alpský val aj.)"
+        - "Jiné"
+    validations:
+      required: true
+
+  - type: textarea
+    id: details
+    attributes:
+      label: Základní popis, rozměry a specifika objektu
+      description: Uveďte hlavní charakteristiky, varianty odolnosti (N/Z), počet a orientaci střílen, typ vchodu apod.
+    validations:
+      required: true
+
+  - type: textarea
+    id: sources
+    attributes:
+      label: Odkazy na prameny, výkresy a fotografie
+      description: Primární technické výkresy (KST, Denkschrift), odkazy na webové zdroje nebo přiložený exportovaný JSON karty.
+    validations:
+      required: true
