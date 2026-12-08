@@ -8,6 +8,7 @@ Jak se v katalogu **rop2stl** určuje tvarová pravda modelů. Toto je **závazn
 |---|---|---|
 | `[DENK]` | Denkschrift OKH 1941 (*Denkschrift über die tschecho-slowakische Landesbefestigung*, list typ A) | **primární** |
 | `[KST]` | Originální stavební výkresy ŘOP 1937 (`data/kst/`: `A140Z_rezy.pdf`, `A160Z.pdf`, `A120N.pdf`, `A220N.pdf`, `Pril-37-detaily-a.pdf`) | **primární** |
+| `[VUA]` | Originální plánová složka ŘOP 1937, digitalizovaná ve VHA Badatelně — fond Ředitelství opevňovacích prací (NAD 960), karton 574, poř. č. 1 „Plány lehkého opevnění, typ A - 180", 27 PDF; index s přímými URL: `data/vua-a180-plany.json` | **primární (originál, nadřazeno kopím [DENK]/[KST])** |
 | `[FOTO]` | Ověřená dobová / muzejní fotodokumentace a zaměřené výkresy (`ropiky.net/draws/a-180n.png`, `stachelberg.cz`, `majdalena.estranky.cz`, `bunkry.cz`, `opevneni.eu`, `martinmarek.eu`, `bazos.cz`) | **primární pro detaily a vybavení** |
 | `[≈]` | Odvozený / modelářský rozměr (např. tiskové vůle pantů nebo ochrana min. tloušťky stěn) | vždy explicitně označen |
 
@@ -32,6 +33,7 @@ Jak se v katalogu **rop2stl** určuje tvarová pravda modelů. Toto je **závazn
 | `stachelberg.cz` (`367_106.jpg`) & `bazos.cz` (`226457005.jpg`) | Reálný ruční ventilátor R244: sací příruba vzadu, spirální buben, hranatá převodovka vpředu, **klika v ose `+Y` do chodby**, kónický výfukový komín s čtvercovou mřížkou | kompletní geometrie a orientace R244 |
 | `majdalena.estranky.cz` (`snimek-004.jpg`, `snimek-009.jpg`) | Široký mělký obloukový lapač zplodin nad střílnou + odtahová roura uvnitř lapače + lícující vnější výdech | lapače zplodin + lícující výdechy |
 | `opevneni.eu`, `martinmarek.eu`, `ropiky.cz` | Ocelolitinové 5-stupňové hlavní střílny R245 s úzkou svislou štěrbinou (bez dodatečných spodních ok) | vložky střílen R245 a R241A |
+| [VHA Badatelna — karton 574](https://vuapraha.cz/badatelna/fondy/1/b6303256-7a34-4557-9f0a-5556de819e17) | Originální plánová složka „Plány lehkého opevnění, typ A - 180" (1937): soupravy výkresů (plány/řezy, tabulky želez A-24); 27 digitalizovaných PDF — strojově čitelný index `data/vua-a180-plany.json` | Originál [VUA] — rozlišení sporů mezi prameny a dozvorná kontrola kót (ověřeno přístupné 8.12.2026) |
 
 ---
 
