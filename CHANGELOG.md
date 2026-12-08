@@ -145,3 +145,8 @@ Formát: každá tvarová i architektonická iterace modelu A-180 = jeden zázna
 - 600 dpi pixelové měření generálního půdorysu: předloha „645" vs. ~6050 px (−0,7 %) — měřítko 1:25 ✓; horní vnější řada 8,78 m odpovídá dřívějšímu 8,79 ✓.
 - Čelo A-120: pixelově NEČÍSLICOVĚ NEPOTVRZENO (hrana lomená, promítání ~4,05 m — v rozporu s 4,995 m horizontále, bližší šikmé projekci lomeného čela; není jednoznačné). Kandidát 499,5 cm (236+263,5 [KST] digit 16:05) zůstává otevřený; detail v docs/ANALYZA-A-typu.md.
 - Kóty 2,15/0,80/0,50/0,65/3,45 na A120N číslicově NEPŘEČTENY (vision nápovědy „50"/„80"/„6,5" — nedůkazné).
+## 8. 12. 2026 — poctivý banner: půdorys variant vs. A-180 (Vilda report 21:46)
+- Karty A-140/160/200/220 mění zatím jen délku čela + hloubku; půdorys (křídla/lom čela = rozevření)
+  zůstává A-180 — úhel `angleDeg` v SSOT zatím ovlivňuje jen názvy. Implementace lomu čela čeká na
+  čtení generálních plánů [KST] A140Z/A160Z/A200N_lp/A220N (job 9.12. naplánován). Na karty variant
+  přidán viditelný banner nad 3D viewerem (žádné falešné tvary, dle pravidla provenience).
