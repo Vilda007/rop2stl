@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Živá webová aplikace ŘOP2STL
+    url: https://klepeto.kuzelovi.cz/rop/
+    about: Online databáze objektů, 3D prohlížeč, živé SVG výkresy a generátor STL modelů
+  - name: Pravidla přispívání (CONTRIBUTING.md)
+    url: https://github.com/Vilda007/rop2stl/blob/main/CONTRIBUTING.md
+    about: Pokyny pro hlášení chyb, navrhování objektů a zasílání Pull Requestů
+  - name: Metodologie a primární prameny
+    url: https://github.com/Vilda007/rop2stl/blob/main/docs/METODOLOGIE-A-PRAMENY.md
+    about: Jak v projektu ověřujeme rozměry a tvarovou věrnost modelů

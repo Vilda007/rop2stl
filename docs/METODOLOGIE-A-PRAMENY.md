@@ -1,75 +1,60 @@
-# Metodologie a prameny
+# Metodologie a prameny (v16)
 
-Jak se určuje tvarová pravda modelů v tomto katalogu. Toto je **závazný postup** — porušení
-(např. vzorkování z tiskovky jako z pravdy) vedlo k zamítnutým verzím v9/v10.
+Jak se v katalogu **rop2stl** určuje tvarová pravda modelů. Toto je **závazný postup** — porušení (vzorkování z deformované komerční tiskovky) vedlo k zamítnutým raným verzím v9/v10.
 
 ## Provenienční štítky
 
 | Štítek | Význam | Kredibilita tvaru |
 |---|---|---|
-| `[ZDENK]` | číslo/tvar přímo z Denkschriftu OKH 1941 (list typ A) — rozměry jsou napsané na výkresu | **primární** |
-| `[ZDENK-px]` | pixlové měření DENK výkresu s kalibrací dle kótovaného rozměru | primární (s úhlem úhlu měření) |
-| `[ZKST]` | KST stavební výkresy ŘOP (`data/kst/`) | primární |
-| `[ZREF]` | referenční model makerworld 769524 (STL) | **jen poměry**, nikdy rozměry |
-| `[≈]` | odhad/obecná literární hodnota, neoznačené prameny | označovat vždy |
+| `[DENK]` | Denkschrift OKH 1941 (*Denkschrift über die tschecho-slowakische Landesbefestigung*, list typ A) | **primární** |
+| `[KST]` | Originální stavební výkresy ŘOP 1937 (`data/kst/`: `A140Z_rezy.pdf`, `A160Z.pdf`, `A120N.pdf`, `A220N.pdf`, `Pril-37-detaily-a.pdf`) | **primární** |
+| `[FOTO]` | Ověřená dobová / muzejní fotodokumentace a zaměřené výkresy (`ropiky.net/draws/a-180n.png`, `stachelberg.cz`, `majdalena.estranky.cz`, `bunkry.cz`, `opevneni.eu`, `martinmarek.eu`, `bazos.cz`) | **primární pro detaily a vybavení** |
+| `[≈]` | Odvozený / modelářský rozměr (např. tiskové vůle pantů nebo ochrana min. tloušťky stěn) | vždy explicitně označen |
 
-## Zásady
+## Zásady projektu
 
-1. **Primární prameny → tvar; komerční/referenční modely → jen poměry a detaily.**
-   REF STL (makerworld 769524) je hloubkově i výškově deformovaný tiskovka (hloubka
-   5,30 m vs skutečných 3,45 m [ZDENK]; výška 2,76 vs 3,45). V9/v10, které z něj
-   vzaly celý půdorys, owner zamítl. Slouží výhradně jako poměr bullnose střechy
-   (viz níže) a pro kontrolu směru otvorů.
-2. **Konstrukční schématické SVG/JSON (ropiky.cz, typové JSON) = sekundární** — nejde
-   o rozměrově věrné výkresy; poslouží k typologii a identifikaci prvků, nikdy k rozměrům.
-3. **Konflikty mezi prameny se uvádějí na kartě, neselectují se mlčky** — viz tabulka
-   níže (sloupec "Konflikt").
-4. **Pixlové měření jen s kalibrací** (známý rozměr ↔ pixel vzdálenost) a záznamem
-   chyb rohů; interpolace tvaru mezi ukotvenými body (kotvící body v `gen-profile2.py`).
-5. **Jediný zdroj čísel** = `tools/gen-profile2.py` (bloky PROFILE/POLY/LAYERS generované
-   do `scad/ropik-a.scad` a střecha STL přímo ze struktury). Nikdy neduplikovat rozměry
-   do webu/vieweru ručně — web čte PROFILE blok (`build-objekt.php.py`) a STL čtou
-   viewer/STL downloads.
+1. **Tvarová pravda výhradně z primárních pramenů** (`[DENK]`, `[KST]`, `[FOTO]`). Komerční STL tiskovky se nikdy nepoužívají jako geometrický vzor.
+2. **Jediný zdroj pravdy (Single Source of Truth):** všechny rozměry a souřadnice A-180 žijí výhradně v [web/js/geometry/lo37-a.js](../web/js/geometry/lo37-a.js). Z něj živě čte 3D generátor ([a180-builder.js](../web/js/mesh/a180-builder.js)), CAD SVG generátor ([svg-a180.js](../web/js/drawings/svg-a180.js)), tabulka rozměrů na kartě ([app-object.js](../web/js/app-object.js)) i QA ([qa-a180.mjs](../tools/qa-a180.mjs)).
+3. **Žádná tichá deformace rozměrů:** případná ochrana minimální tisknutelné tloušťky u malých měřítek (N / TT) je uživatelsky vypínatelná a doprovázená varováním.
+4. **Každá změna prochází automatickou QA** (`node tools/qa-a180.mjs`) + vizuální kontrolou vyrenderovaných 3D náhledů před publikací.
 
-## Inventář pramenů v `data/`
+---
 
-| Soubor | Obsah | Použití v11 |
+## Inventář ověřených pramenů pro A-180 (v16)
+
+| Pramen | Obsah | Použití ve v16 |
 |---|---|---|
-| `denkschrift-lo37-typ-a.jpg` (1600×1487) | Denkschrift OKH 1941, list typ A: plán + řezy s rozměry (čelo 8,70 / hloubka 3,45 / stěny 0,80+0,50 / vchod 0,65 / 2,15 / 180° označení střílen, vějíř 60°+±20°) | **primární** půdorys + výšky |
-| `kst/a140z-1.png` | KST typový list (plán/řezy), střecha r≈60, interiér 2,15; střílny uvádí 0,20×0,20 [konflikt] | primární kontrola řezů |
-| webnode `e49c30ff02…o2.jpg` (1018×724) | fotodokumentace (korrelace 0,999 s vlastními snímky ownera) | potvrzení tvaru střechy + uspořádání |
-| `vilda-ropik.stl` | ownerův přiložený STL (tiskovka) | jen poměry bullnose |
-| makerworld 769524 | externí STL tiskovka A-180 (deformovaná) | výhradně poměr bullnose 0,27/2,76 ≈ 9,8 % → skok 0,34 / inset 0,85 |
-| `typ-a-180.json` … `typ-vz36.json` | agregace ropiky.net/opevneni.cz dle typů | typologie, identifikace prvků |
-| `katalog-index.json`, `katalog-agregace.json` | kompletní index objektů LO/TO | web katalog (list) |
-| `lo37-a180-crop.png` | výřez z DENK listu (typ A plán) | detailní měření |
-| `pudorys-lo-vz-37-typ-a.svg` | schéma ropiky.cz — **schematický**, ne rozměrový! | jen identifikace tvaru |
+| `data/denkschrift-lo37-typ-a.jpg` | Plán A-180 N: čelo `8,70 m`, hloubka `3,45 m`, stěny `0,80/0,60/0,50 m`, interiér `2,15 m`, vchod `0,65 m`, osy střílen `180°`, vějíře `60°` | půdorys N, základní vnější rozměry |
+| `data/kst/A140Z_rezy.pdf` | Řezy I–I' a II–II' (identické bednění pro A-120..A-220): interiér `4,65 × 2,15 × 2,00 m`, podlaha `0,50 m`, strop `0,60 N / 1,00 Z`, osa střílen `1,30 m`, snížená chodbička + prahy | všechny výšky, vnitřní dispozice, provedení Z |
+| `data/kst/Pril-37-detaily-a.pdf` | Zaoblení stropu `r = 40 cm (N) / 60 cm (Z)`, zapuštěná obruba stropu (`10 cm` okraj + `1:3` sklon), tabulka granátového skluzu C | střešní profil, zapuštěná vana, skluz C |
+| `ropiky.net/draws/a-180n.png` | Přesný půdorys A-180 N se zařízením: vchodová mříž R238, pancéřové dveře R239 (rovný zadní úsek pro plné otevření 90°), asymetrická R241A vpravo, nasávání vlevo, R244 s klikou do chodby, poloha skluzu C a obou výdechů | detailní dispozice vchodu, R244, R239, výdechů a skluzu C |
+| `bunkry.cz` (`c192-9.jpg`, str. 134–135) | Kamenná předloha, zemní zához `1:3` s plynulým zaoblením a odkrytými betonovými ušima | organický oválný exteriérový zához + drn na stropnici |
+| `stachelberg.cz` (`367_106.jpg`) & `bazos.cz` (`226457005.jpg`) | Reálný ruční ventilátor R244: sací příruba vzadu, spirální buben, hranatá převodovka vpředu, **klika v ose `+Y` do chodby**, kónický výfukový komín s čtvercovou mřížkou | kompletní geometrie a orientace R244 |
+| `majdalena.estranky.cz` (`snimek-004.jpg`, `snimek-009.jpg`) | Široký mělký obloukový lapač zplodin nad střílnou + odtahová roura uvnitř lapače + lícující vnější výdech | lapače zplodin + lícující výdechy |
+| `opevneni.eu`, `martinmarek.eu`, `ropiky.cz` | Ocelolitinové 5-stupňové hlavní střílny R245 s úzkou svislou štěrbinou (bez dodatečných spodních ok) | vložky střílen R245 a R241A |
 
-## Rozměry A-180 v11 (karta = `web/objekt.php`, tabulky generují tyto hodnoty)
+---
 
-| Parametr | Hodnota | Provenience | Konflikt (uváděn na kartě) |
+## Ověřené rozměry A-180 (1:1 v metrech — N vs. Z)
+
+| Parametr | Normální (N) | Zesílený (Z) | Provenience |
 |---|---|---|---|
-| Čelo — rovná část | 6,00 m | [ZDENK-vid ≈] mezera mezi rohovými ústími | — |
-| Rozsah přes rohová ústí | **8,70 m** | [DENK] kótováno na výkresu; tipy ~0,6 m za čelom [ZDENK-px] | — |
-| Hloubka bloku čelo→týl | **3,45 m** | [DENK] | REF má 5,30 (deformace) [ZREF]; ropiky.cz schemat 6,5 |
-| Týlní stěna | **7,40 m** | [ZDENK-px ≈] | REF „rovný týl" 3,98 m = tvar tiskovky [ZREF] |
-| Výška celkem | **3,45 m** | 0,50+2,15+0,80 [DENK] | REF model 2,76 m [ZREF deformace] |
-| Podkladní deska | 0,50 m | [DENK] | KST 0,60 [≈] |
-| Výška světla interiéru | 2,15 m | [DENK] | — |
-| Stropní deska | 0,80 m | [DENK] — zeslabená 0,60 / normální 0,80 / zesílená 1,20 [DENK] | — |
-| Vchod | 0,65 × 1,40 m | [DENK] | — |
-| Meziprostor (koridor) | 0,65 šířka × 0,50 vysunutí za týl | [ZDENK-px/DENK-vid] | koridor = otevřený z shora (U-tvar plánu) |
-| Střílny | 2× 0,30×0,30, y=1,95 od čela, spodek cca 1,00 nad podlahou | [ZDENK-px≈/≈] | KST 0,20×0,20 [ZKST] — konflikt uváděn |
-| Napojení střechy | bullnose: skok 0,34, inset do 0,85 m od stěn | [ZREF poměr 0,27/2,76; KST r≈60] | — |
-| Úhel os střílen | **180°** (kolineární), vějíř 60° hor. ±20° vert. | [DENK — označení A-180] | — |
-
-## Otevřené body (čekají na ownerovu confirmaci)
-
-1. **Spodek střílny** — v11 dle ≈ 1,00 m nad podlahou; výkres v řezech ukazuje ~půl výšky
-   stěny; možný korekční rozsah 1,00–1,30 m.
-2. **Šířka meziprostoru** — v11 = 0,65 m (rozměr DENK plánu); potvrzení dle řezy.
-3. **Ownerova zpětná vazba 6.12.2026 21:04** („To je hodně blbě :( ") — dosud beze
-   specifikace, co je blbě (tvar/karta/viewer/čísla); asistent navrhuje sebe-adresovanou
-   korekci bullnose/kapslovité střechy a měkkých ústí — **čeká se na přesný ukazatel**.
-4. Týl 7,40 [ZDENK-px] vs REF 3,98 [ZREF] — v11 zvolilo DENK; REF tvar tiskovky
-   (plochý tíl) dokumentován, ale nepoužit.
+| Celková šířka přes uši (`wEars`) | **8,70 m** | **9,50 m** | `[DENK 8,70]` / `[KST Z]` |
+| Šířka hlavního těla (`wBody`) | **5,85 m** | **6,25 m** | `[KST: 4,65 + 2×tSide]` |
+| Vnitřní šířka bojových místností (`wInt`) | **4,65 m** | **4,65 m** | `[KST: 1,50+0,50+0,65+0,50+1,50]` |
+| Celková hloubka čelo → týl (`dTotal`) | **3,45 m** | **4,15 m** | `[DENK 3,45]` / `[KST A140Z 4,15]` |
+| Vnitřní hloubka (`dInt`) | **2,15 m** | **2,15 m** | `[DENK & KST 2,15]` |
+| Tloušťka čelní stěny (`tFront`) | **0,80 m** | **1,20 m** | `[DENK N]` / `[KST Z]` |
+| Tloušťka bočních stěn (`tSide`) | **0,60 m** | **0,80 m** | `[KST]` |
+| Tloušťka týlní stěny (`tRear`) | **0,50 m** | **0,80 m** | `[DENK N]` / `[KST Z]` |
+| Podkladní deska (`hFloor`) | **0,50 m** | **0,50 m** | `[KST]` |
+| Světlá výška interiéru (`hInt`) | **2,00 m** | **2,00 m** | `[KST A140Z 2,00]` |
+| Stropní deska (`hRoof`) | **0,60 m** | **1,00 m** | `[KST]` |
+| Celková výška bez periskopů (`hTotal`) | **3,10 m** | **3,50 m** | `[KST: hFloor+hInt+hRoof]` |
+| Zaoblení stropu (`rRoof`) | **0,40 m** | **0,60 m** | `[KST Pril-37-detaily-a]` |
+| Zapuštěná vana stropu (okraj / hloubka / sklon) | **0,10 m / 0,10 m / 1:3** | **0,10 m / 0,10 m / 1:3** | `[KST]` — otevřená k nepříteli |
+| Osa hlavních střílen R245 | **180°**, `z = +1,30 m` nad podlahou | **180°**, `z = +1,30 m` | `[DENK & KST]` |
+| Vchod R238 / práh ven | `0,65 × 1,56 m` / `+0,18 m` | `0,65 × 1,56 m` / `+0,18 m` | `[DENK & KST]` |
+| Vnitřní pancéřové dveře R239 / práh dovnitř | `0,60 × 1,50 m` / `+0,14 m` | `0,60 × 1,50 m` / `+0,14 m` | `[KST & a-180n.png]` |
+| Granátový skluz C | `Ø 0,16 m`, sklon `~52°`, vlevo od vchodu | `Ø 0,16 m`, sklon `~52°` | `[KST & a-180n.png]` |
+| Výška figur osádky ČS 1938 | **1,75 m** (1,79 m s přilbou vz. 32) | **1,75 m** (1,79 m s přilbou) | zadání ownera |

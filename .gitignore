@@ -1,4 +1,18 @@
+# Vygenerované binární a dočasné soubory
 *.stl
 *.png
 !renders/.gitkeep
+
+# Lokální přihlašovací údaje (NIKDY necommitovat!)
+.env
+.env.*
+!.env.example
+*.env
+credentials/
+
+# Python / OS / editor
 __pycache__/
+*.py[cod]
+.DS_Store
+Thumbs.db
+*.bak

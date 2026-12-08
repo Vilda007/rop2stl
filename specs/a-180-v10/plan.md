@@ -21,7 +21,7 @@ Rozvahy:
   kóty z parametrů (data-v), přepínače korpus/střecha/skládaný.
 - Web: objekt.php přepsán celkově (nové pole data + šablona), editace přes python script s assert
   (lekce skillu §5), php -l před deployem. Mirrors: web/ (repo) + web/klepeto/rop/ (deploy).
-- Deploy: lftp don.cz (klepeto-web-deploy postup), curl 200 + greps, screenshot prohlídkou.
+- Deploy: FTP deploy (`tools/deploy-ftp.py`), curl 200 + greps, screenshot prohlídkou.
 
 Konstity: žádná smyšlená koty (jen [REF]/[DENK]/[KST]/[≈]), žádné vision-geometrie, STL/PNG
 negenerovatelné out of repo.
