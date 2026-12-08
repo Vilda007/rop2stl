@@ -101,6 +101,12 @@ Formát: každá tvarová i architektonická iterace modelu A-180 = jeden zázna
 - **Jediný zdroj pravdy:** `web/js/geometry/lo37-a.js` + `polygon-ops.js` + `a180-builder.js` + `svg-a180.js` + `stl-exporter.js`.
 - **Oprava tvarových chyb v11:** přesný půdorys z Denkschriftu + KST (N: `8,70 × 3,45 × 3,10 m`, Z: `9,50 × 4,15 × 3,50 m`), zakulacené uši, zadní zkosené boky, správný vchodový meziprostor uvnitř týlu (ne vysunutý ven), 3 živé CAD výkresy (*Půdorys*, *Řez I–I'*, *Řez II–II'*), volné měřítko `1:X`, exteriér vs. interiér + oddělávací střecha, rozšiřitelná databáze `web/data/catalog.json`.
 
+## 8. 12. 2026 — v19 parametrizace (SSOT `web/js/geometry/lo37-a.js`)
+- Model typ A přijímá `opts.angleDeg` (úhel rozevření os protilehlých střílen, 120–220°), `opts.faceWidthM` (šířka čela) a `opts.depthM` (hloubka); designace A-XXX = úhel ve stupních (A-180 = střílny naproti sobě, owner 16:21, commit c6fb007).
+- Nové exporty: `VARIANTY_A` (tabulka A-120…A-220 s čely a proveniencí), `REZ_A_CONSTANTS` (konstanty řezu: interiér 2.15, čelo 0.80, tyl 0.50, vchod 0.65, kříđla 60°), `resolveVariantA()`.
+- Geometrie A-180 BIT-IDENTICKÁ s v14/HEAD: baseline hash diff čistý (`/tmp/lo37-a-baseline.json`, 4 konfigurace N/Z × interior/exterior), QA 38/38 ALL PASS.
+- Generování karet/STL ostatních variant až v dalším kroku (čeká na ověření čela A-120 = 5.00 m kandidát).
+
 ## 6. 12. 2026 — v11 (commit 6e8170f)
 - Půdorys přepracován dle Denkschriftu OKH 1941 (`data/denkschrift-lo37-typ-a.jpg`), opuštěno deformované „kotlové“ uspořádání v9/v10.
 - Statický build `gen-profile2.py` → OpenSCAD → `meshes-a180.js` (580 kB). Zamítnuto ownerem kvůli bublinaté bullnose střeše, chybějícím detailům a statickým výkresům → nahrazeno parametrickou generací v12–v16.
