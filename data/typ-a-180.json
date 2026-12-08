@@ -48,7 +48,7 @@
     "sirka_vchodu": 0.65,
     "uhel_strielny_shaft": 60
   },
-  "poznamka": "Rozměry z Denkschrift scanu (view_image extrakce 23.10.2026). Šířky týlní stěny dle varianty A-120..A-220. Úhel 180° = rozevření os střílen pro A-180 (typové označení). Pro přesné validace doplnit z KST archivu ropiky.net a FORTprint literatury.",
+  "poznamka": "Rozměry z Denkschrift scanu (view_image extrakce 23.10.2026). Šířky týlní stěny dle varianty A-120..A-220. Úhel 180° = úhel os protilehlých střílen (A-180 = střílny naproti sobe; designace A-XXX = úhel os protilehlých střílen, zadání Vilda 8.12.2026). Pro přesné validace doplnit z KST archivu ropiky.net a FORTprint literatury.",
   "provedeni": {
     "zeslabene": {
       "strop": 0.6,
