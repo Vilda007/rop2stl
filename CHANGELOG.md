@@ -3,6 +3,16 @@
 Formát: každá tvarová i architektonická iterace modelu A-180 = jeden záznam. Podrobný popis viz
 [docs/HISTORIE-MODELU-A-180.md](docs/HISTORIE-MODELU-A-180.md) a [specs/a-180-v16/spec.md](specs/a-180-v16/spec.md).
 
+## 8. 12. 2026 — 3D viewer: robustní fallback, když WebGL nevyjde (mobilní Chrome)
+- Na kartě i ve fullscreen `new WebGLRenderer()` háznel neodchycenou výjimku → celá `initObjectPage()`
+  umírala a plátno se vůbec nevytvořilo (pozorováno na mobilním Chrome, reprodukováno v headless CDP
+  mobilní emulaci: „Could not create a WebGL context… BindToCurrentSequence failed").
+- Fix (web/js/app-object.js): 3 kaskádovité pokusy rendereru (antialias+preserve → antialias →
+  low-power bez preserve); při úplném selhání se stránka NEZRUTÍ — fallback obsah v #scene-3d
+  (vysvětlující hláška + button „Zkusit 3D ve fullscreen"), výkresy/rozměry/STL dál fungují;
+  renderer/controls/Resize/loop jsou null-bezpečné; `webglcontextlost` handler přepne na fallback.
+- QA A-180 v16: ALL PASS (38/38) — geometrie beze změny.
+
 ## 8. 12. 2026 — rodina A-XXX: karty + STL + SVG rovných variant A-140/160/200/220
 - Parametrické generování ze SSOT `web/js/geometry/lo37-a.js` (VARIANTY_A, [DENK]): nové `tools/render-a-variants.mjs`
   generuje exterier/korpus/střecha/mříž+dveře STL 1:87 N + SVG (Půdorys, Řez I–I', II–II') pro A-140, A-160, A-200,
