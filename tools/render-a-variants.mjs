@@ -56,9 +56,15 @@ for (const row of VARIANTY_A) {
     ['angleDeg', spec.variant.angleDeg === row.angleDeg],
     ['hRoof = 0.60 (rovné N)', Math.abs(d.hRoof - 0.60) < 1e-9],
     ['korpus bbox W = wEars', Math.abs(bboxes.korpus.xM - row.faceWidthM) < 1e-6],
-    ['korpus bbox D = depth', Math.abs(bboxes.korpus.yM - row.depthM) < 1e-6],
     ['crew = 7 (počet, bez umístění)', spec.crew.count === 7],
   ];
+  // Lom čela [KST]: křídla se shearují o (halfWEars−halfWBody)·tan(tilt) → bbox D = depth + |shear|
+  const tilt = spec.variant.frontWingTiltDeg;
+  const shearTip = (row.faceWidthM / 2 - d.wBody / 2) * Math.abs(Math.tan((tilt * Math.PI) / 180));
+  checks.push(['frontWingTilt dle [KST]', Math.abs(tilt - (row.angleDeg === 160 ? 20 : (row.angleDeg - 180) / 2)) < 1e-9]);
+  // bbox D: shear křídla posouvá čelní hranu ven o ≤ shearTip (rohový filét uši je snižuje) → mezová kontrola:
+  checks.push(['bbox D ∈ [depth, depth+shearTip]', bboxes.korpus.yM >= row.depthM - 2e-3 && bboxes.korpus.yM <= row.depthM + shearTip + 2e-3]);
+  checks.push(['shear uvnitř hloubky ucha (bez self-intersektu)', shearTip < d.tFront + 1e-9]);
   for (const [name, ok] of checks) {
     if (!ok) { console.error(`FAIL: ${row.id} sanity ${name}`); fail++; }
   }

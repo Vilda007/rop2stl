@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-08T19:52:35.566Z",
+  "generated": "2026-12-08T22:43:55.684Z",
   "variants": [
     {
       "id": "A-140",
@@ -85,8 +85,10 @@
         "angleDeg": true,
         "hRoof = 0.60 (rovné N)": true,
         "korpus bbox W = wEars": true,
-        "korpus bbox D = depth": true,
-        "crew = 7 (počet, bez umístění)": true
+        "crew = 7 (počet, bez umístění)": true,
+        "frontWingTilt dle [KST]": true,
+        "bbox D ∈ [depth, depth+shearTip]": true,
+        "shear uvnitř hloubky ucha (bez self-intersektu)": true
       }
     },
     {
@@ -131,7 +133,7 @@
       "parts": {
         "korpus": {
           "xM": 7.4,
-          "yM": 3.45,
+          "yM": 3.6239,
           "zM": 2.7088,
           "triangles": 4148,
           "watertight": true
@@ -145,7 +147,7 @@
         },
         "strecha": {
           "xM": 7.4,
-          "yM": 3.45,
+          "yM": 3.6239,
           "zM": 0.9714,
           "triangles": 2380,
           "watertight": true
@@ -173,8 +175,10 @@
         "angleDeg": true,
         "hRoof = 0.60 (rovné N)": true,
         "korpus bbox W = wEars": true,
-        "korpus bbox D = depth": true,
-        "crew = 7 (počet, bez umístění)": true
+        "crew = 7 (počet, bez umístění)": true,
+        "frontWingTilt dle [KST]": true,
+        "bbox D ∈ [depth, depth+shearTip]": true,
+        "shear uvnitř hloubky ucha (bez self-intersektu)": true
       }
     },
     {
@@ -219,7 +223,7 @@
       "parts": {
         "korpus": {
           "xM": 8.4,
-          "yM": 3.45,
+          "yM": 3.6133,
           "zM": 2.7088,
           "triangles": 4148,
           "watertight": true
@@ -233,7 +237,7 @@
         },
         "strecha": {
           "xM": 8.4,
-          "yM": 3.45,
+          "yM": 3.6133,
           "zM": 0.9714,
           "triangles": 2380,
           "watertight": true
@@ -261,8 +265,10 @@
         "angleDeg": true,
         "hRoof = 0.60 (rovné N)": true,
         "korpus bbox W = wEars": true,
-        "korpus bbox D = depth": true,
-        "crew = 7 (počet, bez umístění)": true
+        "crew = 7 (počet, bez umístění)": true,
+        "frontWingTilt dle [KST]": true,
+        "bbox D ∈ [depth, depth+shearTip]": true,
+        "shear uvnitř hloubky ucha (bez self-intersektu)": true
       }
     },
     {
@@ -307,7 +313,7 @@
       "parts": {
         "korpus": {
           "xM": 8.7,
-          "yM": 3.45,
+          "yM": 3.8605,
           "zM": 2.7088,
           "triangles": 4148,
           "watertight": true
@@ -321,7 +327,7 @@
         },
         "strecha": {
           "xM": 8.7,
-          "yM": 3.45,
+          "yM": 3.8605,
           "zM": 0.9714,
           "triangles": 2380,
           "watertight": true
@@ -349,8 +355,10 @@
         "angleDeg": true,
         "hRoof = 0.60 (rovné N)": true,
         "korpus bbox W = wEars": true,
-        "korpus bbox D = depth": true,
-        "crew = 7 (počet, bez umístění)": true
+        "crew = 7 (počet, bez umístění)": true,
+        "frontWingTilt dle [KST]": true,
+        "bbox D ∈ [depth, depth+shearTip]": true,
+        "shear uvnitř hloubky ucha (bez self-intersektu)": true
       }
     }
   ],
