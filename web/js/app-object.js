@@ -77,6 +77,19 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
     return;
   }
 
+  // --- Poctivá poznámka: kromě délky čela/hloubky zatím všem variantám zůstává půdorys A-180 ---
+  // Lom čela = rozevření střílen (různé od 180°) se implementuje až z čtení generálních plánů [KST].
+  {
+    const gAng = Number(objData.generator && objData.generator.angleDeg);
+    if (Number.isFinite(gAng) && gAng !== 180) {
+      const warn = document.createElement('div');
+      warn.style.cssText = 'margin:10px 0;padding:10px 14px;border:1px solid #b8860b;background:#2b230a;color:#ffd66e;border-radius:8px;font-size:.9rem';
+      warn.innerHTML = `⚠ <b>3D model této varianty zatím zachovává půdorys A-180</b> (střílny v jedné ose). Lom čela dle rozevření A-${Math.round(gAng)}° bude implementován z generálních plánů [KST] — délka čela a hloubky odpovídají variantě.`;
+      const anchor = document.getElementById('scene-3d');
+      if (anchor) anchor.insertAdjacentElement('beforebegin', warn);
+    }
+  }
+
   // Fill static header / metadata (if not fullscreen-only viewer)
   if (!fullscreenViewer) {
     document.title = `${objData.title} — ŘOP2STL`;
