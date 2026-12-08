@@ -290,9 +290,24 @@ export function renderPlanSVG(spec) {
       }
     }
     if (eq.crew) {
-      for (const [px, py] of [[-1.42, yEmbrAxis], [1.42, yEmbrAxis], [0.16, yFrontIn - 0.30], [-1.28, yFrontIn - 0.36]]) {
+      // Osádka z SSOT (spec.crew.positions) — v19: všech 7 mužů (pravidlo Vildy 8.12.2026).
+      // Rozlišení dle pose: střelci (lafeta) tmavý, velitel/svědek (periskop) světlý okraj, ostatní střední.
+      // Pozice v SSOT jsou relativní k yEmbrAxis/yFrontIn → platí pro provedení N i Z.
+      const crewList = (spec.crew && Array.isArray(spec.crew.positions)) ? spec.crew.positions : [];
+      if (crewList.length !== spec.crew.count) {
+        // ochrana od v19: půdorys nesmí ukazovat neúplnou osádku
+        elements.push(`<g data-crew-warning="crew ${crewList.length}/${spec.crew.count}"/>`);
+      }
+      for (const p of crewList) {
+        const px = (typeof p.x === 'number') ? p.x : 0;
+        const py = (typeof p.y === 'number') ? p.y : 0;
         const [sx, sy] = map(px, py);
-        elements.push(`<circle cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="6" fill="rgba(85,107,69,0.75)" stroke="#8eb372" stroke-width="1.1"/>`);
+        const style = (p.pose === 'commander')
+          ? { fill: 'rgba(108,142,86,0.70)', stroke: '#cfe0be' }
+          : (p.pose === 'gunner')
+          ? { fill: 'rgba(64,84,52,0.85)',  stroke: '#8eb372' }
+          : { fill: 'rgba(85,107,69,0.60)', stroke: '#a6c68f' };
+        elements.push(`<circle cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="6" fill="${style.fill}" stroke="${style.stroke}" stroke-width="1.1" data-crew-role="${(p.role || '').replace(/"/g, '&quot;')}"/>`);
       }
     }
   }
