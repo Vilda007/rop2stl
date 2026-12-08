@@ -1,8 +1,9 @@
-# Specifikace LO vz. 37 — typ A-180 (v16)
+# Specifikace LO vz. 37 — typ A-180 (v16–v18)
 
-**Stav:** Schváleno, QA PASS (38/38 vodotěsných STL, 10/10 ray-castů, 3/3 SVG), připraveno k publikaci.
+**Stav:** Schváleno, QA PASS (38/38 vodotěsných STL, 12/12 geometrických a ray-cast testů, 3/3 SVG), publikováno na GitHubu i živě na `klepeto.kuzelovi.cz/rop/`.
 **Jediný zdroj pravdy:** [web/js/geometry/lo37-a.js](../../web/js/geometry/lo37-a.js)
 **3D generátor:** [web/js/mesh/a180-builder.js](../../web/js/mesh/a180-builder.js)
+**Spodní razítko (sdílený standard katalogu):** [web/js/geometry/bottom-stamp.js](../../web/js/geometry/bottom-stamp.js) + [web/js/geometry/font-arial-black.js](../../web/js/geometry/font-arial-black.js)
 **CAD výkresy:** [web/js/drawings/svg-a180.js](../../web/js/drawings/svg-a180.js)
 
 ---
@@ -56,7 +57,13 @@
   - režim `interior`: drnový trávník pouze na oddělávací stropnici (zvedá se se střechou),
   - režim `exterior`: plynulý 16vrstvý organický oválný násep („hromada hlíny“) se zadní hranou přesně v rovině `y = 0` a čistou 90° L-linií podél čela obou uší (zakulacené konce uší zůstávají odkryté).
 
-## 6. Barevná paleta 3D náhledu
+## 6. Spodní negativní razítko (`Z = 0`, standard v18)
+
+- Každý generovaný model (režim `exterior` i `korpus` v režimu `interior`) nese zespodu na ploše `Z = 0` vodotěsný negativní propad **přesně `0,50 mm`** ve výsledném měřítku tisku (`depthM = Math.min(0.32, 0.5 / spec.mmPerM)`).
+- Písmo: pravý vektorový **Arial Black** (`font-arial-black.js`, 103 znaků vč. české diakritiky), orientované pro přímé čtení zleva doprava při pohledu zespodu (bez zrcadlení).
+- Obsah: 1. řádek `KLEPETO`, 2. řádek `LO vz. 37 — A-180 - N` (resp. `Z`).
+
+## 7. Barevná paleta 3D náhledu
 
 - Beton korpusu: `#8e969f` · Beton stropnice: `#9ba3ad`
 - Výdřeva: `#c9964c` · Nábytek a bedny: `#7d5332`

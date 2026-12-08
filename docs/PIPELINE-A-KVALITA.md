@@ -1,23 +1,25 @@
-# Pipeline, architektura a kvalita (v16)
+# Pipeline, architektura a kvalita (v18)
 
 Jak z jediného parametrického zdroje vznikají 3D modely (STL), živé CAD výkresy (SVG), jak probíhá automatická QA a bezpečné nasazení na https://klepeto.kuzelovi.cz/rop/.
 
-## Architektura v16 (čistě klientské ES moduly)
+## Architektura v18 (čistě klientské ES moduly)
 
 ```text
 web/js/geometry/lo37-a.js  (JEDINÝ ZDROJ PRAVDY: N/Z, 1:X, otvory, dveře, ventilace, zához)
         │
-        ├──▶ web/js/geometry/polygon-ops.js  (earcut s děrami, konformní stěny, verifyManifold)
+        ├──▶ web/js/geometry/polygon-ops.js       (earcut s děrami, konformní stěny, verifyManifold)
+        ├──▶ web/js/geometry/font-arial-black.js  (vektorové glyphy Arial Black, 103 znaků)
+        ├──▶ web/js/geometry/bottom-stamp.js      (sdílené spodní 0,5 mm negativní razítko KLEPETO)
         │        │
         │        ▼
-        │    web/js/mesh/a180-builder.js     (vodotěsný 3D vícebarevný generátor: exteriér / korpus / střecha / vybavení / dveře / zához)
+        │    web/js/mesh/a180-builder.js          (vodotěsný 3D vícebarevný generátor: exteriér / korpus / střecha / vybavení / dveře / zához)
         │        │
         │        ├──▶ Three.js 3D scéna (web/js/app-object.js)
-        │        └──▶ web/js/mesh/stl-exporter.js  (binární STL na Z=0, volitelné otočení střechy)
+        │        └──▶ web/js/mesh/stl-exporter.js (binární STL na Z=0, volitelné otočení střechy)
         │
-        ├──▶ web/js/drawings/svg-a180.js     (živé SVG výkresy: Půdorys, Řez I–I', Řez II–II')
+        ├──▶ web/js/drawings/svg-a180.js          (živé SVG výkresy: Půdorys, Řez I–I', Řez II–II')
         │
-        └──▶ tools/qa-a180.mjs               (38 STL vodotěsnostních testů + 10 3D ray-castů + SVG audit)
+        └──▶ tools/qa-a180.mjs                    (38 STL vodotěsnostních testů + 10 ray-castů + R6 razítko + SVG audit)
 ```
 
 Díky čistě klientskému provedení (bez serverového OpenSCADu) běží celý generátor na běžném sdíleném PHP hostingu i lokálně bez jakékoliv kompilace.
@@ -46,18 +48,19 @@ Každá změna geometrie musí projít bez jediné chyby:
    - `R3` — asymetrická vchodová střílna R241A (`x = +0,21 m`): paprsek prostřelí příčku až k vnitřnímu líci čelní stěny (`-0,80 m N` / `-1,20 m Z`).
    - `R4` — vnitřní pancéřové dveře R239 (`+X`): paprsek projde z chodbičky pilířem do pravé místnosti až k zadnímu zkosení (`x = 2,18 m`).
    - `R5` — plná čelní stěna: přesná tloušťka `0,800 m (N)` / `1,200 m (Z)`.
+   - `R6` — spodní negativní razítko `KLEPETO` + označení typu objektu: `558` vrcholů v přesné hloubce **`0,50 mm`** (pro `N` i `Z`).
 3. **Audit SVG výkresů:** všechny 3 generované SVG výkresy (*Půdorys*, *Řez I–I'*, *Řez II–II'*) musí mít **0 výskytů `NaN` nebo `undefined`**.
 
-### Aktuální výsledek QA v16
+### Aktuální výsledek QA v18
 - **Vodotěsnost:** `38 / 38` konfigurací (`bnd = 0`, `nm = 0`) ✓
-- **Ray-cast testy:** `10 / 10` PASS ✓
+- **Ray-cast & geometrické testy (`R1–R6`):** `12 / 12` PASS ✓
 - **SVG audit:** `0` výskytů `NaN`/`undefined` ✓
 
 ---
 
 ## Bezpečný FTP deploy na produkční webhosting
 
-Skript [tools/deploy-ftp.py](../tools/deploy-ftp.py) nahrává kompletní moderní klientskou aplikaci (`14` souborů, cca `262 kB` celkem):
+Skript [tools/deploy-ftp.py](../tools/deploy-ftp.py) nahrává kompletní moderní klientskou aplikaci (`16` souborů, cca `330 kB` celkem):
 
 1. **Dry-run kontrola:**
    ```bash
