@@ -1,0 +1,665 @@
+// app-object.js — Interactive object detail card:
+//   - Live Three.js 3D preview (OrbitControls, roof lift/hide, camera presets, 3D dimension lines)
+//   - Live Parametric STL Generator (scale presets + free 1:X scale, N/Z, exterior vs interior+roof, details & equipment)
+//   - Live Synchronized CAD SVG Blueprints (Půdorys, Řez I-I', Řez II-II', SVG download)
+//   - Provenance-tagged dimensions table + web links
+
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
+
+import { computeA180Spec, SCALE_PRESETS, DEFAULT_OPTIONS } from './geometry/lo37-a.js';
+import { buildA180Model } from './mesh/a180-builder.js';
+import { meshToBinarySTL, triggerDownload } from './mesh/stl-exporter.js';
+import { renderPlanSVG, renderSection1SVG, renderSection2SVG } from './drawings/svg-a180.js';
+
+const STORAGE_KEY = 'rop2stl_custom_objects_v1';
+
+function esc(s) {
+  return String(s || '')
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+function fmtM(v) { return v.toFixed(2).replace('.', ','); }
+
+async function loadObjectData(id) {
+  try {
+    const res = await fetch(`data/objects/${encodeURIComponent(id)}.json`, { cache: 'no-cache' });
+    if (res.ok) return await res.json();
+  } catch { /* fallback to custom */ }
+  try {
+    const custom = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+    const found = custom.find(o => o.id === id);
+    if (found) return found;
+  } catch { /* ignore */ }
+  return null;
+}
+
+export async function initObjectPage({ fullscreenViewer = false } = {}) {
+  const qp = new URLSearchParams(location.search);
+  const id = qp.get('id') || 'a-180';
+
+  const objData = await loadObjectData(id);
+  if (!objData) {
+    const main = document.querySelector('main');
+    if (main) main.innerHTML = `<div class="wrap" style="padding:60px 20px"><h1>Objekt „${esc(id)}“ nenalezen</h1><p style="margin-top:12px"><a href="index.php">← Zpět do katalogu</a></p></div>`;
+    return;
+  }
+
+  // Fill static header / metadata (if not fullscreen-only viewer)
+  if (!fullscreenViewer) {
+    document.title = `${objData.title} — ŘOP2STL`;
+    setText('obj-title', objData.title);
+    setText('obj-subtitle', objData.subtitle || '');
+    setText('obj-crumb', objData.title);
+    setText('obj-desc', objData.desc || '');
+    setText('obj-provenance', objData.provenance || '');
+
+    const tagsEl = document.getElementById('obj-tags');
+    if (tagsEl && objData.tags) {
+      tagsEl.innerHTML = objData.tags.map((t, idx) =>
+        `<span class="tag${idx === 2 ? ' tag-accent' : ''}">${esc(t)}</span>`
+      ).join('');
+    }
+    const specsEl = document.getElementById('obj-specs');
+    if (specsEl && objData.specs) {
+      specsEl.innerHTML = objData.specs.map(s =>
+        `<div class="spec"><div class="k">${esc(s.k)}</div><div class="v">${esc(s.v)}</div></div>`
+      ).join('');
+    }
+    const varEl = document.getElementById('obj-variants');
+    if (varEl && objData.variants) {
+      varEl.innerHTML = `<tr><th>Varianta</th><th>Šířka (N)</th><th>Poznámka</th></tr>` +
+        objData.variants.map(v =>
+          `<tr${v.active ? ' class="hl"' : ''}><td>${esc(v.code)}</td><td class="num">${esc(v.wN)}</td><td style="color:var(--text-dim);font-size:.82rem">${esc(v.note)}</td></tr>`
+        ).join('');
+    }
+    const linksEl = document.getElementById('obj-links');
+    if (linksEl) {
+      const links = objData.links || [];
+      linksEl.innerHTML = links.length
+        ? links.map(l => `<li><a href="${esc(l.url)}" target="_blank" rel="noopener">↗ ${esc(l.label)}</a>${l.desc ? `<div class="link-desc">${esc(l.desc)}</div>` : ''}</li>`).join('')
+        : '<li style="color:var(--text-dim)">Žádné externí odkazy zatím nepřidány.</li>';
+    }
+  }
+
+  if (objData.engine !== 'lo37-a') {
+    const genSec = document.getElementById('generator-section');
+    if (genSec) genSec.innerHTML = `<div class="panel"><h2>3D generátor a technické výkresy</h2><p style="color:var(--text-dim)">Parametrický 3D generátor pro tento objekt se připravuje. Zatím je plně dostupný pro pilotní objekt <a href="objekt.php?id=a-180">LO vz. 37 — typ A-180</a>.</p></div>`;
+    return;
+  }
+
+  // =====================================================================
+  // STATE for A-180 Parametric Engine
+  // =====================================================================
+  const state = structuredClone(DEFAULT_OPTIONS);
+  if (qp.get('scale')) state.scaleDenom = Math.max(5, Number(qp.get('scale')) || 87);
+  if (qp.get('prov') === 'Z') state.provedeni = 'Z';
+  if (qp.get('mode') === 'exterior') state.mode = 'exterior';
+
+  let roofViewMode = qp.get('viewroof') || 'assembled'; // 'assembled' | 'open' | 'hidden'
+  let show3DDims = qp.get('koty') === '1';
+  let activeDrawingTab = 'plan'; // 'plan' | 'sec1' | 'sec2' | 'all'
+  let mergeEquipmentInKorpus = true;
+  let flipRoofForPrint = false;
+  let currentBuild = null;
+
+  // =====================================================================
+  // THREE.JS 3D SCENE SETUP
+  // =====================================================================
+  const sceneBox = document.getElementById('scene-3d');
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x11151b);
+
+  const camera = new THREE.PerspectiveCamera(42, Math.max(1, sceneBox.clientWidth) / Math.max(1, sceneBox.clientHeight), 0.1, 10000);
+  const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setSize(sceneBox.clientWidth, sceneBox.clientHeight);
+  renderer.shadowMap.enabled = true;
+  sceneBox.appendChild(renderer.domElement);
+
+  const labelRenderer = new CSS2DRenderer();
+  labelRenderer.setSize(sceneBox.clientWidth, sceneBox.clientHeight);
+  labelRenderer.domElement.style.position = 'absolute';
+  labelRenderer.domElement.style.top = '0';
+  labelRenderer.domElement.style.left = '0';
+  labelRenderer.domElement.style.pointerEvents = 'none';
+  sceneBox.appendChild(labelRenderer.domElement);
+
+  // Studio lights
+  scene.add(new THREE.HemisphereLight(0xf6f8fc, 0x2c3440, 1.35));
+  const keyLight = new THREE.DirectionalLight(0xfff6e5, 0.95);
+  keyLight.position.set(160, 260, 180);
+  scene.add(keyLight);
+  const rimLight = new THREE.DirectionalLight(0x88b4e6, 0.45);
+  rimLight.position.set(-180, 120, -160);
+  scene.add(rimLight);
+
+  // Subtle build-plate grid
+  const gridHelper = new THREE.GridHelper(240, 24, 0x3b4554, 0x1e242e);
+  scene.add(gridHelper);
+
+  const controls = new OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = true;
+  controls.dampingFactor = 0.08;
+
+  // Root holds model in Z-up architectural coordinates, rotated -90 deg around X into Three.js Y-up
+  const root = new THREE.Group();
+  root.rotation.x = -Math.PI / 2;
+  scene.add(root);
+
+  const meshGroup = new THREE.Group();
+  const dimsGroup = new THREE.Group();
+  root.add(meshGroup, dimsGroup);
+
+  let strechaObj = null;
+  let cameraInitialized = false;
+
+  function makeThreeGroup(submeshes, offsetXY) {
+    const grp = new THREE.Group();
+    for (const sm of submeshes) {
+      if (!sm.positionsMm || sm.positionsMm.length === 0) continue;
+      const geom = new THREE.BufferGeometry();
+      geom.setAttribute('position', new THREE.BufferAttribute(sm.positionsMm, 3));
+      geom.computeVertexNormals();
+      const isMetal = sm.key === 'metal';
+      const isGrass = sm.key === 'grass';
+      const mat = new THREE.MeshStandardMaterial({
+        color: sm.color,
+        roughness: isMetal ? 0.45 : isGrass ? 0.92 : 0.80,
+        metalness: isMetal ? 0.45 : 0.04,
+      });
+      const mesh = new THREE.Mesh(geom, mat);
+      mesh.position.set(-offsetXY[0], -offsetXY[1], 0);
+      grp.add(mesh);
+    }
+    return grp;
+  }
+
+  function addDimLine3D(p1, p2, labelText, cls = 'lbl') {
+    const geo = new THREE.BufferGeometry().setFromPoints([p1, p2]);
+    const mat = new THREE.LineBasicMaterial({ color: cls.includes('blue') ? 0x6b9ac4 : 0xd9a441 });
+    dimsGroup.add(new THREE.Line(geo, mat));
+    const el = document.createElement('div');
+    el.className = cls;
+    el.textContent = labelText;
+    const obj = new CSS2DObject(el);
+    obj.position.set((p1.x + p2.x) / 2, (p1.y + p2.y) / 2, (p1.z + p2.z) / 2);
+    dimsGroup.add(obj);
+  }
+
+  function clearGroup(group) {
+    while (group.children.length > 0) {
+      const ch = group.children[0];
+      group.remove(ch);
+      ch.traverse(o => {
+        if (o.geometry) o.geometry.dispose();
+        if (o.material) o.material.dispose();
+        if (o.element && o.element.parentNode) o.element.parentNode.removeChild(o.element);
+      });
+    }
+  }
+
+  function setCameraPreset(preset) {
+    if (!currentBuild) return;
+    const s = currentBuild.spec;
+    const w = s.dimsMm.wEars;
+    const d = s.dimsMm.dTotal;
+    const h = s.dimsMm.hTotal;
+    const dist = Math.max(w, d, h) * 1.45;
+    const midY = h * 0.45;
+
+    if (preset === '3d')     camera.position.set(dist * 0.75, dist * 0.55, dist * 0.85);
+    if (preset === 'top')    camera.position.set(0, dist * 1.35, 0.01);
+    if (preset === 'rear')   camera.position.set(0, dist * 0.35, dist * 1.15);
+    if (preset === 'front')  camera.position.set(0, dist * 0.35, -dist * 1.15);
+    if (preset === 'side')   camera.position.set(dist * 1.25, dist * 0.35, 0);
+    camera.up.set(0, 1, 0);
+    controls.target.set(0, midY, 0);
+    controls.update();
+  }
+
+  function applyRoofMode() {
+    if (!strechaObj || !currentBuild) return;
+    const liftMm = currentBuild.spec.dimsMm.hKorpus * 0.85;
+    strechaObj.visible = roofViewMode !== 'hidden';
+    strechaObj.position.z = roofViewMode === 'open' ? liftMm : 0;
+    const grassGrp = meshGroup.getObjectByName('grassMound');
+    if (grassGrp) grassGrp.visible = (roofViewMode === 'assembled');
+  }
+
+  function applyDimsVisibility() {
+    dimsGroup.traverse(o => { o.visible = show3DDims; });
+    const btn = document.getElementById('cam-dims');
+    if (btn) btn.classList.toggle('active', show3DDims);
+  }
+
+  // =====================================================================
+  // REBUILD PIPELINE (Spec -> 3D Meshes -> SVG Drawings -> Dimensions Table -> QA)
+  // =====================================================================
+  function rebuildAll() {
+    const spec = computeA180Spec(state);
+    currentBuild = buildA180Model(spec);
+    const { parts } = currentBuild;
+
+    // 1. Rebuild 3D meshes
+    clearGroup(meshGroup);
+    clearGroup(dimsGroup);
+    strechaObj = null;
+
+    // Center X=0, Y=-dTotal/2 so model sits centered on build plate
+    const centerXY = [0, -spec.dimsMm.dTotal / 2];
+
+    if (spec.opts.mode === 'exterior') {
+      meshGroup.add(makeThreeGroup(parts.exterior.submeshes, centerXY));
+    } else {
+      meshGroup.add(makeThreeGroup(parts.korpus.submeshes, centerXY));
+      strechaObj = makeThreeGroup(parts.strecha.submeshes, centerXY);
+      meshGroup.add(strechaObj);
+      if (parts.equipment) {
+        meshGroup.add(makeThreeGroup(parts.equipment.submeshes, centerXY));
+      }
+      if (parts.doorsGrille) {
+        meshGroup.add(makeThreeGroup(parts.doorsGrille.submeshes, centerXY));
+      }
+      applyRoofMode();
+    }
+    if (parts.grass && !parts.grass.attachedToRoof) {
+      const grassGrp = makeThreeGroup(parts.grass.submeshes, centerXY);
+      grassGrp.name = 'grassMound';
+      meshGroup.add(grassGrp);
+    }
+
+    // Adapt ground grid to model size
+    const span = Math.max(spec.dimsMm.wEars, spec.dimsMm.dTotal);
+    const gridScale = Math.max(0.4, span / 110);
+    gridHelper.scale.set(gridScale, 1, gridScale);
+
+    // 3D Dimension Lines
+    const hw = spec.dimsMm.wEars / 2;
+    const hd = spec.dimsMm.dTotal / 2;
+    const hTot = spec.dimsMm.hTotal;
+    const pad = Math.max(4, span * 0.08);
+    addDimLine3D(
+      new THREE.Vector3(-hw, hd + pad, 1),
+      new THREE.Vector3(+hw, hd + pad, 1),
+      `Šířka ${fmtM(spec.dimsM.wEars)} m (${spec.dimsMm.wEars} mm)`
+    );
+    addDimLine3D(
+      new THREE.Vector3(hw + pad, -hd, 1),
+      new THREE.Vector3(hw + pad, +hd, 1),
+      `Hloubka ${fmtM(spec.dimsM.dTotal)} m (${spec.dimsMm.dTotal} mm)`,
+      'lbl lbl-blue'
+    );
+    addDimLine3D(
+      new THREE.Vector3(-hw - pad, -hd, 0),
+      new THREE.Vector3(-hw - pad, -hd, hTot),
+      `Výška ${fmtM(spec.dimsM.hTotal)} m (${spec.dimsMm.hTotal} mm)`
+    );
+    applyDimsVisibility();
+
+    if (!cameraInitialized) {
+      setCameraPreset(qp.get('view') || '3d');
+      cameraInitialized = true;
+    }
+
+    // 2. Update QA & Size Readout + Printability Warnings
+    updateQAAndDownloads(spec, parts);
+
+    // 3. Update Live SVG Technical Drawings (unless fullscreen viewer)
+    if (!fullscreenViewer) {
+      renderDrawings(spec);
+      renderDimsTable(spec);
+    }
+
+    // 4. Enable/disable interior-only UI sections & scale-gated articulated doors cleanly
+    const isInt = spec.opts.mode === 'interior';
+    document.querySelectorAll('.interior-only').forEach(el => {
+      el.classList.toggle('disabled-group', !isInt);
+    });
+    const roofBtns = document.getElementById('roof-view-controls');
+    if (roofBtns) roofBtns.style.display = isInt ? 'flex' : 'none';
+
+    const doorsAllowed = isInt && spec.doorsRecommended;
+    const doorsChk = document.getElementById('det-doors');
+    const doorsWrap = document.getElementById('det-doors-wrap');
+    const doorsAngleRow = document.getElementById('door-angle-row');
+    if (doorsChk) {
+      doorsChk.disabled = !doorsAllowed;
+      doorsChk.checked = doorsAllowed && state.details.doorsGrille;
+    }
+    if (doorsWrap) {
+      doorsWrap.classList.toggle('disabled-group', !doorsAllowed);
+      doorsWrap.title = doorsAllowed
+        ? 'Otočná vstupní mříž R238 a pancéřové dveře R239 na čepech (export na plocho bez podpor)'
+        : 'Dostupné v režimu interiéru od měřítka 1:100 výše (H0, 1:72, 1:48, 1:35)';
+    }
+    if (doorsAngleRow) {
+      doorsAngleRow.style.display = (doorsAllowed && state.details.doorsGrille) ? 'flex' : 'none';
+    }
+  }
+
+  function updateQAAndDownloads(spec, parts) {
+    const qaEl = document.getElementById('qa-summary');
+    const warnEl = document.getElementById('print-warnings');
+    const dlEl = document.getElementById('stl-downloads');
+
+    const partList = Object.values(parts);
+    const allWatertight = partList.every(p => p.qa.watertight && (!p.assembledQa || p.assembledQa.watertight));
+    const totalTris = partList.reduce((acc, p) => acc + p.qa.triangles, 0);
+
+    if (qaEl) {
+      qaEl.innerHTML = `
+        <span class="qa-pill ${allWatertight ? 'qa-ok' : 'qa-err'}">${allWatertight ? '✓ Vodotěsný STL (0 děr)' : '✗ Chyba sítě'}</span>
+        <span class="qa-pill">Měřítko <strong>1:${spec.scaleDenom}</strong></span>
+        <span class="qa-pill">Rozměr: <strong>${spec.dimsMm.wEars} × ${spec.dimsMm.dTotal} × ${spec.dimsMm.hTotal} mm</strong></span>
+        <span class="qa-pill">${totalTris.toLocaleString('cs-CZ')} trojúhelníků</span>
+      `;
+    }
+
+    if (warnEl) {
+      warnEl.innerHTML = spec.warnings.length
+        ? spec.warnings.map(w => `<div class="warn-item">⚠ ${esc(w)}</div>`).join('')
+        : '';
+    }
+
+    if (dlEl) {
+      const tag = `a180-${spec.opts.provedeni.toLowerCase()}-1_${spec.scaleDenom}`;
+      const hasGrass = Boolean(parts.grass);
+      const hasDoors = Boolean(parts.doorsGrille);
+      if (spec.opts.mode === 'exterior') {
+        dlEl.innerHTML = `
+          <button class="btn-primary" id="dl-exterior">⬇ Stáhnout Exteriér STL (1 díl · ${spec.dimsMm.wEars}×${spec.dimsMm.dTotal} mm)</button>
+          ${hasGrass ? `<button class="btn-secondary" id="dl-grass">⬇ Stáhnout Zához / tráva STL</button>` : ''}
+        `;
+        document.getElementById('dl-exterior').onclick = () => {
+          const stl = meshToBinarySTL(parts.exterior.mesh, spec.mmPerM, {
+            headerText: `rop2stl A-180 ${spec.opts.provedeni} exterior 1:${spec.scaleDenom}`,
+          });
+          triggerDownload(stl, `${tag}-exterier.stl`);
+        };
+      } else {
+        const hasEquip = Boolean(parts.equipment);
+        dlEl.innerHTML = `
+          <button class="btn-primary" id="dl-korpus">⬇ Stáhnout Korpus STL${hasEquip && mergeEquipmentInKorpus ? ' (+ vybavení)' : ''}</button>
+          <button class="btn-primary btn-amber" id="dl-strecha">⬇ Stáhnout Střecha STL${flipRoofForPrint ? ' (vzhůru nohama)' : ''}</button>
+          ${hasDoors ? `<button class="btn-secondary" id="dl-doors">⬇ Otočná mříž R238 + dveře R239 STL (na plocho)</button>` : ''}
+          ${hasEquip ? `<button class="btn-secondary" id="dl-equip">⬇ Vybavení zvlášť STL</button>` : ''}
+          ${hasGrass ? `<button class="btn-secondary" id="dl-grass">⬇ Zához / tráva STL</button>` : ''}
+        `;
+        document.getElementById('dl-korpus').onclick = () => {
+          const srcMesh = (hasEquip && mergeEquipmentInKorpus) ? parts.korpus.combinedMesh : parts.korpus.mesh;
+          const stl = meshToBinarySTL(srcMesh, spec.mmPerM, {
+            headerText: `rop2stl A-180 ${spec.opts.provedeni} korpus 1:${spec.scaleDenom}`,
+          });
+          triggerDownload(stl, `${tag}-korpus.stl`);
+        };
+        document.getElementById('dl-strecha').onclick = () => {
+          const stl = meshToBinarySTL(parts.strecha.mesh, spec.mmPerM, {
+            headerText: `rop2stl A-180 ${spec.opts.provedeni} strecha 1:${spec.scaleDenom}`,
+            flipUpsideDown: flipRoofForPrint,
+          });
+          triggerDownload(stl, `${tag}-strecha.stl`);
+        };
+        if (hasDoors) {
+          document.getElementById('dl-doors').onclick = () => {
+            const stl = meshToBinarySTL(parts.doorsGrille.mesh, spec.mmPerM, {
+              headerText: `rop2stl A-180 ${spec.opts.provedeni} mriz-dvere 1:${spec.scaleDenom}`,
+            });
+            triggerDownload(stl, `${tag}-mriz-dvere.stl`);
+          };
+        }
+        if (hasEquip) {
+          document.getElementById('dl-equip').onclick = () => {
+            const stl = meshToBinarySTL(parts.equipment.mesh, spec.mmPerM, {
+              headerText: `rop2stl A-180 ${spec.opts.provedeni} vybaveni 1:${spec.scaleDenom}`,
+            });
+            triggerDownload(stl, `${tag}-vybaveni.stl`);
+          };
+        }
+      }
+      if (hasGrass) {
+        const gBtn = document.getElementById('dl-grass');
+        if (gBtn) {
+          gBtn.onclick = () => {
+            const stl = meshToBinarySTL(parts.grass.mesh, spec.mmPerM, {
+              headerText: `rop2stl A-180 ${spec.opts.provedeni} zahoz 1:${spec.scaleDenom}`,
+            });
+            triggerDownload(stl, `${tag}-zahoz-trava.stl`);
+          };
+        }
+      }
+    }
+  }
+
+  function renderDrawings(spec) {
+    const container = document.getElementById('svg-drawings-container');
+    if (!container) return;
+    if (activeDrawingTab === 'plan') {
+      container.innerHTML = renderPlanSVG(spec);
+    } else if (activeDrawingTab === 'sec1') {
+      container.innerHTML = renderSection1SVG(spec);
+    } else if (activeDrawingTab === 'sec2') {
+      container.innerHTML = renderSection2SVG(spec);
+    } else {
+      container.innerHTML = `<div class="all-svgs">${renderPlanSVG(spec)}${renderSection1SVG(spec)}${renderSection2SVG(spec)}</div>`;
+    }
+  }
+
+  function renderDimsTable(spec) {
+    const tb = document.getElementById('live-dims-table');
+    if (!tb) return;
+    const m = spec.dimsM, mm = spec.dimsMm;
+    const rows = [
+      ['Celková šířka přes uši', `${fmtM(m.wEars)} m`, `${mm.wEars} mm`, spec.isZ ? '[KST Z výpočet]' : '[DENK 8,70]'],
+      ['Šířka hlavního těla', `${fmtM(m.wBody)} m`, `${mm.wBody} mm`, '[KST: 4,65 + 2×stěna]'],
+      ['Vnitřní šířka místností', `${fmtM(m.wInt)} m`, `${mm.wInt} mm`, '[KST A140Z: 150+50+65+50+150]'],
+      ['Celková hloubka (čelo→týl)', `${fmtM(m.dTotal)} m`, `${mm.dTotal} mm`, spec.isZ ? '[KST A140Z 4,15]' : '[DENK 3,45]'],
+      ['Vnitřní hloubka komory', `${fmtM(m.dInt)} m`, `${mm.dInt} mm`, '[DENK & KST 2,15]'],
+      ['Tloušťka čelní stěny / uší', `${fmtM(m.tFront)} m`, `${mm.tFront} mm`, spec.isZ ? '[KST Z 1,20]' : '[DENK N 0,80]'],
+      ['Boční / týlní stěna', `${fmtM(m.tSide)} / ${fmtM(m.tRear)} m`, `${mm.tSide} / ${mm.tRear} mm`, spec.isZ ? '[KST Z 0,80]' : '[KST/DENK 0,60 / 0,50]'],
+      ['Celková výška (bez periskopu)', `${fmtM(m.hTotal)} m`, `${mm.hTotal} mm`, `[KST: ${fmtM(m.hFloor)}+${fmtM(m.hInt)}+${fmtM(m.hRoof)}]`],
+      ['Světlá výška interiéru', `${fmtM(m.hInt)} m`, `${mm.hInt} mm`, '[KST A140Z 2,00]'],
+      ['Strop + obruba (zaoblení)', `${fmtM(m.hRoof)} m (r=${Math.round(m.rRoof * 100)} cm)`, `${mm.hRoof} mm`, '[KST Pril-37-detaily-a]'],
+      ['Boční střílny R245', `2× osa ${fmtM(1.30)} m (180°)`, `osa ${(1.30 * spec.mmPerM).toFixed(1)} mm`, '[KST A140Z & DENK 60°]'],
+      ['Vchod R238 / dveře R239', `${fmtM(m.doorOuterW)}×${fmtM(m.doorOuterH)} m`, `${mm.doorOuterW}×${mm.doorOuterH} mm`, '[DENK 0,65 & KST 1,60]'],
+    ];
+    tb.innerHTML = `<tr><th>Parametr</th><th>Reál (1:1)</th><th>Model (1:${spec.scaleDenom})</th><th>Pramen</th></tr>` +
+      rows.map(([k, v1, v2, src]) =>
+        `<tr><td>${k}</td><td class="num">${v1}</td><td class="num" style="color:var(--blue)">${v2}</td><td style="color:var(--text-dim);font-size:.78rem">${src}</td></tr>`
+      ).join('');
+  }
+
+  // =====================================================================
+  // WIRE UP CONTROLS
+  // =====================================================================
+  const scalePresetBox = document.getElementById('scale-presets');
+  const customScaleInp = document.getElementById('scale-custom');
+
+  function syncScaleUI() {
+    if (customScaleInp) customScaleInp.value = state.scaleDenom;
+    if (scalePresetBox) {
+      scalePresetBox.querySelectorAll('button').forEach(b => {
+        b.classList.toggle('active', Number(b.dataset.denom) === state.scaleDenom);
+      });
+    }
+  }
+
+  if (scalePresetBox) {
+    scalePresetBox.innerHTML = SCALE_PRESETS.map(p =>
+      `<button type="button" data-denom="${p.denom}">${p.label}</button>`
+    ).join('');
+    scalePresetBox.querySelectorAll('button').forEach(btn => {
+      btn.onclick = () => {
+        state.scaleDenom = Number(btn.dataset.denom);
+        if (state.scaleDenom > 100) state.details.doorsGrille = false;
+        syncScaleUI();
+        rebuildAll();
+      };
+    });
+  }
+  if (customScaleInp) {
+    customScaleInp.addEventListener('change', () => {
+      const v = Number(customScaleInp.value);
+      if (v >= 5 && v <= 1000) {
+        state.scaleDenom = v;
+        if (state.scaleDenom > 100) state.details.doorsGrille = false;
+        syncScaleUI();
+        rebuildAll();
+      }
+    });
+  }
+  syncScaleUI();
+
+  // Resistance (N / Z)
+  document.querySelectorAll('[data-prov]').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.prov === state.provedeni);
+    btn.onclick = () => {
+      state.provedeni = btn.dataset.prov;
+      document.querySelectorAll('[data-prov]').forEach(b => b.classList.toggle('active', b === btn));
+      rebuildAll();
+    };
+  });
+
+  // Model mode (exterior vs interior)
+  document.querySelectorAll('[data-mode]').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.mode === state.mode);
+    btn.onclick = () => {
+      state.mode = btn.dataset.mode;
+      document.querySelectorAll('[data-mode]').forEach(b => b.classList.toggle('active', b === btn));
+      rebuildAll();
+    };
+  });
+
+  // Roof preview position
+  document.querySelectorAll('[data-roofview]').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.roofview === roofViewMode);
+    btn.onclick = () => {
+      roofViewMode = btn.dataset.roofview;
+      document.querySelectorAll('[data-roofview]').forEach(b => b.classList.toggle('active', b === btn));
+      applyRoofMode();
+    };
+  });
+
+  // Camera buttons
+  document.querySelectorAll('[data-cam]').forEach(btn => {
+    btn.onclick = () => {
+      setCameraPreset(btn.dataset.cam);
+      document.querySelectorAll('[data-cam]').forEach(b => b.classList.toggle('active', b === btn));
+    };
+  });
+  const dimsBtn = document.getElementById('cam-dims');
+  if (dimsBtn) {
+    dimsBtn.onclick = () => {
+      show3DDims = !show3DDims;
+      applyDimsVisibility();
+    };
+  }
+
+  // Detail & equipment checkboxes
+  const bindCheck = (id, getter, setter) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.checked = getter();
+    el.addEventListener('change', () => { setter(el.checked); rebuildAll(); });
+  };
+  bindCheck('det-embrasure', () => state.details.embrasureSteps, v => { state.details.embrasureSteps = v; });
+  bindCheck('det-chute',     () => state.details.grenadeChute,   v => { state.details.grenadeChute = v; });
+  bindCheck('det-periscopes',() => state.details.periscopes,     v => { state.details.periscopes = v; });
+  bindCheck('det-curb',      () => state.details.roofCurb,       v => { state.details.roofCurb = v; });
+  bindCheck('det-pins',      () => state.details.roofPins,       v => { state.details.roofPins = v; });
+  bindCheck('det-doors',     () => state.details.doorsGrille,    v => {
+    state.details.doorsGrille = v;
+    if (v && state.grilleOpenDeg === 0 && state.doorOpenDeg === 0) {
+      state.grilleOpenDeg = 35;
+      state.doorOpenDeg = 45;
+      const slG = document.getElementById('grille-angle-slider');
+      const lbG = document.getElementById('grille-angle-val');
+      const slD = document.getElementById('door-angle-slider');
+      const lbD = document.getElementById('door-angle-val');
+      if (slG) slG.value = '35'; if (lbG) lbG.textContent = '35°';
+      if (slD) slD.value = '45'; if (lbD) lbD.textContent = '45°';
+    }
+  });
+  const grilleSlider = document.getElementById('grille-angle-slider');
+  const grilleValEl  = document.getElementById('grille-angle-val');
+  if (grilleSlider) {
+    grilleSlider.value = String(state.grilleOpenDeg || 0);
+    if (grilleValEl) grilleValEl.textContent = `${grilleSlider.value}°`;
+    grilleSlider.addEventListener('input', () => {
+      state.grilleOpenDeg = Number(grilleSlider.value) || 0;
+      if (grilleValEl) grilleValEl.textContent = `${state.grilleOpenDeg}°`;
+      rebuildAll();
+    });
+  }
+  const doorSlider = document.getElementById('door-angle-slider');
+  const doorValEl  = document.getElementById('door-angle-val');
+  if (doorSlider) {
+    doorSlider.value = String(state.doorOpenDeg || 0);
+    if (doorValEl) doorValEl.textContent = `${doorSlider.value}°`;
+    doorSlider.addEventListener('input', () => {
+      state.doorOpenDeg = Number(doorSlider.value) || 0;
+      if (doorValEl) doorValEl.textContent = `${state.doorOpenDeg}°`;
+      rebuildAll();
+    });
+  }
+  bindCheck('det-grass',     () => state.details.grassMound,     v => { state.details.grassMound = v; });
+  bindCheck('det-minwall',   () => state.minWallProtect,         v => { state.minWallProtect = v; });
+
+  bindCheck('eq-tables',     () => state.equipment.tables,       v => { state.equipment.tables = v; });
+  bindCheck('eq-ventilator', () => state.equipment.ventilator,   v => { state.equipment.ventilator = v; });
+  bindCheck('eq-lining',     () => state.equipment.lining,       v => { state.equipment.lining = v; });
+  bindCheck('eq-crates',     () => state.equipment.crates,       v => { state.equipment.crates = v; });
+  bindCheck('eq-crew',       () => state.equipment.crew,         v => { state.equipment.crew = v; });
+  bindCheck('opt-merge-eq',  () => mergeEquipmentInKorpus,       v => { mergeEquipmentInKorpus = v; });
+  bindCheck('opt-flip-roof', () => flipRoofForPrint,             v => { flipRoofForPrint = v; });
+
+  // Drawing tabs & SVG download
+  document.querySelectorAll('[data-drawtab]').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.drawtab === activeDrawingTab);
+    btn.onclick = () => {
+      activeDrawingTab = btn.dataset.drawtab;
+      document.querySelectorAll('[data-drawtab]').forEach(b => b.classList.toggle('active', b === btn));
+      if (currentBuild) renderDrawings(currentBuild.spec);
+    };
+  });
+  const dlSvgBtn = document.getElementById('dl-svg');
+  if (dlSvgBtn) {
+    dlSvgBtn.onclick = () => {
+      if (!currentBuild) return;
+      const spec = currentBuild.spec;
+      const tab = activeDrawingTab === 'all' ? 'plan' : activeDrawingTab;
+      const svgStr = tab === 'plan' ? renderPlanSVG(spec)
+                   : tab === 'sec1' ? renderSection1SVG(spec)
+                   : renderSection2SVG(spec);
+      triggerDownload(svgStr, `a180-${spec.opts.provedeni.toLowerCase()}-1_${spec.scaleDenom}-${tab}.svg`, 'image/svg+xml');
+    };
+  }
+
+  // Resize & render loop
+  const onResize = () => {
+    const w = Math.max(1, sceneBox.clientWidth);
+    const h = Math.max(1, sceneBox.clientHeight);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+    renderer.setSize(w, h);
+    labelRenderer.setSize(w, h);
+  };
+  window.addEventListener('resize', onResize);
+
+  function animate() {
+    requestAnimationFrame(animate);
+    controls.update();
+    renderer.render(scene, camera);
+    labelRenderer.render(scene, camera);
+  }
+
+  rebuildAll();
+  animate();
+}
+
+function setText(id, val) {
+  const el = document.getElementById(id);
+  if (el) el.textContent = val;
+}

@@ -1,0 +1,166 @@
+// app-catalog.js — Interactive multi-region fortification database & catalog controller.
+
+const STORAGE_KEY = 'rop2stl_custom_objects_v1';
+
+const STATUS_LABELS = {
+  ready:   '3D generátor + výkresy →',
+  data:    'Rozměrová data hotová',
+  soon:    'V přípravě',
+  planned: 'Plánováno',
+};
+
+function loadCustomObjects() {
+  try {
+    return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+  } catch {
+    return [];
+  }
+}
+
+function saveCustomObjects(list) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+}
+
+function esc(s) {
+  return String(s || '')
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+export async function initCatalog() {
+  const res = await fetch('data/catalog.json', { cache: 'no-cache' });
+  const db = await res.json();
+
+  const regionSel = document.getElementById('filter-region');
+  const catSel    = document.getElementById('filter-category');
+  const searchInp = document.getElementById('filter-search');
+  const gridEl    = document.getElementById('catalog-grid');
+  const countEl   = document.getElementById('catalog-count');
+
+  // Populate filter selects
+  for (const r of db.regions) {
+    const opt = document.createElement('option');
+    opt.value = r.id;
+    opt.textContent = `${r.flag || ''} ${r.name}`.trim();
+    regionSel.appendChild(opt);
+  }
+  for (const c of db.categories) {
+    const opt = document.createElement('option');
+    opt.value = c.id;
+    opt.textContent = c.name;
+    catSel.appendChild(opt);
+  }
+
+  const regionMap = Object.fromEntries(db.regions.map(r => [r.id, r]));
+  const catMap    = Object.fromEntries(db.categories.map(c => [c.id, c]));
+
+  function allObjects() {
+    return [...db.objects, ...loadCustomObjects()];
+  }
+
+  function render() {
+    const reg = regionSel.value;
+    const cat = catSel.value;
+    const q   = searchInp.value.trim().toLowerCase();
+
+    const items = allObjects().filter(o => {
+      if (reg && o.region !== reg) return false;
+      if (cat && o.category !== cat) return false;
+      if (q) {
+        const hay = `${o.title} ${o.subtitle} ${o.desc} ${(o.meta || []).join(' ')}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    countEl.textContent = `Zobrazeno ${items.length} z ${allObjects().length} záznamů`;
+
+    if (!items.length) {
+      gridEl.innerHTML = `<div class="panel" style="grid-column:1/-1;text-align:center;color:var(--text-dim)">Žádný objekt neodpovídá zvolenému filtru.</div>`;
+      return;
+    }
+
+    gridEl.innerHTML = items.map(o => {
+      const clickable = o.status === 'ready' || o.custom;
+      const tag = clickable ? 'a' : 'div';
+      const href = clickable ? ` href="objekt.php?id=${encodeURIComponent(o.id)}"` : '';
+      const regName = regionMap[o.region]?.name || o.region;
+      const catName = catMap[o.category]?.name || o.category;
+      const metaHtml = (o.meta || []).map(m => `<li>${esc(m)}</li>`).join('');
+      const badge = o.badge ? `<span class="card-badge">${esc(o.badge)}</span>` : '';
+      const statusText = STATUS_LABELS[o.status] || o.status;
+      return `<${tag} class="card card-${esc(o.status)}"${href}>
+        ${badge}
+        <div class="card-crumb">${esc(catName)} · ${esc(regName)}</div>
+        <h3>${esc(o.title)}</h3>
+        <p class="card-sub">${esc(o.subtitle)}</p>
+        <p class="card-desc">${esc(o.desc)}</p>
+        <ul class="card-meta">${metaHtml}</ul>
+        <span class="card-status">${esc(statusText)}</span>
+      </${tag}>`;
+    }).join('');
+  }
+
+  regionSel.addEventListener('change', render);
+  catSel.addEventListener('change', render);
+  searchInp.addEventListener('input', render);
+
+  // --- Add Custom Object modal (supports adding objects from ANY fortification region/era) ---
+  const openBtn  = document.getElementById('btn-add-object');
+  const modal    = document.getElementById('add-modal');
+  const closeBtn = document.getElementById('btn-close-modal');
+  const form     = document.getElementById('add-object-form');
+  const expBtn   = document.getElementById('btn-export-custom');
+
+  if (openBtn && modal) {
+    openBtn.addEventListener('click', () => modal.showModal());
+    closeBtn?.addEventListener('click', () => modal.close());
+
+    form.addEventListener('submit', (ev) => {
+      ev.preventDefault();
+      const fd = new FormData(form);
+      const title = String(fd.get('title') || '').trim();
+      if (!title) return;
+      const slug = title.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || ('obj-' + Date.now());
+      const linksRaw = String(fd.get('links') || '').split('\n').map(l => l.trim()).filter(Boolean);
+      const links = linksRaw.map(line => {
+        const [label, url] = line.includes('|') ? line.split('|').map(s => s.trim()) : [line, line];
+        return { label, url };
+      });
+      const entry = {
+        id: slug,
+        region: String(fd.get('region') || 'zahranicni'),
+        category: String(fd.get('category') || 'jine'),
+        badge: 'VLASTNÍ',
+        title,
+        subtitle: String(fd.get('subtitle') || '').trim() || 'Uživatelský záznam',
+        desc: String(fd.get('desc') || '').trim(),
+        status: 'data',
+        engine: null,
+        custom: true,
+        meta: [String(fd.get('dims') || '').trim()].filter(Boolean),
+        links,
+      };
+      const list = loadCustomObjects();
+      list.push(entry);
+      saveCustomObjects(list);
+      form.reset();
+      modal.close();
+      render();
+    });
+
+    expBtn?.addEventListener('click', () => {
+      const list = loadCustomObjects();
+      const blob = new Blob([JSON.stringify(list, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'rop2stl-vlastni-objekty.json';
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 100);
+    });
+  }
+
+  render();
+}

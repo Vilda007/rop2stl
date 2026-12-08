@@ -1,55 +1,57 @@
 # Changelog — rop2stl
 
-Formát: každá tvarová iterace modelu A-180 = jeden záznam. Detaily a důvody viz
-`docs/HISTORIE-MODELU-A-180.md`.
+Formát: každá tvarová i architektonická iterace modelu A-180 = jeden záznam. Podrobný popis viz
+[docs/HISTORIE-MODELU-A-180.md](docs/HISTORIE-MODELU-A-180.md) a [specs/a-180-v16/spec.md](specs/a-180-v16/spec.md).
 
-## 6. 12. 2026 — v11 (commit 6e8170f, live)
-- **Půdorys kompletně přepracován dle Denkschriftu OKH 1941, list typ A
-  (`data/denkschrift-lo37-typ-a.jpg`)** — zamítnuto „kotlové" uspořádání v9/v10 (tiskovka
-  REF STL byla hloubkově i výškově deformovaná).
-- Označení 180 = úhel os střílen (kolineární, vějíř 60° hor. / ±20° vert.); čelo 8,70 m
-  (rovná část ~6,00 + rohové ústí; tipy ústí ~0,6 m za čelom), hloubka bloku 3,45 m,
-  týlní stěna 7,40 m, meziprostor 0,65 × 0,50 vysunutý za týl, vchod 0,65 × 1,40.
-- Výšky dle DENK výkresu: 0,50 + 2,15 + 0,80 = 3,45 m; střílny v bočnicích y=1,95
-  (spodek cca 1,00 m nad podlahou [≈]).
-- Střecha = **bullnose** (zaoblené napojení, bez ostré hrany): skok 0,34 m, inset do
-  0,85 m od stěn — poměr z REF STL (0,27/2,76 ≈ 9,8 %), konsistentní s KST r≈60 cm.
-- Nové nástroje: `tools/gen-profile2.py` (jediný zdroj čísel: kotvící body hw(y), loft
-  střechy s earcut triangulací), `tools/build-meshes-js.py`, `tools/qa-v11.py`,
-  `tools/deploy-ftp.py`; SCAD v11 kompletně přepsán; SDD `specs/a-180-v11/`.
-- QA v11: korpus F=896 (bbox 8,70×3,95×2,65 m), střecha F=10236 (bbox 8,70×3,45×0,78 m),
-  oba watertight + winding; ray-testy: střílny 0 křížení (průchod oběma stranami), vchod
-  PROCHOD, pevná stěna 4; printcheck 3,4/16,1/7,5 mm mosty — OK bez podpor.
-- Deploy: FTP backup→STOR→SIZE 6/6 OK; curl live (karta 200/0 err, viewer/meshes/STL 200);
-  mirror v `~/.openclaw/workspace/web/klepeto/rop`.
+## 7. 12. 2026 — v17 (live na klepeto.kuzelovi.cz/rop/)
+- **Výklenek pro ventilátor R244 a střílnu R241A (`malé zídky`):** po obou stranách centrálního výklenku (`x = ±0,56..±0,825 m`) doplněny boční betonové zídky přesně dle půdorysného schématu A-180 a dobové fotodokumentace ze Stachelbergu (včetně stropní a stěnové výdřevy výklenku).
+- **Výklenek ve stěně vstupní chodbičky pro mříž R238:** 6vrcholová vstupní chodbička s 9 cm hlubokou levou kapsou (`vestRecessX = 0,44 m`), do které se otevřená mříž R238 při `90°` zcela zasune bez zúžení průchodu.
+- **Vnitřní pancéřové dveře R239 — přesný L-tvar pravého pilíře dle `a-180n.png`:** pravý líc centrálního pilíře a zídky běží rovně v jedné linii (`x = +0,825 m`) až k `yVestFront`, kde odskakuje doleva (`r239RoomX = +0,54 m`) k tenké `18 cm` dveřní příčce — vzniká přesná krátká vnitřní chodbička za dveřmi R239 (panty vlevo z venku, otevírání `0°–90°` dovnitř bez kolizí); synchronizováno i v SVG půdorysu.
+- **Jediný horní plech digestoře (lapače zplodin):** odstraněna zdvojená spodní clona — nad každou hlavní střílnou zůstává pouze čistý široký mělký horní lapač s přímou rourou končící uvnitř.
+- **Přímé napojení odvodu zplodin u vnějších rohů zadních zkosení:** oba výdechy ventilace posunuty do vnějších rohů zadních zkosených stěn přímo za zadní konec širokých lapačů zplodin a orientovány přesně `0,00°` rovnoběžně a kolmo na stěnu.
+- **Zához exteriéru bez artefaktů a s čistou 90° L-linií u obou uší:** zadní hrana předního oválného záhozu leží přesně na čelní rovině `y = 0`, boční hrana stropního drnu běží rovně podél obruby až k `y = 0`.
+- **QA v17:** `38/38` vodotěsných STL (`bnd=0, nm=0`), `10/10` ray-castů PASS (včetně ověření obou zídek výklenku a plné průchodnosti obou bočních střílen R245), `0 NaN` v SVG.
 
-## v10 (commit 0ea4470) — 6. 12. 2026 dopoledne
-- Půdorys-kotel generovaný z REF STL (nástroj gen-profile, odchylka 0,02 m), vchod-průchod +
-  střílny hole-check OK; web karta v10 (SVG z profilu, dims s proveniencí, historie v1–v10,
-  3D viewer, STL downloads); SDD v10. **Později zamítnuto ownerem** (tvar dle tiskovky
-  neodpovídal reálnému objektu; v11 → Denkschrift).
+## 7. 12. 2026 — v16
+- **Zapuštěná otevřená vana (obruba) stropnice (`addRoofShellWithRecessedBasin`):** zaoblení stropu (`r = 40 cm N / 60 cm Z`) plynule dobíhá až do plné výšky `hTotal` — z týlového ani bočního pohledu nic nevystupuje nad strop. Uvnitř je 10 cm zapuštěná vana (okraj 10 cm + sklon 1:3) otevřená směrem k nepříteli pro volný odtok vody.
+- **Ruční ventilátor R244 podle reálných fotografií (`bazos.cz`, `stachelberg.cz`, `a-180n.png`):** sací příruba přímo na příčce v ose nasávací mřížky (`x = -0,19 m`, `z = +1,00 m`), buben + čelní hranatá převodovka a **osa kliky orientovaná přímo do spojovací chodbičky (`+Y`, rovnoběžně s osou vchodové střílny R241A)**, kónický komín s horní drátěnou mřížkou do chodbičky.
+- **Nezávislé otočné dveře bez kolizí (`grilleOpenDeg`, `doorOpenDeg` 0°–90°):** samostatné posuvníky pro vstupní mříž R238 i pancéřové dveře R239; zadní pravé zkosení upraveno dle `a-180n.png` (`rightBevelInEnd = [1.44, yRearIn]`) a panty přesunuty na vnitřní líc ostění s kotevními konzolami → plný chod `0°–90°` bez kolize se stěnou či vybavením.
+- **Postavy vojáků ČS 1938 přesně 175 cm (1:1):** tělo po temeno hlavy `1,750 m` (`1,792 m` s přilbou vz. 32).
+- **Vstupní chodbička bez výdřevy:** odstraněna dřevěná výdřeva ze vstupní chodbičky (zůstává jen v bojových místnostech a na stropu).
+- **Organický oválný exteriérový zához:** místo hranatého lichoběžníku 14vrstvá zaoblená oválná „hromada hlíny“ plynule splývající s drnovým trávníkem na stropnici při zachování odkrytých betonových uší.
+- **Dokumentace & deploy:** aktualizovány `README.md`, `CHANGELOG.md`, `docs/*`, nová SDD specifikace `specs/a-180-v16/spec.md`, rekurzivní `tools/deploy-ftp.py` (podpora celé adresářové struktury `web/`).
+- **QA v16:** **38/38 konfigurací** (`N`/`Z`, `1:160`–`1:35`, ext+int+vybavení+nezávislé R238/R239 `0°/85°/90°` + tisková deska `Z=0`) 100 % vodotěsné (`bnd=0, nm=0`), **10/10 ray-castů PASS**, **0 `NaN`** v SVG výkresech.
 
-## v9 (4835379)
-- Půdorys-kotel dle ownerova pohledu zespodu (20:41) — rovné čelo 7,40, zaoblená úší
-  střílen, plynule zužující boky; rezová validace + vision OK. (Později zamítnuto.)
+## 7. 12. 2026 — v15
+- **Funkční otočná vstupní mříž R238 + pancéřové dveře R239** dostupné od měřítka `≤ 1:100` (čepy, pantová očka v korpusu, export na plocho `Z=0` pro tisk bez podpor).
+- **Skutečně asymetrická vchodová střílna R241A** (`addAsymmetricSteelEmbrasureInsert`: pravá líce rovná, levá výrazně schodkovitě rozevřená do chodbičky).
+- **Detailnější postavy ČS vojáků 1938** (bagančata, ovinovačky, kolena, šos blůzy, opasek s přezkou, sumky vz. 24, plynová maska, chlebník, kapsy, nárameníky, límec, kloubové paže, přilba vz. 32) a audit pozic bez kolizí.
+- **Výdechy vzduchotechniky lícující s vnější fasádou** (zapuštěné kapsy v obou zadních zkosených stěnách, `addVerticalWallWithCircularOpening` rozšířena o souběžné obdélníkové otvory).
+- **Široké mělké obloukové lapače zplodin** téměř ode zdi ke zdi se spodní clonou a odtahovou rourou končící uvnitř dutiny lapače.
+- **Odstraněna novodobá oka pod hlavními střílnami R245.**
 
-## v8.3–v8.5 (0c3ca6e, 1f91f31, e410b33)
-- Geometrie dle referenčního STL (makerworld 769524) s řezovou analýzou (odchylka 0,33 m),
-  orientace dle ownera 10:59/11:22 (čelo s ušima střílen), zakulacené uši.
+## 7. 12. 2026 — v14
+- **Obruba stropu otevřená směrem k nepříteli** (tvar U po bocích a týlu, bez „vany“ na čele).
+- **Opravený terénní zához (tráva):** v režimu oddělávací střechy pouze drn na stropnici (zvedá se se střechou); v exteriéru nižší svah odhalující uši.
+- **Ocelolitinové 5-stupňové střílny R245** (tmavě šedé, úzká svislá štěrbina) + tmavě šedá asymetrická R241A + nasávací mřížka ventilátoru ve vchodu.
+- **Přesné umístění granátového skluzu C** vedle vchodu (potvrzeno dle `a-180n.png`, `bunkry.cz`, `Pril-37-detaily-a.pdf`).
+- **Odvod zplodin s viditelnými venkovními výdechy** na zadních zkoseních + ruční ventilátor R244 s komínkem.
 
-## v7 (07bb29d)
-- Wide-arrow footprint dle ownerovy fotodokumentace (8 snímků): ploché čelo + šikmá
-  ramena, křídla-bloky v předních rozích, rovný týl.
+## 7. 12. 2026 — v13
+- **Kulatý strmý granátový skluz C** (`Ø 16 cm`, `~52°`) s vnitřní vyčnívající rourou a poklopem.
+- **Více stupňů hlavních střílen R245** a schodková vchodová střílna R241A.
+- **Snížená podlaha vstupní chodbičky** (v úrovni podlahy objektu) + vnější (`+18 cm`) a vnitřní (`+14 cm`) práh.
+- **Výdřeva všech vnitřních stěn i stropu**, **polokulové hříbky periskopů R246**, **hladký podhled stropnice**, **4 zarovnávací čepy** (*samec/samice*, zrušen dorazový límec).
+- **Sémantické barvy 3D náhledu** (beton šedá, výdřeva okrová, nábytek/bedny hnědá, zbraně/střílny/vzduchotechnika tmavě šedá, posádka vojenská zelená, tráva světle zelená).
 
-## v5.2 (3e7fa1e)
-- KST historická věrnost: topologie z originálního výkresu A160Z (chevron, křídla
-  0,80 m výstupek, zakulacený týl R4,32), provenience každé kóty [KST]/[DENK]/[≈],
-  konflikt A-160 7,40 vs 6,93 dokumentován, univerzální `ropik-a.scad` s variant param.
+## 7. 12. 2026 — v12
+- **Kompletní architektonický přechod na čistě klientské ES moduly (JS + Three.js + SVG + binární STL)** bez závislosti na serverovém OpenSCADu — funguje na běžném PHP hostingu i lokálně přes `node tools/serve-web.mjs`.
+- **Jediný zdroj pravdy:** `web/js/geometry/lo37-a.js` + `polygon-ops.js` + `a180-builder.js` + `svg-a180.js` + `stl-exporter.js`.
+- **Oprava tvarových chyb v11:** přesný půdorys z Denkschriftu + KST (N: `8,70 × 3,45 × 3,10 m`, Z: `9,50 × 4,15 × 3,50 m`), zakulacené uši, zadní zkosené boky, správný vchodový meziprostor uvnitř týlu (ne vysunutý ven), 3 živé CAD výkresy (*Půdorys*, *Řez I–I'*, *Řez II–II'*), volné měřítko `1:X`, exteriér vs. interiér + oddělávací střecha, rozšiřitelná databáze `web/data/catalog.json`.
 
-## v4–v5.1 (f9e0bef, 0554961)
-- Korigovaná geometrie (chevron čelo, střílna křídla s boční palbou, zapuštěný portálek);
-  postprocess procesní skript (LO/TO čištění + agregace).
+## 6. 12. 2026 — v11 (commit 6e8170f)
+- Půdorys přepracován dle Denkschriftu OKH 1941 (`data/denkschrift-lo37-typ-a.jpg`), opuštěno deformované „kotlové“ uspořádání v9/v10.
+- Statický build `gen-profile2.py` → OpenSCAD → `meshes-a180.js` (580 kB). Zamítnuto ownerem kvůli bublinaté bullnose střeše, chybějícím detailům a statickým výkresům → nahrazeno parametrickou generací v12–v16.
 
-## v1–v3
-- Pilotní lichoběžníkový půdorys dle ropiky.cz SVG (schematický výkres — později
-  zjištěno, že nejde o rozměrově věrný zdroj).
+## v1–v10 (23. 10. – 6. 12. 2026)
+- Rané pilotní a experimentální iterace (ropiky.cz SVG, KST chevron pokus, referenční tiskovka REF STL). Historie viz [docs/HISTORIE-MODELU-A-180.md](docs/HISTORIE-MODELU-A-180.md).

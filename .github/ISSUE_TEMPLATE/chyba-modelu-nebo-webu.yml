@@ -1,0 +1,54 @@
+name: Chyba v 3D modelu, výkresu nebo na webu
+description: Nahlášení tvarové nepřesnosti, kolize dílů, chyby STL/SVG nebo chyby webové aplikace
+title: "[Chyba] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Děkujeme za nahlášení chyby! Vyplňte prosím povinnou hlavičku níže, aby šlo chybu přesně zreprodukovat a opravit podle primárních pramenů.
+
+  - type: input
+    id: target
+    attributes:
+      label: URL stránky a/nebo přesný typ objektu
+      description: Uveďte přesnou adresu stránky (např. https://klepeto.kuzelovi.cz/rop/objekt.php?id=a-180) a/nebo přesné označení objektu (např. LO vz. 37 — A-180 Z).
+      placeholder: "https://klepeto.kuzelovi.cz/rop/objekt.php?id=a-180 | LO vz. 37 A-180 (N)"
+    validations:
+      required: true
+
+  - type: input
+    id: config
+    attributes:
+      label: Měřítko, provedení a režim (volitelné u čistě webových chyb)
+      description: Např. měřítko 1:87 (H0), provedení N nebo Z, režim Exteriér / Interiér + zapnuté detaily a vybavení.
+      placeholder: "1:87 (H0), provedení N, Interiér + otočné dveře + zához"
+    validations:
+      required: false
+
+  - type: textarea
+    id: what_is_wrong
+    attributes:
+      label: Detailní popis, co je špatně
+      description: Popište přesně, co v 3D modelu, STL souboru, technickém výkresu SVG nebo na webu nesedí. Velmi pomůže přiložený screenshot se zakroužkovaným místem (stačí vložit přes Ctrl+V).
+      placeholder: "Např. V pravém rohu ucha vyčnívá část záhozu za zadní hranu betonu..."
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected_behavior
+    attributes:
+      label: Jak by to mělo být správně
+      description: Popište přesně požadovaný stav, tvar, rozměr nebo chování.
+      placeholder: "Např. Hrana záhozu má navazovat v pravém úhlu podél čelní stěny ucha..."
+    validations:
+      required: true
+
+  - type: textarea
+    id: sources
+    attributes:
+      label: Prameny, výkresy nebo fotografie (doporučeno)
+      description: Odkazy na dobové výkresy (KST, Denkschrift), fotografie reálných objektů, ropiky.net, bunkry.cz apod.
+      placeholder: "https://www.ropiky.net/draws/a-180n.png"
+    validations:
+      required: false

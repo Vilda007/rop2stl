@@ -1,354 +1,271 @@
-// ropik-a.scad — LO vz. 37, typ A — parametrický model, **v11**
-// Půdorys per Denkschrift A-180 (čelo 8,70 / hloubka 3,45 / meziprostor 0,65×0,50),
-// střecha = oddělávací deska 0,80 s ROUNDED napojením (bullnose, [ZREF]), 1:87 (H0).
-// Bloky PROFIL/POLY/POLY_VOID generuje tools/gen-profile2.py (jediný pravda-zdroj).
-// Střecha: renders/strecha-v11.stl se generuje přímo v tools/gen-profile2.py roof (loft).
-// Otázky/provenience: specs/a-180-v11/{spec.md,plan.md,tasks.md}
-
-/* [Režim] */
-scale_out = 1;        // 1 = mm 1:87 (H0); menší = 1:144
-
-/* [Vedené parametry — z PROFILE bloku] */
-part = "korpus";      // [korpus, strecha_sekcni_nahled]
-
-/* [Bojová část — volitelné varianty: mění jen profil přes PROFIL] */
-variant = 180;        // [120, 140, 160, 180, 200, 220]
-
-// (blok níže přepisuje tools/gen-profile2.py)
+// ropik-a.scad — LO vz. 37, typ A-180 — parametrický OpenSCAD model (v12)
+// Jednotná geometrie s webovým generátorem (web/js/geometry/lo37-a.js):
+//   - Půdorys dle Denkschrift OKH 1941 (8,70 × 3,45 m N; osy střílen 180°, vějíř 60°)
+//   - Řezy dle KST A140Z_rezy.pdf + Pril-37-detaily-a.pdf (podlaha 0,50 + interiér 2,00 + strop 0,60 N / 1,00 Z,
+//     obruba stropu r=40/60 cm, vnitřní šířka 4,65 m, osa střílen 1,30 m, vchod 0,65 × 1,60 m)
 //
-// PROFILE-BEGIN — generováno tools/gen-profile2.py (v11 dle Denkschrift A-180) [v11]
-PROFIL = [  // [y od čela (m), půl šířky (m)] — půdorys per Denkschrift (180° = osy)
-  [  0.000,  3.000 ],
-  [  0.105,  4.081 ],
-  [  0.209,  4.179 ],
-  [  0.314,  4.276 ],
-  [  0.418,  4.325 ],
-  [  0.523,  4.345 ],
-  [  0.627,  4.348 ],
-  [  0.732,  4.339 ],
-  [  0.836,  4.323 ],
-  [  0.941,  4.212 ],
-  [  1.045,  4.039 ],
-  [  1.150,  3.856 ],
-  [  1.255,  3.758 ],
-  [  1.359,  3.735 ],
-  [  1.464,  3.738 ],
-  [  1.568,  3.794 ],
-  [  1.673,  3.794 ],
-  [  1.777,  3.796 ],
-  [  1.882,  3.810 ],
-  [  1.986,  3.803 ],
-  [  2.091,  3.788 ],
-  [  2.195,  3.766 ],
-  [  2.300,  3.731 ],
-  [  2.405,  3.681 ],
-  [  2.509,  3.692 ],
-  [  2.614,  3.700 ],
-  [  2.718,  3.700 ],
-  [  2.823,  3.700 ],
-  [  2.927,  3.700 ],
-  [  3.032,  3.700 ],
-  [  3.136,  3.700 ],
-  [  3.241,  3.700 ],
-  [  3.345,  3.700 ],
-  [  3.450,  3.700 ],
-];
-PROFIL_HLOUBKA = 3.45;  // [ZDENK] 3,45 — čelo → týlní stěna
-HLOUBKA_Z   =   39.655;  // mm — čelo → týlní stěna
-PROFIL_TYL     = 7.40;  // [ZDENK-px ≈] 7,40 — šířka týlní stěny
-SC = 11.4943;  // mm/m, 1:87
+// Příklady exportu:
+//   openscad -o renders/a180-n-h0-exterier.stl -D 'scale_denom=87' -D 'provedeni="N"' -D 'part="exterior"' scad/ropik-a.scad
+//   openscad -o renders/a180-n-h0-korpus.stl   -D 'scale_denom=87' -D 'provedeni="N"' -D 'part="korpus"'   scad/ropik-a.scad
+//   openscad -o renders/a180-n-h0-strecha.stl  -D 'scale_denom=87' -D 'provedeni="N"' -D 'part="strecha"'  scad/ropik-a.scad
 
-// POLY — plný půdorys korpusu (blok+meziprostor), CCW mm 1:87 [v11]
-POLY = [
-  [  -34.483,    0.000 ],
-  [  -42.098,    0.575 ],
-  [  -46.667,    0.920 ],
-  [  -46.864,    1.149 ],
-  [  -47.356,    1.724 ],
-  [  -47.356,    1.724 ],
-  [  -47.931,    2.299 ],
-  [  -48.506,    2.874 ],
-  [  -49.080,    3.448 ],
-  [  -49.080,    3.448 ],
-  [  -49.349,    4.023 ],
-  [  -49.617,    4.598 ],
-  [  -49.885,    5.172 ],
-  [  -49.923,    5.747 ],
-  [  -49.962,    6.322 ],
-  [  -50.000,    6.897 ],
-  [  -50.000,    6.897 ],
-  [  -49.950,    7.471 ],
-  [  -49.900,    8.046 ],
-  [  -49.850,    8.621 ],
-  [  -49.800,    9.195 ],
-  [  -49.770,    9.540 ],
-  [  -49.525,    9.770 ],
-  [  -48.912,   10.345 ],
-  [  -48.299,   10.920 ],
-  [  -47.931,   11.264 ],
-  [  -47.471,   11.494 ],
-  [  -46.322,   12.069 ],
-  [  -45.316,   12.644 ],
-  [  -44.713,   12.989 ],
-  [  -44.319,   13.218 ],
-  [  -43.333,   13.793 ],
-  [  -43.333,   13.793 ],
-  [  -43.208,   14.368 ],
-  [  -43.083,   14.943 ],
-  [  -42.959,   15.517 ],
-  [  -42.834,   16.092 ],
-  [  -42.759,   16.437 ],
-  [  -42.881,   16.667 ],
-  [  -43.188,   17.241 ],
-  [  -43.494,   17.816 ],
-  [  -43.678,   18.161 ],
-  [  -43.663,   18.391 ],
-  [  -43.625,   18.966 ],
-  [  -43.586,   19.540 ],
-  [  -43.563,   19.885 ],
-  [  -43.594,   20.115 ],
-  [  -43.670,   20.690 ],
-  [  -43.747,   21.264 ],
-  [  -43.793,   21.609 ],
-  [  -43.778,   21.839 ],
-  [  -43.739,   22.414 ],
-  [  -43.701,   22.989 ],
-  [  -43.678,   23.333 ],
-  [  -43.632,   23.563 ],
-  [  -43.517,   24.138 ],
-  [  -43.402,   24.713 ],
-  [  -43.333,   25.057 ],
-  [  -43.268,   25.287 ],
-  [  -43.103,   25.862 ],
-  [  -42.888,   26.437 ],
-  [  -42.759,   26.782 ],
-  [  -42.627,   27.011 ],
-  [  -42.299,   27.586 ],
-  [  -42.299,   27.586 ],
-  [  -42.371,   28.161 ],
-  [  -42.414,   28.506 ],
-  [  -42.430,   28.736 ],
-  [  -42.471,   29.310 ],
-  [  -42.512,   29.885 ],
-  [  -42.529,   30.115 ],
-  [  -42.529,   30.460 ],
-  [  -42.529,   31.034 ],
-  [  -42.529,   31.609 ],
-  [  -42.529,   32.184 ],
-  [  -42.529,   32.759 ],
-  [  -42.529,   33.333 ],
-  [  -42.529,   33.908 ],
-  [  -42.529,   34.483 ],
-  [  -42.529,   35.057 ],
-  [  -42.529,   35.632 ],
-  [  -42.529,   36.207 ],
-  [  -42.529,   36.782 ],
-  [  -42.529,   37.356 ],
-  [  -42.529,   37.931 ],
-  [  -42.529,   38.506 ],
-  [  -42.529,   39.080 ],
-  [  -42.529,   39.655 ],
-  [   -8.333,   39.655 ],
-  [   -8.333,   45.402 ],
-  [    8.333,   45.402 ],
-  [    8.333,   39.655 ],
-  [   42.529,   39.080 ],
-  [   42.529,   38.506 ],
-  [   42.529,   37.931 ],
-  [   42.529,   37.356 ],
-  [   42.529,   36.782 ],
-  [   42.529,   36.207 ],
-  [   42.529,   35.632 ],
-  [   42.529,   35.057 ],
-  [   42.529,   34.483 ],
-  [   42.529,   33.908 ],
-  [   42.529,   33.333 ],
-  [   42.529,   32.759 ],
-  [   42.529,   32.184 ],
-  [   42.529,   31.609 ],
-  [   42.529,   31.034 ],
-  [   42.529,   30.460 ],
-  [   42.529,   30.115 ],
-  [   42.512,   29.885 ],
-  [   42.471,   29.310 ],
-  [   42.430,   28.736 ],
-  [   42.414,   28.506 ],
-  [   42.371,   28.161 ],
-  [   42.299,   27.586 ],
-  [   42.299,   27.586 ],
-  [   42.627,   27.011 ],
-  [   42.759,   26.782 ],
-  [   42.888,   26.437 ],
-  [   43.103,   25.862 ],
-  [   43.268,   25.287 ],
-  [   43.333,   25.057 ],
-  [   43.402,   24.713 ],
-  [   43.517,   24.138 ],
-  [   43.632,   23.563 ],
-  [   43.678,   23.333 ],
-  [   43.701,   22.989 ],
-  [   43.739,   22.414 ],
-  [   43.778,   21.839 ],
-  [   43.793,   21.609 ],
-  [   43.747,   21.264 ],
-  [   43.670,   20.690 ],
-  [   43.594,   20.115 ],
-  [   43.563,   19.885 ],
-  [   43.586,   19.540 ],
-  [   43.625,   18.966 ],
-  [   43.663,   18.391 ],
-  [   43.678,   18.161 ],
-  [   43.494,   17.816 ],
-  [   43.188,   17.241 ],
-  [   42.881,   16.667 ],
-  [   42.759,   16.437 ],
-  [   42.834,   16.092 ],
-  [   42.959,   15.517 ],
-  [   43.083,   14.943 ],
-  [   43.208,   14.368 ],
-  [   43.333,   13.793 ],
-  [   43.333,   13.793 ],
-  [   44.319,   13.218 ],
-  [   44.713,   12.989 ],
-  [   45.316,   12.644 ],
-  [   46.322,   12.069 ],
-  [   47.471,   11.494 ],
-  [   47.931,   11.264 ],
-  [   48.299,   10.920 ],
-  [   48.912,   10.345 ],
-  [   49.525,    9.770 ],
-  [   49.770,    9.540 ],
-  [   49.800,    9.195 ],
-  [   49.850,    8.621 ],
-  [   49.900,    8.046 ],
-  [   49.950,    7.471 ],
-  [   50.000,    6.897 ],
-  [   50.000,    6.897 ],
-  [   49.962,    6.322 ],
-  [   49.923,    5.747 ],
-  [   49.885,    5.172 ],
-  [   49.617,    4.598 ],
-  [   49.349,    4.023 ],
-  [   49.080,    3.448 ],
-  [   49.080,    3.448 ],
-  [   48.506,    2.874 ],
-  [   47.931,    2.299 ],
-  [   47.356,    1.724 ],
-  [   47.356,    1.724 ],
-  [   46.864,    1.149 ],
-  [   46.667,    0.920 ],
-  [   42.098,    0.575 ],
-  [   34.483,    0.000 ],
-];
-// POLY_VOID — vnitřní dutina korpusu (stěny 0,50/čelo 0,80), CCW mm [v11]
-POLY_VOID = [
-  [  -38.254,   10.102 ],
-  [  -37.660,   12.834 ],
-  [  -37.224,   14.842 ],
-  [  -36.694,   17.279 ],
-  [  -37.756,   19.269 ],
-  [  -37.835,   19.417 ],
-  [  -37.791,   20.076 ],
-  [  -37.892,   20.838 ],
-  [  -37.959,   21.340 ],
-  [  -38.021,   21.800 ],
-  [  -37.993,   22.206 ],
-  [  -37.969,   22.575 ],
-  [  -37.890,   22.967 ],
-  [  -37.790,   23.469 ],
-  [  -37.743,   23.702 ],
-  [  -37.652,   24.021 ],
-  [  -37.641,   24.061 ],
-  [  -37.632,   24.084 ],
-  [  -37.540,   24.331 ],
-  [  -36.358,   26.398 ],
-  [  -36.599,   28.321 ],
-  [  -36.662,   28.823 ],
-  [  -36.692,   29.067 ],
-  [  -36.725,   29.523 ],
-  [  -36.761,   30.025 ],
-  [  -36.782,   30.320 ],
-  [  -36.782,   33.874 ],
-  [   36.782,   33.440 ],
-  [   36.782,   30.322 ],
-  [   36.760,   30.024 ],
-  [   36.725,   29.523 ],
-  [   36.692,   29.067 ],
-  [   36.662,   28.823 ],
-  [   36.599,   28.321 ],
-  [   36.358,   26.398 ],
-  [   37.540,   24.331 ],
-  [   37.632,   24.084 ],
-  [   37.641,   24.061 ],
-  [   37.652,   24.021 ],
-  [   37.737,   23.725 ],
-  [   37.794,   23.450 ],
-  [   37.890,   22.967 ],
-  [   37.969,   22.575 ],
-  [   37.993,   22.206 ],
-  [   38.021,   21.800 ],
-  [   37.959,   21.340 ],
-  [   37.892,   20.838 ],
-  [   37.791,   20.076 ],
-  [   37.835,   19.417 ],
-  [   37.756,   19.269 ],
-  [   36.694,   17.279 ],
-  [   37.224,   14.842 ],
-  [   37.660,   12.834 ],
-  [   38.254,   10.102 ],
-  [   39.809,    9.195 ],
-  [  -39.809,    9.195 ],
-];
-H_KORPUS =   30.460;  // 2,65 = 0,50+2,15 [ZDENK]
-H_PLATO  =   39.655;   // 3,45 = 0,50+2,15+0,80 [ZDENK]
-Z_BASE_M =    5.747;  // podlaha
-// meziprostor (mm, absolutní y mm i se signem podle POLY souřadnic)
-MZ_HWIN  =    3.736;  // koridor vnitřní ±
-MZ_Y0    =   39.655;  // týlní stěna
-MZ_Y1    =   45.402;  // vysunutí
-// vchod [mm]
-DOOR_HW  =    3.736; DOOR_ZB =    5.747; DOOR_ZT =   21.839;
-// střílny [mm]: slot y 1,80-2,10 m, z nad podlahou 1,00-1,30, tunel přes bočnici
-STRI_Y0  =   20.690; STRI_Y1 =   24.138;
-STRI_Z0  =   17.241; STRI_Z1 =   20.690;
-STRI_XIN =   36.613; STRI_XOUT =   46.038;
-// PROFILE-END
+/* [Hlavní parametry] */
+scale_denom = 87;          // 160 (N), 144, 120 (TT), 87 (H0), 72, 48, 35 nebo libovolné
+provedeni   = "N";         // ["N": Normální, "Z": Zesílený]
+part        = "korpus";    // ["exterior": Exteriér 1 díl, "korpus": Korpus s interiérem, "strecha": Oddělávací střecha, "assembled": Náhled]
 
-echo(str("scale_out=", scale_out));
-S_OUT = scale_out == 1 ? 1/87 : 1/144;   // (mm výstup: model je ve mm 1:87; 1:144 = scale × 0.604)
+/* [Detaily] */
+show_periscopes = true;
+show_curb       = true;
+show_roof_pins  = true;    // 4 zarovnávací čepy (samec korpus / samice stropnice)
+show_tables     = true;
 
-// --- konstrukční konstanty (ze spec) ---
-WALL_BOC   = 0.50*SC;  // bočnice/týlní stěna [ZDENK]
-WALL_CELNI = 0.80*SC;  // čelní stěna [ZDENK]
-STENA_VOID = WALL_BOC; // dutina: 0,50 od boků, 0,80 čelo (POLY_VOID)
+$fn = 32;
 
-// ============ KORPUS ============
-module korpus() {
-  difference() {
-    // plný podkladní korpus (blok + meziprostor koridor)
-    linear_extrude(height = H_KORPUS) polygon(POLY);
-    // vnitřní dutina (stěny 0,50; čelo 0,80; spodek podlahy = Z_BASE)
-    translate([0, 0, Z_BASE_M*0.9999]) linear_extrude(height = H_KORPUS) polygon(POLY_VOID);
-    // meziprostor: koridor (v zásadě vnitřní prostor vysunutý za týl, otevřený nahoru)
-    translate([-MZ_HWIN, MZ_Y0, Z_BASE_M*0.9999]) cube([2*MZ_HWIN, MZ_Y1 - MZ_Y0 + 2, H_KORPUS]);
-    // vchod 0,65 × 1,40 (protísek tílní stěnou do meziprostoru)
-    translate([-DOOR_HW, MZ_Y0 - WALL_BOC - 1, DOOR_ZB])
-      cube([2*DOOR_HW, (MZ_Y1 - (MZ_Y0 - WALL_BOC)) + 1, DOOR_ZT - DOOR_ZB]);
-    // střílny: sloty přes bočnice (180° mezi osami), spodek 1,00 nad podlahou
-    for (sx = [-1, 1])
-      translate([sx > 0 ? STRI_XIN : -STRI_XOUT, STRI_Y0, STRI_Z0])
-        cube([STRI_XOUT - STRI_XIN, STRI_Y1 - STRI_Y0, STRI_Z1 - STRI_Z0]);
+// ---- Odvozené rozměry v metrech (1:1) ----
+is_z      = (provedeni == "Z");
+t_front   = is_z ? 1.20 : 0.80;
+t_side    = is_z ? 0.80 : 0.60;
+t_rear    = is_z ? 0.80 : 0.50;
+h_floor   = 0.50;
+h_int     = 2.00;
+h_roof    = is_z ? 1.00 : 0.60;
+r_roof    = is_z ? 0.60 : 0.40;
+r_ear     = is_z ? 0.50 : 0.40;
+r_corner  = is_z ? 0.60 : 0.40;
+
+w_int     = 4.65;
+d_int     = 2.15;
+w_body    = w_int + 2 * t_side;
+w_ears    = is_z ? 9.50 : 8.70;
+d_total   = t_front + d_int + t_rear;
+h_korpus  = h_floor + h_int;
+h_total   = h_korpus + h_roof;
+
+y_front_in   = -t_front;
+y_rear_in    = -(t_front + d_int);
+y_rear_out   = -d_total;
+y_embr       = y_front_in - 0.95;
+z_embr       = h_floor + 1.30;
+y_vest_front = y_rear_in + 0.70;
+y_baf_front  = y_rear_in + 1.15;
+
+// Převod m -> mm ve zvoleném měřítku
+S = 1000 / scale_denom;
+
+// ---- 2D Půdorys vnějšího obrysu (v metrech, +Y = čelo nahoře) ----
+module outer_footprint_2d(ins = 0) {
+  yF = -ins;
+  yEB = y_front_in + min(ins, t_front/2 - 0.08);
+  xET = w_ears/2 - ins;
+  xB  = w_body/2 - ins;
+  yRO = y_rear_out + ins;
+  rE  = max(0.02, min(r_ear - ins * 0.7, (yF - yEB)/2 - 0.01));
+  rC  = max(0.05, r_corner - ins * 0.8);
+
+  // Čelní stěna s ochrannými ušima (zaoblené konce)
+  hull() {
+    translate([-xET + rE, yF - rE]) circle(r = rE);
+    translate([-xET + rE, yEB + rE]) circle(r = rE);
+    translate([+xET - rE, yF - rE]) circle(r = rE);
+    translate([+xET - rE, yEB + rE]) circle(r = rE);
+  }
+  // Hlavní tělo se zkosenými zadními rohy (asymetrie L/R dle Denkschrift & KST)
+  l_cy = y_front_in - 1.48 - t_rear * 0.54 + ins * 0.4;
+  r_cy = y_front_in - 1.73 - t_rear * 0.76 + ins * 0.4;
+  l_rx = -1.22 - t_rear * 0.45 + ins * 0.5;
+  r_rx = +0.88 + t_rear * 0.12 - ins * 0.5;
+
+  hull() {
+    translate([-xB, yEB - 0.01]) square([2 * xB, 0.05]);
+    translate([-xB + rC, l_cy + rC]) circle(r = rC);
+    translate([+xB - rC, r_cy + rC]) circle(r = rC);
+    translate([l_rx, yRO + 0.08]) circle(r = 0.08);
+    translate([r_rx, yRO + 0.08]) circle(r = 0.08);
   }
 }
 
-// ============ STŘECHA (v11: bullnose = loft v gen-profile2.py) — jen názorný profil ============
-module strecha_silhouette() {
-  // profil bullnose v svislé rovině (inset = 0,85·t² → východisko pro polyhedron)
+// ---- 2D Vnitřní místnosti (bojová komora + vstupní chodbička) ----
+module room_void_2d() {
+  polygon([
+    [-w_int/2, y_front_in],
+    [-w_int/2, y_front_in - 1.48],
+    [-1.22,    y_rear_in],
+    [-0.825,   y_rear_in],
+    [-0.825,   y_baf_front],
+    [+0.825,   y_baf_front],
+    [+0.825,   y_rear_in],
+    [+0.88,    y_rear_in],
+    [+w_int/2, y_front_in - 1.73],
+    [+w_int/2, y_front_in],
+  ]);
 }
 
-// ====== výstup ======
-if (part == "korpus") {
-  korpus();
+module vestibule_void_2d() {
+  translate([-0.36, y_rear_in]) square([0.72, 0.70]);
 }
 
-echo(str("A-180 v11 | 8.70×3.45+MZ | H=3.45 (0.50+2.15+0.80) | 1:87"));
+// ---- 5-stupňová odskoková střílna R245 (historicky věrné schodky a užší průřez) ----
+module embrasure_cutout(side = 1, through = true) {
+  x_out = side * w_body/2;
+  d_max = through ? (t_side + 0.12) : (t_side * 0.80);
+  translate([0, y_embr, z_embr]) {
+    translate([x_out - side * (t_side * 0.16)/2 + side * 0.04, 0, 0]) cube([t_side * 0.16 + 0.08, 0.72, 0.62], center = true);
+    translate([x_out - side * (t_side * 0.31)/2, 0, 0])              cube([t_side * 0.31, 0.58, 0.50], center = true);
+    translate([x_out - side * (t_side * 0.46)/2, 0, 0])              cube([t_side * 0.46, 0.45, 0.39], center = true);
+    translate([x_out - side * (t_side * 0.60)/2, 0, 0])              cube([t_side * 0.60, 0.33, 0.29], center = true);
+    translate([x_out - side * (t_side * 0.74)/2, 0, 0])              cube([t_side * 0.74, 0.23, 0.22], center = true);
+    translate([x_out - side * d_max/2, 0, 0])                        cube([d_max, 0.14, 0.18], center = true);
+    if (through) {
+      translate([side * w_int/2 + side * 0.08, 0, 0])
+        cube([0.24, 0.54, 0.48], center = true);
+    }
+  }
+}
+
+// ---- Pozice 4 zarovnávacích čepů (v obvodových zdech) ----
+PIN_POS = [
+  [-2.55, -t_front * 0.50],
+  [+2.55, -t_front * 0.50],
+  [-0.62, y_rear_out + t_rear * 0.50],
+  [+0.62, y_rear_out + t_rear * 0.50],
+];
+
+// ---- Zaoblený strop (čtvrtkruhová obruba r = 40/60 cm + recesní 1:3 vana záhozu) ----
+module roof_shell(z_start) {
+  z_fillet = h_total - r_roof;
+  layers = 10;
+  difference() {
+    union() {
+      if (z_start < z_fillet) {
+        translate([0, 0, z_start])
+          linear_extrude(height = z_fillet - z_start + 0.005)
+            outer_footprint_2d(0);
+      }
+      for (i = [0 : layers - 1]) {
+        th0 = 90 * i / layers;
+        th1 = 90 * (i + 1) / layers;
+        ins0 = r_roof * (1 - cos(th0));
+        ins1 = r_roof * (1 - cos(th1));
+        z0 = z_fillet + r_roof * sin(th0);
+        z1 = z_fillet + r_roof * sin(th1);
+        hull() {
+          translate([0, 0, z0]) linear_extrude(0.004) outer_footprint_2d(ins0);
+          translate([0, 0, z1]) linear_extrude(0.004) outer_footprint_2d(ins1);
+        }
+      }
+    }
+    // Historická obruba záhozu stropu (10 cm lem + 1:3 sklon dovnitř do prohloubené vany)
+    if (show_curb) {
+      hull() {
+        translate([0, 0, h_total + 0.02]) linear_extrude(0.01)
+          intersection() {
+            offset(delta = -(r_roof + 0.10)) outer_footprint_2d(0);
+            translate([-w_body/2, -d_total]) square([w_body, d_total]);
+          }
+        translate([0, 0, h_total - 0.10]) linear_extrude(0.01)
+          intersection() {
+            offset(delta = -(r_roof + 0.40)) outer_footprint_2d(0);
+            translate([-w_body/2, -d_total]) square([w_body, d_total]);
+          }
+      }
+    }
+  }
+  // Periskopové trubice R246 s polokulovým hříbkem
+  if (show_periscopes) {
+    for (sx = [-1.55, 1.55]) {
+      translate([sx, y_front_in - 0.38, h_total - 0.14]) {
+        cylinder(h = 0.36, r = 0.075);
+        translate([0, 0, 0.36]) difference() {
+          sphere(r = 0.105);
+          translate([-0.2, -0.2, -0.2]) cube([0.4, 0.4, 0.2]);
+        }
+      }
+    }
+  }
+}
+
+// ============ DÍL 1: EXTERIÉR (1 KUS) ============
+module model_exterior() {
+  difference() {
+    union() {
+      linear_extrude(height = h_total - r_roof) outer_footprint_2d(0);
+      roof_shell(h_total - r_roof);
+    }
+    embrasure_cutout(-1, false);
+    embrasure_cutout(+1, false);
+    // Zapuštěný vchod R238
+    translate([-0.325, y_rear_out - 0.05, h_floor * 0.35])
+      cube([0.65, t_rear * 0.78 + 0.05, 1.60 + h_floor * 0.65]);
+  }
+}
+
+// ============ DÍL 2: KORPUS S INTERIÉREM ============
+module model_korpus() {
+  difference() {
+    linear_extrude(height = h_korpus) outer_footprint_2d(0);
+    // Vnitřní bojová komora + vstupní chodbička
+    translate([0, 0, h_floor]) linear_extrude(height = h_int + 0.05) {
+      room_void_2d();
+      vestibule_void_2d();
+    }
+    // Průchozí odskokové střílny R245
+    embrasure_cutout(-1, true);
+    embrasure_cutout(+1, true);
+    // Vchod R238 se zvýšeným prahem (+18 cm práh ven)
+    translate([-0.325, y_rear_out - 0.05, h_floor + 0.18])
+      cube([0.65, t_rear + 0.12, 1.56]);
+    // Vnitřní pancéřové dveře R239 se zvýšeným prahem (+14 cm práh dovnitř)
+    translate([0.32, y_rear_in + 0.05, h_floor + 0.14])
+      cube([0.55, 0.60, 1.50]);
+    // Schodková vchodová střílna R241A v ochranné příčce
+    translate([-0.20, y_vest_front - 0.04, h_floor + 1.06]) cube([0.40, 0.16, 0.38]);
+    translate([-0.15, y_vest_front + 0.08, h_floor + 1.11]) cube([0.30, 0.16, 0.29]);
+    translate([-0.06, y_vest_front - 0.04, h_floor + 1.17]) cube([0.12, 0.55, 0.16]);
+  }
+  // 4 zarovnávací čepy (samec na korpusu)
+  if (show_roof_pins) {
+    pin_r = min(0.14, max(0.10, 1.05 / S));
+    pin_h = min(0.26, max(0.16, 2.4 / S));
+    for (p = PIN_POS) {
+      translate([p[0], p[1], h_korpus - 0.02])
+        cylinder(h = pin_h + 0.02, r1 = pin_r, r2 = pin_r * 0.84);
+    }
+  }
+  // Volitelné stolky pod střílnami (90 cm)
+  if (show_tables) {
+    for (s = [-1, 1]) {
+      translate([s > 0 ? (w_int/2 - 0.56) : (-w_int/2), y_embr - 0.48, h_floor + 0.84])
+        cube([0.56, 0.96, 0.06]);
+    }
+  }
+}
+
+// ============ DÍL 3: ODDĚLÁVACÍ STŘECHA (hladká spodní strana + 4 samice pro čepy) ============
+module model_strecha() {
+  difference() {
+    roof_shell(h_korpus);
+    if (show_roof_pins) {
+      pin_r = min(0.14, max(0.10, 1.05 / S)) + 0.28 / S;
+      pin_h = min(0.26, max(0.16, 2.4 / S)) + 0.35 / S;
+      for (p = PIN_POS) {
+        translate([p[0], p[1], h_korpus - 0.02])
+          cylinder(h = pin_h + 0.02, r = pin_r);
+      }
+    }
+  }
+}
+
+// ============ VÝSTUP VE ZVOLENÉM MĚŘÍTKU (mm) ============
+scale([S, S, S]) {
+  if (part == "exterior") {
+    model_exterior();
+  } else if (part == "korpus") {
+    model_korpus();
+  } else if (part == "strecha") {
+    translate([0, 0, -h_korpus]) model_strecha();
+  } else if (part == "assembled") {
+    color("#8f97a0") model_korpus();
+    color("#d4a44a") translate([0, 0, 0.8]) model_strecha();
+  }
+}

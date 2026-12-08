@@ -1,110 +1,74 @@
-# Pipeline a kvalita
+# Pipeline, architektura a kvalita (v16)
 
-Jak se z pramenů vyrobí, zvaliduje a nasadí model (příklad: A-180 v11).
+Jak z jediného parametrického zdroje vznikají 3D modely (STL), živé CAD výkresy (SVG), jak probíhá automatická QA a bezpečné nasazení na https://klepeto.kuzelovi.cz/rop/.
 
-## Architektura nástrojů
+## Architektura v16 (čistě klientské ES moduly)
 
-```
-tools/gen-profile2.py      ──( PROFILE/POLY/LAYERS bloky )──▶  scad/ropik-a.scad
-        │                                                      │
-        └── renders/strecha-v11.stl (loft earcut)              ▼ openscad -D 'part="korpus"'
-                                             renders/korpus-v11.stl
-        ▼
-tools/qa-v11.py        vodotěsnost, winding, ray-testy otvorů, printcheck → PASS/FAIL
-        ▼
-tools/build-objekt.php.py  (čte PROFILE blok + SVG plán + dims) → web/objekt.php  → php8.4 -l
-tools/build-meshes-js.py   (STL → web/meshes-a180.js: y-centrování, sit_z, colors)
-        ▼
-tools/deploy-ftp.py    (mirror → FTP: backup MDTM→RETR → STOR → SIZE assert) → curl live
-        ▼
-bash push.sh           git commit+push; verifikace ls-remote
-```
-
-**Pravidlo:** `gen-profile2.py` = jediný zdroj rozměrů; vše ostatní (scad, web karta,
-viewer, meshes) se generuje. Nikdy ručně neduplikovat hodnoty.
-
-| Nástroj | Úloha |
-|---|---|
-| `gen-profile2.py` | kotvící body hw(y), půdorys + void, loft střechy (bullnose), emit PROFILE bloků, self-check |
-| `hole-check.py` | ray-testovací pomůcka (jednodenní, výchozí argumenty = v10; u v11 použít `qa-v11.py`) |
-| `qa-v11.py` | **komplexní QA v11** (viz výstup níže), exit 1 při selhání |
-| `build-objekt.php.py` | generátor karty `web/objekt.php` (SVG plán z profilu, dims s proveniencí, historie) |
-| `build-meshes-js.py` | regenerace `web/meshes-a180.js` z STL (y-centrování, sit_z = sedák střechy) |
-| `deploy-ftp.py` | FTP deploy (vždy backup + SIZE aserce, `--dry-run`) |
-| `make-private.py` | přepnutí repa na private (+ přesun web downloadů na vlastní hosting) |
-| `push.sh` | push na origin + kontrola |
-
-## QA výstup A-180 v11 (aktuální, generováno `python3 tools/qa-v11.py`)
-
-```
-[korpus]  watertight=✓ winding=✓ tris=896    bbox_m=[8.7, 3.95, 2.65]
-[strecha] watertight=✓ winding=✓ tris=10236  bbox_m=[8.7, 3.45, 0.78]
-[rays] R1 VCHOD (x=0,z=1,2; −y):           2 průchodů  → PROCHOD (první zásah y=0,80 m)
-[rays] R2 STŘÍLNA L→R (y=1,95,z=1,65; +x): 0 průchodů  ✓ (průchod skrz obě střílny)
-[rays] R3 STŘÍLNA R→L (y=1,95,z=1,65; −x): 0 průchodů  ✓
-[rays] R4 PEVNÁ (x=2,0,z=2,3; +y):         4 průchodů  ✓ (čelní 0,80 + týlní 0,51 stěny)
-[rays] R5 KORIDOR (y=3,7,z=1,0; +x):       4 průchodů  (info: stěny koridoru 0,40 m)
-[rays] R6 SHORA nad meziprostorem (−z):    2 průchodů  (info: koridor otevřený z shora, podlaha 0,50)
-[printcheck korpus]  stropní plochy (>45°): 37 cm²
-[printcheck strecha] stropní plochy (>45°): 42 cm²
+```text
+web/js/geometry/lo37-a.js  (JEDINÝ ZDROJ PRAVDY: N/Z, 1:X, otvory, dveře, ventilace, zához)
+        │
+        ├──▶ web/js/geometry/polygon-ops.js  (earcut s děrami, konformní stěny, verifyManifold)
+        │        │
+        │        ▼
+        │    web/js/mesh/a180-builder.js     (vodotěsný 3D vícebarevný generátor: exteriér / korpus / střecha / vybavení / dveře / zához)
+        │        │
+        │        ├──▶ Three.js 3D scéna (web/js/app-object.js)
+        │        └──▶ web/js/mesh/stl-exporter.js  (binární STL na Z=0, volitelné otočení střechy)
+        │
+        ├──▶ web/js/drawings/svg-a180.js     (živé SVG výkresy: Půdorys, Řez I–I', Řez II–II')
+        │
+        └──▶ tools/qa-a180.mjs               (38 STL vodotěsnostních testů + 10 3D ray-castů + SVG audit)
 ```
 
-Sémantika ray-testů: **0 průchodů = otvor je pruchodný** (paprsek proslétá), 2 = tenká
-stěna (průchod + východ), 4 = dvě stěny. Stav v11: **PASS** ✓ (spuštěno naposledy
-6.12.2026; model z buildu 14:xx).
+Díky čistě klientskému provedení (bez serverového OpenSCADu) běží celý generátor na běžném sdíleném PHP hostingu i lokálně bez jakékoliv kompilace.
 
-## Výstupní geometrie
+### Přehled nástrojů v `tools/`
 
-| Soubor | Rozměry | Tris | Kvalita |
-|---|---|---|---|
-| `renders/korpus-v11.stl` | 8,70 × 3,95 × 2,65 m | 896 | watertight, winding ✓ |
-| `renders/strecha-v11.stl` | 8,70 × 3,45 × 0,78 (sedák 2,67–3,45) | 10236 | watertight, winding ✓; loft 18×256 ringů, triangulace mapbox_earcut |
+| Nástroj | Účel | Spuštění |
+|---|---|---|
+| `tools/serve-web.mjs` | Lokální HTTP server pro `web/` (odstraňuje 1. řádek `<?php ... ?>`, funguje bez instalace PHP) | `node tools/serve-web.mjs` |
+| `tools/qa-a180.mjs` | Kompletní automatická QA modelu A-180 (vodotěsnost, manifold hrany, tisková deska `Z=0`, 10× Möller-Trumbore ray-cast, SVG `NaN` check, export referenčních STL/SVG) | `node tools/qa-a180.mjs [--out <dir>]` |
+| `tools/deploy-ftp.py` | Rekurzivní bezpečný FTP deploy celého `web/` na `klepeto.kuzelovi.cz/rop/` (MDTM → RETR záloha → STOR → SIZE aserce) | `py -3.12 tools/deploy-ftp.py [--dry-run]` |
 
-Tisk 1:87 (SCALE = 1000/87): korpus 100 × 45,4 × 30,5 mm; střecha 100 × 39,65 × 8,95 mm,
-sedák 30,7 mm. Nastavená měřítka v konstantě `SCALE`; jiné měřítko = přepočet `SCALE`.
-**Printcheck mostů** (z build-time měření 6.12.: střílna 3,4 mm / vchod 16,1 mm /
-meziprostor 7,5 mm → **OK bez podpor**; bullnose přetahy ≤ 38,7°).
+---
 
-## Deploy na https://klepeto.kuzelovi.cz/rop
+## Automatická QA v16 (`node tools/qa-a180.mjs`)
 
-1. Lokální mirror: `~/.openclaw/workspace/web/klepeto/rop` (`cp web/*.php web/*.html
-   web/*.js renders/*.stl scad/*.scad` → cílová jména `korpus-a180-1_87.stl` apod.)
-2. `python3 tools/deploy-ftp.py [--dry-run]` — pro každý soubor: **backup** (MDTM → RETR
-   do `~/.openclaw/workspace/backups/<adresář>-<datum>/`) → **STOR** → **SIZE aserce**
-   (velikost serveru == lokální). Hesla/údaje se čtou z lokálního credentials store
-   (`~/.openclaw/credentials/don/ftp.env`), **nikdy se nezapisují do repa**.
-3. `curl` live kontrola: karta HTTP 200 bez Fatal/Warning, klíčové tokeny verze,
-   viewer/meshes/STL HTTP 200 + velikost.
-4. `bash push.sh` + `git ls-remote origin main` (hash shodný).
-5. Screenshoty live webu (chromium headless) — vizuální self-check.
+Každá změna geometrie musí projít bez jediné chyby:
 
-Historie nasazovacích incidentů: backupy v `~/.openclaw/workspace/backups/rop-ftp-*`
-(prázdné soubory se po deploy mazají — 26.10. lekce).
+1. **Vodotěsnost & manifold topologie (`verifyManifold()`):**
+   - Testuje se **38 kompletních konfigurací**: provedení `N` i `Z`, režim `exterior` i `interior`, měřítka `1:160`, `1:120`, `1:87`, `1:72`, `1:35`, zapnuté všechny detaily, vybavení, oválný zához i nezávisle natočená otočná mříž R238 a pancéřové dveře R239 (`0°/0°`, `85°/0°`, `0°/90°`, `60°/90°`).
+   - Kritérium: pro **každý díl** (`exterior`, `korpus`, `korpus+equip`, `strecha`, `equipment`, `grass`, `doorsGrille.printPlate`, `doorsGrille.assembled`) platí `boundaryEdges === 0` a `nonManifoldEdges === 0`.
+   - Kontrola tiskové desky dveří: `minZ >= -0,002` (leží naplocho na `Z = 0` bez přesahů pod podložku).
+2. **3D ray-cast testy (Möller-Trumbore) pro `N` i `Z` (10 testů celkem):**
+   - `R1` — 180° osa hlavních střílen L→R (`z = +1,80 m`): **0 zásahů** (volný průhled oběma střílnami).
+   - `R2` — vchod R238 od týlu (`z = +1,30 m`): paprsek projde vchodem až k čelní příčce chodbičky.
+   - `R3` — asymetrická vchodová střílna R241A (`x = +0,21 m`): paprsek prostřelí příčku až k vnitřnímu líci čelní stěny (`-0,80 m N` / `-1,20 m Z`).
+   - `R4` — vnitřní pancéřové dveře R239 (`+X`): paprsek projde z chodbičky pilířem do pravé místnosti až k zadnímu zkosení (`x = 2,18 m`).
+   - `R5` — plná čelní stěna: přesná tloušťka `0,800 m (N)` / `1,200 m (Z)`.
+3. **Audit SVG výkresů:** všechny 3 generované SVG výkresy (*Půdorys*, *Řez I–I'*, *Řez II–II'*) musí mít **0 výskytů `NaN` nebo `undefined`**.
 
-## Chyby a lekce z v11 buildu (nepřestávající checklist)
+### Aktuální výsledek QA v16
+- **Vodotěsnost:** `38 / 38` konfigurací (`bnd = 0`, `nm = 0`) ✓
+- **Ray-cast testy:** `10 / 10` PASS ✓
+- **SVG audit:** `0` výskytů `NaN`/`undefined` ✓
 
-1. **Int aritmika v ring samplování** (`n_ring*j/n_ring` → vždy `j/n_ring`) — frakční
-   pozice; chyba generovala mesh se 20 vertexty.
-2. **Jednotky zbot střechy** — zapomenuté `×SCALE` (mm↔m) dvakrát; každý loft ring
-   asertovat na expected mm rozsah.
-3. `clip_by_rect` produkuje garbage → `intersection` s box polygon.
-4. **Interpolace tvaru**: používat kotvený hw(y) profil (ukotvené body z měření), nikdy
-   „starou lineární stranu" nebo volnou interpolaci.
-5. **Kopírování korekcí na správnou stranu**: tunely střílen/koridor — cube rostl jen
-   +x (`sx>0 ? XIN : −XOUT`); translate-only-x bug.
-6. **Parse PROFILE regexu** nesmí chytat POLY (mm) bloky — parse podle klíčového slova.
-7. **Earcut API** (`triangulate_float64(coords, ring_idx)`, `ring_idx=[len(coords)]`,
-   výsledek `reshape(-1,3)`) + `writeable` copy mřížky (trimesh.asarray = read-only!).
-8. **Tri_fan na nekonvexním** outline → vždy earcut, ne fan.
-9. Viewer: `sit_z` (sedák střechy) konzistentní v mm; model v js = y-centrovaný
-   (hloubka ±(HL+MZ)/2) — kóty vieweru čtou parametry z MODEL.params.
-10. Deploy vždy: **backup PŘED STOR**, SIZE aserce PO, jinak nevědět, co se nasadilo.
+---
 
-## Známé pomyslné (vizuální) slabiny v11 — korespondence ownera 21:04 „To je hodně blbě :("
+## Bezpečný FTP deploy na produkční webhosting
 
-- střecha typu „kapsle": bullnose inset 0,85 na čele i ocase → na modelu vypadá příliš
-  bublinatě; možný korekční směr: anizotropní inset (čelo ~0,85, týl ~0,45).
-- čelní pláň bez profilace (plná stěna dle výkresu — ověřit, zda owner čekal úsťové
-  detaily).
-- karta: SVG texty husté; viewer: meshes 568 kB (pomalejší první načtení).
-→ **čeká se na přesný ukazatel od ownera** — nesazovat naslepo.
+Skript [tools/deploy-ftp.py](../tools/deploy-ftp.py) nahrává kompletní moderní klientskou aplikaci (`14` souborů, cca `262 kB` celkem):
+
+1. **Dry-run kontrola:**
+   ```bash
+   python3 tools/deploy-ftp.py --dry-run
+   ```
+2. **Přihlašovací údaje (nikdy se neukládají do Git repozitáře):**
+   - buď v proměnných prostředí `FTP_HOST`, `FTP_USER`, `FTP_PASS` (volitelně `FTP_PORT=21`, `ROP_REMOTEDIR=rop`),
+   - nebo v lokálním gitignorovaném souboru `.env.local` (vzor v [.env.example](../.env.example); cestu lze přepsat přes `ROP_CREDENTIALS`).
+3. **Nasazení:**
+   ```bash
+   python3 tools/deploy-ftp.py
+   ```
+   Skript automaticky vytvoří chybějící podadresáře (`data/objects/`, `js/geometry/`, `js/mesh/`, `js/drawings/`), stáhne lokální zálohu každého přepisovaného souboru (`MDTM` → `RETR`), nahraje novou verzi (`STOR`) a ověří shodu velikosti (`SIZE`).
+4. **Post-deploy kontrola:** otevřít produkční URL `index.php` a `objekt.php?id=a-180` a ověřit `HTTP 200`, načtení 3D náhledu, SVG výkresů a stažení STL.
