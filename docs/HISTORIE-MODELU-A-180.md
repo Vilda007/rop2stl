@@ -1,4 +1,4 @@
-# Historie modelu A-180 (v1 → v16)
+# Historie modelu A-180 (v1 → v18)
 
 Tvarová i technologická iterace řopíku **LO vz. 37 typ A, varianta A-180**. Každá verze vznikla z konkrétního
 podnětu ownera (Vilda) nebo z ověření proti dobovým primárním pramenům a fotodokumentaci.
@@ -14,7 +14,8 @@ podnětu ownera (Vilda) nebo z ověření proti dobovým primárním pramenům a
 | v14 | 7.12.2026 | Otevřená obruba stropu vpředu, zához (jen strop v interiéru / odkryté uši v ext.), tmavé ocelolitinové R245 + R241A, nasávací mřížka, R244 + výdechy, potvrzená pozice skluzu C | 2. kolo ladění + dobové fotografie (`bunkry.cz`, `stachelberg.cz`, `majdalena`, `a-180n.png`) | 50/50 STL PASS |
 | v15 | 7.12.2026 | **Otočná mříž R238 + dveře R239** (`≤ 1:100`, tisk na plocho `Z=0`), skutečně asymetrická R241A, detailní 1938 vojáci, lícující vnější výdechy, široké mělké lapače s rourou dovnitř, bez ok pod R245 | 3. kolo ladění ownerem | 26/26 STL PASS |
 | v16 | 7.12.2026 | Zapuštěná otevřená vana stropnice, R244 s klikou do chodbičky (`+Y`), 175 cm vojáci, bez výdřevy v chodbičce, nezávislé R238/R239 `0°–90°`, oválný oblý exteriérový zához | 4. kolo ladění + foto R244 (`bazos.cz`) | 38/38 STL PASS · publikováno |
-| **v17** | **8.12.2026** | **Přesný L-tvar pravého pilíře za R239 (`a-180n.png`), panty R239 vlevo (z venku), výklenek pro mříž R238, boční zídky výklenku R244/R241A, jediný horní plech digestoře, kolmé lícující výdechy v rozích zkosení, 90° L-linie záhozu u uší** | **5. kolo ladění + výkresy a-180n.png & řezy** | **38/38 STL PASS · live na klepeto.kuzelovi.cz/rop/ · public repo** |
+| v17 | 8.12.2026 | Přesný L-tvar pravého pilíře za R239 (`a-180n.png`), panty R239 vlevo (z venku), výklenek pro mříž R238, boční zídky výklenku R244/R241A, jediný horní plech digestoře, kolmé lícující výdechy v rozích zkosení, 90° L-linie záhozu u uší | 5. kolo ladění + výkresy a-180n.png & řezy | 38/38 STL PASS · public repo |
+| **v18** | **8.12.2026** | **Spodní negativní razítko (propad 0,50 mm, pravý font Arial Black) na každém modelu (`bottom-stamp.js` + `font-arial-black.js`): `KLEPETO` / `LO vz. 37 — A-180 - N/Z`, sdílený standard pro celý katalog** | **Požadavek na jednotné značení všech modelů** | **38/38 STL PASS · 12/12 QA (vč. R6) · live na klepeto.kuzelovi.cz/rop/** |
 
 ---
 
@@ -33,8 +34,10 @@ podnětu ownera (Vilda) nebo z ověření proti dobovým primárním pramenům a
 
 ## Další kroky (plán rozšiřování databáze)
 
-Na stejném klientském parametrickém jádru (`polygon-ops.js` + `stl-exporter.js`) lze postupně doplnit generátory pro:
+Na stejném klientském parametrickém jádru (`polygon-ops.js` + `bottom-stamp.js` + `font-arial-black.js` + `stl-exporter.js`) lze postupně doplnit generátory pro:
 - ostatní rozevření **LO vz. 37 typ A** (`A-120`, `A-140`, `A-160`, `A-200`, `A-220`),
 - **LO vz. 37 typy B, C, D, E**,
 - **LO vz. 36**,
 - **těžké opevnění (TO)** a atypické / zahraniční pevnostní objekty.
+
+> **Standard pro všechny budoucí modely:** každá nová 3D základna na `Z = 0` (exteriér i korpus) musí použít sdílenou funkci `addBottomCapWithStamp()` s propadem `0,50 mm`, 1. řádkem `KLEPETO` a 2. řádkem přesného označení typu objektu.

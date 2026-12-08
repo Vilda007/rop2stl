@@ -6,13 +6,13 @@ Otevřená databáze pevnostních objektů meziválečného československého o
   - Databáze objektů: `https://klepeto.kuzelovi.cz/rop/index.php`
   - Pilotní karta **LO vz. 37 — typ A-180**: `https://klepeto.kuzelovi.cz/rop/objekt.php?id=a-180`
   - Celoobrazovkový 3D prohlížeč: `https://klepeto.kuzelovi.cz/rop/preview-a180.html`
-- **Aktuální stav:** pilotní objekt **LO vz. 37 — typ A-180 (v17)** — ověřeno **38/38** vodotěsných STL konfigurací (`bnd=0, nm=0`), **10/10** 3D ray-cast testů, **3/3** živé CAD SVG výkresy.
+- **Aktuální stav:** pilotní objekt **LO vz. 37 — typ A-180 (v18)** — ověřeno **38/38** vodotěsných STL konfigurací (`bnd=0, nm=0`), **12/12** QA testů (včetně 10 ray-castů a kontroly spodního 0,50 mm razítka), **3/3** živé CAD SVG výkresy.
 - **Dokumentace a pravidla:**
   - [CONTRIBUTING.md](CONTRIBUTING.md) — jak hlásit chyby (povinná hlavička Issue), navrhovat nové objekty a přispívat
   - [docs/METODOLOGIE-A-PRAMENY.md](docs/METODOLOGIE-A-PRAMENY.md) — primární prameny, provenience kót a ověřené rozměry A-180 (N i Z)
-  - [docs/HISTORIE-MODELU-A-180.md](docs/HISTORIE-MODELU-A-180.md) — podrobný vývoj geometrie v1 → v17
+  - [docs/HISTORIE-MODELU-A-180.md](docs/HISTORIE-MODELU-A-180.md) — podrobný vývoj geometrie v1 → v18
   - [docs/PIPELINE-A-KVALITA.md](docs/PIPELINE-A-KVALITA.md) — architektura generátoru, automatická QA a nasazení
-  - [specs/a-180-v16/spec.md](specs/a-180-v16/spec.md) — technická specifikace (SDD) geometrie A-180
+  - [specs/a-180-v16/spec.md](specs/a-180-v16/spec.md) — technická specifikace (SDD) geometrie A-180 (v16–v18)
   - [CHANGELOG.md](CHANGELOG.md) — přehled změn podle verzí
 
 ---
@@ -30,6 +30,8 @@ Otevřená databáze pevnostních objektů meziválečného československého o
   - korpus se **4 zarovnávacími čepy** (*samec*) v obvodových stěnách,
   - oddělávací stropnice s hladkým podhledem (nebo stropní výdřevou) a **4 protikusy** (*samice*), bez dorazového límce, s možností exportu **vzhůru nohama** pro tisk bez podpor,
   - možnost exportovat vnitřní vybavení sloučené do korpusu nebo jako samostatný STL soubor.
+- **Spodní identifikační razítko na každém modelu (`Z = 0`):**
+  - negativní propad **přesně 0,50 mm** (ve finálním měřítku tisku) pravým vektorovým fontem **Arial Black**, čitelný zleva doprava při pohledu zespodu: 1. řádek `KLEPETO`, 2. řádek typ objektu (např. `LO vz. 37 — A-180 - N` / `Z`).
 
 ### 3. Historicky věrné detaily pilotního objektu A-180
 - **Zapuštěná vana (obruba) stropu:** čtvrtkruhové zaoblení stropu `r=40/60 cm` plynule dobíhá do `hTotal` (z týlu ani boků nic nevystupuje), uvnitř je `10 cm` zapuštěná vana se sklonem `1:3` po bocích a týlu, **vpředu otevřená k nepříteli** pro odtok vody.
@@ -132,7 +134,7 @@ Při hlášení chyby prosím vždy uveďte povinnou hlavičku:
 
 ## Plán dalšího rozvoje
 
-- [x] **Pilot LO vz. 37 — typ A-180 (v17):** kompletní parametrický generátor STL + SVG + 3D prohlížeč, QA 38/38 PASS, živé nasazení.
+- [x] **Pilot LO vz. 37 — typ A-180 (v18):** kompletní parametrický generátor STL + SVG + 3D prohlížeč, spodní 0,5 mm razítko `KLEPETO`, QA 38/38 + 12/12 PASS, živé nasazení.
 - [ ] Ostatní rozevření **LO vz. 37 typ A** (`A-120`, `A-140`, `A-160`, `A-200`, `A-220`).
 - [ ] **LO vz. 37 typy B, C, D, E** a **LO vz. 36**.
 - [ ] **Těžké opevnění (TO)** — pěchotní sruby, atypy a vybrané zahraniční objekty.
