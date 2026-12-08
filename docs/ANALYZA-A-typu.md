@@ -52,6 +52,19 @@ křídla + zkosení) NEZAPSÁN — žádný čitelný úplný rozměrový řetě
   rozpěří obrysu plánu b (x≈509–1579 @150dpi, 1070 px ≈ 18,1 cm na papíře) dává ~453 cm POUZE
   při potvrzeném měřítku, ne ověřeno.
 
+## PRIORITA: generální výkresy [KST] (data/kst/) nad armaturními soupravami
+
+V repu jsou od listopadu kótované generální výkresy **jedna strana, měřítko 1:25**:
+`A120N.pdf` (půdorys PO 11, 22.1.1937), `A120Z.pdf`, `A140Z_rezy.pdf`, `A160Z.pdf` (+ `A160Z_ll`),
+`A200N_lp.pdf`, `A220N.pdf`, `A220Z.pdf`. Vzorek A-120N top: „kamenná předloha 645", rozměry „1200",
+„499,5", poznámka „posun osy střílny o 10 cm", r=20.
+
+→ **Rozměrná pravda variant** se čte z těchto `[KST]` výkresů (primární stavební výkresy ŘOP);
+armaturní soupravy `[VUA]` dodat: rozsah vrstev, spotřebu želez, kopie/revize. Zajímavost: [VUA]
+soupravy A-120/140 obsahují POUZE armaturu+bedění+tabulky — plány/řezy 1:50 v nich NENÍ
+(pilot A-180 měl rozměry z [DENK]+[KST]); typ A-120 = "1200" v rozměrové řadě půdorysu —
+označení A-XXX = délka objektu v cm (A-120 = 12,0 m; ověřit na A-220 „2200"). [KST]
+
 ## Metodika čtení kót (zavedeno 8.12.)
 
 Rozměrové řady se čtou z vykrojených zoomů listů (`pdftoppm -r 110/200` → PIL crop → `view_image`);
