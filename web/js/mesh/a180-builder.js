@@ -13,6 +13,25 @@
 //   - Detailed TK vz. 37 on lafeta vz. 37 + finely sculpted, collision-free 1938 ČS soldiers (přilba vz. 32)
 
 import { MeshBuilder, ensureCCW, ensureCW } from '../geometry/polygon-ops.js';
+import { addBottomCapWithStamp } from '../geometry/bottom-stamp.js';
+
+function addA180BottomStamp(concrete, outer, spec) {
+  // Exact 0.50 mm negative deboss in printed model (Arial Black), safely below 0.50 m floor slab
+  const depthM = Math.min(0.32, 0.5 / spec.mmPerM);
+  const objectLabel = `LO vz. 37 — A-180 - ${spec.opts.provedeni}`;
+  addBottomCapWithStamp(concrete, outer, {
+    lines: ['KLEPETO', objectLabel],
+    depthM,
+    centerX: 0,
+    centerY: spec.isZ ? -1.80 : -1.48,
+    maxWidthM: 4.30,
+    maxHeightM: spec.isZ ? 1.50 : 1.35,
+    lineWeights: [1.0, 0.48],
+    lineGapRatio: 0.34,
+    tracking: 0.045,
+    marginM: 0.25,
+  });
+}
 
 export const MATERIAL_COLORS = {
   concrete:      0x8e969f, // beton (šedá)
@@ -1045,8 +1064,8 @@ export function buildExteriorGroups(spec) {
     concrete.addSteppedTunnel([r0, r1], true);
   }
 
-  // Bottom cap (z = 0)
-  concrete.addHorizontalCap(outer, [], 0, false);
+  // Bottom cap (z = 0) with 0.5 mm Arial Black negative deboss stamp
+  addA180BottomStamp(concrete, outer, spec);
 
   // Outer perimeter walls (handling rectangular openings + circular grenade chute C!)
   // Note: left rear bevel cleanly hosts BOTH grenade chute C (circular) AND left exhaust vent (rectangular flush pocket)!
@@ -1229,8 +1248,8 @@ export function buildKorpusGroups(spec) {
   const segChuteIn = details.grenadeChute
     ? findSegmentContaining(holeRoom, grenadeChute.inXY[0], grenadeChute.inXY[1], 0.07) : null;
 
-  // Main concrete shell
-  concrete.addHorizontalCap(outer, [], 0, false);
+  // Main concrete shell (bottom cap at z = 0 with 0.5 mm Arial Black negative deboss stamp)
+  addA180BottomStamp(concrete, outer, spec);
   concrete.addHorizontalCap(ensureCCW(spec.roomPolyCCW), [], hFloor, true);
   concrete.addHorizontalCap(ensureCCW(spec.vestibulePolyCCW), [], hFloor, true);
   concrete.addHorizontalCap(outer, [holeRoom, holeVest], hKorpus, true);

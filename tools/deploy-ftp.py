@@ -53,6 +53,8 @@ DEFAULT_WEB_FILES = [
     'js/app-catalog.js',
     'js/app-object.js',
     'js/geometry/polygon-ops.js',
+    'js/geometry/font-arial-black.js',
+    'js/geometry/bottom-stamp.js',
     'js/geometry/lo37-a.js',
     'js/mesh/a180-builder.js',
     'js/mesh/stl-exporter.js',

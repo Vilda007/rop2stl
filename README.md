@@ -72,6 +72,8 @@ web/
   js/
     geometry/
       polygon-ops.js          — přesná 2D triangulace s děrami (earcut), konformní MeshBuilder, kontrola vodotěsnosti
+      font-arial-black.js     — vektorové obrysy písma Arial Black (103 znaků vč. české diakritiky)
+      bottom-stamp.js         — sdílený generátor spodního negativního razítka (propad 0,5 mm: KLEPETO + typ objektu)
       lo37-a.js               — JEDINÝ ZDROJ PRAVDY rozměrů a geometrie A-180 (N i Z)
     mesh/
       a180-builder.js         — analytický 100% vodotěsný vícebarevný 3D generátor dílů A-180

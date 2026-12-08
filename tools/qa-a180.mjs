@@ -144,6 +144,14 @@ for (const prov of ['N', 'Z']) {
   const rFront = raycastMesh(k, [1.5, 5, hFloor + 1.0], [0, -1, 0]);
   const frontThick = rFront.length >= 2 ? (rFront[1] - rFront[0]) : 0;
   assert(Math.abs(frontThick - tFront) < 0.01, `${prov} R5 ČELNÍ STĚNA tloušťka=${frontThick.toFixed(3)} m (oček. ${tFront.toFixed(2)} m)`);
+
+  // R6: Bottom negative deboss stamp check (exact 0.50 mm recess in printed model on korpus & exterior!)
+  const recessVerts = k.verts.filter(([, , z]) => {
+    const zmm = z * specInt.mmPerM;
+    return zmm > 0.05 && zmm < 2.0;
+  });
+  const recessOk = recessVerts.length > 200 && recessVerts.every(([, , z]) => Math.abs(z * specInt.mmPerM - 0.5) < 0.002);
+  assert(recessOk, `${prov} R6 SPODNÍ RAZÍTKO KLEPETO: ${recessVerts.length} vrcholů v přesné hloubce 0,50 mm`);
 }
 
 // Export reference STLs & SVGs to output dir (default renders/, override with --out <dir>)
