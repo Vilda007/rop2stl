@@ -1,0 +1,206 @@
+{
+  "popis": "Index digitalizovaných výkresů typu A-180 (LO vz. 37) — Vojenský historický archiv, badatelna vuapraha.cz. Originální výkresy ŘOP z roku 1937; PDF scany jsou bez textové vrstvy (čtení: pdftoppm -> view_image).",
+  "url": "https://vuapraha.cz/badatelna/fondy/1/b6303256-7a34-4557-9f0a-5556de819e17",
+  "api_jednotka": "https://vuapraha.cz/badatelna/api/archival-unit/public/b6303256-7a34-4557-9f0a-5556de819e17",
+  "api_soubor": "https://vuapraha.cz/badatelna/api/file/<fileId>",
+  "pristup": "volny (viewLimit nolimit); overeno downloadem 8.12.2026 (2995 index / 2996 deska soupravy / 2997 obsah soupravy 44, vykresy c. 11-23)",
+  "citace": {
+    "instituce": "Vojenský historický archiv (VHA) — zveřejňovací rozhraní vuapraha.cz",
+    "fond": "Ředitelství opevňovacích prací (NAD 960), 1935-1944(1953), 128,5 bm",
+    "puvodce": "Hlavní štáb (Praha, Česko : 1919-1939), nejvyšší vojenský orgán s řídící pravomocí",
+    "jednotka": "Poř. č.: 1, Plány lehkého opevnění, typ A - 180",
+    "rok_vzniku": 1937,
+    "karton": "574"
+  },
+  "contents": [
+    {
+      "nazev": "2995.tif.pdf",
+      "contentId": "e63df38b-1c5b-4c44-bf53-4dc1291e212d",
+      "fileId": "ceba43ef-02c6-4898-a3a6-841e553b027b",
+      "stran": 1,
+      "url": "https://vuapraha.cz/badatelna/api/file/ceba43ef-02c6-4898-a3a6-841e553b027b"
+    },
+    {
+      "nazev": "2996.tif.pdf",
+      "contentId": "2d533ebf-cbb4-4978-a670-51ecb9ee2dcd",
+      "fileId": "aff59920-221d-4ad0-a3bf-955c4032a47e",
+      "stran": 1,
+      "url": "https://vuapraha.cz/badatelna/api/file/aff59920-221d-4ad0-a3bf-955c4032a47e"
+    },
+    {
+      "nazev": "2997.tif.pdf",
+      "contentId": "83f602af-a5cc-4f45-95d5-fba722ba324c",
+      "fileId": "c3051710-3817-4d2e-aad4-f5fd50b14bac",
+      "stran": 1,
+      "url": "https://vuapraha.cz/badatelna/api/file/c3051710-3817-4d2e-aad4-f5fd50b14bac"
+    },
+    {
+      "nazev": "2998.tif.pdf",
+      "contentId": "a7726b6d-0119-42f7-9b03-247c3c0a7d93",
+      "fileId": "eda295d0-904d-4d47-ac7a-41c9397fac6a",
+      "stran": 1,
+      "url": "https://vuapraha.cz/badatelna/api/file/eda295d0-904d-4d47-ac7a-41c9397fac6a"
+    },
+    {
+      "nazev": "2999.tif.pdf",
+      "contentId": "f11c2f8d-a59c-41fc-9002-e2ebaed1ac81",
+      "fileId": "f7a5babb-c66d-4527-9b36-f1a6a1292407",
+      "stran": 1,
+      "url": "https://vuapraha.cz/badatelna/api/file/f7a5babb-c66d-4527-9b36-f1a6a1292407"
+    },
+    {
+      "nazev": "2999a.TIF.pdf",
+      "contentId": "d436e314-7367-4194-9e3d-3fa327bab1fa",
+      "fileId": "608e0c8c-b139-4a28-81ae-7fdc501e55da",
+      "stran": 2,
+      "url": "https://vuapraha.cz/badatelna/api/file/608e0c8c-b139-4a28-81ae-7fdc501e55da"
+    },
+    {
+      "nazev": "3000.tif.pdf",
+      "contentId": "6b49685d-1d88-4dbe-972d-e2509736adc5",
+      "fileId": "010becca-441f-4f91-87fd-e081e231b625",
+      "stran": 1,
+      "url": "https://vuapraha.cz/badatelna/api/file/010becca-441f-4f91-87fd-e081e231b625"
+    },
+    {
+      "nazev": "3000a.TIF.pdf",
+      "contentId": "584a1fdb-af11-4ae7-b77c-d1eab30a06c6",
+      "fileId": "04233387-7294-44a0-bd3f-0246e50b8905",
+      "stran": 2,
+      "url": "https://vuapraha.cz/badatelna/api/file/04233387-7294-44a0-bd3f-0246e50b8905"
+    },
+    {
+      "nazev": "3001.tif.pdf",
+      "contentId": "f0d45eea-9d10-4f68-b4af-b0e6c6a8ce33",
+      "fileId": "1c1fde1d-b2be-4f3a-bebb-3459e8ee4bd1",
+      "stran": 1,
+      "url": "https://vuapraha.cz/badatelna/api/file/1c1fde1d-b2be-4f3a-bebb-3459e8ee4bd1"
+    },
+    {
+      "nazev": "3001a.TIF.pdf",
+      "contentId": "cf9202f1-a90b-41b5-96d2-71c4a453b6ba",
+      "fileId": "bfc04bcd-bfe3-4d0a-861c-0b6c2601e42c",
+      "stran": 2,
+      "url": "https://vuapraha.cz/badatelna/api/file/bfc04bcd-bfe3-4d0a-861c-0b6c2601e42c"
+    },
+    {
+      "nazev": "3001b.TIF.pdf",
+      "contentId": "c41a117a-be66-4767-bfd2-ac773ac40b18",
+      "fileId": "fc59b46e-edcd-40de-a163-4a88ca1aeedd",
+      "stran": 2,
+      "url": "https://vuapraha.cz/badatelna/api/file/fc59b46e-edcd-40de-a163-4a88ca1aeedd"
+    },
+    {
+      "nazev": "3002.tif.pdf",
+      "contentId": "dff9ebf8-7a28-4431-8829-be595d95d64e",
+      "fileId": "a2744459-2ff3-4672-9485-6d6e94775b66",
+      "stran": 1,
+      "url": "https://vuapraha.cz/badatelna/api/file/a2744459-2ff3-4672-9485-6d6e94775b66"
+    },
+    {
+      "nazev": "3003.tif.pdf",
+      "contentId": "87dd83d8-1c06-4030-a900-230db1bb015e",
+      "fileId": "a782b22d-4e23-4eb7-a901-5575b0a8d222",
+      "stran": 1,
+      "url": "https://vuapraha.cz/badatelna/api/file/a782b22d-4e23-4eb7-a901-5575b0a8d222"
+    },
+    {
+      "nazev": "3004.tif.pdf",
+      "contentId": "87c3c45b-c36c-4b4c-a99c-6ac2dbed08df",
+      "fileId": "6f13e8bb-849b-4c0c-bbaa-96c2e6a9535c",
+      "stran": 1,
+      "url": "https://vuapraha.cz/badatelna/api/file/6f13e8bb-849b-4c0c-bbaa-96c2e6a9535c"
+    },
+    {
+      "nazev": "3005.tif.pdf",
+      "contentId": "b773d8dd-fe88-4b2c-8548-c3046b1c589a",
+      "fileId": "20370ecd-3491-40b1-b53c-378defca6a72",
+      "stran": 1,
+      "url": "https://vuapraha.cz/badatelna/api/file/20370ecd-3491-40b1-b53c-378defca6a72"
+    },
+    {
+      "nazev": "3006.tif.pdf",
+      "contentId": "e53c562b-dd25-491b-8dc3-320e95a75980",
+      "fileId": "396b9bdf-d303-49d3-9549-411d220aec3b",
+      "stran": 1,
+      "url": "https://vuapraha.cz/badatelna/api/file/396b9bdf-d303-49d3-9549-411d220aec3b"
+    },
+    {
+      "nazev": "3007.tif.pdf",
+      "contentId": "841bad4a-d00b-4d49-8f87-5731a5aafd57",
+      "fileId": "00bbe3dd-f3c9-44f5-8ece-6ff6c0220f38",
+      "stran": 1,
+      "url": "https://vuapraha.cz/badatelna/api/file/00bbe3dd-f3c9-44f5-8ece-6ff6c0220f38"
+    },
+    {
+      "nazev": "3008.tif.pdf",
+      "contentId": "cf873981-8b1a-401b-8119-fb5e578d389b",
+      "fileId": "6d9f673c-d38e-4dfc-bb60-9b37a52db3a3",
+      "stran": 1,
+      "url": "https://vuapraha.cz/badatelna/api/file/6d9f673c-d38e-4dfc-bb60-9b37a52db3a3"
+    },
+    {
+      "nazev": "3009.tif.pdf",
+      "contentId": "580c0d47-ef53-4b17-bb79-dfb9d54ba5b9",
+      "fileId": "a29387ff-419e-40bc-8a71-fa798ba39fcd",
+      "stran": 1,
+      "url": "https://vuapraha.cz/badatelna/api/file/a29387ff-419e-40bc-8a71-fa798ba39fcd"
+    },
+    {
+      "nazev": "3009a.TIF.pdf",
+      "contentId": "44b7288e-9397-42ca-80e6-dee11e1ce2ef",
+      "fileId": "6e99c3e0-fe24-432a-8fff-038543216a19",
+      "stran": 2,
+      "url": "https://vuapraha.cz/badatelna/api/file/6e99c3e0-fe24-432a-8fff-038543216a19"
+    },
+    {
+      "nazev": "3010.tif.pdf",
+      "contentId": "354c1e57-0e49-47a1-b6da-61bec9a70125",
+      "fileId": "40332c98-1367-469d-82c2-c74a4fa0a501",
+      "stran": 1,
+      "url": "https://vuapraha.cz/badatelna/api/file/40332c98-1367-469d-82c2-c74a4fa0a501"
+    },
+    {
+      "nazev": "3011.tif.pdf",
+      "contentId": "c01fa9ba-7bf6-406a-b08c-7c86347b2cf0",
+      "fileId": "cd4d1ec3-d762-4383-91b1-d1309fadff03",
+      "stran": 1,
+      "url": "https://vuapraha.cz/badatelna/api/file/cd4d1ec3-d762-4383-91b1-d1309fadff03"
+    },
+    {
+      "nazev": "3012.tif.pdf",
+      "contentId": "a6b07937-d834-4c83-85ea-888caab9b2ea",
+      "fileId": "ce3addeb-67c6-4794-b28d-8a98ea0659fd",
+      "stran": 1,
+      "url": "https://vuapraha.cz/badatelna/api/file/ce3addeb-67c6-4794-b28d-8a98ea0659fd"
+    },
+    {
+      "nazev": "3013.tif.pdf",
+      "contentId": "40a593aa-06f5-4c37-bebc-eaa053125e76",
+      "fileId": "d592a821-8752-4b42-a4d3-72f45a10aa9c",
+      "stran": 1,
+      "url": "https://vuapraha.cz/badatelna/api/file/d592a821-8752-4b42-a4d3-72f45a10aa9c"
+    },
+    {
+      "nazev": "3014.tif.pdf",
+      "contentId": "85ae3a72-d23d-4d5f-bbf9-f1ae74cb5d5b",
+      "fileId": "80e1649b-f8bf-4205-bb7e-c059275258ba",
+      "stran": 1,
+      "url": "https://vuapraha.cz/badatelna/api/file/80e1649b-f8bf-4205-bb7e-c059275258ba"
+    },
+    {
+      "nazev": "3015.tif.pdf",
+      "contentId": "0d77ff1f-3529-49c5-a317-1ff7dd804615",
+      "fileId": "10c3dcb5-97ad-4f84-9221-4fe16c5a1c9f",
+      "stran": 1,
+      "url": "https://vuapraha.cz/badatelna/api/file/10c3dcb5-97ad-4f84-9221-4fe16c5a1c9f"
+    },
+    {
+      "nazev": "3016.tif.pdf",
+      "contentId": "3a189f86-e1eb-4240-a8f8-7e8cb5c9a2a5",
+      "fileId": "0d38780c-5866-43fe-b96f-2da7fe2168c9",
+      "stran": 1,
+      "url": "https://vuapraha.cz/badatelna/api/file/0d38780c-5866-43fe-b96f-2da7fe2168c9"
+    }
+  ]
+}

@@ -40,4 +40,6 @@ Na stejném klientském parametrickém jádru (`polygon-ops.js` + `bottom-stamp.
 - **LO vz. 36**,
 - **těžké opevnění (TO)** a atypické / zahraniční pevnostní objekty.
 
+> **Archivní originál (8.12.2026):** plánová složka A-180 z 1937 je digitalizovaná a volně dostupná ve VHA Badatelně — fond ŘOP (NAD 960), karton 574, poř. č. 1 „Plány lehkého opevnění, typ A - 180": <https://vuapraha.cz/badatelna/fondy/1/b6303256-7a34-4557-9f0a-5556de819e17> (27× PDF, index s přímými URL v `data/vua-a180-plany.json`, štítek `[VUA]`). Slouží jako poslední instance pro rozpoznání všech kót.
+
 > **Standard pro všechny budoucí modely:** každá nová 3D základna na `Z = 0` (exteriér i korpus) musí použít sdílenou funkci `addBottomCapWithStamp()` s propadem `0,50 mm`, 1. řádkem `KLEPETO` a 2. řádkem přesného označení typu objektu.

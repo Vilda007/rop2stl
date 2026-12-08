@@ -3,6 +3,16 @@
   "vzor": 37,
   "typ": "A-180",
   "zdroj": "Denkschrift über die tschecho-slowakische Landesbefestigung (OKH 1941), scan via ropiky.cz/img/typologie/denkschrift/lo37-typ-a.jpg",
+  "zdroj_archiv": {
+    "stitok": "[VUA]",
+    "instituce": "Vojenský historický archiv (VHA) — badatelna vuapraha.cz",
+    "fond": "Ředitelství opevňovacích prací (NAD 960), 1935–1944(1953)",
+    "karton": "574",
+    "jednotka": "Poř. č.: 1, Plány lehkého opevnění, typ A - 180",
+    "rok": 1937,
+    "digitalizace": "27× PDF (2995–3016 vč. a/b), scany bez textové vrstvy; index s přímými URL: data/vua-a180-plany.json",
+    "url": "https://vuapraha.cz/badatelna/fondy/1/b6303256-7a34-4557-9f0a-5556de819e17"
+  },
   "provedeni_default": "normal",
   "variants": {
     "A-120": {"celkova_sirka_tyl": 7.70},

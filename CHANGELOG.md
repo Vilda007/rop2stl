@@ -3,6 +3,18 @@
 Formát: každá tvarová i architektonická iterace modelu A-180 = jeden záznam. Podrobný popis viz
 [docs/HISTORIE-MODELU-A-180.md](docs/HISTORIE-MODELU-A-180.md) a [specs/a-180-v16/spec.md](specs/a-180-v16/spec.md).
 
+## 8. 12. 2026 — nový primární pramen: archivní originál `[VUA]`
+- Do metodologie a dat doplněn odkaz na **digitalizovaný originál plánové dokumentace A-180**
+  z roku 1937: VHA Badatelna, fond Ředitelství opevňovacích prací (NAD 960), karton 574,
+  poř. č. 1 „Plány lehkého opevnění, typ A - 180" (1937) — volně přístupné:
+  <https://vuapraha.cz/badatelna/fondy/1/b6303256-7a34-4557-9f0a-5556de819e17>.
+- **Nový soubor `data/vua-a180-plany.json`:** strojově čitelný index 27 digitalizovaných PDF
+  (signatura 2995–3016 vč. a/b) s přímými download URL (file API ověřeno 8.12.2026, přístup volný) —
+  obsahuje titulní index, desky souprav („A-180 Souprava 44", výkresy č. 11–23) a výkresy.
+- `data/typ-a-180.json`: nový blok `zdroj_archiv`; nový štítek `[VUA]` v
+  [docs/METODOLOGIE-A-PRAMENY.md](docs/METODOLOGIE-A-PRAMENY.md) — primární originál,
+  nadřazen `[DENK]`/`[KST]` (užitečné pro rozření sporů a kot bez kopie).
+
 ## 8. 12. 2026 — v18 (live na klepeto.kuzelovi.cz/rop/)
 - **Spodní negativní razítko na každém modelu (`web/js/geometry/bottom-stamp.js` + `font-arial-black.js`):** každý generovaný model (v režimu *Exteriér* i na *Korpusu* v režimu *Oddělávací střecha*) nese zespodu na ploše `Z = 0` negativní propad **přesně 0,50 mm** (ve výsledném měřítku tisku, automaticky omezeno pod tloušťku podlahové desky) vygenerovaný pravým vektorovým fontem **Arial Black** (103 glyphů vč. české diakritiky):
   - 1. řádek: **`KLEPETO`**
