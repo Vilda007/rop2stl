@@ -1,0 +1,36 @@
+# Analýza typů LO vz. 37 — rozměry varianty (A-120..A-220)
+
+Průběžná pracovní analýza `[VUA]` originálních souprav (kartony 571–579, PDF v `data/vua/`, index
+`data/vua-plany-lo.json`). Pilot A-180 je hotový (SSOT `lo37-a.js`); tento dokument postupně drží
+naměřené kóty ostatních rozevření, dokud se nezabetonují do SSOT.
+
+## Stav (8.12.2026 — po stahování 2520 PDF)
+
+- **Inventář souprav k571–572** (3–4 kopie na variantu = revize; listy souvisle číslované 2240–2759):
+  - k571 A-120: lomený zesílený ×3 (2240–2269), lomený ×3 (2270–2345), zesílený ×3 (2346–2419), **rovný ×3** (2420–2479)
+  - k572 A-140: lomený zesílený ×2 + lomený pravý ×1 (2492–2543a), lomený ×3 (2545–2621), zesílený ×3 (2622–2691), rovný ×4 (2692–2759)
+- **Obsah jedné soupravy** (vzorek: k571/10 „Souprava 51“, A-120 rovná, 22 listů):
+  1. titulní list s obsahem („Souprava 51, celkem plánů 13, tabulky želez A-24 čís. 1–8“) — `2420`
+  2. **armaturní řezy I-I′/II-II′ 1:25** (zdivo+železy, datum 29.5.1937, kopie č. 146) — `2421`
+  3. **bední plán vrstev a/b 1:25 s rozměrovými řadami** (150–156 cm segmenty obrysu) — `2422`
+  4. **armaturní plány vrstev c…l 1:25** (obrys objektu — symetrický polygon se zkosenými konci) — `2423–2429`, `2428` (B/C sítě φ10 15/15 cm, φ20)
+  5. **bednění/formulář vrstev s rozměrovými řadami** — `2430–2431`
+  6. **tabulky želez A-24 č. 1–8** (spotřeba per vrstvu a celkem) — `2433–2439`
+- **Nález: soupravy k571/572 jsou ARMATURNÍ dokumentace** (obaly s plány/řezy 1:50 v soupravách
+  A-180 k574–575 nebyly zatím porovnány — ověřit, zda i jinde generální plány chybí, nebo jsou
+  uloženy jako jiné jednotky fondu). Kóty tedy čtu z rozměrových řad bedních plánů + armaturních vrstev.
+
+## Tabulky želez A-24 — A-120 rovná (souprava 51, 15./19.11.1937) `[VUA]`
+
+| Ø | délka | hmotnost |
+|---|---|---|
+| φ10 mm | 2020,02 m | 1289,61 kg |
+| φ15 mm | 442,35 m | 613,54 kg |
+| φ20 mm | 1104,55 m | 2931,22 kg |
+| **celkem** | | **4634,34 kg** |
+
+## Metodika čtení kót (zavedeno 8.12.)
+
+Rozměrové řady se čtou z vykrojených zoomů listů (`pdftoppm -r 110/200` → PIL crop → `view_image`);
+celé listy model nečte na úroveň jednotlivých kót. Každá kóta → tabulka níže s [VUA] proveniencí
+(karton/jednotka/list).
