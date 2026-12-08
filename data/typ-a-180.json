@@ -13,6 +13,12 @@
     "digitalizace": "27× PDF (2995–3016 vč. a/b), scany bez textové vrstvy; index s přímými URL: data/vua-a180-plany.json",
     "url": "https://vuapraha.cz/badatelna/fondy/1/b6303256-7a34-4557-9f0a-5556de819e17"
   },
+  "zdroj_archiv_fond": {
+    "stitok": "[VUA]",
+    "popis": "Kompletní série plánů LO vz. 37 typ A (všechna rozevření A-120..A-220, provedení rovný/lomený/zesílený/lomený zesílený), VHA fond ŘOP (NAD 960), kartony 571–579, 76 jednotek (~7,2 GB PDF)",
+    "index": "data/vua-plany-lo.json",
+    "nastroj": "tools/vua-fetch.py"
+  },
   "provedeni_default": "normal",
   "variants": {
     "A-120": {"celkova_sirka_tyl": 7.70},

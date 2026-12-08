@@ -2,7 +2,12 @@
   "_meta": {
     "katalog": "LO vz. 37 typ E",
     "zdroj": "ropiky.cz/typologie/lo-vz-37 (text) + lo-vz-37-typ-e.jpg (foto objektu, rozměry nezobrazeny)",
-    "poznamka": "E = nejvzácnější varianta (~2,9 %), 2 muže, jediný lehký kulomet; malé dominantní kóty, krátké zamaskování. ROZMĚRY CHYBÍ — dohledat v Denkschrift/KST."
+    "poznamka": "E = nejvzácnější varianta (~2,9 %), 2 muže, jediný lehký kulomet; malé dominantní kóty, krátké zamaskování. ROZMĚRY CHYBÍ — dohledat v Denkschrift/KST; archivní soupravy nalezeny, viz zdroj_archiv_nalez."
+  },
+  "zdroj_archiv_nalez": {
+    "stitok": "[VUA]",
+    "nalez": "VHA fond ŘOP, karton 587 poř. č. 4–5: „Plány E - půdorys, řezy, armaturní řez, armovací plán, zastávka“ (106 MB) a „Plány E zesílený - půdorys, řezy, armaturní řez, ohnutá železa“ (95 MB); index data/vua-plany-lo.json",
+    "otazka_owner": "Rodina (vz. 37 vs. vz. 36) potvrdit dle obsahu souprav; chybějící rozměry lze měřit přímo z listů."
   },
   "varianty": {},
   "spolecne": {
