@@ -12,7 +12,8 @@ naměřené kóty ostatních rozevření, dokud se nezabetonují do SSOT.
 - **Obsah jedné soupravy** (vzorek: k571/10 „Souprava 51“, A-120 rovná, 22 listů):
   1. titulní list s obsahem („Souprava 51, celkem plánů 13, tabulky želez A-24 čís. 1–8“) — `2420`
   2. **armaturní řezy I-I′/II-II′ 1:25** (zdivo+železy, datum 29.5.1937, kopie č. 146) — `2421`
-  3. **bední plán vrstev a/b 1:25 s rozměrovými řadami** (150–156 cm segmenty obrysu) — `2422`
+  3. **bední plán vrstev a/b, razítko „ARMOVACÍ PLÁN A-120, výkr. č. 14, 15.11.1937"** — číselné
+     řady na okrajích jsou *pořadová čísla bednic* (souvislá sekvence 150–164), viz níže — `2422`
   4. **armaturní plány vrstev c…l 1:25** (obrys objektu — symetrický polygon se zkosenými konci) — `2423–2429`, `2428` (B/C sítě φ10 15/15 cm, φ20)
   5. **bednění/formulář vrstev s rozměrovými řadami** — `2430–2431`
   6. **tabulky želez A-24 č. 1–8** (spotřeba per vrstvu a celkem) — `2433–2439`
@@ -28,6 +29,28 @@ naměřené kóty ostatních rozevření, dokud se nezabetonují do SSOT.
 | φ15 mm | 442,35 m | 613,54 kg |
 | φ20 mm | 1104,55 m | 2931,22 kg |
 | **celkem** | | **4634,34 kg** |
+
+## Kóty A-120 [VUA]
+
+**Stav: NEVYČTENO (run 8.12.2026 14:xx, list 2422).** Rozměrový součet obrysu (délka hlavního
+křídla + zkosení) NEZAPSÁN — žádný čitelný úplný rozměrový řetězec. Poznatky z listu `2422`
+(souprava 51, A-120 rovná; render 150/300 dpi, crops ×2–4):
+
+- **Sekvence 150–164 = pořadová čísla bednic, ne cm rozměry.** Sloupec vlevo u plánu b čte
+  150,151,152,153,154,155,156 (vodorovný zápis); řada pod plánem b pak 157…164 (rotované o 90°).
+  Dlouhá sekvence s krokem +1 nemůže být rozměrová řada; dřívější zápis „150–156 cm segmenty
+  obrysu" byl omyl (mylné přečtení indexů jako rozměrů).
+- **Skutečné čitelné hodnoty** (pás pod plánem a, y≈1940–2040 @150 dpi): 40, 35, 23, 39, 40 a
+  rotované 162 — v tom pásu kolují i značení želez (V12φ20×11, V20φ10×2, 20×9, V5φ15×12, „Kopie
+  č. 146"), takže tyto 2ciferné hodnoty jsou šířky/segmenty bednic u zkosení, NE úplný řetězec
+  obrysu (netvoří souvislou řadu přes celou délku). Totéž charakteru na `2430` (řady 20–70).
+- **Razítko `2422`:** „A-120 / ARMOVACÍ PLÁN / značka A, výkr. č. 14 / 15.11.1937"; měřítko v
+  cropu razítka nečitelné (neověřeno 1:25).
+- **Co chybí k zapsání rozměru:** (a) najít úplný rozměrový řetězec obrysu — kandidáti: `2431`,
+  armaturní plány `2423–2429`, nebo (b) změřit obrys pixelově z 1:25 plánu po kalibraci
+  validovaným rozměrem (tloušťka zdi/otvor z ře `2421`). Bez kalibrace nezapisovat — hrubý odhad
+  rozpěří obrysu plánu b (x≈509–1579 @150dpi, 1070 px ≈ 18,1 cm na papíře) dává ~453 cm POUZE
+  při potvrzeném měřítku, ne ověřeno.
 
 ## Metodika čtení kót (zavedeno 8.12.)
 
