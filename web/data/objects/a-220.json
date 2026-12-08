@@ -1,0 +1,129 @@
+{
+  "id": "a-220",
+  "region": "cs-1935-1938",
+  "category": "lo-vz-37",
+  "engine": "lo37-a",
+  "title": "LO vz. 37 — typ A, varianta A-220",
+  "subtitle": "„řopík“ · lehké opevnění nového typu · 1937–1938",
+  "tags": [
+    "LO vz. 37",
+    "typ A",
+    "A-220",
+    "osy 220°",
+    "N / Z provedení",
+    "boční palba",
+    "rovný"
+  ],
+  "desc": "Rovná varianta řopíku LO vz. 37 typ A s rozevřením os protilehlých střílen 220° (číslo varianty = úhel rozevření; A-180 = osy naproti sobě). Šířka čela 8,70 m, hloubka konstantní 3,45 m (0,80 čelo + 2,15 interiér + 0,50 týl) — řez je dle KST A140Z totožný pro celou rodinu A-120…A-220 (interiér 2,15 m, stěny 0,80/0,50, vchod 0,65 m, vějíř křídel 60°). Geometrie generována parametricky ze SSOT web/js/geometry/lo37-a.js (VARIANTY_A, [DENK]). Osádka 7 mužů — rozestavění dosud validováno pouze pro A-180, na kartě proto bez figur 3D (TODO po ověření pozic střelce dle rozevření).",
+  "specs": [
+    {
+      "k": "Posádka",
+      "v": "7 mužů (bez rozestavění — TODO)"
+    },
+    {
+      "k": "Výzbroj",
+      "v": "2× TK vz. 37 / LK vz. 26"
+    },
+    {
+      "k": "Osy střílen",
+      "v": "220° (vějíř 60°)"
+    },
+    {
+      "k": "Čelo (N)",
+      "v": "8,70 m"
+    },
+    {
+      "k": "Hloubka",
+      "v": "3,45 m (0,80+2,15+0,50)"
+    },
+    {
+      "k": "Strop (rovny N)",
+      "v": "0,60 m [KST/VUA]; zesílené 1,00 m"
+    }
+  ],
+  "variants": [
+    {
+      "code": "A-120",
+      "wN": "7,70 m",
+      "note": "rozevření os 120° (KST A120N/Z v archivu)",
+      "active": false
+    },
+    {
+      "code": "A-140",
+      "wN": "6,95 m",
+      "note": "rozevření os 140° (KST A140Z řezy totožné pro A-180)",
+      "active": false
+    },
+    {
+      "code": "A-160",
+      "wN": "7,40 m",
+      "note": "nejčastější typ (KST A160Z: 6,93 m bez převisu)",
+      "active": false
+    },
+    {
+      "code": "A-180",
+      "wN": "8,70 m",
+      "note": "aktivní 3D generátor (N: 8,70 m · Z: 9,50 m)",
+      "active": false
+    },
+    {
+      "code": "A-200",
+      "wN": "8,40 m",
+      "note": "rozevření os 200° (lomené čelo vpřed)",
+      "active": false
+    },
+    {
+      "code": "A-220",
+      "wN": "8,70 m",
+      "note": "aktivní 3D generátor (N: 8,70 m) — šířka Z provedení dle [DENK] zatím nevalidována",
+      "active": true
+    }
+  ],
+  "provenance": "Geometrie je odvozena výhradně z primárních pramenů: (1) Denkschrift über die tschecho-slowakische Landesbefestigung (OKH 1941, list typ A) — půdorys A-180 (šířka 8,70 m, hloubka 3,45 m = 0,80 + 2,15 + 0,50 m, vchod 0,65 m, osy 180°, vějíř 60°); (2) originální KST výkresy ŘOP 1:25 (1937) — A140Z_rezy.pdf (řezy I–I' a II–II' výslovně totožné pro A-120 až A-220: podlaha 0,50 m, světlá výška 2,00 m, strop 1,00 m Z / 0,60 m N, vnitřní šířka 4,65 m, osa střílny 1,30 m, vchod 0,65×1,60 m), Pril-37-detaily-a.pdf (obruba stropu r=40/60 cm + lem 10×10 cm, tabulka granátového skluzu C pro A-180) a půdorysy A120N, A160Z, A220N.",
+  "links": [
+    {
+      "label": "Ropiky.net — výkres A-180N & databáze LO",
+      "url": "https://www.ropiky.net/draws/a-180n.png",
+      "desc": "Detailní půdorys A-180N se vzduchotechnikou, výdechy, asymetrickou R241A a granátovým skluzem."
+    },
+    {
+      "label": "Pražská čára — přehled a výkresy objektů LO",
+      "url": "https://prazskacara.cz/objekty.php",
+      "desc": "Kompletní výkresy, umístění střílen, ventilátorů, záhozů a typologie řopíků."
+    },
+    {
+      "label": "Ropiky.cz — Typologie LO vz. 37 (řopíky)",
+      "url": "https://www.ropiky.cz/ropiky/",
+      "desc": "Přehled typů A–E, popis výzbroje, vybavení (lafety, ventilátor, periskopy) a odolností."
+    },
+    {
+      "label": "Bunkry.cz — Československé opevnění 1935–1938",
+      "url": "https://www.bunkry.cz/",
+      "desc": "Technické články, muzea v ČR a fotodokumentace zrekonstruovaných řopíků."
+    },
+    {
+      "label": "Opevneni.cz — E-databáze těžkého a lehkého opevnění",
+      "url": "https://www.opevneni.cz/",
+      "desc": "Komplexní přehled pevnostní linie, těžkých srubů a tvrzí."
+    },
+    {
+      "label": "GitHub — rop2stl (zdrojové kódy a KST podklady)",
+      "url": "https://github.com/Vilda007/rop2stl",
+      "desc": "Repozitář generátoru, OpenSCAD skripty a QA testy."
+    }
+  ],
+  "generator": {
+    "engine": "lo37-a",
+    "angleDeg": 220,
+    "faceWidthM": 8.7,
+    "depthM": 3.45,
+    "crewPlaced": false,
+    "crewNote": "pozice osádky jsou validované pouze pro A-180 (spec.crew SSOT); rozestavění této varianty TODO",
+    "provenance": [
+      "SSOT lo37-a.js VARIANTY_A (commit 1124f29)",
+      "[DENK] 502f877: čelo/hloubka/úhel",
+      "[KST] A140Z: konstanty řezu 2,15/0,80/0,50/0,65/křídla 60°",
+      "strop rovné N 0,60 m / Z 1,00 m [KST]/[VUA]"
+    ]
+  }
+}

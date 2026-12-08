@@ -72,6 +72,8 @@ web/
   data/
     catalog.json              — seznam objektů (LO vz. 37, LO vz. 36, TO, atypy, zahraniční)
     objects/a-180.json        — detailní karta, parametry, varianty a prameny A-180
+    objects/a-140.json …      — karty rovných variant A-140/160/200/220 (+ objekt.generator:
+                                angleDeg/faceWidthM/depthM pro SSOT generátor; osádka bez rozestavení — TODO)
   js/
     geometry/
       polygon-ops.js          — přesná 2D triangulace s děrami (earcut), konformní MeshBuilder, kontrola vodotěsnosti
@@ -88,6 +90,8 @@ web/
 tools/
   serve-web.mjs               — lokální Node.js dev server pro testování web/ bez PHP
   qa-a180.mjs                 — automatická QA (38 vodotěsných STL, 10 ray-castů, kontrola SVG)
+  render-a-variants.mjs       — generování STL + SVG rovných variant A-140/160/200/220 z SSOT VARIANTY_A
+                                (výstup renders/aXX-n-1_87-*.stl|svg + renders/a-variants-sanity.json)
   deploy-ftp.py               — rekurzivní bezpečný FTP deploy (záloha → STOR → SIZE aserce)
 scad/
   ropik-a.scad                — parametrický OpenSCAD zdroj pro lokální CLI export

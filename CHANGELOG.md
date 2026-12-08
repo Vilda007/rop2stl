@@ -3,6 +3,23 @@
 Formát: každá tvarová i architektonická iterace modelu A-180 = jeden záznam. Podrobný popis viz
 [docs/HISTORIE-MODELU-A-180.md](docs/HISTORIE-MODELU-A-180.md) a [specs/a-180-v16/spec.md](specs/a-180-v16/spec.md).
 
+## 8. 12. 2026 — rodina A-XXX: karty + STL + SVG rovných variant A-140/160/200/220
+- Parametrické generování ze SSOT `web/js/geometry/lo37-a.js` (VARIANTY_A, [DENK]): nové `tools/render-a-variants.mjs`
+  generuje exterier/korpus/střecha/mříž+dveře STL 1:87 N + SVG (Půdorys, Řez I–I', II–II') pro A-140, A-160, A-200,
+  A-220 → `renders/aXX-n-1_87-*.stl|svg` + sanity report `renders/a-variants-sanity.json`.
+  - Sanity: bbox = čelo/hloubka dle VARIANTY_A (A-140 6,95 · A-160 7,40 · A-200 8,40 · A-220 8,70 × D 3,45 m),
+    watertight 100 %, 0 NaN/undefined v SVG — ALL PASS 4/4 variant.
+  - A-180 NEzměněna (pilotní, QA `tools/qa-a180.mjs` ALL PASS). A-120 NEgenerována — čelo 5,00 m čeká na ověření
+    ([DENK] pending-verify).
+  - Stropní deska rovných nezesílených (N) = **0,60 m**, zesílené (Z) 1,00 m [KST/VUA] — dle provedení v SSOT.
+- Karty: `web/data/objects/a-140.json` … `a-220.json` (schéma dle pilotní A-180, čela [DENK]) + záznamy v
+  `web/data/catalog.json` + `generator.angleDeg/faceWidthM/depthM` aplikované v `app-object.js` do SSOT state
+  (karty `objekt.php?id=a-140` atd.).
+- **Osádka bez rozestavení (TODO):** pozice figur v SSOT `spec.crew` jsou kolizně validovány pouze pro A-180;
+  umístění střelce závisí na rozevření — pro ostatní varianty NESMYŠLENY, do 3D ani karet se neumisťují
+  (`generator.crewPlaced=false`); historický počet 7 mužů platí dál. Rozestavení čeká na ověření pozic.
+- Deploy na FTP NEbyl proveden (jen commit+push; deploy zadává Vilda zvlášť po kontrole).
+
 ## 8. 12. 2026 — Three.js 0.187 + ochrana kamery (oprava zoom v Chrome)
 - 3D prohlížeč: three 0.160.0 → **0.187.0** (importmap v objekt.php i preview-a180.html). r160 OrbitControls měl známou třídu bugů pointer-handlingu (Chromium/Wayland: rotace tažením se může přepnout do pinch/dolly cesty = „rotace = zoom", druhá rotace kamera vleze do modelu = zmizí). r187 má kompletně přepsané zacházení s pointery.
 - app-object.js: `controls.minDistance`/`maxDistance` dynamicky z rozměrů objektu (0,45×–4,5× rozpětí) — patologické dolly už nemůže model „ztratit".
