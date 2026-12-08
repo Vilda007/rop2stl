@@ -16,3 +16,9 @@ __pycache__/
 .DS_Store
 Thumbs.db
 *.bak
+
+# VUA archivní plány: v repu jen index (data/vua-plany-lo.json, vua-plany-to.json);
+# PDF stahuje lokálně tools/vua-fetch.py do data/vua/ (10+ GB, necommitovat)
+data/vua/**/*.pdf
+data/vua/**/*.PDF
+data/vua/.dl-log

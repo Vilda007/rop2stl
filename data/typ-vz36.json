@@ -4,6 +4,14 @@
     "zdroj": "ropiky.cz/typologie/lo-vz-36 (text: stupně I/II) + pudorys-lo-vz-36.svg (schéma bez kot)",
     "poznamka": "První sériový typ LO (1936-37), 864 postaveno. Typ A (~70 %): 2 čelní střílny, 4 muži; Typ B: 1 čelní + 1 boční. Vchod vzadu. Čelní palba (ne boční!) — proto nahrazen vz. 37."
   },
+  "zdroj_archiv": {
+    "stitok": "[VUA]",
+    "popis": "Archivní plány VHA fond ŘOP (NAD 960): kartony 584–586 = B1/B2 (rovný/lomený/lomený zesílený/rovný zesílený) pro odolnosti 80/90/100 cm, karton 587 = C1, C2, D1, E, E zesílený (polírní plány, půdorysy, řezy, armaturní řezy/železa)",
+    "pocet_jednotek": 26,
+    "index": "data/vua-plany-lo.json (kartony 584–587)",
+    "nastroj": "tools/vua-fetch.py",
+    "otazka_owner": "VÚA tituly neuvádějí typový vzor (vz. 36 vs. vz. 37 B–E) — potvrdit z desek souprav dle obsahu listů."
+  },
   "typy": {
     "A": {"popis": "2 čelní střílny, posádka 4", "podil_procenta": 70},
     "B": {"popis": "1 čelní + 1 boční střílna, posádka 4"}

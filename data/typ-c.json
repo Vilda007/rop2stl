@@ -4,6 +4,11 @@
     "zdroj": "Denkschrift OKH 1941 scan (ropiky.cz/img/typologie/denkschrift/lo37-typ-c-d.jpg), extrakce view_image 23.10.2026",
     "poznamka": "C = jediná čelní střílna, nejmenší typ, posádka 4; doplňkový objekt. C1/C2 se liší provedením střílny."
   },
+  "zdroj_archiv_nalez": {
+    "stitok": "[VUA]",
+    "nalez": "VHA fond ŘOP, karton 587 poř. č. 1–2: „Plány C1“ (39 MB), „Plány C2“ (30 MB) — polírní plán, armaturní řezy, armaturní plán, ohnutá železa; index data/vua-plany-lo.json",
+    "otazka_owner": "Rodina (vz. 37 vs. vz. 36) potvrdit dle obsahu souprav."
+  },
   "varianty": {
     "C1": {"sirka": 2.30, "hloubka": 3.10, "vnitrni_sirka": 1.80, "vnitrni_hloubka": 2.30, "stena_bocni": 0.40, "stena_celni": 0.60, "stena_tyl": 0.50},
     "C2": {"sirka": 2.30, "hloubka": 3.10, "vnitrni_sirka": 1.80, "vnitrni_hloubka": 2.30, "stena_bocni": 0.40, "stena_celni": 0.50, "stena_tyl": 0.50}

@@ -4,6 +4,11 @@
     "zdroj": "Denkschrift OKH 1941 scan (ropiky.cz/img/typologie/denkschrift/lo37-typ-b.jpg), extrakce view_image 23.10.2026",
     "poznamka": "B = 1 boční + 1 čelní střílna, posádka 7; varianty B1 (boční vlevo) / B2 (boční vpravo); číslo = úhel"
   },
+  "zdroj_archiv_nalez": {
+    "stitok": "[VUA]",
+    "nalez": "VHA fond ŘOP kartony 584–586 (26 jednotek rodiny): „Plány B1/B2 - rovný/lomený/lomený zesílený/rovný zesílený - 80/90/100“ — armaturní řezy, základová deska, stěny, strop; index data/vua-plany-lo.json",
+    "otazka_owner": "Desiga B1/B2 + 80/90/100 odpovídá variantám B-80/90/100; rodina (vz. 37 vs. vz. 36) potvrdit dle obsahu souprav (VÚA titul neuvádí vzor)."
+  },
   "varianty": {
     "B-80":  {"sirka": 7.30, "hloubka": 3.45},
     "B-90":  {"sirka": 7.60, "hloubka": 3.45},

@@ -1,0 +1,2598 @@
+{
+  "popis": "Index digitalizovaných archivních plánů ŘOP z VHA Badatelny (vuapraha.cz) — fond Ředitelství opevňovacích prací (NAD 960). Štítek [VUA]; stahování: tools/vua-fetch.py.",
+  "pristup": "volný (viewLimit nolimit); PDF scany bez textové vrstvy (pdftoppm -> view_image)",
+  "api_soubor": "https://vuapraha.cz/badatelna/api/file/",
+  "overeno": "2026-12-08",
+  "rodina": "těžké opevnění (TO) — kartony 582–583 (objekty B-S 1..II; plány k budoucímu katalogu TO; nejlehuště jednotky mají jen ~11–26 MB, těžší 75–136 MB)",
+  "pocet_jednotek": 20,
+  "jednotky": [
+    {
+      "slug": "583-01-plany-b-s-6-pudorysy-rezy-ventilacni-zarizeni",
+      "unitId": "6515555b-3f1b-4b2b-93de-25ea4399e4c3",
+      "url": "https://vuapraha.cz/badatelna/fondy/1/6515555b-3f1b-4b2b-93de-25ea4399e4c3",
+      "title": "Poř. č.: 01, Plány B - S 6 - půdorysy, řezy, ventilační zařízení",
+      "karton": "583",
+      "por": 1,
+      "velikost_meritka": 24.87247,
+      "citace": {
+        "instituce": "Vojenský historický archiv (VHA) — badatelna vuapraha.cz",
+        "fond": "Ředitelství opevňovacích prací (NAD 960)",
+        "karton": "583",
+        "jednotka": "Poř. č.: 01, Plány B - S 6 - půdorysy, řezy, ventilační zařízení"
+      },
+      "files": [
+        {
+          "nazev": "0211.tif.pdf",
+          "fileId": "458a65ff-4f23-4115-a181-ba3e7d166481",
+          "velikost": 3061495,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/458a65ff-4f23-4115-a181-ba3e7d166481",
+          "lokalni": "data/vua/583/583-01-plany-b-s-6-pudorysy-rezy-ventilacni-zarizeni/0211.tif.pdf"
+        },
+        {
+          "nazev": "0212.tif.pdf",
+          "fileId": "22f3e08c-c174-49a6-88e4-25d993352480",
+          "velikost": 3122995,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/22f3e08c-c174-49a6-88e4-25d993352480",
+          "lokalni": "data/vua/583/583-01-plany-b-s-6-pudorysy-rezy-ventilacni-zarizeni/0212.tif.pdf"
+        },
+        {
+          "nazev": "0213.tif.pdf",
+          "fileId": "bc20bf99-d1a8-4d79-9f76-ab7feee78918",
+          "velikost": 2061384,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/bc20bf99-d1a8-4d79-9f76-ab7feee78918",
+          "lokalni": "data/vua/583/583-01-plany-b-s-6-pudorysy-rezy-ventilacni-zarizeni/0213.tif.pdf"
+        },
+        {
+          "nazev": "0214.tif.pdf",
+          "fileId": "9190a8f1-a399-4c83-b2c6-030ce630d4d9",
+          "velikost": 1946372,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/9190a8f1-a399-4c83-b2c6-030ce630d4d9",
+          "lokalni": "data/vua/583/583-01-plany-b-s-6-pudorysy-rezy-ventilacni-zarizeni/0214.tif.pdf"
+        },
+        {
+          "nazev": "0214a.tif.pdf",
+          "fileId": "e2817d97-0916-4e02-8429-d3eef8b80bbf",
+          "velikost": 1641399,
+          "stran": 2,
+          "url": "https://vuapraha.cz/badatelna/api/file/e2817d97-0916-4e02-8429-d3eef8b80bbf",
+          "lokalni": "data/vua/583/583-01-plany-b-s-6-pudorysy-rezy-ventilacni-zarizeni/0214a.tif.pdf"
+        },
+        {
+          "nazev": "0215.tif.pdf",
+          "fileId": "6fdf3a54-017b-47c6-9b96-ef4c4cae0840",
+          "velikost": 8008497,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/6fdf3a54-017b-47c6-9b96-ef4c4cae0840",
+          "lokalni": "data/vua/583/583-01-plany-b-s-6-pudorysy-rezy-ventilacni-zarizeni/0215.tif.pdf"
+        },
+        {
+          "nazev": "0216.tif.pdf",
+          "fileId": "5247bc91-e2a5-457d-b53d-4aa5f9c2ac51",
+          "velikost": 5030328,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/5247bc91-e2a5-457d-b53d-4aa5f9c2ac51",
+          "lokalni": "data/vua/583/583-01-plany-b-s-6-pudorysy-rezy-ventilacni-zarizeni/0216.tif.pdf"
+        }
+      ]
+    },
+    {
+      "slug": "583-02-plany-b-s-7-pudorysy-rezy-ventilacni-zarizeni",
+      "unitId": "e9fb13a3-0220-475e-8eff-e2745149dc03",
+      "url": "https://vuapraha.cz/badatelna/fondy/1/e9fb13a3-0220-475e-8eff-e2745149dc03",
+      "title": "Poř. č.: 02, Plány B - S 7 - půdorysy, řezy, ventilační zařízení",
+      "karton": "583",
+      "por": 2,
+      "velikost_meritka": 11.225425,
+      "citace": {
+        "instituce": "Vojenský historický archiv (VHA) — badatelna vuapraha.cz",
+        "fond": "Ředitelství opevňovacích prací (NAD 960)",
+        "karton": "583",
+        "jednotka": "Poř. č.: 02, Plány B - S 7 - půdorysy, řezy, ventilační zařízení"
+      },
+      "files": [
+        {
+          "nazev": "0217.tif.pdf",
+          "fileId": "dbc78e3f-6847-4188-91d1-be581d263627",
+          "velikost": 2114411,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/dbc78e3f-6847-4188-91d1-be581d263627",
+          "lokalni": "data/vua/583/583-02-plany-b-s-7-pudorysy-rezy-ventilacni-zarizeni/0217.tif.pdf"
+        },
+        {
+          "nazev": "0218.tif.pdf",
+          "fileId": "198573c7-1ad8-4204-94b8-8b16d65cf9f7",
+          "velikost": 2102838,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/198573c7-1ad8-4204-94b8-8b16d65cf9f7",
+          "lokalni": "data/vua/583/583-02-plany-b-s-7-pudorysy-rezy-ventilacni-zarizeni/0218.tif.pdf"
+        },
+        {
+          "nazev": "0219.tif.pdf",
+          "fileId": "68c405f6-341b-477e-b3a9-d605cde23572",
+          "velikost": 3517454,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/68c405f6-341b-477e-b3a9-d605cde23572",
+          "lokalni": "data/vua/583/583-02-plany-b-s-7-pudorysy-rezy-ventilacni-zarizeni/0219.tif.pdf"
+        },
+        {
+          "nazev": "0220.tif.pdf",
+          "fileId": "9c90a51c-5649-474b-9b79-e21f8ee07c94",
+          "velikost": 3490722,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/9c90a51c-5649-474b-9b79-e21f8ee07c94",
+          "lokalni": "data/vua/583/583-02-plany-b-s-7-pudorysy-rezy-ventilacni-zarizeni/0220.tif.pdf"
+        }
+      ]
+    },
+    {
+      "slug": "583-03-plany-b-s-8-horni-patro-dolni-patro-rezy-rozvod-vent",
+      "unitId": "f62df7c9-5e73-4538-936d-47a2a3891c07",
+      "url": "https://vuapraha.cz/badatelna/fondy/1/f62df7c9-5e73-4538-936d-47a2a3891c07",
+      "title": "Poř. č.: 03, Plány B- S 8 - horní patro, dolní patro, řezy, rozvod ventilace, strojovna - ventilace, elektrická instalace, plán výkopu a odvodnění, vrtevnice",
+      "karton": "583",
+      "por": 3,
+      "velikost_meritka": 118.320174,
+      "citace": {
+        "instituce": "Vojenský historický archiv (VHA) — badatelna vuapraha.cz",
+        "fond": "Ředitelství opevňovacích prací (NAD 960)",
+        "karton": "583",
+        "jednotka": "Poř. č.: 03, Plány B- S 8 - horní patro, dolní patro, řezy, rozvod ventilace, strojovna - ventilace, elektrická instalace, plán výkopu a odvodnění, vrtevnice"
+      },
+      "files": [
+        {
+          "nazev": "0221.tif.pdf",
+          "fileId": "a7cd1e21-9015-474d-906d-cffd57e25ec4",
+          "velikost": 1982306,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/a7cd1e21-9015-474d-906d-cffd57e25ec4",
+          "lokalni": "data/vua/583/583-03-plany-b-s-8-horni-patro-dolni-patro-rezy-rozvod-vent/0221.tif.pdf"
+        },
+        {
+          "nazev": "0222.tif.pdf",
+          "fileId": "6ae35661-2ee3-4737-9794-0eee51e5aabb",
+          "velikost": 3729459,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/6ae35661-2ee3-4737-9794-0eee51e5aabb",
+          "lokalni": "data/vua/583/583-03-plany-b-s-8-horni-patro-dolni-patro-rezy-rozvod-vent/0222.tif.pdf"
+        },
+        {
+          "nazev": "0223.tif.pdf",
+          "fileId": "e3eed928-c2a4-4a35-93b1-ca603d031572",
+          "velikost": 3408629,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/e3eed928-c2a4-4a35-93b1-ca603d031572",
+          "lokalni": "data/vua/583/583-03-plany-b-s-8-horni-patro-dolni-patro-rezy-rozvod-vent/0223.tif.pdf"
+        },
+        {
+          "nazev": "0224.tif.pdf",
+          "fileId": "9f6af8a0-48fd-459d-ab25-58d7a6c1975a",
+          "velikost": 3572979,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/9f6af8a0-48fd-459d-ab25-58d7a6c1975a",
+          "lokalni": "data/vua/583/583-03-plany-b-s-8-horni-patro-dolni-patro-rezy-rozvod-vent/0224.tif.pdf"
+        },
+        {
+          "nazev": "0225.tif.pdf",
+          "fileId": "c2e0bc9e-7834-4164-ab9f-addd670b563f",
+          "velikost": 4001459,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/c2e0bc9e-7834-4164-ab9f-addd670b563f",
+          "lokalni": "data/vua/583/583-03-plany-b-s-8-horni-patro-dolni-patro-rezy-rozvod-vent/0225.tif.pdf"
+        },
+        {
+          "nazev": "0226.tif.pdf",
+          "fileId": "b0d6b1fa-47da-4a3b-b72e-a8f3a7abfdb9",
+          "velikost": 3457986,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/b0d6b1fa-47da-4a3b-b72e-a8f3a7abfdb9",
+          "lokalni": "data/vua/583/583-03-plany-b-s-8-horni-patro-dolni-patro-rezy-rozvod-vent/0226.tif.pdf"
+        },
+        {
+          "nazev": "0227.tif.pdf",
+          "fileId": "d867ac15-3d12-4890-ad37-723939fae909",
+          "velikost": 3718970,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/d867ac15-3d12-4890-ad37-723939fae909",
+          "lokalni": "data/vua/583/583-03-plany-b-s-8-horni-patro-dolni-patro-rezy-rozvod-vent/0227.tif.pdf"
+        },
+        {
+          "nazev": "0228.tif.pdf",
+          "fileId": "41ba2306-8827-46ae-954e-abf72810279c",
+          "velikost": 3414993,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/41ba2306-8827-46ae-954e-abf72810279c",
+          "lokalni": "data/vua/583/583-03-plany-b-s-8-horni-patro-dolni-patro-rezy-rozvod-vent/0228.tif.pdf"
+        },
+        {
+          "nazev": "0229.tif.pdf",
+          "fileId": "c8ff52c7-8846-45fe-973f-e27ba1947833",
+          "velikost": 3808132,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/c8ff52c7-8846-45fe-973f-e27ba1947833",
+          "lokalni": "data/vua/583/583-03-plany-b-s-8-horni-patro-dolni-patro-rezy-rozvod-vent/0229.tif.pdf"
+        },
+        {
+          "nazev": "0230.tif.pdf",
+          "fileId": "48165eef-f6fd-47f5-b0b2-d5801e268f80",
+          "velikost": 8784356,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/48165eef-f6fd-47f5-b0b2-d5801e268f80",
+          "lokalni": "data/vua/583/583-03-plany-b-s-8-horni-patro-dolni-patro-rezy-rozvod-vent/0230.tif.pdf"
+        },
+        {
+          "nazev": "0231.tif.pdf",
+          "fileId": "a85b552d-0fab-4e5c-8149-da9a625269da",
+          "velikost": 7773929,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/a85b552d-0fab-4e5c-8149-da9a625269da",
+          "lokalni": "data/vua/583/583-03-plany-b-s-8-horni-patro-dolni-patro-rezy-rozvod-vent/0231.tif.pdf"
+        },
+        {
+          "nazev": "0232.tif.pdf",
+          "fileId": "3e738d00-9a33-4f11-ae03-776a83cc8272",
+          "velikost": 8500226,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/3e738d00-9a33-4f11-ae03-776a83cc8272",
+          "lokalni": "data/vua/583/583-03-plany-b-s-8-horni-patro-dolni-patro-rezy-rozvod-vent/0232.tif.pdf"
+        },
+        {
+          "nazev": "0233.tif.pdf",
+          "fileId": "faa66adf-5140-4b13-82c8-931a0ada64cb",
+          "velikost": 8970660,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/faa66adf-5140-4b13-82c8-931a0ada64cb",
+          "lokalni": "data/vua/583/583-03-plany-b-s-8-horni-patro-dolni-patro-rezy-rozvod-vent/0233.tif.pdf"
+        },
+        {
+          "nazev": "0234.tif.pdf",
+          "fileId": "3d8c4b07-b12c-4eac-bb35-348c136cd321",
+          "velikost": 6647797,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/3d8c4b07-b12c-4eac-bb35-348c136cd321",
+          "lokalni": "data/vua/583/583-03-plany-b-s-8-horni-patro-dolni-patro-rezy-rozvod-vent/0234.tif.pdf"
+        },
+        {
+          "nazev": "0235.tif.pdf",
+          "fileId": "46e7a4a5-56ca-4563-a7dd-96ff364eac7c",
+          "velikost": 6169947,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/46e7a4a5-56ca-4563-a7dd-96ff364eac7c",
+          "lokalni": "data/vua/583/583-03-plany-b-s-8-horni-patro-dolni-patro-rezy-rozvod-vent/0235.tif.pdf"
+        },
+        {
+          "nazev": "0235a.tif.pdf",
+          "fileId": "857a6a6a-e8a7-4cb7-9efb-829e081a6334",
+          "velikost": 3658469,
+          "stran": 2,
+          "url": "https://vuapraha.cz/badatelna/api/file/857a6a6a-e8a7-4cb7-9efb-829e081a6334",
+          "lokalni": "data/vua/583/583-03-plany-b-s-8-horni-patro-dolni-patro-rezy-rozvod-vent/0235a.tif.pdf"
+        },
+        {
+          "nazev": "0235b.tif.pdf",
+          "fileId": "4abbebe7-a09d-4d22-9a12-39226b8a70dd",
+          "velikost": 3438900,
+          "stran": 2,
+          "url": "https://vuapraha.cz/badatelna/api/file/4abbebe7-a09d-4d22-9a12-39226b8a70dd",
+          "lokalni": "data/vua/583/583-03-plany-b-s-8-horni-patro-dolni-patro-rezy-rozvod-vent/0235b.tif.pdf"
+        },
+        {
+          "nazev": "0235c.tif.pdf",
+          "fileId": "0979ec97-1e83-4c47-8145-388215dfa03b",
+          "velikost": 3797302,
+          "stran": 2,
+          "url": "https://vuapraha.cz/badatelna/api/file/0979ec97-1e83-4c47-8145-388215dfa03b",
+          "lokalni": "data/vua/583/583-03-plany-b-s-8-horni-patro-dolni-patro-rezy-rozvod-vent/0235c.tif.pdf"
+        },
+        {
+          "nazev": "0235d.tif.pdf",
+          "fileId": "6ea1b2a8-efe3-4a86-8ff9-bc0e3660aa0a",
+          "velikost": 3925756,
+          "stran": 2,
+          "url": "https://vuapraha.cz/badatelna/api/file/6ea1b2a8-efe3-4a86-8ff9-bc0e3660aa0a",
+          "lokalni": "data/vua/583/583-03-plany-b-s-8-horni-patro-dolni-patro-rezy-rozvod-vent/0235d.tif.pdf"
+        },
+        {
+          "nazev": "0235e.tif.pdf",
+          "fileId": "18daf072-9f53-4338-94f7-22457671f072",
+          "velikost": 4559662,
+          "stran": 2,
+          "url": "https://vuapraha.cz/badatelna/api/file/18daf072-9f53-4338-94f7-22457671f072",
+          "lokalni": "data/vua/583/583-03-plany-b-s-8-horni-patro-dolni-patro-rezy-rozvod-vent/0235e.tif.pdf"
+        },
+        {
+          "nazev": "0235f.tif.pdf",
+          "fileId": "382bdd23-f9c8-4d63-b162-e24c771d8bb3",
+          "velikost": 3722441,
+          "stran": 2,
+          "url": "https://vuapraha.cz/badatelna/api/file/382bdd23-f9c8-4d63-b162-e24c771d8bb3",
+          "lokalni": "data/vua/583/583-03-plany-b-s-8-horni-patro-dolni-patro-rezy-rozvod-vent/0235f.tif.pdf"
+        },
+        {
+          "nazev": "0235g.tif.pdf",
+          "fileId": "0d0841d1-f422-4e88-acf1-8de8f96f2474",
+          "velikost": 4752795,
+          "stran": 2,
+          "url": "https://vuapraha.cz/badatelna/api/file/0d0841d1-f422-4e88-acf1-8de8f96f2474",
+          "lokalni": "data/vua/583/583-03-plany-b-s-8-horni-patro-dolni-patro-rezy-rozvod-vent/0235g.tif.pdf"
+        },
+        {
+          "nazev": "0235h.tif.pdf",
+          "fileId": "13120eef-c2cf-4033-886a-afb5bbf80974",
+          "velikost": 3488260,
+          "stran": 2,
+          "url": "https://vuapraha.cz/badatelna/api/file/13120eef-c2cf-4033-886a-afb5bbf80974",
+          "lokalni": "data/vua/583/583-03-plany-b-s-8-horni-patro-dolni-patro-rezy-rozvod-vent/0235h.tif.pdf"
+        },
+        {
+          "nazev": "0235ch.tif.pdf",
+          "fileId": "2db8fb7d-da59-4315-9e7a-74539c13817a",
+          "velikost": 2930018,
+          "stran": 2,
+          "url": "https://vuapraha.cz/badatelna/api/file/2db8fb7d-da59-4315-9e7a-74539c13817a",
+          "lokalni": "data/vua/583/583-03-plany-b-s-8-horni-patro-dolni-patro-rezy-rozvod-vent/0235ch.tif.pdf"
+        },
+        {
+          "nazev": "0236.tif.pdf",
+          "fileId": "0c16a2c4-1ed9-471b-a8cc-d7273e19837d",
+          "velikost": 6104743,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/0c16a2c4-1ed9-471b-a8cc-d7273e19837d",
+          "lokalni": "data/vua/583/583-03-plany-b-s-8-horni-patro-dolni-patro-rezy-rozvod-vent/0236.tif.pdf"
+        }
+      ]
+    },
+    {
+      "slug": "583-04-plany-b-s-9-pudorysy-rezy-ventilacni-zarizeni",
+      "unitId": "128ff541-7723-4049-bae3-d056a158e485",
+      "url": "https://vuapraha.cz/badatelna/fondy/1/128ff541-7723-4049-bae3-d056a158e485",
+      "title": "Poř. č.: 04, Plány B - S 9 - půdorysy, řezy, ventilační zařízení",
+      "karton": "583",
+      "por": 4,
+      "velikost_meritka": 18.846746,
+      "citace": {
+        "instituce": "Vojenský historický archiv (VHA) — badatelna vuapraha.cz",
+        "fond": "Ředitelství opevňovacích prací (NAD 960)",
+        "karton": "583",
+        "jednotka": "Poř. č.: 04, Plány B - S 9 - půdorysy, řezy, ventilační zařízení"
+      },
+      "files": [
+        {
+          "nazev": "0237.tif.pdf",
+          "fileId": "0f2815a2-68f7-459c-9525-ea09e214b137",
+          "velikost": 2236199,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/0f2815a2-68f7-459c-9525-ea09e214b137",
+          "lokalni": "data/vua/583/583-04-plany-b-s-9-pudorysy-rezy-ventilacni-zarizeni/0237.tif.pdf"
+        },
+        {
+          "nazev": "0238.tif.pdf",
+          "fileId": "b6e6f986-63b5-4c90-bf55-14e73825c765",
+          "velikost": 2113342,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/b6e6f986-63b5-4c90-bf55-14e73825c765",
+          "lokalni": "data/vua/583/583-04-plany-b-s-9-pudorysy-rezy-ventilacni-zarizeni/0238.tif.pdf"
+        },
+        {
+          "nazev": "0239.tif.pdf",
+          "fileId": "60223915-d536-4907-b7d9-6d86332137ac",
+          "velikost": 3667846,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/60223915-d536-4907-b7d9-6d86332137ac",
+          "lokalni": "data/vua/583/583-04-plany-b-s-9-pudorysy-rezy-ventilacni-zarizeni/0239.tif.pdf"
+        },
+        {
+          "nazev": "0240.tif.pdf",
+          "fileId": "f77e0bea-12c1-40cf-865a-cb1793a95369",
+          "velikost": 4089013,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/f77e0bea-12c1-40cf-865a-cb1793a95369",
+          "lokalni": "data/vua/583/583-04-plany-b-s-9-pudorysy-rezy-ventilacni-zarizeni/0240.tif.pdf"
+        },
+        {
+          "nazev": "0241.tif.pdf",
+          "fileId": "ee026960-6db2-48bc-a1dd-3462588d4c02",
+          "velikost": 3113196,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/ee026960-6db2-48bc-a1dd-3462588d4c02",
+          "lokalni": "data/vua/583/583-04-plany-b-s-9-pudorysy-rezy-ventilacni-zarizeni/0241.tif.pdf"
+        },
+        {
+          "nazev": "0242.tif.pdf",
+          "fileId": "d03d7892-aced-4eb3-96fa-4f0620c11d8e",
+          "velikost": 3627150,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/d03d7892-aced-4eb3-96fa-4f0620c11d8e",
+          "lokalni": "data/vua/583/583-04-plany-b-s-9-pudorysy-rezy-ventilacni-zarizeni/0242.tif.pdf"
+        }
+      ]
+    },
+    {
+      "slug": "583-05-plany-b-s-10-pudorysy-rezy-ventilacni-zarizeni",
+      "unitId": "f524713c-f19d-4c05-9e71-b012f0b7a998",
+      "url": "https://vuapraha.cz/badatelna/fondy/1/f524713c-f19d-4c05-9e71-b012f0b7a998",
+      "title": "Poř. č.: 05, Plány B - S 10 - půdorysy, řezy, ventilační zařízení",
+      "karton": "583",
+      "por": 5,
+      "velikost_meritka": 26.317229,
+      "citace": {
+        "instituce": "Vojenský historický archiv (VHA) — badatelna vuapraha.cz",
+        "fond": "Ředitelství opevňovacích prací (NAD 960)",
+        "karton": "583",
+        "jednotka": "Poř. č.: 05, Plány B - S 10 - půdorysy, řezy, ventilační zařízení"
+      },
+      "files": [
+        {
+          "nazev": "0243.tif.pdf",
+          "fileId": "83bbf92c-3224-4ba3-9164-8bf8347f329f",
+          "velikost": 2156439,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/83bbf92c-3224-4ba3-9164-8bf8347f329f",
+          "lokalni": "data/vua/583/583-05-plany-b-s-10-pudorysy-rezy-ventilacni-zarizeni/0243.tif.pdf"
+        },
+        {
+          "nazev": "0244.tif.pdf",
+          "fileId": "4c679e32-e6e9-419c-8457-d83707e5ae51",
+          "velikost": 3448809,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/4c679e32-e6e9-419c-8457-d83707e5ae51",
+          "lokalni": "data/vua/583/583-05-plany-b-s-10-pudorysy-rezy-ventilacni-zarizeni/0244.tif.pdf"
+        },
+        {
+          "nazev": "0245.tif.pdf",
+          "fileId": "9e813fd1-24aa-48b2-8377-b345e72d3b08",
+          "velikost": 3407815,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/9e813fd1-24aa-48b2-8377-b345e72d3b08",
+          "lokalni": "data/vua/583/583-05-plany-b-s-10-pudorysy-rezy-ventilacni-zarizeni/0245.tif.pdf"
+        },
+        {
+          "nazev": "0246.tif.pdf",
+          "fileId": "c15b1d5a-b3bc-4dd0-99c4-90f0c9abea8a",
+          "velikost": 4659212,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/c15b1d5a-b3bc-4dd0-99c4-90f0c9abea8a",
+          "lokalni": "data/vua/583/583-05-plany-b-s-10-pudorysy-rezy-ventilacni-zarizeni/0246.tif.pdf"
+        },
+        {
+          "nazev": "0247.tif.pdf",
+          "fileId": "c5c8b7f1-72d7-4e2e-a252-9203d8bd290f",
+          "velikost": 6634366,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/c5c8b7f1-72d7-4e2e-a252-9203d8bd290f",
+          "lokalni": "data/vua/583/583-05-plany-b-s-10-pudorysy-rezy-ventilacni-zarizeni/0247.tif.pdf"
+        },
+        {
+          "nazev": "0248.tif.pdf",
+          "fileId": "6081b6d8-1ea6-4fbe-9a0d-c8a8608f0d86",
+          "velikost": 6010588,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/6081b6d8-1ea6-4fbe-9a0d-c8a8608f0d86",
+          "lokalni": "data/vua/583/583-05-plany-b-s-10-pudorysy-rezy-ventilacni-zarizeni/0248.tif.pdf"
+        }
+      ]
+    },
+    {
+      "slug": "583-06-plany-b-s-11-pudorysy-rezy-ventilacni-zarizeni",
+      "unitId": "3bbd3058-c8e2-40a4-b546-f3675d355686",
+      "url": "https://vuapraha.cz/badatelna/fondy/1/3bbd3058-c8e2-40a4-b546-f3675d355686",
+      "title": "Poř. č.: 06, Plány B - S 11 - půdorysy, řezy, ventilační zařízení",
+      "karton": "583",
+      "por": 6,
+      "velikost_meritka": 15.324394,
+      "citace": {
+        "instituce": "Vojenský historický archiv (VHA) — badatelna vuapraha.cz",
+        "fond": "Ředitelství opevňovacích prací (NAD 960)",
+        "karton": "583",
+        "jednotka": "Poř. č.: 06, Plány B - S 11 - půdorysy, řezy, ventilační zařízení"
+      },
+      "files": [
+        {
+          "nazev": "0249.tif.pdf",
+          "fileId": "e8a856e8-be85-4542-8e8b-106a7c123c66",
+          "velikost": 2119966,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/e8a856e8-be85-4542-8e8b-106a7c123c66",
+          "lokalni": "data/vua/583/583-06-plany-b-s-11-pudorysy-rezy-ventilacni-zarizeni/0249.tif.pdf"
+        },
+        {
+          "nazev": "0250.tif.pdf",
+          "fileId": "62104cb0-e83c-4890-9d59-2964bc0b0ffd",
+          "velikost": 6076958,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/62104cb0-e83c-4890-9d59-2964bc0b0ffd",
+          "lokalni": "data/vua/583/583-06-plany-b-s-11-pudorysy-rezy-ventilacni-zarizeni/0250.tif.pdf"
+        },
+        {
+          "nazev": "0250a.tif.pdf",
+          "fileId": "995f36f4-0cbe-4986-8e72-5ef7b9800977",
+          "velikost": 2917316,
+          "stran": 2,
+          "url": "https://vuapraha.cz/badatelna/api/file/995f36f4-0cbe-4986-8e72-5ef7b9800977",
+          "lokalni": "data/vua/583/583-06-plany-b-s-11-pudorysy-rezy-ventilacni-zarizeni/0250a.tif.pdf"
+        },
+        {
+          "nazev": "0250b.tif.pdf",
+          "fileId": "2d795d83-9f61-4870-b323-a16a562caab6",
+          "velikost": 2196435,
+          "stran": 2,
+          "url": "https://vuapraha.cz/badatelna/api/file/2d795d83-9f61-4870-b323-a16a562caab6",
+          "lokalni": "data/vua/583/583-06-plany-b-s-11-pudorysy-rezy-ventilacni-zarizeni/0250b.tif.pdf"
+        },
+        {
+          "nazev": "0250c.tif.pdf",
+          "fileId": "0ca8c2c6-ba09-4d40-a899-88ef9539b9a2",
+          "velikost": 2013719,
+          "stran": 2,
+          "url": "https://vuapraha.cz/badatelna/api/file/0ca8c2c6-ba09-4d40-a899-88ef9539b9a2",
+          "lokalni": "data/vua/583/583-06-plany-b-s-11-pudorysy-rezy-ventilacni-zarizeni/0250c.tif.pdf"
+        }
+      ]
+    },
+    {
+      "slug": "583-07-plany-b-s-12-ventilacni-zarizeni-pudorysy-a-rezy",
+      "unitId": "8690a735-834d-492e-9fb6-2cb76c42509e",
+      "url": "https://vuapraha.cz/badatelna/fondy/1/8690a735-834d-492e-9fb6-2cb76c42509e",
+      "title": "Poř. č.: 07, Plány B - S 12 - ventilační zařízení, půdorysy a řezy",
+      "karton": "583",
+      "por": 7,
+      "velikost_meritka": 15.138589,
+      "citace": {
+        "instituce": "Vojenský historický archiv (VHA) — badatelna vuapraha.cz",
+        "fond": "Ředitelství opevňovacích prací (NAD 960)",
+        "karton": "583",
+        "jednotka": "Poř. č.: 07, Plány B - S 12 - ventilační zařízení, půdorysy a řezy"
+      },
+      "files": [
+        {
+          "nazev": "0251.tif.pdf",
+          "fileId": "f9bf4752-e904-4309-b40e-20c0004db8cb",
+          "velikost": 2241598,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/f9bf4752-e904-4309-b40e-20c0004db8cb",
+          "lokalni": "data/vua/583/583-07-plany-b-s-12-ventilacni-zarizeni-pudorysy-a-rezy/0251.tif.pdf"
+        },
+        {
+          "nazev": "0251a.tif.pdf",
+          "fileId": "a67baf71-2cf6-408b-8ef2-4a0a0c93abc5",
+          "velikost": 2025079,
+          "stran": 2,
+          "url": "https://vuapraha.cz/badatelna/api/file/a67baf71-2cf6-408b-8ef2-4a0a0c93abc5",
+          "lokalni": "data/vua/583/583-07-plany-b-s-12-ventilacni-zarizeni-pudorysy-a-rezy/0251a.tif.pdf"
+        },
+        {
+          "nazev": "0251b.tif.pdf",
+          "fileId": "5725e371-743f-4b6c-862f-78c85654db9f",
+          "velikost": 2492881,
+          "stran": 2,
+          "url": "https://vuapraha.cz/badatelna/api/file/5725e371-743f-4b6c-862f-78c85654db9f",
+          "lokalni": "data/vua/583/583-07-plany-b-s-12-ventilacni-zarizeni-pudorysy-a-rezy/0251b.tif.pdf"
+        },
+        {
+          "nazev": "0251c.tif.pdf",
+          "fileId": "5adc6ad8-bae1-4e3c-b674-3ded621b0ef5",
+          "velikost": 3057755,
+          "stran": 2,
+          "url": "https://vuapraha.cz/badatelna/api/file/5adc6ad8-bae1-4e3c-b674-3ded621b0ef5",
+          "lokalni": "data/vua/583/583-07-plany-b-s-12-ventilacni-zarizeni-pudorysy-a-rezy/0251c.tif.pdf"
+        },
+        {
+          "nazev": "0252.tif.pdf",
+          "fileId": "dc50a834-b081-40e8-84c6-0dc8469c71e8",
+          "velikost": 5321276,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/dc50a834-b081-40e8-84c6-0dc8469c71e8",
+          "lokalni": "data/vua/583/583-07-plany-b-s-12-ventilacni-zarizeni-pudorysy-a-rezy/0252.tif.pdf"
+        }
+      ]
+    },
+    {
+      "slug": "583-08-plany-b-s-13-ventilace-horni-patro-dolni-patro-rezy-",
+      "unitId": "24829982-c9ba-457d-8ea3-4d0fdf5c86a7",
+      "url": "https://vuapraha.cz/badatelna/fondy/1/24829982-c9ba-457d-8ea3-4d0fdf5c86a7",
+      "title": "Poř. č.: 08, Plány B - S 13 - ventilace, horní patro, dolní patro, řezy, střecha, výkopový plán, elektrická instalace, strojovna - ventilace",
+      "karton": "583",
+      "por": 8,
+      "velikost_meritka": 136.923273,
+      "citace": {
+        "instituce": "Vojenský historický archiv (VHA) — badatelna vuapraha.cz",
+        "fond": "Ředitelství opevňovacích prací (NAD 960)",
+        "karton": "583",
+        "jednotka": "Poř. č.: 08, Plány B - S 13 - ventilace, horní patro, dolní patro, řezy, střecha, výkopový plán, elektrická instalace, strojovna - ventilace"
+      },
+      "files": [
+        {
+          "nazev": "0253.tif.pdf",
+          "fileId": "d44627e6-bec2-4566-ab38-72c9d067bf7c",
+          "velikost": 1881652,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/d44627e6-bec2-4566-ab38-72c9d067bf7c",
+          "lokalni": "data/vua/583/583-08-plany-b-s-13-ventilace-horni-patro-dolni-patro-rezy-/0253.tif.pdf"
+        },
+        {
+          "nazev": "0254.tif.pdf",
+          "fileId": "1ca93a67-bf41-4c10-8ea3-744be5d5753e",
+          "velikost": 4715961,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/1ca93a67-bf41-4c10-8ea3-744be5d5753e",
+          "lokalni": "data/vua/583/583-08-plany-b-s-13-ventilace-horni-patro-dolni-patro-rezy-/0254.tif.pdf"
+        },
+        {
+          "nazev": "0255.tif.pdf",
+          "fileId": "43fb971d-4d18-40c4-a76a-2186465c1b8f",
+          "velikost": 4830779,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/43fb971d-4d18-40c4-a76a-2186465c1b8f",
+          "lokalni": "data/vua/583/583-08-plany-b-s-13-ventilace-horni-patro-dolni-patro-rezy-/0255.tif.pdf"
+        },
+        {
+          "nazev": "0256.tif.pdf",
+          "fileId": "62bc0f6b-f753-4fdb-8600-6a375175be77",
+          "velikost": 4031381,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/62bc0f6b-f753-4fdb-8600-6a375175be77",
+          "lokalni": "data/vua/583/583-08-plany-b-s-13-ventilace-horni-patro-dolni-patro-rezy-/0256.tif.pdf"
+        },
+        {
+          "nazev": "0257.tif.pdf",
+          "fileId": "649b01ed-9b66-4121-82a0-82e871af66cc",
+          "velikost": 3652671,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/649b01ed-9b66-4121-82a0-82e871af66cc",
+          "lokalni": "data/vua/583/583-08-plany-b-s-13-ventilace-horni-patro-dolni-patro-rezy-/0257.tif.pdf"
+        },
+        {
+          "nazev": "0258.tif.pdf",
+          "fileId": "2a61f805-4ca3-41c9-8628-070c7d766168",
+          "velikost": 3638789,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/2a61f805-4ca3-41c9-8628-070c7d766168",
+          "lokalni": "data/vua/583/583-08-plany-b-s-13-ventilace-horni-patro-dolni-patro-rezy-/0258.tif.pdf"
+        },
+        {
+          "nazev": "0259.tif.pdf",
+          "fileId": "aa1afbb8-923c-4431-a316-2e2edfaf71c1",
+          "velikost": 3696708,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/aa1afbb8-923c-4431-a316-2e2edfaf71c1",
+          "lokalni": "data/vua/583/583-08-plany-b-s-13-ventilace-horni-patro-dolni-patro-rezy-/0259.tif.pdf"
+        },
+        {
+          "nazev": "0260.tif.pdf",
+          "fileId": "bdafae98-365f-4598-a425-dadd9be5f551",
+          "velikost": 3733116,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/bdafae98-365f-4598-a425-dadd9be5f551",
+          "lokalni": "data/vua/583/583-08-plany-b-s-13-ventilace-horni-patro-dolni-patro-rezy-/0260.tif.pdf"
+        },
+        {
+          "nazev": "0261.tif.pdf",
+          "fileId": "43948627-e1bb-42be-9896-14f4b1859125",
+          "velikost": 3971524,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/43948627-e1bb-42be-9896-14f4b1859125",
+          "lokalni": "data/vua/583/583-08-plany-b-s-13-ventilace-horni-patro-dolni-patro-rezy-/0261.tif.pdf"
+        },
+        {
+          "nazev": "0262.tif.pdf",
+          "fileId": "4b9b0467-b682-4761-bd61-e15700a7b64d",
+          "velikost": 3467560,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/4b9b0467-b682-4761-bd61-e15700a7b64d",
+          "lokalni": "data/vua/583/583-08-plany-b-s-13-ventilace-horni-patro-dolni-patro-rezy-/0262.tif.pdf"
+        },
+        {
+          "nazev": "0263.tif.pdf",
+          "fileId": "d3768d6c-7313-4440-8131-7693d2ca9042",
+          "velikost": 3540603,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/d3768d6c-7313-4440-8131-7693d2ca9042",
+          "lokalni": "data/vua/583/583-08-plany-b-s-13-ventilace-horni-patro-dolni-patro-rezy-/0263.tif.pdf"
+        },
+        {
+          "nazev": "0264.tif.pdf",
+          "fileId": "19c5a516-b5bf-4082-a657-7450d04a2499",
+          "velikost": 3555903,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/19c5a516-b5bf-4082-a657-7450d04a2499",
+          "lokalni": "data/vua/583/583-08-plany-b-s-13-ventilace-horni-patro-dolni-patro-rezy-/0264.tif.pdf"
+        },
+        {
+          "nazev": "0265.tif.pdf",
+          "fileId": "176ea081-1a55-4987-8a75-206e422e40fc",
+          "velikost": 3546591,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/176ea081-1a55-4987-8a75-206e422e40fc",
+          "lokalni": "data/vua/583/583-08-plany-b-s-13-ventilace-horni-patro-dolni-patro-rezy-/0265.tif.pdf"
+        },
+        {
+          "nazev": "0266.tif.pdf",
+          "fileId": "f94fdd93-bcad-48f1-aafb-d3dece1fd2af",
+          "velikost": 3434588,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/f94fdd93-bcad-48f1-aafb-d3dece1fd2af",
+          "lokalni": "data/vua/583/583-08-plany-b-s-13-ventilace-horni-patro-dolni-patro-rezy-/0266.tif.pdf"
+        },
+        {
+          "nazev": "0267.tif.pdf",
+          "fileId": "f138001e-bbe8-4bb2-95ea-172f0c2cc19c",
+          "velikost": 4007480,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/f138001e-bbe8-4bb2-95ea-172f0c2cc19c",
+          "lokalni": "data/vua/583/583-08-plany-b-s-13-ventilace-horni-patro-dolni-patro-rezy-/0267.tif.pdf"
+        },
+        {
+          "nazev": "0268.tif.pdf",
+          "fileId": "e0a330f0-aea9-4a7b-95cb-6e823212a5f1",
+          "velikost": 3152808,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/e0a330f0-aea9-4a7b-95cb-6e823212a5f1",
+          "lokalni": "data/vua/583/583-08-plany-b-s-13-ventilace-horni-patro-dolni-patro-rezy-/0268.tif.pdf"
+        },
+        {
+          "nazev": "0269.tif.pdf",
+          "fileId": "d71824a6-50d4-41d8-b0db-6a91bcad51d3",
+          "velikost": 3746785,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/d71824a6-50d4-41d8-b0db-6a91bcad51d3",
+          "lokalni": "data/vua/583/583-08-plany-b-s-13-ventilace-horni-patro-dolni-patro-rezy-/0269.tif.pdf"
+        },
+        {
+          "nazev": "0269a.tif.pdf",
+          "fileId": "bcc00712-c195-40ba-a60b-03ecbaa48d8f",
+          "velikost": 4336904,
+          "stran": 2,
+          "url": "https://vuapraha.cz/badatelna/api/file/bcc00712-c195-40ba-a60b-03ecbaa48d8f",
+          "lokalni": "data/vua/583/583-08-plany-b-s-13-ventilace-horni-patro-dolni-patro-rezy-/0269a.tif.pdf"
+        },
+        {
+          "nazev": "0269b.tif.pdf",
+          "fileId": "2040ea61-88d9-4565-aa1c-c28ee8b91400",
+          "velikost": 2984554,
+          "stran": 2,
+          "url": "https://vuapraha.cz/badatelna/api/file/2040ea61-88d9-4565-aa1c-c28ee8b91400",
+          "lokalni": "data/vua/583/583-08-plany-b-s-13-ventilace-horni-patro-dolni-patro-rezy-/0269b.tif.pdf"
+        },
+        {
+          "nazev": "0269c.tif.pdf",
+          "fileId": "e9091ddb-4424-4f58-80da-be3c481cda16",
+          "velikost": 3983346,
+          "stran": 2,
+          "url": "https://vuapraha.cz/badatelna/api/file/e9091ddb-4424-4f58-80da-be3c481cda16",
+          "lokalni": "data/vua/583/583-08-plany-b-s-13-ventilace-horni-patro-dolni-patro-rezy-/0269c.tif.pdf"
+        },
+        {
+          "nazev": "0269d.tif.pdf",
+          "fileId": "79226fb2-839d-41f7-9025-3dba84c79c13",
+          "velikost": 4644639,
+          "stran": 2,
+          "url": "https://vuapraha.cz/badatelna/api/file/79226fb2-839d-41f7-9025-3dba84c79c13",
+          "lokalni": "data/vua/583/583-08-plany-b-s-13-ventilace-horni-patro-dolni-patro-rezy-/0269d.tif.pdf"
+        },
+        {
+          "nazev": "0269e.tif.pdf",
+          "fileId": "ca50b0ff-853e-4e78-8e10-a6f6e055f7a8",
+          "velikost": 2010742,
+          "stran": 2,
+          "url": "https://vuapraha.cz/badatelna/api/file/ca50b0ff-853e-4e78-8e10-a6f6e055f7a8",
+          "lokalni": "data/vua/583/583-08-plany-b-s-13-ventilace-horni-patro-dolni-patro-rezy-/0269e.tif.pdf"
+        },
+        {
+          "nazev": "0269f.tif.pdf",
+          "fileId": "50008f71-b9a4-48e7-a45e-5c821250536a",
+          "velikost": 3026329,
+          "stran": 2,
+          "url": "https://vuapraha.cz/badatelna/api/file/50008f71-b9a4-48e7-a45e-5c821250536a",
+          "lokalni": "data/vua/583/583-08-plany-b-s-13-ventilace-horni-patro-dolni-patro-rezy-/0269f.tif.pdf"
+        },
+        {
+          "nazev": "0269g.tif.pdf",
+          "fileId": "8f3716da-6af2-4694-bdec-21892fe04566",
+          "velikost": 4232330,
+          "stran": 2,
+          "url": "https://vuapraha.cz/badatelna/api/file/8f3716da-6af2-4694-bdec-21892fe04566",
+          "lokalni": "data/vua/583/583-08-plany-b-s-13-ventilace-horni-patro-dolni-patro-rezy-/0269g.tif.pdf"
+        },
+        {
+          "nazev": "0269h.tif.pdf",
+          "fileId": "22098928-c807-484d-b051-1aec76b0259d",
+          "velikost": 3242359,
+          "stran": 2,
+          "url": "https://vuapraha.cz/badatelna/api/file/22098928-c807-484d-b051-1aec76b0259d",
+          "lokalni": "data/vua/583/583-08-plany-b-s-13-ventilace-horni-patro-dolni-patro-rezy-/0269h.tif.pdf"
+        },
+        {
+          "nazev": "0269ch.tif.pdf",
+          "fileId": "721e781f-f219-421b-a629-7b61eb34422c",
+          "velikost": 6359496,
+          "stran": 2,
+          "url": "https://vuapraha.cz/badatelna/api/file/721e781f-f219-421b-a629-7b61eb34422c",
+          "lokalni": "data/vua/583/583-08-plany-b-s-13-ventilace-horni-patro-dolni-patro-rezy-/0269ch.tif.pdf"
+        },
+        {
+          "nazev": "0270.tif.pdf",
+          "fileId": "a645f339-91e4-4ba3-96a0-1ba5e710c519",
+          "velikost": 6340856,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/a645f339-91e4-4ba3-96a0-1ba5e710c519",
+          "lokalni": "data/vua/583/583-08-plany-b-s-13-ventilace-horni-patro-dolni-patro-rezy-/0270.tif.pdf"
+        },
+        {
+          "nazev": "0271.tif.pdf",
+          "fileId": "602cf524-6337-4b36-8029-fdc56b399c1f",
+          "velikost": 5812026,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/602cf524-6337-4b36-8029-fdc56b399c1f",
+          "lokalni": "data/vua/583/583-08-plany-b-s-13-ventilace-horni-patro-dolni-patro-rezy-/0271.tif.pdf"
+        },
+        {
+          "nazev": "0272.tif.pdf",
+          "fileId": "c3011242-1af9-4a89-91f2-324621e53d53",
+          "velikost": 6013819,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/c3011242-1af9-4a89-91f2-324621e53d53",
+          "lokalni": "data/vua/583/583-08-plany-b-s-13-ventilace-horni-patro-dolni-patro-rezy-/0272.tif.pdf"
+        },
+        {
+          "nazev": "0273.tif.pdf",
+          "fileId": "c4db2705-5a89-489a-9c98-b989f55e1375",
+          "velikost": 5879591,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/c4db2705-5a89-489a-9c98-b989f55e1375",
+          "lokalni": "data/vua/583/583-08-plany-b-s-13-ventilace-horni-patro-dolni-patro-rezy-/0273.tif.pdf"
+        },
+        {
+          "nazev": "0274.tif.pdf",
+          "fileId": "4129fbbc-e38e-41d6-9f31-b876ddd852cf",
+          "velikost": 7155163,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/4129fbbc-e38e-41d6-9f31-b876ddd852cf",
+          "lokalni": "data/vua/583/583-08-plany-b-s-13-ventilace-horni-patro-dolni-patro-rezy-/0274.tif.pdf"
+        },
+        {
+          "nazev": "0275.tif.pdf",
+          "fileId": "4c8e1881-8c12-4f02-a753-403aefac1102",
+          "velikost": 8296220,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/4c8e1881-8c12-4f02-a753-403aefac1102",
+          "lokalni": "data/vua/583/583-08-plany-b-s-13-ventilace-horni-patro-dolni-patro-rezy-/0275.tif.pdf"
+        }
+      ]
+    },
+    {
+      "slug": "583-09-plany-b-s-14-pudorysy-rezy-ventilacni-zarizeni",
+      "unitId": "2a255070-bbf8-47c3-af95-8b91935ad4d5",
+      "url": "https://vuapraha.cz/badatelna/fondy/1/2a255070-bbf8-47c3-af95-8b91935ad4d5",
+      "title": "Poř. č.: 09, Plány B - S 14 - půdorysy, řezy, ventilační zařízení",
+      "karton": "583",
+      "por": 9,
+      "velikost_meritka": 23.982027,
+      "citace": {
+        "instituce": "Vojenský historický archiv (VHA) — badatelna vuapraha.cz",
+        "fond": "Ředitelství opevňovacích prací (NAD 960)",
+        "karton": "583",
+        "jednotka": "Poř. č.: 09, Plány B - S 14 - půdorysy, řezy, ventilační zařízení"
+      },
+      "files": [
+        {
+          "nazev": "0276.tif.pdf",
+          "fileId": "fcbeba82-29f3-4ff1-bde7-b68eee37bd2b",
+          "velikost": 2160878,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/fcbeba82-29f3-4ff1-bde7-b68eee37bd2b",
+          "lokalni": "data/vua/583/583-09-plany-b-s-14-pudorysy-rezy-ventilacni-zarizeni/0276.tif.pdf"
+        },
+        {
+          "nazev": "0277.tif.pdf",
+          "fileId": "095e121f-8e24-4e5b-841c-04468bc9a460",
+          "velikost": 3656956,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/095e121f-8e24-4e5b-841c-04468bc9a460",
+          "lokalni": "data/vua/583/583-09-plany-b-s-14-pudorysy-rezy-ventilacni-zarizeni/0277.tif.pdf"
+        },
+        {
+          "nazev": "0278.tif.pdf",
+          "fileId": "9902de8e-9c63-4af5-a56c-bdcd93b00c45",
+          "velikost": 6043915,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/9902de8e-9c63-4af5-a56c-bdcd93b00c45",
+          "lokalni": "data/vua/583/583-09-plany-b-s-14-pudorysy-rezy-ventilacni-zarizeni/0278.tif.pdf"
+        },
+        {
+          "nazev": "0278a.tif.pdf",
+          "fileId": "3963dbaa-389a-4783-a199-9e260e1df8ae",
+          "velikost": 1681663,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/3963dbaa-389a-4783-a199-9e260e1df8ae",
+          "lokalni": "data/vua/583/583-09-plany-b-s-14-pudorysy-rezy-ventilacni-zarizeni/0278a.tif.pdf"
+        },
+        {
+          "nazev": "0279.tif.pdf",
+          "fileId": "226bee2e-35b9-4f33-b82b-efcf3eb71248",
+          "velikost": 5013332,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/226bee2e-35b9-4f33-b82b-efcf3eb71248",
+          "lokalni": "data/vua/583/583-09-plany-b-s-14-pudorysy-rezy-ventilacni-zarizeni/0279.tif.pdf"
+        },
+        {
+          "nazev": "0280.tif.pdf",
+          "fileId": "3ef74ec4-ab30-4241-9754-2e7a65ef4f1c",
+          "velikost": 5425283,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/3ef74ec4-ab30-4241-9754-2e7a65ef4f1c",
+          "lokalni": "data/vua/583/583-09-plany-b-s-14-pudorysy-rezy-ventilacni-zarizeni/0280.tif.pdf"
+        }
+      ]
+    },
+    {
+      "slug": "582-01-plany-b-s-1-dolni-patro-horni-patro-rezy-situacni-pl",
+      "unitId": "8e30e740-db3a-4537-b13b-9775d221a39c",
+      "url": "https://vuapraha.cz/badatelna/fondy/1/8e30e740-db3a-4537-b13b-9775d221a39c",
+      "title": "Poř. č.: 1, Plány B - S 1 - dolní patro, horní patro, řezy, situační plán, plány výkopu a odvodnění, vodovodní instalace, plán střechy, rozváděcí potrubí, strojovna - ventilace",
+      "karton": "582",
+      "por": 1,
+      "velikost_meritka": 119.78482,
+      "citace": {
+        "instituce": "Vojenský historický archiv (VHA) — badatelna vuapraha.cz",
+        "fond": "Ředitelství opevňovacích prací (NAD 960)",
+        "karton": "582",
+        "jednotka": "Poř. č.: 1, Plány B - S 1 - dolní patro, horní patro, řezy, situační plán, plány výkopu a odvodnění, vodovodní instalace, plán střechy, rozváděcí potrubí, strojovna - ventilace"
+      },
+      "files": [
+        {
+          "nazev": "0056.tif.pdf",
+          "fileId": "f04418ab-dc2e-4e22-8d92-25f18044d1a1",
+          "velikost": 3300732,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/f04418ab-dc2e-4e22-8d92-25f18044d1a1",
+          "lokalni": "data/vua/582/582-01-plany-b-s-1-dolni-patro-horni-patro-rezy-situacni-pl/0056.tif.pdf"
+        },
+        {
+          "nazev": "0057.tif.pdf",
+          "fileId": "22e07ea8-94b0-4e73-98b4-2c7d902709e3",
+          "velikost": 2324684,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/22e07ea8-94b0-4e73-98b4-2c7d902709e3",
+          "lokalni": "data/vua/582/582-01-plany-b-s-1-dolni-patro-horni-patro-rezy-situacni-pl/0057.tif.pdf"
+        },
+        {
+          "nazev": "0058.tif.pdf",
+          "fileId": "27b41c07-b557-431d-81c2-27c2a8072e7f",
+          "velikost": 3511182,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/27b41c07-b557-431d-81c2-27c2a8072e7f",
+          "lokalni": "data/vua/582/582-01-plany-b-s-1-dolni-patro-horni-patro-rezy-situacni-pl/0058.tif.pdf"
+        },
+        {
+          "nazev": "0059.tif.pdf",
+          "fileId": "95bc31de-8468-4c2a-90f0-4bd1d941206c",
+          "velikost": 3496113,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/95bc31de-8468-4c2a-90f0-4bd1d941206c",
+          "lokalni": "data/vua/582/582-01-plany-b-s-1-dolni-patro-horni-patro-rezy-situacni-pl/0059.tif.pdf"
+        },
+        {
+          "nazev": "0060.tif.pdf",
+          "fileId": "3ddf70b2-e3ce-4d56-ba58-10d9da82343b",
+          "velikost": 3341373,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/3ddf70b2-e3ce-4d56-ba58-10d9da82343b",
+          "lokalni": "data/vua/582/582-01-plany-b-s-1-dolni-patro-horni-patro-rezy-situacni-pl/0060.tif.pdf"
+        },
+        {
+          "nazev": "0061.tif.pdf",
+          "fileId": "61e9bb1b-a394-4333-8cdc-9f250a8f1417",
+          "velikost": 3218582,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/61e9bb1b-a394-4333-8cdc-9f250a8f1417",
+          "lokalni": "data/vua/582/582-01-plany-b-s-1-dolni-patro-horni-patro-rezy-situacni-pl/0061.tif.pdf"
+        },
+        {
+          "nazev": "0062.tif.pdf",
+          "fileId": "eaf74d3e-c839-409a-93cb-af7576f9a4f4",
+          "velikost": 3613928,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/eaf74d3e-c839-409a-93cb-af7576f9a4f4",
+          "lokalni": "data/vua/582/582-01-plany-b-s-1-dolni-patro-horni-patro-rezy-situacni-pl/0062.tif.pdf"
+        },
+        {
+          "nazev": "0063.tif.pdf",
+          "fileId": "8dfefd75-f440-420f-9e32-dbacc2101948",
+          "velikost": 3427021,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/8dfefd75-f440-420f-9e32-dbacc2101948",
+          "lokalni": "data/vua/582/582-01-plany-b-s-1-dolni-patro-horni-patro-rezy-situacni-pl/0063.tif.pdf"
+        },
+        {
+          "nazev": "0064.tif.pdf",
+          "fileId": "6deeb2f9-b774-47d8-b29e-2cf0b6264010",
+          "velikost": 3454790,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/6deeb2f9-b774-47d8-b29e-2cf0b6264010",
+          "lokalni": "data/vua/582/582-01-plany-b-s-1-dolni-patro-horni-patro-rezy-situacni-pl/0064.tif.pdf"
+        },
+        {
+          "nazev": "0065.tif.pdf",
+          "fileId": "0ed8fa2d-9839-4dde-b952-bfe095648ba7",
+          "velikost": 3588532,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/0ed8fa2d-9839-4dde-b952-bfe095648ba7",
+          "lokalni": "data/vua/582/582-01-plany-b-s-1-dolni-patro-horni-patro-rezy-situacni-pl/0065.tif.pdf"
+        },
+        {
+          "nazev": "0066.tif.pdf",
+          "fileId": "e97a4d81-0188-47c0-baef-21fadd95c67d",
+          "velikost": 3379605,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/e97a4d81-0188-47c0-baef-21fadd95c67d",
+          "lokalni": "data/vua/582/582-01-plany-b-s-1-dolni-patro-horni-patro-rezy-situacni-pl/0066.tif.pdf"
+        },
+        {
+          "nazev": "0067.tif.pdf",
+          "fileId": "9d5336dc-90bf-4869-84f3-bdc6e9c84757",
+          "velikost": 7632625,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/9d5336dc-90bf-4869-84f3-bdc6e9c84757",
+          "lokalni": "data/vua/582/582-01-plany-b-s-1-dolni-patro-horni-patro-rezy-situacni-pl/0067.tif.pdf"
+        },
+        {
+          "nazev": "0067a.TIF.pdf",
+          "fileId": "dacfc3ff-11a8-494a-8f34-86ac9206f747",
+          "velikost": 2489086,
+          "stran": 2,
+          "url": "https://vuapraha.cz/badatelna/api/file/dacfc3ff-11a8-494a-8f34-86ac9206f747",
+          "lokalni": "data/vua/582/582-01-plany-b-s-1-dolni-patro-horni-patro-rezy-situacni-pl/0067a.TIF.pdf"
+        },
+        {
+          "nazev": "0067b.TIF.pdf",
+          "fileId": "f33797ea-89af-4a6f-84d1-41a5ad90ef11",
+          "velikost": 2424206,
+          "stran": 2,
+          "url": "https://vuapraha.cz/badatelna/api/file/f33797ea-89af-4a6f-84d1-41a5ad90ef11",
+          "lokalni": "data/vua/582/582-01-plany-b-s-1-dolni-patro-horni-patro-rezy-situacni-pl/0067b.TIF.pdf"
+        },
+        {
+          "nazev": "0068.tif.pdf",
+          "fileId": "971da062-a36b-483d-88e7-0285b09973fc",
+          "velikost": 6265873,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/971da062-a36b-483d-88e7-0285b09973fc",
+          "lokalni": "data/vua/582/582-01-plany-b-s-1-dolni-patro-horni-patro-rezy-situacni-pl/0068.tif.pdf"
+        },
+        {
+          "nazev": "0068a.TIF.pdf",
+          "fileId": "197268ae-b496-4c13-9c72-e65e72754176",
+          "velikost": 2127891,
+          "stran": 2,
+          "url": "https://vuapraha.cz/badatelna/api/file/197268ae-b496-4c13-9c72-e65e72754176",
+          "lokalni": "data/vua/582/582-01-plany-b-s-1-dolni-patro-horni-patro-rezy-situacni-pl/0068a.TIF.pdf"
+        },
+        {
+          "nazev": "0068b.TIF.pdf",
+          "fileId": "23be00b8-02ac-4120-abb5-e8b997a189b7",
+          "velikost": 2200329,
+          "stran": 2,
+          "url": "https://vuapraha.cz/badatelna/api/file/23be00b8-02ac-4120-abb5-e8b997a189b7",
+          "lokalni": "data/vua/582/582-01-plany-b-s-1-dolni-patro-horni-patro-rezy-situacni-pl/0068b.TIF.pdf"
+        },
+        {
+          "nazev": "0068c.TIF.pdf",
+          "fileId": "140df3ca-7c6f-4f5e-a09b-a330913ecee3",
+          "velikost": 2813128,
+          "stran": 2,
+          "url": "https://vuapraha.cz/badatelna/api/file/140df3ca-7c6f-4f5e-a09b-a330913ecee3",
+          "lokalni": "data/vua/582/582-01-plany-b-s-1-dolni-patro-horni-patro-rezy-situacni-pl/0068c.TIF.pdf"
+        },
+        {
+          "nazev": "0068d.TIF.pdf",
+          "fileId": "29d46501-f0d4-44ac-885c-bc795237e9ea",
+          "velikost": 2486957,
+          "stran": 2,
+          "url": "https://vuapraha.cz/badatelna/api/file/29d46501-f0d4-44ac-885c-bc795237e9ea",
+          "lokalni": "data/vua/582/582-01-plany-b-s-1-dolni-patro-horni-patro-rezy-situacni-pl/0068d.TIF.pdf"
+        },
+        {
+          "nazev": "0068e.TIF.pdf",
+          "fileId": "23b8b8c7-a935-4f0e-81da-8ef985288401",
+          "velikost": 2659886,
+          "stran": 2,
+          "url": "https://vuapraha.cz/badatelna/api/file/23b8b8c7-a935-4f0e-81da-8ef985288401",
+          "lokalni": "data/vua/582/582-01-plany-b-s-1-dolni-patro-horni-patro-rezy-situacni-pl/0068e.TIF.pdf"
+        },
+        {
+          "nazev": "0069.tif.pdf",
+          "fileId": "a6cf04d7-0bb3-4c4b-a3ae-b590e35a65d2",
+          "velikost": 5122945,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/a6cf04d7-0bb3-4c4b-a3ae-b590e35a65d2",
+          "lokalni": "data/vua/582/582-01-plany-b-s-1-dolni-patro-horni-patro-rezy-situacni-pl/0069.tif.pdf"
+        },
+        {
+          "nazev": "0070.tif.pdf",
+          "fileId": "586ddfb0-8f7a-43b7-a372-033748d89517",
+          "velikost": 4300344,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/586ddfb0-8f7a-43b7-a372-033748d89517",
+          "lokalni": "data/vua/582/582-01-plany-b-s-1-dolni-patro-horni-patro-rezy-situacni-pl/0070.tif.pdf"
+        },
+        {
+          "nazev": "0071.tif.pdf",
+          "fileId": "fda51258-28a7-4bdb-a66d-de20e3fcd5aa",
+          "velikost": 8358541,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/fda51258-28a7-4bdb-a66d-de20e3fcd5aa",
+          "lokalni": "data/vua/582/582-01-plany-b-s-1-dolni-patro-horni-patro-rezy-situacni-pl/0071.tif.pdf"
+        },
+        {
+          "nazev": "0072.tif.pdf",
+          "fileId": "e0148d92-5057-4364-8624-f2b75740fdda",
+          "velikost": 9001299,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/e0148d92-5057-4364-8624-f2b75740fdda",
+          "lokalni": "data/vua/582/582-01-plany-b-s-1-dolni-patro-horni-patro-rezy-situacni-pl/0072.tif.pdf"
+        },
+        {
+          "nazev": "0073.tif.pdf",
+          "fileId": "a45c8b3e-803e-4b5b-a3ae-2226c8a30189",
+          "velikost": 6994424,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/a45c8b3e-803e-4b5b-a3ae-2226c8a30189",
+          "lokalni": "data/vua/582/582-01-plany-b-s-1-dolni-patro-horni-patro-rezy-situacni-pl/0073.tif.pdf"
+        },
+        {
+          "nazev": "0073a.tif.pdf",
+          "fileId": "25a36c7b-4aac-4e46-a1bc-587bbc3873a7",
+          "velikost": 5313104,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/25a36c7b-4aac-4e46-a1bc-587bbc3873a7",
+          "lokalni": "data/vua/582/582-01-plany-b-s-1-dolni-patro-horni-patro-rezy-situacni-pl/0073a.tif.pdf"
+        },
+        {
+          "nazev": "0074.tif.pdf",
+          "fileId": "16a1eb76-ebeb-47f8-b58c-58675b43314a",
+          "velikost": 6562008,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/16a1eb76-ebeb-47f8-b58c-58675b43314a",
+          "lokalni": "data/vua/582/582-01-plany-b-s-1-dolni-patro-horni-patro-rezy-situacni-pl/0074.tif.pdf"
+        },
+        {
+          "nazev": "0075.tif.pdf",
+          "fileId": "7c4f4ccd-2aff-4879-9d61-673aed804673",
+          "velikost": 6375632,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/7c4f4ccd-2aff-4879-9d61-673aed804673",
+          "lokalni": "data/vua/582/582-01-plany-b-s-1-dolni-patro-horni-patro-rezy-situacni-pl/0075.tif.pdf"
+        }
+      ]
+    },
+    {
+      "slug": "583-10-plany-b-s-15-horni-patro-rezy-strojovna-ventilace-ro",
+      "unitId": "81717eb2-5b3c-400e-840c-9867727a0f18",
+      "url": "https://vuapraha.cz/badatelna/fondy/1/81717eb2-5b3c-400e-840c-9867727a0f18",
+      "title": "Poř. č.: 10, Plány B - S 15 - horní patro, řezy, strojovna - ventilace, rozváděcí potrubí, elektrická instalace, situační plán, plán výkopu, vrstevnicový plán",
+      "karton": "583",
+      "por": 10,
+      "velikost_meritka": 85.910599,
+      "citace": {
+        "instituce": "Vojenský historický archiv (VHA) — badatelna vuapraha.cz",
+        "fond": "Ředitelství opevňovacích prací (NAD 960)",
+        "karton": "583",
+        "jednotka": "Poř. č.: 10, Plány B - S 15 - horní patro, řezy, strojovna - ventilace, rozváděcí potrubí, elektrická instalace, situační plán, plán výkopu, vrstevnicový plán"
+      },
+      "files": [
+        {
+          "nazev": "0281.tif.pdf",
+          "fileId": "f3b2edcd-5e7c-48ab-888f-6a8dbb196406",
+          "velikost": 2156638,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/f3b2edcd-5e7c-48ab-888f-6a8dbb196406",
+          "lokalni": "data/vua/583/583-10-plany-b-s-15-horni-patro-rezy-strojovna-ventilace-ro/0281.tif.pdf"
+        },
+        {
+          "nazev": "0282.tif.pdf",
+          "fileId": "5be877a2-f761-42ae-b772-4545080dadad",
+          "velikost": 3690024,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/5be877a2-f761-42ae-b772-4545080dadad",
+          "lokalni": "data/vua/583/583-10-plany-b-s-15-horni-patro-rezy-strojovna-ventilace-ro/0282.tif.pdf"
+        },
+        {
+          "nazev": "0283.tif.pdf",
+          "fileId": "1340b9d0-9884-4430-a92a-adb914c46755",
+          "velikost": 4080056,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/1340b9d0-9884-4430-a92a-adb914c46755",
+          "lokalni": "data/vua/583/583-10-plany-b-s-15-horni-patro-rezy-strojovna-ventilace-ro/0283.tif.pdf"
+        },
+        {
+          "nazev": "0284.tif.pdf",
+          "fileId": "4c5e2b95-5a12-4888-961d-e2ef2d9705c3",
+          "velikost": 3711098,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/4c5e2b95-5a12-4888-961d-e2ef2d9705c3",
+          "lokalni": "data/vua/583/583-10-plany-b-s-15-horni-patro-rezy-strojovna-ventilace-ro/0284.tif.pdf"
+        },
+        {
+          "nazev": "0285.tif.pdf",
+          "fileId": "3fcdb7f4-a5fe-4814-a1cd-4b78cd234b60",
+          "velikost": 2887931,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/3fcdb7f4-a5fe-4814-a1cd-4b78cd234b60",
+          "lokalni": "data/vua/583/583-10-plany-b-s-15-horni-patro-rezy-strojovna-ventilace-ro/0285.tif.pdf"
+        },
+        {
+          "nazev": "0286.tif.pdf",
+          "fileId": "16668d72-53b3-437e-b3ed-0e8bb2a93f54",
+          "velikost": 4064509,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/16668d72-53b3-437e-b3ed-0e8bb2a93f54",
+          "lokalni": "data/vua/583/583-10-plany-b-s-15-horni-patro-rezy-strojovna-ventilace-ro/0286.tif.pdf"
+        },
+        {
+          "nazev": "0287.tif.pdf",
+          "fileId": "4a34127e-6872-4801-8d61-ec9b2223a6bd",
+          "velikost": 3682041,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/4a34127e-6872-4801-8d61-ec9b2223a6bd",
+          "lokalni": "data/vua/583/583-10-plany-b-s-15-horni-patro-rezy-strojovna-ventilace-ro/0287.tif.pdf"
+        },
+        {
+          "nazev": "0288.tif.pdf",
+          "fileId": "421f08df-0161-4b0d-af42-8f95f1f98c65",
+          "velikost": 7165423,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/421f08df-0161-4b0d-af42-8f95f1f98c65",
+          "lokalni": "data/vua/583/583-10-plany-b-s-15-horni-patro-rezy-strojovna-ventilace-ro/0288.tif.pdf"
+        },
+        {
+          "nazev": "0289.tif.pdf",
+          "fileId": "7d7eaf02-a196-4322-b366-1469a071f15f",
+          "velikost": 8927479,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/7d7eaf02-a196-4322-b366-1469a071f15f",
+          "lokalni": "data/vua/583/583-10-plany-b-s-15-horni-patro-rezy-strojovna-ventilace-ro/0289.tif.pdf"
+        },
+        {
+          "nazev": "0290.tif.pdf",
+          "fileId": "ab3c3f22-179a-405c-8886-8b97cb732276",
+          "velikost": 6562903,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/ab3c3f22-179a-405c-8886-8b97cb732276",
+          "lokalni": "data/vua/583/583-10-plany-b-s-15-horni-patro-rezy-strojovna-ventilace-ro/0290.tif.pdf"
+        },
+        {
+          "nazev": "0291.tif.pdf",
+          "fileId": "5ac913d5-b030-4162-877d-4b5820c749ff",
+          "velikost": 8785552,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/5ac913d5-b030-4162-877d-4b5820c749ff",
+          "lokalni": "data/vua/583/583-10-plany-b-s-15-horni-patro-rezy-strojovna-ventilace-ro/0291.tif.pdf"
+        },
+        {
+          "nazev": "0292.tif.pdf",
+          "fileId": "ceca167b-c5dd-4527-98cc-5fdd6d2d238a",
+          "velikost": 7466443,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/ceca167b-c5dd-4527-98cc-5fdd6d2d238a",
+          "lokalni": "data/vua/583/583-10-plany-b-s-15-horni-patro-rezy-strojovna-ventilace-ro/0292.tif.pdf"
+        },
+        {
+          "nazev": "0293.tif.pdf",
+          "fileId": "0b0130f8-4974-4f4e-bf17-78241058b7de",
+          "velikost": 7494451,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/0b0130f8-4974-4f4e-bf17-78241058b7de",
+          "lokalni": "data/vua/583/583-10-plany-b-s-15-horni-patro-rezy-strojovna-ventilace-ro/0293.tif.pdf"
+        },
+        {
+          "nazev": "0293a.tif.pdf",
+          "fileId": "38bfb688-9471-4b60-a94b-c932f5e537f1",
+          "velikost": 3035710,
+          "stran": 2,
+          "url": "https://vuapraha.cz/badatelna/api/file/38bfb688-9471-4b60-a94b-c932f5e537f1",
+          "lokalni": "data/vua/583/583-10-plany-b-s-15-horni-patro-rezy-strojovna-ventilace-ro/0293a.tif.pdf"
+        },
+        {
+          "nazev": "0293b.tif.pdf",
+          "fileId": "cab75abd-d784-4528-9c39-ffb1ae86d258",
+          "velikost": 3698171,
+          "stran": 2,
+          "url": "https://vuapraha.cz/badatelna/api/file/cab75abd-d784-4528-9c39-ffb1ae86d258",
+          "lokalni": "data/vua/583/583-10-plany-b-s-15-horni-patro-rezy-strojovna-ventilace-ro/0293b.tif.pdf"
+        },
+        {
+          "nazev": "0293c.tif.pdf",
+          "fileId": "0749e90d-bad4-40b6-be2a-899e123ca24c",
+          "velikost": 3393610,
+          "stran": 2,
+          "url": "https://vuapraha.cz/badatelna/api/file/0749e90d-bad4-40b6-be2a-899e123ca24c",
+          "lokalni": "data/vua/583/583-10-plany-b-s-15-horni-patro-rezy-strojovna-ventilace-ro/0293c.tif.pdf"
+        },
+        {
+          "nazev": "0293d.tif.pdf",
+          "fileId": "98382268-d746-4c13-bd37-4c6881146b1f",
+          "velikost": 1837330,
+          "stran": 2,
+          "url": "https://vuapraha.cz/badatelna/api/file/98382268-d746-4c13-bd37-4c6881146b1f",
+          "lokalni": "data/vua/583/583-10-plany-b-s-15-horni-patro-rezy-strojovna-ventilace-ro/0293d.tif.pdf"
+        },
+        {
+          "nazev": "0293e.tif.pdf",
+          "fileId": "2a50c945-6afa-4214-842f-d76eaa956080",
+          "velikost": 3271230,
+          "stran": 2,
+          "url": "https://vuapraha.cz/badatelna/api/file/2a50c945-6afa-4214-842f-d76eaa956080",
+          "lokalni": "data/vua/583/583-10-plany-b-s-15-horni-patro-rezy-strojovna-ventilace-ro/0293e.tif.pdf"
+        }
+      ]
+    },
+    {
+      "slug": "583-11-plany-b-s-i-pudorysy-rezy",
+      "unitId": "9686e87a-4ec3-4946-b781-cfe8d0a6231a",
+      "url": "https://vuapraha.cz/badatelna/fondy/1/9686e87a-4ec3-4946-b781-cfe8d0a6231a",
+      "title": "Poř. č.: 11, Plány B - S I - půdorysy, řezy",
+      "karton": "583",
+      "por": 11,
+      "velikost_meritka": 20.56624,
+      "citace": {
+        "instituce": "Vojenský historický archiv (VHA) — badatelna vuapraha.cz",
+        "fond": "Ředitelství opevňovacích prací (NAD 960)",
+        "karton": "583",
+        "jednotka": "Poř. č.: 11, Plány B - S I - půdorysy, řezy"
+      },
+      "files": [
+        {
+          "nazev": "0294.tif.pdf",
+          "fileId": "47acdc1b-aead-4010-ae4c-3847df941a24",
+          "velikost": 2306657,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/47acdc1b-aead-4010-ae4c-3847df941a24",
+          "lokalni": "data/vua/583/583-11-plany-b-s-i-pudorysy-rezy/0294.tif.pdf"
+        },
+        {
+          "nazev": "0294a.tif.pdf",
+          "fileId": "a4d514ef-1893-4d21-8b64-60bd5c31b911",
+          "velikost": 4888176,
+          "stran": 2,
+          "url": "https://vuapraha.cz/badatelna/api/file/a4d514ef-1893-4d21-8b64-60bd5c31b911",
+          "lokalni": "data/vua/583/583-11-plany-b-s-i-pudorysy-rezy/0294a.tif.pdf"
+        },
+        {
+          "nazev": "0294b.tif.pdf",
+          "fileId": "b5b7bca1-7abf-4ca8-9f00-937a9bc3f82f",
+          "velikost": 4117213,
+          "stran": 2,
+          "url": "https://vuapraha.cz/badatelna/api/file/b5b7bca1-7abf-4ca8-9f00-937a9bc3f82f",
+          "lokalni": "data/vua/583/583-11-plany-b-s-i-pudorysy-rezy/0294b.tif.pdf"
+        },
+        {
+          "nazev": "0295.tif.pdf",
+          "fileId": "0255ad2a-ac89-4b76-bb14-0dbe9dfc009c",
+          "velikost": 9254194,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/0255ad2a-ac89-4b76-bb14-0dbe9dfc009c",
+          "lokalni": "data/vua/583/583-11-plany-b-s-i-pudorysy-rezy/0295.tif.pdf"
+        }
+      ]
+    },
+    {
+      "slug": "583-12-plany-b-s-ii-rezy-polohove-plany-pudorysy-ukryt-pro-",
+      "unitId": "51902ad9-933c-4e5f-91d4-838e84316cb0",
+      "url": "https://vuapraha.cz/badatelna/fondy/1/51902ad9-933c-4e5f-91d4-838e84316cb0",
+      "title": "Poř. č.: 12, Plány B - S II - řezy, polohové plány - půdorysy, úkryt pro polní KPÚV",
+      "karton": "583",
+      "por": 12,
+      "velikost_meritka": 17.712464,
+      "citace": {
+        "instituce": "Vojenský historický archiv (VHA) — badatelna vuapraha.cz",
+        "fond": "Ředitelství opevňovacích prací (NAD 960)",
+        "karton": "583",
+        "jednotka": "Poř. č.: 12, Plány B - S II - řezy, polohové plány - půdorysy, úkryt pro polní KPÚV"
+      },
+      "files": [
+        {
+          "nazev": "0296.tif.pdf",
+          "fileId": "9759980d-b297-409b-a4eb-8bad1aba8130",
+          "velikost": 1961583,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/9759980d-b297-409b-a4eb-8bad1aba8130",
+          "lokalni": "data/vua/583/583-12-plany-b-s-ii-rezy-polohove-plany-pudorysy-ukryt-pro-/0296.tif.pdf"
+        },
+        {
+          "nazev": "0296a.tif.pdf",
+          "fileId": "c47a52e6-02d6-4c59-90ad-d80c0c1d15f0",
+          "velikost": 3082265,
+          "stran": 2,
+          "url": "https://vuapraha.cz/badatelna/api/file/c47a52e6-02d6-4c59-90ad-d80c0c1d15f0",
+          "lokalni": "data/vua/583/583-12-plany-b-s-ii-rezy-polohove-plany-pudorysy-ukryt-pro-/0296a.tif.pdf"
+        },
+        {
+          "nazev": "0296b.tif.pdf",
+          "fileId": "c0aad354-9f27-47be-9b79-2206b4e4e9f0",
+          "velikost": 3300037,
+          "stran": 2,
+          "url": "https://vuapraha.cz/badatelna/api/file/c0aad354-9f27-47be-9b79-2206b4e4e9f0",
+          "lokalni": "data/vua/583/583-12-plany-b-s-ii-rezy-polohove-plany-pudorysy-ukryt-pro-/0296b.tif.pdf"
+        },
+        {
+          "nazev": "0296c.tif.pdf",
+          "fileId": "723ef218-6209-40b3-8004-de01e9a0cb0d",
+          "velikost": 3050376,
+          "stran": 2,
+          "url": "https://vuapraha.cz/badatelna/api/file/723ef218-6209-40b3-8004-de01e9a0cb0d",
+          "lokalni": "data/vua/583/583-12-plany-b-s-ii-rezy-polohove-plany-pudorysy-ukryt-pro-/0296c.tif.pdf"
+        },
+        {
+          "nazev": "0296d.tif.pdf",
+          "fileId": "12f8d7b9-3e43-4218-866b-9612447c9b88",
+          "velikost": 3006073,
+          "stran": 2,
+          "url": "https://vuapraha.cz/badatelna/api/file/12f8d7b9-3e43-4218-866b-9612447c9b88",
+          "lokalni": "data/vua/583/583-12-plany-b-s-ii-rezy-polohove-plany-pudorysy-ukryt-pro-/0296d.tif.pdf"
+        },
+        {
+          "nazev": "0297.tif.pdf",
+          "fileId": "d9312837-ed66-43d9-8caa-029cb5472e51",
+          "velikost": 1785320,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/d9312837-ed66-43d9-8caa-029cb5472e51",
+          "lokalni": "data/vua/583/583-12-plany-b-s-ii-rezy-polohove-plany-pudorysy-ukryt-pro-/0297.tif.pdf"
+        },
+        {
+          "nazev": "0298.tif.pdf",
+          "fileId": "8f582b72-e020-4a5b-bdc0-b5273ab97d3a",
+          "velikost": 1526810,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/8f582b72-e020-4a5b-bdc0-b5273ab97d3a",
+          "lokalni": "data/vua/583/583-12-plany-b-s-ii-rezy-polohove-plany-pudorysy-ukryt-pro-/0298.tif.pdf"
+        }
+      ]
+    },
+    {
+      "slug": "583-13-plany-b-s-iii-pudorysy-rezy",
+      "unitId": "e0dcbffd-80e8-4c91-89d8-fd8a69a0e170",
+      "url": "https://vuapraha.cz/badatelna/fondy/1/e0dcbffd-80e8-4c91-89d8-fd8a69a0e170",
+      "title": "Poř. č.: 13, Plány B - S III - půdorysy, řezy",
+      "karton": "583",
+      "por": 13,
+      "velikost_meritka": 15.779801,
+      "citace": {
+        "instituce": "Vojenský historický archiv (VHA) — badatelna vuapraha.cz",
+        "fond": "Ředitelství opevňovacích prací (NAD 960)",
+        "karton": "583",
+        "jednotka": "Poř. č.: 13, Plány B - S III - půdorysy, řezy"
+      },
+      "files": [
+        {
+          "nazev": "0299.tif.pdf",
+          "fileId": "15e28f42-b084-4997-96ad-8b5f6875581e",
+          "velikost": 1859505,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/15e28f42-b084-4997-96ad-8b5f6875581e",
+          "lokalni": "data/vua/583/583-13-plany-b-s-iii-pudorysy-rezy/0299.tif.pdf"
+        },
+        {
+          "nazev": "0299a.tif.pdf",
+          "fileId": "95255981-2a97-4fab-a9b8-cafd611e37c3",
+          "velikost": 5337892,
+          "stran": 2,
+          "url": "https://vuapraha.cz/badatelna/api/file/95255981-2a97-4fab-a9b8-cafd611e37c3",
+          "lokalni": "data/vua/583/583-13-plany-b-s-iii-pudorysy-rezy/0299a.tif.pdf"
+        },
+        {
+          "nazev": "0299b.tif.pdf",
+          "fileId": "a48caa93-186a-492f-8682-caa89cefbaba",
+          "velikost": 4394116,
+          "stran": 2,
+          "url": "https://vuapraha.cz/badatelna/api/file/a48caa93-186a-492f-8682-caa89cefbaba",
+          "lokalni": "data/vua/583/583-13-plany-b-s-iii-pudorysy-rezy/0299b.tif.pdf"
+        },
+        {
+          "nazev": "0299c.tif.pdf",
+          "fileId": "5ede706c-0e35-407f-92dc-249c0d60e2e1",
+          "velikost": 4188288,
+          "stran": 2,
+          "url": "https://vuapraha.cz/badatelna/api/file/5ede706c-0e35-407f-92dc-249c0d60e2e1",
+          "lokalni": "data/vua/583/583-13-plany-b-s-iii-pudorysy-rezy/0299c.tif.pdf"
+        }
+      ]
+    },
+    {
+      "slug": "583-14-plany-b-s-iv-elektricka-instalace-rezy-dolni-patro-h",
+      "unitId": "61791f44-9d3c-4e33-bd33-ea8b22d2e2a0",
+      "url": "https://vuapraha.cz/badatelna/fondy/1/61791f44-9d3c-4e33-bd33-ea8b22d2e2a0",
+      "title": "Poř. č.: 14, Plány B - S IV - elektrická instalace, řezy, dolní patro, horní patro, rozvod ventilace, strojovna, vrstevní plán",
+      "karton": "583",
+      "por": 14,
+      "velikost_meritka": 94.667138,
+      "citace": {
+        "instituce": "Vojenský historický archiv (VHA) — badatelna vuapraha.cz",
+        "fond": "Ředitelství opevňovacích prací (NAD 960)",
+        "karton": "583",
+        "jednotka": "Poř. č.: 14, Plány B - S IV - elektrická instalace, řezy, dolní patro, horní patro, rozvod ventilace, strojovna, vrstevní plán"
+      },
+      "files": [
+        {
+          "nazev": "0300.tif.pdf",
+          "fileId": "23169fe4-a04a-42e1-a36f-bdfec9c07380",
+          "velikost": 1887681,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/23169fe4-a04a-42e1-a36f-bdfec9c07380",
+          "lokalni": "data/vua/583/583-14-plany-b-s-iv-elektricka-instalace-rezy-dolni-patro-h/0300.tif.pdf"
+        },
+        {
+          "nazev": "0301.tif.pdf",
+          "fileId": "de8da30e-0da0-4488-85b1-d85f23dcc679",
+          "velikost": 2858768,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/de8da30e-0da0-4488-85b1-d85f23dcc679",
+          "lokalni": "data/vua/583/583-14-plany-b-s-iv-elektricka-instalace-rezy-dolni-patro-h/0301.tif.pdf"
+        },
+        {
+          "nazev": "0302.tif.pdf",
+          "fileId": "208c9fff-5457-4a6b-b9c1-8afac94c6d94",
+          "velikost": 2982469,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/208c9fff-5457-4a6b-b9c1-8afac94c6d94",
+          "lokalni": "data/vua/583/583-14-plany-b-s-iv-elektricka-instalace-rezy-dolni-patro-h/0302.tif.pdf"
+        },
+        {
+          "nazev": "0303.tif.pdf",
+          "fileId": "e627021f-c282-4324-8427-a48d28f190fb",
+          "velikost": 2957980,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/e627021f-c282-4324-8427-a48d28f190fb",
+          "lokalni": "data/vua/583/583-14-plany-b-s-iv-elektricka-instalace-rezy-dolni-patro-h/0303.tif.pdf"
+        },
+        {
+          "nazev": "0304.tif.pdf",
+          "fileId": "f674b7cb-bdc8-4676-a979-12dd49c3c2dd",
+          "velikost": 3154026,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/f674b7cb-bdc8-4676-a979-12dd49c3c2dd",
+          "lokalni": "data/vua/583/583-14-plany-b-s-iv-elektricka-instalace-rezy-dolni-patro-h/0304.tif.pdf"
+        },
+        {
+          "nazev": "0305.tif.pdf",
+          "fileId": "1f40f044-655e-44b6-bb22-48c13cfb74c2",
+          "velikost": 3189294,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/1f40f044-655e-44b6-bb22-48c13cfb74c2",
+          "lokalni": "data/vua/583/583-14-plany-b-s-iv-elektricka-instalace-rezy-dolni-patro-h/0305.tif.pdf"
+        },
+        {
+          "nazev": "0306.tif.pdf",
+          "fileId": "496ce62c-0941-4e76-b493-2e659fc4af0c",
+          "velikost": 3173550,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/496ce62c-0941-4e76-b493-2e659fc4af0c",
+          "lokalni": "data/vua/583/583-14-plany-b-s-iv-elektricka-instalace-rezy-dolni-patro-h/0306.tif.pdf"
+        },
+        {
+          "nazev": "0307.tif.pdf",
+          "fileId": "8e256d07-6b24-452a-8b2e-6dab1333011b",
+          "velikost": 3203312,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/8e256d07-6b24-452a-8b2e-6dab1333011b",
+          "lokalni": "data/vua/583/583-14-plany-b-s-iv-elektricka-instalace-rezy-dolni-patro-h/0307.tif.pdf"
+        },
+        {
+          "nazev": "0308.tif.pdf",
+          "fileId": "8e5c69a8-d6a8-48c2-839e-10fb703336c8",
+          "velikost": 3693049,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/8e5c69a8-d6a8-48c2-839e-10fb703336c8",
+          "lokalni": "data/vua/583/583-14-plany-b-s-iv-elektricka-instalace-rezy-dolni-patro-h/0308.tif.pdf"
+        },
+        {
+          "nazev": "0309.tif.pdf",
+          "fileId": "7d2282ca-838e-4815-80ea-a79b854da365",
+          "velikost": 3792385,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/7d2282ca-838e-4815-80ea-a79b854da365",
+          "lokalni": "data/vua/583/583-14-plany-b-s-iv-elektricka-instalace-rezy-dolni-patro-h/0309.tif.pdf"
+        },
+        {
+          "nazev": "0310.tif.pdf",
+          "fileId": "a83659e5-6c5b-4b25-ba43-93c5131c59e5",
+          "velikost": 3165539,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/a83659e5-6c5b-4b25-ba43-93c5131c59e5",
+          "lokalni": "data/vua/583/583-14-plany-b-s-iv-elektricka-instalace-rezy-dolni-patro-h/0310.tif.pdf"
+        },
+        {
+          "nazev": "0311.tif.pdf",
+          "fileId": "20ec69c9-3f0e-4976-a855-44efa18bc2bf",
+          "velikost": 3346280,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/20ec69c9-3f0e-4976-a855-44efa18bc2bf",
+          "lokalni": "data/vua/583/583-14-plany-b-s-iv-elektricka-instalace-rezy-dolni-patro-h/0311.tif.pdf"
+        },
+        {
+          "nazev": "0312.tif.pdf",
+          "fileId": "5c1fe5f9-3b31-46b6-b0e0-a6c3a1379ea6",
+          "velikost": 3916649,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/5c1fe5f9-3b31-46b6-b0e0-a6c3a1379ea6",
+          "lokalni": "data/vua/583/583-14-plany-b-s-iv-elektricka-instalace-rezy-dolni-patro-h/0312.tif.pdf"
+        },
+        {
+          "nazev": "0313.tif.pdf",
+          "fileId": "64b24103-e0bb-4551-8949-7f37ba0de521",
+          "velikost": 3202086,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/64b24103-e0bb-4551-8949-7f37ba0de521",
+          "lokalni": "data/vua/583/583-14-plany-b-s-iv-elektricka-instalace-rezy-dolni-patro-h/0313.tif.pdf"
+        },
+        {
+          "nazev": "0314.tif.pdf",
+          "fileId": "451a8b2d-6718-40c5-af7a-203be2b816e2",
+          "velikost": 3254239,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/451a8b2d-6718-40c5-af7a-203be2b816e2",
+          "lokalni": "data/vua/583/583-14-plany-b-s-iv-elektricka-instalace-rezy-dolni-patro-h/0314.tif.pdf"
+        },
+        {
+          "nazev": "0315.tif.pdf",
+          "fileId": "bff6fb80-e1a9-41ed-926a-a969f48d175b",
+          "velikost": 1832559,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/bff6fb80-e1a9-41ed-926a-a969f48d175b",
+          "lokalni": "data/vua/583/583-14-plany-b-s-iv-elektricka-instalace-rezy-dolni-patro-h/0315.tif.pdf"
+        },
+        {
+          "nazev": "0316.tif.pdf",
+          "fileId": "59eebf7d-55b9-4f22-8e61-0b293ca6e498",
+          "velikost": 4242952,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/59eebf7d-55b9-4f22-8e61-0b293ca6e498",
+          "lokalni": "data/vua/583/583-14-plany-b-s-iv-elektricka-instalace-rezy-dolni-patro-h/0316.tif.pdf"
+        },
+        {
+          "nazev": "0317.tif.pdf",
+          "fileId": "d73266d1-914b-45d1-82e0-f055a36cb8a7",
+          "velikost": 3446842,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/d73266d1-914b-45d1-82e0-f055a36cb8a7",
+          "lokalni": "data/vua/583/583-14-plany-b-s-iv-elektricka-instalace-rezy-dolni-patro-h/0317.tif.pdf"
+        },
+        {
+          "nazev": "0318.tif.pdf",
+          "fileId": "ace72cfa-2430-4103-b3e6-2c6e94d2be7d",
+          "velikost": 3675366,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/ace72cfa-2430-4103-b3e6-2c6e94d2be7d",
+          "lokalni": "data/vua/583/583-14-plany-b-s-iv-elektricka-instalace-rezy-dolni-patro-h/0318.tif.pdf"
+        },
+        {
+          "nazev": "0319.tif.pdf",
+          "fileId": "383e4da9-94ac-446d-91e6-a6e74aa9b5c5",
+          "velikost": 2972801,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/383e4da9-94ac-446d-91e6-a6e74aa9b5c5",
+          "lokalni": "data/vua/583/583-14-plany-b-s-iv-elektricka-instalace-rezy-dolni-patro-h/0319.tif.pdf"
+        },
+        {
+          "nazev": "0320.tif.pdf",
+          "fileId": "ddc71e59-cf5d-44a4-88c8-8fdf6c57146d",
+          "velikost": 3804358,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/ddc71e59-cf5d-44a4-88c8-8fdf6c57146d",
+          "lokalni": "data/vua/583/583-14-plany-b-s-iv-elektricka-instalace-rezy-dolni-patro-h/0320.tif.pdf"
+        },
+        {
+          "nazev": "0321.tif.pdf",
+          "fileId": "4afffab8-2a74-4294-be5d-33c6a89250ad",
+          "velikost": 3416723,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/4afffab8-2a74-4294-be5d-33c6a89250ad",
+          "lokalni": "data/vua/583/583-14-plany-b-s-iv-elektricka-instalace-rezy-dolni-patro-h/0321.tif.pdf"
+        },
+        {
+          "nazev": "0322.tif.pdf",
+          "fileId": "5f241916-b7c6-4784-860c-85a84ea588ad",
+          "velikost": 3624780,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/5f241916-b7c6-4784-860c-85a84ea588ad",
+          "lokalni": "data/vua/583/583-14-plany-b-s-iv-elektricka-instalace-rezy-dolni-patro-h/0322.tif.pdf"
+        },
+        {
+          "nazev": "0323.tif.pdf",
+          "fileId": "8b450cd8-02ac-4615-9a6f-038b899a5b0a",
+          "velikost": 3696251,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/8b450cd8-02ac-4615-9a6f-038b899a5b0a",
+          "lokalni": "data/vua/583/583-14-plany-b-s-iv-elektricka-instalace-rezy-dolni-patro-h/0323.tif.pdf"
+        },
+        {
+          "nazev": "0324.tif.pdf",
+          "fileId": "8abe5187-6c75-4944-b78c-29e6e720a8df",
+          "velikost": 3592210,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/8abe5187-6c75-4944-b78c-29e6e720a8df",
+          "lokalni": "data/vua/583/583-14-plany-b-s-iv-elektricka-instalace-rezy-dolni-patro-h/0324.tif.pdf"
+        },
+        {
+          "nazev": "0325.tif.pdf",
+          "fileId": "87de0daa-b798-4270-acc7-9545feeae5e9",
+          "velikost": 3333023,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/87de0daa-b798-4270-acc7-9545feeae5e9",
+          "lokalni": "data/vua/583/583-14-plany-b-s-iv-elektricka-instalace-rezy-dolni-patro-h/0325.tif.pdf"
+        },
+        {
+          "nazev": "0326.tif.pdf",
+          "fileId": "e421130b-2d0a-4fd1-ad3d-d19e3487800d",
+          "velikost": 3064753,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/e421130b-2d0a-4fd1-ad3d-d19e3487800d",
+          "lokalni": "data/vua/583/583-14-plany-b-s-iv-elektricka-instalace-rezy-dolni-patro-h/0326.tif.pdf"
+        },
+        {
+          "nazev": "0327.tif.pdf",
+          "fileId": "c5ef15f2-d99b-4076-9724-9cdc91bd9b39",
+          "velikost": 3135262,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/c5ef15f2-d99b-4076-9724-9cdc91bd9b39",
+          "lokalni": "data/vua/583/583-14-plany-b-s-iv-elektricka-instalace-rezy-dolni-patro-h/0327.tif.pdf"
+        },
+        {
+          "nazev": "0328.tif.pdf",
+          "fileId": "425ed787-40c1-43cf-b084-ced0bca93cc9",
+          "velikost": 3051951,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/425ed787-40c1-43cf-b084-ced0bca93cc9",
+          "lokalni": "data/vua/583/583-14-plany-b-s-iv-elektricka-instalace-rezy-dolni-patro-h/0328.tif.pdf"
+        }
+      ]
+    },
+    {
+      "slug": "583-15-plany-b-s-v-pudorysy-rezy",
+      "unitId": "e5932de8-f727-4e78-9193-602447a76ec1",
+      "url": "https://vuapraha.cz/badatelna/fondy/1/e5932de8-f727-4e78-9193-602447a76ec1",
+      "title": "Poř. č.: 15, Plány B - S V - půdorysy, řezy",
+      "karton": "583",
+      "por": 15,
+      "velikost_meritka": 21.895656,
+      "citace": {
+        "instituce": "Vojenský historický archiv (VHA) — badatelna vuapraha.cz",
+        "fond": "Ředitelství opevňovacích prací (NAD 960)",
+        "karton": "583",
+        "jednotka": "Poř. č.: 15, Plány B - S V - půdorysy, řezy"
+      },
+      "files": [
+        {
+          "nazev": "0329.tif.pdf",
+          "fileId": "816d4a56-59a5-46f0-985a-2795000eebf4",
+          "velikost": 1888474,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/816d4a56-59a5-46f0-985a-2795000eebf4",
+          "lokalni": "data/vua/583/583-15-plany-b-s-v-pudorysy-rezy/0329.tif.pdf"
+        },
+        {
+          "nazev": "0330.tif.pdf",
+          "fileId": "d53fe2cb-9c62-4bbf-8442-78a7a461f26d",
+          "velikost": 823617,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/d53fe2cb-9c62-4bbf-8442-78a7a461f26d",
+          "lokalni": "data/vua/583/583-15-plany-b-s-v-pudorysy-rezy/0330.tif.pdf"
+        },
+        {
+          "nazev": "0331.tif.pdf",
+          "fileId": "f4b8915a-4b41-4248-b522-9808ec98fee3",
+          "velikost": 7901981,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/f4b8915a-4b41-4248-b522-9808ec98fee3",
+          "lokalni": "data/vua/583/583-15-plany-b-s-v-pudorysy-rezy/0331.tif.pdf"
+        },
+        {
+          "nazev": "0332.tif.pdf",
+          "fileId": "70759ff5-f746-4531-ba4e-64a0d15ad397",
+          "velikost": 7254612,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/70759ff5-f746-4531-ba4e-64a0d15ad397",
+          "lokalni": "data/vua/583/583-15-plany-b-s-v-pudorysy-rezy/0332.tif.pdf"
+        },
+        {
+          "nazev": "0332a.tif.pdf",
+          "fileId": "dee4ca1b-98ea-4db0-9a58-8ad79361eaa8",
+          "velikost": 4026972,
+          "stran": 2,
+          "url": "https://vuapraha.cz/badatelna/api/file/dee4ca1b-98ea-4db0-9a58-8ad79361eaa8",
+          "lokalni": "data/vua/583/583-15-plany-b-s-v-pudorysy-rezy/0332a.tif.pdf"
+        }
+      ]
+    },
+    {
+      "slug": "582-02-plany-b-s-2-dolni-patro-horni-patro-rezy-plan-vykopu",
+      "unitId": "105c260f-fda7-464c-a02e-a3f8ae4b1e67",
+      "url": "https://vuapraha.cz/badatelna/fondy/1/105c260f-fda7-464c-a02e-a3f8ae4b1e67",
+      "title": "Poř. č.: 2, Plány B - S 2 - dolní patro, horní patro, řezy, plán výkopu, vrstevnicový plán střechy, vodovodní instalace, rozváděcí potrubí, strojovna ventilace, elektrická instalace",
+      "karton": "582",
+      "por": 2,
+      "velikost_meritka": 89.730065,
+      "citace": {
+        "instituce": "Vojenský historický archiv (VHA) — badatelna vuapraha.cz",
+        "fond": "Ředitelství opevňovacích prací (NAD 960)",
+        "karton": "582",
+        "jednotka": "Poř. č.: 2, Plány B - S 2 - dolní patro, horní patro, řezy, plán výkopu, vrstevnicový plán střechy, vodovodní instalace, rozváděcí potrubí, strojovna ventilace, elektrická instalace"
+      },
+      "files": [
+        {
+          "nazev": "0077.tif.pdf",
+          "fileId": "77b362ee-d463-4a9b-a8a4-b2a05f065cf8",
+          "velikost": 2200383,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/77b362ee-d463-4a9b-a8a4-b2a05f065cf8",
+          "lokalni": "data/vua/582/582-02-plany-b-s-2-dolni-patro-horni-patro-rezy-plan-vykopu/0077.tif.pdf"
+        },
+        {
+          "nazev": "0078.tif.pdf",
+          "fileId": "1d6eae6b-6389-422d-92c4-226a369cfbd5",
+          "velikost": 3444190,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/1d6eae6b-6389-422d-92c4-226a369cfbd5",
+          "lokalni": "data/vua/582/582-02-plany-b-s-2-dolni-patro-horni-patro-rezy-plan-vykopu/0078.tif.pdf"
+        },
+        {
+          "nazev": "0079.tif.pdf",
+          "fileId": "d070a4fd-1b2b-4b32-b03e-64adc0be888a",
+          "velikost": 3749825,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/d070a4fd-1b2b-4b32-b03e-64adc0be888a",
+          "lokalni": "data/vua/582/582-02-plany-b-s-2-dolni-patro-horni-patro-rezy-plan-vykopu/0079.tif.pdf"
+        },
+        {
+          "nazev": "0080.tif.pdf",
+          "fileId": "655247f5-9ecb-49af-a5b0-7793073c7861",
+          "velikost": 3624845,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/655247f5-9ecb-49af-a5b0-7793073c7861",
+          "lokalni": "data/vua/582/582-02-plany-b-s-2-dolni-patro-horni-patro-rezy-plan-vykopu/0080.tif.pdf"
+        },
+        {
+          "nazev": "0081.tif.pdf",
+          "fileId": "91fb52f0-d3d8-4313-976e-b698c6605a13",
+          "velikost": 3397037,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/91fb52f0-d3d8-4313-976e-b698c6605a13",
+          "lokalni": "data/vua/582/582-02-plany-b-s-2-dolni-patro-horni-patro-rezy-plan-vykopu/0081.tif.pdf"
+        },
+        {
+          "nazev": "0082.tif.pdf",
+          "fileId": "fa287871-4da5-488f-894b-bc010369a91d",
+          "velikost": 3466105,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/fa287871-4da5-488f-894b-bc010369a91d",
+          "lokalni": "data/vua/582/582-02-plany-b-s-2-dolni-patro-horni-patro-rezy-plan-vykopu/0082.tif.pdf"
+        },
+        {
+          "nazev": "0083.tif.pdf",
+          "fileId": "f7c8f121-d613-470d-acac-5d96fa0ceff1",
+          "velikost": 3505388,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/f7c8f121-d613-470d-acac-5d96fa0ceff1",
+          "lokalni": "data/vua/582/582-02-plany-b-s-2-dolni-patro-horni-patro-rezy-plan-vykopu/0083.tif.pdf"
+        },
+        {
+          "nazev": "0083a.TIF.pdf",
+          "fileId": "c0c3e2b8-6f65-439a-b070-de66ebc1ab22",
+          "velikost": 2329127,
+          "stran": 2,
+          "url": "https://vuapraha.cz/badatelna/api/file/c0c3e2b8-6f65-439a-b070-de66ebc1ab22",
+          "lokalni": "data/vua/582/582-02-plany-b-s-2-dolni-patro-horni-patro-rezy-plan-vykopu/0083a.TIF.pdf"
+        },
+        {
+          "nazev": "0083b.TIF.pdf",
+          "fileId": "35db47b7-aca2-4c78-958d-1d72d6b7e586",
+          "velikost": 1951348,
+          "stran": 2,
+          "url": "https://vuapraha.cz/badatelna/api/file/35db47b7-aca2-4c78-958d-1d72d6b7e586",
+          "lokalni": "data/vua/582/582-02-plany-b-s-2-dolni-patro-horni-patro-rezy-plan-vykopu/0083b.TIF.pdf"
+        },
+        {
+          "nazev": "0083c.TIF.pdf",
+          "fileId": "7916a3c7-3072-43b4-9196-51256dea7fed",
+          "velikost": 2675659,
+          "stran": 2,
+          "url": "https://vuapraha.cz/badatelna/api/file/7916a3c7-3072-43b4-9196-51256dea7fed",
+          "lokalni": "data/vua/582/582-02-plany-b-s-2-dolni-patro-horni-patro-rezy-plan-vykopu/0083c.TIF.pdf"
+        },
+        {
+          "nazev": "0083d.TIF.pdf",
+          "fileId": "39cabe88-4459-4107-a7f7-17d59877cedc",
+          "velikost": 2693744,
+          "stran": 2,
+          "url": "https://vuapraha.cz/badatelna/api/file/39cabe88-4459-4107-a7f7-17d59877cedc",
+          "lokalni": "data/vua/582/582-02-plany-b-s-2-dolni-patro-horni-patro-rezy-plan-vykopu/0083d.TIF.pdf"
+        },
+        {
+          "nazev": "0083e.TIF.pdf",
+          "fileId": "3446737c-f558-4212-b887-c8e604c14001",
+          "velikost": 2445432,
+          "stran": 2,
+          "url": "https://vuapraha.cz/badatelna/api/file/3446737c-f558-4212-b887-c8e604c14001",
+          "lokalni": "data/vua/582/582-02-plany-b-s-2-dolni-patro-horni-patro-rezy-plan-vykopu/0083e.TIF.pdf"
+        },
+        {
+          "nazev": "0083f.TIF.pdf",
+          "fileId": "6d5e531c-ba05-4630-8f05-f6bd115a56ef",
+          "velikost": 2248739,
+          "stran": 2,
+          "url": "https://vuapraha.cz/badatelna/api/file/6d5e531c-ba05-4630-8f05-f6bd115a56ef",
+          "lokalni": "data/vua/582/582-02-plany-b-s-2-dolni-patro-horni-patro-rezy-plan-vykopu/0083f.TIF.pdf"
+        },
+        {
+          "nazev": "0083g.TIF.pdf",
+          "fileId": "7cc0a3b4-3b1c-420f-8e94-8d4b8adb8d9e",
+          "velikost": 2430394,
+          "stran": 2,
+          "url": "https://vuapraha.cz/badatelna/api/file/7cc0a3b4-3b1c-420f-8e94-8d4b8adb8d9e",
+          "lokalni": "data/vua/582/582-02-plany-b-s-2-dolni-patro-horni-patro-rezy-plan-vykopu/0083g.TIF.pdf"
+        },
+        {
+          "nazev": "0083h.TIF.pdf",
+          "fileId": "d12dc19d-c5df-4e91-abc3-1f1663f7ea61",
+          "velikost": 2324882,
+          "stran": 2,
+          "url": "https://vuapraha.cz/badatelna/api/file/d12dc19d-c5df-4e91-abc3-1f1663f7ea61",
+          "lokalni": "data/vua/582/582-02-plany-b-s-2-dolni-patro-horni-patro-rezy-plan-vykopu/0083h.TIF.pdf"
+        },
+        {
+          "nazev": "0084.tif.pdf",
+          "fileId": "5d57fca2-7de5-4da4-989b-799dfce8196d",
+          "velikost": 6120745,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/5d57fca2-7de5-4da4-989b-799dfce8196d",
+          "lokalni": "data/vua/582/582-02-plany-b-s-2-dolni-patro-horni-patro-rezy-plan-vykopu/0084.tif.pdf"
+        },
+        {
+          "nazev": "0085.tif.pdf",
+          "fileId": "c04a8bbc-0a70-470d-82dc-b9a8f998c76a",
+          "velikost": 7706610,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/c04a8bbc-0a70-470d-82dc-b9a8f998c76a",
+          "lokalni": "data/vua/582/582-02-plany-b-s-2-dolni-patro-horni-patro-rezy-plan-vykopu/0085.tif.pdf"
+        },
+        {
+          "nazev": "0086.tif.pdf",
+          "fileId": "8aa25c24-9773-448b-a660-78dd767805f2",
+          "velikost": 4041821,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/8aa25c24-9773-448b-a660-78dd767805f2",
+          "lokalni": "data/vua/582/582-02-plany-b-s-2-dolni-patro-horni-patro-rezy-plan-vykopu/0086.tif.pdf"
+        },
+        {
+          "nazev": "0087.tif.pdf",
+          "fileId": "c2b51f9e-1979-4fe3-ac5b-fff3af4d9c3f",
+          "velikost": 8513237,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/c2b51f9e-1979-4fe3-ac5b-fff3af4d9c3f",
+          "lokalni": "data/vua/582/582-02-plany-b-s-2-dolni-patro-horni-patro-rezy-plan-vykopu/0087.tif.pdf"
+        },
+        {
+          "nazev": "0088.tif.pdf",
+          "fileId": "20e51a09-5531-4ff6-acfa-20bf92edf675",
+          "velikost": 9996618,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/20e51a09-5531-4ff6-acfa-20bf92edf675",
+          "lokalni": "data/vua/582/582-02-plany-b-s-2-dolni-patro-horni-patro-rezy-plan-vykopu/0088.tif.pdf"
+        },
+        {
+          "nazev": "0089.tif.pdf",
+          "fileId": "320e665a-eec2-4a8d-b387-0c839789cb23",
+          "velikost": 5237140,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/320e665a-eec2-4a8d-b387-0c839789cb23",
+          "lokalni": "data/vua/582/582-02-plany-b-s-2-dolni-patro-horni-patro-rezy-plan-vykopu/0089.tif.pdf"
+        },
+        {
+          "nazev": "0090.tif.pdf",
+          "fileId": "f904e079-147b-43c3-a61e-11795ecb40f4",
+          "velikost": 5626796,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/f904e079-147b-43c3-a61e-11795ecb40f4",
+          "lokalni": "data/vua/582/582-02-plany-b-s-2-dolni-patro-horni-patro-rezy-plan-vykopu/0090.tif.pdf"
+        }
+      ]
+    },
+    {
+      "slug": "582-03-plany-b-s-3-dolni-patro-horni-patro-rezy-plan-vykopu",
+      "unitId": "d4fd07e6-c64f-48cd-8828-bb1baca82c54",
+      "url": "https://vuapraha.cz/badatelna/fondy/1/d4fd07e6-c64f-48cd-8828-bb1baca82c54",
+      "title": "Poř. č.: 3, Plány B - S 3 - dolní patro, horní patro, řezy, plán výkopu, plán střechy, rozváděcí potrubí, vodovodní instalace, strojovna ventilace, elektrická instalace",
+      "karton": "582",
+      "por": 3,
+      "velikost_meritka": 115.050255,
+      "citace": {
+        "instituce": "Vojenský historický archiv (VHA) — badatelna vuapraha.cz",
+        "fond": "Ředitelství opevňovacích prací (NAD 960)",
+        "karton": "582",
+        "jednotka": "Poř. č.: 3, Plány B - S 3 - dolní patro, horní patro, řezy, plán výkopu, plán střechy, rozváděcí potrubí, vodovodní instalace, strojovna ventilace, elektrická instalace"
+      },
+      "files": [
+        {
+          "nazev": "0092.tif.pdf",
+          "fileId": "8d63e366-9334-43e8-99a4-b425386860b1",
+          "velikost": 2153208,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/8d63e366-9334-43e8-99a4-b425386860b1",
+          "lokalni": "data/vua/582/582-03-plany-b-s-3-dolni-patro-horni-patro-rezy-plan-vykopu/0092.tif.pdf"
+        },
+        {
+          "nazev": "0093.tif.pdf",
+          "fileId": "35967c86-3624-4a1c-946b-7aa7e0474785",
+          "velikost": 3415926,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/35967c86-3624-4a1c-946b-7aa7e0474785",
+          "lokalni": "data/vua/582/582-03-plany-b-s-3-dolni-patro-horni-patro-rezy-plan-vykopu/0093.tif.pdf"
+        },
+        {
+          "nazev": "0094.tif.pdf",
+          "fileId": "80c95f09-50c5-44da-8127-56809f5b58f7",
+          "velikost": 3867782,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/80c95f09-50c5-44da-8127-56809f5b58f7",
+          "lokalni": "data/vua/582/582-03-plany-b-s-3-dolni-patro-horni-patro-rezy-plan-vykopu/0094.tif.pdf"
+        },
+        {
+          "nazev": "0095.tif.pdf",
+          "fileId": "67e6952b-5865-41e5-bd43-e3a22303eaf3",
+          "velikost": 3578500,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/67e6952b-5865-41e5-bd43-e3a22303eaf3",
+          "lokalni": "data/vua/582/582-03-plany-b-s-3-dolni-patro-horni-patro-rezy-plan-vykopu/0095.tif.pdf"
+        },
+        {
+          "nazev": "0096.tif.pdf",
+          "fileId": "7e00bf20-3d88-4d60-b831-72e71d2ddacc",
+          "velikost": 3648357,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/7e00bf20-3d88-4d60-b831-72e71d2ddacc",
+          "lokalni": "data/vua/582/582-03-plany-b-s-3-dolni-patro-horni-patro-rezy-plan-vykopu/0096.tif.pdf"
+        },
+        {
+          "nazev": "0097.tif.pdf",
+          "fileId": "fc0de83b-2119-4e70-bef4-f79d84fadfb5",
+          "velikost": 3353379,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/fc0de83b-2119-4e70-bef4-f79d84fadfb5",
+          "lokalni": "data/vua/582/582-03-plany-b-s-3-dolni-patro-horni-patro-rezy-plan-vykopu/0097.tif.pdf"
+        },
+        {
+          "nazev": "0098.tif.pdf",
+          "fileId": "bf134cb1-d601-4b80-b773-f87ebecccbe6",
+          "velikost": 3431547,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/bf134cb1-d601-4b80-b773-f87ebecccbe6",
+          "lokalni": "data/vua/582/582-03-plany-b-s-3-dolni-patro-horni-patro-rezy-plan-vykopu/0098.tif.pdf"
+        },
+        {
+          "nazev": "0099.tif.pdf",
+          "fileId": "b323a6b1-43fb-413e-9b84-98db2b991ba9",
+          "velikost": 3576674,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/b323a6b1-43fb-413e-9b84-98db2b991ba9",
+          "lokalni": "data/vua/582/582-03-plany-b-s-3-dolni-patro-horni-patro-rezy-plan-vykopu/0099.tif.pdf"
+        },
+        {
+          "nazev": "0100.tif.pdf",
+          "fileId": "e807d538-3958-4cbf-af43-e5655e584462",
+          "velikost": 3177072,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/e807d538-3958-4cbf-af43-e5655e584462",
+          "lokalni": "data/vua/582/582-03-plany-b-s-3-dolni-patro-horni-patro-rezy-plan-vykopu/0100.tif.pdf"
+        },
+        {
+          "nazev": "0100a.TIF.pdf",
+          "fileId": "ade815e9-73ca-4bc9-8cba-79db6628fdcd",
+          "velikost": 2232557,
+          "stran": 2,
+          "url": "https://vuapraha.cz/badatelna/api/file/ade815e9-73ca-4bc9-8cba-79db6628fdcd",
+          "lokalni": "data/vua/582/582-03-plany-b-s-3-dolni-patro-horni-patro-rezy-plan-vykopu/0100a.TIF.pdf"
+        },
+        {
+          "nazev": "0100b.TIF.pdf",
+          "fileId": "1d0e33b1-e783-4a99-9274-f2c5aa0924be",
+          "velikost": 2928140,
+          "stran": 2,
+          "url": "https://vuapraha.cz/badatelna/api/file/1d0e33b1-e783-4a99-9274-f2c5aa0924be",
+          "lokalni": "data/vua/582/582-03-plany-b-s-3-dolni-patro-horni-patro-rezy-plan-vykopu/0100b.TIF.pdf"
+        },
+        {
+          "nazev": "0100c.TIF.pdf",
+          "fileId": "465de731-6851-44ff-adab-6d02f2e7091c",
+          "velikost": 2756826,
+          "stran": 2,
+          "url": "https://vuapraha.cz/badatelna/api/file/465de731-6851-44ff-adab-6d02f2e7091c",
+          "lokalni": "data/vua/582/582-03-plany-b-s-3-dolni-patro-horni-patro-rezy-plan-vykopu/0100c.TIF.pdf"
+        },
+        {
+          "nazev": "0100d.TIF.pdf",
+          "fileId": "a0acb948-f698-42de-b5cd-3018703f423f",
+          "velikost": 2490014,
+          "stran": 2,
+          "url": "https://vuapraha.cz/badatelna/api/file/a0acb948-f698-42de-b5cd-3018703f423f",
+          "lokalni": "data/vua/582/582-03-plany-b-s-3-dolni-patro-horni-patro-rezy-plan-vykopu/0100d.TIF.pdf"
+        },
+        {
+          "nazev": "0100e.tif.pdf",
+          "fileId": "ddaafb76-b40d-4a3b-8bdf-56d6edaf6aa5",
+          "velikost": 2677900,
+          "stran": 2,
+          "url": "https://vuapraha.cz/badatelna/api/file/ddaafb76-b40d-4a3b-8bdf-56d6edaf6aa5",
+          "lokalni": "data/vua/582/582-03-plany-b-s-3-dolni-patro-horni-patro-rezy-plan-vykopu/0100e.tif.pdf"
+        },
+        {
+          "nazev": "0100f.TIF.pdf",
+          "fileId": "b933c4bd-3c97-4b8a-b85f-12f71cf6b6c1",
+          "velikost": 2540649,
+          "stran": 2,
+          "url": "https://vuapraha.cz/badatelna/api/file/b933c4bd-3c97-4b8a-b85f-12f71cf6b6c1",
+          "lokalni": "data/vua/582/582-03-plany-b-s-3-dolni-patro-horni-patro-rezy-plan-vykopu/0100f.TIF.pdf"
+        },
+        {
+          "nazev": "0100g.tif.pdf",
+          "fileId": "f4096a3c-4225-4340-a32b-655c51d0ad17",
+          "velikost": 2375408,
+          "stran": 2,
+          "url": "https://vuapraha.cz/badatelna/api/file/f4096a3c-4225-4340-a32b-655c51d0ad17",
+          "lokalni": "data/vua/582/582-03-plany-b-s-3-dolni-patro-horni-patro-rezy-plan-vykopu/0100g.tif.pdf"
+        },
+        {
+          "nazev": "0101.tif.pdf",
+          "fileId": "cc3f3d27-c815-4bfa-bd17-169dd703b214",
+          "velikost": 7212591,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/cc3f3d27-c815-4bfa-bd17-169dd703b214",
+          "lokalni": "data/vua/582/582-03-plany-b-s-3-dolni-patro-horni-patro-rezy-plan-vykopu/0101.tif.pdf"
+        },
+        {
+          "nazev": "0102.tif.pdf",
+          "fileId": "fd15ce7e-d9c3-4943-8f80-ec6d5fffe83f",
+          "velikost": 8313863,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/fd15ce7e-d9c3-4943-8f80-ec6d5fffe83f",
+          "lokalni": "data/vua/582/582-03-plany-b-s-3-dolni-patro-horni-patro-rezy-plan-vykopu/0102.tif.pdf"
+        },
+        {
+          "nazev": "0103.tif.pdf",
+          "fileId": "bf685c45-df01-404f-9841-61d7bde30989",
+          "velikost": 6105784,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/bf685c45-df01-404f-9841-61d7bde30989",
+          "lokalni": "data/vua/582/582-03-plany-b-s-3-dolni-patro-horni-patro-rezy-plan-vykopu/0103.tif.pdf"
+        },
+        {
+          "nazev": "0104.tif.pdf",
+          "fileId": "5ff19aa4-9f6d-4fd4-8de8-ce24bd9dd45e",
+          "velikost": 4528349,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/5ff19aa4-9f6d-4fd4-8de8-ce24bd9dd45e",
+          "lokalni": "data/vua/582/582-03-plany-b-s-3-dolni-patro-horni-patro-rezy-plan-vykopu/0104.tif.pdf"
+        },
+        {
+          "nazev": "0105.tif.pdf",
+          "fileId": "aeb45d0c-633e-4f32-9189-b88356cd1887",
+          "velikost": 8099634,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/aeb45d0c-633e-4f32-9189-b88356cd1887",
+          "lokalni": "data/vua/582/582-03-plany-b-s-3-dolni-patro-horni-patro-rezy-plan-vykopu/0105.tif.pdf"
+        },
+        {
+          "nazev": "0106.tif.pdf",
+          "fileId": "da815a34-c3b7-48de-8751-26eda97565a0",
+          "velikost": 9027712,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/da815a34-c3b7-48de-8751-26eda97565a0",
+          "lokalni": "data/vua/582/582-03-plany-b-s-3-dolni-patro-horni-patro-rezy-plan-vykopu/0106.tif.pdf"
+        },
+        {
+          "nazev": "0107.tif.pdf",
+          "fileId": "d0cdb84e-d7cb-4284-aa30-bc908998a3db",
+          "velikost": 5510007,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/d0cdb84e-d7cb-4284-aa30-bc908998a3db",
+          "lokalni": "data/vua/582/582-03-plany-b-s-3-dolni-patro-horni-patro-rezy-plan-vykopu/0107.tif.pdf"
+        },
+        {
+          "nazev": "0108.tif.pdf",
+          "fileId": "90252a8c-4932-41c2-b475-266c451a720b",
+          "velikost": 6722843,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/90252a8c-4932-41c2-b475-266c451a720b",
+          "lokalni": "data/vua/582/582-03-plany-b-s-3-dolni-patro-horni-patro-rezy-plan-vykopu/0108.tif.pdf"
+        },
+        {
+          "nazev": "0109.tif.pdf",
+          "fileId": "4eb1e820-8af3-45b6-890d-0c922cd61504",
+          "velikost": 5390013,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/4eb1e820-8af3-45b6-890d-0c922cd61504",
+          "lokalni": "data/vua/582/582-03-plany-b-s-3-dolni-patro-horni-patro-rezy-plan-vykopu/0109.tif.pdf"
+        },
+        {
+          "nazev": "0110.tif.pdf",
+          "fileId": "df47c34d-c1e2-4cad-a954-a0fb3a63a632",
+          "velikost": 5935520,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/df47c34d-c1e2-4cad-a954-a0fb3a63a632",
+          "lokalni": "data/vua/582/582-03-plany-b-s-3-dolni-patro-horni-patro-rezy-plan-vykopu/0110.tif.pdf"
+        }
+      ]
+    },
+    {
+      "slug": "582-04-plany-b-s-4-dolni-patro-horni-patro-rezy-elektricka-",
+      "unitId": "730d88c3-16b8-4e78-99ef-c2ed082f4d78",
+      "url": "https://vuapraha.cz/badatelna/fondy/1/730d88c3-16b8-4e78-99ef-c2ed082f4d78",
+      "title": "Poř. č.: 4, Plány B - S 4 - dolní patro, horní patro, řezy, elektrická instalace, střecha, oprava KOT v polygonu, vodovodní instalace, rozváděcí potrubí, strojovna - ventilace",
+      "karton": "582",
+      "por": 4,
+      "velikost_meritka": 111.049008,
+      "citace": {
+        "instituce": "Vojenský historický archiv (VHA) — badatelna vuapraha.cz",
+        "fond": "Ředitelství opevňovacích prací (NAD 960)",
+        "karton": "582",
+        "jednotka": "Poř. č.: 4, Plány B - S 4 - dolní patro, horní patro, řezy, elektrická instalace, střecha, oprava KOT v polygonu, vodovodní instalace, rozváděcí potrubí, strojovna - ventilace"
+      },
+      "files": [
+        {
+          "nazev": "0112.tif.pdf",
+          "fileId": "3dfc252f-0fdf-433f-80e7-ce9cd31e815b",
+          "velikost": 2179884,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/3dfc252f-0fdf-433f-80e7-ce9cd31e815b",
+          "lokalni": "data/vua/582/582-04-plany-b-s-4-dolni-patro-horni-patro-rezy-elektricka-/0112.tif.pdf"
+        },
+        {
+          "nazev": "0113.tif.pdf",
+          "fileId": "77ef6a3c-92b2-4af6-a32c-88f0252f1edc",
+          "velikost": 3512402,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/77ef6a3c-92b2-4af6-a32c-88f0252f1edc",
+          "lokalni": "data/vua/582/582-04-plany-b-s-4-dolni-patro-horni-patro-rezy-elektricka-/0113.tif.pdf"
+        },
+        {
+          "nazev": "0114.tif.pdf",
+          "fileId": "99681b7d-e72b-4787-9f86-77b7532126eb",
+          "velikost": 3367520,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/99681b7d-e72b-4787-9f86-77b7532126eb",
+          "lokalni": "data/vua/582/582-04-plany-b-s-4-dolni-patro-horni-patro-rezy-elektricka-/0114.tif.pdf"
+        },
+        {
+          "nazev": "0115.tif.pdf",
+          "fileId": "b5eaaf2a-f05b-4a8b-8068-08f6aec0e035",
+          "velikost": 3668001,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/b5eaaf2a-f05b-4a8b-8068-08f6aec0e035",
+          "lokalni": "data/vua/582/582-04-plany-b-s-4-dolni-patro-horni-patro-rezy-elektricka-/0115.tif.pdf"
+        },
+        {
+          "nazev": "0116.tif.pdf",
+          "fileId": "9fe748a0-8191-438c-8087-e9f59a848000",
+          "velikost": 3674712,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/9fe748a0-8191-438c-8087-e9f59a848000",
+          "lokalni": "data/vua/582/582-04-plany-b-s-4-dolni-patro-horni-patro-rezy-elektricka-/0116.tif.pdf"
+        },
+        {
+          "nazev": "0117.tif.pdf",
+          "fileId": "5883dec5-0a68-40d3-85c7-3b4a2bb51bd2",
+          "velikost": 3608214,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/5883dec5-0a68-40d3-85c7-3b4a2bb51bd2",
+          "lokalni": "data/vua/582/582-04-plany-b-s-4-dolni-patro-horni-patro-rezy-elektricka-/0117.tif.pdf"
+        },
+        {
+          "nazev": "0118.tif.pdf",
+          "fileId": "5cd30fc0-42ce-4b7d-84db-dcba0a33cc71",
+          "velikost": 3913708,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/5cd30fc0-42ce-4b7d-84db-dcba0a33cc71",
+          "lokalni": "data/vua/582/582-04-plany-b-s-4-dolni-patro-horni-patro-rezy-elektricka-/0118.tif.pdf"
+        },
+        {
+          "nazev": "0118a.tif.pdf",
+          "fileId": "8a1b33f8-cfa9-444b-976b-d2d5bf594a7a",
+          "velikost": 3111555,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/8a1b33f8-cfa9-444b-976b-d2d5bf594a7a",
+          "lokalni": "data/vua/582/582-04-plany-b-s-4-dolni-patro-horni-patro-rezy-elektricka-/0118a.tif.pdf"
+        },
+        {
+          "nazev": "0119.tif.pdf",
+          "fileId": "01dbd1f0-2065-4d34-a22b-d87f18cd5646",
+          "velikost": 3533576,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/01dbd1f0-2065-4d34-a22b-d87f18cd5646",
+          "lokalni": "data/vua/582/582-04-plany-b-s-4-dolni-patro-horni-patro-rezy-elektricka-/0119.tif.pdf"
+        },
+        {
+          "nazev": "0120.tif.pdf",
+          "fileId": "86fd26ce-6309-4a8b-8244-9d3c660a4fd4",
+          "velikost": 3536592,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/86fd26ce-6309-4a8b-8244-9d3c660a4fd4",
+          "lokalni": "data/vua/582/582-04-plany-b-s-4-dolni-patro-horni-patro-rezy-elektricka-/0120.tif.pdf"
+        },
+        {
+          "nazev": "0121.tif.pdf",
+          "fileId": "09ec3cea-1883-43eb-b43c-ce697c5a1c73",
+          "velikost": 4902265,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/09ec3cea-1883-43eb-b43c-ce697c5a1c73",
+          "lokalni": "data/vua/582/582-04-plany-b-s-4-dolni-patro-horni-patro-rezy-elektricka-/0121.tif.pdf"
+        },
+        {
+          "nazev": "0121a.TIF.pdf",
+          "fileId": "9a253c8f-7b9c-4471-a5d5-11d553d2f524",
+          "velikost": 3216568,
+          "stran": 2,
+          "url": "https://vuapraha.cz/badatelna/api/file/9a253c8f-7b9c-4471-a5d5-11d553d2f524",
+          "lokalni": "data/vua/582/582-04-plany-b-s-4-dolni-patro-horni-patro-rezy-elektricka-/0121a.TIF.pdf"
+        },
+        {
+          "nazev": "0121b.TIF.pdf",
+          "fileId": "b660eca4-38b5-4db8-b88a-e2356f90704a",
+          "velikost": 2590608,
+          "stran": 2,
+          "url": "https://vuapraha.cz/badatelna/api/file/b660eca4-38b5-4db8-b88a-e2356f90704a",
+          "lokalni": "data/vua/582/582-04-plany-b-s-4-dolni-patro-horni-patro-rezy-elektricka-/0121b.TIF.pdf"
+        },
+        {
+          "nazev": "0121c.TIF.pdf",
+          "fileId": "7206f6e2-9ae6-4b7d-9225-3a4af175266d",
+          "velikost": 2430654,
+          "stran": 2,
+          "url": "https://vuapraha.cz/badatelna/api/file/7206f6e2-9ae6-4b7d-9225-3a4af175266d",
+          "lokalni": "data/vua/582/582-04-plany-b-s-4-dolni-patro-horni-patro-rezy-elektricka-/0121c.TIF.pdf"
+        },
+        {
+          "nazev": "0121d.TIF.pdf",
+          "fileId": "9c9a422b-3b8c-43d3-b5c1-5138a0bafb29",
+          "velikost": 2392091,
+          "stran": 2,
+          "url": "https://vuapraha.cz/badatelna/api/file/9c9a422b-3b8c-43d3-b5c1-5138a0bafb29",
+          "lokalni": "data/vua/582/582-04-plany-b-s-4-dolni-patro-horni-patro-rezy-elektricka-/0121d.TIF.pdf"
+        },
+        {
+          "nazev": "0121e.TIF.pdf",
+          "fileId": "2f5fcfc6-b56e-486b-b0d9-f664917496c1",
+          "velikost": 2979731,
+          "stran": 2,
+          "url": "https://vuapraha.cz/badatelna/api/file/2f5fcfc6-b56e-486b-b0d9-f664917496c1",
+          "lokalni": "data/vua/582/582-04-plany-b-s-4-dolni-patro-horni-patro-rezy-elektricka-/0121e.TIF.pdf"
+        },
+        {
+          "nazev": "0121f.TIF.pdf",
+          "fileId": "d378cee9-202a-4d4c-9f1f-4e7d6131220f",
+          "velikost": 2481118,
+          "stran": 2,
+          "url": "https://vuapraha.cz/badatelna/api/file/d378cee9-202a-4d4c-9f1f-4e7d6131220f",
+          "lokalni": "data/vua/582/582-04-plany-b-s-4-dolni-patro-horni-patro-rezy-elektricka-/0121f.TIF.pdf"
+        },
+        {
+          "nazev": "0121g.TIF.pdf",
+          "fileId": "9a13e929-6f66-4a69-98ec-3dd6ccb3f811",
+          "velikost": 2671780,
+          "stran": 2,
+          "url": "https://vuapraha.cz/badatelna/api/file/9a13e929-6f66-4a69-98ec-3dd6ccb3f811",
+          "lokalni": "data/vua/582/582-04-plany-b-s-4-dolni-patro-horni-patro-rezy-elektricka-/0121g.TIF.pdf"
+        },
+        {
+          "nazev": "0122.tif.pdf",
+          "fileId": "19b18eb5-afbc-4950-b0d1-91cb8af303e3",
+          "velikost": 1858482,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/19b18eb5-afbc-4950-b0d1-91cb8af303e3",
+          "lokalni": "data/vua/582/582-04-plany-b-s-4-dolni-patro-horni-patro-rezy-elektricka-/0122.tif.pdf"
+        },
+        {
+          "nazev": "0123.tif.pdf",
+          "fileId": "44cfc7ed-f61e-4874-8213-ae7644d39314",
+          "velikost": 6501384,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/44cfc7ed-f61e-4874-8213-ae7644d39314",
+          "lokalni": "data/vua/582/582-04-plany-b-s-4-dolni-patro-horni-patro-rezy-elektricka-/0123.tif.pdf"
+        },
+        {
+          "nazev": "0124.tif.pdf",
+          "fileId": "21b229b8-99d1-4a09-88d4-de807ed42876",
+          "velikost": 5606418,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/21b229b8-99d1-4a09-88d4-de807ed42876",
+          "lokalni": "data/vua/582/582-04-plany-b-s-4-dolni-patro-horni-patro-rezy-elektricka-/0124.tif.pdf"
+        },
+        {
+          "nazev": "0125.tif.pdf",
+          "fileId": "c4bf318b-2828-4f35-a46a-e3aebfbcdbdb",
+          "velikost": 5343076,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/c4bf318b-2828-4f35-a46a-e3aebfbcdbdb",
+          "lokalni": "data/vua/582/582-04-plany-b-s-4-dolni-patro-horni-patro-rezy-elektricka-/0125.tif.pdf"
+        },
+        {
+          "nazev": "0126.tif.pdf",
+          "fileId": "e2f97b79-5ac9-4aac-b318-0b5b2340ce9c",
+          "velikost": 4888001,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/e2f97b79-5ac9-4aac-b318-0b5b2340ce9c",
+          "lokalni": "data/vua/582/582-04-plany-b-s-4-dolni-patro-horni-patro-rezy-elektricka-/0126.tif.pdf"
+        },
+        {
+          "nazev": "0127.tif.pdf",
+          "fileId": "d30da48e-daaf-4f0c-a49f-b5f1661934be",
+          "velikost": 4463504,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/d30da48e-daaf-4f0c-a49f-b5f1661934be",
+          "lokalni": "data/vua/582/582-04-plany-b-s-4-dolni-patro-horni-patro-rezy-elektricka-/0127.tif.pdf"
+        },
+        {
+          "nazev": "0128.tif.pdf",
+          "fileId": "f189bccf-b562-4bb9-ae2f-adf9671cbc1d",
+          "velikost": 6285848,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/f189bccf-b562-4bb9-ae2f-adf9671cbc1d",
+          "lokalni": "data/vua/582/582-04-plany-b-s-4-dolni-patro-horni-patro-rezy-elektricka-/0128.tif.pdf"
+        },
+        {
+          "nazev": "0129.tif.pdf",
+          "fileId": "d070832d-ea2c-4f31-8003-65b39f6abdfc",
+          "velikost": 8880490,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/d070832d-ea2c-4f31-8003-65b39f6abdfc",
+          "lokalni": "data/vua/582/582-04-plany-b-s-4-dolni-patro-horni-patro-rezy-elektricka-/0129.tif.pdf"
+        },
+        {
+          "nazev": "0130.tif.pdf",
+          "fileId": "79d46b99-7a6e-422a-827f-9245d6a7e5a7",
+          "velikost": 9450826,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/79d46b99-7a6e-422a-827f-9245d6a7e5a7",
+          "lokalni": "data/vua/582/582-04-plany-b-s-4-dolni-patro-horni-patro-rezy-elektricka-/0130.tif.pdf"
+        }
+      ]
+    },
+    {
+      "slug": "582-05-plany-b-s-5-ventilacni-zarizeni-rezy-pudorysy-utesne",
+      "unitId": "f1c66821-76a4-4e27-a9ce-c9dfe0c5f8a5",
+      "url": "https://vuapraha.cz/badatelna/fondy/1/f1c66821-76a4-4e27-a9ce-c9dfe0c5f8a5",
+      "title": "Poř. č.: 5, Plány B - S 5 - ventilační zařízení, řezy, půdorysy, utěsnění dveří",
+      "karton": "582",
+      "por": 5,
+      "velikost_meritka": 75.460693,
+      "citace": {
+        "instituce": "Vojenský historický archiv (VHA) — badatelna vuapraha.cz",
+        "fond": "Ředitelství opevňovacích prací (NAD 960)",
+        "karton": "582",
+        "jednotka": "Poř. č.: 5, Plány B - S 5 - ventilační zařízení, řezy, půdorysy, utěsnění dveří"
+      },
+      "files": [
+        {
+          "nazev": "0132.tif.pdf",
+          "fileId": "1b617b54-5ad2-45e3-838c-0069e9a12134",
+          "velikost": 2152109,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/1b617b54-5ad2-45e3-838c-0069e9a12134",
+          "lokalni": "data/vua/582/582-05-plany-b-s-5-ventilacni-zarizeni-rezy-pudorysy-utesne/0132.tif.pdf"
+        },
+        {
+          "nazev": "0133.tif.pdf",
+          "fileId": "1c4485d4-645f-4d9e-8edf-db2a3a273223",
+          "velikost": 5573115,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/1c4485d4-645f-4d9e-8edf-db2a3a273223",
+          "lokalni": "data/vua/582/582-05-plany-b-s-5-ventilacni-zarizeni-rezy-pudorysy-utesne/0133.tif.pdf"
+        },
+        {
+          "nazev": "0134.tif.pdf",
+          "fileId": "c175c17c-b484-4478-bc68-f2968a139c33",
+          "velikost": 5415800,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/c175c17c-b484-4478-bc68-f2968a139c33",
+          "lokalni": "data/vua/582/582-05-plany-b-s-5-ventilacni-zarizeni-rezy-pudorysy-utesne/0134.tif.pdf"
+        },
+        {
+          "nazev": "0135.tif.pdf",
+          "fileId": "7d0b6873-95d9-4788-ac3a-86ef7cb7d3fe",
+          "velikost": 9254588,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/7d0b6873-95d9-4788-ac3a-86ef7cb7d3fe",
+          "lokalni": "data/vua/582/582-05-plany-b-s-5-ventilacni-zarizeni-rezy-pudorysy-utesne/0135.tif.pdf"
+        },
+        {
+          "nazev": "0136.tif.pdf",
+          "fileId": "a07d8f5b-82da-44b2-83e7-9ae108ffbc2b",
+          "velikost": 4884001,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/a07d8f5b-82da-44b2-83e7-9ae108ffbc2b",
+          "lokalni": "data/vua/582/582-05-plany-b-s-5-ventilacni-zarizeni-rezy-pudorysy-utesne/0136.tif.pdf"
+        },
+        {
+          "nazev": "0137.tif.pdf",
+          "fileId": "3a322fa0-7a67-4807-b355-6ad32d9485f3",
+          "velikost": 6626875,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/3a322fa0-7a67-4807-b355-6ad32d9485f3",
+          "lokalni": "data/vua/582/582-05-plany-b-s-5-ventilacni-zarizeni-rezy-pudorysy-utesne/0137.tif.pdf"
+        },
+        {
+          "nazev": "0138.tif.pdf",
+          "fileId": "00ac3a9a-10d8-4642-8aba-52cbbf17348b",
+          "velikost": 4742791,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/00ac3a9a-10d8-4642-8aba-52cbbf17348b",
+          "lokalni": "data/vua/582/582-05-plany-b-s-5-ventilacni-zarizeni-rezy-pudorysy-utesne/0138.tif.pdf"
+        },
+        {
+          "nazev": "0138a.tif.pdf",
+          "fileId": "9dfc0eb0-6fd3-42cf-bc9c-92006f411ec7",
+          "velikost": 1572543,
+          "stran": 2,
+          "url": "https://vuapraha.cz/badatelna/api/file/9dfc0eb0-6fd3-42cf-bc9c-92006f411ec7",
+          "lokalni": "data/vua/582/582-05-plany-b-s-5-ventilacni-zarizeni-rezy-pudorysy-utesne/0138a.tif.pdf"
+        },
+        {
+          "nazev": "0138b.tif.pdf",
+          "fileId": "541fecc9-cd57-4a30-b678-f1176fb834f7",
+          "velikost": 1394428,
+          "stran": 2,
+          "url": "https://vuapraha.cz/badatelna/api/file/541fecc9-cd57-4a30-b678-f1176fb834f7",
+          "lokalni": "data/vua/582/582-05-plany-b-s-5-ventilacni-zarizeni-rezy-pudorysy-utesne/0138b.tif.pdf"
+        },
+        {
+          "nazev": "0139.tif.pdf",
+          "fileId": "1db6a65d-1193-4643-aa20-b95ea761debe",
+          "velikost": 5383605,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/1db6a65d-1193-4643-aa20-b95ea761debe",
+          "lokalni": "data/vua/582/582-05-plany-b-s-5-ventilacni-zarizeni-rezy-pudorysy-utesne/0139.tif.pdf"
+        },
+        {
+          "nazev": "0139a.tif.pdf",
+          "fileId": "6de1b79e-2fc4-4cd6-9056-c6b3cd3038e0",
+          "velikost": 1374933,
+          "stran": 2,
+          "url": "https://vuapraha.cz/badatelna/api/file/6de1b79e-2fc4-4cd6-9056-c6b3cd3038e0",
+          "lokalni": "data/vua/582/582-05-plany-b-s-5-ventilacni-zarizeni-rezy-pudorysy-utesne/0139a.tif.pdf"
+        },
+        {
+          "nazev": "0140.tif.pdf",
+          "fileId": "7a24f89e-9af2-4b0d-aeb6-a3caad952e31",
+          "velikost": 5885690,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/7a24f89e-9af2-4b0d-aeb6-a3caad952e31",
+          "lokalni": "data/vua/582/582-05-plany-b-s-5-ventilacni-zarizeni-rezy-pudorysy-utesne/0140.tif.pdf"
+        },
+        {
+          "nazev": "0141.tif.pdf",
+          "fileId": "37db9c81-4fc6-4314-a5fb-9d92be20db33",
+          "velikost": 7283095,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/37db9c81-4fc6-4314-a5fb-9d92be20db33",
+          "lokalni": "data/vua/582/582-05-plany-b-s-5-ventilacni-zarizeni-rezy-pudorysy-utesne/0141.tif.pdf"
+        },
+        {
+          "nazev": "0142.tif.pdf",
+          "fileId": "85c7da56-9124-48df-afb1-a73ae80e1b20",
+          "velikost": 9535816,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/85c7da56-9124-48df-afb1-a73ae80e1b20",
+          "lokalni": "data/vua/582/582-05-plany-b-s-5-ventilacni-zarizeni-rezy-pudorysy-utesne/0142.tif.pdf"
+        },
+        {
+          "nazev": "0143.tif.pdf",
+          "fileId": "4319d33e-0a81-44fa-b7e3-a44c035e0462",
+          "velikost": 4381304,
+          "stran": 1,
+          "url": "https://vuapraha.cz/badatelna/api/file/4319d33e-0a81-44fa-b7e3-a44c035e0462",
+          "lokalni": "data/vua/582/582-05-plany-b-s-5-ventilacni-zarizeni-rezy-pudorysy-utesne/0143.tif.pdf"
+        }
+      ]
+    }
+  ]
+}
