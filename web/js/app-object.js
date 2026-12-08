@@ -94,6 +94,15 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
   // STATE for A-180 Parametric Engine
   // =====================================================================
   const state = structuredClone(DEFAULT_OPTIONS);
+  // Parametry varianty z karty (SSOT VARIANTY_A): angleDeg, faceWidthM, depthM [DENK]
+  // crewPlaced=false → osádka se NEUMÍŠTÍ (pozice validovány jen pro A-180; TODO Vilda 8.12.2026)
+  if (objData && objData.generator) {
+    const g = objData.generator;
+    if (Number.isFinite(Number(g.angleDeg))) state.angleDeg = Math.round(Number(g.angleDeg));
+    if (Number.isFinite(Number(g.faceWidthM))) state.faceWidthM = Number(g.faceWidthM);
+    if (Number.isFinite(Number(g.depthM))) state.depthM = Number(g.depthM);
+    if (g.crewPlaced === false) state.equipment.crew = false;
+  }
   if (qp.get('scale')) state.scaleDenom = Math.max(5, Number(qp.get('scale')) || 87);
   if (qp.get('prov') === 'Z') state.provedeni = 'Z';
   if (qp.get('mode') === 'exterior') state.mode = 'exterior';
