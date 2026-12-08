@@ -77,16 +77,16 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
     return;
   }
 
-  // --- Poctivá poznámka: kromě délky čela/hloubky zatím všem variantám zůstává půdorys A-180 ---
-  // Lom čela = rozevření střílen (různé od 180°) se implementuje až z čtení generálních plánů [KST].
+  // Lom čela implementován v SSOT (lo37-a.js, [KST 8.12.2026]) — banner zmizel; info o půdorysu:
   {
     const gAng = Number(objData.generator && objData.generator.angleDeg);
     if (Number.isFinite(gAng) && gAng !== 180) {
-      const warn = document.createElement('div');
-      warn.style.cssText = 'margin:10px 0;padding:10px 14px;border:1px solid #b8860b;background:#2b230a;color:#ffd66e;border-radius:8px;font-size:.9rem';
-      warn.innerHTML = `⚠ <b>3D model této varianty zatím zachovává půdorys A-180</b> (střílny v jedné ose). Lom čela dle rozevření A-${Math.round(gAng)}° bude implementován z generálních plánů [KST] — délka čela a hloubky odpovídají variantě.`;
+      const info = document.createElement('div');
+      info.style.cssText = 'margin:10px 0;padding:10px 14px;border:1px solid #4a6a8a;background:#10202f;color:#9ec8e8;border-radius:8px;font-size:.9rem';
+      const tilt = gAng === 160 ? 20 : (gAng - 180) / 2; // override A-160 dle [KST] (měřeno ≈±20°)
+      info.innerHTML = `ℹ <b>Půdorys dle [KST]</b>: lom čela dle rozevření A-${Math.round(gAng)}° je implementován (křídla ${Math.abs(tilt).toFixed(0)}°); délka čela a hloubky odpovídají variantě.`;
       const anchor = document.getElementById('scene-3d');
-      if (anchor) anchor.insertAdjacentElement('beforebegin', warn);
+      if (anchor) anchor.insertAdjacentElement('beforebegin', info);
     }
   }
 
