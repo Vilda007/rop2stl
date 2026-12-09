@@ -265,3 +265,56 @@ sekci NEMĚŘENY** (plány neposkytują výšky; vyžaduje A140Z/A160Z rezy).
 
 **Pozn. proveditelnosti:** výsledky jsou pixelové bez kalibrace délek; pro fúzi do SSOT je
 nutné číslicové potvrzení lomových kót na plánech (kandidátní pásma kót u lomů A200N/A220N).
+
+## Identita listů [KST] (9.12.2026, cron run 07:55)
+
+Účel: ověřit dle titulních bloků, na JAKÉM typu listu byla měřena §„Lom čela / rozevření v
+plánu" (22:45) — hlavně A-160 (hyp. ±10°, měřeno ≈±20°) a A-140 (NEZMĚŘENO). Metoda: pdftoppm
+120/300 dpi, crop titulního bloku (pravý dolní), čtení přes VLM (view_image); ručně psané
+tituly → nižší spolehlivost textu, hlavní slova (typ, lomený/zesílený, PŮDORYS/ŘEZY) se
+opakovaně potvrdila ve více průchodech. Číslicové kóty/členy: nečitelné detaily výslovně
+označeny, NEHÁDÁNO.
+
+| Soubor | Název výkresu (titulní blok) | Měřítko | Kreslil/kuš | Datum | Razítko/list. značka |
+|---|---|---|---|---|---|
+| A160Z_ll.pdf | **A-160 „lomený zesílený" PŮDORYS** (spodní slova čtena VLM jako „POLÍRNÍ/POLRNÍ PLAN" — s vysokou pravděpodobností PŮDORYS dle analogie A220N/A120N; poslední slovo NEPOTVRZENO číslicově) | 1:25 | por. Rosivač / čet. Pávek | 2.4.1938 | „PO 11", vedle bloku „ll.b" |
+| A200N_lp.pdf | **A-200 „lomený pravý" PŮDORYS** (totéž nejisté poslední slovo) | 1:25 | Šupík / Pávek | 31.3.1938 | „PO 11", vedle bloku „II.b" |
+| A220N.pdf | **A-220 PŮDORYS** — BEZ přívlastku (lomený/rovný na titulním bloku NEČTEN) | 1:25 | Nohovec Václav (×2 řádky) | 28.1.1937 | „PO 11", pozn. „11.b" |
+| A140Z_rezy.pdf | **A-140 „ZESÍLENÝ" ŘEZY** (řez 1-1′ + 11-11′; žádná ucelená půdorysná část) | 1:25 | (jméno NEČTENO) | 12.3.1937 | „PO / 12"(?), vedle bloku „11.b" |
+| A120N.pdf | **A-120 PŮDORYS** — BEZ přívlastku (lomený/rovný na titulním bloku NEČTEN) | 1:25 | Týnek (kreslil i tuš) | 22.1.1937 | „PO 11", vedle bloku „ll.b" |
+
+### Důsledky pro měření lomu čela (22:45)
+
+1. **A-160 ±20° bylo měřeno na listu „lomený zesílený"** — hypotéza potvrzena (názvem listu,
+   ne číslicemi). Měření ≈±20° NENÍ tedy „rovný" A-160. Vyhodnocení „A-160 NESPASOVÁNO s
+   hyp. ±(R−180)/2" zůstává, ale nyní s vysvětlením: úhel patří variantě LOMENÝ ZESÍLENÝ;
+   čelo ROVNÉHO A-160 zůstává NEZMĚŘENO (žádný rovný A-160 list k dispozici, viz níže).
+2. **A-200 ±10,4/11,1° měřeno na „lomený pravý"** — analogicky: úhel je potvrzen pro variantu
+   LOMENÝ PRAVÝ; shoda s hyp. ±10° (R=200) platí pro tuto variantu.
+3. A-220 (±20°) a A-120 (≈±30°): titulní bloky bez přívlastku → příslušnost varianty
+   NEURČENA z titulku; souborová konvence „N" nepotvrzena.
+4. Závěry 22:45 o shodě/neshodě vzorce platí dále; navíc nový otevřený problém: **kde je čelo
+   ROVNÝCH variant A-160/A-200?** — viz níže rovné soupravy [VUA].
+
+### Hledání A-140 ROVNÝ generální půdorys
+
+- A140Z_rezy.pdf: celý list (120 dpi, view) = ŘEZ 1-1′ + ŘEZ 11-11′ + tabulka typů A-120…A-220;
+  ucelený půdorys NENÍ — měření lomu čela A-140 z [KST] tímto listem NELZE.
+- [VUA] k572 rovné soupravy (index data/vua-plany-lo.json, karton 572, poř. 10–13, listy
+  2692–2759): vzorový přehled (60 dpi, view_image) —
+  `2692` = tit. obal „Souprava 47, A-140" s tabulkou značek (PO 11, PO 12, A 13–24; celkem
+  plánů 14, tabulky želez A-25 čís. 1–7) → **dokumentace bez generálního půdorysu**;
+  `2693` = ARMOVACÍ PLÁN vrstev a/b 1:25 (razítko, výkr. č. 139);
+  `2694` = armaturní plány vrstev c/d 1:25 („ART. plán", kopie č. 140);
+  `2695` = armaturní plány vrstev e/f/g 1:25 (kopie č. 139).
+- Závěr: **rovné A-140 soupravy k572-10..13 jsou opět armaturní dokumentace** (shodný charakter
+  s k571 — nález 8.12.); **generální půdorys A-140 rovný v [KST] ani v ověřeném vzorku [VUA]
+  k572-10..13 NENALEZEN.** Úhel lomu čela A-140 rovný ZŮSTÁVÁ NEZMĚŘENÝ (hyp. ±20° dle vzorce
+  (R−180)/2 = +20° zůstává NEPOTVRZENÁ). Pokud generální plány existují, mohou být mimo kartony
+  571/572 (nález 8.12. to naznačuje) — zkusit celo-fondové prohledání k574–575 obalů.
+
+### Limit
+VLM čtení ručně psaných titulů bez textové vrstvy; drobná slova (přívlastek u A220N/A120N,
+poslední slovo titulu na A160Z_ll/A200N_lp) NEČITELNÉ/NEPOTVRZENÉ — dále jen s vyššími dpi
+sceny (≥600) originálů, v cronu neřešeno. Měřit lom [KST] z A140Z_rezy se nepodařilo ani dnes —
+list půdorys neobsahuje.
