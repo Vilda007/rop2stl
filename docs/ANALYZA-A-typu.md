@@ -433,6 +433,11 @@ Metoda: zaplavění okolí a uzavřené plochy (`/tmp/a140/rooms_clean.py`); pop
 
 ## A-140 — OPRAVA čtení z 2710a (9.12.2026 11:20–12:00, main session; platí nad sekci „Přijatý model A-140 v1")
 
+**Stav (13:50, po rozhodnutí Vildy 9.12. 13:18):** „Ten půdorys je špatně. Přestaň pracovat
+na nových geometriích, zkusím najít lepší podklady." — plán v2 (ani v1) NIKDY nebyl nasazen (web
+vrací f4f8f7d-state, karta A-140 ukazuje půdorys A-180 s bannerem); čeká se na lepší podklady od
+ownera; žádné další práce na geometrii A-140/rodiny, dokud nepřijdou.
+
 **Proč:** výkres v1 z dopoledne měl osy střílen otočené o 70° špatně (model „osa kolmá na čelo křídla,
 křížová palba dopředu dovnitř"). Při kontrole před uložením se ukázalo, že tento směr vyvracejí oba
 prameny. Výkres v1 nebyl nasazen; je nahrazen „plánem jistoty" v2. Časy v nadpisu sekce výše jsou
