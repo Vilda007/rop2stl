@@ -8,7 +8,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
 
-import { computeA180Spec, SCALE_PRESETS, DEFAULT_OPTIONS } from './geometry/lo37-a.js';
+import { computeA180Spec, SCALE_PRESETS, DEFAULT_OPTIONS } from './geometry/lo37-a.js?v=202612090745';
 import { buildA180Model } from './mesh/a180-builder.js';
 import { meshToBinarySTL, triggerDownload } from './mesh/stl-exporter.js';
 import { renderPlanSVG, renderSection1SVG, renderSection2SVG } from './drawings/svg-a180.js';
@@ -82,9 +82,8 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
     const gAng = Number(objData.generator && objData.generator.angleDeg);
     if (Number.isFinite(gAng) && gAng !== 180) {
       const info = document.createElement('div');
-      info.style.cssText = 'margin:10px 0;padding:10px 14px;border:1px solid #4a6a8a;background:#10202f;color:#9ec8e8;border-radius:8px;font-size:.9rem';
-      const tilt = gAng === 160 ? 20 : (gAng - 180) / 2; // override A-160 dle [KST] (měřeno ≈±20°)
-      info.innerHTML = `ℹ <b>Půdorys dle [KST]</b>: lom čela dle rozevření A-${Math.round(gAng)}° je implementován (křídla ${Math.abs(tilt).toFixed(0)}°); délka čela a hloubky odpovídají variantě.`;
+      info.style.cssText = 'margin:10px 0;padding:10px 14px;border:1px solid #b8860b;background:#2b230a;color:#ffd66e;border-radius:8px;font-size:.9rem';
+      info.innerHTML = `⚠ <b>Půdorys modelu zatím odpovídá A-180</b> (osy střílen v jedné ose). Lom čela dle rozevření A-${Math.round(gAng)}° se implementuje jako rotace křídel — poté, co se z generálních plánů [KST] ověří identita listů a směr otáčení, aby osy střílen svíraly přesně A-${Math.round(gAng)}°. Délka čela a hloubka odpovídají variantě.`;
       const anchor = document.getElementById('scene-3d');
       if (anchor) anchor.insertAdjacentElement('beforebegin', info);
     }

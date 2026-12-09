@@ -48,9 +48,16 @@ export const VARIANTY_A = [
 ];
 
 // Lom čela / rozevření čela v plánu [KST] — viz docs/ANALYZA-A-typu.md sekci „Lom čela / rozevření v plánu [KST]".
-// frontWingTilt(R) = (R − 180)/2 [°], znaménko: R>180 → křídla rozevřená ven (proti nepříteli, +Y).
-// Ověření [KST]: A-200 ±10,4/11,1°, A-220 ±20,0°, A-120 ≈±30° POTVRZENO (magnitude);
-// A-160 měřeno ≈±20° → per-type override; A-140 NEZMĚŘENO (vzorec = −20°); A-180 rovné čelo (0°).
+// 9.12.2026 07:40 VYPNUTO (owner Vilda: karty A-140+ „půdorys je špatně, osy střílen jsou naproti sobě"):
+// 1) implementovaný SHEAR naklonil jen čelní hranu křídel — boční stěny uší (střílnové osy) se NEOTOČILY,
+//    osy střílen zůstávají 180° → geometrie nekonzistentní.
+// 2) Hodnota A-140 nemá měření (A140Z_rezy list je řezy); A-160 „±20°" pochází z listu A160Z_ll.pdf,
+//    který patrně patří LOMENÉ variantě (ll = lomený) — nutné ověřit razítka.
+// 3) Správná transformace = ROTACE celého křídla o pivotu (±halfWBody, 0), takže osa střílny křídla
+//    se otáčí stejně → úhel os střílen = R přesně (definice ownera 16:21 8.12.2026).
+// Čelo edge tilt při čisté rotaci křídla = (180−R)/2 — souhlas s [KST] měřením A-200 ±10–11°, A-220 ±20°,
+// A-120 ≈±30°. Směr otáčení (ven/dovnitř) čeká ověření z [DENK] buněk / rozítek A200N/A220N.
+// Funkce zůstává exportovaná (API stabilní) — vrací 0, dokud rotace není implementovaná a ověřená.
 export const FRONT_WING_TILT_OVERRIDES = { 160: 20.0 };
 
 export function frontWingTiltDeg(angleDeg) {
@@ -58,6 +65,7 @@ export function frontWingTiltDeg(angleDeg) {
   if (FRONT_WING_TILT_OVERRIDES[a] != null) return FRONT_WING_TILT_OVERRIDES[a];
   return ((a - 180) / 2) || 0;
 }
+export const LOM_DISABLED = true; // rotation-based lom not yet implemented/verified — do not apply
 
 // Konstanty řezu rodiny A [KST A140Z]
 export const REZ_A_CONSTANTS = {
@@ -147,7 +155,7 @@ export function computeA180Spec(userOpts = {}) {
   //     se v půdorysu stáčí o frontWingTilt(angleDeg) zrcadlově (chevron) — shear: ΔY = (|x|−halfWBody)·tan(tilt).
   //     Střední díl rovnoběžný s osou; A-180 → tilt=0 → bit-identický půdorys v14. Svislé posuny dílů
   //     zůstávají dle [DENK]/[KST] řezů (lom je čistě planární v půdorysu).
-  const wingTiltDeg = frontWingTiltDeg(angleDeg);
+  const wingTiltDeg = LOM_DISABLED ? 0 : frontWingTiltDeg(angleDeg); // 9.12. lom vypnut — čeká rotaci křídel ověřenou z [KST] (viz hlavička souboru)
   const wingTiltRad = (wingTiltDeg * Math.PI) / 180;
   const wingTiltTan = Math.tan(wingTiltRad);
 
