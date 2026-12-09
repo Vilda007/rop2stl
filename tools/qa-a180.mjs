@@ -192,6 +192,29 @@ fs.writeFileSync(path.join(outDir, 'a180-n-pudorys.svg'), svgPlan);
 fs.writeFileSync(path.join(outDir, 'a180-n-rez1.svg'), svgSec1);
 fs.writeFileSync(path.join(outDir, 'a180-n-rez2.svg'), svgSec2);
 
+// --- Issue #1: oblý násep jako SAMOSTATNÝ díl v obou režimech, nezávisle na trávě na stropu ---
+for (const mode of ['exterior', 'interior']) {
+  for (const [turf, mound] of [[true, false], [false, true], [true, true], [false, false]]) {
+    const spec = computeA180Spec({
+      provedeni: 'N', mode, scaleDenom: 87,
+      details: { embrasureSteps: true, grenadeChute: true, periscopes: true, roofCurb: true, roofPins: true, grassMound: turf, earthMound: mound, doorsGrille: false },
+    });
+    const { parts } = buildA180Model(spec);
+    const tag = `násep ${mode} tráva=${turf} násep=${mound}`;
+    assert(Boolean(parts.grass) === turf && Boolean(parts.mound) === mound, `${tag}: díly přesně podle dvou voleb`);
+    if (parts.grass) {
+      assert(parts.grass.qa.watertight, `${tag}: tráva na stropu vodotěsná`);
+      assert(Boolean(parts.grass.attachedToRoof) === (mode === 'interior'), `${tag}: tráva ${mode === 'interior' ? 'jede s vyjímanou střechou' : 'leží na stropu'}`);
+    }
+    if (parts.mound) {
+      let yMax = -Infinity, yMin = Infinity, xMax = 0;
+      for (const v of parts.mound.mesh.verts) { if (v[1] > yMax) yMax = v[1]; if (v[1] < yMin) yMin = v[1]; if (Math.abs(v[0]) > xMax) xMax = Math.abs(v[0]); }
+      assert(parts.mound.qa.watertight, `${tag}: násep vodotěsný`);
+      assert(yMin >= -1e-6 && yMax > 1 && xMax <= spec.coords.halfWEars + 1e-6, `${tag}: násep leží před čelem (y ${yMin.toFixed(2)}..${yMax.toFixed(2)} m vpřed, |x| ≤ ${xMax.toFixed(2)} m, uši ${spec.coords.halfWEars.toFixed(2)} m)`);
+    }
+  }
+}
+
 console.log(`\nExportováno do ${outDir}/: STL (exteriér, korpus, střecha, otočná mříž+dveře 1:87) + 3 SVG výkresy.`);
 console.log(failures === 0 ? '\n=== QA A-180 v16: ALL PASS ✓ ===' : `\n=== QA FAILED (${failures}) ===`);
 process.exit(failures === 0 ? 0 : 1);

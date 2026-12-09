@@ -539,11 +539,11 @@ export function renderSection2SVG(spec) {
   const [, yFillet] = map(0, hTotal - rRoof);
   const rPx = rRoof * s;
 
-  // Optional grass mound profile: roof-only in interior mode; roof + 1:2.5 front slope in exterior mode!
-  if (det.grassMound) {
+  // Optional grass mound profile: roof turf if `grassMound`; front slope (mound) if `earthMound` — both independent of mode (issue #1)
+  if (det.grassMound || det.earthMound) {
     const [, yCrown] = map(0, hTotal + 0.14);
     const [, yFlat]  = map(0, det.roofCurb ? hTotal - curb.drop : hTotal);
-    if (spec.opts.mode === 'exterior') {
+    if (det.earthMound) {
       const [xSlopeFoot] = map(+(hTotal - 0.02) * 2.55, 0);
       const gPath = `M ${Math.max(24, xSlopeFoot).toFixed(1)},${yGround.toFixed(1)} L ${(xFront + rPx).toFixed(1)},${yFlat.toFixed(1)} Q ${((xFront + xRear) / 2).toFixed(1)},${(yCrown - 4).toFixed(1)} ${(xRear - rPx - curb.rimW * s).toFixed(1)},${yTop.toFixed(1)} L ${(xRear - rPx - curb.rimW * s - curb.slopeRun * s).toFixed(1)},${yFlat.toFixed(1)} L ${xFront.toFixed(1)},${yFlat.toFixed(1)} L ${xFront.toFixed(1)},${yGround.toFixed(1)} Z`;
       elements.push(`<path d="${gPath}" fill="rgba(110,163,84,0.36)" stroke="#6ea354" stroke-width="1.5"/>`);
