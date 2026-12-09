@@ -360,3 +360,73 @@ vysunut k nepříteli“ a u A-120/opačně, ale vějíř palby kreslený nad ř
 jednoznačné čtení vyžaduje ≥600 dpi scan Denkschriftu (fyzická příloha) a srovnání s
 [KST] půdorysy po mini-cropech (metoda z A120N 22:00/16:05). **Nehádáno; js zůstává
 LOM_DISABLED (f4f8f7d) — žádná hodnota frontWingTilt z tohoto jobu NEIMPLEMENTOVÁNA.**
+
+## A-140 ROVNÝ — geometrie z generálního plánu [VUA] 2710a (9.12.2026 10:55–11:45, main session)
+
+**Pramen:** `data/vua/572/572-10-plany-lehkeho-opevneni-typ-a-140/2710a.tif.pdf` (list 2710a:
+půdorys + řezy I-I', II-II' + detaily; 300 dpi render `/tmp/a140/v/A140P-300.png`, 4090×5801).
+Jde o ZMENŠENINU: poznámka „MĚŘ 1:50“ → nominálně 236,2 px/m při 300 dpi. Přijato
+**s = 234,8 px/m** (kalibrace: rozpětí hrotů 1632 px ↔ 6,95 m [DENK]); osa objektu x≈2899,
+čelo (vnější líc) y≈2480, nepřítel NAHORU, vchod DOLE.
+
+### Orientace a koty (měřeno v px → m)
+
+| prvek | px | m (234,8) | pramen / poznámka |
+|---|---|---|---|
+| rovná čelní čára (silná) | y 2476–2484, x 2251..3483 | šířka 5,26–5,52 | [list] pravý konec patrně přerušen; souměrně čekej 3547 |
+| vnitřní líc čelní stěny | y 2670–2671 (x 2251..2680, 2770..2875) | čelní stěna 190 px = **0,81** | [list] ✓ [DENK] 0,80 |
+| chodbička vchodu | stěny x 2809–2811 a 2972–2976 (y 3019–3224) | **0,70** | [list] ✓ [DENK] vchod 0,65 |
+| komůrky u chodbičky | x 2675..2806 (132 px), 2977..3122 (146 px), y 2655/2684..2897/2929 | 0,56 a 0,62 × 1,05 | [list] ~ standard 0,50 × 1,50 [KST] |
+| zadní stěna vnitřní líc | y 3216–3221, x 2395..3378 (mezera 2862–2926) | vnitřní šířka 984 px = **4,19** | [list] |
+| zadní stěna vnější líc (kandidát) | y 3313–3316, x 2240..3556 | 1316 px = **5,61** | [list] NEPOTVRZENO (může být i linie stupně/kóty) |
+| hloubka čelo→zadek | 835 px | 3,56 | [list] vs **3,45** [DENK] → rozdíl 3 %, přijato [DENK] |
+| boční stěny (svislé čáry) | x 2252 (y 2901–3266), x 3546 (y 2658–3379) | 1294 px = **5,51** | [list] šířka těla |
+| rozpětí hrotů (nejširší místo) | x 2083..3715 v y 2636–2669 | 1632 px = **6,95** | [list] ✓✓ [DENK] „čelo 6,95 (hroty)“; 0,67–0,81 m za čelním lícem |
+| dvě dlouhé čáry 20° („Λ“) | (2083,2669)→(2880,2959), (2850,2957)→(3715,2636) | sklon 20,0° / 20,3° | [list] vrchol na ose; úhel u vrcholu (k nepříteli) **139,4° ≈ 140°**; kolmá vzdálenost od pivotů (±2,76; 0) ≈ **1,00 m** |
+| mezní paprsky vějíře | levý (1965,2349)→(2171,2423) 19,8°, pravý (3623,2393)→(3820,2321) 20,1° | vějíř **140°** | [list] zrcadlový pár; rovnoběžné s čelními stěnami křídel |
+
+### Výklad
+
+1. **Čelo** = rovná střední část (mezi pivoty, ~5,5 m = šířka těla) + na každém konci **křídlo pod 20°
+   dopředu ven** (hroty vpřed). 20° = (180−140)/2 ✓; potvrzeno nezávisle třikrát: Λ čáry (20,0/20,3°),
+   mezní paprsky vějíře (19,8/20,1°, svírají 140°) a úhel 140° v buňce [DENK]. Osy střílen jsou kolmé
+   na stěny křídel → míří dopředu DOVNITŘ (křížová palba). 6,95 m se měří **na hrotech**.
+2. **Zadek** rovný ~5,6 m, vchod 0,65–0,70 uprostřed, chodbička a komůrky = standardní [KST] členění.
+   Vnitřní šířka 4,19 m → střelecké místnosti **užší než u A-180** (~1,2–1,3 m místo 1,50) — NEČTENÍ
+   přímou kótou, vyplývá z měření.
+3. „Λ“ čáry = nejpravděpodobněji zadní stěny otočených střeleckých místností (kolmá vzdálenost 1,00 m
+   od pivotu = hloubka střelecké místnosti 1,00 m [KST]). **NEPOTVRZENO** — alternativa: čáry řezu/kóty.
+
+### Měřená levá hranice bílé plochy (horní mez obrysu, `extent.py`)
+
+y: 2590→1963, 2610→1962, 2650→1971, 2690→1993, 2730→2040, 2830→2043, 2890→2079, 2970→2150,
+3070→2239, 3090→2242, 3170→2139 (x; bílá plocha dosahuje až sem, tělo/čáry leží vpravo).
+→ za křídlem objekt dosahuje dál než hrot (až x≈1962 = −3,99 m, tj. vnější-zadní roh křídla
+dle otočení: −3,75 m + tloušťka čar), pak se od y≈2890 (1,74 m) zužuje pod ~42° na šířku těla
+(2242 px = −2,80 m) v y≈3090 (2,60 m), dále svisle. Pravá strana v pásu y<2900 zakryta
+okrajskou/tabulkovou čárou (x≈3810–3914), neměřitelná → **tvar boků za křídly NEPOTVRZEN**
+(obě strany jsou v seznamu pouze horní mez; levá může být i připojená konstrukce, ne zdivo).
+
+### Čistý výkres ropiky.net `a-140n.png` (320×240) — oprava dřívějšího čtení
+
+Dřívější čtení „šestiúhelník, nejširší v půli hloubky, ~20° stěny“ bylo **ZKRESLENÉ**: šikmé čáry nad
+tělem (17–20°, protínají se na ose x=164 v y≈64 pod úhlem ~136–140°, poloměr 108 px) jsou
+**vějíř palby**, ne zdivo. Skutečný vnitřní prostor (uzavřená plocha, symetrický kolem x=164):
+rovná čelní hranice y=70/71 (x 96..232 = 137 px = 4,65 m při 29,4 px/m ✓ [KST]), boky od rohů
+rozevřené dozadu ven na x=81/247 (y≈96–112), zadní zkosení ~41° na (108/220,141), chodbička
+22 px, zadní hrana y=158. Čelní zóna y=44..70 (26 px = 0,80 m). Měřítko výkresů není jednotné
+(hloubka 33 px/m, šířka ~29,4 px/m) → výkres slouží jen jako kontrola tvaru/členění, ne rozměrů.
+Metoda: zaplavění okolí a uzavřené plochy (`/tmp/a140/rooms_clean.py`); popis VLM jen jako mapa.
+
+### Přijatý model A-140 v1 (rekonstrukce — pro SSOT)
+
+- šířka na hrotech **6,95** [DENK]; sklon křídel **20°** [list Λ + vějíř]; rovné střední čelo mezi
+  pivoty **5,5 m** [list 5,51–5,61]; křídlo: 0,725 m vodorovně → délka stěny 0,772 m, hrot 0,264 m
+  před lícem; hloubka křídla 0,80 m [DENK čelní stěna].
+- hloubka **3,45** [DENK]; čelní stěna 0,80, zadní 0,50 [DENK]; boční 0,60 [KST A120N]; vnitřní
+  šířka ~4,3 m [list 4,19] → střelecké místnosti ~1,3 m, komůrky 0,50, chodbička 0,65 [KST].
+- **NEPOTVRZENO / nemodelováno**: přesný tvar boků za křídly, umění a šířka střílen v křídlech,
+  zadní rohy (přímé × zkosené), výškový skok lomené varianty (dle Vilda 10:10: lomený = jedna
+  střelecká místnost níže + schody u ventilátoru; půdorys stejný).
+- Stav před tímto měřením (8eb70a9): „generální půdorys A-140 NENALEZEN“ — **opraveno**: list
+  2710a je generální plán A-140 rovný.
