@@ -172,3 +172,13 @@ Formát: každá tvarová i architektonická iterace modelu A-180 = jeden zázna
 ## [8.12.2026 ~23:15] Lom čela / rozevření v plánu [KST]
 - ANALYZA-A-typu: nová sekce — Hough měření 600 dpi (A200N/A220N/A160Z/A120N): A-200 ±10,4/11,1°, A-220 ±20,0°, A-160 ≈±20° (NESOUHLAS s hypotézou), A-120 ≈30°; kalibrace délek na listech NEověřena, směr lomu + svislé posuny NEPOTVRZENY.
 - Navržen SSOT vzorec frontWingTilt(R) = (R−180)/2 s per-type override pro A-160; NEIMPLEMENTOVÁNO (11:15 job).
+## 9. 12. 2026 (07:40) — lom čela VYPNUT (owner: karty ukazují špatně půdorys i osy střílen)
+- Implementovaný shear (23:44) otáčel jen čelní hranu křídel — boční stěny uší se střílnami zůstaly
+  neotočené → osy střílen stále v jedné ose (180°) i u variant A-120–A-160. Šírem zaměněno za rotaci.
+- Hodnota A-140 nemá měření (list A140Z_rezy je řezy); „A-160 ±20°" pochází z A160Z_ll.pdf —
+  patrně lomená varianta, identita razítek se ověřuje.
+- frontWingTiltDeg() vrací 0 dokud nebude implementována správná transformace: **rotace celého křídla
+  o pivotu (±halfWBody,0)** → osa střílny křídla se otáčí stejně → úhel os střílen = rozevření R přesně
+  (definice ownera); čelo edge tilt = (180−R)/2 — souhlasí s [KST] A-200/A-220/A-120 měřením.
+- Banner variant vracen na „půdorys zatím A-180". A-180 bit-identická (baseline 09e52c4d, QA 38/38).
+- Bust v=202612090745 + busting i pro vnitřní import SSOT.
