@@ -430,3 +430,60 @@ Metoda: zaplavění okolí a uzavřené plochy (`/tmp/a140/rooms_clean.py`); pop
   střelecká místnost níže + schody u ventilátoru; půdorys stejný).
 - Stav před tímto měřením (8eb70a9): „generální půdorys A-140 NENALEZEN“ — **opraveno**: list
   2710a je generální plán A-140 rovný.
+
+## A-140 — OPRAVA čtení z 2710a (9.12.2026 11:20–12:00, main session; platí nad sekci „Přijatý model A-140 v1")
+
+**Proč:** výkres v1 z dopoledne měl osy střílen otočené o 70° špatně (model „osa kolmá na čelo křídla,
+křížová palba dopředu dovnitř"). Při kontrole před uložením se ukázalo, že tento směr vyvracejí oba
+prameny. Výkres v1 nebyl nasazen; je nahrazen „plánem jistoty" v2. Časy v nadpisu sekce výše jsou
+odhad (commit a102594 v 11:17), skutečné měření proběhlo zhruba 10:55–11:20.
+
+### Co v sekci výše neplatí
+
+| Závěr výše | Oprava | Důkaz |
+|---|---|---|
+| „Osy střílen kolmé na stěny křídel → křížová palba dopředu dovnitř" | **Vyvráceno.** Obě zbraně palí do boků; každá osa svírá ~20° s čelem a míří ven a dopředu. 140° je úhel mezi oběma směry palby (180° − 2×20°). | List: paprsky 19,8° / 20,1° k čelu leží PŘED objektem vlevo a vpravo a rozevírají se ven (vnitřní konce x 2171 / 3623 px). Čistý výkres a-140n: dvě ramena 17–18° k čelu vycházejí z bodu na ose 0,6 m za lícem čela a rozevírají se ven; šikmá tmavá čára v levé stěně 19° k čelu. |
+| „Rozpětí hrotů 1632 px = 6,92 m, hroty vpřed" | 1632 px je vzdálenost **nejširších bodů** (x 2083 / 3715 px), které leží v hloubce 0,66–0,80 m ZA lícem čela, ne před ním. „6,95 m na hrotech" [DENK] = vnější hrany uší. | Souřadnice koncových bodů čar 20° (y 2636–2669 px). |
+| „Rovné čelo 5,51–5,61 m (x 2251–3547)" | Rovné čelo měří **4,9–5,2 m** (řádek y≈2480 px: 2250–2320 … 3482 px; kratší délka u ostrého prahu, delší u mírnějšího). | `hvlines.py` prahy 150 a 183; mapa šedé v plném rozlišení. |
+| „Hroty křídel 0,264 m před lícem" | Paprsky vějíře začínají ±3,07 m od osy a 0,24–0,37 m před lícem čela; zda jde o špičky uší, potvrzeno není (čára mezi koncem čela a tímto bodem na listu nakreslena není). | Test inkoustu podél předpokládané čelní plochy: mezera 104 px bez čáry. |
+
+### Srovnání s ostatními variantami (čisté výkresy ropiky.net, tři tónové třídy: tmavá / šedá / bílá)
+
+- Šedý pruh nad objektem je výkresová plocha (u A-180 přes celou šířku obrázku), ne zdivo.
+- Zdivo je šedé s tmavými hranami; bílý vnitřek = místnosti. Čisté výkresy nejsou v jednotném
+  měřítku mezi variantami; u a-140n dává ~33,5 px/m souhlas s katalogem: hloubka 114 px = 3,40 m,
+  čelní stěna 26 px = 0,78 m, vnitřní šířka 139 px = 4,15 m, nejširší body 233 px = 6,96 m.
+- Uši na koncích čela: u A-140 čelní plocha ucha stoupá ven pod ~18–20°, vnější hrana téměř
+  kolmá k čelu, zadní plocha se vrací dovnitř; u A-120 totéž výrazněji, u A-160 má ucho tvar kosočtverce
+  (45° – kolmice – 45°). Tvar za ušima (zářez a rozevření boku) je u čistých výkresů zřetelný,
+  na listu 2710a jej nepodařilo potvrdit.
+
+### Hodnoty pro „plán jistoty" v2
+
+| Prvek | Hodnota | Pramen |
+|---|---|---|
+| Šířka na vnějších hranách uší | 6,95 m | [DENK]; list 1632 px = 6,91 m (1:50 @300 dpi = 236,2 px/m) |
+| Hloubka | 3,45 m | [DENK] (list 835 px = 3,53 m, rozdíl 2 %) |
+| Rovné čelo | 5,10 m (4,9–5,2) | [list] |
+| Čelní stěna / zadní stěna | 0,80 m / 0,50 m | [DENK]; list 190 px = 0,85 m |
+| Vnitřní šířka u zadní stěny | 4,19 m | [list] 984 px (4,17 m při 236,2 px/m) |
+| Bok | vnější líc 2,75 m od osy, tloušťka 0,65 m | [list] svislice x≈2252 px; [KST A120N] 0,60 |
+| Směr palby | ~20° k čelu, ven; 140° mezi směry | [list] 19,8° / 20,1° |
+| Paprsky vějíře | začátek ±3,07 m, 0,24–0,37 m před čelem | [list] |
+| Nejširší body | ±3,46–3,48 m od osy, hloubka 0,66–0,80 m | [list] |
+| Čáry 20° dozadu | od nejširších bodů k ose, průsečík v hloubce 1,94–2,06 m | [list] 20,0° / 20,3°; význam nejasný |
+| Členění interiéru | střelecká místnost + 0,50 + 0,65 | [KST A120N]; šířky místností jsou výpočet (1,27 m) |
+
+**Nepotvrzeno:** tvar a délka uší, průběh boků za ušimi, zadní rohy (čistý výkres: zkosení ~41°),
+poloha a tvar střílen. Výkres v2 proto kreslí plně jen rovné čelo, stěny, interiér a směr palby;
+uši, čáry 20° a paprsky vějíře jsou čárkované a popsány.
+
+### Soubory a stav
+
+- `web/js/geometry/a140-geometry.js` (geometrie v2), `web/js/drawings/svg-a140.js` (půdorys),
+  `tools/qa-a140.mjs` (23 kontrol: souhlas s hodnotami listu v px, úhel 140°, jednoduché obrysy,
+  popisky v ploše) — zařazeno do karty A‑140 v `web/js/app-object.js` (jen půdorys; 3D model a
+  řezy zůstávají společné s A‑180 a karta to říká). A‑180 netknut.
+- `view_image` s mřížkou a souřadnicemi **selhalo** (model hlásil souřadnice mimo výřez a spojoval
+  oba rohy do jednoho obrazce) — pro geometrii nepoužívat; měřit skripty.
+- Neexportováno na web (nasazení čeká na schválení Vildou).
