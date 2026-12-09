@@ -9,7 +9,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
 
 import { computeA180Spec, SCALE_PRESETS, DEFAULT_OPTIONS } from './geometry/lo37-a.js?v=202612090745';
-import { buildA180Model } from './mesh/a180-builder.js';
+import { buildA180Model } from './mesh/a180-builder.js?v=202612091300';
 import { meshToBinarySTL, triggerDownload } from './mesh/stl-exporter.js';
 import { renderPlanSVG, renderSection1SVG, renderSection2SVG } from './drawings/svg-a180.js';
 import { renderA140PlanSVG } from './drawings/svg-a140.js?v=202612091205';
@@ -142,6 +142,7 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
   // STATE for A-180 Parametric Engine
   // =====================================================================
   const state = structuredClone(DEFAULT_OPTIONS);
+  state.details.earthMound = false;   // issue #1: oblý násep jako samostatný díl, nezávisle na režimu (není součástí DEFAULT_OPTIONS v lo37-a.js)
   // Parametry varianty z karty (SSOT VARIANTY_A): angleDeg, faceWidthM, depthM [DENK]
   // crewPlaced=false → osádka se NEUMÍŠTÍ (pozice validovány jen pro A-180; TODO Vilda 8.12.2026)
   if (objData && objData.generator) {
@@ -370,6 +371,11 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
       grassGrp.name = 'grassMound';
       meshGroup.add(grassGrp);
     }
+    if (parts.mound) {
+      const moundGrp = makeThreeGroup(parts.mound.submeshes, centerXY);
+      moundGrp.name = 'earthMound';
+      meshGroup.add(moundGrp);
+    }
 
     // Adapt ground grid to model size
     const span = Math.max(spec.dimsMm.wEars, spec.dimsMm.dTotal);
@@ -467,11 +473,13 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
     if (dlEl) {
       const tag = `a180-${spec.opts.provedeni.toLowerCase()}-1_${spec.scaleDenom}`;
       const hasGrass = Boolean(parts.grass);
+      const hasMound = Boolean(parts.mound);
       const hasDoors = Boolean(parts.doorsGrille);
       if (spec.opts.mode === 'exterior') {
         dlEl.innerHTML = `
           <button class="btn-primary" id="dl-exterior">⬇ Stáhnout Exteriér STL (1 díl · ${spec.dimsMm.wEars}×${spec.dimsMm.dTotal} mm)</button>
           ${hasGrass ? `<button class="btn-secondary" id="dl-grass">⬇ Stáhnout Zához / tráva STL</button>` : ''}
+          ${hasMound ? `<button class="btn-secondary" id="dl-mound">⬇ Stáhnout Násep STL (oblý, samostatný díl)</button>` : ''}
         `;
         document.getElementById('dl-exterior').onclick = () => {
           const stl = meshToBinarySTL(parts.exterior.mesh, spec.mmPerM, {
@@ -487,6 +495,7 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
           ${hasDoors ? `<button class="btn-secondary" id="dl-doors">⬇ Otočná mříž R238 + dveře R239 STL (na plocho)</button>` : ''}
           ${hasEquip ? `<button class="btn-secondary" id="dl-equip">⬇ Vybavení zvlášť STL</button>` : ''}
           ${hasGrass ? `<button class="btn-secondary" id="dl-grass">⬇ Zához / tráva STL</button>` : ''}
+          ${hasMound ? `<button class="btn-secondary" id="dl-mound">⬇ Stáhnout Násep STL (oblý, samostatný díl)</button>` : ''}
         `;
         document.getElementById('dl-korpus').onclick = () => {
           const srcMesh = (hasEquip && mergeEquipmentInKorpus) ? parts.korpus.combinedMesh : parts.korpus.mesh;
@@ -527,6 +536,17 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
               headerText: `rop2stl A-180 ${spec.opts.provedeni} zahoz 1:${spec.scaleDenom}`,
             });
             triggerDownload(stl, `${tag}-zahoz-trava.stl`);
+          };
+        }
+      }
+      if (hasMound) {
+        const mBtn = document.getElementById('dl-mound');
+        if (mBtn) {
+          mBtn.onclick = () => {
+            const stl = meshToBinarySTL(parts.mound.mesh, spec.mmPerM, {
+              headerText: `rop2stl A-180 ${spec.opts.provedeni} nasep 1:${spec.scaleDenom}`,
+            });
+            triggerDownload(stl, `${tag}-nasep.stl`);
           };
         }
       }
@@ -706,6 +726,7 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
     });
   }
   bindCheck('det-grass',     () => state.details.grassMound,     v => { state.details.grassMound = v; });
+  bindCheck('det-mound',     () => state.details.earthMound,      v => { state.details.earthMound = v; });   // issue #1
   bindCheck('det-minwall',   () => state.minWallProtect,         v => { state.minWallProtect = v; });
 
   bindCheck('eq-tables',     () => state.equipment.tables,       v => { state.equipment.tables = v; });
