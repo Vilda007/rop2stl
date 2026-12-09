@@ -318,3 +318,45 @@ VLM čtení ručně psaných titulů bez textové vrstvy; drobná slova (přívl
 poslední slovo titulu na A160Z_ll/A200N_lp) NEČITELNÉ/NEPOTVRZENÉ — dále jen s vyššími dpi
 sceny (≥600) originálů, v cronu neřešeno. Měřit lom [KST] z A140Z_rezy se nepodařilo ani dnes —
 list půdorys neobsahuje.
+
+### SMĚR otáčení křídel — čtení [DENK] buněk (9.12.2026 ~09:00 cron; ≤30 min job)
+
+Úkol: určit SMĚR ohnutí křídel (dovnitř/k tylu vs. ven/k nepříteli) per variantu z buňek
+`data/denkschrift-lo37-typ-a.jpg` (2×3 mřížka řezů II–II′; souřadnice buněk potvrzeny:
+UL=A-180, UR=A-120, ML=A-160, MR=A-200, LL=A-140, LR=A-220; original 1600×1487 px,
+buňky 800×~495 px). Metoda: buňkové cropy + Lanczos 2×, ASCII/konturová analýza
+(scipy largest-component, top/bottom/left/right kontury po 15–25 px), tight zoomy + VLM
+(`view_image`, 3 průchody). Kóty NEčteny (hotovo 17:45 jobem 502f877), jen směr/znak.
+
+**Orientační kotva (POTVRZENO):** NEPŘÍTEL = NAHORU v buňce, TÝL = DOLŮ. Důkaz: buňka A-180
+má nahoře rovnou vodorovnou hranu s kótou 8,70 (čelo karty) a ve spodní kontuře zářez
+(notch) na pozici vstupu 0,65 = vchod z týlu (známý fakt A-180 karty). Buňka A-180:
+top-kontura 173–176 px konstantně napříč celou šířkou = **čelo ROVNÉ, tilt 0°** — souhlas
+s kartou (osy střílen 180°). ✓
+
+**Kritická metoda-poznámka:** buňky kreslí vějíř palby (oblouky palby) NAD řezem. Při
+polním dosahu ~100 m+ je oblouk vějíře v měřítku buňky (~700 px = 8,7 m) téměř přímka —
+**oblouk vějíře NELZE od přímého čela/spodní hrany křídla spolehlivě oddělit** na scanu
+1600 px. Top-kontura proto nesmí být jediným důkazem směru. VLM čtení se navíc mezi
+průchody MĚNILO (A-160: „inward“ → „straight“; A-140: „inward“ vs. kontura „ven“) —
+VLM na šrafovaném nízkorozlišeném materiálu NEPOHLAVNÝ, brán jen jako korelace.
+
+| variant | frontWingTilt hodnota [js, disabled f4f8f7d] / [KST] měření | znaménko + indikace [DENK buňka] | svislé posuny středních dílů | ověření | status |
+|---|---|---|---|---|---|
+| A-120 | (120−180)/2 = −30° (vzor, NEimplementován) / ≈±30° [KST] | NEPOTVRZEN — VLM zoom „concave notch“ (střed k tylu); pixel top-kontura střed y≈177 vs. okraje 106–127 px (tentýž směr), ALE krajní bloky kontaminovány (levý okraj top=bottom=284 px = kóta/vějíř, ne zeď) | 50/50/80 ✓ digit [KST] A120N (mini-crop 22:00, commit f244c82) | DENK buňka UR ✓ (kóty 120°/60°/3,45 přečteny 17:45); KST list A120N = PŮDORYS bez přívlastku | **NEPOTVRZENO** (směr; hodnota viz výše je hypotéza vzorce, nikoli měření) |
+| A-140 | (+20° dle vzorce, hyp.) | NEPOTVRZEN — konfliktní: VLM „concave“, pixel střed y≈90 vs. okraje ~230 px (opačný směr); [KST]+[VUA]: rovný generální půdorys NENALEZEN, lom NEZMĚŘEN | NEPOZOROVÁNO (list bez půdorysné části) | DENK buňka LL ✓ (6,95/140° ✓ 17:45); A-140 rovný = generální půdorys [KST] chybí | **NEPOTVRZENO** |
+| A-160 | ±20° [KST] — patří LOMENÉ variantě (A160Z_ll, 8eb70a9) | ROVNÁ varianta: čelo rovné (0°) — top-kontura 127–132 px konstantně napříč celým čelem (~580 px) + VLM zoom shodně „straight“; oblouk vějíře u tak krátkého přímého úseku NEPRŮDAŠNÝ — čtení vzájemně koreluje | NEZMĚŘENO | DENK buňka ML ✓ (7,40/160° ✓); lomená varianta k dispozici (A160Z_ll, ±20° měřeno) | Rovná: tilt 0° **POTVRZENO** (nízké rozlišení, 2 korelující čtení); Lomená: ±20° [KST] měřeno, list identifikován (PŮDORYS čteno VLM, NE číslicově) |
+| A-180 | 0° (osy střílen 180°, karta) | Rovné čelo 0° — top-kontura rovná 173–176 px, notch vstupu v týlní kontuře potvrzuje orientaci | dle karty [KST]+[DENK] | DENK buňka UL ✓ + karta | **POTVRZENO** |
+| A-200 | ±10,4/11,1° [KST] (měřeno na A200N_lp „lomený pravý“) | Indikace: střed čela výše než špičky křídel o ~57–80 px (pixel kontura) + VLM zoom shodně „middle apex protrudes toward enemy“ → křídla ustupují k TYLU. Dvojí korelující čtení, ALE oblouk vějíře 200° NEVYLUČEN | NEZMĚŘENO | DENK buňka MR ✓ (8,40/200° ✓); lomený pravý list identifikován | **NEPOTVRZENO** (směr indikativně „křídla k tylu / střed ven“, ne vyloučen vějíř) |
+| A-220 | ±20° [KST] | Indikace: střed výše o ~85–140 px + VLM shodně „apex protrudes“ → tentýž směr jako A-200 (křídla k tylu) — silnější sklon; oblouk vějíře 220° NEVYLUČEN | NEZMĚŘENO | DENK buňka LR ✓ (8,70/220° ✓); A220N list BEZ přívlastku | **NEPOTVRZENO** (indikace, viz A-200) |
+
+**Shrnutí (poctivé):** (1) Orientace buněk NEPŘÍTEL=nahoru/ TÝL=dolů POTVRZENA kotvou
+A-180 (notch vstupu v týlní kontuře). (2) A-180 čelo rovné 0° ✓. (3) Rovná varianta A-160:
+čelo rovné (0°) — „±20°“ zůstává příslušné JEN lomené A160Z_ll; potvrzuje rozlišení
+rovné vs. lomené listy. (4) SMĚR otáčení křídel pro R≠180° se z [DENK] buněk v rozlišení
+1595 dpi–ekvivalentu scanu 1600×1487 **nedá jednoznačně potvrdit** — jediná rozumná dvojí
+indikace (pixel kontury + VLM) ukazuje u A-200/A-220 „křídla za čelem (k tylu), střed čela
+vysunut k nepříteli“ a u A-120/opačně, ale vějíř palby kreslený nad řezem nedá vyloučit;
+jednoznačné čtení vyžaduje ≥600 dpi scan Denkschriftu (fyzická příloha) a srovnání s
+[KST] půdorysy po mini-cropech (metoda z A120N 22:00/16:05). **Nehádáno; js zůstává
+LOM_DISABLED (f4f8f7d) — žádná hodnota frontWingTilt z tohoto jobu NEIMPLEMENTOVÁNA.**
