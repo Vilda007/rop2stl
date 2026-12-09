@@ -912,8 +912,7 @@ export function buildInteriorEquipmentGroups(spec) {
  *  - `includeFrontSlope = true`  (exterior mode): roof turf cap + organic OVAL-PLAN, ULTRA-ROUNDED front earth mound
  *    (`hromada hlíny`) whose sloping shoulders & crest curve smoothly down to ground while leaving BOTH concrete ears exposed!
  */
-export function buildGrassMoundMesh(spec, includeFrontSlope = true) {
-  const mb = new MeshBuilder(1e-5);
+function addRoofTurfCap(mb, spec, capToFront) {
   const { hTotal, rRoof } = spec.dimsM;
   const { halfWBody, halfWEars, yFrontOut } = spec.coords;
   const zRoofFlat = spec.opts.details.roofCurb ? (hTotal - spec.curb.drop) : hTotal;
@@ -928,22 +927,28 @@ export function buildGrassMoundMesh(spec, includeFrontSlope = true) {
   const capRings = [];
   for (let i = 0; i <= capLayers; i++) {
     const t = i / capLayers;
-    const insSide = (rRoof + rimW + 0.01) + (includeFrontSlope ? 0.14 : 0.32) * t;
+    const insSide = (rRoof + rimW + 0.01) + (capToFront ? 0.14 : 0.32) * t;
     // In exterior mode, front edge reaches y = -0.01 (flush with front ear wall y = 0!) so it joins front mound seamlessly!
-    const insFront = includeFrontSlope
+    const insFront = capToFront
       ? (0.01 + 0.03 * t)
       : ((rRoof + 0.02) + 0.34 * t);
     const z = (zRoofFlat - 0.01) + (zTurfCrown - (zRoofFlat - 0.01)) * Math.sin(t * Math.PI * 0.5);
     capRings.push({ z, pts: ensureCCW(spec.buildBodyPlateauRing(insSide, insFront)) });
   }
   mb.addLoft(capRings, true, true);
+}
 
-  // 2. Organic OVAL-PLAN, ULTRA-ROUNDED front earth mound (`hromada hlíny`) — ONLY in exterior mode!
+// 2. Organic OVAL-PLAN, ULTRA-ROUNDED front earth mound (`hromada hlíny`) — ONLY in exterior mode!
   // Back edge lies STRICTLY along y = 0.00 (front face of bunker & ears) on EVERY layer:
   //   - ZERO green ever crosses behind y = 0 onto the gray concrete ear tops!
   //   - Crisp 90° L-corner at (x = ±xRimRoof, y = 0.00) on BOTH left and right sides!
   //   - Smoothly rounded oval front contour descending softly to ground while exposing both rounded concrete ear tips!
-  if (includeFrontSlope) {
+function addFrontMound(mb, spec) {
+  const { hTotal, rRoof } = spec.dimsM;
+  const { halfWBody, halfWEars } = spec.coords;
+  const zTurfCrown = hTotal + 0.14;
+  const { rimW } = spec.curb;
+  const xRimRoof = halfWBody - rRoof - rimW - 0.01;
     const zCrest = zTurfCrown - 0.005;
     const frontRun = zCrest * 2.15;
     const layers = 16;
@@ -972,8 +977,28 @@ export function buildGrassMoundMesh(spec, includeFrontSlope = true) {
       frontRings.push({ z, pts: ensureCCW(ring) });
     }
     mb.addLoft(frontRings, true, true);
-  }
+}
 
+/** Travnatý zához na stropu (jen čepice). `capToFront`: čepice jde vpřed až na líc čela (spojuje se s náspem).
+ *  Issue #1: nezávisle na režimu modelu. */
+export function buildGrassTurfMesh(spec, capToFront = false) {
+  const mb = new MeshBuilder(1e-5);
+  addRoofTurfCap(mb, spec, capToFront);
+  return mb;
+}
+
+/** Oblý oválný násep před čelem (samostatný díl pro tisk; issue #1). Způsob upevnění kolíky zatím není modelován. */
+export function buildFrontMoundMesh(spec) {
+  const mb = new MeshBuilder(1e-5);
+  addFrontMound(mb, spec);
+  return mb;
+}
+
+/** Původní varianta: čepice + násep v jednom díku (zachováno pro kompatibilitu). */
+export function buildGrassMoundMesh(spec, includeFrontSlope = true) {
+  const mb = new MeshBuilder(1e-5);
+  addRoofTurfCap(mb, spec, includeFrontSlope);
+  if (includeFrontSlope) addFrontMound(mb, spec);
   return mb;
 }
 
@@ -1096,8 +1121,9 @@ export function buildExteriorGroups(spec) {
   addPeriscopes(metal, spec);
   addFlushExteriorExhaustVents(metal, spec);
 
-  const grass = details.grassMound ? buildGrassMoundMesh(spec, true) : null;
-  return { concrete, metal, grass };
+  const grass = details.grassMound ? buildGrassTurfMesh(spec, Boolean(details.earthMound)) : null;
+  const mound = details.earthMound ? buildFrontMoundMesh(spec) : null;
+  return { concrete, metal, grass, mound };
 }
 
 /**
@@ -1475,8 +1501,9 @@ export function buildRoofGroups(spec) {
   addCeilingTimberLining(woodLining, spec);
 
   // In interior (removable roof) mode: turf/grass ONLY on top of the roof slab (lifts off with roof!)
-  const grass = details.grassMound ? buildGrassMoundMesh(spec, false) : null;
-  return { concrete, metal, woodLining, grass };
+  const grass = details.grassMound ? buildGrassTurfMesh(spec, Boolean(details.earthMound)) : null;
+  const mound = details.earthMound ? buildFrontMoundMesh(spec) : null;
+  return { concrete, metal, woodLining, grass, mound };
 }
 
 function mergeAll(list) {
@@ -1509,6 +1536,14 @@ export function buildA180Model(spec) {
         mesh: g.grass,
         qa: g.grass.verifyManifold(),
         submeshes: [{ key: 'grass', color: MATERIAL_COLORS.grass, positionsMm: g.grass.toPositionArray(mmPerM) }],
+      };
+    }
+    if (g.mound) {
+      parts.mound = {
+        label: 'Oblý násep (samostatný díl)',
+        mesh: g.mound,
+        qa: g.mound.verifyManifold(),
+        submeshes: [{ key: 'grass', color: MATERIAL_COLORS.grass, positionsMm: g.mound.toPositionArray(mmPerM) }],
       };
     }
   } else {
@@ -1570,6 +1605,15 @@ export function buildA180Model(spec) {
         qa: roofG.grass.verifyManifold(),
         attachedToRoof: true,
         submeshes: [{ key: 'grass', color: MATERIAL_COLORS.grass, positionsMm: roofG.grass.toPositionArray(mmPerM) }],
+      };
+    }
+    // Issue #1: oblý násep je i v režimu interiéru samostatný díl (nejede s vyjímanou střechou)
+    if (roofG.mound) {
+      parts.mound = {
+        label: 'Oblý násep (samostatný díl)',
+        mesh: roofG.mound,
+        qa: roofG.mound.verifyManifold(),
+        submeshes: [{ key: 'grass', color: MATERIAL_COLORS.grass, positionsMm: roofG.mound.toPositionArray(mmPerM) }],
       };
     }
 

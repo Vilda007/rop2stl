@@ -117,7 +117,8 @@
           <label class="check-item"><input type="checkbox" id="det-curb" checked> Zapuštěná obruba záhozu stropu (otevřená vpředu)</label>
           <label class="check-item interior-only"><input type="checkbox" id="det-pins" checked> 4 čepy stropnice (samec/samice)</label>
           <label class="check-item interior-only" id="det-doors-wrap"><input type="checkbox" id="det-doors"> Otočná mříž R238 + dveře R239 (od 1:100 výše)</label>
-          <label class="check-item"><input type="checkbox" id="det-grass"> Zához (tráva): v interiéru strop, v ext. oblý oválný násep</label>
+          <label class="check-item"><input type="checkbox" id="det-grass"> Zához (tráva) na stropu — v obou režimech; s náspem na něj vpředu navazuje</label>
+          <label class="check-item"><input type="checkbox" id="det-mound"> Oblý oválný násep před čelem — samostatný díl pro tisk, v obou režimech</label>
           <label class="check-item"><input type="checkbox" id="det-minwall" checked> Ochrana min. tloušťky (N/TT)</label>
         </div>
         <div id="door-angle-row" style="display:none;flex-direction:column;gap:6px;margin-top:8px">
@@ -220,7 +221,7 @@ openscad -o a180-h0.stl -D 'scale_denom=87' -D 'provedeni="N"' -D 'part="korpus"
 </footer>
 
 <script type="module">
-  import { initObjectPage } from './js/app-object.js?v=202612090745';
+  import { initObjectPage } from './js/app-object.js?v=202612091300';
   initObjectPage();
 </script>
 </body>
