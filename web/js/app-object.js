@@ -11,7 +11,7 @@ import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer
 import { computeA180Spec, SCALE_PRESETS, DEFAULT_OPTIONS } from './geometry/lo37-a.js?v=202612090745';
 import { buildA180Model } from './mesh/a180-builder.js?v=202612091300';
 import { meshToBinarySTL, triggerDownload } from './mesh/stl-exporter.js';
-import { renderPlanSVG, renderSection1SVG, renderSection2SVG } from './drawings/svg-a180.js';
+import { renderPlanSVG, renderSection1SVG, renderSection2SVG } from './drawings/svg-a180.js?v=202612091300';
 import { renderA140PlanSVG } from './drawings/svg-a140.js?v=202612091205';
 
 const STORAGE_KEY = 'rop2stl_custom_objects_v1';
