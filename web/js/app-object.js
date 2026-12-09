@@ -12,6 +12,7 @@ import { computeA180Spec, SCALE_PRESETS, DEFAULT_OPTIONS } from './geometry/lo37
 import { buildA180Model } from './mesh/a180-builder.js';
 import { meshToBinarySTL, triggerDownload } from './mesh/stl-exporter.js';
 import { renderPlanSVG, renderSection1SVG, renderSection2SVG } from './drawings/svg-a180.js';
+import { renderA140PlanSVG } from './drawings/svg-a140.js?v=202612091205';
 
 const STORAGE_KEY = 'rop2stl_custom_objects_v1';
 
@@ -77,13 +78,18 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
     return;
   }
 
+  let planIsA140 = false;   // karta s úhlem 140° kreslí půdorys z svg-a140.js (plán jistoty v2)
   // Lom čela implementován v SSOT (lo37-a.js, [KST 8.12.2026]) — banner zmizel; info o půdorysu:
+  // A-140: půdorys = plán jistoty v2 z generálního plánu [VUA 2710a] (9.12.2026); 3D a řezy zůstávají podle A-180.
   {
     const gAng = Number(objData.generator && objData.generator.angleDeg);
+    planIsA140 = gAng === 140;
     if (Number.isFinite(gAng) && gAng !== 180) {
       const info = document.createElement('div');
       info.style.cssText = 'margin:10px 0;padding:10px 14px;border:1px solid #b8860b;background:#2b230a;color:#ffd66e;border-radius:8px;font-size:.9rem';
-      info.innerHTML = `⚠ <b>Půdorys modelu zatím odpovídá A-180</b> (osy střílen v jedné ose). Lom čela dle rozevření A-${Math.round(gAng)}° se implementuje jako rotace křídel — poté, co se z generálních plánů [KST] ověří identita listů a směr otáčení, aby osy střílen svíraly přesně A-${Math.round(gAng)}°. Délka čela a hloubka odpovídají variantě.`;
+      info.innerHTML = planIsA140
+        ? `⚠ <b>Půdorys A-140: plán jistoty</b> z generálního plánu [VUA list 2710a]. Plně jsou vykresleny jen potvrzené prvky: rovné čelo, stěny, interiér a směr palby — obě zbraně střílejí do boků, každá zhruba o 20° natočená dopředu, takže mezi směry střelby je úhel 140°. Čárkovaně jsou prvky, které list nepotvrzuje (uši na koncích čela, boky za nimi, zadní rohy); jejich význam je vysvětlen přímo ve výkresu. <b>3D model a řezy zatím odpovídají A-180</b>: osy střelen jsou v jedné ose místo úhlu 140°.`
+        : `⚠ <b>Půdorys modelu zatím odpovídá A-180</b> (osy střílen v jedné ose). Lom čela dle rozevření A-${Math.round(gAng)}° se implementuje jako rotace křídel — poté, co se z generálních plánů [KST] ověří identita listů a směr otáčení, aby osy střílen svíraly přesně A-${Math.round(gAng)}°. Délka čela a hloubka odpovídají variantě.`;
       const anchor = document.getElementById('scene-3d');
       if (anchor) anchor.insertAdjacentElement('beforebegin', info);
     }
@@ -530,14 +536,15 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
   function renderDrawings(spec) {
     const container = document.getElementById('svg-drawings-container');
     if (!container) return;
+    const planSvg = planIsA140 ? renderA140PlanSVG() : renderPlanSVG(spec);   // A-140: plán jistoty v2
     if (activeDrawingTab === 'plan') {
-      container.innerHTML = renderPlanSVG(spec);
+      container.innerHTML = planSvg;
     } else if (activeDrawingTab === 'sec1') {
       container.innerHTML = renderSection1SVG(spec);
     } else if (activeDrawingTab === 'sec2') {
       container.innerHTML = renderSection2SVG(spec);
     } else {
-      container.innerHTML = `<div class="all-svgs">${renderPlanSVG(spec)}${renderSection1SVG(spec)}${renderSection2SVG(spec)}</div>`;
+      container.innerHTML = `<div class="all-svgs">${planSvg}${renderSection1SVG(spec)}${renderSection2SVG(spec)}</div>`;
     }
   }
 
@@ -724,10 +731,11 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
       if (!currentBuild) return;
       const spec = currentBuild.spec;
       const tab = activeDrawingTab === 'all' ? 'plan' : activeDrawingTab;
-      const svgStr = tab === 'plan' ? renderPlanSVG(spec)
+      const svgStr = tab === 'plan' ? (planIsA140 ? renderA140PlanSVG() : renderPlanSVG(spec))
                    : tab === 'sec1' ? renderSection1SVG(spec)
                    : renderSection2SVG(spec);
-      triggerDownload(svgStr, `a180-${spec.opts.provedeni.toLowerCase()}-1_${spec.scaleDenom}-${tab}.svg`, 'image/svg+xml');
+      const base = (tab === 'plan' && planIsA140) ? 'a140-plan-v2' : `a180-${spec.opts.provedeni.toLowerCase()}-1_${spec.scaleDenom}`;
+      triggerDownload(svgStr, `${base}-${tab}.svg`, 'image/svg+xml');
     };
   }
 
