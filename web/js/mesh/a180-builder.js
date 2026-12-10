@@ -1861,6 +1861,65 @@ export function buildRoofGroups(spec) {
   return { concrete, metal, woodLining, grass, mound };
 }
 
+function addSteppedTerrainBed(mb, spec, sl) {
+  if (!mb || !sl || !sl.steppedBase) return;
+  const { halfWEars, halfWBody, yRearOut } = spec.coords;
+  const { rEar } = spec.dimsM;
+  const frontMode = (spec.variant && spec.variant.frontMode) || 'straight';
+  const betaRad = (((spec.variant && spec.variant.betaDeg) || 0) * Math.PI) / 180;
+  const tanBeta = Math.tan(betaRad);
+  const xKnee = (spec.variant && spec.variant.xFrontKneeOut != null) ? spec.variant.xFrontKneeOut : halfWEars;
+  const frontWallY = (x) => {
+    if (frontMode === 'straight') return 0.0;
+    const ax = Math.abs(x);
+    if (ax <= xKnee) return 0.0;
+    const axEff = Math.min(ax, Math.max(xKnee, halfWEars - rEar * 0.55));
+    return (axEff - xKnee) * tanBeta;
+  };
+
+  // Watertight sloped hillside terrain bed sitting flat on Z = 0 underneath the raised upper half of a stepped-base
+  // lomený bunker: upper chamber, entrance & upper ear sit squarely on the z = 1.00 m grassy terrace while the front
+  // edge tucks seamlessly inside the front earth mound and the right/rear flanks slope naturally down to Z = 0!
+  const zTop = sl.dropM - 0.004;
+  const layers = 6;
+  const rings = [];
+  for (let i = 0; i <= layers; i++) {
+    const t = i / layers; // 0 = ground (Z=0), 1 = terrace under raised bunker (Z=0.996)
+    const z = zTop * t;
+    // Left edge strictly follows the bunker's diagonal step (+0.012 m clearance so it never clips lower concrete!)
+    const xL = sl.xRampLow + 0.012 + (sl.xRampHigh - sl.xRampLow) * t;
+    // Natural hillside embankment flare on upper flank (+X) and rear (-Y): wider at Z=0, snug terrace at Z=zTop!
+    const flare = 0.25 + 1.05 * Math.pow(1 - t, 1.15);
+    // Keep front-right corner inside the front mound base (<= halfWEars at Z=0, <= halfWEars - 0.15 at Z=zTop)
+    const xFrontR = Math.min(halfWEars - 0.06, halfWEars - 0.08 * t);
+    const xEarOut = halfWEars + flare * 0.55;
+    const xBodyOut = halfWBody + flare * 0.65;
+    const yRear = yRearOut - flare * 0.85;
+    const ySideRear = yRearOut + 0.65 - flare * 0.35;
+
+    // Front edge tucks gently (+0.12 m) inside the solid front mound so slicer sees ONE continuous piece!
+    const yF0 = frontWallY(xL) + 0.10;
+    const xFMid = xKnee > xL + 0.15 && xKnee < xFrontR - 0.15 ? xKnee : (xL + xFrontR) * 0.5;
+    const yFMid = frontWallY(xFMid) + 0.10;
+    const yFR = frontWallY(xFrontR) + 0.06;
+    const yEarBack = frontWallY(halfWEars - rEar * 0.5) - 0.85;
+
+    // 10-point CCW contour (exact same topology on every layer for clean lofting!)
+    const pts = ensureCCW([
+      [xL, yRear],
+      [Math.max(xL + 0.35, halfWBody * 0.42), yRear],
+      [xBodyOut - 0.35, yRear + 0.28],
+      [xBodyOut, ySideRear],
+      [xEarOut, yEarBack],
+      [xFrontR, yFR],
+      [xFMid, yFMid],
+      [xL, yF0],
+    ]);
+    rings.push({ z, pts });
+  }
+  mb.addLoft(rings, true, true);
+}
+
 function mergeAll(list) {
   const out = new MeshBuilder(1e-5);
   for (const m of list) {
@@ -1875,7 +1934,9 @@ export function buildA180Model(spec) {
   const sl = spec.variant && spec.variant.slope;
   const isLom = Boolean(sl && sl.isLomeny);
   const concreteLomMode = (sl && sl.steppedBase) ? 'full' : 'keepBottom';
-  const moundLomMode    = (sl && sl.steppedBase) ? 'full' : 'scaleFromZero';
+  // Front mound ALWAYS starts flat on build plate Z = 0 across full width; on stepped base we also add
+  // the sloped hillside terrain pedestal underneath the raised upper half of the bunker!
+  const moundLomMode    = 'scaleFromZero';
   const mirrorIfLP = (mb) => (sl && sl.mirrored && mb ? mirrorMeshX(mb) : mb);
   const zMoundRef = spec.opts.details.grassMound ? (spec.dimsM.hTotal + 0.135) : (spec.dimsM.hTotal - spec.dimsM.rRoof);
 
@@ -1886,7 +1947,10 @@ export function buildA180Model(spec) {
       g.metal    = transformMeshLomeny(g.metal, sl, 'full');
       addPeriscopes(g.metal, spec);
       if (g.grass) g.grass = transformMeshLomeny(g.grass, sl, 'full');
-      if (g.mound) g.mound = transformMeshLomeny(g.mound, sl, moundLomMode, zMoundRef);
+      if (g.mound) {
+        g.mound = transformMeshLomeny(g.mound, sl, moundLomMode, zMoundRef);
+        if (sl.steppedBase) addSteppedTerrainBed(g.mound, spec, sl);
+      }
       if (sl.mirrored) {
         g.concrete = mirrorMeshX(g.concrete);
         addMirroredBottomCap(g.concrete, spec.outerRing, spec, sl);
@@ -1940,7 +2004,10 @@ export function buildA180Model(spec) {
       addPeriscopes(roofG.metal, spec);
       roofG.woodLining = transformMeshLomeny(roofG.woodLining, sl, 'full');
       if (roofG.grass) roofG.grass = transformMeshLomeny(roofG.grass, sl, 'full');
-      if (roofG.mound) roofG.mound = transformMeshLomeny(roofG.mound, sl, moundLomMode, zMoundRef);
+      if (roofG.mound) {
+        roofG.mound = transformMeshLomeny(roofG.mound, sl, moundLomMode, zMoundRef);
+        if (sl.steppedBase) addSteppedTerrainBed(roofG.mound, spec, sl);
+      }
 
       if (sl.mirrored) {
         korpusG.concrete = mirrorMeshX(korpusG.concrete);
