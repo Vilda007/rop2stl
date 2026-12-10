@@ -1,0 +1,28 @@
+{
+  "id": "lo-vz-36",
+  "region": "cs-1935-1938",
+  "category": "lo-vz-36",
+  "badge": "vz. 36",
+  "title": "LO vz. 36 — typy A, B, C (Stupeň I / II)",
+  "subtitle": "Starý typ lehkého opevnění (1936–1937) · 1–3 čelní schodkové střílny",
+  "desc": "První sériová generace československého lehkého opevnění (vybudováno 864 objektů v letech 1936–1937). Na rozdíl od vz. 37 využívá čelní palbu ze širokých betonových schodkových střílen (bez pancéřových vložek), zkosenou hranu stropu a přímý týlový vchod bez zalomené chodbičky, filtroventilace i periskopů. Varianta A (2 čelní šikmé střílny, ~70 %), B (3 střílny — 1 čelní + 2 šikmé) a C (1 čelní střílna) ve stupních odolnosti I a II.",
+  "provenance": "Rozměry a tvar vycházejí z technických parametrů LO vz. 36 (data/typ-vz36.json, pudorys-lo-vz-36.svg a fotodokumentace lo-vz-36-hostovice.jpg): Stupeň I stěny 50/40 cm, strop 60 cm; Stupeň II stěny 60/50 cm, strop 80 cm; světlá výška 1,90 m.",
+  "status": "ready",
+  "engine": "lo36",
+  "tags": ["LO vz. 36", "Typy A / B / C", "Stupeň I / II", "864 objektů"],
+  "specs": [
+    { "k": "Rozměry (Stupeň I)", "v": "A: 3,60×2,60 · B: 4,20×2,80 · C: 2,70×2,40 m" },
+    { "k": "Stupeň I / II", "v": "stěny 50/60 cm · strop 60/80 cm · výška 2,90/3,10 m" },
+    { "k": "Střílny", "v": "široké 3-stupňové betonové čelní střílny" },
+    { "k": "Výzbroj & posádka", "v": "1–3× LK vz. 26 · 2–6 mužů" }
+  ],
+  "variants": [
+    { "code": "Typ A (I / II)", "wN": "3,60 × 2,60 m", "note": "2 šikmé čelní střílny (~70 % postavených LO vz. 36)", "active": true },
+    { "code": "Typ B (I / II)", "wN": "4,20 × 2,80 m", "note": "3 střílny (1 čelní + 2 šikmé boční)" },
+    { "code": "Typ C (I / II)", "wN": "2,70 × 2,40 m", "note": "Nejmenší jednostřílnový čelní objekt" }
+  ],
+  "links": [
+    { "label": "Ropiky.cz — LO vz. 36", "url": "https://www.ropiky.cz/typologie/lo-vz-36/", "desc": "Historie a typologie lehkého opevnění vz. 36." },
+    { "label": "Ropiky.net — databáze LO vz. 36", "url": "https://www.ropiky.net/", "desc": "Přehled 864 vybudovaných objektů LO vz. 36." }
+  ]
+}

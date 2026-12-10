@@ -1,0 +1,27 @@
+{
+  "id": "lo37-d",
+  "region": "cs-1935-1938",
+  "category": "lo-vz-37",
+  "badge": "D1 / D2",
+  "title": "LO vz. 37 — typ D (D1 / D2)",
+  "subtitle": "Jednostranný boční řopík · 1× R245 (60°) · N / Z",
+  "desc": "Jednostranný objekt lehkého opevnění vz. 37 (~4,6 % vybudovaných LO) určený ke krytí hluchých prostorů, vchodů dělostřeleckých tvrzí a okolí těžkých pěchotních srubů. Má jedinou hlavní střílnu R245, masivní zkosenou ochrannou stěnu (80 cm N / 110 cm Z), plnohodnotnou zalomenou vstupní chodbičku s mříží a pancéřovými dveřmi, ventilátor R244 a periskop R246.",
+  "provenance": "Primární rozměry převzaty přímo z půdorysu v Denkschrift über die tschecho-slowakische Landesbefestigung (OKH, 1941, lo37-typ-c-d.jpg): šířka 4,75 m, hloubka 3,85 m, vnitřní hloubka 2,75 m, střílnová stěna 0,60 m, boční a zkosená stěna 0,80 m, týl 0,50 m, vchod 0,65 m.",
+  "status": "ready",
+  "engine": "lo37-d",
+  "tags": ["LO vz. 37", "Typ D (D1 / D2)", "1× R245 (60°)", "N / Z"],
+  "specs": [
+    { "k": "Rozměry (N / Z)", "v": "4,75 × 3,85 × 3,10 m (N) / 5,25 × 4,35 × 3,50 m (Z)" },
+    { "k": "Interiér", "v": "3,15 × 2,75 × 2,00 m" },
+    { "k": "Stěny (N)", "v": "střílnová 60 · boční/zkosení 80 · týl 50 · strop 60 cm" },
+    { "k": "Výzbroj & posádka", "v": "1× TK vz. 37 / LK vz. 26 (60°) · 4 muži" }
+  ],
+  "variants": [
+    { "code": "D1", "wN": "4,75 × 3,85 m", "note": "Zkosené ochranné krytí vlevo, vchodové dveře vlevo do místnosti", "active": true },
+    { "code": "D2", "wN": "4,75 × 3,85 m", "note": "Zrcadlová varianta se zkoseným ochranným krytím vpravo" }
+  ],
+  "links": [
+    { "label": "Ropiky.cz — typologie LO vz. 37 (typ D)", "url": "https://www.ropiky.cz/typologie/lo-vz-37/", "desc": "Popis jednostranného objektu D1/D2 a půdorys z Denkschriftu 1941." },
+    { "label": "Ropiky.net — databáze LO vz. 37", "url": "https://www.ropiky.net/", "desc": "Katalog objektů D1 a D2." }
+  ]
+}
