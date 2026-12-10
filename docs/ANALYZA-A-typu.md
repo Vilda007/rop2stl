@@ -492,3 +492,28 @@ uši, čáry 20° a paprsky vějíře jsou čárkované a popsány.
 - `view_image` s mřížkou a souřadnicemi **selhalo** (model hlásil souřadnice mimo výřez a spojoval
   oba rohy do jednoho obrazce) — pro geometrii nepoužívat; měřit skripty.
 - Neexportováno na web (nasazení čeká na schválení Vildou).
+
+---
+
+## Finální revize rodiny A-120 až A-220 (10.12.2026) — oprava všech parametrů a sjednocená geometrie
+
+Při kompletním přezkumu originálních polírních plánů **KST 1:25** (`data/kst/A120N.pdf`, `A120Z.pdf`, `A140Z_rezy.pdf`, `A160Z.pdf`, `A160Z_ll.pdf`, `A200N_lp.pdf`, `A220N.pdf`, `A220Z.pdf`, `Pril-37-detaily-a.pdf`) a souhrnného listu **Denkschrift OKH 1941** (`data/denkschrift-lo37-typ-a.jpg`) byly opraveny všechny dřívější nesrovnalosti:
+
+### Opravené omyly z předchozí analýzy
+1. **Význam přívlastku „lomený“ (`A160Z_ll`, `A200N_lp`):** „Lomený“ znamená **výškové zalomení objektu do svahu** — v *Řezu I–I'* leží jedna střelecká místnost (včetně střílny `R245`, periskopu `R246` a stropnice) o **`1,00 m` níže (`-100` vs `±0`)**, propojena **4 schody `25/25 cm`** v čelní chodbě. Vstup `R238`/`R239` ústí vždy do **vyšší (`±0`)** místnosti (u `lp` je tedy vchod zrcadlově převrácen!). Nešlo o půdorysný lom `±20°` u A-160!
+2. **Šířka `A-120`:** Skutečná šířka přes uši je **`6,40 m` (N, Denkschrift)** / **`6,45 m` (KST `A120N` předloha)** a **`7,12 m` (Z, KST `A120Z`)**. Dříve uváděné hodnoty `5,00 m` (`499,5 cm` na KST = rozteč uzlů střílen `236 + 263,5`!) a `7,70 m` byly chybné.
+3. **Domnělý konflikt `A-160Z` (`6,93 m` vs `7,40 m`):** Na výkresu KST `A160Z` jsou nad sebou dvě kóty — `693 cm` (vzdálenost středů koncových oblouků uší `r = 50 cm`) a hned nad ní **`793 cm` (`7,93 m`)**, tj. skutečná celková šířka zesílené verze `A-160Z` (`693 + 2×50 = 793`). Konflikt neexistoval (`N = 7,40 m`, `Z = 7,93 m`).
+4. **Orientace bočních stěn a střílen:** U každé varianty svírají osy protilehlých střílen v půdorysu přesně úhel `A` (`β = (180° − A) / 2`) a **boční stěny jsou vždy striktně kolmé na své osy palby** (nikoli rovnoběžné jako u A-180!).
+
+### Ověřená souhrnná tabulka rodiny A-XXX (SSOT `web/js/geometry/lo37-a.js`)
+
+| Varianta | Úhel os `A` | Sklon `β` | Tvar čela a uší | Šířka `N` | Šířka `Z` | Středová hloubka `N / Z` | Prameny |
+|---|---|---|---|---|---|---|---|
+| **A-120** | `120°` | `+30°` vpřed | rovné střední čelo, uši zahnuté `+30°` vpřed | `6,40 m` | `7,12 m` | `3,45 / 4,15 m` | `[DENK 6,40]` + `[KST A120N/Z PO 11]` |
+| **A-140** | `140°` | `+20°` vpřed | rovné střední čelo, uši zahnuté `+20°` vpřed | `6,95 m` | `7,75 m` | `3,45 / 4,15 m` | `[DENK 6,95]` + `[KST A140Z_rezy PO 12]` |
+| **A-160** | `160°` | `+10°` vpřed | rovné čelo, kratší uši se zadní hranou `+10°` | `7,40 m` | `7,93 m` | `3,45 / 4,15 m` | `[DENK 7,40]` + `[KST A160Z PO 11: 793]` |
+| **A-180** | `180°` | `0°` (přímka) | rovné čelo i uši (pilotní baseline SSOT) | `8,70 m` | `9,50 m` | `3,45 / 4,15 m` | `[DENK 8,70]` + `[KST/SSOT v16]` |
+| **A-200** | `200°` | `-10°` vzad | šípovité čelo, křídla i uši `-10°` vzad | `8,40 m` | `9,20 m` | `3,45 / 4,15 m` | `[DENK 8,40]` + `[KST A200N_lp PO 11]` |
+| **A-220** | `220°` | `-20°` vzad | šípovité čelo, křídla i uši `-20°` vzad | `8,70 m` | `9,50 m` | `3,45 / 4,15 m` | `[DENK 8,70]` + `[KST A220N/Z PO 11: 872]` |
+
+Obecná pravidla pro tvorbu geometrie (včetně podrobného algoritmu pro LLM a svahových/lomených objektů) jsou zapsána v [PRAVIDLA-GEOMETRIE-OBJEKTU.md](PRAVIDLA-GEOMETRIE-OBJEKTU.md).

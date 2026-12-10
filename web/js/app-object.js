@@ -8,11 +8,10 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
 
-import { computeA180Spec, SCALE_PRESETS, DEFAULT_OPTIONS } from './geometry/lo37-a.js?v=202612090745';
-import { buildA180Model } from './mesh/a180-builder.js?v=202612102135';
+import { computeA180Spec, SCALE_PRESETS, DEFAULT_OPTIONS } from './geometry/lo37-a.js?v=202612102215';
+import { buildA180Model } from './mesh/a180-builder.js?v=202612102215';
 import { meshToBinarySTL, triggerDownload } from './mesh/stl-exporter.js';
-import { renderPlanSVG, renderSection1SVG, renderSection2SVG } from './drawings/svg-a180.js?v=202612091300';
-import { renderA140PlanSVG } from './drawings/svg-a140.js?v=202612091205';
+import { renderPlanSVG, renderSection1SVG, renderSection2SVG } from './drawings/svg-a180.js?v=202612102215';
 
 const STORAGE_KEY = 'rop2stl_custom_objects_v1';
 
@@ -78,22 +77,7 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
     return;
   }
 
-  let planIsA140 = false;   // karta s úhlem 140° kreslí půdorys z svg-a140.js (plán jistoty v2)
-  // Lom čela implementován v SSOT (lo37-a.js, [KST 8.12.2026]) — banner zmizel; info o půdorysu:
-  // A-140: půdorys = plán jistoty v2 z generálního plánu [VUA 2710a] (9.12.2026); 3D a řezy zůstávají podle A-180.
-  {
-    const gAng = Number(objData.generator && objData.generator.angleDeg);
-    planIsA140 = gAng === 140;
-    if (Number.isFinite(gAng) && gAng !== 180) {
-      const info = document.createElement('div');
-      info.style.cssText = 'margin:10px 0;padding:10px 14px;border:1px solid #b8860b;background:#2b230a;color:#ffd66e;border-radius:8px;font-size:.9rem';
-      info.innerHTML = planIsA140
-        ? `⚠ <b>Půdorys A-140: plán jistoty</b> z generálního plánu [VUA list 2710a]. Plně jsou vykresleny jen potvrzené prvky: rovné čelo, stěny, interiér a směr palby — obě zbraně střílejí do boků, každá zhruba o 20° natočená dopředu, takže mezi směry střelby je úhel 140°. Čárkovaně jsou prvky, které list nepotvrzuje (uši na koncích čela, boky za nimi, zadní rohy); jejich význam je vysvětlen přímo ve výkresu. <b>3D model a řezy zatím odpovídají A-180</b>: osy střelen jsou v jedné ose místo úhlu 140°.`
-        : `⚠ <b>Půdorys modelu zatím odpovídá A-180</b> (osy střílen v jedné ose). Lom čela dle rozevření A-${Math.round(gAng)}° se implementuje jako rotace křídel — poté, co se z generálních plánů [KST] ověří identita listů a směr otáčení, aby osy střílen svíraly přesně A-${Math.round(gAng)}°. Délka čela a hloubka odpovídají variantě.`;
-      const anchor = document.getElementById('scene-3d');
-      if (anchor) anchor.insertAdjacentElement('beforebegin', info);
-    }
-  }
+  // All LO vz. 37 typ A variants (A-120..A-220) now render full angled 3D geometry + synchronized CAD SVG from SSOT lo37-a.js.
 
   // Fill static header / metadata (if not fullscreen-only viewer)
   if (!fullscreenViewer) {
@@ -148,8 +132,7 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
   if (objData && objData.generator) {
     const g = objData.generator;
     if (Number.isFinite(Number(g.angleDeg))) state.angleDeg = Math.round(Number(g.angleDeg));
-    if (Number.isFinite(Number(g.faceWidthM))) state.faceWidthM = Number(g.faceWidthM);
-    if (Number.isFinite(Number(g.depthM))) state.depthM = Number(g.depthM);
+    // Leave faceWidthM / depthM null so computeA180Spec automatically resolves exact N and Z dimensions from VARIANTY_A!
     if (g.crewPlaced === false) state.equipment.crew = false;
   }
   if (qp.get('scale')) state.scaleDenom = Math.max(5, Number(qp.get('scale')) || 87);
@@ -471,7 +454,9 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
     }
 
     if (dlEl) {
-      const tag = `a180-${spec.opts.provedeni.toLowerCase()}-1_${spec.scaleDenom}`;
+      const code = (spec.id || 'a-180').replace('-', '');
+      const varId = (spec.variant && spec.variant.id) || 'A-180';
+      const tag = `${code}-${spec.opts.provedeni.toLowerCase()}-1_${spec.scaleDenom}`;
       const hasGrass = Boolean(parts.grass);
       const hasMound = Boolean(parts.mound);
       const hasDoors = Boolean(parts.doorsGrille);
@@ -483,7 +468,7 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
         `;
         document.getElementById('dl-exterior').onclick = () => {
           const stl = meshToBinarySTL(parts.exterior.mesh, spec.mmPerM, {
-            headerText: `rop2stl A-180 ${spec.opts.provedeni} exterior 1:${spec.scaleDenom}`,
+            headerText: `rop2stl ${varId} ${spec.opts.provedeni} exterior 1:${spec.scaleDenom}`,
           });
           triggerDownload(stl, `${tag}-exterier.stl`);
         };
@@ -500,13 +485,13 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
         document.getElementById('dl-korpus').onclick = () => {
           const srcMesh = (hasEquip && mergeEquipmentInKorpus) ? parts.korpus.combinedMesh : parts.korpus.mesh;
           const stl = meshToBinarySTL(srcMesh, spec.mmPerM, {
-            headerText: `rop2stl A-180 ${spec.opts.provedeni} korpus 1:${spec.scaleDenom}`,
+            headerText: `rop2stl ${varId} ${spec.opts.provedeni} korpus 1:${spec.scaleDenom}`,
           });
           triggerDownload(stl, `${tag}-korpus.stl`);
         };
         document.getElementById('dl-strecha').onclick = () => {
           const stl = meshToBinarySTL(parts.strecha.mesh, spec.mmPerM, {
-            headerText: `rop2stl A-180 ${spec.opts.provedeni} strecha 1:${spec.scaleDenom}`,
+            headerText: `rop2stl ${varId} ${spec.opts.provedeni} strecha 1:${spec.scaleDenom}`,
             flipUpsideDown: flipRoofForPrint,
           });
           triggerDownload(stl, `${tag}-strecha.stl`);
@@ -514,7 +499,7 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
         if (hasDoors) {
           document.getElementById('dl-doors').onclick = () => {
             const stl = meshToBinarySTL(parts.doorsGrille.mesh, spec.mmPerM, {
-              headerText: `rop2stl A-180 ${spec.opts.provedeni} mriz-dvere 1:${spec.scaleDenom}`,
+              headerText: `rop2stl ${varId} ${spec.opts.provedeni} mriz-dvere 1:${spec.scaleDenom}`,
             });
             triggerDownload(stl, `${tag}-mriz-dvere.stl`);
           };
@@ -522,7 +507,7 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
         if (hasEquip) {
           document.getElementById('dl-equip').onclick = () => {
             const stl = meshToBinarySTL(parts.equipment.mesh, spec.mmPerM, {
-              headerText: `rop2stl A-180 ${spec.opts.provedeni} vybaveni 1:${spec.scaleDenom}`,
+              headerText: `rop2stl ${varId} ${spec.opts.provedeni} vybaveni 1:${spec.scaleDenom}`,
             });
             triggerDownload(stl, `${tag}-vybaveni.stl`);
           };
@@ -533,7 +518,7 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
         if (gBtn) {
           gBtn.onclick = () => {
             const stl = meshToBinarySTL(parts.grass.mesh, spec.mmPerM, {
-              headerText: `rop2stl A-180 ${spec.opts.provedeni} zahoz 1:${spec.scaleDenom}`,
+              headerText: `rop2stl ${varId} ${spec.opts.provedeni} zahoz 1:${spec.scaleDenom}`,
             });
             triggerDownload(stl, `${tag}-zahoz-trava.stl`);
           };
@@ -544,7 +529,7 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
         if (mBtn) {
           mBtn.onclick = () => {
             const stl = meshToBinarySTL(parts.mound.mesh, spec.mmPerM, {
-              headerText: `rop2stl A-180 ${spec.opts.provedeni} nasep 1:${spec.scaleDenom}`,
+              headerText: `rop2stl ${varId} ${spec.opts.provedeni} nasep 1:${spec.scaleDenom}`,
             });
             triggerDownload(stl, `${tag}-nasep.stl`);
           };
@@ -556,7 +541,7 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
   function renderDrawings(spec) {
     const container = document.getElementById('svg-drawings-container');
     if (!container) return;
-    const planSvg = planIsA140 ? renderA140PlanSVG() : renderPlanSVG(spec);   // A-140: plán jistoty v2
+    const planSvg = renderPlanSVG(spec);
     if (activeDrawingTab === 'plan') {
       container.innerHTML = planSvg;
     } else if (activeDrawingTab === 'sec1') {
@@ -752,10 +737,11 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
       if (!currentBuild) return;
       const spec = currentBuild.spec;
       const tab = activeDrawingTab === 'all' ? 'plan' : activeDrawingTab;
-      const svgStr = tab === 'plan' ? (planIsA140 ? renderA140PlanSVG() : renderPlanSVG(spec))
+      const svgStr = tab === 'plan' ? renderPlanSVG(spec)
                    : tab === 'sec1' ? renderSection1SVG(spec)
                    : renderSection2SVG(spec);
-      const base = (tab === 'plan' && planIsA140) ? 'a140-plan-v2' : `a180-${spec.opts.provedeni.toLowerCase()}-1_${spec.scaleDenom}`;
+      const code = (spec.id || 'a-180').replace('-', '');
+      const base = `${code}-${spec.opts.provedeni.toLowerCase()}-1_${spec.scaleDenom}`;
       triggerDownload(svgStr, `${base}-${tab}.svg`, 'image/svg+xml');
     };
   }

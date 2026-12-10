@@ -3,6 +3,8 @@
 *.png
 *.svg
 !renders/.gitkeep
+!web/*.png
+!web/favicon.svg
 
 # Lokální přihlašovací údaje (NIKDY necommitovat!)
 .env

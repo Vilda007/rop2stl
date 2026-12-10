@@ -5,25 +5,75 @@
   "engine": "lo37-a",
   "title": "LO vz. 37 — typ A, varianta A-180",
   "subtitle": "„řopík“ · lehké opevnění nového typu · 1937–1938",
-  "tags": ["LO vz. 37", "typ A", "A-180", "osy 180°", "N / Z provedení", "boční palba"],
+  "tags": [
+    "LO vz. 37",
+    "typ A",
+    "A-180",
+    "osy 180°",
+    "N / Z provedení",
+    "boční palba"
+  ],
   "desc": "Oboustranný železobetonový objekt lehkého opevnění vz. 37 (lidově řopík) s dvěma bočními střílnami v jedné ose (rozevření 180°). Čelní stěna je bez střílen a je chráněna kamennou předlohou a zemním záhozem; palba z těžkých nebo lehkých kulometů vede do stran podél obranné linie (palebný vějíř 60° horizontálně, ±20° vertikálně). Vstup je řešen týlovou lomenou chodbičkou chráněnou vchodovou střílnou R241A, mřížovými dveřmi R238 a plynotěsnými pancéřovými dveřmi R239.",
   "specs": [
-    { "k": "Posádka", "v": "7 mužů" },
-    { "k": "Výzbroj", "v": "2× TK vz. 37 / LK vz. 26" },
-    { "k": "Postaveno (typ A)", "v": "~8 200 ks (85 % LO)" },
-    { "k": "Betonáž", "v": "monolit, 24–30 h" },
-    { "k": "Odolnost N / Z", "v": "105 mm / 155 mm" },
-    { "k": "Osy střílen", "v": "180° (vějíř 60°)" }
+    {
+      "k": "Posádka",
+      "v": "7 mužů"
+    },
+    {
+      "k": "Výzbroj",
+      "v": "2× TK vz. 37 / LK vz. 26"
+    },
+    {
+      "k": "Osy střílen",
+      "v": "180° (0° (v přímce), vějíř 60°)"
+    },
+    {
+      "k": "Šířka přes uši (N / Z)",
+      "v": "8,70 m / 9,50 m"
+    },
+    {
+      "k": "Středová hloubka (N / Z)",
+      "v": "3,45 m / 4,15 m"
+    },
+    {
+      "k": "Odolnost N / Z",
+      "v": "strop 0,60 / 1,00 m · čelo 0,80 / 1,20 m"
+    }
   ],
   "variants": [
-    { "code": "A-120", "wN": "7,70 m", "note": "rozevření os 120° (KST A120N/Z v archivu)" },
-    { "code": "A-140", "wN": "6,95 m", "note": "rozevření os 140° (KST A140Z řezy totožné pro A-180)" },
-    { "code": "A-160", "wN": "7,40 m", "note": "nejčastější typ (KST A160Z: 6,93 m bez převisu)" },
-    { "code": "A-180", "wN": "8,70 m", "note": "aktivní 3D generátor (N: 8,70 m · Z: 9,50 m)", "active": true },
-    { "code": "A-200", "wN": "8,40 m", "note": "rozevření os 200° (lomené čelo vpřed)" },
-    { "code": "A-220", "wN": "8,70 m", "note": "rozevření os 220° (KST A220N/Z v archivu)" }
+    {
+      "code": "A-120",
+      "wN": "6,40 m",
+      "note": "osy 120° (+30° vpřed), uši vpřed · aktivní 3D (N: 6,40 m · Z: 7,12 m)"
+    },
+    {
+      "code": "A-140",
+      "wN": "6,95 m",
+      "note": "osy 140° (+20° vpřed), uši vpřed · aktivní 3D (N: 6,95 m · Z: 7,75 m)"
+    },
+    {
+      "code": "A-160",
+      "wN": "7,40 m",
+      "note": "osy 160° (+10° vpřed), rovné čelo · aktivní 3D (N: 7,40 m · Z: 7,93 m)"
+    },
+    {
+      "code": "A-180",
+      "wN": "8,70 m",
+      "note": "osy 180° (naproti sobě), rovné čelo · pilotní 3D (N: 8,70 m · Z: 9,50 m)",
+      "active": true
+    },
+    {
+      "code": "A-200",
+      "wN": "8,40 m",
+      "note": "osy 200° (-10° vzad), čelní křídla vzad · aktivní 3D (N: 8,40 m · Z: 9,20 m)"
+    },
+    {
+      "code": "A-220",
+      "wN": "8,70 m",
+      "note": "osy 220° (-20° vzad), čelní křídla vzad · aktivní 3D (N: 8,70 m · Z: 9,50 m)"
+    }
   ],
-  "provenance": "Geometrie je odvozena výhradně z primárních pramenů: (1) Denkschrift über die tschecho-slowakische Landesbefestigung (OKH 1941, list typ A) — půdorys A-180 (šířka 8,70 m, hloubka 3,45 m = 0,80 + 2,15 + 0,50 m, vchod 0,65 m, osy 180°, vějíř 60°); (2) originální KST výkresy ŘOP 1:25 (1937) — A140Z_rezy.pdf (řezy I–I' a II–II' výslovně totožné pro A-120 až A-220: podlaha 0,50 m, světlá výška 2,00 m, strop 1,00 m Z / 0,60 m N, vnitřní šířka 4,65 m, osa střílny 1,30 m, vchod 0,65×1,60 m), Pril-37-detaily-a.pdf (obruba stropu r=40/60 cm + lem 10×10 cm, tabulka granátového skluzu C pro A-180) a půdorysy A120N, A160Z, A220N.",
+  "provenance": "Geometrie je odvozena přímo z primárních pramenů: Denkschrift OKH 1941 (8,70 m) + KST A140Z_rezy + Pril-37-detaily-a; řezy I–I' a II–II' z KST A140Z_rezy.pdf (výslovně totožné pro A-120 až A-220) a detaily z Pril-37-detaily-a.pdf (obruba stropu r=40/60 cm + 1:3, granátový skluz C). Parametrický SSOT generátor: web/js/geometry/lo37-a.js.",
   "links": [
     {
       "label": "Ropiky.net — výkres A-180N & databáze LO",
@@ -55,5 +105,12 @@
       "url": "https://github.com/Vilda007/rop2stl",
       "desc": "Repozitář generátoru, OpenSCAD skripty a QA testy."
     }
-  ]
+  ],
+  "generator": {
+    "angleDeg": 180,
+    "faceWidthM": 8.7,
+    "faceWidthZM": 9.5,
+    "depthM": 3.45,
+    "crewPlaced": true
+  }
 }

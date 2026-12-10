@@ -6,8 +6,26 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ŘOP2STL — Katalog a 3D generátor pevnostních objektů</title>
 <meta name="description" content="Databáze pevnostních objektů meziválečného ČS opevnění (LO, TO, atypy) i dalších linií s technickými výkresy a online generátorem 3D STL modelů v libovolném měřítku.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="cs_CZ">
+<meta property="og:site_name" content="ŘOP2STL">
+<meta property="og:url" content="https://klepeto.kuzelovi.cz/rop/">
+<meta property="og:title" content="ŘOP2STL — Katalog a 3D generátor pevnostních objektů">
+<meta property="og:description" content="Databáze objektů meziválečného ČS opevnění (LO vz. 36, LO vz. 37, TO) s technickými výkresy SVG a online generátorem vodotěsných 3D STL modelů v libovolném měřítku.">
+<meta property="og:image" content="https://klepeto.kuzelovi.cz/rop/og-preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="ŘOP2STL — 3D model lehkého objektu LO vz. 37 A-180 s oddělávací střechou a interiérem">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="ŘOP2STL — Katalog a 3D generátor pevnostních objektů">
+<meta name="twitter:description" content="Online generátor vodotěsných 3D STL modelů a technických výkresů SVG objektů ČS opevnění v libovolném měřítku.">
+<meta name="twitter:image" content="https://klepeto.kuzelovi.cz/rop/og-preview.png">
+<meta name="theme-color" content="#11151b">
 <link rel="stylesheet" href="style.css">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" href="favicon-32x32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="apple-touch-icon.png" sizes="180x180">
 </head>
 <body>
 <header class="site-header">
