@@ -83,7 +83,8 @@ export async function initCatalog() {
     gridEl.innerHTML = items.map(o => {
       const clickable = o.status === 'ready' || o.custom;
       const tag = clickable ? 'a' : 'div';
-      const href = clickable ? ` href="objekt.php?id=${encodeURIComponent(o.id)}"` : '';
+      const targetHref = o.href || `objekt.php?id=${encodeURIComponent(o.id)}`;
+      const href = clickable ? ` href="${esc(targetHref)}"` : '';
       const regName = regionMap[o.region]?.name || o.region;
       const catName = catMap[o.category]?.name || o.category;
       const metaHtml = (o.meta || []).map(m => `<li>${esc(m)}</li>`).join('');
