@@ -188,8 +188,32 @@ function addLomenyConcreteStairs(concreteMb, spec) {
     const xR = xStart - i * stepW;
     const xL = xR - stepW;
     const zTop = hFloor + sl.dropM - (i + 1) * stepH; // 1.25, 1.00, 0.75 m
-    const zBot = Math.max(0.15, hFloor + zRampAtX(xL, sl) - 0.18);
+    // Keep stair block strictly inside the sloped concrete floor slab so nothing ever pokes below a stepped foundation!
+    const zBot = Math.max(0.15, zTop - 0.22);
     concreteMb.addBox(xL, y0, zBot, xR + 0.01, y1, zTop);
+  }
+}
+
+function addMirroredBottomCap(concreteMb, outerRing, spec, sl) {
+  const outerMirrored = subdivideRingAtX(
+    ensureCCW(outerRing.map(p => [-p[0], p[1]])),
+    [-sl.xRampLow, -sl.xRampHigh]
+  );
+  if (!sl.steppedBase) {
+    addA180BottomStamp(concreteMb, outerMirrored, spec);
+    return;
+  }
+  const capMb = new MeshBuilder(1e-5);
+  addA180BottomStamp(capMb, outerMirrored, spec);
+  const splitCap = splitMeshAtXPlanes(capMb, [-sl.xRampHigh, -sl.xRampLow]);
+  for (const [a, b, c] of splitCap.faces) {
+    const lift = ([x, y, z]) => [x, y, z + zRampAtX(-x, sl)];
+    const va = lift(splitCap.verts[a]), vb = lift(splitCap.verts[b]), vc = lift(splitCap.verts[c]);
+    concreteMb.addTri(
+      concreteMb.addVertex(va[0], va[1], va[2]),
+      concreteMb.addVertex(vb[0], vb[1], vb[2]),
+      concreteMb.addVertex(vc[0], vc[1], vc[2])
+    );
   }
 }
 
@@ -1850,21 +1874,22 @@ export function buildA180Model(spec) {
   const parts = {};
   const sl = spec.variant && spec.variant.slope;
   const isLom = Boolean(sl && sl.isLomeny);
+  const concreteLomMode = (sl && sl.steppedBase) ? 'full' : 'keepBottom';
+  const moundLomMode    = (sl && sl.steppedBase) ? 'full' : 'scaleFromZero';
   const mirrorIfLP = (mb) => (sl && sl.mirrored && mb ? mirrorMeshX(mb) : mb);
   const zMoundRef = spec.opts.details.grassMound ? (spec.dimsM.hTotal + 0.135) : (spec.dimsM.hTotal - spec.dimsM.rRoof);
 
   if (spec.opts.mode === 'exterior') {
     const g = buildExteriorGroups(spec);
     if (isLom) {
-      g.concrete = transformMeshLomeny(g.concrete, sl, 'keepBottom');
+      g.concrete = transformMeshLomeny(g.concrete, sl, concreteLomMode);
       g.metal    = transformMeshLomeny(g.metal, sl, 'full');
       addPeriscopes(g.metal, spec);
       if (g.grass) g.grass = transformMeshLomeny(g.grass, sl, 'full');
-      if (g.mound) g.mound = transformMeshLomeny(g.mound, sl, 'scaleFromZero', zMoundRef);
+      if (g.mound) g.mound = transformMeshLomeny(g.mound, sl, moundLomMode, zMoundRef);
       if (sl.mirrored) {
         g.concrete = mirrorMeshX(g.concrete);
-        const outerMirrored = subdivideRingAtX(ensureCCW(spec.outerRing.map(p => [-p[0], p[1]])), [-sl.xRampLow, -sl.xRampHigh]);
-        addA180BottomStamp(g.concrete, outerMirrored, spec);
+        addMirroredBottomCap(g.concrete, spec.outerRing, spec, sl);
         g.metal = mirrorMeshX(g.metal);
         if (g.grass) g.grass = mirrorMeshX(g.grass);
         if (g.mound) g.mound = mirrorMeshX(g.mound);
@@ -1902,7 +1927,7 @@ export function buildA180Model(spec) {
     const roofG = buildRoofGroups(spec);
 
     if (isLom) {
-      korpusG.concrete = transformMeshLomeny(korpusG.concrete, sl, 'keepBottom');
+      korpusG.concrete = transformMeshLomeny(korpusG.concrete, sl, concreteLomMode);
       addLomenyConcreteStairs(korpusG.concrete, spec);
       korpusG.metal = transformMeshLomeny(korpusG.metal, sl, 'full');
 
@@ -1915,12 +1940,11 @@ export function buildA180Model(spec) {
       addPeriscopes(roofG.metal, spec);
       roofG.woodLining = transformMeshLomeny(roofG.woodLining, sl, 'full');
       if (roofG.grass) roofG.grass = transformMeshLomeny(roofG.grass, sl, 'full');
-      if (roofG.mound) roofG.mound = transformMeshLomeny(roofG.mound, sl, 'scaleFromZero', zMoundRef);
+      if (roofG.mound) roofG.mound = transformMeshLomeny(roofG.mound, sl, moundLomMode, zMoundRef);
 
       if (sl.mirrored) {
         korpusG.concrete = mirrorMeshX(korpusG.concrete);
-        const outerMirrored = subdivideRingAtX(ensureCCW(spec.outerRing.map(p => [-p[0], p[1]])), [-sl.xRampLow, -sl.xRampHigh]);
-        addA180BottomStamp(korpusG.concrete, outerMirrored, spec);
+        addMirroredBottomCap(korpusG.concrete, spec.outerRing, spec, sl);
         korpusG.metal    = mirrorMeshX(korpusG.metal);
         eq.metal         = mirrorMeshX(eq.metal);
         eq.woodFurniture = mirrorMeshX(eq.woodFurniture);
