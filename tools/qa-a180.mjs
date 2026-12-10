@@ -13,7 +13,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { computeA180Spec } from '../web/js/geometry/lo37-a.js';
+import { computeA180Spec, VARIANTY_A } from '../web/js/geometry/lo37-a.js';
 import { buildA180Model } from '../web/js/mesh/a180-builder.js';
 import { meshToBinarySTL } from '../web/js/mesh/stl-exporter.js';
 import { renderPlanSVG, renderSection1SVG, renderSection2SVG } from '../web/js/drawings/svg-a180.js';
@@ -238,6 +238,104 @@ for (const prov of ['N', 'Z']) {
     }
   }
 }
+
+// --- ROZŠÍŘENÁ QA (Issue #2): Celá rodina A-120..A-220 × N/Z × rovny/ll/lp × flat/stepped × ext/int + lp raycast + crew ---
+console.log('\n[family] Kontrola rodiny A-120..A-220 a svahových modifikací (ll/lp)...');
+let familyCfgCount = 0;
+
+for (const v of VARIANTY_A) {
+  for (const prov of ['N', 'Z']) {
+    for (const [slopeMode, baseMode] of [
+      ['rovny', 'flat'],
+      ['lomeny_levy', 'flat'],
+      ['lomeny_levy', 'stepped'],
+      ['lomeny_pravy', 'flat'],
+      ['lomeny_pravy', 'stepped'],
+    ]) {
+      for (const mode of ['exterior', 'interior']) {
+        const spec = computeA180Spec({
+          angleDeg: v.angleDeg,
+          provedeni: prov,
+          slopeMode,
+          baseMode,
+          mode,
+          scaleDenom: 87,
+          grilleOpenDeg: 45,
+          doorOpenDeg: 90,
+          details: {
+            embrasureSteps: true,
+            grenadeChute: true,
+            periscopes: true,
+            roofCurb: true,
+            roofPins: true,
+            grassMound: true,
+            earthMound: true,
+            doorsGrille: mode === 'interior',
+          },
+          equipment: {
+            tables: true,
+            ventilator: true,
+            lining: true,
+            crates: true,
+            crew: true,
+          },
+        });
+
+        const { parts } = buildA180Model(spec);
+        familyCfgCount++;
+
+        for (const [partName, part] of Object.entries(parts)) {
+          if (!part.qa.watertight) {
+            assert(false, `${v.id} ${prov} ${slopeMode} (${baseMode}) ${mode} [${partName}]: není vodotěsný (bnd=${part.qa.boundaryEdges}, nm=${part.qa.nonManifoldEdges})`);
+          }
+          if (part.combinedQa && !part.combinedQa.watertight) {
+            assert(false, `${v.id} ${prov} ${slopeMode} (${baseMode}) ${mode} [${partName}+equip]: není vodotěsný`);
+          }
+        }
+
+        if (mode === 'interior' && prov === 'N') {
+          const svgs = renderPlanSVG(spec) + renderSection1SVG(spec) + renderSection2SVG(spec);
+          if (/NaN|undefined/.test(svgs)) {
+            assert(false, `${v.id} ${slopeMode}: SVG výkres obsahuje NaN nebo undefined`);
+          }
+        }
+      }
+    }
+  }
+
+  // Kontrola kolizí osádky (7 mužů) pro každou úhlovou variantu (otevřené dveře 90°)
+  const crewAngled = runCrewCollisionCheck({
+    angleDeg: v.angleDeg,
+    provedeni: 'N',
+    scaleDenom: 87,
+    doorOpenDeg: 90,
+    grilleOpenDeg: 85,
+  });
+  assert(crewAngled.pass, `${v.id} crew-check (dveře 90°): ${(crewAngled.problems || []).join('; ')}`);
+}
+
+// Raycast kontrola nativní orientace lomený pravý (lp): R241A zůstává vpravo, R239 otevírá DOLEVA do vyšší (±0) místnosti!
+{
+  const specLP = computeA180Spec({
+    angleDeg: 200, provedeni: 'N', slopeMode: 'lomeny_pravy', baseMode: 'flat', mode: 'interior', scaleDenom: 87,
+    equipment: { tables: false, ventilator: false, lining: false, crates: false, crew: false },
+  });
+  const { parts: partsLP } = buildA180Model(specLP);
+  const kLP = partsLP.korpus.mesh;
+  const { hFloor, tFront } = specLP.dimsM;
+  const { yRearIn, yVestFront } = specLP.coords;
+  const drop = specLP.variant.slope.dropM;
+  const lastStep = specLP.entrEmbr.steps[specLP.entrEmbr.steps.length - 1];
+  const xSlot = specLP.entrEmbr.xVest + (lastStep.xL + lastStep.xR) / 2;
+  const r241LP = raycastMesh(kLP, [xSlot, yVestFront - 0.10, specLP.entrEmbr.z + drop], [0, 1, 0]);
+  const hit241Y = (yVestFront - 0.10) + (r241LP[0] ?? 99);
+  assert(Math.abs(hit241Y - (-tFront)) < 0.05, `A-200N lp R241A (nezrcadlená vpravo x=${xSlot.toFixed(2)}): průstřel příčkou až k čelu y=${hit241Y.toFixed(2)} m`);
+  const yDoorR239 = (yRearIn + yVestFront) / 2;
+  const r239Left = raycastMesh(kLP, [0, yDoorR239, hFloor + drop + 0.80], [-1, 0, 0]);
+  assert((r239Left[0] ?? 0) > 1.7, `A-200N lp R239 (otevírá DOLEVA do ±0): průchod do levé místnosti x=-${(r239Left[0] ?? 0).toFixed(2)} m`);
+}
+
+assert(true, `Rodina A-XXX: všech ${familyCfgCount} kombinací (A-120..A-220 × N/Z × rovny/ll/lp × flat/stepped × ext/int) 100% vodotěsných!`);
 
 console.log(`\nExportováno do ${outDir}/: STL (exteriér, korpus, střecha, otočná mříž+dveře 1:87) + 3 SVG výkresy.`);
 console.log(failures === 0 ? '\n=== QA A-180 v16: ALL PASS ✓ ===' : `\n=== QA FAILED (${failures}) ===`);

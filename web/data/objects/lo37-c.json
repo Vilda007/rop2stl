@@ -4,24 +4,24 @@
   "category": "lo-vz-37",
   "badge": "C1 / C2",
   "title": "LO vz. 37 — typ C (C1 / C2)",
-  "subtitle": "Jednostřílnový čelní objekt · LK vz. 26 · vchod vlevo (C1) nebo vpravo (C2)",
-  "desc": "Nejmenší a nejjednodušší objekt lehkého opevnění vz. 37 určený pro čelní palbu jedním lehkým kulometem LK vz. 26 (palebné pole 60°) na doplňkových a týlových postaveních. Zkosený čelní roh (tloušťka 60 cm u C1 / 50 cm u C2), těleso 2,60 × 2,30 m, celková hloubka se vstupní šachtou se 3 schody a ochrannou L-zídkou 3,10 m. Bez filtroventilace a pancéřových dveří.",
-  "provenance": "Primární rozměry převzaty přímo z půdorysů C1 a C2 v Denkschrift über die tschecho-slowakische Landesbefestigung (OKH, 1941, lo37-typ-c-d.jpg): interiér 1,80 × 1,40 m, čelo 0,50 m, boky a týl 0,40 m, zkosení 0,60/0,50 m, celková hloubka se schodištěm 3,10 m.",
+  "subtitle": "Jednostřílnový čelní objekt · LK vz. 26 · vlnitý plech / betonová deska 22 cm · otevřený zalomený vstup",
+  "desc": "Nejmenší a nejjednodušší objekt lehkého opevnění vz. 37 určený pro čelní palbu jedním lehkým kulometem LK vz. 26 (palebné pole 60°) na doplňkových a týlových postaveních. Původní projekt ŘOP počítal se zastřešením z obloukového vlnitého plechu zasypaného zeminou (bez periskopu a ventilace); u více než poloviny objektů v roce 1938 byla místo plechu vybetonována tenká 22 cm železobetonová deska. Vstup je řešen otevřenou zalomenou šachtou bez pancéřových dveří a bez zastřešení, se zvýšeným vstupním prahem ze zákopu a 4 sestupnými betonovými schody přímo do střelecké místnosti (celková hloubka 3,10 m).",
+  "provenance": "Primární rozměry převzaty z půdorysů C1 a C2 v Denkschrift über die tschecho-slowakische Landesbefestigung (OKH, 1941, lo37-typ-c-d.jpg), ropiky.net a prazskacara.cz: interiér 1,80 × 1,40 m, čelo 0,50 m, boky a týl 0,40 m, zkosení 0,60/0,50 m, celková hloubka se schodištěm 3,10 m; střecha vlnitý plech (původní projekt) nebo betonová deska 22 cm.",
   "status": "ready",
   "engine": "lo37-c",
-  "tags": ["LO vz. 37", "Typ C (C1 / C2)", "1× LK vz. 26 (60°)", "Čelní palba"],
+  "tags": ["LO vz. 37", "Typ C (C1 / C2)", "1× LK vz. 26 (60°)", "Vlnitý plech / beton 22 cm"],
   "specs": [
-    { "k": "Rozměry těla", "v": "2,60 × 2,30 m (s vchodem 3,10 m)" },
-    { "k": "Interiér", "v": "1,80 × 1,40 × 2,00 m" },
-    { "k": "Stěny / strop", "v": "čelo 50 · zkosení 60/50 · boky 40 · strop 50 cm" },
-    { "k": "Výzbroj & posádka", "v": "1× LK vz. 26 (60°) · 2–4 muži" }
+    { "k": "Rozměry těla", "v": "2,60 × 2,30 m (se vstupní šachtou 3,10 m)" },
+    { "k": "Interiér", "v": "1,80 × 1,40 × 1,95 m" },
+    { "k": "Stěny / střecha", "v": "čelo 50 · zkosení 60/50 · boky 40 cm · vlnitý plech / beton 22 cm" },
+    { "k": "Vstup & posádka", "v": "otevřená šachta se 4 schody (bez dveří) · 2 muži" }
   ],
   "variants": [
-    { "code": "C1", "wN": "2,60 × 3,10 m", "note": "Vstupní šachta vlevo (pod zkoseným rohem 60 cm), 3 schody", "active": true },
-    { "code": "C2", "wN": "2,60 × 3,10 m", "note": "Vstupní šachta vpravo, zkosený čelní roh 50 cm, 3 schody" }
+    { "code": "C1", "wN": "2,60 × 3,10 m", "note": "Otevřená vstupní šachta vlevo (pod zkosením 60 cm), vlnitý plech / beton 22 cm", "active": true },
+    { "code": "C2", "wN": "2,60 × 3,10 m", "note": "Otevřená vstupní šachta vpravo, zkosený čelní roh 50 cm, vlnitý plech / beton 22 cm" }
   ],
   "links": [
     { "label": "Ropiky.cz — typologie LO vz. 37 (typ C)", "url": "https://www.ropiky.cz/typologie/lo-vz-37/", "desc": "Přehled typů LO vz. 37 a dobové půdorysy z Denkschriftu 1941." },
-    { "label": "Ropiky.net — databáze lehkého opevnění", "url": "https://www.ropiky.net/", "desc": "Kompletní katalog vybudovaných objektů LO vz. 37." }
+    { "label": "Ropiky.net — databáze lehkého opevnění", "url": "https://www.ropiky.net/", "desc": "Kompletní katalog vybudovaných objektů LO vz. 37 včetně dochovaných C1/C2." }
   ]
 }

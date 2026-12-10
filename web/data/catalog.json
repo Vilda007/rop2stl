@@ -46,18 +46,18 @@
       "id": "a-180",
       "region": "cs-1935-1938",
       "category": "lo-vz-37",
-      "badge": "A-180",
-      "title": "LO vz. 37 — typ A-180",
-      "subtitle": "Oboustranný řopík · osy střílen 180° · N / Z",
-      "desc": "Nejikoničtější objekt lehkého opevnění s boční palbou v přímce (180°), ochrannými ušima a lomeným vchodem. Plně parametrický 3D generátor (exteriér i oddělávací střecha s interiérem a vybavením) + technické výkresy SVG.",
+      "badge": "A-120..220",
+      "title": "LO vz. 37 — typ A (A-120 až A-220)",
+      "subtitle": "Oboustranný řopík · 6 úhlů střílen · N / Z · rovný i lomený (ll / lp)",
+      "desc": "Nejikoničtější oboustranný objekt lehkého opevnění s dvěma bočními střílnami, ochrannými ušima a lomeným vchodem. Jednotná parametrická karta obsahuje všechny varianty rodiny A: 6 úhlů rozevření střílen (A-120 až A-220), provedení normální (N) i zesílené (Z), rovný i svahový lomený (ll / lp · skok −1,00 m · 4 schody) včetně volby jednotného nebo stupňovitého základu.",
       "status": "ready",
       "engine": "lo37-a",
       "dataFile": "data/objects/a-180.json",
       "meta": [
-        "N: 8,70 × 3,45 × 3,10 m",
-        "Z: 9,50 × 4,15 × 3,50 m",
-        "Rovný i lomený (ll / lp · −1,00 m)",
-        "Exteriér + interiér + SVG"
+        "Úhly: A-120 · A-140 · A-160 · A-180 · A-200 · A-220",
+        "Provedení: Normální (N) i Zesílené (Z)",
+        "Svahové: rovný · lomený levý (ll) · pravý (lp)",
+        "Exteriér + oddělávací střecha + SVG"
       ],
       "links": [
         {
@@ -67,169 +67,6 @@
         {
           "label": "Ropiky.cz — typ A",
           "url": "https://www.ropiky.cz/typologie/lo-vz-37/"
-        }
-      ]
-    },
-    {
-      "id": "a-120",
-      "region": "cs-1935-1938",
-      "category": "lo-vz-37",
-      "badge": "A-120",
-      "title": "LO vz. 37 — typ A-120",
-      "subtitle": "Rovný i lomený (ll / lp) · osy střílen 120° (+30° vpřed) · N / Z",
-      "desc": "Varianta se střílnami skloněnými o +30° vpřed k nepříteli (úhel os 120°), šikmými bočními stěnami a ušima zahnutými vpřed. Šířka přes uši 6,40 m (N) / 7,12 m (Z), středová hloubka 3,45 m (N) / 4,15 m (Z).",
-      "status": "ready",
-      "engine": "lo37-a",
-      "dataFile": "data/objects/a-120.json",
-      "meta": [
-        "N: 6,40 × 3,45 × 3,10 m",
-        "Z: 7,12 × 4,15 × 3,50 m",
-        "Osy střílen 120° (+30° vpřed)",
-        "Exteriér + interiér + SVG"
-      ],
-      "links": [
-        {
-          "label": "Ropiky.net — databáze LO",
-          "url": "https://www.ropiky.net/"
-        },
-        {
-          "label": "Ropiky.cz — typ A",
-          "url": "https://www.ropiky.cz/typologie/lo-vz-37/"
-        }
-      ]
-    },
-    {
-      "id": "a-140",
-      "region": "cs-1935-1938",
-      "category": "lo-vz-37",
-      "badge": "A-140",
-      "title": "LO vz. 37 — typ A-140",
-      "subtitle": "Rovný i lomený (ll / lp) · osy střílen 140° (+20° vpřed) · N / Z",
-      "desc": "Varianta se střílnami skloněnými o +20° vpřed k nepříteli (úhel os 140°), bočními stěnami kolmými na osy palby a ušima zahnutými vpřed. Šířka 6,95 m (N) / 7,75 m (Z), středová hloubka 3,45 m (N) / 4,15 m (Z).",
-      "status": "ready",
-      "engine": "lo37-a",
-      "dataFile": "data/objects/a-140.json",
-      "meta": [
-        "N: 6,95 × 3,45 × 3,10 m",
-        "Z: 7,75 × 4,15 × 3,50 m",
-        "Osy střílen 140° (+20° vpřed)",
-        "Exteriér + interiér + SVG"
-      ],
-      "links": [
-        {
-          "label": "Ropiky.net — databáze LO",
-          "url": "https://www.ropiky.net/"
-        },
-        {
-          "label": "Ropiky.cz — typ A",
-          "url": "https://www.ropiky.cz/typologie/lo-vz-37/"
-        }
-      ]
-    },
-    {
-      "id": "a-160",
-      "region": "cs-1935-1938",
-      "category": "lo-vz-37",
-      "badge": "A-160",
-      "title": "LO vz. 37 — typ A-160",
-      "subtitle": "Rovný i lomený (ll / lp) · osy střílen 160° (+10° vpřed) · N / Z",
-      "desc": "Nejčastější typ řopíku s rovným čelem a střílnami skloněnými o +10° vpřed (úhel os 160°). Šířka přes uši 7,40 m (N, Denkschrift) / 7,93 m (Z, KST A160Z), hloubka 3,45 m (N) / 4,15 m (Z).",
-      "status": "ready",
-      "engine": "lo37-a",
-      "dataFile": "data/objects/a-160.json",
-      "meta": [
-        "N: 7,40 × 3,45 × 3,10 m",
-        "Z: 7,93 × 4,15 × 3,50 m",
-        "Osy střílen 160° (+10° vpřed)",
-        "Exteriér + interiér + SVG"
-      ],
-      "links": [
-        {
-          "label": "Ropiky.net — databáze LO",
-          "url": "https://www.ropiky.net/"
-        },
-        {
-          "label": "Ropiky.cz — typ A",
-          "url": "https://www.ropiky.cz/typologie/lo-vz-37/"
-        }
-      ]
-    },
-    {
-      "id": "a-200",
-      "region": "cs-1935-1938",
-      "category": "lo-vz-37",
-      "badge": "A-200",
-      "title": "LO vz. 37 — typ A-200",
-      "subtitle": "Rovný i lomený (ll / lp) · osy střílen 200° (-10° vzad) · N / Z",
-      "desc": "Varianta se střílnami skloněnými o 10° vzad k týlu (úhel os 200°), šípovitě zalomeným čelem i ušima (-10° vzad) a bočními stěnami kolmými na osy palby. Šířka 8,40 m (N) / 9,20 m (Z).",
-      "status": "ready",
-      "engine": "lo37-a",
-      "dataFile": "data/objects/a-200.json",
-      "meta": [
-        "N: 8,40 × 3,45 × 3,10 m",
-        "Z: 9,20 × 4,15 × 3,50 m",
-        "Osy střílen 200° (-10° vzad)",
-        "Exteriér + interiér + SVG"
-      ],
-      "links": [
-        {
-          "label": "Ropiky.net — databáze LO",
-          "url": "https://www.ropiky.net/"
-        },
-        {
-          "label": "Ropiky.cz — typ A",
-          "url": "https://www.ropiky.cz/typologie/lo-vz-37/"
-        }
-      ]
-    },
-    {
-      "id": "a-220",
-      "region": "cs-1935-1938",
-      "category": "lo-vz-37",
-      "badge": "A-220",
-      "title": "LO vz. 37 — typ A-220",
-      "subtitle": "Rovný i lomený (ll / lp) · osy střílen 220° (-20° vzad) · N / Z",
-      "desc": "Varianta s maximálním rozevřením 220° (střílny -20° vzad k týlu) a výrazně zalomenými čelními křídly i ušima (-20°). Šířka 8,70 m (N, KST A220N 8,72 m) / 9,50 m (Z), středová hloubka 3,45 m (N) / 4,15 m (Z).",
-      "status": "ready",
-      "engine": "lo37-a",
-      "dataFile": "data/objects/a-220.json",
-      "meta": [
-        "N: 8,70 × 3,45 × 3,10 m",
-        "Z: 9,50 × 4,15 × 3,50 m",
-        "Osy střílen 220° (-20° vzad)",
-        "Exteriér + interiér + SVG"
-      ],
-      "links": [
-        {
-          "label": "Ropiky.net — databáze LO",
-          "url": "https://www.ropiky.net/"
-        },
-        {
-          "label": "Ropiky.cz — typ A",
-          "url": "https://www.ropiky.cz/typologie/lo-vz-37/"
-        }
-      ]
-    },
-    {
-      "id": "a-variants",
-      "region": "cs-1935-1938",
-      "category": "lo-vz-37",
-      "badge": "A-ll / lp",
-      "title": "LO vz. 37 — lomené (svahové) varianty typu A",
-      "subtitle": "A-120 až A-220 lomený levý (ll) / pravý (lp) · skok −1,00 m",
-      "desc": "Plně funkční parametrický 3D generátor i technické výkresy pro všechny svahové varianty A-120 až A-220 (N i Z, lomený levý ll i pravý lp, jednotný rovný i reálný stupňovitý základ do svahu). V panelu přepínačů na kartě lze volně kombinovat úhel střílen, odolnost, lomení i typ základu.",
-      "status": "ready",
-      "engine": "lo37-a",
-      "href": "objekt.php?id=a-160&slope=ll&base=stepped",
-      "meta": [
-        "Všechny úhly A-120..A-220 (ll i lp, N i Z)",
-        "Přepínač: jednotný (Z=0) / stupňovitý základ",
-        "Výškový skok −1,00 m · 4 schody 25/25 cm"
-      ],
-      "links": [
-        {
-          "label": "Ropiky.net — KST archiv",
-          "url": "https://www.ropiky.net/"
         }
       ]
     },

@@ -149,25 +149,32 @@ export function computeA180Spec(userOpts = {}) {
   const slopeMode = (slopeModeRaw === 'lomeny_levy' || slopeModeRaw === 'lomeny_pravy') ? slopeModeRaw : 'rovny';
   const baseModeRaw = userOpts.baseMode || 'flat';
   const baseMode = (slopeMode !== 'rovny' && baseModeRaw === 'stepped') ? 'stepped' : 'flat';
-  const makeSlopeSpec = (hTotalVal) => ({
-    mode: slopeMode,
-    isLomeny: slopeMode !== 'rovny',
-    mirrored: slopeMode === 'lomeny_pravy',
-    baseMode,
-    steppedBase: slopeMode !== 'rovny' && baseMode === 'stepped',
-    baseLabel: baseMode === 'stepped' ? 'stupňovitý základ' : 'jednotný základ',
-    label: slopeMode === 'lomeny_levy' ? 'lomený levý (ll)' : (slopeMode === 'lomeny_pravy' ? 'lomený pravý (lp)' : 'rovný'),
-    shortCode: slopeMode === 'lomeny_levy' ? 'll' : (slopeMode === 'lomeny_pravy' ? 'lp' : ''),
-    dropM: slopeMode !== 'rovny' ? 1.00 : 0.0,
-    xRampLow: -1.68,
-    xRampHigh: -0.845,
-    stairStartX: -0.825,
-    stairEndX: -1.575,
-    stairSteps: 4,
-    stairStepW: 0.25,
-    stairStepH: 0.25,
-    hTotalMaxM: hTotalVal + (slopeMode !== 'rovny' ? 1.00 : 0.0),
-  });
+  const makeSlopeSpec = (hTotalVal) => {
+    const isLP = slopeMode === 'lomeny_pravy';
+    const isLomeny = slopeMode !== 'rovny';
+    return {
+      mode: slopeMode,
+      isLomeny,
+      isLP,
+      mirrored: false, // Nativní orientace lp bez globálního mirrorMeshX: R244 i R241A zůstávají historicky správně [KST A200N_lp]!
+      baseMode,
+      steppedBase: isLomeny && baseMode === 'stepped',
+      baseLabel: baseMode === 'stepped' ? 'stupňovitý základ' : 'jednotný základ',
+      label: slopeMode === 'lomeny_levy' ? 'lomený levý (ll)' : (isLP ? 'lomený pravý (lp)' : 'rovný'),
+      shortCode: slopeMode === 'lomeny_levy' ? 'll' : (isLP ? 'lp' : ''),
+      dropM: isLomeny ? 1.00 : 0.0,
+      // Pro 'll' klesá podlaha doleva (-0.80 -> -1.80), pro 'lp' klesá doprava (+0.80 -> +1.80) [KST 4×25/25 cm]
+      xRampHigh: isLP ? +0.80 : -0.80,
+      xRampLow:  isLP ? +1.80 : -1.80,
+      stairStartX: isLP ? +0.80 : -0.80,
+      stairEndX:   isLP ? +1.80 : -1.80,
+      stairDir:    isLP ? +1 : -1,
+      stairSteps: 4,
+      stairStepW: 0.25,
+      stairStepH: 0.25,
+      hTotalMaxM: hTotalVal + (isLomeny ? 1.00 : 0.0),
+    };
+  };
 
   // --- True A-XXX angled geometry branch (A-120, A-140, A-160, A-200, A-220) ---
   // For angleDeg === 180, the code falls straight through to the bit-identical A-180 baseline below!
@@ -337,15 +344,20 @@ export function computeA180Spec(userOpts = {}) {
   };
 
   // Exact confirmed location of circular steep grenade chute C (per a-180n.png, zahoz_bunkry.jpg, Pril-37-detaily-a.pdf: A=29/46, B=60):
-  // Located right at the inner-left end of the left rear bevel (immediately left of the entrance doorway, above the 90x90 cm impact pad!)
-  const chuteT = 0.22; // close to rear-flat corner beside entrance (leaving outer-left bevel free for exhaust vent!)
+  // Located in the lower rear bevel beside entrance (left for rovny/ll, right for lp per KST A200N_lp!)
+  const isLP180 = slopeMode === 'lomeny_pravy';
+  const chuteT = 0.22; // close to rear-flat corner beside entrance (leaving outer bevel free for exhaust vent!)
+  const chuteRearFlatOut180 = isLP180 ? rightRearFlatOut : leftRearFlatOut;
+  const chuteCornerOut180   = isLP180 ? rightCornerOut   : leftCornerOut;
+  const chuteBevelInEnd180  = isLP180 ? rightBevelInEnd  : leftBevelInEnd;
+  const chuteBevelInStart180 = isLP180 ? rightBevelInStart : leftBevelInStart;
   const chuteCenterOut = [
-    leftRearFlatOut[0] + (leftCornerOut[0] - leftRearFlatOut[0]) * chuteT,
-    leftRearFlatOut[1] + (leftCornerOut[1] - leftRearFlatOut[1]) * chuteT,
+    chuteRearFlatOut180[0] + (chuteCornerOut180[0] - chuteRearFlatOut180[0]) * chuteT,
+    chuteRearFlatOut180[1] + (chuteCornerOut180[1] - chuteRearFlatOut180[1]) * chuteT,
   ];
   const chuteCenterIn = [
-    leftBevelInEnd[0] + (leftBevelInStart[0] - leftBevelInEnd[0]) * chuteT,
-    leftBevelInEnd[1] + (leftBevelInStart[1] - leftBevelInEnd[1]) * chuteT,
+    chuteBevelInEnd180[0] + (chuteBevelInStart180[0] - chuteBevelInEnd180[0]) * chuteT,
+    chuteBevelInEnd180[1] + (chuteBevelInStart180[1] - chuteBevelInEnd180[1]) * chuteT,
   ];
   const chuteR = Math.max(0.08, minWallRealM * 0.65); // real Ø 16 cm circular pipe
   const grenadeChute = {
@@ -543,23 +555,39 @@ export function computeA180Spec(userOpts = {}) {
     },
   ];
 
-  // Interior room polygon matching a-180n.png exact geometry:
+  // Interior room polygon matching a-180n.png & KST A200N_lp exact geometry:
   //   - U-shaped central niche & flanking wing walls (`malé zídky` around R244 + R241A)
-  //   - Straight right pier face at +pierHalfW stepping LEFT to +r239RoomX at yVestFront -> short inner doorway passage!
+  //   - R239 doorway alcove opens into the UPPER (±0) room (right for rovny/ll, left for lp!)
+  const coreNiche180 = isLP180
+    ? [
+        [-r239RoomX, yRearIn],
+        [-r239RoomX, yVestFront + 0.02],
+        [-pierHalfW, yVestFront + 0.02],
+        [-pierHalfW, yWingFront],
+        [-nicheHalfW, yWingFront],
+        [-nicheHalfW, yBaffleFront],
+        [+nicheHalfW, yBaffleFront],
+        [+nicheHalfW, yWingFront],
+        [+pierHalfW, yWingFront],
+        [+pierHalfW, yRearIn],
+      ]
+    : [
+        [-pierHalfW, yRearIn],
+        [-pierHalfW, yWingFront],
+        [-nicheHalfW, yWingFront],
+        [-nicheHalfW, yBaffleFront],
+        [+nicheHalfW, yBaffleFront],
+        [+nicheHalfW, yWingFront],
+        [+pierHalfW, yWingFront],
+        [+pierHalfW, yVestFront + 0.02],
+        [+r239RoomX, yVestFront + 0.02],
+        [+r239RoomX, yRearIn],
+      ];
   const roomPolyCCW = [
     [-halfWInt, yFrontIn],
     leftBevelInStart,
     leftBevelInEnd,
-    [-pierHalfW, yRearIn],
-    [-pierHalfW, yWingFront],
-    [-nicheHalfW, yWingFront],
-    [-nicheHalfW, yBaffleFront],
-    [+nicheHalfW, yBaffleFront],
-    [+nicheHalfW, yWingFront],
-    [+pierHalfW, yWingFront],
-    [+pierHalfW, yVestFront + 0.02],
-    [+r239RoomX, yVestFront + 0.02],
-    [+r239RoomX, yRearIn],
+    ...coreNiche180,
     rightBevelInEnd,
     rightBevelInStart,
     [+halfWInt, yFrontIn],
@@ -686,8 +714,8 @@ export function computeA180Spec(userOpts = {}) {
       barR: Math.max(0.014, 0.38 / mmPerM),          // lattice grille bar thickness (protected for printability)
       // R238 outer lattice grille pivot inside LEFT wall recess (výklenek) of entrance vestibule (folds flush into recess at 90°!)
       r238Pivot: { x: -doorOuterW / 2 - 0.025, y: yRearIn + 0.036, zBot: doorOuterSillZ + 0.015, zTop: doorOuterSillZ + doorOuterH - 0.015 },
-      // R239 inner armored door pivot on LEFT jamb viewed from outside (= UPPER/FRONT jamb at r239RoomX!), opens INWARD (+X)!
-      r239Pivot: { x: r239RoomX + 0.036, y: yVestFront - 0.056, zBot: doorInnerSillZ + 0.015, zTop: doorInnerSillZ + doorInnerH - 0.015 },
+      // R239 inner armored door pivot on UPPER/FRONT jamb at ±r239RoomX, opening INWARD into upper (±0) room!
+      r239Pivot: { x: isLP180 ? (-r239RoomX - 0.036) : (r239RoomX + 0.036), y: yVestFront - 0.056, zBot: doorInnerSillZ + 0.015, zTop: doorInnerSillZ + doorInnerH - 0.015 },
     },
   };
 }
@@ -887,7 +915,8 @@ function buildAngledLO37ASpec({
     const s0 = [sideOutFrontR[0] - (rRoof + curb.rimW) * uR[0], sideOutFrontR[1] - (rRoof + curb.rimW) * uR[1]];
     const s1 = [sideOutRearR[0]  - (rRoof + curb.rimW) * uR[0], sideOutRearR[1]  - (rRoof + curb.rimW) * uR[1]];
     const pRimBody = intersectLines(s0, s1, [0, yFrontOut - rRoof], [1, yFrontOut - rRoof]);
-    xRimFront = Math.max(0.85, Math.min(minKneeX - 0.08, pRimBody[0]));
+    const kneePad = frontMode === 'ears_forward' ? 0.14 : 0.08;
+    xRimFront = Math.max(0.85, Math.min(minKneeX - kneePad, pRimBody[0]));
   }
   const xInFront = Math.max(0.45, xRimFront - curb.slopeRun);
 
@@ -1005,8 +1034,15 @@ function buildAngledLO37ASpec({
       const cRearL  = [-cRearR[0], cRearR[1]];
       const cFrontL = [-cFrontR[0], cFrontR[1]];
 
-      // Left front knee (connects cleanly from [-xRimFront, yF]!)
-      pts.push(pKneeL);
+      // Left front knee (smoothly filleted on ears_forward A-120/A-140 to avoid concave roof ridge crease!)
+      if (frontMode === 'ears_forward') {
+        const aL0 = Math.PI / 2 - betaRad;
+        const pArcL0 = [cFrontL[0] + rTip * Math.cos(aL0), cFrontL[1] + rTip * Math.sin(aL0)];
+        const rKnee = Math.max(0.08, 0.36 - ins * 0.42);
+        filletCorner([-xRimFront, yF], pKneeL, pArcL0, rKnee, 3);
+      } else {
+        pts.push(pKneeL);
+      }
       // Left ear tip (CCW: front-normal angle = pi/2 - beta -> outward angle = pi - beta -> rear-normal angle = 1.5*pi - beta)
       pushArc(cFrontL[0], cFrontL[1], rTip, Math.PI / 2 - betaRad, Math.PI - betaRad, halfSegs);
       pushArc(cRearL[0],  cRearL[1],  rTip, Math.PI - betaRad,     1.5 * Math.PI - betaRad, halfSegs);
@@ -1021,7 +1057,14 @@ function buildAngledLO37ASpec({
       // Right ear tip (CCW: rear-normal angle = -pi/2 + beta -> outward angle = beta -> front-normal angle = pi/2 + beta)
       pushArc(cRearR[0],  cRearR[1],  rTip, -Math.PI / 2 + betaRad, betaRad, halfSegs);
       pushArc(cFrontR[0], cFrontR[1], rTip, betaRad,                Math.PI / 2 + betaRad, halfSegs);
-      pts.push(pKneeR);
+      if (frontMode === 'ears_forward') {
+        const aR1 = Math.PI / 2 + betaRad;
+        const pArcR1 = [cFrontR[0] + rTip * Math.cos(aR1), cFrontR[1] + rTip * Math.sin(aR1)];
+        const rKnee = Math.max(0.08, 0.36 - ins * 0.42);
+        filletCorner(pArcR1, pKneeR, [+xRimFront, yF], rKnee, 3);
+      } else {
+        pts.push(pKneeR);
+      }
     }
 
     // 4 exact front basin split points along the central straight front edge y = yF (identical contract to A-180!)
@@ -1079,12 +1122,22 @@ function buildAngledLO37ASpec({
   const outerRing = buildOuterRing(0, 10, 6);
 
   // Room polygon CCW (follows angled front wings for A-200/A-220 and angled side walls for ALL!)
-  const roomPolyCCW = frontMode === 'wings_back'
+  // R239 doorway alcove opens into the UPPER (±0) chamber (left for lp, right for rovny/ll per KST A200N_lp!)
+  const isLP = Boolean(slopeSpec && slopeSpec.isLP);
+  const coreNicheAngled = isLP
     ? [
-        pKneeInL,
-        pFrontInL,
-        leftBevelInStart,
-        leftBevelInEnd,
+        [-r239RoomX, yRearIn],
+        [-r239RoomX, yVestFront + 0.02],
+        [-pierHalfW, yVestFront + 0.02],
+        [-pierHalfW, yWingFront],
+        [-nicheHalfW, yWingFront],
+        [-nicheHalfW, yBaffleFront],
+        [+nicheHalfW, yBaffleFront],
+        [+nicheHalfW, yWingFront],
+        [+pierHalfW, yWingFront],
+        [+pierHalfW, yRearIn],
+      ]
+    : [
         [-pierHalfW, yRearIn],
         [-pierHalfW, yWingFront],
         [-nicheHalfW, yWingFront],
@@ -1095,6 +1148,14 @@ function buildAngledLO37ASpec({
         [+pierHalfW, yVestFront + 0.02],
         [+r239RoomX, yVestFront + 0.02],
         [+r239RoomX, yRearIn],
+      ];
+  const roomPolyCCW = frontMode === 'wings_back'
+    ? [
+        pKneeInL,
+        pFrontInL,
+        leftBevelInStart,
+        leftBevelInEnd,
+        ...coreNicheAngled,
         rightBevelInEnd,
         rightBevelInStart,
         pFrontInR,
@@ -1104,16 +1165,7 @@ function buildAngledLO37ASpec({
         pFrontInL,
         leftBevelInStart,
         leftBevelInEnd,
-        [-pierHalfW, yRearIn],
-        [-pierHalfW, yWingFront],
-        [-nicheHalfW, yWingFront],
-        [-nicheHalfW, yBaffleFront],
-        [+nicheHalfW, yBaffleFront],
-        [+nicheHalfW, yWingFront],
-        [+pierHalfW, yWingFront],
-        [+pierHalfW, yVestFront + 0.02],
-        [+r239RoomX, yVestFront + 0.02],
-        [+r239RoomX, yRearIn],
+        ...coreNicheAngled,
         rightBevelInEnd,
         rightBevelInStart,
         pFrontInR,
@@ -1231,7 +1283,9 @@ function buildAngledLO37ASpec({
     return { inXY: [ix, iy], outXY: [ix + norm.nx * tRear, iy + norm.ny * tRear] };
   };
 
-  const chutePt = pickBevelPoint(leftBevelInStart, leftBevelInEnd, segBevelL, lb, 0.28);
+  const chutePt = isLP
+    ? pickBevelPoint(rightBevelInStart, rightBevelInEnd, segBevelR, rb, 0.28)
+    : pickBevelPoint(leftBevelInStart, leftBevelInEnd, segBevelL, lb, 0.28);
   const grenadeChute = {
     outXY: chutePt.outXY,
     inXY: chutePt.inXY,
@@ -1268,8 +1322,9 @@ function buildAngledLO37ASpec({
   const pinFrontX = frontMode === 'wings_back'
     ? Math.min(preset.wCenterIn / 2 + 0.55, pFrontInR[0] - 0.15)
     : Math.min(2.10, pFrontInR[0] - 0.10);
+  // Pro wings_back se tloušťka tFront měří kolmo na zalomené křídlo -> projekce do osy Y je (tFront * 0.50) / cos(betaRad)
   const pinFrontY = frontMode === 'wings_back'
-    ? yFrontIn + Math.max(0, pinFrontX - preset.wCenterIn / 2) * Math.tan(betaRad) + tFront * 0.50
+    ? pKneeInR[1] + Math.max(0, pinFrontX - pKneeInR[0]) * Math.tan(betaRad) + (tFront * 0.50) / Math.cos(betaRad)
     : -tFront * 0.50;
   const roofPins = [
     { x: -pinFrontX, y: pinFrontY },
@@ -1392,7 +1447,7 @@ function buildAngledLO37ASpec({
       pivotLen: Math.max(0.06, 1.2 / mmPerM),
       barR: Math.max(0.014, 0.38 / mmPerM),
       r238Pivot: { x: -doorOuterW / 2 - 0.025, y: yRearIn + 0.036, zBot: doorOuterSillZ + 0.015, zTop: doorOuterSillZ + doorOuterH - 0.015 },
-      r239Pivot: { x: r239RoomX + 0.036, y: yVestFront - 0.056, zBot: doorInnerSillZ + 0.015, zTop: doorInnerSillZ + doorInnerH - 0.015 },
+      r239Pivot: { x: isLP ? (-r239RoomX - 0.036) : (r239RoomX + 0.036), y: yVestFront - 0.056, zBot: doorInnerSillZ + 0.015, zTop: doorInnerSillZ + doorInnerH - 0.015 },
     },
   };
 }
