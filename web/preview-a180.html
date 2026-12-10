@@ -17,7 +17,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://klepeto.kuzelovi.cz/rop/og-preview.png">
 <meta name="theme-color" content="#11151b">
-<link rel="stylesheet" href="style.css?v=202612090745">
+<link rel="stylesheet" href="style.css?v=202612102330">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" href="favicon-32x32.png" type="image/png" sizes="32x32">
@@ -70,13 +70,16 @@
   </div>
 
   <div class="panel" style="overflow-y:auto">
-    <h2 style="margin-bottom:10px">A-180 — Generátor STL</h2>
+    <h2 style="margin-bottom:10px">LO vz. 37 typ A — Generátor STL</h2>
     <div class="cfg-group">
-      <span class="cfg-label">Měřítko</span>
-      <div class="btn-row" id="scale-presets"></div>
-      <div class="custom-scale-row">
-        <label for="scale-custom">Volné:</label><strong>1 :</strong>
-        <input type="number" id="scale-custom" min="5" max="1000" step="1" value="87">
+      <span class="cfg-label">Úhel střílen (A-XXX)</span>
+      <div class="btn-row">
+        <button type="button" data-angle="120">A-120</button>
+        <button type="button" data-angle="140">A-140</button>
+        <button type="button" data-angle="160">A-160</button>
+        <button type="button" data-angle="180" class="active">A-180</button>
+        <button type="button" data-angle="200">A-200</button>
+        <button type="button" data-angle="220">A-220</button>
       </div>
     </div>
     <div class="cfg-group">
@@ -87,11 +90,26 @@
       </div>
     </div>
     <div class="cfg-group">
-      <span class="cfg-label">Svah (lomení −1,00 m)</span>
+      <span class="cfg-label">Lomení (svah −1,00 m)</span>
       <div class="btn-row">
         <button type="button" data-slope="rovny" class="active">Rovný</button>
         <button type="button" data-slope="lomeny_levy">Lomený levý (ll)</button>
         <button type="button" data-slope="lomeny_pravy">Lomený pravý (lp)</button>
+      </div>
+    </div>
+    <div class="cfg-group" id="base-mode-group" style="display:none">
+      <span class="cfg-label">Základ (lomený)</span>
+      <div class="btn-row">
+        <button type="button" data-base="flat" class="active">Jednotný základ</button>
+        <button type="button" data-base="stepped">Stupňovitý základ</button>
+      </div>
+    </div>
+    <div class="cfg-group">
+      <span class="cfg-label">Měřítko</span>
+      <div class="btn-row" id="scale-presets"></div>
+      <div class="custom-scale-row">
+        <label for="scale-custom">Volné:</label><strong>1 :</strong>
+        <input type="number" id="scale-custom" min="5" max="1000" step="1" value="87">
       </div>
     </div>
     <div class="cfg-group">
@@ -146,7 +164,7 @@
 </div>
 
 <script type="module">
-  import { initObjectPage } from './js/app-object.js?v=202612102310';
+  import { initObjectPage } from './js/app-object.js?v=202612102330';
   initObjectPage({ fullscreenViewer: true });
 </script>
 </body>

@@ -147,10 +147,15 @@ export function computeA180Spec(userOpts = {}) {
 
   const slopeModeRaw = userOpts.slopeMode || 'rovny';
   const slopeMode = (slopeModeRaw === 'lomeny_levy' || slopeModeRaw === 'lomeny_pravy') ? slopeModeRaw : 'rovny';
+  const baseModeRaw = userOpts.baseMode || 'flat';
+  const baseMode = (slopeMode !== 'rovny' && baseModeRaw === 'stepped') ? 'stepped' : 'flat';
   const makeSlopeSpec = (hTotalVal) => ({
     mode: slopeMode,
     isLomeny: slopeMode !== 'rovny',
     mirrored: slopeMode === 'lomeny_pravy',
+    baseMode,
+    steppedBase: slopeMode !== 'rovny' && baseMode === 'stepped',
+    baseLabel: baseMode === 'stepped' ? 'stupňovitý základ' : 'jednotný základ',
     label: slopeMode === 'lomeny_levy' ? 'lomený levý (ll)' : (slopeMode === 'lomeny_pravy' ? 'lomený pravý (lp)' : 'rovný'),
     shortCode: slopeMode === 'lomeny_levy' ? 'll' : (slopeMode === 'lomeny_pravy' ? 'lp' : ''),
     dropM: slopeMode !== 'rovny' ? 1.00 : 0.0,
