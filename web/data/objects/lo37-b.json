@@ -1,0 +1,28 @@
+{
+  "id": "lo37-b",
+  "region": "cs-1935-1938",
+  "category": "lo-vz-37",
+  "badge": "B1 / B2",
+  "title": "LO vz. 37 — typ B (B1 / B2 · B-80 / B-90 / B-100)",
+  "subtitle": "1 boční střílna s ochranným uchem + 1 přímá čelní střílna · N / Z",
+  "desc": "Druhý nejčastější typ řopíku (~7 % realizovaných LO vz. 37) kombinující jednu boční střílnu (krytou vyčnívajícím čelním uchem) a jednu přímou čelní střílnu pod úhlem os 80°, 90° nebo 100°. Varianta B1 má boční střílnu vpravo, B2 vlevo. Vybaven vstupní chodbičkou se zálomem, dvěma periskopy R246 a ručním ventilátorem R244.",
+  "provenance": "Primární rozměry převzaty z 6 půdorysů a řezu v Denkschrift über die tschecho-slowakische Landesbefestigung (OKH, 1941, lo37-typ-b.jpg): šířka 7,30 m (B-80), 7,60 m (B-90), 7,70 m (B-100), hloubka 3,45 / 3,25 m (N), čelo 0,80/0,60 m, týl 0,50 m, vchod 0,65 m, světlá výška 2,00 m.",
+  "status": "ready",
+  "engine": "lo37-b",
+  "tags": ["LO vz. 37", "Typ B (B1 / B2)", "B-80 · B-90 · B-100", "N / Z"],
+  "specs": [
+    { "k": "Šířka přes ucho (N)", "v": "7,30 m (B-80) · 7,60 m (B-90) · 7,70 m (B-100)" },
+    { "k": "Hloubka (N / Z)", "v": "3,45 m (B-100: 3,25 m) / 4,10 m (Z)" },
+    { "k": "Výška (N / Z)", "v": "3,10 m (N) / 3,50 m (Z)" },
+    { "k": "Výzbroj & posádka", "v": "1× boční + 1× čelní kulomet (60°) · 7 mužů" }
+  ],
+  "variants": [
+    { "code": "B1-90 / B2-90", "wN": "7,60 × 3,45 m", "note": "Klasický pravý úhel 90° mezi boční a přímou střílnou", "active": true },
+    { "code": "B1-80 / B2-80", "wN": "7,30 × 3,45 m", "note": "Boční střílna vytočená o +10° vpřed (úhel 80°)" },
+    { "code": "B1-100 / B2-100", "wN": "7,70 × 3,25 m", "note": "Boční střílna vytočená o −10° vzad (úhel 100°)" }
+  ],
+  "links": [
+    { "label": "Ropiky.cz — typologie LO vz. 37 (typ B)", "url": "https://www.ropiky.cz/typologie/lo-vz-37/", "desc": "Popis typů B1/B2 a dobové plány Denkschrift 1941." },
+    { "label": "Ropiky.net — databáze LO vz. 37", "url": "https://www.ropiky.net/", "desc": "Přehled postavených objektů B-80, B-90, B-100." }
+  ]
+}

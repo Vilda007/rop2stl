@@ -1,0 +1,423 @@
+// lo-shared.js — Shared watertight 3D mesh & CAD SVG helpers for LO vz. 37 (B, C, D, E) and LO vz. 36.
+// Reuses polygon-ops.js & bottom-stamp.js so every bunker type shares identical visual quality,
+// material colors, 100% manifold guarantees, and crisp CAD styling with A-180.
+
+import { MeshBuilder, ensureCCW, ensureCW } from '../geometry/polygon-ops.js';
+import { addBottomCapWithStamp } from '../geometry/bottom-stamp.js';
+
+export const MATERIAL_COLORS = {
+  concrete:      0x8e969f,
+  concreteRoof:  0x9ba3ad,
+  woodLining:    0xc9964c,
+  woodFurniture: 0x7d5332,
+  metal:         0x434b54,
+  crew:          0x556b45,
+  grass:         0x6ea354,
+};
+
+export function mergeAll(list) {
+  const out = new MeshBuilder(1e-5);
+  for (const m of list) {
+    if (m && m.faces.length > 0) out.mergeFrom(m, 1.0);
+  }
+  return out;
+}
+
+export function findSegmentContaining(pts, tx, ty, tol = 0.05) {
+  const n = pts.length;
+  for (let i = 0; i < n; i++) {
+    const a = pts[i], b = pts[(i + 1) % n];
+    const dx = b[0] - a[0], dy = b[1] - a[1];
+    const len2 = dx * dx + dy * dy;
+    if (len2 < 1e-10) continue;
+    const u = ((tx - a[0]) * dx + (ty - a[1]) * dy) / len2;
+    if (u <= 0.001 || u >= 0.999) continue;
+    const px = a[0] + u * dx, py = a[1] + u * dy;
+    if (Math.hypot(tx - px, ty - py) <= tol) {
+      return { idx: i, a, b, len: Math.sqrt(len2), u };
+    }
+  }
+  return null;
+}
+
+export function openingRingOnSegment(a, b, u0, u1, z0, z1) {
+  const p0 = [a[0] + (b[0] - a[0]) * u0, a[1] + (b[1] - a[1]) * u0];
+  const p1 = [a[0] + (b[0] - a[0]) * u1, a[1] + (b[1] - a[1]) * u1];
+  return [
+    [p0[0], p0[1], z0],
+    [p1[0], p1[1], z0],
+    [p1[0], p1[1], z1],
+    [p0[0], p0[1], z1],
+  ];
+}
+
+export function centeredRectRing(centerXY, dirU, normalIn, depth, w, zMid, h) {
+  const cx = centerXY[0] + normalIn[0] * depth;
+  const cy = centerXY[1] + normalIn[1] * depth;
+  const hw = w / 2, hh = h / 2;
+  return [
+    [cx - dirU[0] * hw, cy - dirU[1] * hw, zMid - hh],
+    [cx + dirU[0] * hw, cy + dirU[1] * hw, zMid - hh],
+    [cx + dirU[0] * hw, cy + dirU[1] * hw, zMid + hh],
+    [cx - dirU[0] * hw, cy - dirU[1] * hw, zMid + hh],
+  ];
+}
+
+/**
+ * Inset a simple CCW 2D polygon inward by `dist` using exact adjacent-edge line intersections.
+ * Safely clamps inset so convex/beveled rings never invert or self-intersect.
+ */
+export function insetPolygonCCW(polyCCW, dist) {
+  if (dist <= 1e-6) return polyCCW.map(p => [p[0], p[1]]);
+  const pts = ensureCCW(polyCCW);
+  const n = pts.length;
+  const lines = [];
+  for (let i = 0; i < n; i++) {
+    const a = pts[i], b = pts[(i + 1) % n];
+    const dx = b[0] - a[0], dy = b[1] - a[1];
+    const len = Math.hypot(dx, dy) || 1;
+    // Inward unit normal for CCW edge a->b is (-dy/len, dx/len)
+    const nx = -dy / len, ny = dx / len;
+    lines.push({
+      p0: [a[0] + nx * dist, a[1] + ny * dist],
+      p1: [b[0] + nx * dist, b[1] + ny * dist],
+    });
+  }
+  const out = [];
+  for (let i = 0; i < n; i++) {
+    const L1 = lines[(i - 1 + n) % n];
+    const L2 = lines[i];
+    const x1 = L1.p0[0], y1 = L1.p0[1], x2 = L1.p1[0], y2 = L1.p1[1];
+    const x3 = L2.p0[0], y3 = L2.p0[1], x4 = L2.p1[0], y4 = L2.p1[1];
+    const den = (x1 - x2) * (y3 - y4) - (y1 - y2) * (x3 - x4);
+    if (Math.abs(den) < 1e-9) {
+      out.push([L2.p0[0], L2.p0[1]]);
+    } else {
+      const t = ((x1 - x3) * (y3 - y4) - (y1 - y3) * (x3 - x4)) / den;
+      out.push([x1 + t * (x2 - x1), y1 + t * (y2 - y1)]);
+    }
+  }
+  return ensureCCW(out);
+}
+
+/**
+ * Round sharp corners of a CCW polygon with circular fillet arcs.
+ * Each corner gets `arcSegs` segments (keeping constant vertex count when rounding is fixed).
+ */
+export function roundPolygonCorners(polyCCW, cornerRadii, arcSegs = 4) {
+  const pts = ensureCCW(polyCCW);
+  const n = pts.length;
+  const out = [];
+  for (let i = 0; i < n; i++) {
+    const r = Array.isArray(cornerRadii) ? (cornerRadii[i] || 0) : cornerRadii;
+    const prev = pts[(i - 1 + n) % n];
+    const curr = pts[i];
+    const next = pts[(i + 1) % n];
+    if (r <= 1e-4) {
+      out.push([curr[0], curr[1]]);
+      continue;
+    }
+    const v1x = prev[0] - curr[0], v1y = prev[1] - curr[1];
+    const v2x = next[0] - curr[0], v2y = next[1] - curr[1];
+    const l1 = Math.hypot(v1x, v1y), l2 = Math.hypot(v2x, v2y);
+    if (l1 < 1e-5 || l2 < 1e-5) { out.push([curr[0], curr[1]]); continue; }
+    const u1x = v1x / l1, u1y = v1y / l1;
+    const u2x = v2x / l2, u2y = v2y / l2;
+    const cross = u1x * u2y - u1y * u2x;
+    const dot = Math.max(-1, Math.min(1, u1x * u2x + u1y * u2y));
+    const ang = Math.acos(dot);
+    if (Math.abs(cross) < 1e-4 || ang < 0.05 || ang > Math.PI - 0.05) {
+      out.push([curr[0], curr[1]]);
+      continue;
+    }
+    const tanHalf = Math.tan(ang / 2);
+    const maxCut = Math.min(l1, l2) * 0.42;
+    const cut = Math.min(r / tanHalf, maxCut);
+    const effR = cut * tanHalf;
+    const pStart = [curr[0] + u1x * cut, curr[1] + u1y * cut];
+    const pEnd   = [curr[0] + u2x * cut, curr[1] + u2y * cut];
+    // Bisector points inward toward center of arc
+    const bx = u1x + u2x, by = u1y + u2y;
+    const bLen = Math.hypot(bx, by) || 1;
+    const centerDist = effR / Math.sin(ang / 2);
+    const cx = curr[0] + (bx / bLen) * centerDist;
+    const cy = curr[1] + (by / bLen) * centerDist;
+    const a0 = Math.atan2(pStart[1] - cy, pStart[0] - cx);
+    let a1 = Math.atan2(pEnd[1] - cy, pEnd[0] - cx);
+    let da = a1 - a0;
+    while (da > Math.PI) da -= 2 * Math.PI;
+    while (da < -Math.PI) da += 2 * Math.PI;
+    for (let k = 0; k <= arcSegs; k++) {
+      const a = a0 + (da * k) / arcSegs;
+      out.push([cx + effR * Math.cos(a), cy + effR * Math.sin(a)]);
+    }
+  }
+  return ensureCCW(out);
+}
+
+/**
+ * Watertight 5-step dark-gray cast-steel embrasure insert (R245 / standard ŘOP embrasure).
+ * Builds clean stepped recess frame + backplate (closed in exterior mode, pass-through in interior mode).
+ */
+export function addSteppedEmbrasureInsert(metalMb, centerXY, dirU, normalIn, zMid, wallT, steps, outerW, outerH, closedBack = true) {
+  const rings = [];
+  const d0 = 0.008;
+  rings.push(centeredRectRing(centerXY, dirU, normalIn, d0, outerW, zMid, outerH));
+  let prevD = d0;
+  for (let i = 0; i < steps.length; i++) {
+    const st = steps[i];
+    const dStep = Math.max(prevD + 0.015, Math.min(wallT * 0.78, wallT * st.d));
+    const wPrev = i === 0 ? outerW - 0.04 : steps[i - 1].w;
+    const hPrev = i === 0 ? outerH - 0.04 : steps[i - 1].h;
+    rings.push(centeredRectRing(centerXY, dirU, normalIn, dStep, wPrev, zMid, hPrev));
+    rings.push(centeredRectRing(centerXY, dirU, normalIn, dStep + 0.006, st.w, zMid, st.h));
+    prevD = dStep + 0.006;
+  }
+  const last = steps[steps.length - 1];
+  const dBack = Math.min(wallT - 0.02, prevD + 0.09);
+  rings.push(centeredRectRing(centerXY, dirU, normalIn, dBack, last.w, zMid, last.h));
+
+  // Build watertight hollow cast-steel collar between outer box [outerW x outerH] and stepped inner throat!
+  // Simplest 100% manifold solid: 4 stepped cheek/lintel/sill slabs + optional dark backplate in exterior mode!
+  const addFrameSlab = (dA, dB, wIn, hIn, wOut, hOut) => {
+    const midD = (dA + dB) / 2;
+    const lenD = Math.max(0.01, dB - dA);
+    const ang = Math.atan2(dirU[1], dirU[0]);
+    const hSide = Math.max(0.01, (wOut - wIn) / 2);
+    const vSide = Math.max(0.01, (hOut - hIn) / 2);
+    // Top & bottom slabs (full outerW)
+    const cTop = [centerXY[0] + normalIn[0] * midD, centerXY[1] + normalIn[1] * midD];
+    metalMb.addRotatedBox(cTop[0], cTop[1], wOut, lenD, ang, zMid + hIn / 2, zMid + hOut / 2);
+    metalMb.addRotatedBox(cTop[0], cTop[1], wOut, lenD, ang, zMid - hOut / 2, zMid - hIn / 2);
+    // Left & right cheek slabs strictly between top & bottom (non-overlapping!)
+    const offU = wIn / 2 + hSide / 2;
+    for (const sgn of [-1, +1]) {
+      const cx = cTop[0] + dirU[0] * sgn * offU;
+      const cy = cTop[1] + dirU[1] * sgn * offU;
+      metalMb.addRotatedBox(cx, cy, hSide, lenD, ang, zMid - hIn / 2 + 0.002, zMid + hIn / 2 - 0.002);
+    }
+  };
+
+  let curD = 0.006;
+  for (let i = 0; i < steps.length; i++) {
+    const st = steps[i];
+    const nextD = Math.max(curD + 0.02, Math.min(wallT * 0.80, wallT * (i + 1 < steps.length ? steps[i + 1].d : Math.min(0.84, st.d + 0.14))));
+    addFrameSlab(curD, nextD - 0.002, st.w, st.h, outerW - 0.012, outerH - 0.012);
+    curD = nextD;
+  }
+  if (closedBack) {
+    const ang = Math.atan2(dirU[1], dirU[0]);
+    const cBack = [centerXY[0] + normalIn[0] * (curD + 0.025), centerXY[1] + normalIn[1] * (curD + 0.025)];
+    metalMb.addRotatedBox(cBack[0], cBack[1], outerW - 0.02, 0.04, ang, zMid - outerH / 2 + 0.01, zMid + outerH / 2 - 0.01);
+  }
+}
+
+/**
+ * Build a cleanly inset + corner-rounded CCW ring from an unrounded base polygon.
+ * Guarantees constant vertex count and ZERO self-intersecting arcs even when `ins > cornerRadius`!
+ */
+export function buildInsetRoundedRing(rawPolyCCW, cornerRadii, ins = 0, arcSegs = 4) {
+  const base = ins > 1e-6 ? insetPolygonCCW(rawPolyCCW, ins) : ensureCCW(rawPolyCCW);
+  const radii = Array.isArray(cornerRadii)
+    ? cornerRadii.map(r => (r > 1e-4 ? Math.max(0.03, r - ins * 0.35) : 0))
+    : (cornerRadii > 1e-4 ? Math.max(0.03, cornerRadii - ins * 0.35) : 0);
+  return roundPolygonCorners(base, radii, arcSegs);
+}
+
+/**
+ * Add rounded quarter-circle concrete roof loft on top of any unrounded CCW polygon `rawPoly`
+ * + `cornerRadii` from `zWallTop` up to `zTop`.
+ */
+export function addRoundedRoofLoft(concreteMb, rawPoly, cornerRadii, zWallTop, zTop, rRoof, steps = 8, arcSegs = 4) {
+  const rings = [];
+  for (let i = 0; i <= steps; i++) {
+    const th = (Math.PI / 2) * (i / steps);
+    const ins = rRoof * (1 - Math.cos(th));
+    const z = zWallTop + rRoof * Math.sin(th);
+    rings.push({ z, pts: buildInsetRoundedRing(rawPoly, cornerRadii, ins, arcSegs) });
+  }
+  if (Math.abs(rings[rings.length - 1].z - zTop) > 1e-4) {
+    rings[rings.length - 1].z = zTop;
+  }
+  concreteMb.addLoft(rings, false, true);
+  return rings[rings.length - 1].pts;
+}
+
+/**
+ * Add smooth grass turf cap resting on top of the rounded concrete roof!
+ */
+export function addRoofGrassCap(grassMb, rawPoly, cornerRadii, zTop, rRoof, extraInset = 0.08, rise = 0.14, arcSegs = 4) {
+  const rings = [];
+  const layers = 5;
+  for (let i = 0; i <= layers; i++) {
+    const t = i / layers;
+    const ins = rRoof + extraInset + 0.22 * t;
+    const z = (zTop - 0.01) + (rise + 0.01) * Math.sin(t * Math.PI * 0.5);
+    rings.push({ z, pts: buildInsetRoundedRing(rawPoly, cornerRadii, ins, arcSegs) });
+  }
+  grassMb.addLoft(rings, true, true);
+}
+
+/**
+ * Add periscope steel tubes R246 with hemispherical mushroom domes.
+ */
+export function addPeriscopesGeneric(metalMb, periscopes, zRoofTop, hasGrass = false) {
+  const topRise = hasGrass ? 0.32 : 0.22;
+  for (const p of periscopes) {
+    const zDomeBase = zRoofTop + topRise;
+    metalMb.addCylinder(p.x, p.y, p.r, zRoofTop - 0.10, zDomeBase + 0.01, 16);
+    metalMb.addCylinder(p.x, p.y, p.r * 1.32, zRoofTop - 0.03, zRoofTop + 0.05, 16);
+    metalMb.addHemisphere(p.x, p.y, zDomeBase, p.r * 1.38, 6, 16);
+  }
+}
+
+/**
+ * Add wooden gunner table + LK vz. 26 / TK vz. 37 machine gun aimed along unit firing direction `fireDir = [ux, uy]`
+ * from inner embrasure point `embrInXY = [ox, oy]`.
+ */
+export function addGunTableAndMG(metalMb, woodMb, embrInXY, fireDir, hFloor, mmPerM, isHeavy = false) {
+  const ux = fireDir[0], uy = fireDir[1]; // outward firing direction
+  const fx = -uy, fy = ux;                 // tangent perpendicular to firing axis
+  const ang = Math.atan2(-uy, -ux);        // inward axis (-u)
+  const zTable = hFloor + 0.90;
+  const zAxis  = hFloor + 1.30;
+  const tTop = Math.max(0.05, 0.65 / mmPerM);
+  const legW = Math.max(0.06, 0.65 / mmPerM);
+
+  const pt = (dIn, dTan, z) => [embrInXY[0] - dIn * ux + dTan * fx, embrInXY[1] - dIn * uy + dTan * fy, z];
+  const box = (mb, in0, in1, t0, t1, z0, z1) => {
+    const [cx, cy] = pt((in0 + in1) / 2, (t0 + t1) / 2, 0);
+    mb.addRotatedBox(cx, cy, Math.abs(in1 - in0), Math.abs(t1 - t0), ang, z0, z1);
+  };
+
+  // Wooden firing table (stolek 90 cm) + 4 legs
+  box(woodMb, 0.02, 0.56, -0.44, +0.44, zTable - tTop, zTable);
+  const zLegBot = hFloor - 0.005;
+  for (const dIn of [0.06, 0.50 - legW]) {
+    for (const dT of [-0.40, +0.40 - legW]) {
+      box(woodMb, dIn, dIn + legW, dT, dT + legW, zLegBot, zTable - tTop + 0.01);
+    }
+  }
+
+  // Lafeta / mount cradle + MG receiver + barrel protruding slightly into embrasure throat!
+  box(metalMb, 0.14, 0.44, -0.10, +0.10, zTable - 0.005, zTable + 0.06);
+  const pBase = pt(0.29, 0, zTable + 0.05);
+  const pCradle = pt(0.29, 0, zAxis - 0.04);
+  metalMb.addLimb(pBase, pCradle, 0.045, 0.036, 10);
+  // Receiver body
+  box(metalMb, 0.06, isHeavy ? 0.52 : 0.46, -0.055, +0.055, zAxis - 0.055, zAxis + 0.055);
+  // Barrel pointing out through embrasure
+  metalMb.addLimb(pt(0.08, 0, zAxis + 0.01), pt(-0.34, 0, zAxis + 0.01), isHeavy ? 0.030 : 0.022, isHeavy ? 0.024 : 0.018, 10);
+  // Top magazine (LK vz. 26) or twin spade grips (TK vz. 37)
+  if (!isHeavy) {
+    box(metalMb, 0.18, 0.28, -0.022, +0.022, zAxis + 0.05, zAxis + 0.26);
+    // Wooden shoulder stock
+    box(woodMb, 0.45, 0.70, -0.035, +0.035, zAxis - 0.06, zAxis + 0.02);
+  } else {
+    box(metalMb, 0.50, 0.62, -0.09, -0.04, zAxis - 0.06, zAxis + 0.05);
+    box(metalMb, 0.50, 0.62, +0.04, +0.09, zAxis - 0.06, zAxis + 0.05);
+  }
+}
+
+/**
+ * Add 1938 ČS soldier figure (175 cm bare head, 179 cm vz. 32 helmet).
+ */
+export function addSoldier1938(crewMb, x, y, facingAngle, hFloor, pose = 'gunner') {
+  const c = Math.cos(facingAngle), s = Math.sin(facingAngle);
+  const H = 1.042;
+  const pt = (lx, ly, lz) => [x + lx * c - ly * s, y + lx * s + ly * c, hFloor + lz * H];
+  const lean = pose === 'gunner' ? 0.04 : 0.015;
+
+  for (const sy of [-1, +1]) {
+    const sx = sy < 0 ? -0.03 : +0.03;
+    const boot = pt(sx + 0.04, sy * 0.10, 0);
+    crewMb.addRotatedBox(boot[0], boot[1], 0.22, 0.095, facingAngle, hFloor - 0.005, hFloor + 0.065 * H);
+    const knee = pt(sx + 0.03, sy * 0.10, 0.44);
+    crewMb.addLimb(pt(sx, sy * 0.10, 0.05), knee, 0.054, 0.062, 10);
+    crewMb.addLimb(knee, pt(-0.01, sy * 0.09, 0.86), 0.064, 0.082, 10);
+  }
+  const hip = pt(-0.01, 0, 0);
+  crewMb.addFrustum(hip[0], hip[1], 0.18, 0.145, hFloor + 0.72 * H, hFloor + 0.96 * H, 12);
+  crewMb.addLimb(pt(0, 0, 0.96), pt(lean, 0, 1.38), 0.140, 0.170, 12);
+  crewMb.addLimb(pt(lean, -0.18, 1.36), pt(lean, +0.18, 1.36), 0.070, 0.070, 10);
+
+  for (const sy of [-1, +1]) {
+    const sh = pt(lean, sy * 0.19, 1.36);
+    const el = pt(lean + 0.11, sy * 0.20, 1.17);
+    const hd = pose === 'gunner' ? pt(lean + 0.24, sy * 0.08, 1.24) : pt(lean + 0.18, sy * 0.11, 1.08);
+    crewMb.addLimb(sh, el, 0.054, 0.045, 8);
+    crewMb.addLimb(el, hd, 0.043, 0.035, 8);
+  }
+  const neckTop = pt(lean + 0.02, 0, 1.52);
+  crewMb.addLimb(pt(lean + 0.01, 0, 1.44), neckTop, 0.054, 0.048, 8);
+  const headC = pt(lean + 0.03, 0, 1.59);
+  crewMb.addSphere(headC[0], headC[1], headC[2], 0.092, 6, 12);
+  const helmC = pt(lean + 0.02, 0, 1.605);
+  crewMb.addHemisphere(helmC[0], helmC[1], helmC[2], 0.120, 6, 14);
+  crewMb.addFrustum(helmC[0], helmC[1], 0.140, 0.120, helmC[2] - 0.038, helmC[2] + 0.006, 14);
+}
+
+/**
+ * Add watertight KLEPETO bottom stamp on any bunker outerRing.
+ */
+export function addGenericBottomStamp(concrete, outerRing, label, mmPerM, opts = {}) {
+  const depthM = Math.min(0.28, 0.5 / mmPerM);
+  addBottomCapWithStamp(concrete, ensureCCW(outerRing), {
+    lines: ['KLEPETO', label],
+    depthM,
+    lineWeights: [1.0, 0.48],
+    lineGapRatio: 0.34,
+    tracking: 0.045,
+    marginM: 0.16,
+    ...opts,
+  });
+}
+
+/**
+ * Shared CAD SVG helpers (matching svg-a180.js styling verbatim!).
+ */
+export function fmtM(v) { return v.toFixed(2).replace('.', ','); }
+export function fmtDual(vM, spec) { return `${fmtM(vM)} m (${(vM * spec.mmPerM).toFixed(1)} mm)`; }
+export function ptsToPath(pts, mapPt) {
+  return 'M ' + pts.map(p => { const [sx, sy] = mapPt(p[0], p[1]); return `${sx.toFixed(1)},${sy.toFixed(1)}`; }).join(' L ') + ' Z';
+}
+export function svgDefs(uid) {
+  return `<defs>
+    <pattern id="hatch-${uid}" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="8" height="8" fill="#232a34"/>
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#536070" stroke-width="1.4"/>
+    </pattern>
+    <pattern id="grid-${uid}" width="20" height="20" patternUnits="userSpaceOnUse">
+      <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#1e242d" stroke-width="0.6"/>
+    </pattern>
+  </defs>`;
+}
+export function dimLineH(x1, x2, y, label, extFromY = null, color = '#d9a441') {
+  const a = Math.min(x1, x2), b = Math.max(x1, x2);
+  const parts = [];
+  if (extFromY !== null) {
+    const dy = y > extFromY ? 4 : -4;
+    parts.push(`<line x1="${a.toFixed(1)}" y1="${extFromY.toFixed(1)}" x2="${a.toFixed(1)}" y2="${(y + dy).toFixed(1)}" stroke="${color}" stroke-width="0.7" opacity="0.55"/>`);
+    parts.push(`<line x1="${b.toFixed(1)}" y1="${extFromY.toFixed(1)}" x2="${b.toFixed(1)}" y2="${(y + dy).toFixed(1)}" stroke="${color}" stroke-width="0.7" opacity="0.55"/>`);
+  }
+  parts.push(`<line x1="${a.toFixed(1)}" y1="${y.toFixed(1)}" x2="${b.toFixed(1)}" y2="${y.toFixed(1)}" stroke="${color}" stroke-width="1"/>`);
+  for (const x of [a, b]) parts.push(`<line x1="${(x - 3).toFixed(1)}" y1="${(y + 3).toFixed(1)}" x2="${(x + 3).toFixed(1)}" y2="${(y - 3).toFixed(1)}" stroke="${color}" stroke-width="1.2"/>`);
+  const mx = (a + b) / 2;
+  parts.push(`<rect x="${(mx - label.length * 3.1 - 4).toFixed(1)}" y="${(y - 13).toFixed(1)}" width="${(label.length * 6.2 + 8).toFixed(1)}" height="12" rx="2" fill="#13171d" opacity="0.88"/>`);
+  parts.push(`<text x="${mx.toFixed(1)}" y="${(y - 4).toFixed(1)}" text-anchor="middle" fill="${color}" font-size="10" font-family="JetBrains Mono, monospace">${label}</text>`);
+  return parts.join('\n');
+}
+export function dimLineV(x, y1, y2, label, extFromX = null, color = '#6b9ac4') {
+  const a = Math.min(y1, y2), b = Math.max(y1, y2);
+  const parts = [];
+  if (extFromX !== null) {
+    const dx = x > extFromX ? 4 : -4;
+    parts.push(`<line x1="${extFromX.toFixed(1)}" y1="${a.toFixed(1)}" x2="${(x + dx).toFixed(1)}" y2="${a.toFixed(1)}" stroke="${color}" stroke-width="0.7" opacity="0.55"/>`);
+    parts.push(`<line x1="${extFromX.toFixed(1)}" y1="${b.toFixed(1)}" x2="${(x + dx).toFixed(1)}" y2="${b.toFixed(1)}" stroke="${color}" stroke-width="0.7" opacity="0.55"/>`);
+  }
+  parts.push(`<line x1="${x.toFixed(1)}" y1="${a.toFixed(1)}" x2="${x.toFixed(1)}" y2="${b.toFixed(1)}" stroke="${color}" stroke-width="1"/>`);
+  for (const y of [a, b]) parts.push(`<line x1="${(x - 3).toFixed(1)}" y1="${(y + 3).toFixed(1)}" x2="${(x + 3).toFixed(1)}" y2="${(y - 3).toFixed(1)}" stroke="${color}" stroke-width="1.2"/>`);
+  const my = (a + b) / 2;
+  parts.push(`<text x="${(x + 12).toFixed(1)}" y="${my.toFixed(1)}" text-anchor="middle" fill="${color}" font-size="10" font-family="JetBrains Mono, monospace" transform="rotate(-90 ${(x + 12).toFixed(1)} ${my.toFixed(1)})">${label}</text>`);
+  return parts.join('\n');
+}

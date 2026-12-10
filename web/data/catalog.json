@@ -237,15 +237,17 @@
       "id": "lo37-b",
       "region": "cs-1935-1938",
       "category": "lo-vz-37",
-      "badge": "",
+      "badge": "B1 / B2",
       "title": "LO vz. 37 — typ B",
-      "subtitle": "B1 / B2 · B-80 · B-90 · B-100",
-      "desc": "Jedna boční a jedna čelní střílna pro krytí uzávěrů a míst, kde jednu stranu nelze krýt ze sousedního objektu. Posádka 7 mužů.",
-      "status": "data",
-      "engine": null,
+      "subtitle": "B1 / B2 · B-80 · B-90 · B-100 · N / Z",
+      "desc": "Jedna boční střílna (s ochranným uchem) a jedna přímá čelní střílna pod úhlem 80°, 90° nebo 100°. Varianta B1 (boční vpravo) a B2 (boční vlevo), provedení N i Z.",
+      "status": "ready",
+      "engine": "lo37-b",
+      "dataFile": "data/objects/lo37-b.json",
       "meta": [
-        "~7 % realizovaných LO",
-        "Rozměrová data v data/typ-b.json"
+        "N: 7,30–7,70 × 3,45 × 3,10 m",
+        "B1 / B2 × B-80 / B-90 / B-100",
+        "Exteriér + interiér + SVG"
       ],
       "links": [
         {
@@ -258,49 +260,70 @@
       "id": "lo37-c",
       "region": "cs-1935-1938",
       "category": "lo-vz-37",
-      "badge": "",
+      "badge": "C1 / C2",
       "title": "LO vz. 37 — typ C",
-      "subtitle": "C1 · C2 — malý čelní objekt",
-      "desc": "Nejmenší objekt vz. 37 s jedinou čelní střílnou pro lehký kulomet. Doplňkový objekt pro týlové a uzávěrové postavení. Posádka 4 muži.",
-      "status": "data",
-      "engine": null,
+      "subtitle": "C1 (vchod vlevo) · C2 (vchod vpravo) — malý čelní objekt",
+      "desc": "Nejmenší objekt vz. 37 s jedinou čelní střílnou pro lehký kulomet LK vz. 26 (60°), zkoseným rohem (60/50 cm) a vstupní šachtou se 3 schody a ochrannou L-zídkou.",
+      "status": "ready",
+      "engine": "lo37-c",
+      "dataFile": "data/objects/lo37-c.json",
       "meta": [
-        "2,30 × 3,10 m",
-        "Data v data/typ-c.json"
+        "2,60 × 3,10 × 2,90 m (tělo 2,30 m)",
+        "C1 (vlevo) & C2 (vpravo)",
+        "Exteriér + interiér + SVG"
       ],
-      "links": []
+      "links": [
+        {
+          "label": "Ropiky.cz — typ C",
+          "url": "https://www.ropiky.cz/typologie/lo-vz-37/"
+        }
+      ]
     },
     {
       "id": "lo37-d",
       "region": "cs-1935-1938",
       "category": "lo-vz-37",
-      "badge": "",
+      "badge": "D1 / D2",
       "title": "LO vz. 37 — typ D",
-      "subtitle": "D1 (levý) · D2 (pravý) — jednostranný boční",
-      "desc": "Jednostranný objekt s jednou boční střílnou určený k obraně hluchých prostorů, vchodů tvrzí a okolí těžkých srubů.",
-      "status": "data",
-      "engine": null,
+      "subtitle": "D1 (levý) · D2 (pravý) — jednostranný boční · N / Z",
+      "desc": "Jednostranný objekt s jednou střílnou R245 a masivním zkoseným krytím (80/110 cm), určený k obraně hluchých prostorů, vchodů tvrzí a okolí těžkých srubů.",
+      "status": "ready",
+      "engine": "lo37-d",
+      "dataFile": "data/objects/lo37-d.json",
       "meta": [
-        "4,75 × 3,85 m",
-        "4,6 % objektů LO vz. 37"
+        "N: 4,75 × 3,85 × 3,10 m",
+        "D1 / D2 × N / Z",
+        "Exteriér + interiér + SVG"
       ],
-      "links": []
+      "links": [
+        {
+          "label": "Ropiky.cz — typ D",
+          "url": "https://www.ropiky.cz/typologie/lo-vz-37/"
+        }
+      ]
     },
     {
       "id": "lo37-e",
       "region": "cs-1935-1938",
       "category": "lo-vz-37",
-      "badge": "",
+      "badge": "EN / EZ",
       "title": "LO vz. 37 — typ E",
-      "subtitle": "Čelní objekt s jedním lehkým kulometem",
-      "desc": "Speciální typ pro čelní palbu na menších dominantních kótách a v lesnatém terénu se snadným zamaskováním. Posádka 2 muži.",
-      "status": "soon",
-      "engine": null,
+      "subtitle": "EN (normální) · EZ (zesílený) — kompaktní čelní objekt",
+      "desc": "Kompaktní čelní objekt se zaobleným čelem, 5-stupňovou střílnou R245, zalomeným vchodem, ventilátorem R244 a periskopem R246 pro dominantní kóty a lesní průseky.",
+      "status": "ready",
+      "engine": "lo37-e",
+      "dataFile": "data/objects/lo37-e.json",
       "meta": [
-        "2,9 % objektů LO vz. 37",
-        "KST EN/EZ v seznamu"
+        "EN: 3,80 × 3,45 × 3,10 m",
+        "EZ: 4,20 × 4,15 × 3,50 m",
+        "Exteriér + interiér + SVG"
       ],
-      "links": []
+      "links": [
+        {
+          "label": "Ropiky.cz — typ E",
+          "url": "https://www.ropiky.cz/typologie/lo-vz-37/"
+        }
+      ]
     },
     {
       "id": "lo37-atypy",
@@ -327,15 +350,17 @@
       "id": "lo-vz-36",
       "region": "cs-1935-1938",
       "category": "lo-vz-36",
-      "badge": "",
+      "badge": "vz. 36",
       "title": "LO vz. 36 — typy A, B, C",
-      "subtitle": "Starý typ lehkého opevnění (1936–1937)",
-      "desc": "První generace československého LO s čelní palbou a 1–3 střílnami. Vybudováno 864 objektů v odolnostech I a II.",
-      "status": "soon",
-      "engine": null,
+      "subtitle": "Starý typ LO (1936–1937) · Stupeň I / II · 1–3 čelní střílny",
+      "desc": "První generace československého LO s přímou čelní palbou, širokými 3-stupňovými betonovými střílnami, zkoseným stropem a přímým týlovým vchodem. Vybudováno 864 objektů v odolnostech I a II.",
+      "status": "ready",
+      "engine": "lo36",
+      "dataFile": "data/objects/lo-vz-36.json",
       "meta": [
-        "864 objektů",
-        "Stěny 50/60 cm, strop 60/80 cm"
+        "Typy A (2) · B (3) · C (1 střílna)",
+        "Stupeň I (50/60) & II (60/80 cm)",
+        "Exteriér + interiér + SVG"
       ],
       "links": [
         {

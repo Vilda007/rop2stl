@@ -59,6 +59,11 @@ DEFAULT_WEB_FILES = [
     'data/objects/a-180.json',
     'data/objects/a-200.json',
     'data/objects/a-220.json',
+    'data/objects/lo37-b.json',
+    'data/objects/lo37-c.json',
+    'data/objects/lo37-d.json',
+    'data/objects/lo37-e.json',
+    'data/objects/lo-vz-36.json',
     'js/app-catalog.js',
     'js/app-object.js',
     'js/geometry/polygon-ops.js',
@@ -66,8 +71,15 @@ DEFAULT_WEB_FILES = [
     'js/geometry/bottom-stamp.js',
     'js/geometry/lo37-a.js',
     'js/mesh/a180-builder.js',
+    'js/mesh/lo-shared.js',
     'js/mesh/stl-exporter.js',
     'js/drawings/svg-a180.js',
+    'js/engines/registry.js',
+    'js/engines/lo37-b.js',
+    'js/engines/lo37-c.js',
+    'js/engines/lo37-d.js',
+    'js/engines/lo37-e.js',
+    'js/engines/lo36.js',
 ]
 
 FILES = [
