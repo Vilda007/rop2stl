@@ -1038,15 +1038,18 @@ function addFrontMound(mb, spec, hasRoofTurf = true) {
   const zRoofFlat = spec.opts.details.roofCurb ? (hTotal - spec.curb.drop) : hTotal;
   const zTurfCrown = hTotal + 0.14;
   const { rimW } = spec.curb;
+  const frontMode = (spec.variant && spec.variant.frontMode) || 'straight';
   const xRimRoofBase = halfWBody - rRoof - rimW - 0.01;
-  const xRimRoof = (spec.variant && spec.variant.xFrontStraightHalf != null)
-    ? Math.min(xRimRoofBase, spec.variant.xFrontStraightHalf - 0.01)
-    : xRimRoofBase;
+  // On chevron variants (A-200/A-220), roof turf spans out to the sloped wing corner (`xRoofTurfHalf`), not just the central knee!
+  const xRimRoof = frontMode === 'wings_back' && spec.variant && spec.variant.xRoofTurfHalf != null
+    ? spec.variant.xRoofTurfHalf
+    : ((spec.variant && spec.variant.xFrontStraightHalf != null)
+      ? Math.min(xRimRoofBase, spec.variant.xFrontStraightHalf - 0.01)
+      : xRimRoofBase);
   const xTurfTop = Math.max(0.40, xRimRoof - 0.14);
   // Bottom width reaches all the way to the outer edges of both protective wings/ears (±halfWEars)!
   const rxGround = halfWEars;
 
-  const frontMode = (spec.variant && spec.variant.frontMode) || 'straight';
   const betaRad = (((spec.variant && spec.variant.betaDeg) || 0) * Math.PI) / 180;
   const tanBeta = Math.tan(betaRad);
   const xKnee = (spec.variant && spec.variant.xFrontKneeOut != null) ? spec.variant.xFrontKneeOut : halfWEars;
@@ -1058,7 +1061,6 @@ function addFrontMound(mb, spec, hasRoofTurf = true) {
     if (frontMode === 'straight') return 0.0;
     const ax = Math.abs(x);
     if (ax <= xKnee) return 0.0;
-    // Clamp slightly near rounded ear tip so back contour never overshoots ear face
     const axEff = Math.min(ax, Math.max(xKnee, halfWEars - rEar * 0.55));
     return (axEff - xKnee) * tanBeta;
   };
@@ -1090,7 +1092,6 @@ function addFrontMound(mb, spec, hasRoofTurf = true) {
         const tTurf = (2 / Math.PI) * Math.asin(sinVal);
         xMax = xRimRoof - 0.14 * tTurf;
       } else if (z > zFilletStart) {
-        // Never protrude outside the curved ear top fillet (|x| <= halfWEars - rRoof) above zFilletStart
         const fT = (z - zFilletStart) / Math.max(1e-4, zTurfBot - zFilletStart);
         xMax = Math.min(rxGround, (halfWEars - rRoof * (0.25 + 0.75 * fT)));
       }
@@ -1109,14 +1110,15 @@ function addFrontMound(mb, spec, hasRoofTurf = true) {
       const c = Math.cos(th), sn = Math.sin(th);
       const x = Math.sign(c) * Math.pow(Math.abs(c), 0.90) * rx;
       const yB = frontWallY(x);
+      // For wings_back (yB <= 0), pull crest forward cleanly so back & front never cross even near ear tips
       const y = yB + Math.pow(Math.max(0, sn), 0.92) * ry;
       ring.push([x, y]);
     }
     if (frontMode !== 'straight') {
       // Back edge follows the 3-segment bent front concrete wall (-rx -> -xK -> +xK -> +rx) with constant vertex count!
       const xK = Math.min(xKnee, rx * 0.92);
-      ring.push([-xK, frontWallY(-xK)]);
-      ring.push([+xK, frontWallY(+xK)]);
+      ring.push([-xK, 0.0]);
+      ring.push([+xK, 0.0]);
     }
     frontRings.push({ z, pts: ensureCCW(ring) });
   }
