@@ -205,9 +205,9 @@ export function addBottomCapWithStamp(meshBuilder, outerRing, opts = {}) {
 
   // Auto-shrink slightly if any glyph vertex would get too close to or outside the base perimeter,
   // and guard against rare horizontal bridge-ray vertex coincidences in earcut hole splicing.
-  const verifyCapHoles = (outerRing, holesCW) => {
+  const countCapBoundary = (ring, holesCW) => {
     const testMb = new MeshBuilder(meshBuilder.eps || 1e-5);
-    testMb.addHorizontalCap(outerRing, holesCW, zBase, false);
+    testMb.addHorizontalCap(ring, holesCW, zBase, false);
     const deg = new Map();
     for (const [i0, i1, i2] of testMb.faces) {
       for (const [u, v] of [[i0, i1], [i1, i2], [i2, i0]]) {
@@ -215,13 +215,19 @@ export function addBottomCapWithStamp(meshBuilder, outerRing, opts = {}) {
         deg.set(k, (deg.get(k) || 0) + 1);
       }
     }
-    let expectedBnd = outerRing.length;
-    for (const h of holesCW) expectedBnd += h.length;
     let actualBnd = 0;
     for (const c of deg.values()) {
       if (c === 1) actualBnd++;
-      else if (c !== 2) return false;
+      else if (c !== 2) return -1;
     }
+    return actualBnd;
+  };
+  const baseOuterBnd = countCapBoundary(outer, []);
+  const verifyCapHoles = (outerRing, holesCW) => {
+    if (baseOuterBnd <= 0) return false;
+    let expectedBnd = baseOuterBnd;
+    for (const h of holesCW) expectedBnd += h.length;
+    const actualBnd = countCapBoundary(outerRing, holesCW);
     return actualBnd === expectedBnd;
   };
 

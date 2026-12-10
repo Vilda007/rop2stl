@@ -8,10 +8,10 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
 
-import { computeA180Spec, SCALE_PRESETS, DEFAULT_OPTIONS } from './geometry/lo37-a.js?v=202612102330';
-import { buildA180Model } from './mesh/a180-builder.js?v=202612102330';
+import { computeA180Spec, SCALE_PRESETS, DEFAULT_OPTIONS } from './geometry/lo37-a.js?v=202612102345';
+import { buildA180Model } from './mesh/a180-builder.js?v=202612102345';
 import { meshToBinarySTL, triggerDownload } from './mesh/stl-exporter.js';
-import { renderPlanSVG, renderSection1SVG, renderSection2SVG } from './drawings/svg-a180.js?v=202612102330';
+import { renderPlanSVG, renderSection1SVG, renderSection2SVG } from './drawings/svg-a180.js?v=202612102345';
 
 const STORAGE_KEY = 'rop2stl_custom_objects_v1';
 
@@ -221,17 +221,21 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
   labelRenderer.domElement.style.pointerEvents = 'none';
   sceneBox.appendChild(labelRenderer.domElement);
 
-  // Studio lights
-  scene.add(new THREE.HemisphereLight(0xf6f8fc, 0x2c3440, 1.35));
+  // Studio lights (including soft underside fill light so bottom & debossed stamp never render pitch-black!)
+  scene.add(new THREE.HemisphereLight(0xf6f8fc, 0x627082, 1.38));
   const keyLight = new THREE.DirectionalLight(0xfff6e5, 0.95);
   keyLight.position.set(160, 260, 180);
   scene.add(keyLight);
   const rimLight = new THREE.DirectionalLight(0x88b4e6, 0.45);
   rimLight.position.set(-180, 120, -160);
   scene.add(rimLight);
+  const bottomFill = new THREE.DirectionalLight(0xd2e0f4, 0.52);
+  bottomFill.position.set(60, -220, -90);
+  scene.add(bottomFill);
 
-  // Subtle build-plate grid
+  // Subtle build-plate grid slightly below Y = 0 so it never z-fights through the flat bottom face!
   const gridHelper = new THREE.GridHelper(240, 24, 0x3b4554, 0x1e242e);
+  gridHelper.position.y = -0.25;
   scene.add(gridHelper);
 
   const controls = noGL ? null : new OrbitControls(camera, renderer.domElement);
