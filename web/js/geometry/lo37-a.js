@@ -1294,6 +1294,7 @@ function buildAngledLO37ASpec({
       status: variantRow ? variantRow.status : 'custom',
       table: variantRow || null,
       xFrontStraightHalf: xRimFront,
+      xFrontKneeOut: frontKneeOutR0 ? frontKneeOutR0[0] : halfWEars,
       wings: {
         left: {
           side: -1,

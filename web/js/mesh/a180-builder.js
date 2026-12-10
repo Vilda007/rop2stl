@@ -1013,9 +1013,9 @@ function addRoofTurfCap(mb, spec, capToFront) {
   for (let i = 0; i <= capLayers; i++) {
     const t = i / capLayers;
     const insSide = (rRoof + rimW + 0.01) + (capToFront ? 0.14 : 0.32) * t;
-    // In exterior mode, front edge reaches y = -0.01 (flush with front ear wall y = 0!) so it joins front mound seamlessly!
+    // In exterior mode, front edge reaches y = 0.00 (flush with front ear wall y = 0!) so it joins front mound seamlessly!
     const insFront = capToFront
-      ? (0.01 + 0.03 * t)
+      ? (0.005 * t)
       : ((rRoof + 0.02) + 0.34 * t);
     const z = (zRoofFlat - 0.01) + (zTurfCrown - (zRoofFlat - 0.01)) * Math.sin(t * Math.PI * 0.5);
     capRings.push({ z, pts: ensureCCW(spec.buildBodyPlateauRing(insSide, insFront)) });
@@ -1043,9 +1043,25 @@ function addFrontMound(mb, spec, hasRoofTurf = true) {
     ? Math.min(xRimRoofBase, spec.variant.xFrontStraightHalf - 0.01)
     : xRimRoofBase;
   const xTurfTop = Math.max(0.40, xRimRoof - 0.14);
-  const rxGround = (spec.variant && spec.variant.frontMode && spec.variant.frontMode !== 'straight')
-    ? Math.max(xTurfTop + 0.25, Math.min(halfWEars - Math.max(0.32, rEar), xRimRoof + 0.45))
-    : Math.min(halfWEars, Math.max(xTurfTop, halfWEars - Math.max(0.32, rEar)));
+  // Bottom width reaches all the way to the outer edges of both protective wings/ears (±halfWEars)!
+  const rxGround = halfWEars;
+
+  const frontMode = (spec.variant && spec.variant.frontMode) || 'straight';
+  const betaRad = (((spec.variant && spec.variant.betaDeg) || 0) * Math.PI) / 180;
+  const tanBeta = Math.tan(betaRad);
+  const xKnee = (spec.variant && spec.variant.xFrontKneeOut != null) ? spec.variant.xFrontKneeOut : halfWEars;
+  // Front concrete wall contour Y(x) that the back of the mound hugs cleanly on every variant:
+  //   - A-160/A-180 (straight): y = 0.00 across full width
+  //   - A-120/A-140 (ears_forward): y = 0 in center, rises (+Y) along forward-bent ears outside ±xKnee
+  //   - A-200/A-220 (wings_back): y = 0 in center, recedes (-Y) along backward-bent wings outside ±xKnee
+  const frontWallY = (x) => {
+    if (frontMode === 'straight') return 0.0;
+    const ax = Math.abs(x);
+    if (ax <= xKnee) return 0.0;
+    // Clamp slightly near rounded ear tip so back contour never overshoots ear face
+    const axEff = Math.min(ax, Math.max(xKnee, halfWEars - rEar * 0.55));
+    return (axEff - xKnee) * tanBeta;
+  };
 
   const zCrest = hasRoofTurf ? (zTurfCrown - 0.005) : zFilletStart;
   const frontRun = zCrest * 2.15;
@@ -1063,9 +1079,9 @@ function addFrontMound(mb, spec, hasRoofTurf = true) {
     const hNorm = Math.max(0, Math.min(1, z / zCrest));
     let rx;
     if (hasRoofTurf) {
-      // Single continuous smooth taper from rxGround (z=0) to xTurfTop (z=zCrest) with ZERO shelf/crease:
-      // Gently rounded at ground, naturally continuing the roof turf's ~60° side bevel down onto the front concrete wall!
-      const rawRx = xTurfTop + (rxGround - xTurfTop) * Math.pow(1 - Math.pow(hNorm, 1.15), 1.08);
+      // Smooth natural convex/straight embankment flaring all the way out to wing edges (±halfWEars) at ground (z=0),
+      // while keeping upper width unchanged and clamped cleanly to roof turf!
+      const rawRx = xTurfTop + (rxGround - xTurfTop) * Math.pow(1 - Math.pow(hNorm, 1.30), 0.95);
       // Clamp strictly against exact roof turf side profile above zRoofFlat - 0.01 so nothing ever peeks past roof turf!
       const zTurfBot = zRoofFlat - 0.01;
       let xMax = rxGround;
@@ -1073,25 +1089,34 @@ function addFrontMound(mb, spec, hasRoofTurf = true) {
         const sinVal = Math.max(0, Math.min(1, (z - zTurfBot) / (zTurfCrown - zTurfBot)));
         const tTurf = (2 / Math.PI) * Math.asin(sinVal);
         xMax = xRimRoof - 0.14 * tTurf;
+      } else if (z > zFilletStart) {
+        // Never protrude outside the curved ear top fillet (|x| <= halfWEars - rRoof) above zFilletStart
+        const fT = (z - zFilletStart) / Math.max(1e-4, zTurfBot - zFilletStart);
+        xMax = Math.min(rxGround, (halfWEars - rRoof * (0.25 + 0.75 * fT)));
       }
       rx = Math.min(rawRx, xMax);
     } else {
       const rxTop = xTurfTop;
-      rx = rxTop + (rxGround - rxTop) * Math.pow(Math.cos(hNorm * Math.PI * 0.5), 0.78);
+      rx = rxTop + (rxGround - rxTop) * Math.pow(Math.cos(hNorm * Math.PI * 0.5), 0.90);
     }
 
-    // Convex rounded hill profile in Y-Z (exponent < 1 matches original z=1-(1-s)^1.45, ry=(1-s)^1.18 -> 1.18/1.45 = 0.814!)
+    // Convex rounded hill profile in Y-Z
     const ry = 0.12 + (frontRun - 0.12) * Math.pow(1 - hNorm, 0.82);
-    // STRICTLY yBack = 0.00 on every layer -> straight horizontal line along front face of BOTH ears (0 ear artifacts!)
-    const yBack = 0.0;
 
     const ring = [];
     for (let k = 0; k <= arcSegs; k++) {
       const th = (Math.PI * k) / arcSegs; // 0 (right) -> PI/2 (front center) -> PI (left)
       const c = Math.cos(th), sn = Math.sin(th);
       const x = Math.sign(c) * Math.pow(Math.abs(c), 0.90) * rx;
-      const y = yBack + Math.pow(Math.max(0, sn), 0.92) * ry;
+      const yB = frontWallY(x);
+      const y = yB + Math.pow(Math.max(0, sn), 0.92) * ry;
       ring.push([x, y]);
+    }
+    if (frontMode !== 'straight') {
+      // Back edge follows the 3-segment bent front concrete wall (-rx -> -xK -> +xK -> +rx) with constant vertex count!
+      const xK = Math.min(xKnee, rx * 0.92);
+      ring.push([-xK, frontWallY(-xK)]);
+      ring.push([+xK, frontWallY(+xK)]);
     }
     frontRings.push({ z, pts: ensureCCW(ring) });
   }
