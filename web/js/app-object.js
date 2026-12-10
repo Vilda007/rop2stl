@@ -8,8 +8,8 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
 
-import { computeA180Spec, SCALE_PRESETS, DEFAULT_OPTIONS } from './geometry/lo37-a.js?v=202612102225';
-import { buildA180Model } from './mesh/a180-builder.js?v=202612102225';
+import { computeA180Spec, SCALE_PRESETS, DEFAULT_OPTIONS } from './geometry/lo37-a.js?v=202612102235';
+import { buildA180Model } from './mesh/a180-builder.js?v=202612102235';
 import { meshToBinarySTL, triggerDownload } from './mesh/stl-exporter.js';
 import { renderPlanSVG, renderSection1SVG, renderSection2SVG } from './drawings/svg-a180.js?v=202612102215';
 

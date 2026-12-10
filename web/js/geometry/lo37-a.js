@@ -1029,8 +1029,11 @@ function buildAngledLO37ASpec({
     const rrf = intersectLines([-10, yRO], [10, yRO], rb0, rb1);
 
     if (frontMode === 'wings_back') {
-      // 8-vertex chevron plateau (A-200, A-220)
-      const wingFrontPtR = [sideOutFrontR[0] + (tFront - ins) * nWR[0], sideOutFrontR[1] + (tFront - ins) * nWR[1]];
+      // 8-vertex chevron plateau (A-200, A-220):
+      //   - When extending forward to the front face (capToFront: insFront < rRoof - 0.05), sloped front wings follow `insFront` so pKneeL/pKneeR stay cleanly separated!
+      //   - For recessed concrete roof basin (insFront >= rRoof - 0.05), sloped wings step inward by `ins` cleanly inside the U-rim.
+      const wingIns = insFront < rRoof - 0.05 ? insFront : ins;
+      const wingFrontPtR = [sideOutFrontR[0] + (tFront - wingIns) * nWR[0], sideOutFrontR[1] + (tFront - wingIns) * nWR[1]];
       const pWingR = intersectLines(sOut0R, sOut1R, wingFrontPtR, [wingFrontPtR[0] + uR[0], wingFrontPtR[1] + uR[1]]);
       const pKneeR = intersectLines([0, yF], [1, yF], wingFrontPtR, [wingFrontPtR[0] + uR[0], wingFrontPtR[1] + uR[1]]);
       const pWingL = [-pWingR[0], pWingR[1]];
@@ -1295,6 +1298,12 @@ function buildAngledLO37ASpec({
       table: variantRow || null,
       xFrontStraightHalf: xRimFront,
       xFrontKneeOut: frontKneeOutR0 ? frontKneeOutR0[0] : halfWEars,
+      xRoofTurfHalf: (() => {
+        const ring0 = buildBodyPlateauRing(rRoof + curb.rimW + 0.01, 0.0);
+        let mx = 0;
+        for (const p of ring0) if (Math.abs(p[0]) > mx) mx = Math.abs(p[0]);
+        return mx;
+      })(),
       wings: {
         left: {
           side: -1,
