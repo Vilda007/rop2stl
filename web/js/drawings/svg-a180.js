@@ -97,13 +97,48 @@ function steppedCutoutPts(xOut, xIn, cMid, steps, innerSize, sideSign, swapXZ = 
 }
 
 /**
+ * Build a stepped 2D plan cutout polygon oriented along ANY angled wing frame (embrOutXY, embrInXY, u, w).
+ */
+function steppedCutoutWingPts(embrOutXY, embrInXY, u, w, steps, innerSize) {
+  const t = Math.hypot(embrOutXY[0] - embrInXY[0], embrOutXY[1] - embrInXY[1]);
+  const pt = (dFromOut, alongW) => [
+    embrOutXY[0] - u[0] * dFromOut + w[0] * alongW,
+    embrOutXY[1] - u[1] * dFromOut + w[1] * alongW,
+  ];
+  const topPts = [];
+  const botPts = [];
+  for (let i = 0; i < steps.length; i++) {
+    const st = steps[i];
+    const d = t * st.d;
+    const h = st.w / 2;
+    if (i > 0) {
+      const prevH = steps[i - 1].w / 2;
+      topPts.push(pt(d, +prevH));
+      botPts.push(pt(d, -prevH));
+    }
+    topPts.push(pt(d, +h));
+    botPts.push(pt(d, -h));
+  }
+  const last = steps[steps.length - 1];
+  const dThEnd = t * Math.min(0.84, last.d + 0.08);
+  const hLast = last.w / 2;
+  topPts.push(pt(dThEnd, +hLast));
+  botPts.push(pt(dThEnd, -hLast));
+  topPts.push(pt(t, +innerSize / 2));
+  botPts.push(pt(t, -innerSize / 2));
+  return [...topPts, ...botPts.reverse()];
+}
+
+/**
  * 1. PŮDORYS (Floor Plan) — Čelo (+Y) NAHOŘE, Týl (-Y) DOLE!
  */
 export function renderPlanSVG(spec) {
-  const W = 760, H = 450;
-  const s = 54;
+  const W = 760, H = 470;
+  let yMaxOuter = 0;
+  for (const p of spec.outerRing) if (p[1] > yMaxOuter) yMaxOuter = p[1];
+  const s = 52;
   const cx = W / 2 - 10;
-  const cyFront = 112;
+  const cyFront = 112 + Math.max(0, yMaxOuter) * s;
   const map = (x, y) => [cx + x * s, cyFront - y * s];
 
   const { wEars, wBody, wInt, dTotal, dInt, tFront, tSide, tRear, yEmbrAxis, doorOuterW, doorInnerW } = spec.dimsM;
@@ -111,6 +146,9 @@ export function renderPlanSVG(spec) {
   const { embrasure, entrEmbr, grenadeChute, periscopes } = spec;
   const eq = spec.opts.equipment;
   const det = spec.opts.details;
+  const angleDeg = (spec.variant && spec.variant.angleDeg) || 180;
+  const wL = (spec.variant && spec.variant.wings && spec.variant.wings.left)  || { side: -1, u: [-1, 0], w: [0, -1], embrInXY: [-halfWInt, yEmbrAxis], embrOutXY: [-halfWBody, yEmbrAxis], frontInXY: [-halfWInt, yFrontIn], sideEndInXY: spec.coords.leftBevelInStart };
+  const wR = (spec.variant && spec.variant.wings && spec.variant.wings.right) || { side: +1, u: [+1, 0], w: [0, -1], embrInXY: [+halfWInt, yEmbrAxis], embrOutXY: [+halfWBody, yEmbrAxis], frontInXY: [+halfWInt, yFrontIn], sideEndInXY: spec.coords.rightBevelInStart };
 
   const dOuter = ptsToPath(spec.outerRing, map);
   const dRoom  = ptsToPath(spec.roomPolyCCW, map);
@@ -129,30 +167,52 @@ export function renderPlanSVG(spec) {
   elements.push(`<path d="${dRoom}" fill="#171c24" fill-opacity="0.78" stroke="${eq.lining ? '#c9964c' : '#8a95a5'}" stroke-width="${eq.lining ? '2.4' : '1.1'}"/>`);
   elements.push(`<path d="${dVest}" fill="#171c24" fill-opacity="0.78" stroke="#8a95a5" stroke-width="1.1"/>`);
 
-  // 5-step historically faithful main embrasures R245 + 60° firing cones!
-  for (const side of [-1, +1]) {
-    const xOut = side * halfWBody;
-    const xIn  = side * halfWInt;
-    const poly = steppedCutoutPts(xOut, xIn, yEmbrAxis, embrasure.steps, embrasure.innerW, side, false);
+  // 5-step historically faithful main embrasures R245 + 60° firing cones along true A-XXX axes!
+  for (const wg of [wL, wR]) {
+    const poly = steppedCutoutWingPts(wg.embrOutXY, wg.embrInXY, wg.u, wg.w, embrasure.steps, embrasure.innerW);
     elements.push(`<path d="${ptsToPath(poly, map)}" fill="#12161c" stroke="#6b9ac4" stroke-width="1.1"/>`);
 
-    const xThroat = xOut - side * tSide * embrasure.dThroat;
-    const [tx, ty] = map(xThroat, yEmbrAxis);
-    const coneLen = 2.65 * s;
-    const a1 = (side > 0 ? 0 : Math.PI) - Math.PI / 6;
-    const a2 = (side > 0 ? 0 : Math.PI) + Math.PI / 6;
+    const thrXY = [
+      wg.embrOutXY[0] - wg.u[0] * tSide * embrasure.dThroat,
+      wg.embrOutXY[1] - wg.u[1] * tSide * embrasure.dThroat,
+    ];
+    const [tx, ty] = map(thrXY[0], thrXY[1]);
+    const coneLen = 2.55 * s;
+    const axisAng = Math.atan2(wg.u[1], wg.u[0]);
+    const a1 = axisAng - Math.PI / 6;
+    const a2 = axisAng + Math.PI / 6;
     const x1 = tx + coneLen * Math.cos(a1), y1 = ty - coneLen * Math.sin(a1);
     const x2 = tx + coneLen * Math.cos(a2), y2 = ty - coneLen * Math.sin(a2);
     elements.push(`<path d="M ${tx.toFixed(1)},${ty.toFixed(1)} L ${x1.toFixed(1)},${y1.toFixed(1)} A ${coneLen.toFixed(1)},${coneLen.toFixed(1)} 0 0,0 ${x2.toFixed(1)},${y2.toFixed(1)} Z" fill="rgba(107,154,196,0.08)" stroke="#6b9ac4" stroke-width="0.9" stroke-dasharray="4,3"/>`);
-    const [lx, ly] = map(xOut + side * 1.45, yEmbrAxis + 0.16);
+    const [lx, ly] = map(wg.embrOutXY[0] + wg.u[0] * 1.45, wg.embrOutXY[1] + wg.u[1] * 1.45 + 0.14);
     elements.push(`<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" fill="#6b9ac4" font-size="9.5" font-family="JetBrains Mono, monospace">60°</text>`);
   }
 
-  // 180° collinear embrasure axis
-  const [axL, ayL] = map(-halfWEars - 0.65, yEmbrAxis);
-  const [axR]      = map(+halfWEars + 0.65, yEmbrAxis);
-  elements.push(`<line x1="${axL.toFixed(1)}" y1="${ayL.toFixed(1)}" x2="${axR.toFixed(1)}" y2="${ayL.toFixed(1)}" stroke="#6b9ac4" stroke-width="0.9" stroke-dasharray="10,4,2,4"/>`);
-  elements.push(`<text x="${cx}" y="${(ayL - 5).toFixed(1)}" text-anchor="middle" fill="#6b9ac4" font-size="9.5" font-family="JetBrains Mono, monospace">← OSA STŘÍLEN 180° →</text>`);
+  // Firing axes (180° collinear or true A-XXX intersecting axes + angle arc!)
+  if (angleDeg === 180) {
+    const [axL, ayL] = map(-halfWEars - 0.65, yEmbrAxis);
+    const [axR]      = map(+halfWEars + 0.65, yEmbrAxis);
+    elements.push(`<line x1="${axL.toFixed(1)}" y1="${ayL.toFixed(1)}" x2="${axR.toFixed(1)}" y2="${ayL.toFixed(1)}" stroke="#6b9ac4" stroke-width="0.9" stroke-dasharray="10,4,2,4"/>`);
+    elements.push(`<text x="${cx}" y="${(ayL - 5).toFixed(1)}" text-anchor="middle" fill="#6b9ac4" font-size="9.5" font-family="JetBrains Mono, monospace">← OSA STŘÍLEN 180° →</text>`);
+  } else {
+    // Intersection of left and right firing axes on X = 0:
+    const tInt = -wR.embrInXY[0] / wR.u[0];
+    const yApex = wR.embrInXY[1] + tInt * wR.u[1];
+    const [ix, iy] = map(0, yApex);
+    for (const wg of [wL, wR]) {
+      const pEnd = [wg.embrOutXY[0] + wg.u[0] * 2.1, wg.embrOutXY[1] + wg.u[1] * 2.1];
+      const [ex, ey] = map(pEnd[0], pEnd[1]);
+      elements.push(`<line x1="${ix.toFixed(1)}" y1="${iy.toFixed(1)}" x2="${ex.toFixed(1)}" y2="${ey.toFixed(1)}" stroke="#6b9ac4" stroke-width="0.95" stroke-dasharray="10,4,2,4"/>`);
+    }
+    const rArc = 34;
+    const angR = Math.atan2(wR.u[1], wR.u[0]);
+    const angL = Math.atan2(wL.u[1], wL.u[0]);
+    const ax1 = ix + rArc * Math.cos(angR), ay1 = iy - rArc * Math.sin(angR);
+    const ax2 = ix + rArc * Math.cos(angL), ay2 = iy - rArc * Math.sin(angL);
+    const largeArc = angleDeg > 180 ? 1 : 0;
+    elements.push(`<path d="M ${ax1.toFixed(1)},${ay1.toFixed(1)} A ${rArc},${rArc} 0 ${largeArc},0 ${ax2.toFixed(1)},${ay2.toFixed(1)}" fill="none" stroke="#6b9ac4" stroke-width="1.1"/>`);
+    elements.push(`<text x="${ix.toFixed(1)}" y="${(iy - rArc - 5).toFixed(1)}" text-anchor="middle" fill="#6b9ac4" font-size="9.5" font-weight="600" font-family="JetBrains Mono, monospace">OSY STŘÍLEN ${angleDeg}°</text>`);
+  }
 
   // Outer entrance door R238 + threshold line (práh ven)
   const [dL, dBot] = map(-doorOuterW / 2, yRearOut);
@@ -242,42 +302,42 @@ export function renderPlanSVG(spec) {
   // Optional interior equipment overlay (semantic colors!)
   if (spec.opts.mode === 'interior') {
     if (eq.tables) {
-      for (const side of [-1, +1]) {
-        const x1 = side > 0 ? halfWInt - 0.56 : -halfWInt;
-        const x2 = side > 0 ? halfWInt : -halfWInt + 0.56;
-        const [tx1, ty1] = map(x1, yEmbrAxis + 0.48);
-        const [tx2, ty2] = map(x2, yEmbrAxis - 0.48);
-        elements.push(`<rect x="${tx1.toFixed(1)}" y="${ty1.toFixed(1)}" width="${(tx2 - tx1).toFixed(1)}" height="${(ty2 - ty1).toFixed(1)}" fill="rgba(125,83,50,0.45)" stroke="#a3724b" stroke-width="1"/>`);
-        // TK vz. 37 barrel silhouette
-        const [g1x, g1y] = map(side * (halfWInt - 0.62), yEmbrAxis);
-        const [g2x]      = map(side * (halfWInt + 0.25), yEmbrAxis);
-        elements.push(`<line x1="${g1x.toFixed(1)}" y1="${g1y.toFixed(1)}" x2="${g2x.toFixed(1)}" y2="${g1y.toFixed(1)}" stroke="#8c97a4" stroke-width="2.4"/>`);
+      for (const wg of [wL, wR]) {
+        const ptL = (dIn, dFwd) => [
+          wg.embrInXY[0] - dIn * wg.u[0] - dFwd * wg.w[0],
+          wg.embrInXY[1] - dIn * wg.u[1] - dFwd * wg.w[1],
+        ];
+        const tblPoly = [ptL(0, -0.48), ptL(0.56, -0.48), ptL(0.56, +0.48), ptL(0, +0.48)];
+        elements.push(`<path d="${ptsToPath(tblPoly, map)}" fill="rgba(125,83,50,0.45)" stroke="#a3724b" stroke-width="1"/>`);
+        const [g1x, g1y] = map(...ptL(0.62, 0));
+        const [g2x, g2y] = map(...ptL(-0.25, 0));
+        elements.push(`<line x1="${g1x.toFixed(1)}" y1="${g1y.toFixed(1)}" x2="${g2x.toFixed(1)}" y2="${g2y.toFixed(1)}" stroke="#8c97a4" stroke-width="2.4"/>`);
       }
     }
     if (eq.ventilator) {
       const [vx, vy] = map(spec.ventIntake.x, yBaffleFront + 0.16);
       elements.push(`<rect x="${(vx - 8).toFixed(1)}" y="${(vy - 9).toFixed(1)}" width="16" height="18" rx="2" fill="rgba(90,104,120,0.55)" stroke="#8c97a4" stroke-width="1.1"/>`);
-      // Crank shaft oriented along +Y into connecting corridor (parallel to R241A axis!)
       elements.push(`<line x1="${vx.toFixed(1)}" y1="${(vy - 9).toFixed(1)}" x2="${vx.toFixed(1)}" y2="${(vy - 24).toFixed(1)}" stroke="#d9a441" stroke-width="2"/>`);
       elements.push(`<text x="${(vx - 11).toFixed(1)}" y="${(vy + 3).toFixed(1)}" text-anchor="end" fill="#9aa5b4" font-size="8" font-family="JetBrains Mono, monospace">R244</text>`);
-      // Wide, shallow bowed fume collector hoods (wall-to-wall!) + exhaust pipe entering INSIDE hood cavity!
       for (const ev of spec.exhaustVents) {
-        const side = ev.side;
-        const yFrontEdge = yFrontIn - 0.14;
-        const yRearEdge  = (side < 0 ? spec.coords.leftBevelInStart[1] : spec.coords.rightBevelInStart[1]) + 0.10;
-        const yMid = (yFrontEdge + yRearEdge) / 2;
-        const halfSpanY = (yFrontEdge - yRearEdge) / 2;
-        const depth = 0.38;
+        const wg = ev.side < 0 ? wL : wR;
+        const pF = wg.frontInXY, pR = wg.sideEndInXY;
+        const segLen = Math.hypot(pR[0] - pF[0], pR[1] - pF[1]) || 1;
+        const tx = (pF[0] - pR[0]) / segLen, ty = (pF[1] - pR[1]) / segLen;
+        const sRear = 0.10, sFront = Math.max(sRear + 0.40, segLen - 0.14);
+        const sMid = (sRear + sFront) / 2, halfSpan = (sFront - sRear) / 2;
+        const midXY = [pR[0] + tx * sMid, pR[1] + ty * sMid];
+        const depth = 0.36;
         const arcPts = [];
         for (let k = 0; k <= 10; k++) {
           const a = -Math.PI / 2 + (Math.PI * k) / 10;
-          const x = side * halfWInt - side * depth * Math.pow(Math.max(0, Math.cos(a)), 0.75);
-          const y = yMid + halfSpanY * Math.sin(a);
-          const [sx, sy] = map(x, y);
+          const d = depth * Math.pow(Math.max(0, Math.cos(a)), 0.75);
+          const sp = halfSpan * Math.sin(a);
+          const [sx, sy] = map(midXY[0] + tx * sp - wg.u[0] * d, midXY[1] + ty * sp - wg.u[1] * d);
           arcPts.push(`${sx.toFixed(1)},${sy.toFixed(1)}`);
         }
         elements.push(`<polyline points="${arcPts.join(' ')}" fill="none" stroke="#8c97a4" stroke-width="2" stroke-dasharray="3,2"/>`);
-        const [pInX, pInY] = map(side * halfWInt - side * 0.16, yRearEdge + 0.24);
+        const [pInX, pInY] = map(pR[0] + tx * (sRear + 0.24) - wg.u[0] * 0.16, pR[1] + ty * (sRear + 0.24) - wg.u[1] * 0.16);
         const [wInX, wInY] = map(ev.inXY[0], ev.inXY[1]);
         elements.push(`<line x1="${pInX.toFixed(1)}" y1="${pInY.toFixed(1)}" x2="${wInX.toFixed(1)}" y2="${wInY.toFixed(1)}" stroke="#8c97a4" stroke-width="2.4"/>`);
       }
@@ -327,12 +387,13 @@ export function renderPlanSVG(spec) {
   // Dimension lines
   const [earL, frontY] = map(-halfWEars, yFrontOut);
   const [earR]         = map(+halfWEars, yFrontOut);
+  const [, topY]       = map(0, Math.max(yFrontOut, yMaxOuter));
   const [bodyL, rearY] = map(-halfWBody, yRearOut);
   const [bodyR]        = map(+halfWBody, yRearOut);
   const [, frontInY]   = map(0, yFrontIn);
   const [, rearInY]    = map(0, yRearIn);
 
-  elements.push(dimLineH(earL, earR, frontY - 24, fmtDual(wEars, spec), frontY));
+  elements.push(dimLineH(earL, earR, topY - 22, fmtDual(wEars, spec), topY));
   elements.push(dimLineH(dL, dR, rearY + 24, `vchod ${fmtM(doorOuterW)} m`, rearY, '#e8e6e3'));
   elements.push(dimLineH(bodyL, bodyR, rearY + 52, `tělo ${fmtDual(wBody, spec)} (interiér ${fmtM(wInt)} m)`, rearY, '#6b9ac4'));
 
@@ -372,7 +433,8 @@ export function renderSection1SVG(spec) {
   elements.push(`<rect width="${W}" height="${H}" fill="url(#grid-sec1)"/>`);
 
   elements.push(`<text x="18" y="24" fill="#e8e6e3" font-size="13" font-weight="600" font-family="Inter, system-ui, sans-serif">PODÉLNÝ ŘEZ I–I' — ${spec.name}</text>`);
-  elements.push(`<text x="18" y="40" fill="#8f9aa8" font-size="10" font-family="JetBrains Mono, monospace">Řez osou střílen (180°) · Obruba stropu 1:3 · Polokulové periskopy R246 · [KST A140Z_rezy.pdf]</text>`);
+  const secAng = (spec.variant && spec.variant.angleDeg) || 180;
+  elements.push(`<text x="18" y="40" fill="#8f9aa8" font-size="10" font-family="JetBrains Mono, monospace">Řez osou střílen (${secAng}°) · Obruba stropu 1:3 · Polokulové periskopy R246 · [KST A140Z_rezy.pdf]</text>`);
 
   elements.push(`<line x1="20" y1="${yGround}" x2="${W - 20}" y2="${yGround}" stroke="#4e5968" stroke-width="1" stroke-dasharray="6,3"/>`);
 

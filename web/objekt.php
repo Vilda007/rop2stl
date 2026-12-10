@@ -1,13 +1,45 @@
-<?php header("X-Powered-By:"); ?>
+<?php
+header("X-Powered-By:");
+$objId = preg_replace('/[^a-z0-9_-]/i', '', $_GET['id'] ?? 'a-180') ?: 'a-180';
+$ogTitle = 'Karta objektu — ŘOP2STL';
+$ogDesc  = 'Karta pevnostního objektu s technickými výkresy SVG, rozměry z primárních pramenů a online generátorem 3D STL modelů v libovolném měřítku.';
+$objFile = __DIR__ . '/data/objects/' . $objId . '.json';
+if (is_file($objFile)) {
+  $objJson = json_decode(@file_get_contents($objFile), true);
+  if (is_array($objJson)) {
+    if (!empty($objJson['title'])) $ogTitle = $objJson['title'] . ' — ŘOP2STL';
+    if (!empty($objJson['desc']))  $ogDesc  = mb_substr($objJson['desc'], 0, 220, 'UTF-8');
+  }
+}
+$ogUrl = 'https://klepeto.kuzelovi.cz/rop/objekt.php?id=' . rawurlencode($objId);
+?>
 <!DOCTYPE html>
 <html lang="cs">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Karta objektu — ŘOP2STL</title>
-<meta name="description" content="Karta pevnostního objektu s technickými výkresy SVG, rozměry z primárních pramenů a online generátorem 3D STL modelů v libovolném měřítku.">
+<title><?= htmlspecialchars($ogTitle, ENT_QUOTES, 'UTF-8') ?></title>
+<meta name="description" content="<?= htmlspecialchars($ogDesc, ENT_QUOTES, 'UTF-8') ?>">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="cs_CZ">
+<meta property="og:site_name" content="ŘOP2STL">
+<meta property="og:url" content="<?= htmlspecialchars($ogUrl, ENT_QUOTES, 'UTF-8') ?>">
+<meta property="og:title" content="<?= htmlspecialchars($ogTitle, ENT_QUOTES, 'UTF-8') ?>">
+<meta property="og:description" content="<?= htmlspecialchars($ogDesc, ENT_QUOTES, 'UTF-8') ?>">
+<meta property="og:image" content="https://klepeto.kuzelovi.cz/rop/og-preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="ŘOP2STL — 3D model lehkého objektu LO vz. 37 s oddělávací střechou a interiérem">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="<?= htmlspecialchars($ogTitle, ENT_QUOTES, 'UTF-8') ?>">
+<meta name="twitter:description" content="<?= htmlspecialchars($ogDesc, ENT_QUOTES, 'UTF-8') ?>">
+<meta name="twitter:image" content="https://klepeto.kuzelovi.cz/rop/og-preview.png">
+<meta name="theme-color" content="#11151b">
 <link rel="stylesheet" href="style.css?v=202612090745">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" href="favicon-32x32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="apple-touch-icon.png" sizes="180x180">
 <script type="importmap">
 {
   "imports": {
@@ -221,7 +253,7 @@ openscad -o a180-h0.stl -D 'scale_denom=87' -D 'provedeni="N"' -D 'part="korpus"
 </footer>
 
 <script type="module">
-  import { initObjectPage } from './js/app-object.js?v=202612102135';
+  import { initObjectPage } from './js/app-object.js?v=202612102215';
   initObjectPage();
 </script>
 </body>
