@@ -938,45 +938,74 @@ function addRoofTurfCap(mb, spec, capToFront) {
   mb.addLoft(capRings, true, true);
 }
 
-// 2. Organic OVAL-PLAN, ULTRA-ROUNDED front earth mound (`hromada hlíny`) — ONLY in exterior mode!
-  // Back edge lies STRICTLY along y = 0.00 (front face of bunker & ears) on EVERY layer:
-  //   - ZERO green ever crosses behind y = 0 onto the gray concrete ear tops!
-  //   - Crisp 90° L-corner at (x = ±xRimRoof, y = 0.00) on BOTH left and right sides!
-  //   - Smoothly rounded oval front contour descending softly to ground while exposing both rounded concrete ear tips!
-function addFrontMound(mb, spec) {
-  const { hTotal, rRoof } = spec.dimsM;
+// 2. Organic OVAL-PLAN, ULTRA-ROUNDED front earth mound (`hromada hlíny`) — standalone printable part (y >= 0).
+// Back edge lies STRICTLY along y = 0.00 (front face of bunker & ears) on EVERY layer:
+//   - ZERO green ever crosses behind y = 0 onto the gray concrete ear tops!
+//   - When roof turf is enabled (`hasRoofTurf = true`): crest across the roof turf width matches `zTurfCrown`,
+//     and outside the roof turf (`|x| > xRimRoof`) height NEVER exceeds `zFilletStart = hTotal - rRoof`,
+//     smoothly hugging the flat concrete front wall and roof turf sides (ZERO protruding ears behind concrete!).
+//   - When roof turf is disabled (`hasRoofTurf = false`): crest rises smoothly up to `zFilletStart = hTotal - rRoof`
+//     (exact top of flat vertical concrete front wall), never rising above the bare concrete roof.
+function addFrontMound(mb, spec, hasRoofTurf = true) {
+  const { hTotal, rRoof, rEar } = spec.dimsM;
   const { halfWBody, halfWEars } = spec.coords;
+  const zFilletStart = hTotal - rRoof;
+  const zRoofFlat = spec.opts.details.roofCurb ? (hTotal - spec.curb.drop) : hTotal;
   const zTurfCrown = hTotal + 0.14;
   const { rimW } = spec.curb;
   const xRimRoof = halfWBody - rRoof - rimW - 0.01;
-    const zCrest = zTurfCrown - 0.005;
-    const frontRun = zCrest * 2.15;
-    const layers = 16;
-    const arcSegs = 24;
-    const frontRings = [];
+  const xTurfTop = xRimRoof - 0.14;
+  const rxGround = Math.min(halfWEars, Math.max(xTurfTop, halfWEars - Math.max(0.32, rEar)));
 
-    for (let i = 0; i <= layers; i++) {
-      const s = i / layers;            // 0 = ground (z=0), 1 = rounded crest at y=0 meeting roof turf cap
-      const z = zCrest * (1 - Math.pow(1 - s, 1.45));
-      // Width narrows smoothly from ear-exposing oval base (halfWEars - 0.32) to exact roof turf side edge (xRimRoof - 0.14)!
-      const rxGround = halfWEars - 0.32;
-      const rxTop    = xRimRoof - 0.14;
-      const rx = rxTop + (rxGround - rxTop) * Math.pow(Math.cos(s * Math.PI * 0.5), 0.78);
-      const ry = 0.12 + (frontRun - 0.12) * Math.pow(1 - s, 1.18);
-      // STRICTLY yBack = 0.00 on every layer -> straight horizontal line along front face of BOTH ears (0 ear artifacts!)
-      const yBack = 0.0;
+  const zCrest = hasRoofTurf ? (zTurfCrown - 0.005) : zFilletStart;
+  const frontRun = zCrest * 2.15;
+  const arcSegs = 24;
+  const frontRings = [];
 
-      const ring = [];
-      for (let k = 0; k <= arcSegs; k++) {
-        const th = (Math.PI * k) / arcSegs; // 0 (right) -> PI/2 (front center) -> PI (left)
-        const c = Math.cos(th), sn = Math.sin(th);
-        const x = Math.sign(c) * Math.pow(Math.abs(c), 0.90) * rx;
-        const y = yBack + Math.pow(Math.max(0, sn), 0.92) * ry;
-        ring.push([x, y]);
+  const zSamples = [];
+  const layers = 20;
+  for (let i = 0; i <= layers; i++) {
+    const s = i / layers;
+    zSamples.push(zCrest * (1 - Math.pow(1 - s, 1.45)));
+  }
+
+  for (const z of zSamples) {
+    const hNorm = Math.max(0, Math.min(1, z / zCrest));
+    let rx;
+    if (hasRoofTurf) {
+      // Single continuous smooth taper from rxGround (z=0) to xTurfTop (z=zCrest) with ZERO shelf/crease:
+      // Gently rounded at ground, naturally continuing the roof turf's ~60° side bevel down onto the front concrete wall!
+      const rawRx = xTurfTop + (rxGround - xTurfTop) * Math.pow(1 - Math.pow(hNorm, 1.15), 1.08);
+      // Clamp strictly against exact roof turf side profile above zRoofFlat - 0.01 so nothing ever peeks past roof turf!
+      const zTurfBot = zRoofFlat - 0.01;
+      let xMax = rxGround;
+      if (z > zTurfBot) {
+        const sinVal = Math.max(0, Math.min(1, (z - zTurfBot) / (zTurfCrown - zTurfBot)));
+        const tTurf = (2 / Math.PI) * Math.asin(sinVal);
+        xMax = xRimRoof - 0.14 * tTurf;
       }
-      frontRings.push({ z, pts: ensureCCW(ring) });
+      rx = Math.min(rawRx, xMax);
+    } else {
+      const rxTop = xTurfTop;
+      rx = rxTop + (rxGround - rxTop) * Math.pow(Math.cos(hNorm * Math.PI * 0.5), 0.78);
     }
-    mb.addLoft(frontRings, true, true);
+
+    // Convex rounded hill profile in Y-Z (exponent < 1 matches original z=1-(1-s)^1.45, ry=(1-s)^1.18 -> 1.18/1.45 = 0.814!)
+    const ry = 0.12 + (frontRun - 0.12) * Math.pow(1 - hNorm, 0.82);
+    // STRICTLY yBack = 0.00 on every layer -> straight horizontal line along front face of BOTH ears (0 ear artifacts!)
+    const yBack = 0.0;
+
+    const ring = [];
+    for (let k = 0; k <= arcSegs; k++) {
+      const th = (Math.PI * k) / arcSegs; // 0 (right) -> PI/2 (front center) -> PI (left)
+      const c = Math.cos(th), sn = Math.sin(th);
+      const x = Math.sign(c) * Math.pow(Math.abs(c), 0.90) * rx;
+      const y = yBack + Math.pow(Math.max(0, sn), 0.92) * ry;
+      ring.push([x, y]);
+    }
+    frontRings.push({ z, pts: ensureCCW(ring) });
+  }
+  mb.addLoft(frontRings, true, true);
 }
 
 /** Travnatý zához na stropu (jen čepice). `capToFront`: čepice jde vpřed až na líc čela (spojuje se s náspem).
@@ -988,9 +1017,9 @@ export function buildGrassTurfMesh(spec, capToFront = false) {
 }
 
 /** Oblý oválný násep před čelem (samostatný díl pro tisk; issue #1). Způsob upevnění kolíky zatím není modelován. */
-export function buildFrontMoundMesh(spec) {
+export function buildFrontMoundMesh(spec, hasRoofTurf = Boolean(spec.opts.details.grassMound)) {
   const mb = new MeshBuilder(1e-5);
-  addFrontMound(mb, spec);
+  addFrontMound(mb, spec, hasRoofTurf);
   return mb;
 }
 
@@ -998,7 +1027,7 @@ export function buildFrontMoundMesh(spec) {
 export function buildGrassMoundMesh(spec, includeFrontSlope = true) {
   const mb = new MeshBuilder(1e-5);
   addRoofTurfCap(mb, spec, includeFrontSlope);
-  if (includeFrontSlope) addFrontMound(mb, spec);
+  if (includeFrontSlope) addFrontMound(mb, spec, true);
   return mb;
 }
 
