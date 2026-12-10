@@ -1,38 +1,49 @@
 <?php
 header("X-Powered-By:");
-$objId = preg_replace('/[^a-z0-9_-]/i', '', $_GET['id'] ?? 'a-180') ?: 'a-180';
+$rawId = isset($_GET['id']) ? $_GET['id'] : 'a-180';
+$objId = preg_replace('/[^a-z0-9_-]/i', '', $rawId);
+if ($objId === '') {
+  $objId = 'a-180';
+}
 $ogTitle = 'Karta objektu — ŘOP2STL';
 $ogDesc  = 'Karta pevnostního objektu s technickými výkresy SVG, rozměry z primárních pramenů a online generátorem 3D STL modelů v libovolném měřítku.';
-$objFile = __DIR__ . '/data/objects/' . $objId . '.json';
+$objFile = dirname(__FILE__) . '/data/objects/' . $objId . '.json';
 if (is_file($objFile)) {
-  $objJson = json_decode(@file_get_contents($objFile), true);
-  if (is_array($objJson)) {
-    if (!empty($objJson['title'])) $ogTitle = $objJson['title'] . ' — ŘOP2STL';
-    if (!empty($objJson['desc']))  $ogDesc  = mb_substr($objJson['desc'], 0, 220, 'UTF-8');
+  $rawJson = @file_get_contents($objFile);
+  if ($rawJson !== false) {
+    if (preg_match('/"title"\s*:\s*"([^"]+)"/', $rawJson, $mTitle)) {
+      $ogTitle = $mTitle[1] . ' — ŘOP2STL';
+    }
+    if (preg_match('/"desc"\s*:\s*"([^"]+)"/', $rawJson, $mDesc)) {
+      $ogDesc = $mDesc[1];
+    }
   }
 }
-$ogUrl = 'https://klepeto.kuzelovi.cz/rop/objekt.php?id=' . rawurlencode($objId);
+$ogUrl  = 'https://klepeto.kuzelovi.cz/rop/objekt.php?id=' . rawurlencode($objId);
+$eTitle = htmlspecialchars($ogTitle, ENT_QUOTES);
+$eDesc  = htmlspecialchars($ogDesc, ENT_QUOTES);
+$eUrl   = htmlspecialchars($ogUrl, ENT_QUOTES);
 ?>
 <!DOCTYPE html>
 <html lang="cs">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title><?= htmlspecialchars($ogTitle, ENT_QUOTES, 'UTF-8') ?></title>
-<meta name="description" content="<?= htmlspecialchars($ogDesc, ENT_QUOTES, 'UTF-8') ?>">
+<title><?php echo $eTitle; ?></title>
+<meta name="description" content="<?php echo $eDesc; ?>">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="cs_CZ">
 <meta property="og:site_name" content="ŘOP2STL">
-<meta property="og:url" content="<?= htmlspecialchars($ogUrl, ENT_QUOTES, 'UTF-8') ?>">
-<meta property="og:title" content="<?= htmlspecialchars($ogTitle, ENT_QUOTES, 'UTF-8') ?>">
-<meta property="og:description" content="<?= htmlspecialchars($ogDesc, ENT_QUOTES, 'UTF-8') ?>">
+<meta property="og:url" content="<?php echo $eUrl; ?>">
+<meta property="og:title" content="<?php echo $eTitle; ?>">
+<meta property="og:description" content="<?php echo $eDesc; ?>">
 <meta property="og:image" content="https://klepeto.kuzelovi.cz/rop/og-preview.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="ŘOP2STL — 3D model lehkého objektu LO vz. 37 s oddělávací střechou a interiérem">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="<?= htmlspecialchars($ogTitle, ENT_QUOTES, 'UTF-8') ?>">
-<meta name="twitter:description" content="<?= htmlspecialchars($ogDesc, ENT_QUOTES, 'UTF-8') ?>">
+<meta name="twitter:title" content="<?php echo $eTitle; ?>">
+<meta name="twitter:description" content="<?php echo $eDesc; ?>">
 <meta name="twitter:image" content="https://klepeto.kuzelovi.cz/rop/og-preview.png">
 <meta name="theme-color" content="#11151b">
 <link rel="stylesheet" href="style.css?v=202612090745">
@@ -253,7 +264,7 @@ openscad -o a180-h0.stl -D 'scale_denom=87' -D 'provedeni="N"' -D 'part="korpus"
 </footer>
 
 <script type="module">
-  import { initObjectPage } from './js/app-object.js?v=202612102225';
+  import { initObjectPage } from './js/app-object.js?v=202612102235';
   initObjectPage();
 </script>
 </body>
