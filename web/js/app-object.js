@@ -8,10 +8,9 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
 
-import { computeA180Spec, SCALE_PRESETS, DEFAULT_OPTIONS } from './geometry/lo37-a.js?v=202612102345';
-import { buildA180Model } from './mesh/a180-builder.js?v=202612102345';
+import { SCALE_PRESETS, DEFAULT_OPTIONS } from './geometry/lo37-a.js?v=202612110010';
+import { getEngine } from './engines/registry.js?v=202612110010';
 import { meshToBinarySTL, triggerDownload } from './mesh/stl-exporter.js';
-import { renderPlanSVG, renderSection1SVG, renderSection2SVG } from './drawings/svg-a180.js?v=202612102345';
 
 const STORAGE_KEY = 'rop2stl_custom_objects_v1';
 
@@ -118,19 +117,22 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
   }
   applyObjectMetadata(objData);
 
-  if (objData.engine !== 'lo37-a') {
+  const engine = getEngine(objData.engine);
+  if (!engine) {
     const swPanel = document.getElementById('variant-switcher-panel');
     if (swPanel) swPanel.style.display = 'none';
     const genSec = document.getElementById('generator-section');
-    if (genSec) genSec.innerHTML = `<div class="panel"><h2>3D generátor a technické výkresy</h2><p style="color:var(--text-dim)">Parametrický 3D generátor pro tento objekt se připravuje. Zatím je plně dostupný pro pilotní objekt <a href="objekt.php?id=a-180">LO vz. 37 — typ A-180</a>.</p></div>`;
+    if (genSec) genSec.innerHTML = `<div class="panel"><h2>3D generátor a technické výkresy</h2><p style="color:var(--text-dim)">Parametrický 3D generátor pro tento objekt se připravuje. Zatím jsou plně dostupné objekty LO vz. 37 typ A, C, B, D, E a vz. 36.</p></div>`;
     return;
   }
+  const isEngineA = engine.id === 'lo37-a';
 
   // =====================================================================
-  // STATE for A-XXX Parametric Engine
+  // STATE for Parametric Engine
   // =====================================================================
   const state = structuredClone(DEFAULT_OPTIONS);
-  state.details.earthMound = false;   // issue #1: oblý násep jako samostatný díl, nezávisle na režimu (není součástí DEFAULT_OPTIONS v lo37-a.js)
+  if (engine.defaults) Object.assign(state, structuredClone(engine.defaults));
+  state.details.earthMound = false;
   state.angleDeg = 180;
   if (objData && objData.generator) {
     const g = objData.generator;
@@ -145,20 +147,62 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
     ? 'lomeny_levy'
     : ((slopeParam === 'lp' || slopeParam === 'lomeny_pravy') ? 'lomeny_pravy' : 'rovny');
   state.baseMode = (qp.get('base') || '').toLowerCase() === 'stepped' ? 'stepped' : 'flat';
+  // Parse generic engine switcher params from URL (e.g. ?subVariant=C2, ?side=B2, ?grade=II)
+  if (engine.switchers) {
+    for (const sw of engine.switchers) {
+      const v = qp.get(sw.key);
+      if (v && sw.options.some(o => String(o.value) === v)) {
+        state[sw.key] = isNaN(Number(v)) || sw.stringValues ? v : Number(v);
+      }
+    }
+  }
 
   function syncUrlParams() {
     try {
       const next = new URLSearchParams(location.search);
-      next.set('id', `a-${state.angleDeg}`);
-      if (state.provedeni === 'Z') next.set('prov', 'Z'); else next.delete('prov');
-      if (state.slopeMode === 'lomeny_levy') next.set('slope', 'll');
-      else if (state.slopeMode === 'lomeny_pravy') next.set('slope', 'lp');
-      else next.delete('slope');
-      if (state.slopeMode !== 'rovny' && state.baseMode === 'stepped') next.set('base', 'stepped');
-      else next.delete('base');
+      if (isEngineA) {
+        next.set('id', `a-${state.angleDeg}`);
+        if (state.provedeni === 'Z') next.set('prov', 'Z'); else next.delete('prov');
+        if (state.slopeMode === 'lomeny_levy') next.set('slope', 'll');
+        else if (state.slopeMode === 'lomeny_pravy') next.set('slope', 'lp');
+        else next.delete('slope');
+        if (state.slopeMode !== 'rovny' && state.baseMode === 'stepped') next.set('base', 'stepped');
+        else next.delete('base');
+      } else if (engine.switchers) {
+        for (const sw of engine.switchers) {
+          if (state[sw.key] != null) next.set(sw.key, String(state[sw.key]));
+        }
+      }
       const qs = next.toString();
       history.replaceState(null, '', qs ? `${location.pathname}?${qs}` : location.pathname);
     } catch { /* ignore history restrictions */ }
+  }
+
+  // Render dynamic variant switcher panel for non-A engines (C, B, D, E, vz. 36)
+  if (!isEngineA) {
+    const swPanel = document.getElementById('variant-switcher-panel');
+    if (swPanel && engine.switchers && engine.switchers.length) {
+      swPanel.innerHTML = `<div class="variant-switcher-grid">${engine.switchers.map(sw => `
+        <div class="vs-group${sw.conditional ? ' vs-group-base' : ''}" data-sw-group="${esc(sw.key)}">
+          <span class="cfg-label">${esc(sw.label)}</span>
+          <div class="btn-row">${sw.options.map(o =>
+            `<button type="button" data-sw-key="${esc(sw.key)}" data-sw-val="${esc(o.value)}"${String(state[sw.key]) === String(o.value) ? ' class="active"' : ''}>${esc(o.label)}</button>`
+          ).join('')}</div>
+        </div>`).join('')}</div>`;
+      swPanel.querySelectorAll('[data-sw-key]').forEach(btn => {
+        btn.onclick = () => {
+          const k = btn.dataset.swKey;
+          const raw = btn.dataset.swVal;
+          const swDef = engine.switchers.find(s => s.key === k);
+          state[k] = (swDef && swDef.numeric) ? Number(raw) : raw;
+          swPanel.querySelectorAll(`[data-sw-key="${k}"]`).forEach(b => b.classList.toggle('active', b === btn));
+          syncUrlParams();
+          rebuildAll();
+        };
+      });
+    } else if (swPanel) {
+      swPanel.style.display = 'none';
+    }
   }
 
   let roofViewMode = qp.get('viewroof') || 'assembled'; // 'assembled' | 'open' | 'hidden'
@@ -349,8 +393,8 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
   // REBUILD PIPELINE (Spec -> 3D Meshes -> SVG Drawings -> Dimensions Table -> QA)
   // =====================================================================
   function rebuildAll() {
-    const spec = computeA180Spec(state);
-    currentBuild = buildA180Model(spec);
+    const spec = engine.computeSpec(state);
+    currentBuild = engine.buildModel(spec);
     const { parts } = currentBuild;
 
     // 1. Rebuild 3D meshes
@@ -458,6 +502,14 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
     const baseGroup = document.getElementById('base-mode-group');
     if (baseGroup) {
       baseGroup.style.display = (state.slopeMode !== 'rovny') ? '' : 'none';
+    }
+    if (!isEngineA && engine.switchers) {
+      for (const sw of engine.switchers) {
+        if (sw.showWhen) {
+          const grp = document.querySelector(`[data-sw-group="${sw.key}"]`);
+          if (grp) grp.style.display = sw.showWhen(state) ? '' : 'none';
+        }
+      }
     }
   }
 
@@ -581,15 +633,15 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
   function renderDrawings(spec) {
     const container = document.getElementById('svg-drawings-container');
     if (!container) return;
-    const planSvg = renderPlanSVG(spec);
+    const planSvg = engine.renderPlan(spec);
     if (activeDrawingTab === 'plan') {
       container.innerHTML = planSvg;
     } else if (activeDrawingTab === 'sec1') {
-      container.innerHTML = renderSection1SVG(spec);
+      container.innerHTML = engine.renderSec1(spec);
     } else if (activeDrawingTab === 'sec2') {
-      container.innerHTML = renderSection2SVG(spec);
+      container.innerHTML = engine.renderSec2(spec);
     } else {
-      container.innerHTML = `<div class="all-svgs">${planSvg}${renderSection1SVG(spec)}${renderSection2SVG(spec)}</div>`;
+      container.innerHTML = `<div class="all-svgs">${planSvg}${engine.renderSec1(spec)}${engine.renderSec2(spec)}</div>`;
     }
   }
 
@@ -601,7 +653,7 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
     const isLom = Boolean(sl && sl.isLomeny);
     const angleDeg = (spec.variant && spec.variant.angleDeg) || 180;
     const hMaxMm = isLom ? +(sl.hTotalMaxM * spec.mmPerM).toFixed(1) : mm.hTotal;
-    const rows = [
+    const rows = isEngineA ? [
       ['Celková šířka přes uši', `${fmtM(m.wEars)} m`, `${mm.wEars} mm`, spec.isZ ? '[KST Z výpočet]' : '[DENK 8,70]'],
       ['Šířka hlavního těla', `${fmtM(m.wBody)} m`, `${mm.wBody} mm`, '[KST: 4,65 + 2×stěna]'],
       ['Vnitřní šířka místností', `${fmtM(m.wInt)} m`, `${mm.wInt} mm`, '[KST A140Z: 150+50+65+50+150]'],
@@ -615,6 +667,16 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
       ['Strop + obruba (zaoblení)', `${fmtM(m.hRoof)} m (r=${Math.round(m.rRoof * 100)} cm)`, `${mm.hRoof} mm`, '[KST Pril-37-detaily-a]'],
       ['Boční střílny R245', `2× osa ${fmtM(1.30)} m (${angleDeg}°)${isLom ? ' · skok 1,00 m' : ''}`, `osa ${(1.30 * spec.mmPerM).toFixed(1)} mm`, '[KST & DENK 60°]'],
       ['Vchod R238 / dveře R239', `${fmtM(m.doorOuterW)}×${fmtM(m.doorOuterH)} m${isLom ? ' (úroveň ±0)' : ''}`, `${mm.doorOuterW}×${mm.doorOuterH} mm`, '[DENK 0,65 & KST 1,60]'],
+    ] : [
+      ['Celková šířka', `${fmtM(m.wEars)} m`, `${mm.wEars} mm`, '[Denkschrift 1941]'],
+      ...(m.wBody !== m.wEars ? [['Šířka hlavního těla', `${fmtM(m.wBody)} m`, `${mm.wBody} mm`, '[Denkschrift 1941]']] : []),
+      ['Vnitřní šířka × hloubka', `${fmtM(m.wInt)} × ${fmtM(m.dInt)} m`, `${mm.wInt} × ${mm.dInt} mm`, '[Denkschrift / KST]'],
+      ['Celková hloubka', `${fmtM(m.dTotal)} m`, `${mm.dTotal} mm`, '[Denkschrift 1941]'],
+      ['Tloušťky stěn (čelo / bok / týl)', `${fmtM(m.tFront)} / ${fmtM(m.tSide)} / ${fmtM(m.tRear)} m`, `${mm.tFront} / ${mm.tSide} / ${mm.tRear} mm`, '[Denkschrift / KST]'],
+      ['Celková výška (bez periskopu)', isLom ? `${fmtM(m.hTotal)} / ${fmtM(sl.hTotalMaxM)} m` : `${fmtM(m.hTotal)} m`, isLom ? `${mm.hTotal} / ${hMaxMm} mm` : `${mm.hTotal} mm`, `[${fmtM(m.hFloor)}+${fmtM(m.hInt)}+${fmtM(m.hRoof)} m]`],
+      ['Světlá výška interiéru', `${fmtM(m.hInt)} m`, `${mm.hInt} mm`, '[KST]'],
+      ['Strop (zaoblení)', `${fmtM(m.hRoof)} m (r=${Math.round(m.rRoof * 100)} cm)`, `${mm.hRoof} mm`, '[KST]'],
+      ['Vchod', `${fmtM(m.doorOuterW)} × ${fmtM(m.doorOuterH)} m`, `${mm.doorOuterW} × ${mm.doorOuterH} mm`, '[Denkschrift / KST]'],
     ];
     tb.innerHTML = `<tr><th>Parametr</th><th>Reál (1:1)</th><th>Model (1:${spec.scaleDenom})</th><th>Pramen</th></tr>` +
       rows.map(([k, v1, v2, src]) =>
@@ -820,9 +882,9 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
       if (!currentBuild) return;
       const spec = currentBuild.spec;
       const tab = activeDrawingTab === 'all' ? 'plan' : activeDrawingTab;
-      const svgStr = tab === 'plan' ? renderPlanSVG(spec)
-                   : tab === 'sec1' ? renderSection1SVG(spec)
-                   : renderSection2SVG(spec);
+      const svgStr = tab === 'plan' ? engine.renderPlan(spec)
+                   : tab === 'sec1' ? engine.renderSec1(spec)
+                   : engine.renderSec2(spec);
       const code = (spec.id || 'a-180').replace('-', '');
       const slSvg = spec.variant && spec.variant.slope;
       const baseSvgTag = (slSvg && slSvg.isLomeny && slSvg.steppedBase) ? '-stup' : '';

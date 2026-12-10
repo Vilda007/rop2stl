@@ -1,0 +1,27 @@
+{
+  "id": "lo37-e",
+  "region": "cs-1935-1938",
+  "category": "lo-vz-37",
+  "badge": "EN / EZ",
+  "title": "LO vz. 37 — typ E (EN / EZ)",
+  "subtitle": "Kompaktní čelní objekt · 1× R245 (60°) · normální (EN) / zesílený (EZ)",
+  "desc": "Nejvzácnější sériový typ řopíku (~2,9 % vybudovaných LO vz. 37), určený pro přímou čelní palbu na menších dominantních kótách, uzávěrech a v lesnatém terénu, kde byl vyžadován nízký profil a snadné zamaskování. Na rozdíl od typu C má plnohodnotné stěny (80/60/50 cm N nebo 120/80 cm Z), zalomený vchod s pancéřovými dveřmi, ventilátor R244 i periskop R246.",
+  "provenance": "Geometrie a proporce vycházejí z KST typologie EN/EZ a fotodokumentace objektu typ E (lo-vz-37-typ-e.jpg): kompaktní symetrický půdorys se silně zaoblenými čelními rohy, čelní 5-stupňová střílna R245 s levým čelním větracím výdechem, vnitřní komora 2,60 × 2,15 × 2,00 m.",
+  "status": "ready",
+  "engine": "lo37-e",
+  "tags": ["LO vz. 37", "Typ E (EN / EZ)", "1× R245 (60°)", "Přímá čelní palba"],
+  "specs": [
+    { "k": "Rozměry (EN / EZ)", "v": "3,80 × 3,45 × 3,10 m (EN) / 4,20 × 4,15 × 3,50 m (EZ)" },
+    { "k": "Interiér", "v": "2,60 × 2,15 × 2,00 m" },
+    { "k": "Stěny (EN / EZ)", "v": "80/60/50 cm (strop 60) · 120/80/80 cm (strop 100)" },
+    { "k": "Výzbroj & posádka", "v": "1× LK vz. 26 (60°) · 2–3 muži" }
+  ],
+  "variants": [
+    { "code": "EN", "wN": "3,80 × 3,45 m", "note": "Normální odolnost (čelo 80 cm, strop 60 cm)", "active": true },
+    { "code": "EZ", "wN": "4,20 × 4,15 m", "note": "Zesílená odolnost (čelo 120 cm, strop 100 cm)" }
+  ],
+  "links": [
+    { "label": "Ropiky.cz — typologie LO vz. 37 (typ E)", "url": "https://www.ropiky.cz/typologie/lo-vz-37/", "desc": "Popis a fotodokumentace čelního typu E." },
+    { "label": "Ropiky.net — databáze LO vz. 37", "url": "https://www.ropiky.net/", "desc": "Přehled objektů EN a EZ." }
+  ]
+}
