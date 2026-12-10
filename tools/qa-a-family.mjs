@@ -28,50 +28,69 @@ function raycastMesh(meshBuilder, origin, dir) {
 }
 
 let fails = 0;
-for (const row of VARIANTY_A) {
-  for (const provedeni of ['N', 'Z']) {
-    for (const mode of ['exterior', 'interior']) {
-      const spec = computeA180Spec({
-        provedeni, mode, scaleDenom: 87, angleDeg: row.angleDeg,
-        details: { embrasureSteps: true, grenadeChute: true, periscopes: true, roofCurb: true, roofPins: true, grassMound: true, earthMound: true, doorsGrille: mode === 'interior' },
-        equipment: { tables: mode === 'interior', ventilator: mode === 'interior', lining: mode === 'interior', crates: mode === 'interior', crew: mode === 'interior' },
-      });
-      const { parts } = buildA180Model(spec);
-      let ok = true;
-      const bad = [];
-      for (const [k, p] of Object.entries(parts)) {
-        if (p.qa && !p.qa.watertight) { ok = false; bad.push(`${k}(b=${p.qa.boundaryEdges},nm=${p.qa.nonManifoldEdges},v=${p.qa.volume?.toFixed(2)})`); }
-        if (p.combinedQa && !p.combinedQa.watertight) { ok = false; bad.push(`${k}.combined(b=${p.combinedQa.boundaryEdges},nm=${p.combinedQa.nonManifoldEdges})`); }
-      }
-      // Measure X width of outer korpus/exterior
-      const mainMesh = parts.exterior ? parts.exterior.mesh : parts.korpus.mesh;
-      let xMin = Infinity, xMax = -Infinity, yMin = Infinity, yMax = -Infinity;
-      for (const v of mainMesh.verts) {
-        if (v[0] < xMin) xMin = v[0]; if (v[0] > xMax) xMax = v[0];
-        if (v[1] < yMin) yMin = v[1]; if (v[1] > yMax) yMax = v[1];
-      }
-      const wActual = xMax - xMin;
-      const wExp = provedeni === 'Z' ? row.faceWidthZM : row.faceWidthM;
-      if (Math.abs(wActual - wExp) > 0.04) {
-        ok = false; bad.push(`width ${wActual.toFixed(2)} != ${wExp.toFixed(2)}`);
-      }
-      // 3D raycast pass-through along BOTH angled firing axes on interior korpus!
-      if (mode === 'interior') {
-        const { left, right } = spec.variant.wings;
-        const zA = spec.dimsM.zEmbrAxis;
-        for (const [name, wg] of [['L', left], ['R', right]]) {
-          const orig = [wg.embrInXY[0] - 0.15 * wg.u[0], wg.embrInXY[1] - 0.15 * wg.u[1], zA];
-          const hits = raycastMesh(parts.korpus.mesh, orig, [wg.u[0], wg.u[1], 0]);
-          if (hits.length !== 0) {
-            ok = false; bad.push(`ray_${name}_hits=${hits.length}(${hits.slice(0,3).map(h=>h.toFixed(2)).join(',')})`);
+let total = 0;
+for (const slopeMode of ['rovny', 'lomeny_levy', 'lomeny_pravy']) {
+  for (const row of VARIANTY_A) {
+    for (const provedeni of ['N', 'Z']) {
+      for (const mode of ['exterior', 'interior']) {
+        total++;
+        const spec = computeA180Spec({
+          provedeni, mode, scaleDenom: 87, angleDeg: row.angleDeg, slopeMode,
+          details: { embrasureSteps: true, grenadeChute: true, periscopes: true, roofCurb: true, roofPins: true, grassMound: true, earthMound: true, doorsGrille: mode === 'interior' },
+          equipment: { tables: mode === 'interior', ventilator: mode === 'interior', lining: mode === 'interior', crates: mode === 'interior', crew: mode === 'interior' },
+        });
+        const { parts } = buildA180Model(spec);
+        let ok = true;
+        const bad = [];
+        for (const [k, p] of Object.entries(parts)) {
+          if (p.qa && !p.qa.watertight) { ok = false; bad.push(`${k}(b=${p.qa.boundaryEdges},nm=${p.qa.nonManifoldEdges},v=${p.qa.volume?.toFixed(2)})`); }
+          if (p.combinedQa && !p.combinedQa.watertight) { ok = false; bad.push(`${k}.combined(b=${p.combinedQa.boundaryEdges},nm=${p.combinedQa.nonManifoldEdges})`); }
+          if (p.assembledQa && !p.assembledQa.watertight) { ok = false; bad.push(`${k}.asm(b=${p.assembledQa.boundaryEdges},nm=${p.assembledQa.nonManifoldEdges})`); }
+        }
+        const mainMesh = parts.exterior ? parts.exterior.mesh : parts.korpus.mesh;
+        let xMin = Infinity, xMax = -Infinity, zMin = Infinity, zMax = -Infinity;
+        for (const v of mainMesh.verts) {
+          if (v[0] < xMin) xMin = v[0]; if (v[0] > xMax) xMax = v[0];
+          if (v[2] < zMin) zMin = v[2]; if (v[2] > zMax) zMax = v[2];
+        }
+        const wActual = xMax - xMin;
+        const wExp = provedeni === 'Z' ? row.faceWidthZM : row.faceWidthM;
+        if (Math.abs(wActual - wExp) > 0.04) {
+          ok = false; bad.push(`width ${wActual.toFixed(2)} != ${wExp.toFixed(2)}`);
+        }
+        if (Math.abs(zMin) > 1e-4) {
+          ok = false; bad.push(`zMin=${zMin.toFixed(3)} != 0`);
+        }
+        // Check stepped height for lomený!
+        const sl = spec.variant.slope;
+        if (sl.isLomeny && mode === 'exterior') {
+          const zExp = spec.dimsM.hTotal + sl.dropM;
+          // Note: exterior mesh includes periscope domes rising above hTotal + dropM
+          if (zMax < zExp) { ok = false; bad.push(`zMax=${zMax.toFixed(2)} < ${zExp.toFixed(2)}`); }
+        }
+        // 3D raycast pass-through along BOTH angled firing axes at their EXACT stepped elevations!
+        if (mode === 'interior') {
+          const { left, right } = spec.variant.wings;
+          const zBase = spec.dimsM.zEmbrAxis;
+          // In lomený levý: left = zBase (1.80), right = zBase + 1.00 (2.80).
+          // In lomený pravý (mirrored X): left = zBase + 1.00 (2.80), right = zBase (1.80)!
+          const zL = slopeMode === 'lomeny_pravy' ? zBase + 1.00 : zBase;
+          const zR = slopeMode === 'lomeny_levy'  ? zBase + 1.00 : zBase;
+          for (const [name, wg, zA] of [['L', left, zL], ['R', right, zR]]) {
+            const orig = [wg.embrInXY[0] - 0.15 * wg.u[0], wg.embrInXY[1] - 0.15 * wg.u[1], zA];
+            const hits = raycastMesh(parts.korpus.mesh, orig, [wg.u[0], wg.u[1], 0]);
+            if (hits.length !== 0) {
+              ok = false; bad.push(`ray_${name}(z=${zA.toFixed(2)})_hits=${hits.length}(${hits.slice(0,2).map(h=>h.toFixed(2)).join(',')})`);
+            }
           }
         }
+        if (!ok) {
+          fails++;
+          console.log(`FAIL ${slopeMode.padEnd(12)} ${row.id}-${provedeni} ${mode.padEnd(8)} [${bad.join('; ')}]`);
+        }
       }
-      const status = ok ? 'PASS' : `FAIL [${bad.join('; ')}]`;
-      if (!ok) fails++;
-      console.log(`${row.id}-${provedeni} ${mode.padEnd(8)} W=${wActual.toFixed(2)}m (exp ${wExp.toFixed(2)}) D=${(yMax-yMin).toFixed(2)}m  -> ${status}`);
     }
   }
 }
-console.log(fails === 0 ? '\nALL 24 A-XXX CONFIGURATIONS PASS ✓' : `\nFAILED: ${fails}`);
+console.log(fails === 0 ? `ALL ${total} A-XXX CONFIGURATIONS (rovný + lomený levý + lomený pravý) PASS ✓` : `FAILED: ${fails}/${total}`);
 process.exit(fails === 0 ? 0 : 1);

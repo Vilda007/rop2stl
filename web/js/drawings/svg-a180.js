@@ -139,10 +139,13 @@ export function renderPlanSVG(spec) {
   const s = 52;
   const cx = W / 2 - 10;
   const cyFront = 112 + Math.max(0, yMaxOuter) * s;
-  const map = (x, y) => [cx + x * s, cyFront - y * s];
+  const sl = spec.variant && spec.variant.slope;
+  const isLom = Boolean(sl && sl.isLomeny);
+  const mxSign = (sl && sl.mirrored) ? -1 : 1;
+  const map = (x, y) => [cx + (mxSign * x) * s, cyFront - y * s];
 
   const { wEars, wBody, wInt, dTotal, dInt, tFront, tSide, tRear, yEmbrAxis, doorOuterW, doorInnerW } = spec.dimsM;
-  const { halfWEars, halfWBody, halfWInt, yFrontOut, yFrontIn, yRearIn, yRearOut, yVestFront, yBaffleFront, vestHalfW, pierHalfW } = spec.coords;
+  const { halfWEars, halfWBody, halfWInt, yFrontOut, yFrontIn, yRearIn, yRearOut, yVestFront, yBaffleFront, yWingFront, vestHalfW, pierHalfW } = spec.coords;
   const { embrasure, entrEmbr, grenadeChute, periscopes } = spec;
   const eq = spec.opts.equipment;
   const det = spec.opts.details;
@@ -158,14 +161,41 @@ export function renderPlanSVG(spec) {
   elements.push(`<rect width="${W}" height="${H}" fill="#12161c"/>`);
   elements.push(`<rect width="${W}" height="${H}" fill="url(#grid-plan)"/>`);
 
-  elements.push(`<text x="18" y="24" fill="#e8e6e3" font-size="13" font-weight="600" font-family="Inter, system-ui, sans-serif">PŮDORYS — ${spec.name}</text>`);
-  elements.push(`<text x="18" y="40" fill="#8f9aa8" font-size="10" font-family="JetBrains Mono, monospace">Měřítko 1:${spec.scaleDenom} · 1 m = ${spec.mmPerM.toFixed(2)} mm · Prameny: [DENK 1941] + [KST 1937]</text>`);
+  const slopeTitle = isLom ? ` · ${sl.label}` : '';
+  elements.push(`<text x="18" y="24" fill="#e8e6e3" font-size="13" font-weight="600" font-family="Inter, system-ui, sans-serif">PŮDORYS — ${spec.name}${slopeTitle}</text>`);
+  elements.push(`<text x="18" y="40" fill="#8f9aa8" font-size="10" font-family="JetBrains Mono, monospace">Měřítko 1:${spec.scaleDenom} · 1 m = ${spec.mmPerM.toFixed(2)} mm · ${isLom ? `Svahová varianta: skok −1,00 m · 4×25/25 cm · [KST 1938]` : `Prameny: [DENK 1941] + [KST 1937]`}</text>`);
   elements.push(`<text x="${cx}" y="62" text-anchor="middle" fill="#d97762" font-size="10.5" font-weight="600" font-family="Inter, sans-serif">▲ SMĚR K NEPŘÍTELI (ČELO) ▲</text>`);
 
   // Concrete walls (hatched)
   elements.push(`<path d="${dOuter} ${dRoom} ${dVest}" fill="url(#hatch-plan)" fill-rule="evenodd" stroke="#d9a441" stroke-width="1.8" stroke-linejoin="round"/>`);
   elements.push(`<path d="${dRoom}" fill="#171c24" fill-opacity="0.78" stroke="${eq.lining ? '#c9964c' : '#8a95a5'}" stroke-width="${eq.lining ? '2.4' : '1.1'}"/>`);
   elements.push(`<path d="${dVest}" fill="#171c24" fill-opacity="0.78" stroke="#8a95a5" stroke-width="1.1"/>`);
+
+  // Lomený stairs (4 × 25/25 cm) & chamber elevation labels (±0,00 vs −1,00 m)
+  if (isLom) {
+    const ySt0 = yWingFront + 0.03;
+    const isChev = spec.variant && spec.variant.frontMode === 'wings_back';
+    const ySt1 = yFrontIn - (isChev ? 0.14 : 0.03);
+    for (let i = 0; i <= 3; i++) {
+      const xStep = sl.stairStartX - i * sl.stairStepW;
+      const [sx0, sy0] = map(xStep, ySt0);
+      const [, sy1] = map(xStep, ySt1);
+      elements.push(`<line x1="${sx0.toFixed(1)}" y1="${sy0.toFixed(1)}" x2="${sx0.toFixed(1)}" y2="${sy1.toFixed(1)}" stroke="#d9a441" stroke-width="1.2" opacity="0.85"/>`);
+    }
+    const yArr = (ySt0 + ySt1) / 2;
+    const [ax0, ay0] = map(sl.stairStartX + 0.05, yArr);
+    const [ax1] = map(sl.stairEndX - 0.05, yArr);
+    const dirA = ax1 > ax0 ? 1 : -1;
+    elements.push(`<line x1="${ax0.toFixed(1)}" y1="${ay0.toFixed(1)}" x2="${ax1.toFixed(1)}" y2="${ay0.toFixed(1)}" stroke="#d9a441" stroke-width="1.3"/>`);
+    elements.push(`<polyline points="${(ax1 - dirA * 5).toFixed(1)},${(ay0 - 3.5).toFixed(1)} ${ax1.toFixed(1)},${ay0.toFixed(1)} ${(ax1 - dirA * 5).toFixed(1)},${(ay0 + 3.5).toFixed(1)}" fill="none" stroke="#d9a441" stroke-width="1.3"/>`);
+    const [lblStX, lblStY] = map((sl.stairStartX + sl.stairEndX) / 2, ySt1 + 0.14);
+    elements.push(`<text x="${lblStX.toFixed(1)}" y="${(lblStY + 3).toFixed(1)}" text-anchor="middle" fill="#d9a441" font-size="8" font-family="JetBrains Mono, monospace">4×25/25</text>`);
+    // Chamber level markers
+    const [upX, upY] = map(+1.42, yRearIn + 0.42);
+    const [loX, loY] = map(-1.42, yRearIn + 0.42);
+    elements.push(`<text x="${upX.toFixed(1)}" y="${upY.toFixed(1)}" text-anchor="middle" fill="#7ec699" font-size="9" font-weight="600" font-family="JetBrains Mono, monospace">±0,00</text>`);
+    elements.push(`<text x="${loX.toFixed(1)}" y="${loY.toFixed(1)}" text-anchor="middle" fill="#e07a5f" font-size="9" font-weight="600" font-family="JetBrains Mono, monospace">−1,00</text>`);
+  }
 
   // 5-step historically faithful main embrasures R245 + 60° firing cones along true A-XXX axes!
   for (const wg of [wL, wR]) {
@@ -178,7 +208,7 @@ export function renderPlanSVG(spec) {
     ];
     const [tx, ty] = map(thrXY[0], thrXY[1]);
     const coneLen = 2.55 * s;
-    const axisAng = Math.atan2(wg.u[1], wg.u[0]);
+    const axisAng = Math.atan2(wg.u[1], mxSign * wg.u[0]);
     const a1 = axisAng - Math.PI / 6;
     const a2 = axisAng + Math.PI / 6;
     const x1 = tx + coneLen * Math.cos(a1), y1 = ty - coneLen * Math.sin(a1);
@@ -192,7 +222,7 @@ export function renderPlanSVG(spec) {
   if (angleDeg === 180) {
     const [axL, ayL] = map(-halfWEars - 0.65, yEmbrAxis);
     const [axR]      = map(+halfWEars + 0.65, yEmbrAxis);
-    elements.push(`<line x1="${axL.toFixed(1)}" y1="${ayL.toFixed(1)}" x2="${axR.toFixed(1)}" y2="${ayL.toFixed(1)}" stroke="#6b9ac4" stroke-width="0.9" stroke-dasharray="10,4,2,4"/>`);
+    elements.push(`<line x1="${Math.min(axL, axR).toFixed(1)}" y1="${ayL.toFixed(1)}" x2="${Math.max(axL, axR).toFixed(1)}" y2="${ayL.toFixed(1)}" stroke="#6b9ac4" stroke-width="0.9" stroke-dasharray="10,4,2,4"/>`);
     elements.push(`<text x="${cx}" y="${(ayL - 5).toFixed(1)}" text-anchor="middle" fill="#6b9ac4" font-size="9.5" font-family="JetBrains Mono, monospace">← OSA STŘÍLEN 180° →</text>`);
   } else {
     // Intersection of left and right firing axes on X = 0:
@@ -215,24 +245,27 @@ export function renderPlanSVG(spec) {
   }
 
   // Outer entrance door R238 + threshold line (práh ven)
-  const [dL, dBot] = map(-doorOuterW / 2, yRearOut);
-  const [dR, dTop] = map(+doorOuterW / 2, yRearIn);
+  const [dRawL, dBot] = map(-doorOuterW / 2, yRearOut);
+  const [dRawR, dTop] = map(+doorOuterW / 2, yRearIn);
+  const dL = Math.min(dRawL, dRawR), dR = Math.max(dRawL, dRawR);
   elements.push(`<rect x="${dL.toFixed(1)}" y="${dTop.toFixed(1)}" width="${(dR - dL).toFixed(1)}" height="${(dBot - dTop).toFixed(1)}" fill="#12161c" stroke="#8a95a5" stroke-width="1"/>`);
   // Threshold highlight line at outer wall
   elements.push(`<line x1="${dL.toFixed(1)}" y1="${(dBot - 3).toFixed(1)}" x2="${dR.toFixed(1)}" y2="${(dBot - 3).toFixed(1)}" stroke="#d9a441" stroke-width="1.6"/>`);
   const rDoorPx = doorOuterW * s;
-  elements.push(`<path d="M ${dR.toFixed(1)},${dTop.toFixed(1)} A ${rDoorPx.toFixed(1)},${rDoorPx.toFixed(1)} 0 0,0 ${dL.toFixed(1)},${(dTop - rDoorPx).toFixed(1)}" fill="none" stroke="#e8e6e3" stroke-width="0.9" stroke-dasharray="3,2"/>`);
-  elements.push(`<line x1="${dL.toFixed(1)}" y1="${dTop.toFixed(1)}" x2="${dL.toFixed(1)}" y2="${(dTop - rDoorPx).toFixed(1)}" stroke="#e8e6e3" stroke-width="1.4"/>`);
+  const r238HingeX = dRawL, r238SwingX = dRawR;
+  elements.push(`<path d="M ${r238SwingX.toFixed(1)},${dTop.toFixed(1)} A ${rDoorPx.toFixed(1)},${rDoorPx.toFixed(1)} 0 0,${mxSign > 0 ? 0 : 1} ${r238HingeX.toFixed(1)},${(dTop - rDoorPx).toFixed(1)}" fill="none" stroke="#e8e6e3" stroke-width="0.9" stroke-dasharray="3,2"/>`);
+  elements.push(`<line x1="${r238HingeX.toFixed(1)}" y1="${dTop.toFixed(1)}" x2="${r238HingeX.toFixed(1)}" y2="${(dTop - rDoorPx).toFixed(1)}" stroke="#e8e6e3" stroke-width="1.4"/>`);
 
-  // Inner armored door R239 (thin wall vestHalfW..r239RoomX, hinge on LEFT viewed from outside = UPPER/FRONT jamb, opening INWARD +X!)
+  // Inner armored door R239 (thin wall vestHalfW..r239RoomX, opening INWARD into upper chamber!)
   const yDoorMid = (yRearIn + yVestFront) / 2;
-  const [r239L, r239Top] = map(vestHalfW, yDoorMid + doorInnerW / 2);
-  const [r239R, r239Bot] = map(spec.coords.r239RoomX, yDoorMid - doorInnerW / 2);
-  elements.push(`<rect x="${r239L.toFixed(1)}" y="${r239Top.toFixed(1)}" width="${(r239R - r239L).toFixed(1)}" height="${(r239Bot - r239Top).toFixed(1)}" fill="#171c24" stroke="#8a95a5" stroke-width="1"/>`);
-  elements.push(`<line x1="${(r239L + 2).toFixed(1)}" y1="${r239Top.toFixed(1)}" x2="${(r239L + 2).toFixed(1)}" y2="${r239Bot.toFixed(1)}" stroke="#d9a441" stroke-width="1.4"/>`);
+  const [r239RawL, r239Top] = map(vestHalfW, yDoorMid + doorInnerW / 2);
+  const [r239RawR, r239Bot] = map(spec.coords.r239RoomX, yDoorMid - doorInnerW / 2);
+  const r239MinX = Math.min(r239RawL, r239RawR);
+  elements.push(`<rect x="${r239MinX.toFixed(1)}" y="${r239Top.toFixed(1)}" width="${Math.abs(r239RawR - r239RawL).toFixed(1)}" height="${(r239Bot - r239Top).toFixed(1)}" fill="#171c24" stroke="#8a95a5" stroke-width="1"/>`);
+  elements.push(`<line x1="${(r239RawL + 2 * mxSign).toFixed(1)}" y1="${r239Top.toFixed(1)}" x2="${(r239RawL + 2 * mxSign).toFixed(1)}" y2="${r239Bot.toFixed(1)}" stroke="#d9a441" stroke-width="1.4"/>`);
   const rInnerPx = doorInnerW * s;
-  elements.push(`<line x1="${r239R.toFixed(1)}" y1="${r239Top.toFixed(1)}" x2="${(r239R + rInnerPx).toFixed(1)}" y2="${r239Top.toFixed(1)}" stroke="#e8e6e3" stroke-width="1.3"/>`);
-  elements.push(`<path d="M ${r239R.toFixed(1)},${r239Bot.toFixed(1)} A ${rInnerPx.toFixed(1)},${rInnerPx.toFixed(1)} 0 0,0 ${(r239R + rInnerPx).toFixed(1)},${r239Top.toFixed(1)}" fill="none" stroke="#e8e6e3" stroke-width="0.8" stroke-dasharray="3,2"/>`);
+  elements.push(`<line x1="${r239RawR.toFixed(1)}" y1="${r239Top.toFixed(1)}" x2="${(r239RawR + mxSign * rInnerPx).toFixed(1)}" y2="${r239Top.toFixed(1)}" stroke="#e8e6e3" stroke-width="1.3"/>`);
+  elements.push(`<path d="M ${r239RawR.toFixed(1)},${r239Bot.toFixed(1)} A ${rInnerPx.toFixed(1)},${rInnerPx.toFixed(1)} 0 0,${mxSign > 0 ? 0 : 1} ${(r239RawR + mxSign * rInnerPx).toFixed(1)},${r239Top.toFixed(1)}" fill="none" stroke="#e8e6e3" stroke-width="0.8" stroke-dasharray="3,2"/>`);
 
   // Truly ASYMMETRIC stepped entrance embrasure R241A (RIGHT of baffle: right cheek straight, left cheek widely stepped!)
   const bafT = Math.abs(yBaffleFront - yVestFront);
@@ -256,9 +289,9 @@ export function renderPlanSVG(spec) {
 
   // Ventilator intake pipe & grille (LEFT of R241A, per a-180n.png!)
   const vi = spec.ventIntake;
-  const [viL, viTop] = map(vi.x - 0.07, yBaffleFront);
-  const [viR, viBot] = map(vi.x + 0.07, yVestFront);
-  elements.push(`<rect x="${viL.toFixed(1)}" y="${viTop.toFixed(1)}" width="${(viR - viL).toFixed(1)}" height="${(viBot - viTop).toFixed(1)}" fill="#2a323c" stroke="#8c97a4" stroke-width="1"/>`);
+  const [viRawL, viTop] = map(vi.x - 0.07, yBaffleFront);
+  const [viRawR, viBot] = map(vi.x + 0.07, yVestFront);
+  elements.push(`<rect x="${Math.min(viRawL, viRawR).toFixed(1)}" y="${viTop.toFixed(1)}" width="${Math.abs(viRawR - viRawL).toFixed(1)}" height="${(viBot - viTop).toFixed(1)}" fill="#2a323c" stroke="#8c97a4" stroke-width="1"/>`);
 
   // Two FLUSH exterior exhaust vents (`výdechy ventilace` lícující s vnější fasádou na obou zadních zkoseních!)
   for (const ev of spec.exhaustVents) {
@@ -279,7 +312,8 @@ export function renderPlanSVG(spec) {
     const tipY = ciY + (dy / dl) * (grenadeChute.protrudeIn * s);
     elements.push(`<line x1="${coX.toFixed(1)}" y1="${coY.toFixed(1)}" x2="${tipX.toFixed(1)}" y2="${tipY.toFixed(1)}" stroke="#e07a5f" stroke-width="5" stroke-linecap="round"/>`);
     elements.push(`<circle cx="${tipX.toFixed(1)}" cy="${tipY.toFixed(1)}" r="4.5" fill="#434b54" stroke="#e07a5f" stroke-width="1.2"/>`);
-    elements.push(`<text x="${(coX - 18).toFixed(1)}" y="${(coY + 14).toFixed(1)}" text-anchor="end" fill="#e07a5f" font-size="9" font-family="JetBrains Mono, monospace">skluz C (Ø16 + poklop)</text>`);
+    const chAnchor = mxSign > 0 ? 'end' : 'start';
+    elements.push(`<text x="${(coX - 18 * mxSign).toFixed(1)}" y="${(coY + 14).toFixed(1)}" text-anchor="${chAnchor}" fill="#e07a5f" font-size="9" font-family="JetBrains Mono, monospace">skluz C (Ø16 + poklop)</text>`);
   }
 
   // 4 Alignment pins (čepy) shown in perimeter walls when interior + roofPins enabled
@@ -343,10 +377,13 @@ export function renderPlanSVG(spec) {
       }
     }
     if (eq.crates) {
-      for (const [x0, y0, x1, y1] of [[-1.72, yRearIn + 0.26, -1.24, yRearIn + 0.56], [-2.22, yFrontIn - 0.40, -1.78, yFrontIn - 0.08], [1.58, yRearIn + 0.42, 2.04, yRearIn + 0.72]]) {
+      const crateList = isLom
+        ? [[1.58, yRearIn + 0.42, 2.04, yRearIn + 0.72]]
+        : [[-1.72, yRearIn + 0.26, -1.24, yRearIn + 0.56], [-2.22, yFrontIn - 0.40, -1.78, yFrontIn - 0.08], [1.58, yRearIn + 0.42, 2.04, yRearIn + 0.72]];
+      for (const [x0, y0, x1, y1] of crateList) {
         const [bx1, by1] = map(x0, y1);
         const [bx2, by2] = map(x1, y0);
-        elements.push(`<rect x="${bx1.toFixed(1)}" y="${by1.toFixed(1)}" width="${(bx2 - bx1).toFixed(1)}" height="${(by2 - by1).toFixed(1)}" fill="rgba(125,83,50,0.55)" stroke="#b37f52" stroke-width="0.9"/>`);
+        elements.push(`<rect x="${Math.min(bx1, bx2).toFixed(1)}" y="${by1.toFixed(1)}" width="${Math.abs(bx2 - bx1).toFixed(1)}" height="${(by2 - by1).toFixed(1)}" fill="rgba(125,83,50,0.55)" stroke="#b37f52" stroke-width="0.9"/>`);
       }
     }
     if (eq.crew) {
@@ -373,8 +410,9 @@ export function renderPlanSVG(spec) {
   }
 
   // Section cut lines I-I' and II-II'
-  const [s1L, s1Y] = map(-halfWEars - 0.5, yEmbrAxis);
-  const [s1R]      = map(+halfWEars + 0.5, yEmbrAxis);
+  const [s1RawL, s1Y] = map(-halfWEars - 0.5, yEmbrAxis);
+  const [s1RawR]      = map(+halfWEars + 0.5, yEmbrAxis);
+  const s1L = Math.min(s1RawL, s1RawR), s1R = Math.max(s1RawL, s1RawR);
   elements.push(`<text x="${(s1L - 10).toFixed(1)}" y="${(s1Y + 4).toFixed(1)}" text-anchor="end" fill="#e8e6e3" font-size="11" font-weight="700">I</text>`);
   elements.push(`<text x="${(s1R + 10).toFixed(1)}" y="${(s1Y + 4).toFixed(1)}" text-anchor="start" fill="#e8e6e3" font-size="11" font-weight="700">I'</text>`);
 
@@ -384,14 +422,16 @@ export function renderPlanSVG(spec) {
   elements.push(`<text x="${(s2X + 6).toFixed(1)}" y="${(s2Top + 8).toFixed(1)}" fill="#e8e6e3" font-size="10.5" font-weight="700">II</text>`);
   elements.push(`<text x="${(s2X + 6).toFixed(1)}" y="${(s2Bot - 2).toFixed(1)}" fill="#e8e6e3" font-size="10.5" font-weight="700">II'</text>`);
 
-  // Dimension lines
-  const [earL, frontY] = map(-halfWEars, yFrontOut);
-  const [earR]         = map(+halfWEars, yFrontOut);
-  const [, topY]       = map(0, Math.max(yFrontOut, yMaxOuter));
-  const [bodyL, rearY] = map(-halfWBody, yRearOut);
-  const [bodyR]        = map(+halfWBody, yRearOut);
-  const [, frontInY]   = map(0, yFrontIn);
-  const [, rearInY]    = map(0, yRearIn);
+  // Dimension lines (always ordered left->right on canvas even when lomený pravý mirrors X!)
+  const [earRawL, frontY] = map(-halfWEars, yFrontOut);
+  const [earRawR]         = map(+halfWEars, yFrontOut);
+  const earL = Math.min(earRawL, earRawR), earR = Math.max(earRawL, earRawR);
+  const [, topY]          = map(0, Math.max(yFrontOut, yMaxOuter));
+  const [bodyRawL, rearY] = map(-halfWBody, yRearOut);
+  const [bodyRawR]        = map(+halfWBody, yRearOut);
+  const bodyL = Math.min(bodyRawL, bodyRawR), bodyR = Math.max(bodyRawL, bodyRawR);
+  const [, frontInY]      = map(0, yFrontIn);
+  const [, rearInY]       = map(0, yRearIn);
 
   elements.push(dimLineH(earL, earR, topY - 22, fmtDual(wEars, spec), topY));
   elements.push(dimLineH(dL, dR, rearY + 24, `vchod ${fmtM(doorOuterW)} m`, rearY, '#e8e6e3'));
@@ -416,6 +456,9 @@ ${elements.join('\n')}
  * 2. PODÉLNÝ ŘEZ I–I' (Longitudinal section through both 5-step embrasures, exhaust hoods, periscope domes & recessed roof basin)
  */
 export function renderSection1SVG(spec) {
+  const sl = spec.variant && spec.variant.slope;
+  if (sl && sl.isLomeny) return renderSection1LomenySVG(spec, sl);
+
   const W = 760, H = 390;
   const s = 54;
   const cx = W / 2 - 15;
@@ -569,6 +612,219 @@ ${elements.join('\n')}
 }
 
 /**
+ * 2b. PODÉLNÝ ŘEZ I–I' PRO LOMENOU (SVAHOVOU) VARIANTU (`ll` / `lp`) — přesně dle KST A160Z_ll & A200N_lp!
+ */
+function renderSection1LomenySVG(spec, sl) {
+  const W = 760, H = 410;
+  const s = 46;
+  const cx = W / 2 - 14;
+  const yGround = 322;
+  const mxSign = sl.mirrored ? -1 : 1;
+  const map = (x, z) => [cx + (mxSign * x) * s, yGround - z * s];
+
+  const { wEars, wBody, wInt, hFloor, hInt, hRoof, hKorpus, hTotal, rRoof, zEmbrAxis, tSide } = spec.dimsM;
+  const { halfWEars, halfWBody, halfWInt, pierHalfW, vestHalfW } = spec.coords;
+  const { embrasure, periscopes, curb } = spec;
+  const det = spec.opts.details;
+  const eq = spec.opts.equipment;
+  const drop = sl.dropM;
+  const hTotalMax = hTotal + drop;
+
+  const dzAt = (x) => {
+    if (x <= sl.xRampLow) return 0;
+    if (x >= sl.xRampHigh) return drop;
+    return drop * (x - sl.xRampLow) / (sl.xRampHigh - sl.xRampLow);
+  };
+
+  const elements = [];
+  elements.push(`<rect width="${W}" height="${H}" fill="#12161c"/>`);
+  elements.push(`<rect width="${W}" height="${H}" fill="url(#grid-sec1)"/>`);
+
+  const secAng = (spec.variant && spec.variant.angleDeg) || 180;
+  elements.push(`<text x="18" y="24" fill="#e8e6e3" font-size="13" font-weight="600" font-family="Inter, system-ui, sans-serif">PODÉLNÝ ŘEZ I–I' — ${spec.name} · ${sl.label}</text>`);
+  elements.push(`<text x="18" y="40" fill="#8f9aa8" font-size="10" font-family="JetBrains Mono, monospace">Svahová varianta (${secAng}°) · Výškový skok −1,00 m · 4 schody 25/25 cm · [KST A160Z_ll / A200N_lp]</text>`);
+
+  // Model flat base line Z = 0 + natural terrain slope indicator
+  elements.push(`<line x1="20" y1="${yGround}" x2="${W - 20}" y2="${yGround}" stroke="#4e5968" stroke-width="1" stroke-dasharray="6,3"/>`);
+  const [trL, trLY] = map(-halfWEars - 0.65, 0.08);
+  const [trM1, trM1Y] = map(sl.xRampLow, 0.08);
+  const [trM2, trM2Y] = map(sl.xRampHigh, drop + 0.08);
+  const [trR, trRY] = map(+halfWEars + 0.65, drop + 0.08);
+  elements.push(`<polyline points="${trL.toFixed(1)},${trLY.toFixed(1)} ${trM1.toFixed(1)},${trM1Y.toFixed(1)} ${trM2.toFixed(1)},${trM2Y.toFixed(1)} ${trR.toFixed(1)},${trRY.toFixed(1)}" fill="none" stroke="#6ea354" stroke-width="1" stroke-dasharray="4,3" opacity="0.65"/>`);
+
+  // Stepped protective ears behind cut plane
+  const earPoly = [
+    [-halfWEars, 0],
+    [-halfWEars, hTotal - rRoof],
+    [-halfWEars + rRoof, hTotal],
+    [sl.xRampLow, hTotal],
+    [sl.xRampHigh, hTotalMax],
+    [+halfWEars - rRoof, hTotalMax],
+    [+halfWEars, hTotalMax - rRoof],
+    [+halfWEars, 0],
+  ];
+  elements.push(`<path d="${ptsToPath(earPoly, map)}" fill="#1a2029" stroke="#536070" stroke-width="1.2" stroke-dasharray="5,3"/>`);
+
+  // Optional stepped grass turf cap on roof
+  if (det.grassMound) {
+    const zBas = det.roofCurb ? (hTotal - curb.drop) : hTotal;
+    const gPts = [
+      [-halfWBody + rRoof + curb.rimW, hTotal],
+      [-halfWBody + rRoof + 0.35, hTotal + 0.14],
+      [sl.xRampLow, hTotal + 0.14],
+      [sl.xRampHigh, hTotalMax + 0.14],
+      [+halfWBody - rRoof - 0.35, hTotalMax + 0.14],
+      [+halfWBody - rRoof - curb.rimW, hTotalMax],
+      [+halfWBody - rRoof - curb.rimW - curb.slopeRun, zBas + drop],
+      [sl.xRampHigh, zBas + drop],
+      [sl.xRampLow, zBas],
+      [-halfWBody + rRoof + curb.rimW + curb.slopeRun, zBas],
+    ];
+    elements.push(`<path d="${ptsToPath(gPts, map)}" fill="rgba(110,163,84,0.42)" stroke="#6ea354" stroke-width="1.5"/>`);
+  }
+
+  // Main cut concrete stepped profile
+  const zBasLow = det.roofCurb ? (hTotal - curb.drop) : hTotal;
+  const bodyPoly = [
+    [-halfWBody, 0],
+    [-halfWBody, hTotal - rRoof],
+    [-halfWBody + rRoof * 0.30, hTotal - rRoof * 0.30],
+    [-halfWBody + rRoof, hTotal],
+  ];
+  if (det.roofCurb) {
+    bodyPoly.push([-halfWBody + rRoof + curb.rimW, hTotal]);
+    bodyPoly.push([-halfWBody + rRoof + curb.rimW + curb.slopeRun, zBasLow]);
+    bodyPoly.push([sl.xRampLow, zBasLow]);
+    bodyPoly.push([sl.xRampHigh, zBasLow + drop]);
+    bodyPoly.push([+halfWBody - rRoof - curb.rimW - curb.slopeRun, zBasLow + drop]);
+    bodyPoly.push([+halfWBody - rRoof - curb.rimW, hTotalMax]);
+  } else {
+    bodyPoly.push([sl.xRampLow, hTotal]);
+    bodyPoly.push([sl.xRampHigh, hTotalMax]);
+  }
+  bodyPoly.push([+halfWBody - rRoof, hTotalMax]);
+  bodyPoly.push([+halfWBody - rRoof * 0.30, hTotalMax - rRoof * 0.30]);
+  bodyPoly.push([+halfWBody, hTotalMax - rRoof]);
+  bodyPoly.push([+halfWBody, 0]);
+  elements.push(`<path d="${ptsToPath(bodyPoly, map)}" fill="url(#hatch-sec1)" stroke="#d9a441" stroke-width="1.8" stroke-linejoin="round"/>`);
+
+  // Stepped interior room cavity + 4 concrete stairs (4 × 25/25 cm)
+  const roomSec = [
+    [-halfWInt, hFloor],
+    [-halfWInt, hKorpus],
+    [sl.xRampLow, hKorpus],
+    [sl.xRampHigh, hKorpus + drop],
+    [+halfWInt, hKorpus + drop],
+    [+halfWInt, hFloor + drop],
+    [sl.stairStartX, hFloor + drop],
+  ];
+  for (let i = 0; i < 4; i++) {
+    const xR = sl.stairStartX - i * sl.stairStepW;
+    const xL = xR - sl.stairStepW;
+    const zNext = hFloor + drop - (i + 1) * sl.stairStepH;
+    roomSec.push([xR, zNext]);
+    roomSec.push([xL, zNext]);
+  }
+  elements.push(`<path d="${ptsToPath(roomSec, map)}" fill="#141920" stroke="${spec.opts.mode === 'interior' && eq.lining ? '#c9964c' : '#8a95a5'}" stroke-width="${spec.opts.mode === 'interior' && eq.lining ? '2.4' : '1.1'}"/>`);
+
+  // Central baffle piers on UPPER (±0) level
+  const [p1x, pTopY] = map(-pierHalfW, hKorpus + drop);
+  const [v1x, pBotY] = map(-vestHalfW, hFloor + drop);
+  const [v2x] = map(+vestHalfW, hFloor + drop);
+  const [p2x] = map(+pierHalfW, hFloor + drop);
+  elements.push(`<rect x="${Math.min(p1x, v1x).toFixed(1)}" y="${pTopY.toFixed(1)}" width="${Math.abs(v1x - p1x).toFixed(1)}" height="${(pBotY - pTopY).toFixed(1)}" fill="rgba(45,54,67,0.65)" stroke="#687689" stroke-width="1"/>`);
+  elements.push(`<rect x="${Math.min(v2x, p2x).toFixed(1)}" y="${pTopY.toFixed(1)}" width="${Math.abs(p2x - v2x).toFixed(1)}" height="${(pBotY - pTopY).toFixed(1)}" fill="rgba(45,54,67,0.65)" stroke="#687689" stroke-width="1"/>`);
+
+  // Removable stepped roof separation line
+  if (spec.opts.mode === 'interior') {
+    const sepPts = [
+      map(-halfWEars - 0.12, hKorpus),
+      map(sl.xRampLow, hKorpus),
+      map(sl.xRampHigh, hKorpus + drop),
+      map(+halfWEars + 0.12, hKorpus + drop),
+    ].map(p => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ');
+    elements.push(`<polyline points="${sepPts}" fill="none" stroke="#e07a5f" stroke-width="1.2" stroke-dasharray="6,3"/>`);
+  }
+
+  // Both stepped 5-step main embrasures R245 (lower at zEmbrAxis, upper at zEmbrAxis + drop!)
+  for (const side of [-1, +1]) {
+    const zAxis = zEmbrAxis + (side > 0 ? drop : 0);
+    const poly = steppedCutoutPts(side * halfWBody, side * halfWInt, zAxis, embrasure.steps, embrasure.innerH, side, true);
+    elements.push(`<path d="${ptsToPath(poly, map)}" fill="#12161c" stroke="#6b9ac4" stroke-width="1.1"/>`);
+    const [a0x, aY] = map(side * (halfWEars + 0.35), zAxis);
+    const [a1x] = map(side * (halfWInt - 0.65), zAxis);
+    elements.push(`<line x1="${a0x.toFixed(1)}" y1="${aY.toFixed(1)}" x2="${a1x.toFixed(1)}" y2="${aY.toFixed(1)}" stroke="#6b9ac4" stroke-width="0.9" stroke-dasharray="8,4,2,4"/>`);
+  }
+
+  // Elevation labels (±0,00 and −1,00 m) + stairs callout
+  const [lbLoX, lbLoY] = map(-halfWInt + 0.55, hFloor + 0.28);
+  const [lbUpX, lbUpY] = map(+halfWInt - 0.55, hFloor + drop + 0.28);
+  elements.push(`<text x="${lbLoX.toFixed(1)}" y="${lbLoY.toFixed(1)}" text-anchor="middle" fill="#e07a5f" font-size="9.5" font-weight="600" font-family="JetBrains Mono, monospace">−1,00 m</text>`);
+  elements.push(`<text x="${lbUpX.toFixed(1)}" y="${lbUpY.toFixed(1)}" text-anchor="middle" fill="#7ec699" font-size="9.5" font-weight="600" font-family="JetBrains Mono, monospace">±0,00</text>`);
+  const [stLX, stLY] = map((sl.stairStartX + sl.stairEndX) / 2, hFloor + drop * 0.45 - 0.35);
+  elements.push(`<text x="${stLX.toFixed(1)}" y="${stLY.toFixed(1)}" text-anchor="middle" fill="#d9a441" font-size="8.5" font-family="JetBrains Mono, monospace">4×25/25</text>`);
+
+  // Vertical periscope tubes R246 at exact stepped roof height!
+  if (det.periscopes) {
+    const rise = det.grassMound ? 0.34 : 0.22;
+    for (const p of periscopes) {
+      const dzP = dzAt(p.x);
+      const [px1, pyDomeBase] = map(p.x - p.r, hTotal + dzP + rise);
+      const [px2, pyCeilP]    = map(p.x + p.r, hKorpus + dzP);
+      const xMin = Math.min(px1, px2), wP = Math.abs(px2 - px1), pmx = (px1 + px2) / 2;
+      const domeR = wP * 0.72;
+      elements.push(`<rect x="${xMin.toFixed(1)}" y="${pyDomeBase.toFixed(1)}" width="${wP.toFixed(1)}" height="${(pyCeilP - pyDomeBase).toFixed(1)}" fill="#2a323c" stroke="#d9a441" stroke-width="1.1"/>`);
+      elements.push(`<path d="M ${(pmx - domeR).toFixed(1)},${pyDomeBase.toFixed(1)} A ${domeR.toFixed(1)},${domeR.toFixed(1)} 0 0,1 ${(pmx + domeR).toFixed(1)},${pyDomeBase.toFixed(1)} Z" fill="#434b54" stroke="#d9a441" stroke-width="1.2"/>`);
+      elements.push(`<text x="${pmx.toFixed(1)}" y="${(pyDomeBase - domeR - 4).toFixed(1)}" text-anchor="middle" fill="#d9a441" font-size="8.5" font-family="JetBrains Mono, monospace">R246</text>`);
+    }
+  }
+
+  // Optional stepped interior tables & fume extractor hoods
+  if (spec.opts.mode === 'interior') {
+    for (const side of [-1, +1]) {
+      const hFl = hFloor + (side > 0 ? drop : 0);
+      if (eq.tables) {
+        const xA = side > 0 ? halfWInt - 0.56 : -halfWInt;
+        const xB = side > 0 ? halfWInt : -halfWInt + 0.56;
+        const [tx1, ty1] = map(xA, hFl + 0.90);
+        const [tx2]      = map(xB, hFl);
+        elements.push(`<rect x="${Math.min(tx1, tx2).toFixed(1)}" y="${ty1.toFixed(1)}" width="${Math.abs(tx2 - tx1).toFixed(1)}" height="4.5" fill="#7d5332"/>`);
+      }
+      if (eq.ventilator) {
+        const hx = side * (halfWInt - 0.34);
+        const [h1x, h1y] = map(hx - 0.24, hFl + 1.60);
+        const [h2x]      = map(hx + 0.24, hFl + 1.60);
+        const [h3x, h3y] = map(hx + 0.08, hFl + 1.80);
+        const [h4x]      = map(hx - 0.08, hFl + 1.80);
+        elements.push(`<polygon points="${h1x.toFixed(1)},${h1y.toFixed(1)} ${h2x.toFixed(1)},${h1y.toFixed(1)} ${h3x.toFixed(1)},${h3y.toFixed(1)} ${h4x.toFixed(1)},${h3y.toFixed(1)}" fill="#434b54" stroke="#8c97a4" stroke-width="0.9"/>`);
+      }
+    }
+  }
+
+  // Dimensions (always cleanly placed outside left/right edges!)
+  const [eRawL] = map(-halfWEars, 0);
+  const [eRawR] = map(+halfWEars, 0);
+  const eL = Math.min(eRawL, eRawR), eR = Math.max(eRawL, eRawR);
+  const [bRawL] = map(-halfWBody, 0);
+  const [bRawR] = map(+halfWBody, 0);
+  const bL = Math.min(bRawL, bRawR), bR = Math.max(bRawL, bRawR);
+  const [, yTopLow] = map(0, hTotal);
+  const [, yTopHigh] = map(0, hTotalMax);
+
+  elements.push(dimLineV(eL - 22, yTopLow, yGround, fmtDual(hTotal, spec), eL, '#6b9ac4'));
+  elements.push(dimLineV(eR + 22, yTopHigh, yTopLow, `Δ ${fmtM(drop)} m`, eR, '#e07a5f'));
+  elements.push(dimLineV(eR + 54, yTopHigh, yGround, fmtDual(hTotalMax, spec), eR, '#d9a441'));
+
+  elements.push(dimLineH(bL, bR, yGround + 26, `tělo ${fmtDual(wBody, spec)} (stěny ${fmtM(tSide)} + interiér ${fmtM(wInt)})`, yGround, '#6b9ac4'));
+  elements.push(dimLineH(eL, eR, yGround + 54, `přes uši ${fmtDual(wEars, spec)} · ${sl.label} · 4 schody 25/25 cm`, yGround, '#d9a441'));
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Podélný řez I-I' ${spec.name} ${sl.label}">
+${svgDefs('sec1')}
+${elements.join('\n')}
+</svg>`;
+}
+
+/**
  * 3. PŘÍČNÝ ŘEZ II–II' (Cross section: front -> corridor -> stepped R241A -> sunken vestibule + outer threshold -> rear)
  */
 export function renderSection2SVG(spec) {
@@ -587,7 +843,9 @@ export function renderSection2SVG(spec) {
   elements.push(`<rect width="${W}" height="${H}" fill="#12161c"/>`);
   elements.push(`<rect width="${W}" height="${H}" fill="url(#grid-sec2)"/>`);
 
-  elements.push(`<text x="18" y="24" fill="#e8e6e3" font-size="13" font-weight="600" font-family="Inter, system-ui, sans-serif">PŘÍČNÝ ŘEZ II–II' — ${spec.name}</text>`);
+  const sl2 = spec.variant && spec.variant.slope;
+  const sl2Note = (sl2 && sl2.isLomeny) ? ` · ${sl2.label} (horní úroveň ±0,00)` : '';
+  elements.push(`<text x="18" y="24" fill="#e8e6e3" font-size="13" font-weight="600" font-family="Inter, system-ui, sans-serif">PŘÍČNÝ ŘEZ II–II' — ${spec.name}${sl2Note}</text>`);
   elements.push(`<text x="18" y="40" fill="#8f9aa8" font-size="10" font-family="JetBrains Mono, monospace">Čelo → chodba → schodková R241A → snížená vstupní chodbička s prahem · [KST A140Z_rezy.pdf]</text>`);
 
   const [xRear] = map(yRearOut, 0);

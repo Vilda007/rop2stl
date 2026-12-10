@@ -87,6 +87,14 @@
       </div>
     </div>
     <div class="cfg-group">
+      <span class="cfg-label">Svah (lomení −1,00 m)</span>
+      <div class="btn-row">
+        <button type="button" data-slope="rovny" class="active">Rovný</button>
+        <button type="button" data-slope="lomeny_levy">Lomený levý (ll)</button>
+        <button type="button" data-slope="lomeny_pravy">Lomený pravý (lp)</button>
+      </div>
+    </div>
+    <div class="cfg-group">
       <span class="cfg-label">Režim</span>
       <div class="btn-row">
         <button type="button" data-mode="interior" class="active">Interiér + střecha</button>
@@ -138,7 +146,7 @@
 </div>
 
 <script type="module">
-  import { initObjectPage } from './js/app-object.js?v=202612102235';
+  import { initObjectPage } from './js/app-object.js?v=202612102310';
   initObjectPage({ fullscreenViewer: true });
 </script>
 </body>
