@@ -193,24 +193,48 @@ fs.writeFileSync(path.join(outDir, 'a180-n-rez1.svg'), svgSec1);
 fs.writeFileSync(path.join(outDir, 'a180-n-rez2.svg'), svgSec2);
 
 // --- Issue #1: oblý násep jako SAMOSTATNÝ díl v obou režimech, nezávisle na trávě na stropu ---
-for (const mode of ['exterior', 'interior']) {
-  for (const [turf, mound] of [[true, false], [false, true], [true, true], [false, false]]) {
-    const spec = computeA180Spec({
-      provedeni: 'N', mode, scaleDenom: 87,
-      details: { embrasureSteps: true, grenadeChute: true, periscopes: true, roofCurb: true, roofPins: true, grassMound: turf, earthMound: mound, doorsGrille: false },
-    });
-    const { parts } = buildA180Model(spec);
-    const tag = `násep ${mode} tráva=${turf} násep=${mound}`;
-    assert(Boolean(parts.grass) === turf && Boolean(parts.mound) === mound, `${tag}: díly přesně podle dvou voleb`);
-    if (parts.grass) {
-      assert(parts.grass.qa.watertight, `${tag}: tráva na stropu vodotěsná`);
-      assert(Boolean(parts.grass.attachedToRoof) === (mode === 'interior'), `${tag}: tráva ${mode === 'interior' ? 'jede s vyjímanou střechou' : 'leží na stropu'}`);
-    }
-    if (parts.mound) {
-      let yMax = -Infinity, yMin = Infinity, xMax = 0;
-      for (const v of parts.mound.mesh.verts) { if (v[1] > yMax) yMax = v[1]; if (v[1] < yMin) yMin = v[1]; if (Math.abs(v[0]) > xMax) xMax = Math.abs(v[0]); }
-      assert(parts.mound.qa.watertight, `${tag}: násep vodotěsný`);
-      assert(yMin >= -1e-6 && yMax > 1 && xMax <= spec.coords.halfWEars + 1e-6, `${tag}: násep leží před čelem (y ${yMin.toFixed(2)}..${yMax.toFixed(2)} m vpřed, |x| ≤ ${xMax.toFixed(2)} m, uši ${spec.coords.halfWEars.toFixed(2)} m)`);
+for (const prov of ['N', 'Z']) {
+  for (const mode of ['exterior', 'interior']) {
+    for (const [turf, mound] of [[true, false], [false, true], [true, true], [false, false]]) {
+      const spec = computeA180Spec({
+        provedeni: prov, mode, scaleDenom: 87,
+        details: { embrasureSteps: true, grenadeChute: true, periscopes: true, roofCurb: true, roofPins: true, grassMound: turf, earthMound: mound, doorsGrille: false },
+      });
+      const { parts } = buildA180Model(spec);
+      const tag = `násep ${prov} ${mode} tráva=${turf} násep=${mound}`;
+      assert(Boolean(parts.grass) === turf && Boolean(parts.mound) === mound, `${tag}: díly přesně podle dvou voleb`);
+      if (parts.grass) {
+        assert(parts.grass.qa.watertight, `${tag}: tráva na stropu vodotěsná`);
+        assert(Boolean(parts.grass.attachedToRoof) === (mode === 'interior'), `${tag}: tráva ${mode === 'interior' ? 'jede s vyjímanou střechou' : 'leží na stropu'}`);
+      }
+      if (parts.mound) {
+        const { hTotal, rRoof } = spec.dimsM;
+        const zRoofFlat = hTotal - spec.curb.drop;
+        const zTurfBot = zRoofFlat - 0.01;
+        const zTurfCrown = hTotal + 0.14;
+        const xRimRoof = spec.coords.halfWBody - rRoof - spec.curb.rimW - 0.01;
+        let yMax = -Infinity, yMin = Infinity, xMax = 0, zMax = -Infinity;
+        let sideOverhang = 0;
+        for (const [vx, vy, vz] of parts.mound.mesh.verts) {
+          if (vy > yMax) yMax = vy;
+          if (vy < yMin) yMin = vy;
+          if (Math.abs(vx) > xMax) xMax = Math.abs(vx);
+          if (vz > zMax) zMax = vz;
+          if (turf && vz > zTurfBot + 1e-4) {
+            const sinVal = Math.max(0, Math.min(1, (vz - zTurfBot) / (zTurfCrown - zTurfBot)));
+            const tTurf = (2 / Math.PI) * Math.asin(sinVal);
+            const xAllow = xRimRoof - 0.14 * tTurf;
+            if (Math.abs(vx) > xAllow + 1e-4) sideOverhang++;
+          }
+        }
+        assert(parts.mound.qa.watertight, `${tag}: násep vodotěsný`);
+        assert(yMin >= -1e-6 && yMax > 1 && xMax <= spec.coords.halfWEars + 1e-6, `${tag}: násep leží před čelem (y ${yMin.toFixed(2)}..${yMax.toFixed(2)} m vpřed, |x| ≤ ${xMax.toFixed(2)} m, uši ${spec.coords.halfWEars.toFixed(2)} m)`);
+        if (turf) {
+          assert(sideOverhang === 0 && zMax <= zTurfCrown, `${tag}: násep po stranách plynule navazuje na trávu/beton čela (0 přesahů nad obrubou/ušima)`);
+        } else {
+          assert(zMax <= hTotal - rRoof + 1e-4, `${tag}: násep bez trávy nepřevyšuje svislé čelo (zMax=${zMax.toFixed(2)} ≤ ${(hTotal - rRoof).toFixed(2)} m)`);
+        }
+      }
     }
   }
 }
