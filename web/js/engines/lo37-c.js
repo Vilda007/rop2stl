@@ -1,10 +1,16 @@
 // lo37-c.js — Parametric SSOT + Watertight 3D Builder + CAD SVG Blueprints for LO vz. 37 typ C (C1 / C2).
-// Primary source: Denkschrift OKH 1941 (data/sources/plany/lo37-typ-c-d.jpg).
-//   - Smallest LO vz. 37 single-embrasure frontal pillbox (1x LK vz. 26, 60° cone, crew 2–4).
+// Primary sources verified directly against Denkschrift OKH 1941 (data/sources/plany/lo37-typ-c-d.jpg),
+// ropiky.net, prazskacara.cz & 3D typ C reference models:
+//   - Smallest LO vz. 37 single-embrasure frontal pillbox (1x LK vz. 26, 60° cone, crew 2, NO ventilation, NO armored door).
 //   - Main body: 2.60 m wide × 2.30 m deep (interior 1.80 × 1.40 m, front wall 0.50 m, sides/rear 0.40 m).
 //   - Front-left beveled corner (0.60 m on C1, 0.50 m on C2).
-//   - Rear L-shaped entrance baffle & 3-step entrance shaft (total depth 3.10 m):
-//       C1 = left entrance shaft (under bevel), C2 = right entrance shaft.
+//   - Roof switcher (both historically documented typ C roofs):
+//       1. 'plech' (default, original 1937 ŘOP design): arched corrugated steel sheet roof (obloukový vlnitý plech)
+//          spanning the firing chamber only, resting on vertical concrete walls (NO periscope!).
+//       2. 'beton' (1938 field variant built on >50% of C objects): thin 22 cm flat reinforced concrete slab (r=6 cm).
+//   - Entrance: OPEN-TOP L-shaped rear stairwell (celková hloubka 3.10 m) with raised side trench entry sill
+//     and 4 descending concrete steps leading straight into the firing room (NO armored door, NO roof over stairwell!):
+//       C1 = left entrance stairwell (under bevel), C2 = right entrance stairwell.
 
 import { MeshBuilder, ensureCCW, ensureCW } from '../geometry/polygon-ops.js';
 import {
@@ -23,17 +29,27 @@ export const LO37_C_SWITCHERS = [
       { value: 'C2', label: 'C2 (vchod vpravo · zkosení 50 cm)' },
     ],
   },
+  {
+    key: 'roofType',
+    label: 'Střecha (strop)',
+    options: [
+      { value: 'plech', label: 'Obloukový vlnitý plech (původní projekt)' },
+      { value: 'beton', label: 'Betonová deska 22 cm (realizace 1938)' },
+    ],
+  },
 ];
 
 export function computeLO37CSpec(userOpts = {}) {
   const subVariant = (userOpts.subVariant === 'C2') ? 'C2' : 'C1';
+  const roofType = (userOpts.roofType === 'beton') ? 'beton' : 'plech';
+  const isCorrugated = roofType === 'plech';
   const scaleDenom = Math.max(5, Math.min(1000, Number(userOpts.scaleDenom) || 87));
   const mmPerM = 1000 / scaleDenom;
   const mode = userOpts.mode === 'exterior' ? 'exterior' : 'interior';
   const details = {
     embrasureSteps: true,
-    periscopes: true,
-    roofCurb: true,
+    periscopes: false, // Historicky typ C s vlnitým plechem periskop neměl; u betonové desky jen volitelně!
+    roofCurb: false,
     roofPins: true,
     grassMound: false,
     earthMound: false,
@@ -55,11 +71,18 @@ export function computeLO37CSpec(userOpts = {}) {
   const halfWBody = wBody / 2;          // 1.30 m
   const halfWInt = wInt / 2;            // 0.90 m
   const dBody = tFront + dInt + tRear;  // 2.30 m
-  const dTotal = 3.10;                  // 3.10 m including rear entrance L-wing
-  const hFloor = 0.40, hInt = 2.00, hRoof = 0.50;
-  const hKorpus = hFloor + hInt;        // 2.40 m
-  const hTotal = hKorpus + hRoof;       // 2.90 m
-  const rRoof = 0.28;
+  const dTotal = 3.10;                  // 3.10 m including open-top rear stairwell
+  const hFloor = 0.40, hInt = 1.95;
+  const hKorpus = hFloor + hInt;        // 2.35 m (compact vertical wall top)
+
+  // Authentic roof parameters: arched corrugated steel sheet vs thin 22 cm concrete slab
+  const archRise = 0.28;                // gentle cylindrical arch rise over firing room (plech)
+  const corWaves = 14;                  // 14 crisp corrugation ribs running parallel to front wall
+  const corAmp = 0.036;                 // 3.6 cm wave amplitude (7.2 cm peak-to-peak)
+  const corThick = Math.max(0.055, 0.9 / mmPerM); // printable sheet thickness
+  const hRoof = isCorrugated ? (archRise + corAmp + corThick) : 0.22;
+  const rRoof = isCorrugated ? 0.00 : 0.06;       // thin concrete slab has crisp 6 cm chamfer/rounding
+  const hTotal = hKorpus + hRoof;
 
   const yFrontOut = 0.00;
   const yFrontIn = -tFront;             // -0.50
@@ -69,18 +92,16 @@ export function computeLO37CSpec(userOpts = {}) {
 
   // Front-left bevel (exact 60 cm wall thickness on C1, 50 cm on C2)
   const bevInY = -1.18, bevInX = -0.34;
-  // Outward bevel normal from [-0.90, -1.18] -> [-0.34, -0.50]
   const bdx = bevInX - (-halfWInt), bdy = yFrontIn - bevInY;
   const bLen = Math.hypot(bdx, bdy);
   const bnx = -bdy / bLen, bny = bdx / bLen; // outward (-X, +Y)
-  // Intersect offset bevel line with x = -halfWBody and y = 0
   const p0x = -halfWInt + bnx * tBevel, p0y = bevInY + bny * tBevel;
   const tToSide = (-halfWBody - p0x) / bdx;
   const bevOutSideY = p0y + tToSide * bdy;
   const tToFront = (0 - p0y) / bdy;
   const bevOutFrontX = p0x + tToFront * bdx;
 
-  // Main body outer ring (CCW) — rounded subtle corners
+  // Main body outer ring (CCW) — crisp subtle vertical corner rounding
   const rawBodyOuter = ensureCCW([
     [-halfWBody, yRearBodyOut],
     [+halfWBody, yRearBodyOut],
@@ -88,7 +109,7 @@ export function computeLO37CSpec(userOpts = {}) {
     [bevOutFrontX, yFrontOut],
     [-halfWBody, bevOutSideY],
   ]);
-  const bodyCornerRadii = [0.10, 0.14, 0.18, 0.14, 0.14];
+  const bodyCornerRadii = [0.08, 0.12, 0.16, 0.10, 0.10];
   const bodyOuterRing = roundPolygonCorners(rawBodyOuter, bodyCornerRadii, 4);
 
   // Room interior polygon (CCW)
@@ -101,8 +122,8 @@ export function computeLO37CSpec(userOpts = {}) {
   ]);
 
   // Frontal embrasure (LK vz. 26, 60° sector, pointing straight +Y!)
-  const xEmbr = 0.08;
-  const zEmbrAxis = hFloor + 1.30; // 1.70 m
+  const xEmbr = 0.10;
+  const zEmbrAxis = hFloor + 1.28; // 1.68 m
   const embrasure = {
     x: xEmbr,
     outXY: [xEmbr, yFrontOut],
@@ -121,51 +142,54 @@ export function computeLO37CSpec(userOpts = {}) {
     ],
   };
 
-  // Rear entrance shaft & L-shaped protective baffle (C1 = left, C2 = right)
+  // Open-top rear stepped entrance stairwell (NO armored door, NO roof over stairwell, raised side entry sill!)
   const isLeftEntr = subVariant === 'C1';
-  const doorW = 0.65, doorH = 1.56, doorSillZ = hFloor + 0.12;
-  const doorCenterX = isLeftEntr ? -0.54 : +0.54;
+  const doorW = 0.70, doorH = 1.76, doorSillZ = hFloor + 0.015; // Nearly flush 1.5 cm lip keeping wall opening cleanly above hFloor!
+  const doorCenterX = isLeftEntr ? -0.52 : +0.52;
   const shaftWallT = 0.30;
-  // Protective L-wall footprint behind yRearBodyOut (CCW)
+  const entrEdgeX = isLeftEntr ? -0.06 : +0.06;
+  const entrSillH = hFloor + 0.56; // 0.96 m raised side entry threshold parapet (matching trench floor level!)
   const entrLWallCCW = isLeftEntr
     ? ensureCCW([
         [-halfWBody, yRearExtOut],
-        [-0.12, yRearExtOut],
-        [-0.12, yRearExtOut + shaftWallT],
+        [entrEdgeX, yRearExtOut],
+        [entrEdgeX, yRearExtOut + shaftWallT],
         [-halfWBody + tSide, yRearExtOut + shaftWallT],
         [-halfWBody + tSide, yRearBodyOut + 0.02],
         [-halfWBody, yRearBodyOut + 0.02],
       ])
     : ensureCCW([
-        [+0.12, yRearExtOut],
+        [entrEdgeX, yRearExtOut],
         [+halfWBody, yRearExtOut],
         [+halfWBody, yRearBodyOut + 0.02],
         [+halfWBody - tSide, yRearBodyOut + 0.02],
         [+halfWBody - tSide, yRearExtOut + shaftWallT],
-        [+0.12, yRearExtOut + shaftWallT],
+        [entrEdgeX, yRearExtOut + shaftWallT],
       ]);
 
-  const periscopes = [
-    { x: isLeftEntr ? +0.48 : -0.40, y: -0.95, r: Math.max(0.075, 0.65 / mmPerM) },
+  // Periscope only possible on 1938 concrete-slab variant (historically absent on corrugated iron!)
+  const periscopes = isCorrugated ? [] : [
+    { x: isLeftEntr ? +0.46 : -0.38, y: -1.05, r: Math.max(0.075, 0.65 / mmPerM) },
   ];
 
+  // 3 compact alignment pins positioned near mid-Y so sockets stay strictly inside both 22 cm concrete slab & corrugated arch!
   const pins = {
-    r: Math.min(0.11, Math.max(0.08, 0.9 / mmPerM)),
-    h: Math.min(0.22, Math.max(0.14, 2.0 / mmPerM)),
+    r: Math.min(0.095, Math.max(0.075, 0.85 / mmPerM)),
+    h: Math.min(0.12, Math.max(0.09, 1.5 / mmPerM)),
     clearR: 0.25 / mmPerM,
-    clearH: 0.30 / mmPerM,
+    clearH: 0.25 / mmPerM,
     list: [
-      { x: +halfWBody - tSide * 0.5, y: -0.60 },
-      { x: -halfWBody + tSide * 0.5, y: -1.65 },
-      { x: +halfWBody - tSide * 0.5, y: -2.05 },
+      { x: +halfWBody - tSide * 0.5, y: -0.78 },
+      { x: -halfWBody + tSide * 0.5, y: -1.48 },
+      { x: +halfWBody - tSide * 0.5, y: -1.68 },
     ],
   };
 
   const crew = {
     count: 2,
     positions: [
-      { role: 'střelec LK vz. 26', pose: 'gunner', x: xEmbr, y: yFrontIn - 0.88, facing: Math.PI / 2 },
-      { role: 'pomocník střelce', pose: 'loader', x: isLeftEntr ? +0.58 : -0.58, y: yFrontIn - 0.92, facing: Math.PI / 2 + (isLeftEntr ? 0.5 : -0.5) },
+      { role: 'střelec LK vz. 26', pose: 'gunner', x: xEmbr, y: yFrontIn - 0.86, facing: Math.PI / 2 },
+      { role: 'pomocník střelce', pose: 'loader', x: isLeftEntr ? +0.58 : -0.56, y: yFrontIn - 0.90, facing: Math.PI / 2 + (isLeftEntr ? 0.5 : -0.5) },
     ],
   };
 
@@ -174,19 +198,24 @@ export function computeLO37CSpec(userOpts = {}) {
     warnings.push(`Tenké boční stěny (${(tSide * mmPerM).toFixed(2)} mm v 1:${scaleDenom}) — doporučeno SLA nebo režim Exteriér.`);
   }
 
+  const roofLabel = isCorrugated ? 'vlnitý plech' : 'beton 22 cm';
   return {
     id: `lo37-c-${subVariant.toLowerCase()}`,
     engine: 'lo37-c',
-    name: `LO vz. 37 — typ ${subVariant}`,
+    name: `LO vz. 37 — typ ${subVariant} (${roofLabel})`,
     subVariant,
+    roofType,
+    isCorrugated,
     scaleDenom,
     mmPerM,
-    opts: { mode, scaleDenom, provedeni: 'N', subVariant, details, equipment },
+    opts: { mode, scaleDenom, provedeni: 'N', subVariant, roofType, details, equipment },
     dimsM: {
       wEars: wBody, wBody, wInt, dTotal, dBody, dInt,
       tFront, tSide, tRear, tBevel,
       hFloor, hInt, hRoof, hKorpus, hTotal, rRoof,
+      archRise, corWaves, corAmp, corThick,
       doorOuterW: doorW, doorOuterH: doorH, doorOuterSillZ: doorSillZ,
+      entrSillH,
     },
     dimsMm: {
       wEars: +(wBody * mmPerM).toFixed(1),
@@ -207,8 +236,8 @@ export function computeLO37CSpec(userOpts = {}) {
     },
     coords: {
       halfWBody, halfWInt, yFrontOut, yFrontIn, yRearIn, yRearBodyOut, yRearExtOut,
-      bevOutSideY, bevOutFrontX, bevInX, bevInY,
-      isLeftEntr, doorCenterX, shaftWallT,
+      bevOutSideY, bevOutFrontX, bevInX, bevInY, bdx, bdy, bnx, bny,
+      isLeftEntr, doorCenterX, shaftWallT, entrEdgeX,
     },
     rawBodyOuter,
     bodyCornerRadii,
@@ -225,39 +254,190 @@ export function computeLO37CSpec(userOpts = {}) {
   };
 }
 
-function addEntranceWingAndSteps(concrete, spec, zWallTop) {
-  const { hFloor } = spec.dimsM;
-  const { halfWBody, yRearBodyOut, yRearExtOut, isLeftEntr, shaftWallT } = spec.coords;
-  const eps = 0.003;
-  const xMin = isLeftEntr ? -halfWBody + eps : +0.12;
-  const xMax = isLeftEntr ? -0.12 : +halfWBody - eps;
+// Helper: exact X span [xL(y), xR(y)] of beveled main body at coordinate y (with optional outward overhang `oh`)
+function bodyXSpanAtY(spec, y, oh = 0) {
+  const { halfWBody, bevOutSideY, bdx, bdy, bnx, bny } = spec.coords;
+  const xMax = +halfWBody + oh;
+  let xMin = -halfWBody - oh;
+  // Offset bevel line outward by `oh` along (bnx, bny)
+  const bx0 = -halfWBody + bnx * oh;
+  const by0 = bevOutSideY + bny * oh;
+  if (y > by0) {
+    const xBev = bx0 + ((y - by0) / bdy) * bdx;
+    if (xBev > xMin) xMin = xBev;
+  }
+  return [xMin, xMax];
+}
 
-  // Monolithic entrance floor slab & L-shaped protective baffle wall up to zWallTop (slightly inset from main shell so zero coplanar seams!)
+// Emit a 100% watertight swept strip tube from arrays of 4-vertex cross-sections along Y (BL, BR, TR, TL)
+function emitStripTube(mb, slices) {
+  const N = slices.length;
+  for (let i = 0; i < N - 1; i++) {
+    const a = slices[i], b = slices[i + 1];
+    // Bottom face (facing -Z): a.BL -> b.BL -> b.BR -> a.BR
+    mb.addQuadPts(a[0], b[0], b[1], a[1]);
+    // Right face (facing +X): a.BR -> b.BR -> b.TR -> a.TR
+    mb.addQuadPts(a[1], b[1], b[2], a[2]);
+    // Top face (facing +Z): a.TR -> b.TR -> b.TL -> a.TL
+    mb.addQuadPts(a[2], b[2], b[3], a[3]);
+    // Left / bevel face (facing -X / bevel): a.TL -> b.TL -> b.BL -> a.BL
+    mb.addQuadPts(a[3], b[3], b[0], a[0]);
+  }
+  // Start cap (i = 0, facing -Y): BL -> BR -> TR -> TL
+  const s0 = slices[0];
+  mb.addQuadPts(s0[0], s0[1], s0[2], s0[3]);
+  // End cap (i = N - 1, facing +Y): BL -> TL -> TR -> BR
+  const s1 = slices[N - 1];
+  mb.addQuadPts(s1[0], s1[3], s1[2], s1[1]);
+}
+
+/**
+ * Watertight arched corrugated steel sheet roof (`obloukový vlnitý plech` — original 1937 ŘOP typ C design!):
+ *  - 14 crisp corrugation ridges running parallel to front wall (along X)
+ *  - Smooth barrel vault arching front-to-rear over the main firing chamber ONLY (leaving entrance stairwell open!)
+ *  - Clips cleanly along the front-left beveled corner with slight overhang over the concrete walls
+ */
+function addCorrugatedArchRoof(metalMb, spec, zBase) {
+  const { archRise, corWaves, corAmp, corThick } = spec.dimsM;
+  const { yFrontOut, yRearBodyOut } = spec.coords;
+  const ohSide = 0.08;
+  const y0 = yRearBodyOut - 0.04;
+  const y1 = yFrontOut + 0.08;
+  const ySpan = y1 - y0;
+  const steps = corWaves * 8; // 112 smooth sinusoidal strips
+  const slices = [];
+
+  for (let i = 0; i <= steps; i++) {
+    const s = i / steps;
+    const y = y0 + s * ySpan;
+    const zArch = zBase + archRise * 4 * s * (1 - s);
+    const wave = corAmp * (0.5 - 0.5 * Math.cos(2 * Math.PI * corWaves * s));
+    const zBot = zArch + wave;
+    const zTop = zBot + corThick;
+    const [xL, xR] = bodyXSpanAtY(spec, y, ohSide);
+    slices.push([
+      [xL, y, zBot],
+      [xR, y, zBot],
+      [xR, y, zTop],
+      [xL, y, zTop],
+    ]);
+  }
+  emitStripTube(metalMb, slices);
+}
+
+/**
+ * Watertight concrete arch gable seal sitting directly beneath the curved corrugated iron sheet,
+ * sealing the side & bevel walls cleanly up to the corrugated arch underside with ZERO air gap!
+ */
+function addConcreteArchGable(concreteMb, spec, zBase) {
+  const { archRise } = spec.dimsM;
+  const { yFrontOut, yRearBodyOut } = spec.coords;
+  const y0 = yRearBodyOut + 0.01;
+  const y1 = yFrontOut - 0.01;
+  const ySpan = y1 - y0;
+  const steps = 20;
+  const slices = [];
+
+  for (let i = 0; i <= steps; i++) {
+    const s = i / steps;
+    const y = y0 + s * ySpan;
+    // Match exact arch height of corrugated sheet (slightly inset by 0.015 m from walls to avoid coplanar seams)
+    const sRoof = (y - (yRearBodyOut - 0.04)) / ((yFrontOut + 0.08) - (yRearBodyOut - 0.04));
+    const zTop = zBase + 0.02 + archRise * 4 * sRoof * (1 - sRoof);
+    const [xL, xR] = bodyXSpanAtY(spec, y, -0.015);
+    slices.push([
+      [xL, y, zBase - 0.01],
+      [xR, y, zBase - 0.01],
+      [xR, y, zTop],
+      [xL, y, zTop],
+    ]);
+  }
+  emitStripTube(concreteMb, slices);
+}
+
+/**
+ * Watertight draped earth/turf camouflage blanket over the arched corrugated steel roof (`zához`).
+ */
+function addArchedTurfCap(grassMb, spec, zBase) {
+  const { archRise, corAmp, corThick } = spec.dimsM;
+  const { yFrontOut, yRearBodyOut } = spec.coords;
+  const y0 = yRearBodyOut + 0.06;
+  const y1 = yFrontOut - 0.06;
+  const ySpan = y1 - y0;
+  const steps = 16;
+  const slices = [];
+
+  for (let i = 0; i <= steps; i++) {
+    const s = i / steps;
+    const y = y0 + s * ySpan;
+    const sRoof = (y - (yRearBodyOut - 0.04)) / ((yFrontOut + 0.08) - (yRearBodyOut - 0.04));
+    const zArch = zBase + archRise * 4 * sRoof * (1 - sRoof) + corAmp * 0.5 + corThick;
+    const zCrown = zArch + 0.04 + 0.14 * Math.sin(Math.PI * s);
+    const ins = 0.06 + 0.06 * (1 - Math.sin(Math.PI * s));
+    const [xL, xR] = bodyXSpanAtY(spec, y, -ins);
+    slices.push([
+      [xL, y, zArch - 0.01],
+      [xR, y, zArch - 0.01],
+      [xR, y, zCrown],
+      [xL, y, zCrown],
+    ]);
+  }
+  emitStripTube(grassMb, slices);
+}
+
+/**
+ * Authentic open-top L-shaped rear entrance stairwell (`otevřený zalomený vstup se schody`):
+ *  - NO roof over the stairwell (open to sky for entry from connecting trench)
+ *  - Full-height outer cheek wall & rear splinter-shield wall (0 .. hKorpus)
+ *  - Raised side entry threshold sill (`práh ze zákopu`: 0 .. entrSillH) leaving the upper flank open!
+ *  - 4 concrete steps descending cleanly from the raised side sill down to the firing room floor!
+ */
+function addEntranceStairwell(concrete, spec, zWallTop) {
+  const { hFloor, entrSillH } = spec.dimsM;
+  const { halfWBody, tSide, yRearBodyOut, yRearExtOut, isLeftEntr, shaftWallT, entrEdgeX } = spec.coords;
+  const eps = 0.003;
+  const xMin = isLeftEntr ? -halfWBody + eps : entrEdgeX;
+  const xMax = isLeftEntr ? entrEdgeX : +halfWBody - eps;
+
+  // Monolithic entrance stairwell base slab (0 .. hFloor) + full-height open-top L-shaped shielding wall
   concrete.addBox(xMin, yRearExtOut, 0.002, xMax, yRearBodyOut + 0.05, hFloor);
   const lWall = insetPolygonCCW(spec.entrLWallCCW, 0.002);
   concrete.addExtrudedPoly(lWall, [], hFloor - 0.02, zWallTop);
 
-  // 3 entrance steps inside shaft descending from open entrance into chamber!
-  const stepX0 = isLeftEntr ? -halfWBody + 0.41 : +0.16;
-  const stepX1 = isLeftEntr ? -0.16 : +halfWBody - 0.41;
+  // Raised side entry threshold sill / trench parapet along the open inner edge of the stairwell!
+  // Leaves z = entrSillH .. zWallTop COMPLETELY OPEN for entry (matching real typ C stairwell profile!)
+  const sillW = 0.24;
+  const sillX0 = isLeftEntr ? (entrEdgeX - sillW) : entrEdgeX;
+  const sillX1 = isLeftEntr ? entrEdgeX : (entrEdgeX + sillW);
+  concrete.addBox(sillX0 + 0.002, yRearExtOut + shaftWallT - 0.01, hFloor - 0.02, sillX1 - 0.002, yRearBodyOut + 0.04, entrSillH);
+
+  // 4 concrete steps descending from the raised side sill (entrSillH = 0.96 m) down into the firing room (hFloor = 0.40 m)!
+  const stepXInner = isLeftEntr ? (-halfWBody + 0.40 + 0.005) : (entrEdgeX + sillW);
+  const stepXOuter = isLeftEntr ? (entrEdgeX - sillW) : (+halfWBody - 0.40 - 0.005);
   const stepY0 = yRearExtOut + shaftWallT + 0.005;
   const stepY1 = yRearBodyOut + 0.04;
-  const spanX = stepX1 - stepX0;
-  for (let i = 0; i < 3; i++) {
-    const f0 = i / 3, f1 = (i + 1) / 3;
-    const sx0 = (isLeftEntr ? (stepX1 - f1 * spanX) : (stepX0 + f0 * spanX)) + 0.003;
-    const sx1 = (isLeftEntr ? (stepX1 - f0 * spanX) : (stepX0 + f1 * spanX)) - 0.003;
-    const zTop = hFloor + (3 - i) * 0.14;
-    concrete.addBox(sx0, stepY0, hFloor - 0.02, sx1, stepY1, zTop);
+  const steps = 4;
+  const spanX = stepXOuter - stepXInner;
+  const rise = (entrSillH - hFloor) / steps; // 0.14 m per step
+
+  for (let i = 0; i < steps; i++) {
+    const f0 = i / steps, f1 = (i + 1) / steps;
+    // Step 0 starts right beside the raised sill (highest), step 3 lands flush at firing room opening (lowest)!
+    const sx0 = (isLeftEntr ? (stepXOuter - f1 * spanX) : (stepXInner + f0 * spanX)) + 0.002;
+    const sx1 = (isLeftEntr ? (stepXOuter - f0 * spanX) : (stepXInner + f1 * spanX)) - 0.002;
+    const zTop = entrSillH - (i + 1) * rise + 0.04;
+    if (zTop > hFloor + 0.02) {
+      concrete.addBox(sx0, stepY0, hFloor - 0.02, sx1, stepY1, zTop);
+    }
   }
 }
 
 function addSideBevelMound(moundMb, spec) {
   // Authentic LO vz. 37 typ C camouflage earth mound hugging the BEVELED FLANK (left side),
-  // strictly keeping the frontal 60° embrasure sector (+Y) and rear entrance clear!
-  const { hTotal, rRoof } = spec.dimsM;
+  // strictly keeping the frontal 60° embrasure sector (+Y) and open rear stairwell clear!
+  const { hKorpus } = spec.dimsM;
   const { halfWBody, yRearBodyOut, bevOutSideY, bevOutFrontX } = spec.coords;
-  const zMax = hTotal - rRoof;
+  const zMax = hKorpus;
   const run = zMax * 1.15;
   const layers = 12;
   const rings = [];
@@ -285,7 +465,7 @@ function addSideBevelMound(moundMb, spec) {
 }
 
 export function buildLO37CModel(spec) {
-  const { mmPerM } = spec;
+  const { mmPerM, isCorrugated } = spec;
   const { hFloor, hKorpus, hTotal, rRoof, tFront, tRear, doorOuterW, doorOuterH, doorOuterSillZ } = spec.dimsM;
   const { doorCenterX } = spec.coords;
   const { embrasure, details, equipment } = { embrasure: spec.embrasure, details: spec.opts.details, equipment: spec.opts.equipment };
@@ -295,7 +475,7 @@ export function buildLO37CModel(spec) {
   if (spec.opts.mode === 'exterior') {
     const concrete = new MeshBuilder(1e-5);
     const metal = new MeshBuilder(1e-5);
-    const zWallTop = hTotal - rRoof;
+    const zWallTop = isCorrugated ? hKorpus : (hTotal - rRoof);
 
     const ops = new Map();
     const pushOp = (seg, op) => { if (!seg) return; if (!ops.has(seg.idx)) ops.set(seg.idx, []); ops.get(seg.idx).push(op); };
@@ -317,7 +497,7 @@ export function buildLO37CModel(spec) {
       addSteppedEmbrasureInsert(metal, cXY, dirU, normalIn, embrasure.z, tFront, steps, embrasure.concreteOuterW - 0.01, embrasure.concreteOuterH - 0.01, true);
     }
 
-    // Rear recessed doorway
+    // Open rear entry passage from stairwell into firing chamber (NO armored door, deep open passage!)
     const segRear = findSegmentContaining(outer, doorCenterX, spec.coords.yRearBodyOut, 0.06);
     if (segRear) {
       const du = (doorOuterW / 2) / segRear.len;
@@ -328,7 +508,7 @@ export function buildLO37CModel(spec) {
       const dirU = [dx / segRear.len, dy / segRear.len];
       const normalIn = [-dy / segRear.len, dx / segRear.len];
       const cXY = [segRear.a[0] + segRear.u * dx, segRear.a[1] + segRear.u * dy];
-      const r1 = centeredRectRing(cXY, dirU, normalIn, tRear * 0.75, doorOuterW, (op.z0 + op.z1) / 2, doorOuterH);
+      const r1 = centeredRectRing(cXY, dirU, normalIn, tRear * 0.88, doorOuterW, (op.z0 + op.z1) / 2, doorOuterH);
       concrete.addSteppedTunnel([r0, r1], true);
     }
 
@@ -338,10 +518,19 @@ export function buildLO37CModel(spec) {
     for (let i = 0; i < outer.length; i++) {
       concrete.addVerticalWallWithOpenings(outer[i], outer[(i + 1) % outer.length], 0, zWallTop, ops.get(i));
     }
-    addRoundedRoofLoft(concrete, spec.rawBodyOuter, spec.bodyCornerRadii, zWallTop, hTotal, rRoof, 8, 4);
-    addEntranceWingAndSteps(concrete, spec, hKorpus);
 
-    if (details.periscopes) addPeriscopesGeneric(metal, spec.periscopes, hTotal, details.grassMound);
+    if (isCorrugated) {
+      // Flat top cap closing vertical walls + concrete arch gable seal + dark-gray corrugated steel arch!
+      concrete.addHorizontalCap(outer, [], hKorpus, true);
+      addConcreteArchGable(concrete, spec, hKorpus);
+      addCorrugatedArchRoof(metal, spec, hKorpus);
+    } else {
+      // Thin 22 cm reinforced concrete roof slab (r = 6 cm)
+      addRoundedRoofLoft(concrete, spec.rawBodyOuter, spec.bodyCornerRadii, zWallTop, hTotal, rRoof, 6, 4);
+      if (details.periscopes && spec.periscopes.length) addPeriscopesGeneric(metal, spec.periscopes, hTotal, details.grassMound);
+    }
+
+    addEntranceStairwell(concrete, spec, hKorpus);
 
     const printable = mergeAll([concrete, metal]);
     parts.exterior = {
@@ -356,7 +545,11 @@ export function buildLO37CModel(spec) {
 
     if (details.grassMound) {
       const grass = new MeshBuilder(1e-5);
-      addRoofGrassCap(grass, spec.rawBodyOuter, spec.bodyCornerRadii, hTotal, rRoof, 0.06, 0.14, 4);
+      if (isCorrugated) {
+        addArchedTurfCap(grass, spec, hKorpus);
+      } else {
+        addRoofGrassCap(grass, spec.rawBodyOuter, spec.bodyCornerRadii, hTotal, rRoof, 0.04, 0.14, 4);
+      }
       parts.grass = {
         label: 'Terénní zához (tráva)',
         mesh: grass,
@@ -402,7 +595,7 @@ export function buildLO37CModel(spec) {
       addSteppedEmbrasureInsert(korpM, cXY, dirU, normalIn, embrasure.z, tFront, steps, embrasure.concreteOuterW - 0.01, embrasure.concreteOuterH - 0.01, false);
     }
 
-    // Pass-through rear doorway into entrance shaft
+    // Open pass-through rear passage into open-top stairwell (flush with chamber floor, NO armored door!)
     const dOut = findSegmentContaining(outer, doorCenterX, spec.coords.yRearBodyOut, 0.06);
     const dIn  = findSegmentContaining(holeRoom, doorCenterX, spec.coords.yRearIn, 0.06);
     if (dOut && dIn) {
@@ -423,7 +616,7 @@ export function buildLO37CModel(spec) {
     korpC.addHorizontalCap(outer, [holeRoom], hKorpus, true);
     for (let i = 0; i < outer.length; i++) korpC.addVerticalWallWithOpenings(outer[i], outer[(i + 1) % outer.length], 0, hKorpus, outerOps.get(i));
     for (let i = 0; i < holeRoom.length; i++) korpC.addVerticalWallWithOpenings(holeRoom[i], holeRoom[(i + 1) % holeRoom.length], hFloor, hKorpus, roomOps.get(i));
-    addEntranceWingAndSteps(korpC, spec, hKorpus);
+    addEntranceStairwell(korpC, spec, hKorpus);
 
     if (details.roofPins) {
       for (const p of spec.pins.list) korpC.addFrustum(p.x, p.y, spec.pins.r, spec.pins.r * 0.84, hKorpus - 0.02, hKorpus + spec.pins.h, 12);
@@ -450,7 +643,6 @@ export function buildLO37CModel(spec) {
         const dx = b[0] - a[0], dy = b[1] - a[1], len = Math.hypot(dx, dy);
         if (len < 0.2) continue;
         const ang = Math.atan2(dy, dx), nx = -dy / len, ny = dx / len;
-        // Skip front embrasure wall & rear doorway wall simplicity: line full side & bevel walls cleanly
         const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2;
         if (Math.abs(my - spec.coords.yFrontIn) < 0.02 || Math.abs(my - spec.coords.yRearIn) < 0.02) continue;
         for (let z = hFloor + 0.05; z + 0.10 <= hKorpus - 0.04; z += 0.24) {
@@ -462,34 +654,53 @@ export function buildLO37CModel(spec) {
       for (const p of spec.crew.positions) addSoldier1938(eqCrew, p.x, p.y, p.facing, hFloor, p.pose);
     }
 
-    // Removable roof slab
+    // Removable roof: EITHER arched corrugated steel sheet on concrete arch seal OR thin 22 cm concrete slab!
     const roofC = new MeshBuilder(1e-5);
     const roofM = new MeshBuilder(1e-5);
-    const zFillet = hTotal - rRoof;
-    for (let i = 0; i < outer.length; i++) roofC.addVerticalWall(outer[i], outer[(i + 1) % outer.length], hKorpus, zFillet);
-    addRoundedRoofLoft(roofC, spec.rawBodyOuter, spec.bodyCornerRadii, zFillet, hTotal, rRoof, 8, 4);
-    if (details.roofPins) {
-      const holeRingsCW = [];
-      const rHole = spec.pins.r + spec.pins.clearR;
-      const zSock = hKorpus + spec.pins.h + spec.pins.clearH;
-      for (const p of spec.pins.list) {
-        const rc = [];
-        for (let k = 0; k < 12; k++) { const a = (2 * Math.PI * k) / 12; rc.push([p.x + rHole * Math.cos(a), p.y + rHole * Math.sin(a)]); }
-        const rcw = ensureCW(rc);
-        holeRingsCW.push(rcw);
-        for (let k = 0; k < 12; k++) roofC.addVerticalWall(rcw[k], rcw[(k + 1) % 12], hKorpus, zSock);
-        roofC.addHorizontalCap(rc, [], zSock, false);
+
+    const addRoofBottomWithPins = (targetMb) => {
+      if (details.roofPins) {
+        const holeRingsCW = [];
+        const rHole = spec.pins.r + spec.pins.clearR;
+        const zSock = hKorpus + spec.pins.h + spec.pins.clearH;
+        for (const p of spec.pins.list) {
+          const rc = [];
+          for (let k = 0; k < 12; k++) { const a = (2 * Math.PI * k) / 12; rc.push([p.x + rHole * Math.cos(a), p.y + rHole * Math.sin(a)]); }
+          const rcw = ensureCW(rc);
+          holeRingsCW.push(rcw);
+          for (let k = 0; k < 12; k++) targetMb.addVerticalWall(rcw[k], rcw[(k + 1) % 12], hKorpus, zSock);
+          targetMb.addHorizontalCap(rc, [], zSock, false);
+        }
+        targetMb.addHorizontalCap(outer, holeRingsCW, hKorpus, false);
+      } else {
+        targetMb.addHorizontalCap(outer, [], hKorpus, false);
       }
-      roofC.addHorizontalCap(outer, holeRingsCW, hKorpus, false);
+    };
+
+    if (isCorrugated) {
+      // Base seat ring (4 cm thin flange housing female pin sockets) + concrete arch gable seal + corrugated iron arch!
+      const zSeatTop = hKorpus + 0.04;
+      for (let i = 0; i < outer.length; i++) roofC.addVerticalWall(outer[i], outer[(i + 1) % outer.length], hKorpus, zSeatTop);
+      roofC.addHorizontalCap(outer, [], zSeatTop, true);
+      addRoofBottomWithPins(roofC);
+      addConcreteArchGable(roofC, spec, zSeatTop - 0.01);
+      addCorrugatedArchRoof(roofM, spec, zSeatTop - 0.01);
     } else {
-      roofC.addHorizontalCap(outer, [], hKorpus, false);
+      const zFillet = hTotal - rRoof;
+      for (let i = 0; i < outer.length; i++) roofC.addVerticalWall(outer[i], outer[(i + 1) % outer.length], hKorpus, zFillet);
+      addRoundedRoofLoft(roofC, spec.rawBodyOuter, spec.bodyCornerRadii, zFillet, hTotal, rRoof, 6, 4);
+      addRoofBottomWithPins(roofC);
+      if (details.periscopes && spec.periscopes.length) addPeriscopesGeneric(roofM, spec.periscopes, hTotal, details.grassMound);
     }
-    if (details.periscopes) addPeriscopesGeneric(roofM, spec.periscopes, hTotal, details.grassMound);
 
     let roofGrass = null;
     if (details.grassMound) {
       roofGrass = new MeshBuilder(1e-5);
-      addRoofGrassCap(roofGrass, spec.rawBodyOuter, spec.bodyCornerRadii, hTotal, rRoof, 0.06, 0.14, 4);
+      if (isCorrugated) {
+        addArchedTurfCap(roofGrass, spec, hKorpus + 0.03);
+      } else {
+        addRoofGrassCap(roofGrass, spec.rawBodyOuter, spec.bodyCornerRadii, hTotal, rRoof, 0.04, 0.14, 4);
+      }
     }
     let mound = null;
     if (details.earthMound) {
@@ -523,8 +734,13 @@ export function buildLO37CModel(spec) {
     const roofSubs = [{ key: 'concreteRoof', color: MATERIAL_COLORS.concreteRoof, positionsMm: roofC.toPositionArray(mmPerM) }];
     if (roofM.faces.length) roofSubs.push({ key: 'metal', color: MATERIAL_COLORS.metal, positionsMm: roofM.toPositionArray(mmPerM) });
     if (roofGrass) roofSubs.push({ key: 'grass', color: MATERIAL_COLORS.grass, positionsMm: roofGrass.toPositionArray(mmPerM) });
-    parts.strecha = { label: 'Střecha (oddělávací)', mesh: roofFull, qa: roofFull.verifyManifold(), submeshes: roofSubs };
-    if (roofGrass) parts.grass = { label: 'Trávník na stropnici', mesh: roofGrass, qa: roofGrass.verifyManifold(), attachedToRoof: true, submeshes: [{ key: 'grass', color: MATERIAL_COLORS.grass, positionsMm: roofGrass.toPositionArray(mmPerM) }] };
+    parts.strecha = {
+      label: isCorrugated ? 'Střecha — vlnitý plech (oddělávací)' : 'Střecha — beton 22 cm (oddělávací)',
+      mesh: roofFull,
+      qa: roofFull.verifyManifold(),
+      submeshes: roofSubs,
+    };
+    if (roofGrass) parts.grass = { label: 'Trávník na střeše', mesh: roofGrass, qa: roofGrass.verifyManifold(), attachedToRoof: true, submeshes: [{ key: 'grass', color: MATERIAL_COLORS.grass, positionsMm: roofGrass.toPositionArray(mmPerM) }] };
     if (mound) parts.mound = { label: 'Boční zához zkosení (samostatný díl)', mesh: mound, qa: mound.verifyManifold(), submeshes: [{ key: 'grass', color: MATERIAL_COLORS.grass, positionsMm: mound.toPositionArray(mmPerM) }] };
   }
 
@@ -535,28 +751,37 @@ export function renderLO37CPlanSVG(spec) {
   const W = 760, H = 470, s = 82, cx = W / 2 - 15, cyFront = 130;
   const map = (x, y) => [cx + x * s, cyFront - y * s];
   const { wBody, wInt, dTotal, dBody, dInt, tFront, tSide, tRear, tBevel, doorOuterW } = spec.dimsM;
-  const { halfWBody, yFrontOut, yFrontIn, yRearIn, yRearBodyOut, yRearExtOut, isLeftEntr, doorCenterX, shaftWallT } = spec.coords;
+  const { halfWBody, yFrontOut, yFrontIn, yRearIn, yRearBodyOut, yRearExtOut, isLeftEntr, doorCenterX, shaftWallT, entrEdgeX } = spec.coords;
   const { embrasure, periscopes } = spec;
   const el = [];
   el.push(`<rect width="${W}" height="${H}" fill="#12161c"/>`, `<rect width="${W}" height="${H}" fill="url(#grid-plan)"/>`);
   el.push(`<text x="18" y="24" fill="#e8e6e3" font-size="13" font-weight="600" font-family="Inter, sans-serif">PŮDORYS — ${spec.name}</text>`);
-  el.push(`<text x="18" y="40" fill="#8f9aa8" font-size="10" font-family="JetBrains Mono, monospace">Měřítko 1:${spec.scaleDenom} · 1 m = ${spec.mmPerM.toFixed(2)} mm · Pramen: [Denkschrift OKH 1941 — C1/C2]</text>`);
+  el.push(`<text x="18" y="40" fill="#8f9aa8" font-size="10" font-family="JetBrains Mono, monospace">Měřítko 1:${spec.scaleDenom} · 1 m = ${spec.mmPerM.toFixed(2)} mm · Střecha: ${spec.isCorrugated ? 'obloukový vlnitý plech' : 'betonová deska 22 cm'} · [Denkschrift 1941]</text>`);
   el.push(`<text x="${cx}" y="62" text-anchor="middle" fill="#d97762" font-size="10.5" font-weight="600">▲ SMĚR PALBY (ČELNÍ STŘÍLNA 60°) ▲</text>`);
 
-  // Main concrete body + rear entrance L-wing
+  // Main concrete body + open-top rear stairwell L-wing
   el.push(`<path d="${ptsToPath(spec.bodyOuterRing, map)} ${ptsToPath(spec.roomPolyCCW, map)}" fill="url(#hatch-plan)" fill-rule="evenodd" stroke="#d9a441" stroke-width="1.8"/>`);
   el.push(`<path d="${ptsToPath(spec.entrLWallCCW, map)}" fill="url(#hatch-plan)" stroke="#d9a441" stroke-width="1.6"/>`);
   el.push(`<path d="${ptsToPath(spec.roomPolyCCW, map)}" fill="#171c24" fill-opacity="0.78" stroke="#8a95a5" stroke-width="1.1"/>`);
 
-  // 3 entrance steps
-  const stepX0 = isLeftEntr ? -halfWBody + tSide : +0.16;
-  const stepX1 = isLeftEntr ? -0.16 : +halfWBody - tSide;
-  for (let i = 1; i <= 3; i++) {
-    const xSt = stepX0 + ((stepX1 - stepX0) * i) / 3;
+  // Raised side entry sill + 4 descending concrete steps in open stairwell (matching Denkschrift C1/C2!)
+  const sillW = 0.24;
+  const sillX0 = isLeftEntr ? (entrEdgeX - sillW) : entrEdgeX;
+  const sillX1 = isLeftEntr ? entrEdgeX : (entrEdgeX + sillW);
+  const [slL, slTop] = map(sillX0, yRearBodyOut);
+  const [slR, slBot] = map(sillX1, yRearExtOut + shaftWallT);
+  el.push(`<rect x="${Math.min(slL, slR).toFixed(1)}" y="${slTop.toFixed(1)}" width="${Math.abs(slR - slL).toFixed(1)}" height="${(slBot - slTop).toFixed(1)}" fill="rgba(217,164,65,0.22)" stroke="#d9a441" stroke-width="1"/>`);
+
+  const stepX0 = isLeftEntr ? (-halfWBody + tSide) : (entrEdgeX + sillW);
+  const stepX1 = isLeftEntr ? (entrEdgeX - sillW) : (+halfWBody - tSide);
+  for (let i = 1; i <= 4; i++) {
+    const xSt = stepX0 + ((stepX1 - stepX0) * i) / 4;
     const [sx, sy0] = map(xSt, yRearExtOut + shaftWallT);
     const [, sy1] = map(xSt, yRearBodyOut);
     el.push(`<line x1="${sx.toFixed(1)}" y1="${sy0.toFixed(1)}" x2="${sx.toFixed(1)}" y2="${sy1.toFixed(1)}" stroke="#d9a441" stroke-width="1.1"/>`);
   }
+  const [stLblX, stLblY] = map((stepX0 + stepX1) / 2, yRearExtOut - 0.18);
+  el.push(`<text x="${stLblX.toFixed(1)}" y="${stLblY.toFixed(1)}" text-anchor="middle" fill="#d9a441" font-size="8.5" font-family="JetBrains Mono, monospace">otevřený vstup · 4 schody</text>`);
 
   // Frontal 60° firing cone & stepped embrasure
   const [ex, eyOut] = map(embrasure.x, yFrontOut);
@@ -568,13 +793,13 @@ export function renderLO37CPlanSVG(spec) {
   el.push(`<path d="M ${ex.toFixed(1)},${eyOut.toFixed(1)} L ${x1.toFixed(1)},${y1.toFixed(1)} A ${coneLen.toFixed(1)},${coneLen.toFixed(1)} 0 0,1 ${x2.toFixed(1)},${y2.toFixed(1)} Z" fill="rgba(107,154,196,0.10)" stroke="#6b9ac4" stroke-width="1" stroke-dasharray="4,3"/>`);
   el.push(`<text x="${ex.toFixed(1)}" y="${(y1 - 6).toFixed(1)}" text-anchor="middle" fill="#6b9ac4" font-size="9.5" font-family="JetBrains Mono, monospace">60°</text>`);
 
-  // Rear doorway
+  // Open rear passage (no door!)
   const [dL, dTop] = map(doorCenterX - doorOuterW / 2, yRearIn);
   const [dR, dBot] = map(doorCenterX + doorOuterW / 2, yRearBodyOut);
-  el.push(`<rect x="${dL.toFixed(1)}" y="${dTop.toFixed(1)}" width="${(dR - dL).toFixed(1)}" height="${(dBot - dTop).toFixed(1)}" fill="#171c24" stroke="#8a95a5" stroke-width="1"/>`);
+  el.push(`<rect x="${dL.toFixed(1)}" y="${dTop.toFixed(1)}" width="${(dR - dL).toFixed(1)}" height="${(dBot - dTop).toFixed(1)}" fill="#171c24" stroke="#8a95a5" stroke-width="1" stroke-dasharray="3,2"/>`);
 
-  // Periscope
-  if (spec.opts.details.periscopes) {
+  // Optional periscope (only on 1938 concrete-slab variant!)
+  if (spec.opts.details.periscopes && periscopes.length) {
     for (const p of periscopes) {
       const [px, py] = map(p.x, p.y);
       el.push(`<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="5" fill="none" stroke="#d9a441" stroke-width="1.2" stroke-dasharray="2,2"/>`);
@@ -586,10 +811,10 @@ export function renderLO37CPlanSVG(spec) {
   const [bL, yTop] = map(-halfWBody, yFrontOut);
   const [bR, yBotBody] = map(+halfWBody, yRearBodyOut);
   const [, yBotExt] = map(0, yRearExtOut);
-  el.push(dimLineH(bL, bR, yBotExt + 28, `šířka ${fmtDual(wBody, spec)} (interiér ${fmtM(wInt)} m)`, yBotExt));
+  el.push(dimLineH(bL, bR, yBotExt + 32, `šířka ${fmtDual(wBody, spec)} (interiér ${fmtM(wInt)} m)`, yBotExt));
   el.push(dimLineV(bR + 28, yTop, yBotBody, `tělo ${fmtM(dBody)} m`, bR, '#6b9ac4'));
   el.push(dimLineV(bR + 60, yTop, yBotExt, fmtDual(dTotal, spec), bR, '#d9a441'));
-  el.push(`<text x="18" y="${H - 14}" fill="#8f9aa8" font-size="9.5" font-family="Inter, sans-serif">Stěny: čelo ${fmtM(tFront)} · zkosení ${fmtM(tBevel)} · boky/týl ${fmtM(tSide)} m · interiér ${fmtM(wInt)}×${fmtM(dInt)} m · 1× LK vz. 26</text>`);
+  el.push(`<text x="18" y="${H - 14}" fill="#8f9aa8" font-size="9.5" font-family="Inter, sans-serif">Stěny: čelo ${fmtM(tFront)} · zkosení ${fmtM(tBevel)} · boky/týl ${fmtM(tSide)} m · bez pancéřových dveří a ventilace · 1× LK vz. 26</text>`);
 
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Půdorys ${spec.name}">${svgDefs('plan')}${el.join('\n')}</svg>`;
 }
@@ -602,13 +827,23 @@ export function renderLO37CSection1SVG(spec) {
   const el = [];
   el.push(`<rect width="${W}" height="${H}" fill="#12161c"/>`, `<rect width="${W}" height="${H}" fill="url(#grid-sec1)"/>`);
   el.push(`<text x="18" y="24" fill="#e8e6e3" font-size="13" font-weight="600" font-family="Inter, sans-serif">PODÉLNÝ ŘEZ I–I' — ${spec.name}</text>`);
-  el.push(`<text x="18" y="40" fill="#8f9aa8" font-size="10" font-family="JetBrains Mono, monospace">Světlá výška ${fmtM(hInt)} m · Podlaha ${fmtM(hFloor)} m · Strop ${fmtM(hRoof)} m (r=${Math.round(rRoof * 100)} cm)</text>`);
+  el.push(`<text x="18" y="40" fill="#8f9aa8" font-size="10" font-family="JetBrains Mono, monospace">Světlá výška ${fmtM(hInt)} m · Podlaha ${fmtM(hFloor)} m · Střecha: ${spec.isCorrugated ? 'obloukový vlnitý plech' : `betonová deska ${fmtM(hRoof)} m`}</text>`);
   el.push(`<line x1="20" y1="${yGround}" x2="${W - 20}" y2="${yGround}" stroke="#4e5968" stroke-width="1" stroke-dasharray="6,3"/>`);
 
-  const [bL, yTop] = map(-halfW, hTotal), [bR, yBot] = map(+halfW, 0), [, yFil] = map(0, hTotal - rRoof);
-  const rPx = rRoof * s;
-  const bodyPath = `M ${bL.toFixed(1)},${yBot.toFixed(1)} L ${bL.toFixed(1)},${yFil.toFixed(1)} A ${rPx.toFixed(1)},${rPx.toFixed(1)} 0 0,1 ${(bL + rPx).toFixed(1)},${yTop.toFixed(1)} L ${(bR - rPx).toFixed(1)},${yTop.toFixed(1)} A ${rPx.toFixed(1)},${rPx.toFixed(1)} 0 0,1 ${bR.toFixed(1)},${yFil.toFixed(1)} L ${bR.toFixed(1)},${yBot.toFixed(1)} Z`;
-  el.push(`<path d="${bodyPath}" fill="url(#hatch-sec1)" stroke="#d9a441" stroke-width="1.8"/>`);
+  const [bL, yTop] = map(-halfW, hTotal), [bR, yBot] = map(+halfW, 0), [, yKorp] = map(0, hKorpus);
+  if (spec.isCorrugated) {
+    // Vertical concrete walls + arched corrugated steel sheet crest
+    el.push(`<rect x="${bL.toFixed(1)}" y="${yKorp.toFixed(1)}" width="${(bR - bL).toFixed(1)}" height="${(yBot - yKorp).toFixed(1)}" fill="url(#hatch-sec1)" stroke="#d9a441" stroke-width="1.8"/>`);
+    const [ohL, yArchTop] = map(-halfW - 0.08, hTotal);
+    const [ohR, yArchBot] = map(+halfW + 0.08, hTotal - 0.09);
+    el.push(`<rect x="${bL.toFixed(1)}" y="${yArchBot.toFixed(1)}" width="${(bR - bL).toFixed(1)}" height="${(yKorp - yArchBot).toFixed(1)}" fill="url(#hatch-sec1)" stroke="#8a95a5" stroke-width="1"/>`);
+    el.push(`<rect x="${ohL.toFixed(1)}" y="${yArchTop.toFixed(1)}" width="${(ohR - ohL).toFixed(1)}" height="${(yArchBot - yArchTop).toFixed(1)}" fill="#434b54" stroke="#b8c4d0" stroke-width="1.5"/>`);
+  } else {
+    const [, yFil] = map(0, hTotal - rRoof);
+    const rPx = rRoof * s;
+    const bodyPath = `M ${bL.toFixed(1)},${yBot.toFixed(1)} L ${bL.toFixed(1)},${yFil.toFixed(1)} A ${rPx.toFixed(1)},${rPx.toFixed(1)} 0 0,1 ${(bL + rPx).toFixed(1)},${yTop.toFixed(1)} L ${(bR - rPx).toFixed(1)},${yTop.toFixed(1)} A ${rPx.toFixed(1)},${rPx.toFixed(1)} 0 0,1 ${bR.toFixed(1)},${yFil.toFixed(1)} L ${bR.toFixed(1)},${yBot.toFixed(1)} Z`;
+    el.push(`<path d="${bodyPath}" fill="url(#hatch-sec1)" stroke="#d9a441" stroke-width="1.8"/>`);
+  }
   const [iL, yCeil] = map(-halfWIn, hKorpus), [iR, yFl] = map(+halfWIn, hFloor);
   el.push(`<rect x="${iL.toFixed(1)}" y="${yCeil.toFixed(1)}" width="${(iR - iL).toFixed(1)}" height="${(yFl - yCeil).toFixed(1)}" fill="#141920" stroke="#8a95a5" stroke-width="1.1"/>`);
   if (spec.opts.mode === 'interior') el.push(`<line x1="${(bL - 10).toFixed(1)}" y1="${yCeil.toFixed(1)}" x2="${(bR + 10).toFixed(1)}" y2="${yCeil.toFixed(1)}" stroke="#e07a5f" stroke-width="1.2" stroke-dasharray="6,3"/>`);
@@ -623,22 +858,46 @@ export function renderLO37CSection1SVG(spec) {
 export function renderLO37CSection2SVG(spec) {
   const W = 760, H = 390, s = 68, xFront = 220, yGround = 304;
   const map = (yModel, z) => [xFront + (-yModel) * s, yGround - z * s];
-  const { dTotal, dBody, tFront, tRear, hFloor, hInt, hRoof, hKorpus, hTotal, rRoof, doorOuterH, doorOuterSillZ } = spec.dimsM;
-  const { yFrontIn, yRearIn, yRearBodyOut, yRearExtOut } = spec.coords;
+  const { dTotal, dBody, hFloor, hRoof, hKorpus, hTotal, rRoof, archRise, corWaves, corAmp, corThick, doorOuterH, doorOuterSillZ, entrSillH } = spec.dimsM;
+  const { yFrontOut, yFrontIn, yRearIn, yRearBodyOut, yRearExtOut, shaftWallT } = spec.coords;
   const el = [];
   el.push(`<rect width="${W}" height="${H}" fill="#12161c"/>`, `<rect width="${W}" height="${H}" fill="url(#grid-sec2)"/>`);
   el.push(`<text x="18" y="24" fill="#e8e6e3" font-size="13" font-weight="600" font-family="Inter, sans-serif">PŘÍČNÝ ŘEZ II–II' — ${spec.name}</text>`);
-  el.push(`<text x="18" y="40" fill="#8f9aa8" font-size="10" font-family="JetBrains Mono, monospace">Čelní střílna LK vz. 26 → střelecká místnost → vchod se 3 schody</text>`);
+  el.push(`<text x="18" y="40" fill="#8f9aa8" font-size="10" font-family="JetBrains Mono, monospace">Čelní střílna LK vz. 26 → střelecká místnost → otevřená vstupní šachta se 4 schody (${spec.isCorrugated ? 'vlnitý plech' : 'beton 22 cm'})</text>`);
   el.push(`<line x1="20" y1="${yGround}" x2="${W - 20}" y2="${yGround}" stroke="#4e5968" stroke-width="1" stroke-dasharray="6,3"/>`);
 
-  const [xRearBody, yTop] = map(yRearBodyOut, hTotal), [, yFil] = map(0, hTotal - rRoof);
+  const [xRearBody, yTop] = map(yRearBodyOut, hTotal);
   const [xRearExt] = map(yRearExtOut, 0);
-  const rPx = rRoof * s;
-  const bodyPath = `M ${xFront.toFixed(1)},${yGround.toFixed(1)} L ${xFront.toFixed(1)},${yFil.toFixed(1)} A ${rPx.toFixed(1)},${rPx.toFixed(1)} 0 0,1 ${(xFront + rPx).toFixed(1)},${yTop.toFixed(1)} L ${(xRearBody - rPx).toFixed(1)},${yTop.toFixed(1)} A ${rPx.toFixed(1)},${rPx.toFixed(1)} 0 0,1 ${xRearBody.toFixed(1)},${yFil.toFixed(1)} L ${xRearBody.toFixed(1)},${yGround.toFixed(1)} Z`;
-  el.push(`<path d="${bodyPath}" fill="url(#hatch-sec2)" stroke="#d9a441" stroke-width="1.8"/>`);
-  // Rear entrance L-wing silhouette
   const [, yKorp] = map(0, hKorpus), [, yFl] = map(0, hFloor);
-  el.push(`<rect x="${xRearBody.toFixed(1)}" y="${yKorp.toFixed(1)}" width="${(xRearExt - xRearBody).toFixed(1)}" height="${(yGround - yKorp).toFixed(1)}" fill="rgba(45,54,67,0.45)" stroke="#8a95a5" stroke-width="1.1" stroke-dasharray="4,2"/>`);
+
+  if (spec.isCorrugated) {
+    // Concrete vertical chamber walls + concrete arch gable + wavy arched corrugated sheet!
+    el.push(`<rect x="${xFront.toFixed(1)}" y="${yKorp.toFixed(1)}" width="${(xRearBody - xFront).toFixed(1)}" height="${(yGround - yKorp).toFixed(1)}" fill="url(#hatch-sec2)" stroke="#d9a441" stroke-width="1.8"/>`);
+    const y0 = yRearBodyOut - 0.04, y1 = yFrontOut + 0.08;
+    const waveTop = [], waveBot = [];
+    for (let i = 0; i <= 56; i++) {
+      const f = i / 56;
+      const ym = y1 - f * (y1 - y0);
+      const zA = hKorpus + archRise * 4 * f * (1 - f) + corAmp * (0.5 - 0.5 * Math.cos(2 * Math.PI * corWaves * f));
+      const [pxT, pyT] = map(ym, zA + corThick);
+      const [pxB, pyB] = map(ym, zA);
+      waveTop.push(`${pxT.toFixed(1)},${pyT.toFixed(1)}`);
+      waveBot.unshift(`${pxB.toFixed(1)},${pyB.toFixed(1)}`);
+    }
+    el.push(`<polygon points="${waveTop.join(' ')} ${waveBot.join(' ')}" fill="#434b54" stroke="#b8c4d0" stroke-width="1.3"/>`);
+  } else {
+    const [, yFil] = map(0, hTotal - rRoof);
+    const rPx = rRoof * s;
+    const bodyPath = `M ${xFront.toFixed(1)},${yGround.toFixed(1)} L ${xFront.toFixed(1)},${yFil.toFixed(1)} A ${rPx.toFixed(1)},${rPx.toFixed(1)} 0 0,1 ${(xFront + rPx).toFixed(1)},${yTop.toFixed(1)} L ${(xRearBody - rPx).toFixed(1)},${yTop.toFixed(1)} A ${rPx.toFixed(1)},${rPx.toFixed(1)} 0 0,1 ${xRearBody.toFixed(1)},${yFil.toFixed(1)} L ${xRearBody.toFixed(1)},${yGround.toFixed(1)} Z`;
+    el.push(`<path d="${bodyPath}" fill="url(#hatch-sec2)" stroke="#d9a441" stroke-width="1.8"/>`);
+  }
+
+  // Open-top rear stairwell: rear splinter shield wall + raised entry sill + open top!
+  const [xShaftIn] = map(yRearExtOut + shaftWallT, 0);
+  const [, ySill] = map(0, entrSillH);
+  el.push(`<rect x="${xRearBody.toFixed(1)}" y="${ySill.toFixed(1)}" width="${(xShaftIn - xRearBody).toFixed(1)}" height="${(yGround - ySill).toFixed(1)}" fill="rgba(45,54,67,0.45)" stroke="#8a95a5" stroke-width="1.1"/>`);
+  el.push(`<rect x="${xShaftIn.toFixed(1)}" y="${yKorp.toFixed(1)}" width="${(xRearExt - xShaftIn).toFixed(1)}" height="${(yGround - yKorp).toFixed(1)}" fill="url(#hatch-sec2)" stroke="#d9a441" stroke-width="1.5"/>`);
+  el.push(`<text x="${((xRearBody + xShaftIn) / 2).toFixed(1)}" y="${(yKorp + 16).toFixed(1)}" text-anchor="middle" fill="#d9a441" font-size="8" font-family="JetBrains Mono, monospace">otevřený vstup</text>`);
 
   const [xFIn] = map(yFrontIn, 0), [xRIn] = map(yRearIn, 0);
   el.push(`<rect x="${xFIn.toFixed(1)}" y="${yKorp.toFixed(1)}" width="${(xRIn - xFIn).toFixed(1)}" height="${(yFl - yKorp).toFixed(1)}" fill="#141920" stroke="#8a95a5" stroke-width="1.1"/>`);
@@ -646,7 +905,7 @@ export function renderLO37CSection2SVG(spec) {
   const [, yE1] = map(0, spec.embrasure.z + spec.embrasure.concreteOuterH / 2);
   const [, yE2] = map(0, spec.embrasure.z - spec.embrasure.concreteOuterH / 2);
   el.push(`<rect x="${xFront.toFixed(1)}" y="${yE1.toFixed(1)}" width="${(xFIn - xFront).toFixed(1)}" height="${(yE2 - yE1).toFixed(1)}" fill="#141920" stroke="#6b9ac4" stroke-width="1.2"/>`);
-  // Doorway cutout
+  // Open rear passage cutout (flush with floor, no door!)
   const [, yD1] = map(0, doorOuterSillZ + doorOuterH), [, yD2] = map(0, doorOuterSillZ);
   el.push(`<rect x="${xRIn.toFixed(1)}" y="${yD1.toFixed(1)}" width="${(xRearBody - xRIn).toFixed(1)}" height="${(yD2 - yD1).toFixed(1)}" fill="#141920" stroke="#e8e6e3" stroke-width="1.1"/>`);
 

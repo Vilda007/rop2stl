@@ -45,11 +45,19 @@ function addA180BottomStamp(concrete, outer, spec) {
 // WATERTIGHT 3D LOMENÝ (SLOPED TERRAIN -1.00 m) GEOMETRY ENGINE
 //   - splitMeshAtXPlanes: exact watertight triangle splitting along X = xRampLow, xRampHigh
 //   - transformMeshLomeny: volume-preserving homeomorphism (x,y,z) -> (x,y,z + zRamp(x))
-//     keeping Z = 0 flat on the print bed for support-free 3D printing!
-//   - mirrorMeshX: exact X -> -X mirror with reversed triangle winding for `lomený pravý` (lp)
+//     keeping Z = 0 flat on the print bed (flat) or lifted with bunker (stepped)
+//   - Supports BOTH ll (left -1.00 m, right ±0) AND lp (left ±0, right -1.00 m) natively
+//     WITHOUT global X-mirroring, preserving authentic R244 & R241A orientation [KST A200N_lp]!
 // ============================================================================
 function zRampAtX(x, sl) {
   if (!sl || !sl.isLomeny) return 0;
+  if (sl.isLP) {
+    // Lomený pravý (lp): vlevo (±0) je +1.00 m, vpravo (-100) je 0.00 m
+    if (x <= sl.xRampHigh) return sl.dropM;
+    if (x >= sl.xRampLow)  return 0;
+    return (sl.dropM * (sl.xRampLow - x)) / (sl.xRampLow - sl.xRampHigh);
+  }
+  // Lomený levý (ll): vlevo (-100) je 0.00 m, vpravo (±0) je +1.00 m
   if (x <= sl.xRampLow) return 0;
   if (x >= sl.xRampHigh) return sl.dropM;
   return (sl.dropM * (x - sl.xRampLow)) / (sl.xRampHigh - sl.xRampLow);
@@ -157,17 +165,6 @@ function transformMeshLomeny(mb, sl, mode = 'full', zScaleRef = 3.10) {
   return out;
 }
 
-function mirrorMeshX(mb) {
-  if (!mb || !mb.faces.length) return mb;
-  const out = new MeshBuilder(mb.eps || 1e-5);
-  for (const [a, b, c] of mb.faces) {
-    const va = mb.verts[a], vb = mb.verts[b], vc = mb.verts[c];
-    // Mirror X -> -X and reverse winding (a, c, b) to keep outward normals & positive volume!
-    out.addTri(out.addVertex(-va[0], va[1], va[2]), out.addVertex(-vc[0], vc[1], vc[2]), out.addVertex(-vb[0], vb[1], vb[2]));
-  }
-  return out;
-}
-
 function addLomenyConcreteStairs(concreteMb, spec) {
   const sl = spec.variant && spec.variant.slope;
   if (!sl || !sl.isLomeny) return;
@@ -179,41 +176,21 @@ function addLomenyConcreteStairs(concreteMb, spec) {
   const y1 = yFrontIn - (isChevron ? 0.14 : 0.01);
   if (y1 - y0 < 0.20) return;
 
-  // 4 concrete stairs (4 × 25/25 cm per KST A160Z_ll & A200N_lp) descending leftward from ±0 (1.50 m) to -100 (0.50 m)!
-  // Each step block sits cleanly in [xStepL .. xStepR] and extends down into the ramped concrete floor slab for monolithic 3D printing!
+  // 4 concrete stairs (4 × 25/25 cm per KST A160Z_ll & A200N_lp) descending along sl.stairDir (-1 ll, +1 lp)!
+  // Each step sits ABOVE the sloped floor slab (zTop = 1.50, 1.25, 1.00, 0.75 m -> 4 crisp risers down to 0.50 m at xRampLow)
+  // and extends down into the 0.50 m sloped concrete slab without ever poking below a stepped foundation!
   const stepW = sl.stairStepW; // 0.25 m
   const stepH = sl.stairStepH; // 0.25 m
-  const xStart = sl.stairStartX; // -0.825 m
-  for (let i = 0; i < 3; i++) {
-    const xR = xStart - i * stepW;
-    const xL = xR - stepW;
-    const zTop = hFloor + sl.dropM - (i + 1) * stepH; // 1.25, 1.00, 0.75 m
-    // Keep stair block strictly inside the sloped concrete floor slab so nothing ever pokes below a stepped foundation!
-    const zBot = Math.max(0.15, zTop - 0.22);
-    concreteMb.addBox(xL, y0, zBot, xR + 0.01, y1, zTop);
-  }
-}
-
-function addMirroredBottomCap(concreteMb, outerRing, spec, sl) {
-  const outerMirrored = subdivideRingAtX(
-    ensureCCW(outerRing.map(p => [-p[0], p[1]])),
-    [-sl.xRampLow, -sl.xRampHigh]
-  );
-  if (!sl.steppedBase) {
-    addA180BottomStamp(concreteMb, outerMirrored, spec);
-    return;
-  }
-  const capMb = new MeshBuilder(1e-5);
-  addA180BottomStamp(capMb, outerMirrored, spec);
-  const splitCap = splitMeshAtXPlanes(capMb, [-sl.xRampHigh, -sl.xRampLow]);
-  for (const [a, b, c] of splitCap.faces) {
-    const lift = ([x, y, z]) => [x, y, z + zRampAtX(-x, sl)];
-    const va = lift(splitCap.verts[a]), vb = lift(splitCap.verts[b]), vc = lift(splitCap.verts[c]);
-    concreteMb.addTri(
-      concreteMb.addVertex(va[0], va[1], va[2]),
-      concreteMb.addVertex(vb[0], vb[1], vb[2]),
-      concreteMb.addVertex(vc[0], vc[1], vc[2])
-    );
+  const xStart = sl.stairStartX;
+  const dir = sl.stairDir || -1;
+  for (let i = 0; i < sl.stairSteps; i++) {
+    const xA = xStart + dir * i * stepW;
+    const xB = xStart + dir * (i + 1) * stepW;
+    const xMin = Math.min(xA, xB) - (dir > 0 ? 0.01 : 0);
+    const xMax = Math.max(xA, xB) + (dir < 0 ? 0.01 : 0);
+    const zTop = hFloor + sl.dropM - i * stepH; // 1.50, 1.25, 1.00, 0.75 m (4 risers down to 0.50 m!)
+    const zBot = Math.max(0.15, zTop - 0.35);
+    concreteMb.addBox(xMin, y0, zBot, xMax, y1, zTop);
   }
 }
 
@@ -694,7 +671,11 @@ function addAuthenticVentilation(metalMb, spec) {
   const { halfWInt, yBaffleFront } = spec.coords;
   const vi = spec.ventIntake;
   const sl = spec.variant && spec.variant.slope;
-  const dzUpper = (sl && sl.isLomeny) ? sl.dropM : 0;
+  const isLom = Boolean(sl && sl.isLomeny);
+  const isLP = Boolean(sl && sl.isLP);
+  const dzUpper = isLom ? sl.dropM : 0; // Středový pilíř a R244 jsou vždy na horní úrovni ±0!
+  const dzLeft  = (isLom && isLP)  ? sl.dropM : 0;
+  const dzRight = (isLom && !isLP) ? sl.dropM : 0;
 
   // --- 1. Hand Ventilator R244 (verified directly against vent_bazos.jpg, vent_stach.jpg & a-180n.png!) ---
   // Mounted directly in front of vestibule intake pipe on central baffle front face (x = -0.19 m):
@@ -758,7 +739,7 @@ function addAuthenticVentilation(metalMb, spec) {
   // Spans almost wall-to-wall along each angled side firing wall and connects straight to the rear-bevel exhaust vent!
   for (const v of spec.exhaustVents) {
     const side = v.side; // -1 left, +1 right
-    const dzHood = side > 0 ? dzUpper : 0;
+    const dzHood = side < 0 ? dzLeft : dzRight;
     const wing = spec.variant && spec.variant.wings
       ? (side < 0 ? spec.variant.wings.left : spec.variant.wings.right)
       : { side, u: [side, 0], w: [0, -1], frontInXY: [side * halfWInt, spec.coords.yFrontIn], sideEndInXY: side < 0 ? spec.coords.leftBevelInStart : spec.coords.rightBevelInStart };
@@ -993,17 +974,19 @@ function addWallTimberLining(woodLiningMb, spec) {
       const du = (entrEmbr.innerW / 2 + 0.08) / len;
       cuts.push({ u0: u - du, u1: u + du, z0: entrEmbr.z - entrEmbr.innerH / 2 - 0.06, z1: entrEmbr.z + entrEmbr.innerH / 2 + 0.06 });
     }
-    if (Math.abs(a[0] - spec.coords.r239RoomX) < 0.02 && Math.abs(b[0] - spec.coords.r239RoomX) < 0.02) {
+    const isLP = Boolean(spec.variant && spec.variant.slope && spec.variant.slope.isLP);
+    const r239WallX = isLP ? -spec.coords.r239RoomX : +spec.coords.r239RoomX;
+    if (Math.abs(a[0] - r239WallX) < 0.02 && Math.abs(b[0] - r239WallX) < 0.02) {
       const yDoorMid = (yRearIn + yVestFront) / 2;
       const u = (yDoorMid - a[1]) / (b[1] - a[1]);
       const du = (doorInnerW / 2 + 0.06) / len;
       cuts.push({ u0: u - du, u1: u + du, z0: doorInnerSillZ - 0.05, z1: doorInnerSillZ + doorInnerH + 0.06 });
     }
-    // Cutouts on left rear bevel (grenade chute C + left exhaust vent)
+    // Cutouts on left rear bevel (left exhaust vent + grenade chute C when !isLP)
     const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2;
     if (mx < -1.1 && my < yFrontIn - 1.3 && Math.abs(a[0] - b[0]) > 0.2) {
       const dx = b[0] - a[0], dy = b[1] - a[1];
-      if (spec.opts.details.grenadeChute) {
+      if (spec.opts.details.grenadeChute && !isLP) {
         const u = ((grenadeChute.inXY[0] - a[0]) * dx + (grenadeChute.inXY[1] - a[1]) * dy) / (len * len);
         const du = (grenadeChute.r + 0.10) / len;
         cuts.push({ u0: u - du, u1: u + du, z0: grenadeChute.zIn - grenadeChute.r - 0.10, z1: grenadeChute.zIn + grenadeChute.r + 0.10 });
@@ -1013,9 +996,14 @@ function addWallTimberLining(woodLiningMb, spec) {
       const duE = (ev.r + 0.08) / len;
       cuts.push({ u0: uE - duE, u1: uE + duE, z0: ev.z - ev.r - 0.08, z1: ev.z + ev.r + 0.08 });
     }
-    // Cutout on right rear bevel (right exhaust vent)
+    // Cutouts on right rear bevel (right exhaust vent + grenade chute C when isLP!)
     if (mx > 1.1 && my < yFrontIn - 1.3 && Math.abs(a[0] - b[0]) > 0.2) {
       const dx = b[0] - a[0], dy = b[1] - a[1];
+      if (spec.opts.details.grenadeChute && isLP) {
+        const u = ((grenadeChute.inXY[0] - a[0]) * dx + (grenadeChute.inXY[1] - a[1]) * dy) / (len * len);
+        const du = (grenadeChute.r + 0.10) / len;
+        cuts.push({ u0: u - du, u1: u + du, z0: grenadeChute.zIn - grenadeChute.r - 0.10, z1: grenadeChute.zIn + grenadeChute.r + 0.10 });
+      }
       const ev = exhaustVents[1];
       const uE = ((ev.inXY[0] - a[0]) * dx + (ev.inXY[1] - a[1]) * dy) / (len * len);
       const duE = (ev.r + 0.08) / len;
@@ -1037,7 +1025,8 @@ function addCeilingTimberLining(woodLiningMb, spec) {
   const zBot = hKorpus - plankT;
 
   const angleDeg = (spec.variant && spec.variant.angleDeg) || 180;
-  if (angleDeg !== 180) {
+  const isLP = Boolean(spec.variant && spec.variant.slope && spec.variant.slope.isLP);
+  if (angleDeg !== 180 || isLP) {
     // Generalized horizontal scanline clipping against exact roomPolyCCW for ANY angled A-XXX variant!
     const room = ensureCCW(spec.roomPolyCCW);
     const clipIntervalsAtY = (y) => {
@@ -1105,12 +1094,15 @@ export function buildInteriorEquipmentGroups(spec) {
   const { halfWInt, yFrontIn, yRearIn, yBaffleFront, pierHalfW } = spec.coords;
   const sl = spec.variant && spec.variant.slope;
   const isLom = Boolean(sl && sl.isLomeny);
-  const dzUpper = isLom ? sl.dropM : 0;
+  const isLP = Boolean(sl && sl.isLP);
+  const dzUpper = isLom ? sl.dropM : 0; // Středový pilíř a vyšší místnost (±0)
+  const dzLeft  = (isLom && isLP)  ? sl.dropM : 0;
+  const dzRight = (isLom && !isLP) ? sl.dropM : 0;
   const hFloorUpper = hFloor + dzUpper;
   const z0 = hFloor - 0.005;
   const z0Upper = hFloorUpper - 0.005;
 
-  // Always include protruding circular grenade chute C pipe + poklop when chute enabled (lower left bevel)
+  // Always include protruding circular grenade chute C pipe + poklop when chute enabled (always in LOWER chamber!)
   addInteriorChutePipe(metal, spec);
 
   // Vestibule ventilator intake grille (always visible inside upper entrance!)
@@ -1120,17 +1112,22 @@ export function buildInteriorEquipmentGroups(spec) {
   if (eq.tables) {
     const wL = spec.variant && spec.variant.wings ? spec.variant.wings.left : null;
     const wR = spec.variant && spec.variant.wings ? spec.variant.wings.right : null;
-    addTK37OnLafeta(metal, woodFurniture, -1, halfWInt, yEmbrAxis, hFloor, spec.mmPerM, wL);
-    addTK37OnLafeta(metal, woodFurniture, +1, halfWInt, yEmbrAxis, hFloorUpper, spec.mmPerM, wR);
+    addTK37OnLafeta(metal, woodFurniture, -1, halfWInt, yEmbrAxis, hFloor + dzLeft, spec.mmPerM, wL);
+    addTK37OnLafeta(metal, woodFurniture, +1, halfWInt, yEmbrAxis, hFloor + dzRight, spec.mmPerM, wR);
 
     const tTop = Math.max(0.055, 0.65 / spec.mmPerM);
     const legW = Math.max(0.06, 0.65 / spec.mmPerM);
     const isChevron = spec.variant && spec.variant.frontMode === 'wings_back';
-    const sx0 = isChevron ? 0.65 : 1.05;
-    const sx1 = isChevron ? 1.18 : 1.90;
-    woodFurniture.addBox(sx0, yFrontIn - 0.44, hFloorUpper + 0.78 - tTop, sx1, yFrontIn + 0.01, hFloorUpper + 0.78);
-    woodFurniture.addBox(sx0 + 0.04, yFrontIn - 0.41, z0Upper, sx0 + 0.04 + legW, yFrontIn - 0.41 + legW, hFloorUpper + 0.78 - tTop + 0.01);
-    woodFurniture.addBox(sx1 - 0.04 - legW, yFrontIn - 0.41, z0Upper, sx1 - 0.04, yFrontIn - 0.41 + legW, hFloorUpper + 0.78 - tTop + 0.01);
+    // U lomeného čela (A-200/A-220) držíme stolek bezpečně před zlomem stěny (<= 1.10 m) s 5 mm mezerou od betonu!
+    // U lomený pravý (lp) leží sklápěcí stolek v levé vyšší (±0) místnosti [KST A200N_lp], mimo schody (+0.80..+1.80)!
+    const sxAbs0 = isChevron ? 0.62 : 1.05;
+    const sxAbs1 = isChevron ? 1.10 : 1.90;
+    const sx0 = isLP ? -sxAbs1 : sxAbs0;
+    const sx1 = isLP ? -sxAbs0 : sxAbs1;
+    const yBack = yFrontIn - 0.005;
+    woodFurniture.addBox(sx0, yBack - 0.44, hFloorUpper + 0.78 - tTop, sx1, yBack, hFloorUpper + 0.78);
+    woodFurniture.addBox(sx0 + 0.04, yBack - 0.41, z0Upper, sx0 + 0.04 + legW, yBack - 0.41 + legW, hFloorUpper + 0.78 - tTop + 0.01);
+    woodFurniture.addBox(sx1 - 0.04 - legW, yBack - 0.41, z0Upper, sx1 - 0.04, yBack - 0.41 + legW, hFloorUpper + 0.78 - tTop + 0.01);
   }
 
   // 2. Autentický ruční ventilátor R244 + půlkruhové lapače zplodin + odvod do venkovních výdechů!
@@ -1158,9 +1155,11 @@ export function buildInteriorEquipmentGroups(spec) {
       woodFurniture.addBox(-pierHalfW - 0.29, yRearIn + 0.16, z0, -pierHalfW - 0.22, yRearIn + 0.24, hFloor + 0.43);
       woodFurniture.addBox(-pierHalfW - 0.29, yBaffleFront - 0.24, z0, -pierHalfW - 0.22, yBaffleFront - 0.16, hFloor + 0.43);
     }
-    // Right room rear ammo stack (tucked under right bevel, 100% clear of R239 door swing!)
-    const rx0 = isAngled ? 1.38 : 1.58;
-    const rx1 = isAngled ? 1.80 : 2.04;
+    // Upper room rear ammo stack (tucked under upper rear bevel, 100% clear of R239 door swing!)
+    const rxAbs0 = isAngled ? 1.38 : 1.58;
+    const rxAbs1 = isAngled ? 1.80 : 2.04;
+    const rx0 = isLP ? -rxAbs1 : rxAbs0;
+    const rx1 = isLP ? -rxAbs0 : rxAbs1;
     woodFurniture.addBox(rx0, yRearIn + 0.42, z0Upper, rx1, yRearIn + 0.72, hFloorUpper + 0.32);
     woodFurniture.addBox(rx0 + 0.05, yRearIn + 0.45, hFloorUpper + 0.31, rx1 - 0.05, yRearIn + 0.69, hFloorUpper + 0.56);
   }
@@ -1170,8 +1169,8 @@ export function buildInteriorEquipmentGroups(spec) {
   if (eq.crew) {
     for (const p of (spec.crew && spec.crew.positions) || []) {
       const mb = new MeshBuilder(1e-5);
-      // In lomený mode, each soldier stands on their exact local floor elevation (-100 left vs ±0 center/right)!
-      const pZFloor = isLom ? (hFloor + (p.x < sl.stairEndX ? 0 : (p.x >= sl.stairStartX ? sl.dropM : zRampAtX(p.x, sl)))) : hFloor;
+      // In lomený mode, each soldier stands on their exact local floor elevation (-100 vs ±0 for both ll and lp)!
+      const pZFloor = isLom ? (hFloor + zRampAtX(p.x, sl)) : hFloor;
       addCzechSoldier1938(mb, p.x, p.y, p.facing, pZFloor, p.pose);
       crewParts.push({ role: p.role || 'osádka', pose: p.pose, x: p.x, y: p.y, mb });
     }
@@ -1435,11 +1434,9 @@ export function buildExteriorGroups(spec) {
     concrete.addSteppedTunnel([r0, r1], true);
   }
 
-  // Bottom cap (z = 0) with 0.5 mm Arial Black negative deboss stamp (deferred after X-mirror for lomený pravý!)
+  // Bottom cap (z = 0) with 0.5 mm Arial Black negative deboss stamp
   const slExt = spec.variant && spec.variant.slope;
-  if (!(slExt && slExt.mirrored)) {
-    addA180BottomStamp(concrete, outer, spec);
-  }
+  addA180BottomStamp(concrete, outer, spec);
 
   // Outer perimeter walls (handling rectangular openings + circular grenade chute C!)
   // Note: left rear bevel cleanly hosts BOTH grenade chute C (circular) AND left exhaust vent (rectangular flush pocket)!
@@ -1559,9 +1556,13 @@ export function buildKorpusGroups(spec) {
   const segDoorIn  = findSegmentContaining(holeVest, 0, yRearIn);
   buildThroughDoor(outerOps, segDoorOut, vestOps, segDoorIn, doorOuterW, doorOuterSillZ, doorOuterSillZ + doorOuterH);
 
+  const isLPKorp = Boolean(spec.variant && spec.variant.slope && spec.variant.slope.isLP);
   const yDoorR239 = (yRearIn + yVestFront) / 2;
-  const segR239Vest = findSegmentContaining(holeVest, +vestHalfW, yDoorR239);
-  const segR239Room = findSegmentContaining(holeRoom, +spec.coords.r239RoomX, yDoorR239);
+  // Left vestibule wall is recessed to -vestRecessX (-0.44 m) for R238 grille fold-back; right wall is +vestHalfW (+0.36 m)
+  const r239VestX = isLPKorp ? -spec.coords.vestRecessX : +vestHalfW;
+  const r239WallX = isLPKorp ? -spec.coords.r239RoomX : +spec.coords.r239RoomX;
+  const segR239Vest = findSegmentContaining(holeVest, r239VestX, yDoorR239);
+  const segR239Room = findSegmentContaining(holeRoom, r239WallX, yDoorR239);
   buildThroughDoor(vestOps, segR239Vest, roomOps, segR239Room, doorInnerW, doorInnerSillZ, doorInnerSillZ + doorInnerH);
 
   // --- 3. Asymmetric Stepped Entrance Embrasure R241A (RIGHT of baffle, DARK-GRAY steel casting!) ---
@@ -1627,11 +1628,8 @@ export function buildKorpusGroups(spec) {
   const segChuteIn = details.grenadeChute
     ? findSegmentContaining(holeRoom, grenadeChute.inXY[0], grenadeChute.inXY[1], 0.07) : null;
 
-  // Main concrete shell (bottom cap at z = 0 with 0.5 mm Arial Black negative deboss stamp; deferred after X-mirror for lp!)
-  const slKorp = spec.variant && spec.variant.slope;
-  if (!(slKorp && slKorp.mirrored)) {
-    addA180BottomStamp(concrete, outer, spec);
-  }
+  // Main concrete shell (bottom cap at z = 0 with 0.5 mm Arial Black negative deboss stamp)
+  addA180BottomStamp(concrete, outer, spec);
   concrete.addHorizontalCap(ensureCCW(spec.roomPolyCCW), [], hFloor, true);
   concrete.addHorizontalCap(ensureCCW(spec.vestibulePolyCCW), [], hFloor, true);
   concrete.addHorizontalCap(outer, [holeRoom, holeVest], hKorpus, true);
@@ -1701,11 +1699,13 @@ export function buildKorpusGroups(spec) {
     addBearingCollar(r238Pivot.x, r238Pivot.y, r238Pivot.zTop - 0.035, r238Pivot.zTop + 0.02);
     metal.addBox(r238Pivot.x - 0.015, yRearIn - 0.02, r238Pivot.zBot - 0.015, r238Pivot.x + 0.015, r238Pivot.y - rOut * 0.65, r238Pivot.zBot + 0.03);
     metal.addBox(r238Pivot.x - 0.015, yRearIn - 0.02, r238Pivot.zTop - 0.03, r238Pivot.x + 0.015, r238Pivot.y - rOut * 0.65, r238Pivot.zTop + 0.015);
-    // R239 armored door lower & upper hinge bearings + wall anchor brackets (anchored into r239RoomX doorway wall!)
+    // R239 armored door lower & upper hinge bearings + wall anchor brackets (anchored into r239WallX doorway wall!)
     addBearingCollar(r239Pivot.x, r239Pivot.y, r239Pivot.zBot - 0.02, r239Pivot.zBot + 0.035);
     addBearingCollar(r239Pivot.x, r239Pivot.y, r239Pivot.zTop - 0.035, r239Pivot.zTop + 0.02);
-    metal.addBox(spec.coords.r239RoomX - 0.02, r239Pivot.y - 0.015, r239Pivot.zBot - 0.015, r239Pivot.x - rOut * 0.65, r239Pivot.y + 0.015, r239Pivot.zBot + 0.03);
-    metal.addBox(spec.coords.r239RoomX - 0.02, r239Pivot.y - 0.015, r239Pivot.zTop - 0.03, r239Pivot.x - rOut * 0.65, r239Pivot.y + 0.015, r239Pivot.zTop + 0.015);
+    const brX0 = isLPKorp ? (r239Pivot.x + rOut * 0.65) : (r239WallX - 0.02);
+    const brX1 = isLPKorp ? (r239WallX + 0.02) : (r239Pivot.x - rOut * 0.65);
+    metal.addBox(brX0, r239Pivot.y - 0.015, r239Pivot.zBot - 0.015, brX1, r239Pivot.y + 0.015, r239Pivot.zBot + 0.03);
+    metal.addBox(brX0, r239Pivot.y - 0.015, r239Pivot.zTop - 0.03, brX1, r239Pivot.y + 0.015, r239Pivot.zTop + 0.015);
   }
 
   return { concrete, metal };
@@ -1775,23 +1775,24 @@ export function buildArticulatedDoors(spec) {
   printPlate.addLimb([fW / 2, -pivotLen * 0.45, t238 / 2], [fW / 2, 0.015, t238 / 2], pivotR, pivotR, 10);
   printPlate.addLimb([fW / 2, h238 - 0.015, t238 / 2], [fW / 2, h238 + pivotLen * 0.45, t238 / 2], pivotR, pivotR, 10);
 
-  // --- 2. Inner Gas-Tight Armored Door R239 (pancéřové dveře: pivots on LEFT jamb viewed from outside = UPPER/FRONT jamb, opens INWARD +X!) ---
+  // --- 2. Inner Gas-Tight Armored Door R239 (opens INWARD into upper ±0 room: +X for rovny/ll, -X for lp!) ---
+  const isLP = Boolean(spec.variant && spec.variant.slope && spec.variant.slope.isLP);
   const w239 = doorInnerW - 0.04;
   const h239 = doorInnerH - 0.06;
   const t239 = Math.max(0.048, barR * 2.6, pivotR * 2.1);
-  // Closed R239 hangs along -Y (angle = -PI/2), swings INWARD counter-clockwise into right room (+X) -> -PI/2 + doorRad!
-  const ang239 = -Math.PI / 2 + doorRad;
+  // Closed R239 hangs along -Y (angle = -PI/2); swings +doorRad into right room (rovny/ll) or -doorRad into left room (lp)!
+  const ang239 = isLP ? (-Math.PI / 2 - doorRad) : (-Math.PI / 2 + doorRad);
   const p239 = r239Pivot;
   const z239 = p239.zBot + 0.02;
   const plateOffX2 = w238 + 0.25; // laid neatly beside R238 on print plate!
 
   // Solid armored steel door leaf
   emitDoorBox(p239.x, p239.y, z239, ang239, plateOffX2, t239, 0, w239, -t239 / 2, +t239 / 2, 0, h239);
-  // Two armored locking lever handles (rozvory) on room-facing side (+X when closed at -PI/2 -> +ly in assembled, +z on printPlate!)
+  // Two armored locking lever handles (rozvory) on room-facing side (+ly for right room, -ly for left room!)
   for (const frac of [0.32, 0.68]) {
     const lz0 = h239 * frac - 0.025, lz1 = h239 * frac + 0.025;
     const lx0 = w239 - 0.14, lx1 = w239 - 0.04;
-    const cxL = (lx0 + lx1) / 2, cyL = +(t239 / 2 + 0.013);
+    const cxL = (lx0 + lx1) / 2, cyL = (isLP ? -1 : +1) * (t239 / 2 + 0.013);
     const cA = Math.cos(ang239), sA = Math.sin(ang239);
     assembled.addRotatedBox(p239.x + cxL * cA - cyL * sA, p239.y + cxL * sA + cyL * cA, lx1 - lx0, 0.036, ang239, z239 + lz0, z239 + lz1);
     printPlate.addBox(plateOffX2 + lx0, lz0, t239 - 0.005, plateOffX2 + lx1, lz1, t239 + 0.032);
@@ -1878,42 +1879,49 @@ function addSteppedTerrainBed(mb, spec, sl) {
   };
 
   // Watertight sloped hillside terrain bed sitting flat on Z = 0 underneath the raised upper half of a stepped-base
-  // lomený bunker: upper chamber, entrance & upper ear sit squarely on the z = 1.00 m grassy terrace while the front
-  // edge tucks seamlessly inside the front earth mound and the right/rear flanks slope naturally down to Z = 0!
+  // lomený bunker (works natively for BOTH ll [terrace on +X] and lp [terrace on -X]!):
+  const sideS = sl.isLP ? -1 : +1;
   const zTop = sl.dropM - 0.004;
   const layers = 6;
   const rings = [];
   for (let i = 0; i <= layers; i++) {
     const t = i / layers; // 0 = ground (Z=0), 1 = terrace under raised bunker (Z=0.996)
     const z = zTop * t;
-    // Left edge strictly follows the bunker's diagonal step (+0.012 m clearance so it never clips lower concrete!)
-    const xL = sl.xRampLow + 0.012 + (sl.xRampHigh - sl.xRampLow) * t;
-    // Natural hillside embankment flare on upper flank (+X) and rear (-Y): wider at Z=0, snug terrace at Z=zTop!
+    // Inner diagonal edge strictly follows the bunker's step (0.012 m clearance so it never clips lower concrete!)
+    const xStepAbs = Math.abs(sl.xRampLow) - 0.012 - (Math.abs(sl.xRampLow) - Math.abs(sl.xRampHigh)) * t;
+    const xInner = sideS * (-xStepAbs); // -1.788..-0.788 for ll; +1.788..+0.788 for lp!
+    // Natural hillside embankment flare on upper flank and rear: wider at Z=0, snug terrace at Z=zTop!
     const flare = 0.25 + 1.05 * Math.pow(1 - t, 1.15);
-    // Keep front-right corner inside the front mound base (<= halfWEars at Z=0, <= halfWEars - 0.15 at Z=zTop)
-    const xFrontR = Math.min(halfWEars - 0.06, halfWEars - 0.08 * t);
-    const xEarOut = halfWEars + flare * 0.55;
-    const xBodyOut = halfWBody + flare * 0.65;
+    const xFrontOuter = sideS * Math.min(halfWEars - 0.06, halfWEars - 0.08 * t);
+    const xEarOut = sideS * (halfWEars + flare * 0.55);
+    const xBodyOut = sideS * (halfWBody + flare * 0.65);
     const yRear = yRearOut - flare * 0.85;
     const ySideRear = yRearOut + 0.65 - flare * 0.35;
 
-    // Front edge tucks gently (+0.12 m) inside the solid front mound so slicer sees ONE continuous piece!
-    const yF0 = frontWallY(xL) + 0.10;
-    const xFMid = xKnee > xL + 0.15 && xKnee < xFrontR - 0.15 ? xKnee : (xL + xFrontR) * 0.5;
+    // Front edge tucks gently (+0.10 m) inside the solid front mound so slicer sees ONE continuous piece!
+    const yF0 = frontWallY(xInner) + 0.10;
+    const xMidCand = sideS * xKnee;
+    const xFMid = (sideS > 0 ? (xMidCand > xInner + 0.15 && xMidCand < xFrontOuter - 0.15) : (xMidCand < xInner - 0.15 && xMidCand > xFrontOuter + 0.15))
+      ? xMidCand
+      : (xInner + xFrontOuter) * 0.5;
     const yFMid = frontWallY(xFMid) + 0.10;
-    const yFR = frontWallY(xFrontR) + 0.06;
+    const yFR = frontWallY(xFrontOuter) + 0.06;
     const yEarBack = frontWallY(halfWEars - rEar * 0.5) - 0.85;
 
-    // 10-point CCW contour (exact same topology on every layer for clean lofting!)
+    const xRearMid = sideS > 0
+      ? Math.max(xInner + 0.35, halfWBody * 0.42)
+      : Math.min(xInner - 0.35, -halfWBody * 0.42);
+    const xRearKnee = sideS * (halfWBody + flare * 0.65 - 0.35);
+
     const pts = ensureCCW([
-      [xL, yRear],
-      [Math.max(xL + 0.35, halfWBody * 0.42), yRear],
-      [xBodyOut - 0.35, yRear + 0.28],
+      [xInner, yRear],
+      [xRearMid, yRear],
+      [xRearKnee, yRear + 0.28],
       [xBodyOut, ySideRear],
       [xEarOut, yEarBack],
-      [xFrontR, yFR],
+      [xFrontOuter, yFR],
       [xFMid, yFMid],
-      [xL, yF0],
+      [xInner, yF0],
     ]);
     rings.push({ z, pts });
   }
@@ -1936,8 +1944,7 @@ export function buildA180Model(spec) {
   const concreteLomMode = (sl && sl.steppedBase) ? 'full' : 'keepBottom';
   // Front mound ALWAYS starts flat on build plate Z = 0 across full width; on stepped base we also add
   // the sloped hillside terrain pedestal underneath the raised upper half of the bunker!
-  const moundLomMode    = 'scaleFromZero';
-  const mirrorIfLP = (mb) => (sl && sl.mirrored && mb ? mirrorMeshX(mb) : mb);
+  const moundLomMode = 'scaleFromZero';
   const zMoundRef = spec.opts.details.grassMound ? (spec.dimsM.hTotal + 0.135) : (spec.dimsM.hTotal - spec.dimsM.rRoof);
 
   if (spec.opts.mode === 'exterior') {
@@ -1950,13 +1957,6 @@ export function buildA180Model(spec) {
       if (g.mound) {
         g.mound = transformMeshLomeny(g.mound, sl, moundLomMode, zMoundRef);
         if (sl.steppedBase) addSteppedTerrainBed(g.mound, spec, sl);
-      }
-      if (sl.mirrored) {
-        g.concrete = mirrorMeshX(g.concrete);
-        addMirroredBottomCap(g.concrete, spec.outerRing, spec, sl);
-        g.metal = mirrorMeshX(g.metal);
-        if (g.grass) g.grass = mirrorMeshX(g.grass);
-        if (g.mound) g.mound = mirrorMeshX(g.mound);
       }
     }
     const printable = mergeAll([g.concrete, g.metal]);
@@ -2007,21 +2007,6 @@ export function buildA180Model(spec) {
       if (roofG.mound) {
         roofG.mound = transformMeshLomeny(roofG.mound, sl, moundLomMode, zMoundRef);
         if (sl.steppedBase) addSteppedTerrainBed(roofG.mound, spec, sl);
-      }
-
-      if (sl.mirrored) {
-        korpusG.concrete = mirrorMeshX(korpusG.concrete);
-        addMirroredBottomCap(korpusG.concrete, spec.outerRing, spec, sl);
-        korpusG.metal    = mirrorMeshX(korpusG.metal);
-        eq.metal         = mirrorMeshX(eq.metal);
-        eq.woodFurniture = mirrorMeshX(eq.woodFurniture);
-        eq.woodLining    = mirrorMeshX(eq.woodLining);
-        eq.crew          = mirrorMeshX(eq.crew);
-        roofG.concrete   = mirrorMeshX(roofG.concrete);
-        roofG.metal      = mirrorMeshX(roofG.metal);
-        roofG.woodLining = mirrorMeshX(roofG.woodLining);
-        if (roofG.grass) roofG.grass = mirrorMeshX(roofG.grass);
-        if (roofG.mound) roofG.mound = mirrorMeshX(roofG.mound);
       }
     }
 
@@ -2094,8 +2079,7 @@ export function buildA180Model(spec) {
     if (spec.opts.details.doorsGrille) {
       const d = buildArticulatedDoors(spec);
       if (isLom) {
-        d.assembled = mirrorIfLP(transformMeshLomeny(d.assembled, sl, 'full'));
-        if (sl.mirrored) d.printPlate = mirrorMeshX(d.printPlate);
+        d.assembled = transformMeshLomeny(d.assembled, sl, 'full');
       }
       parts.doorsGrille = {
         label: 'Funkční mříž R238 + dveře R239',

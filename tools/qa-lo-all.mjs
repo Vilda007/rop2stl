@@ -28,10 +28,12 @@ function testOne(label, spec, buildFn, svgFns) {
 const fullDet = { embrasureSteps: true, periscopes: true, roofCurb: true, roofPins: true, grassMound: true, earthMound: true };
 const fullEq  = { tables: true, ventilator: true, lining: true, crates: true, crew: true };
 
-// 1. LO vz. 37 typ C (4 configs)
+// 1. LO vz. 37 typ C (8 configs: C1/C2 × plech/beton × exterior/interior)
 for (const subVariant of ['C1', 'C2']) {
-  for (const mode of ['exterior', 'interior']) {
-    testOne(`LO37-${subVariant} ${mode}`, computeLO37CSpec({ subVariant, mode, details: fullDet, equipment: fullEq }), buildLO37CModel, [renderLO37CPlanSVG, renderLO37CSection1SVG, renderLO37CSection2SVG]);
+  for (const roofType of ['plech', 'beton']) {
+    for (const mode of ['exterior', 'interior']) {
+      testOne(`LO37-${subVariant}-${roofType} ${mode}`, computeLO37CSpec({ subVariant, roofType, mode, details: fullDet, equipment: fullEq }), buildLO37CModel, [renderLO37CPlanSVG, renderLO37CSection1SVG, renderLO37CSection2SVG]);
+    }
   }
 }
 

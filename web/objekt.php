@@ -2,7 +2,7 @@
 header("X-Powered-By:");
 $rawId = isset($_GET['id']) ? $_GET['id'] : 'a-180';
 $objId = preg_replace('/[^a-z0-9_-]/i', '', $rawId);
-if ($objId === '') {
+if ($objId === '' || $objId === 'lo37-a' || $objId === 'a-variants') {
   $objId = 'a-180';
 }
 $ogTitle = 'Karta objektu — ŘOP2STL';
@@ -271,7 +271,7 @@ $eUrl   = htmlspecialchars($ogUrl, ENT_QUOTES);
       </div>
 
       <div class="panel">
-        <h2>Varianty typu A <span class="hint">— úhel os protilehlých střílen (A-180 = naproti sobe)</span></h2>
+        <h2 id="obj-variants-heading">Varianty objektu <span class="hint">— přehled typových provedení</span></h2>
         <table class="variants" id="obj-variants"></table>
       </div>
 
@@ -298,7 +298,7 @@ openscad -o a180-h0.stl -D 'scale_denom=87' -D 'provedeni="N"' -D 'part="korpus"
 </footer>
 
 <script type="module">
-  import { initObjectPage } from './js/app-object.js?v=202612110010';
+  import { initObjectPage } from './js/app-object.js?v=202612110020';
   initObjectPage();
 </script>
 </body>

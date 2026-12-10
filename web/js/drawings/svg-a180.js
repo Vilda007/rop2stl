@@ -141,8 +141,8 @@ export function renderPlanSVG(spec) {
   const cyFront = 112 + Math.max(0, yMaxOuter) * s;
   const sl = spec.variant && spec.variant.slope;
   const isLom = Boolean(sl && sl.isLomeny);
-  const mxSign = (sl && sl.mirrored) ? -1 : 1;
-  const map = (x, y) => [cx + (mxSign * x) * s, cyFront - y * s];
+  const isLP = Boolean(sl && sl.isLP);
+  const map = (x, y) => [cx + x * s, cyFront - y * s];
 
   const { wEars, wBody, wInt, dTotal, dInt, tFront, tSide, tRear, yEmbrAxis, doorOuterW, doorInnerW } = spec.dimsM;
   const { halfWEars, halfWBody, halfWInt, yFrontOut, yFrontIn, yRearIn, yRearOut, yVestFront, yBaffleFront, yWingFront, vestHalfW, pierHalfW } = spec.coords;
@@ -171,28 +171,29 @@ export function renderPlanSVG(spec) {
   elements.push(`<path d="${dRoom}" fill="#171c24" fill-opacity="0.78" stroke="${eq.lining ? '#c9964c' : '#8a95a5'}" stroke-width="${eq.lining ? '2.4' : '1.1'}"/>`);
   elements.push(`<path d="${dVest}" fill="#171c24" fill-opacity="0.78" stroke="#8a95a5" stroke-width="1.1"/>`);
 
-  // Lomený stairs (4 × 25/25 cm) & chamber elevation labels (±0,00 vs −1,00 m)
+  // Lomený stairs (4 × 25/25 cm -> 5 riser lines along sl.stairDir) & chamber elevation labels (±0,00 vs −1,00 m)
   if (isLom) {
     const ySt0 = yWingFront + 0.03;
     const isChev = spec.variant && spec.variant.frontMode === 'wings_back';
     const ySt1 = yFrontIn - (isChev ? 0.14 : 0.03);
-    for (let i = 0; i <= 3; i++) {
-      const xStep = sl.stairStartX - i * sl.stairStepW;
+    const dir = sl.stairDir || -1;
+    for (let i = 0; i <= sl.stairSteps; i++) {
+      const xStep = sl.stairStartX + dir * i * sl.stairStepW;
       const [sx0, sy0] = map(xStep, ySt0);
       const [, sy1] = map(xStep, ySt1);
       elements.push(`<line x1="${sx0.toFixed(1)}" y1="${sy0.toFixed(1)}" x2="${sx0.toFixed(1)}" y2="${sy1.toFixed(1)}" stroke="#d9a441" stroke-width="1.2" opacity="0.85"/>`);
     }
     const yArr = (ySt0 + ySt1) / 2;
-    const [ax0, ay0] = map(sl.stairStartX + 0.05, yArr);
-    const [ax1] = map(sl.stairEndX - 0.05, yArr);
+    const [ax0, ay0] = map(sl.stairStartX - dir * 0.05, yArr);
+    const [ax1] = map(sl.stairEndX + dir * 0.05, yArr);
     const dirA = ax1 > ax0 ? 1 : -1;
     elements.push(`<line x1="${ax0.toFixed(1)}" y1="${ay0.toFixed(1)}" x2="${ax1.toFixed(1)}" y2="${ay0.toFixed(1)}" stroke="#d9a441" stroke-width="1.3"/>`);
     elements.push(`<polyline points="${(ax1 - dirA * 5).toFixed(1)},${(ay0 - 3.5).toFixed(1)} ${ax1.toFixed(1)},${ay0.toFixed(1)} ${(ax1 - dirA * 5).toFixed(1)},${(ay0 + 3.5).toFixed(1)}" fill="none" stroke="#d9a441" stroke-width="1.3"/>`);
     const [lblStX, lblStY] = map((sl.stairStartX + sl.stairEndX) / 2, ySt1 + 0.14);
     elements.push(`<text x="${lblStX.toFixed(1)}" y="${(lblStY + 3).toFixed(1)}" text-anchor="middle" fill="#d9a441" font-size="8" font-family="JetBrains Mono, monospace">4×25/25</text>`);
-    // Chamber level markers
-    const [upX, upY] = map(+1.42, yRearIn + 0.42);
-    const [loX, loY] = map(-1.42, yRearIn + 0.42);
+    // Chamber level markers (±0,00 on upper chamber, −1,00 on lower chamber)
+    const [upX, upY] = map(isLP ? -1.42 : +1.42, yRearIn + 0.42);
+    const [loX, loY] = map(isLP ? +1.42 : -1.42, yRearIn + 0.42);
     elements.push(`<text x="${upX.toFixed(1)}" y="${upY.toFixed(1)}" text-anchor="middle" fill="#7ec699" font-size="9" font-weight="600" font-family="JetBrains Mono, monospace">±0,00</text>`);
     elements.push(`<text x="${loX.toFixed(1)}" y="${loY.toFixed(1)}" text-anchor="middle" fill="#e07a5f" font-size="9" font-weight="600" font-family="JetBrains Mono, monospace">−1,00</text>`);
   }
@@ -208,7 +209,7 @@ export function renderPlanSVG(spec) {
     ];
     const [tx, ty] = map(thrXY[0], thrXY[1]);
     const coneLen = 2.55 * s;
-    const axisAng = Math.atan2(wg.u[1], mxSign * wg.u[0]);
+    const axisAng = Math.atan2(wg.u[1], wg.u[0]);
     const a1 = axisAng - Math.PI / 6;
     const a2 = axisAng + Math.PI / 6;
     const x1 = tx + coneLen * Math.cos(a1), y1 = ty - coneLen * Math.sin(a1);
@@ -253,19 +254,21 @@ export function renderPlanSVG(spec) {
   elements.push(`<line x1="${dL.toFixed(1)}" y1="${(dBot - 3).toFixed(1)}" x2="${dR.toFixed(1)}" y2="${(dBot - 3).toFixed(1)}" stroke="#d9a441" stroke-width="1.6"/>`);
   const rDoorPx = doorOuterW * s;
   const r238HingeX = dRawL, r238SwingX = dRawR;
-  elements.push(`<path d="M ${r238SwingX.toFixed(1)},${dTop.toFixed(1)} A ${rDoorPx.toFixed(1)},${rDoorPx.toFixed(1)} 0 0,${mxSign > 0 ? 0 : 1} ${r238HingeX.toFixed(1)},${(dTop - rDoorPx).toFixed(1)}" fill="none" stroke="#e8e6e3" stroke-width="0.9" stroke-dasharray="3,2"/>`);
+  elements.push(`<path d="M ${r238SwingX.toFixed(1)},${dTop.toFixed(1)} A ${rDoorPx.toFixed(1)},${rDoorPx.toFixed(1)} 0 0,0 ${r238HingeX.toFixed(1)},${(dTop - rDoorPx).toFixed(1)}" fill="none" stroke="#e8e6e3" stroke-width="0.9" stroke-dasharray="3,2"/>`);
   elements.push(`<line x1="${r238HingeX.toFixed(1)}" y1="${dTop.toFixed(1)}" x2="${r238HingeX.toFixed(1)}" y2="${(dTop - rDoorPx).toFixed(1)}" stroke="#e8e6e3" stroke-width="1.4"/>`);
 
-  // Inner armored door R239 (thin wall vestHalfW..r239RoomX, opening INWARD into upper chamber!)
+  // Inner armored door R239 (left for lp from -vestRecessX..-r239RoomX, right for rovny/ll from +vestHalfW..+r239RoomX)
   const yDoorMid = (yRearIn + yVestFront) / 2;
-  const [r239RawL, r239Top] = map(vestHalfW, yDoorMid + doorInnerW / 2);
-  const [r239RawR, r239Bot] = map(spec.coords.r239RoomX, yDoorMid - doorInnerW / 2);
+  const doorSign = isLP ? -1 : +1;
+  const xVestDoor = isLP ? -spec.coords.vestRecessX : +vestHalfW;
+  const [r239RawL, r239Top] = map(xVestDoor, yDoorMid + doorInnerW / 2);
+  const [r239RawR, r239Bot] = map(doorSign * spec.coords.r239RoomX, yDoorMid - doorInnerW / 2);
   const r239MinX = Math.min(r239RawL, r239RawR);
   elements.push(`<rect x="${r239MinX.toFixed(1)}" y="${r239Top.toFixed(1)}" width="${Math.abs(r239RawR - r239RawL).toFixed(1)}" height="${(r239Bot - r239Top).toFixed(1)}" fill="#171c24" stroke="#8a95a5" stroke-width="1"/>`);
-  elements.push(`<line x1="${(r239RawL + 2 * mxSign).toFixed(1)}" y1="${r239Top.toFixed(1)}" x2="${(r239RawL + 2 * mxSign).toFixed(1)}" y2="${r239Bot.toFixed(1)}" stroke="#d9a441" stroke-width="1.4"/>`);
+  elements.push(`<line x1="${(r239RawL + 2 * doorSign).toFixed(1)}" y1="${r239Top.toFixed(1)}" x2="${(r239RawL + 2 * doorSign).toFixed(1)}" y2="${r239Bot.toFixed(1)}" stroke="#d9a441" stroke-width="1.4"/>`);
   const rInnerPx = doorInnerW * s;
-  elements.push(`<line x1="${r239RawR.toFixed(1)}" y1="${r239Top.toFixed(1)}" x2="${(r239RawR + mxSign * rInnerPx).toFixed(1)}" y2="${r239Top.toFixed(1)}" stroke="#e8e6e3" stroke-width="1.3"/>`);
-  elements.push(`<path d="M ${r239RawR.toFixed(1)},${r239Bot.toFixed(1)} A ${rInnerPx.toFixed(1)},${rInnerPx.toFixed(1)} 0 0,${mxSign > 0 ? 0 : 1} ${(r239RawR + mxSign * rInnerPx).toFixed(1)},${r239Top.toFixed(1)}" fill="none" stroke="#e8e6e3" stroke-width="0.8" stroke-dasharray="3,2"/>`);
+  elements.push(`<line x1="${r239RawR.toFixed(1)}" y1="${r239Top.toFixed(1)}" x2="${(r239RawR + doorSign * rInnerPx).toFixed(1)}" y2="${r239Top.toFixed(1)}" stroke="#e8e6e3" stroke-width="1.3"/>`);
+  elements.push(`<path d="M ${r239RawR.toFixed(1)},${r239Bot.toFixed(1)} A ${rInnerPx.toFixed(1)},${rInnerPx.toFixed(1)} 0 0,${isLP ? 1 : 0} ${(r239RawR + doorSign * rInnerPx).toFixed(1)},${r239Top.toFixed(1)}" fill="none" stroke="#e8e6e3" stroke-width="0.8" stroke-dasharray="3,2"/>`);
 
   // Truly ASYMMETRIC stepped entrance embrasure R241A (RIGHT of baffle: right cheek straight, left cheek widely stepped!)
   const bafT = Math.abs(yBaffleFront - yVestFront);
@@ -312,8 +315,8 @@ export function renderPlanSVG(spec) {
     const tipY = ciY + (dy / dl) * (grenadeChute.protrudeIn * s);
     elements.push(`<line x1="${coX.toFixed(1)}" y1="${coY.toFixed(1)}" x2="${tipX.toFixed(1)}" y2="${tipY.toFixed(1)}" stroke="#e07a5f" stroke-width="5" stroke-linecap="round"/>`);
     elements.push(`<circle cx="${tipX.toFixed(1)}" cy="${tipY.toFixed(1)}" r="4.5" fill="#434b54" stroke="#e07a5f" stroke-width="1.2"/>`);
-    const chAnchor = mxSign > 0 ? 'end' : 'start';
-    elements.push(`<text x="${(coX - 18 * mxSign).toFixed(1)}" y="${(coY + 14).toFixed(1)}" text-anchor="${chAnchor}" fill="#e07a5f" font-size="9" font-family="JetBrains Mono, monospace">skluz C (Ø16 + poklop)</text>`);
+    const chAnchor = isLP ? 'start' : 'end';
+    elements.push(`<text x="${(coX + (isLP ? +18 : -18)).toFixed(1)}" y="${(coY + 14).toFixed(1)}" text-anchor="${chAnchor}" fill="#e07a5f" font-size="9" font-family="JetBrains Mono, monospace">skluz C (Ø16 + poklop)</text>`);
   }
 
   // 4 Alignment pins (čepy) shown in perimeter walls when interior + roofPins enabled
@@ -377,9 +380,15 @@ export function renderPlanSVG(spec) {
       }
     }
     if (eq.crates) {
+      const isAngled = angleDeg !== 180;
+      const fx0 = isAngled ? -1.45 : -2.22;
+      const fx1 = isAngled ? -1.05 : -1.78;
+      const fyShift = (spec.variant && spec.variant.frontMode === 'wings_back') ? -0.18 : 0;
+      const rxAbs0 = isAngled ? 1.38 : 1.58;
+      const rxAbs1 = isAngled ? 1.80 : 2.04;
       const crateList = isLom
-        ? [[1.58, yRearIn + 0.42, 2.04, yRearIn + 0.72]]
-        : [[-1.72, yRearIn + 0.26, -1.24, yRearIn + 0.56], [-2.22, yFrontIn - 0.40, -1.78, yFrontIn - 0.08], [1.58, yRearIn + 0.42, 2.04, yRearIn + 0.72]];
+        ? (isLP ? [[-rxAbs1, yRearIn + 0.42, -rxAbs0, yRearIn + 0.72]] : [[rxAbs0, yRearIn + 0.42, rxAbs1, yRearIn + 0.72]])
+        : [[-1.62, yRearIn + 0.26, -1.16, yRearIn + 0.56], [fx0, yFrontIn - 0.40 + fyShift, fx1, yFrontIn - 0.08 + fyShift], [rxAbs0, yRearIn + 0.42, rxAbs1, yRearIn + 0.72]];
       for (const [x0, y0, x1, y1] of crateList) {
         const [bx1, by1] = map(x0, y1);
         const [bx2, by2] = map(x1, y0);
@@ -475,9 +484,10 @@ export function renderSection1SVG(spec) {
   elements.push(`<rect width="${W}" height="${H}" fill="#12161c"/>`);
   elements.push(`<rect width="${W}" height="${H}" fill="url(#grid-sec1)"/>`);
 
-  elements.push(`<text x="18" y="24" fill="#e8e6e3" font-size="13" font-weight="600" font-family="Inter, system-ui, sans-serif">PODÉLNÝ ŘEZ I–I' — ${spec.name}</text>`);
   const secAng = (spec.variant && spec.variant.angleDeg) || 180;
-  elements.push(`<text x="18" y="40" fill="#8f9aa8" font-size="10" font-family="JetBrains Mono, monospace">Řez osou střílen (${secAng}°) · Obruba stropu 1:3 · Polokulové periskopy R246 · [KST A140Z_rezy.pdf]</text>`);
+  const secTitle = secAng !== 180 ? `LOMENÝ PODÉLNÝ ŘEZ I–I' OSAMI STŘÍLEN` : `PODÉLNÝ ŘEZ I–I'`;
+  elements.push(`<text x="18" y="24" fill="#e8e6e3" font-size="13" font-weight="600" font-family="Inter, system-ui, sans-serif">${secTitle} — ${spec.name}</text>`);
+  elements.push(`<text x="18" y="40" fill="#8f9aa8" font-size="10" font-family="JetBrains Mono, monospace">Řez osami střílen (${secAng}°) · Obruba stropu 1:3 · Polokulové periskopy R246 · [KST A140Z_rezy.pdf]</text>`);
 
   elements.push(`<line x1="20" y1="${yGround}" x2="${W - 20}" y2="${yGround}" stroke="#4e5968" stroke-width="1" stroke-dasharray="6,3"/>`);
 
@@ -619,8 +629,10 @@ function renderSection1LomenySVG(spec, sl) {
   const s = 46;
   const cx = W / 2 - 14;
   const yGround = 322;
-  const mxSign = sl.mirrored ? -1 : 1;
-  const map = (x, z) => [cx + (mxSign * x) * s, yGround - z * s];
+  const isLP = Boolean(sl.isLP);
+  const lowSign  = isLP ? +1 : -1; // Nižší místnost (-1,00 m): vpravo pro lp, vlevo pro ll
+  const highSign = -lowSign;       // Vyšší místnost (±0,00 m): vlevo pro lp, vpravo pro ll
+  const map = (x, z) => [cx + x * s, yGround - z * s];
 
   const { wEars, wBody, wInt, hFloor, hInt, hRoof, hKorpus, hTotal, rRoof, zEmbrAxis, tSide } = spec.dimsM;
   const { halfWEars, halfWBody, halfWInt, pierHalfW, vestHalfW } = spec.coords;
@@ -631,6 +643,11 @@ function renderSection1LomenySVG(spec, sl) {
   const hTotalMax = hTotal + drop;
 
   const dzAt = (x) => {
+    if (isLP) {
+      if (x <= sl.xRampHigh) return drop;
+      if (x >= sl.xRampLow)  return 0;
+      return drop * (sl.xRampLow - x) / (sl.xRampLow - sl.xRampHigh);
+    }
     if (x <= sl.xRampLow) return 0;
     if (x >= sl.xRampHigh) return drop;
     return drop * (x - sl.xRampLow) / (sl.xRampHigh - sl.xRampLow);
@@ -641,29 +658,30 @@ function renderSection1LomenySVG(spec, sl) {
   elements.push(`<rect width="${W}" height="${H}" fill="url(#grid-sec1)"/>`);
 
   const secAng = (spec.variant && spec.variant.angleDeg) || 180;
-  elements.push(`<text x="18" y="24" fill="#e8e6e3" font-size="13" font-weight="600" font-family="Inter, system-ui, sans-serif">PODÉLNÝ ŘEZ I–I' — ${spec.name} · ${sl.label} (${sl.baseLabel})</text>`);
+  const secTitle = secAng !== 180 ? `LOMENÝ PODÉLNÝ ŘEZ I–I' OSAMI STŘÍLEN` : `PODÉLNÝ ŘEZ I–I'`;
+  elements.push(`<text x="18" y="24" fill="#e8e6e3" font-size="13" font-weight="600" font-family="Inter, system-ui, sans-serif">${secTitle} — ${spec.name} (${sl.baseLabel})</text>`);
   elements.push(`<text x="18" y="40" fill="#8f9aa8" font-size="10" font-family="JetBrains Mono, monospace">Svahová varianta (${secAng}°) · Výškový skok −1,00 m · 4 schody 25/25 cm · [KST A160Z_ll / A200N_lp]</text>`);
 
   // Model flat base line Z = 0 + natural terrain slope indicator
   elements.push(`<line x1="20" y1="${yGround}" x2="${W - 20}" y2="${yGround}" stroke="#4e5968" stroke-width="1" stroke-dasharray="6,3"/>`);
-  const [trL, trLY] = map(-halfWEars - 0.65, 0.04);
+  const [trL, trLY]   = map(lowSign  * (halfWEars + 0.65), 0.04);
   const [trM1, trM1Y] = map(sl.xRampLow, 0.04);
   const [trM2, trM2Y] = map(sl.xRampHigh, drop + 0.04);
-  const [trR, trRY] = map(+halfWEars + 0.65, drop + 0.04);
+  const [trR, trRY]   = map(highSign * (halfWEars + 0.65), drop + 0.04);
   elements.push(`<polyline points="${trL.toFixed(1)},${trLY.toFixed(1)} ${trM1.toFixed(1)},${trM1Y.toFixed(1)} ${trM2.toFixed(1)},${trM2Y.toFixed(1)} ${trR.toFixed(1)},${trRY.toFixed(1)}" fill="none" stroke="#6ea354" stroke-width="1.1" stroke-dasharray="4,3" opacity="0.7"/>`);
 
   // Stepped protective ears behind cut plane (stepped foundation vs unified flat Z=0 base!)
   const earPoly = [
-    [-halfWEars, 0],
-    [-halfWEars, hTotal - rRoof],
-    [-halfWEars + rRoof, hTotal],
+    [lowSign * halfWEars, 0],
+    [lowSign * halfWEars, hTotal - rRoof],
+    [lowSign * (halfWEars - rRoof), hTotal],
     [sl.xRampLow, hTotal],
     [sl.xRampHigh, hTotalMax],
-    [+halfWEars - rRoof, hTotalMax],
-    [+halfWEars, hTotalMax - rRoof],
+    [highSign * (halfWEars - rRoof), hTotalMax],
+    [highSign * halfWEars, hTotalMax - rRoof],
     ...(sl.steppedBase
-      ? [[+halfWEars, drop], [sl.xRampHigh, drop], [sl.xRampLow, 0]]
-      : [[+halfWEars, 0]]),
+      ? [[highSign * halfWEars, drop], [sl.xRampHigh, drop], [sl.xRampLow, 0]]
+      : [[highSign * halfWEars, 0]]),
   ];
   elements.push(`<path d="${ptsToPath(earPoly, map)}" fill="#1a2029" stroke="#536070" stroke-width="1.2" stroke-dasharray="5,3"/>`);
 
@@ -671,16 +689,16 @@ function renderSection1LomenySVG(spec, sl) {
   if (det.grassMound) {
     const zBas = det.roofCurb ? (hTotal - curb.drop) : hTotal;
     const gPts = [
-      [-halfWBody + rRoof + curb.rimW, hTotal],
-      [-halfWBody + rRoof + 0.35, hTotal + 0.14],
+      [lowSign * (halfWBody - rRoof - curb.rimW), hTotal],
+      [lowSign * (halfWBody - rRoof - 0.35), hTotal + 0.14],
       [sl.xRampLow, hTotal + 0.14],
       [sl.xRampHigh, hTotalMax + 0.14],
-      [+halfWBody - rRoof - 0.35, hTotalMax + 0.14],
-      [+halfWBody - rRoof - curb.rimW, hTotalMax],
-      [+halfWBody - rRoof - curb.rimW - curb.slopeRun, zBas + drop],
+      [highSign * (halfWBody - rRoof - 0.35), hTotalMax + 0.14],
+      [highSign * (halfWBody - rRoof - curb.rimW), hTotalMax],
+      [highSign * (halfWBody - rRoof - curb.rimW - curb.slopeRun), zBas + drop],
       [sl.xRampHigh, zBas + drop],
       [sl.xRampLow, zBas],
-      [-halfWBody + rRoof + curb.rimW + curb.slopeRun, zBas],
+      [lowSign * (halfWBody - rRoof - curb.rimW - curb.slopeRun), zBas],
     ];
     elements.push(`<path d="${ptsToPath(gPts, map)}" fill="rgba(110,163,84,0.42)" stroke="#6ea354" stroke-width="1.5"/>`);
   }
@@ -688,50 +706,51 @@ function renderSection1LomenySVG(spec, sl) {
   // Main cut concrete stepped profile
   const zBasLow = det.roofCurb ? (hTotal - curb.drop) : hTotal;
   const bodyPoly = [
-    [-halfWBody, 0],
-    [-halfWBody, hTotal - rRoof],
-    [-halfWBody + rRoof * 0.30, hTotal - rRoof * 0.30],
-    [-halfWBody + rRoof, hTotal],
+    [lowSign * halfWBody, 0],
+    [lowSign * halfWBody, hTotal - rRoof],
+    [lowSign * (halfWBody - rRoof * 0.30), hTotal - rRoof * 0.30],
+    [lowSign * (halfWBody - rRoof), hTotal],
   ];
   if (det.roofCurb) {
-    bodyPoly.push([-halfWBody + rRoof + curb.rimW, hTotal]);
-    bodyPoly.push([-halfWBody + rRoof + curb.rimW + curb.slopeRun, zBasLow]);
+    bodyPoly.push([lowSign * (halfWBody - rRoof - curb.rimW), hTotal]);
+    bodyPoly.push([lowSign * (halfWBody - rRoof - curb.rimW - curb.slopeRun), zBasLow]);
     bodyPoly.push([sl.xRampLow, zBasLow]);
     bodyPoly.push([sl.xRampHigh, zBasLow + drop]);
-    bodyPoly.push([+halfWBody - rRoof - curb.rimW - curb.slopeRun, zBasLow + drop]);
-    bodyPoly.push([+halfWBody - rRoof - curb.rimW, hTotalMax]);
+    bodyPoly.push([highSign * (halfWBody - rRoof - curb.rimW - curb.slopeRun), zBasLow + drop]);
+    bodyPoly.push([highSign * (halfWBody - rRoof - curb.rimW), hTotalMax]);
   } else {
     bodyPoly.push([sl.xRampLow, hTotal]);
     bodyPoly.push([sl.xRampHigh, hTotalMax]);
   }
-  bodyPoly.push([+halfWBody - rRoof, hTotalMax]);
-  bodyPoly.push([+halfWBody - rRoof * 0.30, hTotalMax - rRoof * 0.30]);
-  bodyPoly.push([+halfWBody, hTotalMax - rRoof]);
+  bodyPoly.push([highSign * (halfWBody - rRoof), hTotalMax]);
+  bodyPoly.push([highSign * (halfWBody - rRoof * 0.30), hTotalMax - rRoof * 0.30]);
+  bodyPoly.push([highSign * halfWBody, hTotalMax - rRoof]);
   if (sl.steppedBase) {
-    bodyPoly.push([+halfWBody, drop]);
+    bodyPoly.push([highSign * halfWBody, drop]);
     bodyPoly.push([sl.xRampHigh, drop]);
     bodyPoly.push([sl.xRampLow, 0]);
   } else {
-    bodyPoly.push([+halfWBody, 0]);
+    bodyPoly.push([highSign * halfWBody, 0]);
   }
   elements.push(`<path d="${ptsToPath(bodyPoly, map)}" fill="url(#hatch-sec1)" stroke="#d9a441" stroke-width="1.8" stroke-linejoin="round"/>`);
 
-  // Stepped interior room cavity + 4 concrete stairs (4 × 25/25 cm)
+  // Stepped interior room cavity + 4 concrete stairs (4 × 25/25 cm descending along sl.stairDir)
+  const dir = sl.stairDir || -1;
   const roomSec = [
-    [-halfWInt, hFloor],
-    [-halfWInt, hKorpus],
+    [lowSign * halfWInt, hFloor],
+    [lowSign * halfWInt, hKorpus],
     [sl.xRampLow, hKorpus],
     [sl.xRampHigh, hKorpus + drop],
-    [+halfWInt, hKorpus + drop],
-    [+halfWInt, hFloor + drop],
+    [highSign * halfWInt, hKorpus + drop],
+    [highSign * halfWInt, hFloor + drop],
     [sl.stairStartX, hFloor + drop],
   ];
-  for (let i = 0; i < 4; i++) {
-    const xR = sl.stairStartX - i * sl.stairStepW;
-    const xL = xR - sl.stairStepW;
+  for (let i = 0; i < sl.stairSteps; i++) {
+    const xA = sl.stairStartX + dir * i * sl.stairStepW;
+    const xB = sl.stairStartX + dir * (i + 1) * sl.stairStepW;
     const zNext = hFloor + drop - (i + 1) * sl.stairStepH;
-    roomSec.push([xR, zNext]);
-    roomSec.push([xL, zNext]);
+    roomSec.push([xA, zNext]);
+    roomSec.push([xB, zNext]);
   }
   elements.push(`<path d="${ptsToPath(roomSec, map)}" fill="#141920" stroke="${spec.opts.mode === 'interior' && eq.lining ? '#c9964c' : '#8a95a5'}" stroke-width="${spec.opts.mode === 'interior' && eq.lining ? '2.4' : '1.1'}"/>`);
 
@@ -746,17 +765,17 @@ function renderSection1LomenySVG(spec, sl) {
   // Removable stepped roof separation line
   if (spec.opts.mode === 'interior') {
     const sepPts = [
-      map(-halfWEars - 0.12, hKorpus),
+      map(lowSign * (halfWEars + 0.12), hKorpus),
       map(sl.xRampLow, hKorpus),
       map(sl.xRampHigh, hKorpus + drop),
-      map(+halfWEars + 0.12, hKorpus + drop),
+      map(highSign * (halfWEars + 0.12), hKorpus + drop),
     ].map(p => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ');
     elements.push(`<polyline points="${sepPts}" fill="none" stroke="#e07a5f" stroke-width="1.2" stroke-dasharray="6,3"/>`);
   }
 
   // Both stepped 5-step main embrasures R245 (lower at zEmbrAxis, upper at zEmbrAxis + drop!)
   for (const side of [-1, +1]) {
-    const zAxis = zEmbrAxis + (side > 0 ? drop : 0);
+    const zAxis = zEmbrAxis + (side === highSign ? drop : 0);
     const poly = steppedCutoutPts(side * halfWBody, side * halfWInt, zAxis, embrasure.steps, embrasure.innerH, side, true);
     elements.push(`<path d="${ptsToPath(poly, map)}" fill="#12161c" stroke="#6b9ac4" stroke-width="1.1"/>`);
     const [a0x, aY] = map(side * (halfWEars + 0.35), zAxis);
@@ -765,8 +784,8 @@ function renderSection1LomenySVG(spec, sl) {
   }
 
   // Elevation labels (±0,00 and −1,00 m) + stairs callout
-  const [lbLoX, lbLoY] = map(-halfWInt + 0.55, hFloor + 0.28);
-  const [lbUpX, lbUpY] = map(+halfWInt - 0.55, hFloor + drop + 0.28);
+  const [lbLoX, lbLoY] = map(lowSign * (halfWInt - 0.55), hFloor + 0.28);
+  const [lbUpX, lbUpY] = map(highSign * (halfWInt - 0.55), hFloor + drop + 0.28);
   elements.push(`<text x="${lbLoX.toFixed(1)}" y="${lbLoY.toFixed(1)}" text-anchor="middle" fill="#e07a5f" font-size="9.5" font-weight="600" font-family="JetBrains Mono, monospace">−1,00 m</text>`);
   elements.push(`<text x="${lbUpX.toFixed(1)}" y="${lbUpY.toFixed(1)}" text-anchor="middle" fill="#7ec699" font-size="9.5" font-weight="600" font-family="JetBrains Mono, monospace">±0,00</text>`);
   const [stLX, stLY] = map((sl.stairStartX + sl.stairEndX) / 2, hFloor + drop * 0.45 - 0.35);
@@ -790,7 +809,7 @@ function renderSection1LomenySVG(spec, sl) {
   // Optional stepped interior tables & fume extractor hoods
   if (spec.opts.mode === 'interior') {
     for (const side of [-1, +1]) {
-      const hFl = hFloor + (side > 0 ? drop : 0);
+      const hFl = hFloor + (side === highSign ? drop : 0);
       if (eq.tables) {
         const xA = side > 0 ? halfWInt - 0.56 : -halfWInt;
         const xB = side > 0 ? halfWInt : -halfWInt + 0.56;

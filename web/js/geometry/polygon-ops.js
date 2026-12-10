@@ -192,11 +192,12 @@ function bridgeHole(outer, hole) {
   const n = outer.length;
   for (let i = 0; i < n; i++) {
     const a = outer[i], b = outer[(i + 1) % n];
-    // For CCW outer, a rightward ray escaping interior crosses edges going upward (a.y <= my < b.y) or crossing my
-    if ((a[1] <= my && b[1] > my) || (b[1] <= my && a[1] > my)) {
+    // For CCW outer, a rightward ray escaping interior ONLY crosses edges going UPWARD (a.y <= my < b.y)!
+    // Testing downward edges as well would falsely hit the reverse half of an existing zero-width hole bridge.
+    if (a[1] <= my && b[1] > my) {
       const t = (my - a[1]) / (b[1] - a[1]);
       const ix = a[0] + t * (b[0] - a[0]);
-      if (ix >= mx - 1e-9 && ix < bestX) {
+      if (ix >= mx - 1e-9 && ix < bestX - 1e-11) {
         bestX = ix;
         bestEdgeIdx = i;
       }
@@ -213,8 +214,10 @@ function bridgeHole(outer, hole) {
   }
 
   const ea = outer[bestEdgeIdx], eb = outer[(bestEdgeIdx + 1) % n];
-  // Candidate visible vertex P = endpoint of edge with larger x
-  let pIdx = ea[0] >= eb[0] ? bestEdgeIdx : (bestEdgeIdx + 1) % n;
+  // Candidate visible vertex P = endpoint of edge with larger x (tie-break vertical edges by closer Y)
+  let pIdx = Math.abs(ea[0] - eb[0]) < 1e-9
+    ? (Math.abs(ea[1] - my) <= Math.abs(eb[1] - my) ? bestEdgeIdx : (bestEdgeIdx + 1) % n)
+    : (ea[0] > eb[0] ? bestEdgeIdx : (bestEdgeIdx + 1) % n);
   const [px, py] = outer[pIdx];
 
   // Check if any reflex vertex of outer lies strictly inside triangle (M, I, P)

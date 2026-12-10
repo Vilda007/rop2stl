@@ -8,8 +8,8 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
 
-import { SCALE_PRESETS, DEFAULT_OPTIONS } from './geometry/lo37-a.js?v=202612110010';
-import { getEngine } from './engines/registry.js?v=202612110010';
+import { SCALE_PRESETS, DEFAULT_OPTIONS } from './geometry/lo37-a.js?v=202612110020';
+import { getEngine } from './engines/registry.js?v=202612110020';
 import { meshToBinarySTL, triggerDownload } from './mesh/stl-exporter.js';
 
 const STORAGE_KEY = 'rop2stl_custom_objects_v1';
@@ -37,7 +37,8 @@ async function loadObjectData(id) {
 
 export async function initObjectPage({ fullscreenViewer = false } = {}) {
   const qp = new URLSearchParams(location.search);
-  const id = qp.get('id') || 'a-180';
+  const rawId = qp.get('id') || 'a-180';
+  const id = (rawId === 'lo37-a' || rawId === 'a-variants') ? 'a-180' : rawId;
 
   // ==== ROP DIAG — dočasná diagnostika mobilního 3D (?) (?diag=1) ====
   if (qp.get('diag') === '1') {
@@ -78,34 +79,118 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
 
   // All LO vz. 37 typ A variants (A-120..A-220) now render full angled 3D geometry + synchronized CAD SVG from SSOT lo37-a.js.
 
-  // Helper: fill static header / metadata (re-used when switching A-120..A-220 live!)
-  function applyObjectMetadata(data) {
+  let baseObjData = objData;
+
+  // Helper: fill static header / metadata + dynamic adaptation for active variant/resistance/slope/roof!
+  function applyObjectMetadata(data, spec = null) {
     if (fullscreenViewer || !data) return;
-    document.title = `${data.title} — ŘOP2STL`;
-    setText('obj-title', data.title);
-    setText('obj-subtitle', data.subtitle || '');
-    setText('obj-crumb', data.title);
-    setText('obj-desc', data.desc || '');
+    let title = data.title || '';
+    let subtitle = data.subtitle || '';
+    let desc = data.desc || '';
+    let tags = Array.isArray(data.tags) ? data.tags.slice() : [];
+    let specs = Array.isArray(data.specs) ? data.specs.slice() : [];
+
+    if (spec) {
+      const m = spec.dimsM;
+      if (engine && engine.id === 'lo37-a') {
+        const ang = (spec.variant && spec.variant.angleDeg) || 180;
+        const provLabel = spec.isZ ? 'zesílený Z' : 'normální N';
+        const sl = spec.variant && spec.variant.slope;
+        const isLom = Boolean(sl && sl.isLomeny);
+        const code = `A-${ang}${spec.isZ ? 'Z' : 'N'}${isLom ? ` ${sl.shortCode}` : ''}`;
+        title = `LO vz. 37 — typ ${code}`;
+        const beta = (spec.variant && spec.variant.betaDeg) || 0;
+        const tiltTxt = beta > 0 ? `+${beta}° vpřed` : (beta < 0 ? `${beta}° vzad` : 'v přímce 180°');
+        subtitle = `Oboustranný řopík · osy střílen ${ang}° (${tiltTxt}) · ${provLabel}` +
+          (isLom ? ` · ${sl.label} (−1,00 m · ${sl.baseLabel})` : ' · rovný');
+
+        const wallNote = spec.isZ
+          ? 'Zesílené provedení (Z): čelní stěna 120 cm, boční a týlní stěny 80 cm, stropnice 100 cm (zaoblení r = 60 cm).'
+          : 'Normální provedení (N): čelní stěna 80 cm, boční stěny 60 cm, týlní stěna 50 cm, stropnice 60 cm (zaoblení r = 40 cm).';
+        let slopeNote = '';
+        if (isLom) {
+          const dirTxt = sl.isLP
+            ? 'Lomený pravý (lp) do svahu: pravá střelecká místnost je snížena o −1,00 m (4 schody 25/25 cm, granátový skluz vpravo), zatímco levá místnost a vchod leží na horní úrovni ±0,00; pancéřové dveře R239 se otevírají doleva a středový pilíř s R241A a ventilátorem R244 zůstává v původní nezrcadlené orientaci (KST A200N_lp).'
+            : 'Lomený levý (ll) do svahu: levá střelecká místnost je snížena o −1,00 m (4 schody 25/25 cm, granátový skluz vlevo), zatímco pravá místnost a vchod leží na horní úrovni ±0,00; dveře R239 se otevírají doprava (KST A160Z_ll).';
+          const baseTxt = sl.steppedBase
+            ? 'Stupňovitý základ kopíruje skutečný sklon svahu (při zapnutí náspu je pod zvýšenou částí vymodelován svahový terén).'
+            : 'Jednotný rovný základ (Z = 0) umožňuje přímý 3D tisk na podložce bez podpor.';
+          slopeNote = ` ${dirTxt} ${baseTxt}`;
+        }
+        desc = `${data.desc || ''} ${wallNote}${slopeNote}`.trim();
+
+        tags = [
+          'LO vz. 37',
+          `Typ ${code}`,
+          `Osy střílen ${ang}°`,
+          spec.isZ ? 'Zesílené (Z)' : 'Normální (N)',
+          ...(isLom ? [sl.label, sl.baseLabel] : ['Rovný']),
+        ];
+        const hStr = isLom ? `${fmtM(m.hTotal)} / ${fmtM(sl.hTotalMaxM)} m` : `${fmtM(m.hTotal)} m`;
+        specs = [
+          { k: 'Aktivní varianta', v: `${code} (${isLom ? sl.label : 'rovný'})` },
+          { k: 'Rozměry (š × h × v)', v: `${fmtM(m.wEars)} × ${fmtM(m.dTotal)} × ${hStr}` },
+          { k: 'Stěny / strop', v: `čelo ${Math.round(m.tFront * 100)} · boky ${Math.round(m.tSide * 100)} · týl ${Math.round(m.tRear * 100)} · strop ${Math.round(m.hRoof * 100)} cm` },
+          { k: 'Výzbroj & osádka', v: '2× TK vz. 37 (lafeta) · R241A · 7 mužů' },
+        ];
+      } else if (engine && engine.id === 'lo37-c') {
+        title = spec.name;
+        const sideTxt = spec.subVariant === 'C1'
+          ? 'otevřená vstupní šachta vlevo pod zkosením 60 cm'
+          : 'otevřená vstupní šachta vpravo, čelní zkosení 50 cm';
+        const roofTxt = spec.isCorrugated
+          ? 'Původní projekt ŘOP se střechou z obloukového vlnitého plechu zasypaného zeminou (bez periskopu a ventilace).'
+          : 'Realizace z roku 1938 s tenkou železobetonovou stropní deskou o tloušťce 22 cm (místo vlnitého plechu; volitelný periskop R246).';
+        subtitle = `Jednostřílnový čelní objekt · LK vz. 26 (60°) · ${spec.isCorrugated ? 'obloukový vlnitý plech' : 'betonová deska 22 cm'} · ${sideTxt}`;
+        desc = `Nejmenší objekt LO vz. 37 pro čelní palbu lehkým kulometem LK vz. 26 (posádka 2 muži). Varianta ${spec.subVariant}: ${sideTxt}, bez pancéřových dveří — vstup vede otevřenou šachtou přes zvýšený práh ze zákopu a 4 sestupné betonové schody přímo do střelecké místnosti. ${roofTxt}`;
+        tags = ['LO vz. 37', `Typ ${spec.subVariant}`, '1× LK vz. 26 (60°)', spec.isCorrugated ? 'Obloukový vlnitý plech' : 'Betonová deska 22 cm'];
+        specs = [
+          { k: 'Rozměry těla', v: `${fmtM(m.wBody)} × ${fmtM(m.dBody)} m (se šachtou ${fmtM(m.dTotal)} m)` },
+          { k: 'Interiér', v: `${fmtM(m.wInt)} × ${fmtM(m.dInt)} × ${fmtM(m.hInt)} m` },
+          { k: 'Stěny / střecha', v: `čelo 50 · zkosení ${Math.round(m.tBevel * 100)} · boky 40 cm · ${spec.isCorrugated ? 'vlnitý plech' : 'beton 22 cm'}` },
+          { k: 'Vstup & posádka', v: 'otevřená šachta (4 schody, bez dveří) · 2 muži' },
+        ];
+      } else if (spec.name) {
+        title = spec.name;
+        const provTxt = spec.opts && spec.opts.provedeni === 'Z' ? 'Zesílené provedení (Z)' : (spec.opts && spec.opts.grade ? `Třída odolnosti ${spec.opts.grade}` : 'Normální provedení (N)');
+        subtitle = `${data.subtitle || ''} · aktivní: ${spec.name}`;
+        tags = [tags[0] || 'Opevnění', spec.variant && spec.variant.id ? spec.variant.id : spec.name, provTxt, ...(tags.slice(3))];
+      }
+    }
+
+    document.title = `${title} — ŘOP2STL`;
+    setText('obj-title', title);
+    setText('obj-subtitle', subtitle);
+    setText('obj-crumb', title);
+    setText('obj-desc', desc);
     setText('obj-provenance', data.provenance || '');
 
     const tagsEl = document.getElementById('obj-tags');
-    if (tagsEl && data.tags) {
-      tagsEl.innerHTML = data.tags.map((t, idx) =>
+    if (tagsEl && tags.length) {
+      tagsEl.innerHTML = tags.map((t, idx) =>
         `<span class="tag${idx === 2 ? ' tag-accent' : ''}">${esc(t)}</span>`
       ).join('');
     }
     const specsEl = document.getElementById('obj-specs');
-    if (specsEl && data.specs) {
-      specsEl.innerHTML = data.specs.map(s =>
+    if (specsEl && specs.length) {
+      specsEl.innerHTML = specs.map(s =>
         `<div class="spec"><div class="k">${esc(s.k)}</div><div class="v">${esc(s.v)}</div></div>`
       ).join('');
     }
+    const varHead = document.getElementById('obj-variants-heading');
+    if (varHead && engine) {
+      varHead.innerHTML = engine.id === 'lo37-a'
+        ? 'Varianty typu A <span class="hint">— úhel os protilehlých střílen (A-120 až A-220)</span>'
+        : 'Varianty objektu <span class="hint">— přehled typových provedení</span>';
+    }
     const varEl = document.getElementById('obj-variants');
     if (varEl && data.variants) {
-      varEl.innerHTML = `<tr><th>Varianta</th><th>Šířka (N)</th><th>Poznámka</th></tr>` +
-        data.variants.map(v =>
-          `<tr${v.active ? ' class="hl"' : ''}><td>${esc(v.code)}</td><td class="num">${esc(v.wN)}</td><td style="color:var(--text-dim);font-size:.82rem">${esc(v.note)}</td></tr>`
-        ).join('');
+      const activeCode = spec && spec.variant && spec.variant.id ? String(spec.variant.id) : null;
+      varEl.innerHTML = `<tr><th>Varianta</th><th>Rozměr</th><th>Poznámka</th></tr>` +
+        data.variants.map(v => {
+          const isHl = activeCode ? String(v.code).toUpperCase().startsWith(activeCode.toUpperCase()) : Boolean(v.active);
+          return `<tr${isHl ? ' class="hl"' : ''}><td>${esc(v.code)}</td><td class="num">${esc(v.wN)}</td><td style="color:var(--text-dim);font-size:.82rem">${esc(v.note)}</td></tr>`;
+        }).join('');
     }
     const linksEl = document.getElementById('obj-links');
     if (linksEl) {
@@ -468,8 +553,9 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
     // 2. Update QA & Size Readout + Printability Warnings
     updateQAAndDownloads(spec, parts);
 
-    // 3. Update Live SVG Technical Drawings (unless fullscreen viewer)
+    // 3. Update Live SVG Technical Drawings, Dimensions & Dynamic Variant Metadata (unless fullscreen viewer)
     if (!fullscreenViewer) {
+      applyObjectMetadata(baseObjData, spec);
       renderDrawings(spec);
       renderDimsTable(spec);
     }
@@ -675,8 +761,8 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
       ['Tloušťky stěn (čelo / bok / týl)', `${fmtM(m.tFront)} / ${fmtM(m.tSide)} / ${fmtM(m.tRear)} m`, `${mm.tFront} / ${mm.tSide} / ${mm.tRear} mm`, '[Denkschrift / KST]'],
       ['Celková výška (bez periskopu)', isLom ? `${fmtM(m.hTotal)} / ${fmtM(sl.hTotalMaxM)} m` : `${fmtM(m.hTotal)} m`, isLom ? `${mm.hTotal} / ${hMaxMm} mm` : `${mm.hTotal} mm`, `[${fmtM(m.hFloor)}+${fmtM(m.hInt)}+${fmtM(m.hRoof)} m]`],
       ['Světlá výška interiéru', `${fmtM(m.hInt)} m`, `${mm.hInt} mm`, '[KST]'],
-      ['Strop (zaoblení)', `${fmtM(m.hRoof)} m (r=${Math.round(m.rRoof * 100)} cm)`, `${mm.hRoof} mm`, '[KST]'],
-      ['Vchod', `${fmtM(m.doorOuterW)} × ${fmtM(m.doorOuterH)} m`, `${mm.doorOuterW} × ${mm.doorOuterH} mm`, '[Denkschrift / KST]'],
+      ['Strop / střecha', spec.isCorrugated ? `Obloukový vlnitý plech (+${Math.round(m.archRise * 100)} cm oblouk)` : `${fmtM(m.hRoof)} m (r=${Math.round(m.rRoof * 100)} cm)`, `${mm.hRoof} mm`, spec.isCorrugated ? '[ŘOP 1937 / ropiky.net]' : '[KST]'],
+      ['Vchod', spec.engine === 'lo37-c' ? `Otevřená šachta se 4 schody (${fmtM(m.doorOuterW)}×${fmtM(m.doorOuterH)} m, bez dveří)` : `${fmtM(m.doorOuterW)} × ${fmtM(m.doorOuterH)} m`, `${mm.doorOuterW} × ${mm.doorOuterH} mm`, '[Denkschrift / KST]'],
     ];
     tb.innerHTML = `<tr><th>Parametr</th><th>Reál (1:1)</th><th>Model (1:${spec.scaleDenom})</th><th>Pramen</th></tr>` +
       rows.map(([k, v1, v2, src]) =>
@@ -736,7 +822,10 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
       syncUrlParams();
       rebuildAll();
       const nextData = await loadObjectData(`a-${nextAngle}`);
-      if (nextData) applyObjectMetadata(nextData);
+      if (nextData) {
+        baseObjData = nextData;
+        applyObjectMetadata(baseObjData, currentBuild ? currentBuild.spec : null);
+      }
     };
   });
 
