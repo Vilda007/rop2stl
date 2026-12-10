@@ -71,21 +71,49 @@
       ]
     },
     {
+      "id": "a-120",
+      "region": "cs-1935-1938",
+      "category": "lo-vz-37",
+      "badge": "A-XXX",
+      "title": "LO vz. 37 — typ A-120",
+      "subtitle": "Rovný řopík · osy střílen 120° (+30° vpřed) · N / Z",
+      "desc": "Varianta se střílnami skloněnými o +30° vpřed k nepříteli (úhel os 120°), šikmými bočními stěnami a ušima zahnutými vpřed. Šířka přes uši 6,40 m (N) / 7,12 m (Z), středová hloubka 3,45 m (N) / 4,15 m (Z).",
+      "status": "ready",
+      "engine": "lo37-a",
+      "dataFile": "data/objects/a-120.json",
+      "meta": [
+        "N: 6,40 × 3,45 × 3,10 m",
+        "Z: 7,12 × 4,15 × 3,50 m",
+        "Osy střílen 120° (+30° vpřed)",
+        "Exteriér + interiér + SVG"
+      ],
+      "links": [
+        {
+          "label": "Ropiky.net — databáze LO",
+          "url": "https://www.ropiky.net/"
+        },
+        {
+          "label": "Ropiky.cz — typ A",
+          "url": "https://www.ropiky.cz/typologie/lo-vz-37/"
+        }
+      ]
+    },
+    {
       "id": "a-140",
       "region": "cs-1935-1938",
       "category": "lo-vz-37",
-      "badge": "ROVNÉ",
+      "badge": "A-XXX",
       "title": "LO vz. 37 — typ A-140",
-      "subtitle": "Rovný řopík · osy střílen 140° · N / Z",
-      "desc": "Rovná varianta s podstatně sbíhavými střílnami — čelo 6,95 m, hloubka konstantní 3,45 m.",
+      "subtitle": "Rovný řopík · osy střílen 140° (+20° vpřed) · N / Z",
+      "desc": "Varianta se střílnami skloněnými o +20° vpřed k nepříteli (úhel os 140°), bočními stěnami kolmými na osy palby a ušima zahnutými vpřed. Šířka 6,95 m (N) / 7,75 m (Z), středová hloubka 3,45 m (N) / 4,15 m (Z).",
       "status": "ready",
       "engine": "lo37-a",
       "dataFile": "data/objects/a-140.json",
       "meta": [
         "N: 6,95 × 3,45 × 3,10 m",
-        "Osy střílen 140°",
-        "Měřítka: N / TT / H0 / 1:72 / volné",
-        "Exteriér + interiér (bez rozestavené osádky — TODO)"
+        "Z: 7,75 × 4,15 × 3,50 m",
+        "Osy střílen 140° (+20° vpřed)",
+        "Exteriér + interiér + SVG"
       ],
       "links": [
         {
@@ -102,18 +130,18 @@
       "id": "a-160",
       "region": "cs-1935-1938",
       "category": "lo-vz-37",
-      "badge": "ROVNÉ",
+      "badge": "A-XXX",
       "title": "LO vz. 37 — typ A-160",
-      "subtitle": "Rovný řopík · osy střílen 160° · N / Z",
-      "desc": "Rovná varianta, čelo 7,40 m (KST A160Z: 6,93 m bez převisu — konflikt uváděn). Nejčastější rovný typ.",
+      "subtitle": "Rovný řopík · osy střílen 160° (+10° vpřed) · N / Z",
+      "desc": "Nejčastější typ řopíku s rovným čelem a střílnami skloněnými o +10° vpřed (úhel os 160°). Šířka přes uši 7,40 m (N, Denkschrift) / 7,93 m (Z, KST A160Z), hloubka 3,45 m (N) / 4,15 m (Z).",
       "status": "ready",
       "engine": "lo37-a",
       "dataFile": "data/objects/a-160.json",
       "meta": [
         "N: 7,40 × 3,45 × 3,10 m",
-        "Osy střílen 160°",
-        "Měřítka: N / TT / H0 / 1:72 / volné",
-        "Exteriér + interiér (bez rozestavené osádky — TODO)"
+        "Z: 7,93 × 4,15 × 3,50 m",
+        "Osy střílen 160° (+10° vpřed)",
+        "Exteriér + interiér + SVG"
       ],
       "links": [
         {
@@ -130,18 +158,18 @@
       "id": "a-200",
       "region": "cs-1935-1938",
       "category": "lo-vz-37",
-      "badge": "ROVNÉ",
+      "badge": "A-XXX",
       "title": "LO vz. 37 — typ A-200",
-      "subtitle": "Rovný řopík · osy střílen 200° · N / Z",
-      "desc": "Rovná varianta s rozevřením přes 180° (osy se kříží) — čelo 8,40 m, těleso jako A-180.",
+      "subtitle": "Rovný řopík · osy střílen 200° (-10° vzad) · N / Z",
+      "desc": "Varianta se střílnami skloněnými o 10° vzad k týlu (úhel os 200°), šípovitě zalomeným čelem i ušima (-10° vzad) a bočními stěnami kolmými na osy palby. Šířka 8,40 m (N) / 9,20 m (Z).",
       "status": "ready",
       "engine": "lo37-a",
       "dataFile": "data/objects/a-200.json",
       "meta": [
         "N: 8,40 × 3,45 × 3,10 m",
-        "Osy střílen 200°",
-        "Měřítka: N / TT / H0 / 1:72 / volné",
-        "Exteriér + interiér (bez rozestavené osádky — TODO)"
+        "Z: 9,20 × 4,15 × 3,50 m",
+        "Osy střílen 200° (-10° vzad)",
+        "Exteriér + interiér + SVG"
       ],
       "links": [
         {
@@ -158,18 +186,18 @@
       "id": "a-220",
       "region": "cs-1935-1938",
       "category": "lo-vz-37",
-      "badge": "ROVNÉ",
+      "badge": "A-XXX",
       "title": "LO vz. 37 — typ A-220",
-      "subtitle": "Rovný řopík · osy střílen 220° · N / Z",
-      "desc": "Rovná varianta s maximálním rozevřením — čelo 8,70 m, těleso jako A-180.",
+      "subtitle": "Rovný řopík · osy střílen 220° (-20° vzad) · N / Z",
+      "desc": "Varianta s maximálním rozevřením 220° (střílny -20° vzad k týlu) a výrazně zalomenými čelními křídly i ušima (-20°). Šířka 8,70 m (N, KST A220N 8,72 m) / 9,50 m (Z), středová hloubka 3,45 m (N) / 4,15 m (Z).",
       "status": "ready",
       "engine": "lo37-a",
       "dataFile": "data/objects/a-220.json",
       "meta": [
         "N: 8,70 × 3,45 × 3,10 m",
-        "Osy střílen 220°",
-        "Měřítka: N / TT / H0 / 1:72 / volné",
-        "Exteriér + interiér (bez rozestavené osádky — TODO)"
+        "Z: 9,50 × 4,15 × 3,50 m",
+        "Osy střílen 220° (-20° vzad)",
+        "Exteriér + interiér + SVG"
       ],
       "links": [
         {
@@ -186,16 +214,16 @@
       "id": "a-variants",
       "region": "cs-1935-1938",
       "category": "lo-vz-37",
-      "badge": "DALŠÍ",
-      "title": "LO vz. 37 — ostatní varianty typu A",
-      "subtitle": "A-120 · A-140 · A-160 · A-200 · A-220",
-      "desc": "Rovné varianty A-140, A-160, A-200 a A-220 mají nyní vlastní karty a parametrický generátor (SSOT VARIANTY_A [DENK]). A-120 čeká na ověření čela (5,00 m kandidát) — nespuštěno.",
+      "badge": "SVAHOVÉ",
+      "title": "LO vz. 37 — lomené (svahové) varianty typu A",
+      "subtitle": "A-120 až A-220 lomený levý (ll) / pravý (lp)",
+      "desc": "Všechny rovné varianty A-120, A-140, A-160, A-180, A-200 a A-220 mají v katalogu aktivní 3D generátor. Lomené (svahové) modifikace mají jednu střeleckou místnost a střílnu o 1,00 m níže (4 schody 25/25 cm v čelní chodbě; vchod R239 vždy do horní ±0 místnosti; podklady KST A160Z_ll, A200N_lp).",
       "status": "data",
       "engine": null,
       "meta": [
-        "A-140/160/200/220: karty + STL + SVG v katalogu",
-        "A-120: pending-verify (čelo 5,00 m)",
-        "KST plány v data/kst/"
+        "Rovné A-120..A-220: plně aktivní STL + SVG",
+        "Lomené (svah): výškový skok −1,00 m (4×25/25 cm)",
+        "KST plány A160Z_ll & A200N_lp v data/kst/"
       ],
       "links": [
         {

@@ -18,14 +18,20 @@ import { addBottomCapWithStamp } from '../geometry/bottom-stamp.js';
 function addA180BottomStamp(concrete, outer, spec) {
   // Exact 0.50 mm negative deboss in printed model (Arial Black), safely below 0.50 m floor slab
   const depthM = Math.min(0.32, 0.5 / spec.mmPerM);
-  const objectLabel = `LO vz. 37 — A-180 - ${spec.opts.provedeni}`;
+  const varId = (spec.variant && spec.variant.id) ? spec.variant.id : 'A-180';
+  const objectLabel = `LO vz. 37 — ${varId} - ${spec.opts.provedeni}`;
+  const angleDeg = (spec.variant && spec.variant.angleDeg) || 180;
+  const isChevron = spec.variant && spec.variant.frontMode === 'wings_back';
+  const maxW = angleDeg === 180 ? 4.30 : (isChevron ? 3.20 : (angleDeg <= 140 ? 3.55 : 3.90));
+  const cY = isChevron ? (spec.isZ ? -2.05 : -1.72) : (spec.isZ ? -1.80 : -1.48);
+  const maxH = isChevron ? (spec.isZ ? 1.25 : 1.15) : (spec.isZ ? 1.50 : 1.35);
   addBottomCapWithStamp(concrete, outer, {
     lines: ['KLEPETO', objectLabel],
     depthM,
     centerX: 0,
-    centerY: spec.isZ ? -1.80 : -1.48,
-    maxWidthM: 4.30,
-    maxHeightM: spec.isZ ? 1.50 : 1.35,
+    centerY: cY,
+    maxWidthM: maxW,
+    maxHeightM: maxH,
     lineWeights: [1.0, 0.48],
     lineGapRatio: 0.34,
     tracking: 0.045,
@@ -281,25 +287,26 @@ function addRoofShellWithRecessedBasin(concreteMb, spec, zBase, layers = 10) {
   //   n-2: [-xIn,  yF_top] (z = hTotal - drop)
   //   n-1: [-xRim, yF_top] (z = hTotal)
   const yFTop = top2D[n - 4][1];
-  const pRim = spec.buildBodyPlateauRing(rRoof + rimW, -yFTop);            // [[-xRim,yF], lc, lrf, rrf, rc, [+xRim,yF]]
-  const pIn  = spec.buildBodyPlateauRing(rRoof + rimW + slopeRun, -yFTop); // [[-xIn, yF], lc, lrf, rrf, rc, [+xIn, yF]]
+  const pRim = spec.buildBodyPlateauRing(rRoof + rimW, -yFTop);            // 6 pts (A-120..180) or 8 pts (chevron A-200/220)
+  const pIn  = spec.buildBodyPlateauRing(rRoof + rimW + slopeRun, -yFTop);
+  const m = pRim.length;
   // Ensure exact bitwise coordinate match with top2D front split points!
-  pRim[0] = top2D[n - 1]; // [-xRim, yFTop]
-  pRim[5] = top2D[n - 4]; // [+xRim, yFTop]
-  pIn[0]  = top2D[n - 2]; // [-xIn,  yFTop]
-  pIn[5]  = top2D[n - 3]; // [+xIn,  yFTop]
+  pRim[0]     = top2D[n - 1]; // [-xRim, yFTop]
+  pRim[m - 1] = top2D[n - 4]; // [+xRim, yFTop]
+  pIn[0]      = top2D[n - 2]; // [-xIn,  yFTop]
+  pIn[m - 1]  = top2D[n - 3]; // [+xIn,  yFTop]
 
-  // 1. Flat U-shaped top rim at z = hTotal (outer arc from -xRim around rear to +xRim, returning along pRim[4..1])
+  // 1. Flat U-shaped top rim at z = hTotal (outer arc from -xRim around rear to +xRim, returning along pRim[m-2..1])
   const uRimPoly = [
     top2D[n - 1],
     ...top2D.slice(0, n - 3), // 0..n-4 (includes +xRim at n-4!)
-    pRim[4], pRim[3], pRim[2], pRim[1],
   ];
+  for (let k = m - 2; k >= 1; k--) uRimPoly.push(pRim[k]);
   concreteMb.addHorizontalCap(uRimPoly, [], hTotal, true);
 
   // 2. 1:3 recessed inner slope walls descending from pRim (z = hTotal) down to pIn (z = hTotal - drop)
   const zBasin = hTotal - drop;
-  for (let k = 0; k < 5; k++) {
+  for (let k = 0; k < m - 1; k++) {
     const rA = [pRim[k][0],     pRim[k][1],     hTotal];
     const rB = [pRim[k + 1][0], pRim[k + 1][1], hTotal];
     const iB = [pIn[k + 1][0],  pIn[k + 1][1],  zBasin];
@@ -428,53 +435,69 @@ function addInteriorChutePipe(metalMb, spec) {
 /**
  * Add realistic TK vz. 37 (ZB-53) heavy MG on lafeta vz. 37 + wooden gunner table & coolant trough.
  */
-function addTK37OnLafeta(metalMb, woodMb, side, halfWInt, yEmbrAxis, hFloor, mmPerM) {
+function addTK37OnLafeta(metalMb, woodMb, side, halfWInt, yEmbrAxis, hFloor, mmPerM, wing = null) {
   const zTable = hFloor + 0.90;
   const zAxis  = hFloor + 1.30;
   const tTop = Math.max(0.055, 0.65 / mmPerM);
   const legW = Math.max(0.065, 0.65 / mmPerM);
 
-  const xWall = side * halfWInt;
-  const xInner = side * (halfWInt - 0.56);
-  const yA = yEmbrAxis - 0.48;
-  const yB = yEmbrAxis + 0.48;
-  woodMb.addBox(xWall, yA, zTable - tTop, xInner, yB, zTable);
-  woodMb.addBox(xInner, yA + 0.04, hFloor - 0.005, xInner + side * legW, yA + 0.04 + legW, zTable - tTop + 0.01);
-  woodMb.addBox(xInner, yB - 0.04 - legW, hFloor - 0.005, xInner + side * legW, yB - 0.04, zTable - tTop + 0.01);
+  // Local wing coordinate system:
+  //   origin = wing.embrInXY (center of inner embrasure on side wall)
+  //   dIn    = distance INWARD from side wall (along -u; negative = protruding into embrasure!)
+  //   dFwd   = distance FORWARD along side wall toward front corner (along -w; negative = toward rear!)
+  const ox = wing ? wing.embrInXY[0] : side * halfWInt;
+  const oy = wing ? wing.embrInXY[1] : yEmbrAxis;
+  const ux = wing ? wing.u[0] : side;
+  const uy = wing ? wing.u[1] : 0;
+  const fx = wing ? -wing.w[0] : 0;
+  const fy = wing ? -wing.w[1] : 1;
+  const ang = Math.atan2(-uy, -ux); // angle of inward axis (-u)
+
+  const pt = (dIn, dFwd, z) => [ox - dIn * ux + dFwd * fx, oy - dIn * uy + dFwd * fy, z];
+  const addLocalBox = (mb, in0, in1, fwd0, fwd1, z0, z1) => {
+    const cIn = (in0 + in1) / 2, cFwd = (fwd0 + fwd1) / 2;
+    const [cx, cy] = pt(cIn, cFwd, 0);
+    // Note: addRotatedBox(cx, cy, lenX, lenY, ang, z0, z1) aligns lenX along (cos ang, sin ang) = -u,
+    // and lenY along (-sin ang, cos ang). Check sign vs (fx, fy):
+    // For right (u=(1,0), -u=(-1,0), ang=PI): (-sin, cos) = (0, -1) = -fwd, symmetric around center!
+    mb.addRotatedBox(cx, cy, Math.abs(in1 - in0), Math.abs(fwd1 - fwd0), ang, z0, z1);
+  };
+
+  // Wooden firing table (střelecký stolek) + 2 inner legs
+  addLocalBox(woodMb, 0.0, 0.56, -0.48, +0.48, zTable - tTop, zTable);
+  addLocalBox(woodMb, 0.56 - legW, 0.56, -0.44, -0.44 + legW, hFloor - 0.005, zTable - tTop + 0.01);
+  addLocalBox(woodMb, 0.56 - legW, 0.56, +0.44 - legW, +0.44, hFloor - 0.005, zTable - tTop + 0.01);
 
   // Coolant water trough (žlábek na chlazení hlavní) + water can
-  metalMb.addBox(side * (halfWInt - 0.12), yEmbrAxis + 0.24, zTable - 0.01, side * (halfWInt - 0.30), yEmbrAxis + 0.60, zTable + 0.13);
-  metalMb.addCylinder(side * (halfWInt - 0.26), yEmbrAxis + 0.74, 0.12, hFloor - 0.005, hFloor + 0.64, 14);
+  addLocalBox(metalMb, 0.12, 0.30, +0.24, +0.58, zTable - 0.01, zTable + 0.13);
+  const [canX, canY] = pt(0.26, +0.62, 0);
+  metalMb.addCylinder(canX, canY, 0.12, hFloor - 0.005, hFloor + 0.64, 14);
 
   // Lafeta vz. 37 cradle + elevation screw
-  const xBase = side * (halfWInt - 0.26);
-  metalMb.addBox(side * (halfWInt - 0.42), yEmbrAxis - 0.14, zTable - 0.01, side * (halfWInt - 0.04), yEmbrAxis + 0.14, zTable + 0.06);
-  metalMb.addBox(xBase - 0.04, yEmbrAxis - 0.10, zTable + 0.04, xBase + 0.04, yEmbrAxis - 0.05, zAxis - 0.02);
-  metalMb.addBox(xBase - 0.04, yEmbrAxis + 0.05, zTable + 0.04, xBase + 0.04, yEmbrAxis + 0.10, zAxis - 0.02);
-  metalMb.addLimb([side * (halfWInt - 0.44), yEmbrAxis, zTable + 0.04], [side * (halfWInt - 0.50), yEmbrAxis, zAxis - 0.04], 0.022, 0.022, 8);
+  addLocalBox(metalMb, 0.04, 0.42, -0.14, +0.14, zTable - 0.01, zTable + 0.06);
+  addLocalBox(metalMb, 0.22, 0.30, -0.10, -0.05, zTable + 0.04, zAxis - 0.02);
+  addLocalBox(metalMb, 0.22, 0.30, +0.05, +0.10, zTable + 0.04, zAxis - 0.02);
+  metalMb.addLimb(pt(0.44, 0, zTable + 0.04), pt(0.50, 0, zAxis - 0.04), 0.022, 0.022, 8);
 
   // TK vz. 37 (ZB-53) receiver + finned barrel + flash hider + spade grips + ammo box
-  const xRecBack  = side * (halfWInt - 0.62);
-  const xRecFront = side * (halfWInt - 0.16);
-  metalMb.addBox(xRecBack, yEmbrAxis - 0.048, zAxis - 0.065, xRecFront, yEmbrAxis + 0.048, zAxis + 0.055);
-  metalMb.addBox(side * (halfWInt - 0.50), yEmbrAxis - 0.040, zAxis + 0.050, side * (halfWInt - 0.24), yEmbrAxis + 0.040, zAxis + 0.082);
+  addLocalBox(metalMb, 0.16, 0.62, -0.048, +0.048, zAxis - 0.065, zAxis + 0.055);
+  addLocalBox(metalMb, 0.24, 0.50, -0.040, +0.040, zAxis + 0.050, zAxis + 0.082);
 
-  const pB0 = [xRecFront, yEmbrAxis, zAxis + 0.005];
-  const pB1 = [side * (halfWInt + 0.22), yEmbrAxis, zAxis + 0.005];
+  const pB0 = pt(0.16, 0, zAxis + 0.005);
+  const pB1 = pt(-0.22, 0, zAxis + 0.005);
   metalMb.addLimb(pB0, pB1, 0.028, 0.022, 10);
-  metalMb.addLimb(pB0, [side * (halfWInt + 0.02), yEmbrAxis, zAxis + 0.005], 0.042, 0.038, 10);
-  metalMb.addLimb(pB1, [side * (halfWInt + 0.28), yEmbrAxis, zAxis + 0.005], 0.020, 0.032, 10);
-  metalMb.addLimb([xRecFront, yEmbrAxis, zAxis - 0.035], [side * (halfWInt + 0.12), yEmbrAxis, zAxis - 0.035], 0.015, 0.015, 8);
+  metalMb.addLimb(pB0, pt(-0.02, 0, zAxis + 0.005), 0.042, 0.038, 10);
+  metalMb.addLimb(pB1, pt(-0.28, 0, zAxis + 0.005), 0.020, 0.032, 10);
+  metalMb.addLimb(pt(0.16, 0, zAxis - 0.035), pt(-0.12, 0, zAxis - 0.035), 0.015, 0.015, 8);
 
-  const xGrip = side * (halfWInt - 0.70);
-  metalMb.addLimb([xRecBack, yEmbrAxis - 0.05, zAxis - 0.02], [xGrip, yEmbrAxis - 0.07, zAxis - 0.02], 0.015, 0.015, 8);
-  metalMb.addLimb([xRecBack, yEmbrAxis + 0.05, zAxis - 0.02], [xGrip, yEmbrAxis + 0.07, zAxis - 0.02], 0.015, 0.015, 8);
-  metalMb.addLimb([xGrip, yEmbrAxis - 0.07, zAxis - 0.08], [xGrip, yEmbrAxis - 0.07, zAxis + 0.04], 0.016, 0.016, 8);
-  metalMb.addLimb([xGrip, yEmbrAxis + 0.07, zAxis - 0.08], [xGrip, yEmbrAxis + 0.07, zAxis + 0.04], 0.016, 0.016, 8);
+  metalMb.addLimb(pt(0.62, -0.05, zAxis - 0.02), pt(0.70, -0.07, zAxis - 0.02), 0.015, 0.015, 8);
+  metalMb.addLimb(pt(0.62, +0.05, zAxis - 0.02), pt(0.70, +0.07, zAxis - 0.02), 0.015, 0.015, 8);
+  metalMb.addLimb(pt(0.70, -0.07, zAxis - 0.08), pt(0.70, -0.07, zAxis + 0.04), 0.016, 0.016, 8);
+  metalMb.addLimb(pt(0.70, +0.07, zAxis - 0.08), pt(0.70, +0.07, zAxis + 0.04), 0.016, 0.016, 8);
 
-  const yAmmo = yEmbrAxis - side * 0.16;
-  metalMb.addBox(side * (halfWInt - 0.44), yAmmo - 0.09, zAxis - 0.14, side * (halfWInt - 0.24), yAmmo + 0.09, zAxis + 0.02);
-  metalMb.addBox(side * (halfWInt - 0.42), yEmbrAxis - 0.06, zTable + 0.04, side * (halfWInt - 0.26), yEmbrAxis + 0.06, zAxis - 0.06);
+  const fwdAmmo = -side * 0.16;
+  addLocalBox(metalMb, 0.24, 0.44, fwdAmmo - 0.09, fwdAmmo + 0.09, zAxis - 0.14, zAxis + 0.02);
+  addLocalBox(metalMb, 0.26, 0.42, -0.06, +0.06, zTable + 0.04, zAxis - 0.06);
 }
 
 /**
@@ -549,42 +572,52 @@ function addAuthenticVentilation(metalMb, spec) {
   metalMb.addBox(vx + 0.095, yGrille - 0.003, zChTop - 0.248, vx + 0.12, yGrille + 0.020, zChTop - 0.032);
 
   // --- 2. Wide, Shallow Bowed Fume Collector Hoods above BOTH Embrasures (per odsav_004.jpg & odsav_009.jpg!) ---
-  // Spans almost wall-to-wall along each side firing wall (~1.26 m wide × ~0.38 m shallow depth, NOT a narrow semicircle!)
-  // and the exhaust pipe runs continuously INSIDE the collector hood cavity to the rear-bevel exhaust vent!
+  // Spans almost wall-to-wall along each angled side firing wall and connects straight to the rear-bevel exhaust vent!
   for (const v of spec.exhaustVents) {
     const side = v.side; // -1 left, +1 right
-    const xWall = side * halfWInt;
+    const wing = spec.variant && spec.variant.wings
+      ? (side < 0 ? spec.variant.wings.left : spec.variant.wings.right)
+      : { side, u: [side, 0], w: [0, -1], frontInXY: [side * halfWInt, spec.coords.yFrontIn], sideEndInXY: side < 0 ? spec.coords.leftBevelInStart : spec.coords.rightBevelInStart };
     const zHoodTop = hFloor + hInt - 0.02;
     const zHoodBot = hFloor + hInt - 0.25;
-    const depth = 0.38;             // shallow protrusion into room (matches odsav_004.jpg!)
-    const yFrontEdge = spec.coords.yFrontIn - 0.14; // extends nearly to front wall!
-    const yRearEdge  = (side < 0 ? spec.coords.leftBevelInStart[1] : spec.coords.rightBevelInStart[1]) + 0.10; // nearly to rear bevel!
-    const yMid = (yFrontEdge + yRearEdge) / 2;
-    const halfSpanY = (yFrontEdge - yRearEdge) / 2; // ~0.62 - 0.74 m => ~1.25-1.48 m total width!
+    const depth = 0.36;
+    const pF = wing.frontInXY;
+    const pR = wing.sideEndInXY;
+    const segLen = Math.hypot(pR[0] - pF[0], pR[1] - pF[1]);
+    // Unit tangent along wall from rear end (pR) toward front end (pF)
+    const tx = (pF[0] - pR[0]) / segLen, ty = (pF[1] - pR[1]) / segLen;
+    // Start 0.10 m ahead of rear bevel, end 0.14 m behind front wall
+    const sRear = 0.10, sFront = Math.max(sRear + 0.40, segLen - 0.14);
+    const sMid = (sRear + sFront) / 2;
+    const halfSpan = (sFront - sRear) / 2;
+    const midXY = [pR[0] + tx * sMid, pR[1] + ty * sMid];
+    const ux = wing.u[0], uy = wing.u[1]; // outward normal of side wall
     const thick = 0.032;
     const segs = 14;
 
-    // Shallow bowed elliptical arc spanning from yRearEdge to yFrontEdge
     const outerArc = [];
     const innerArc = [];
     for (let i = 0; i <= segs; i++) {
-      const a = -Math.PI / 2 + (Math.PI * i) / segs; // -PI/2 (rear) .. +PI/2 (front)
+      const a = -Math.PI / 2 + (Math.PI * i) / segs;
       const cosA = Math.cos(a), sinA = Math.sin(a);
-      const yO = yMid + halfSpanY * sinA;
-      const xO = xWall - side * (depth * Math.pow(Math.max(0, cosA), 0.75));
-      const yI = yMid + Math.max(0.1, halfSpanY - thick * 1.4) * sinA;
-      const xI = xWall - side * Math.max(0.02, (depth - thick) * Math.pow(Math.max(0, cosA), 0.75));
-      outerArc.push([xO, yO]);
-      innerArc.push([xI, yI]);
+      const dO = depth * Math.pow(Math.max(0, cosA), 0.75);
+      const dI = Math.max(0.02, (depth - thick) * Math.pow(Math.max(0, cosA), 0.75));
+      const sO = halfSpan * sinA;
+      const sI = Math.max(0.1, halfSpan - thick * 1.4) * sinA;
+      outerArc.push([midXY[0] + tx * sO - ux * dO, midXY[1] + ty * sO - uy * dO]);
+      innerArc.push([midXY[0] + tx * sI - ux * dI, midXY[1] + ty * sI - uy * dI]);
     }
     const hoodRing = ensureCCW([...outerArc, ...innerArc.reverse()]);
     metalMb.addExtrudedPoly(hoodRing, [], zHoodBot, zHoodTop);
 
     // Horizontal exhaust pipe terminating INSIDE the collector hood cavity and running straight to the rear-bevel vent!
-    const pInsideHood = [xWall - side * 0.16, yRearEdge + 0.24, v.z]; // terminates WELL INSIDE the hood cavity!
-    const pWallIn     = [v.inXY[0], v.inXY[1], v.z];
+    const pInsideHood = [
+      pR[0] + tx * (sRear + 0.24) - ux * 0.16,
+      pR[1] + ty * (sRear + 0.24) - uy * 0.16,
+      v.z,
+    ];
+    const pWallIn = [v.inXY[0], v.inXY[1], v.z];
     metalMb.addLimb(pInsideHood, pWallIn, v.r, v.r, 12);
-    // Wall entry collar flange
     metalMb.addLimb(
       [v.inXY[0] + (pInsideHood[0] - v.inXY[0]) * 0.14, v.inXY[1] + (pInsideHood[1] - v.inXY[1]) * 0.14, v.z],
       pWallIn,
@@ -755,11 +788,19 @@ function addWallTimberLining(woodLiningMb, spec) {
     const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
     const cuts = [];
 
-    for (const xTarget of [-halfWInt, +halfWInt]) {
-      if (Math.abs(a[0] - xTarget) < 0.02 && Math.abs(b[0] - xTarget) < 0.02) {
-        const u = (yEmbrAxis - a[1]) / (b[1] - a[1]);
-        const du = (embrasure.innerW / 2 + 0.06) / len;
-        cuts.push({ u0: u - du, u1: u + du, z0: zEmbrAxis - embrasure.innerH / 2 - 0.06, z1: zEmbrAxis + embrasure.innerH / 2 + 0.06 });
+    const wingsList = spec.variant && spec.variant.wings
+      ? [spec.variant.wings.left, spec.variant.wings.right]
+      : [{ embrInXY: [-halfWInt, yEmbrAxis] }, { embrInXY: [+halfWInt, yEmbrAxis] }];
+    for (const wg of wingsList) {
+      const ex = wg.embrInXY[0], ey = wg.embrInXY[1];
+      const dx = b[0] - a[0], dy = b[1] - a[1];
+      const u = ((ex - a[0]) * dx + (ey - a[1]) * dy) / (len * len);
+      if (u > 0.05 && u < 0.95) {
+        const px = a[0] + u * dx, py = a[1] + u * dy;
+        if (Math.hypot(ex - px, ey - py) < 0.04) {
+          const du = (embrasure.innerW / 2 + 0.06) / len;
+          cuts.push({ u0: u - du, u1: u + du, z0: zEmbrAxis - embrasure.innerH / 2 - 0.06, z1: zEmbrAxis + embrasure.innerH / 2 + 0.06 });
+        }
       }
     }
     if (Math.abs(a[1] - yBaffleFront) < 0.02 && Math.abs(b[1] - yBaffleFront) < 0.02) {
@@ -810,6 +851,39 @@ function addCeilingTimberLining(woodLiningMb, spec) {
   const zTop = hKorpus + 0.005;
   const zBot = hKorpus - plankT;
 
+  const angleDeg = (spec.variant && spec.variant.angleDeg) || 180;
+  if (angleDeg !== 180) {
+    // Generalized horizontal scanline clipping against exact roomPolyCCW for ANY angled A-XXX variant!
+    const room = ensureCCW(spec.roomPolyCCW);
+    const clipIntervalsAtY = (y) => {
+      const xs = [];
+      for (let i = 0; i < room.length; i++) {
+        const p1 = room[i], p2 = room[(i + 1) % room.length];
+        if ((p1[1] <= y && p2[1] > y) || (p2[1] <= y && p1[1] > y)) {
+          const t = (y - p1[1]) / (p2[1] - p1[1]);
+          xs.push(p1[0] + t * (p2[0] - p1[0]));
+        }
+      }
+      xs.sort((a, b) => a - b);
+      const out = [];
+      for (let i = 0; i + 1 < xs.length; i += 2) out.push([xs[i], xs[i + 1]]);
+      return out;
+    };
+    for (let y = yRearIn + 0.08; y + 0.08 <= yFrontIn - 0.05; y += plankW + gap) {
+      const y1 = Math.min(y + plankW, yFrontIn - 0.05);
+      const a0 = clipIntervalsAtY(y + 0.01);
+      const a1 = clipIntervalsAtY(y1 - 0.01);
+      for (const [l0, r0] of a0) {
+        for (const [l1, r1] of a1) {
+          const xl = Math.max(l0, l1) + 0.06;
+          const xr = Math.min(r0, r1) - 0.06;
+          if (xr - xl > 0.14) woodLiningMb.addBox(xl, y, zBot, xr, y1, zTop);
+        }
+      }
+    }
+    return;
+  }
+
   // Front corridor in front of wing walls (yWingFront .. yFrontIn)
   for (let y = yWingFront + 0.04; y + 0.08 <= yFrontIn - 0.05; y += plankW + gap) {
     woodLiningMb.addBox(-halfWInt + 0.06, y, zBot, +halfWInt - 0.06, Math.min(y + plankW, yFrontIn - 0.05), zTop);
@@ -854,14 +928,19 @@ export function buildInteriorEquipmentGroups(spec) {
 
   // 1. Stolky + žlábky chlazení + detailní TK vz. 37 na lafetě vz. 37
   if (eq.tables) {
-    addTK37OnLafeta(metal, woodFurniture, -1, halfWInt, yEmbrAxis, hFloor, spec.mmPerM);
-    addTK37OnLafeta(metal, woodFurniture, +1, halfWInt, yEmbrAxis, hFloor, spec.mmPerM);
+    const wL = spec.variant && spec.variant.wings ? spec.variant.wings.left : null;
+    const wR = spec.variant && spec.variant.wings ? spec.variant.wings.right : null;
+    addTK37OnLafeta(metal, woodFurniture, -1, halfWInt, yEmbrAxis, hFloor, spec.mmPerM, wL);
+    addTK37OnLafeta(metal, woodFurniture, +1, halfWInt, yEmbrAxis, hFloor, spec.mmPerM, wR);
 
     const tTop = Math.max(0.055, 0.65 / spec.mmPerM);
     const legW = Math.max(0.06, 0.65 / spec.mmPerM);
-    woodFurniture.addBox(1.05, yFrontIn - 0.44, hFloor + 0.78 - tTop, 1.90, yFrontIn + 0.01, hFloor + 0.78);
-    woodFurniture.addBox(1.09, yFrontIn - 0.41, z0, 1.09 + legW, yFrontIn - 0.41 + legW, hFloor + 0.78 - tTop + 0.01);
-    woodFurniture.addBox(1.86 - legW, yFrontIn - 0.41, z0, 1.86, yFrontIn - 0.41 + legW, hFloor + 0.78 - tTop + 0.01);
+    const isChevron = spec.variant && spec.variant.frontMode === 'wings_back';
+    const sx0 = isChevron ? 0.65 : 1.05;
+    const sx1 = isChevron ? 1.18 : 1.90;
+    woodFurniture.addBox(sx0, yFrontIn - 0.44, hFloor + 0.78 - tTop, sx1, yFrontIn + 0.01, hFloor + 0.78);
+    woodFurniture.addBox(sx0 + 0.04, yFrontIn - 0.41, z0, sx0 + 0.04 + legW, yFrontIn - 0.41 + legW, hFloor + 0.78 - tTop + 0.01);
+    woodFurniture.addBox(sx1 - 0.04 - legW, yFrontIn - 0.41, z0, sx1 - 0.04, yFrontIn - 0.41 + legW, hFloor + 0.78 - tTop + 0.01);
   }
 
   // 2. Autentický ruční ventilátor R244 + půlkruhové lapače zplodin + odvod do venkovních výdechů!
@@ -874,14 +953,20 @@ export function buildInteriorEquipmentGroups(spec) {
 
   // 4. Bedny s municí a výbavou + dřevěná lavice (placed with verified ZERO collision against crew & R239 door swing!)
   if (eq.crates) {
+    const isAngled = (spec.variant && spec.variant.angleDeg && spec.variant.angleDeg !== 180);
     // Left room rear-left ammo crate stack
-    woodFurniture.addBox(-1.72, yRearIn + 0.26, z0, -1.24, yRearIn + 0.56, hFloor + 0.30);
-    woodFurniture.addBox(-1.68, yRearIn + 0.29, hFloor + 0.29, -1.28, yRearIn + 0.53, hFloor + 0.54);
-    // Front-left corner supply chest (tucked strictly into left corner, clear of commander!)
-    woodFurniture.addBox(-2.22, yFrontIn - 0.40, z0, -1.78, yFrontIn - 0.08, hFloor + 0.38);
+    woodFurniture.addBox(-1.62, yRearIn + 0.26, z0, -1.16, yRearIn + 0.56, hFloor + 0.30);
+    woodFurniture.addBox(-1.58, yRearIn + 0.29, hFloor + 0.29, -1.20, yRearIn + 0.53, hFloor + 0.54);
+    // Front-left corner supply chest (tucked strictly inside front-left zone for A-180; shifted safely inward for angled)
+    const fx0 = isAngled ? -1.45 : -2.22;
+    const fx1 = isAngled ? -1.05 : -1.78;
+    const fyShift = (spec.variant && spec.variant.frontMode === 'wings_back') ? -0.18 : 0;
+    woodFurniture.addBox(fx0, yFrontIn - 0.40 + fyShift, z0, fx1, yFrontIn - 0.08 + fyShift, hFloor + 0.38);
     // Right room rear ammo stack (tucked under right bevel, 100% clear of R239 door swing!)
-    woodFurniture.addBox(1.58, yRearIn + 0.42, z0, 2.04, yRearIn + 0.72, hFloor + 0.32);
-    woodFurniture.addBox(1.63, yRearIn + 0.45, hFloor + 0.31, 1.99, yRearIn + 0.69, hFloor + 0.56);
+    const rx0 = isAngled ? 1.38 : 1.58;
+    const rx1 = isAngled ? 1.80 : 2.04;
+    woodFurniture.addBox(rx0, yRearIn + 0.42, z0, rx1, yRearIn + 0.72, hFloor + 0.32);
+    woodFurniture.addBox(rx0 + 0.05, yRearIn + 0.45, hFloor + 0.31, rx1 - 0.05, yRearIn + 0.69, hFloor + 0.56);
     // Narrow wooden bench along central baffle left side (leaves full clearance for left gunner!)
     woodFurniture.addBox(-pierHalfW - 0.32, yRearIn + 0.12, hFloor + 0.42, -pierHalfW + 0.01, yBaffleFront - 0.12, hFloor + 0.47);
     woodFurniture.addBox(-pierHalfW - 0.29, yRearIn + 0.16, z0, -pierHalfW - 0.22, yRearIn + 0.24, hFloor + 0.43);
@@ -953,9 +1038,14 @@ function addFrontMound(mb, spec, hasRoofTurf = true) {
   const zRoofFlat = spec.opts.details.roofCurb ? (hTotal - spec.curb.drop) : hTotal;
   const zTurfCrown = hTotal + 0.14;
   const { rimW } = spec.curb;
-  const xRimRoof = halfWBody - rRoof - rimW - 0.01;
-  const xTurfTop = xRimRoof - 0.14;
-  const rxGround = Math.min(halfWEars, Math.max(xTurfTop, halfWEars - Math.max(0.32, rEar)));
+  const xRimRoofBase = halfWBody - rRoof - rimW - 0.01;
+  const xRimRoof = (spec.variant && spec.variant.xFrontStraightHalf != null)
+    ? Math.min(xRimRoofBase, spec.variant.xFrontStraightHalf - 0.01)
+    : xRimRoofBase;
+  const xTurfTop = Math.max(0.40, xRimRoof - 0.14);
+  const rxGround = (spec.variant && spec.variant.frontMode && spec.variant.frontMode !== 'straight')
+    ? Math.max(xTurfTop + 0.25, Math.min(halfWEars - Math.max(0.32, rEar), xRimRoof + 0.45))
+    : Math.min(halfWEars, Math.max(xTurfTop, halfWEars - Math.max(0.32, rEar)));
 
   const zCrest = hasRoofTurf ? (zTurfCrown - 0.005) : zFilletStart;
   const frontRun = zCrest * 2.15;
@@ -1045,8 +1135,10 @@ export function buildExteriorGroups(spec) {
   const zWallTop = hTotal - rRoof;
   const outer = ensureCCW(spec.outerRing);
 
-  const segLeft  = findSegmentContaining(outer, -halfWBody, yEmbrAxis);
-  const segRight = findSegmentContaining(outer, +halfWBody, yEmbrAxis);
+  const wL = spec.variant && spec.variant.wings ? spec.variant.wings.left : { embrOutXY: [-halfWBody, yEmbrAxis] };
+  const wR = spec.variant && spec.variant.wings ? spec.variant.wings.right : { embrOutXY: [+halfWBody, yEmbrAxis] };
+  const segLeft  = findSegmentContaining(outer, wL.embrOutXY[0], wL.embrOutXY[1]);
+  const segRight = findSegmentContaining(outer, wR.embrOutXY[0], wR.embrOutXY[1]);
   const segRear  = findSegmentContaining(outer, 0, yRearOut);
   const segChute = details.grenadeChute
     ? findSegmentContaining(outer, grenadeChute.outXY[0], grenadeChute.outXY[1], 0.07)
@@ -1180,9 +1272,9 @@ export function buildKorpusGroups(spec) {
   };
 
   // --- 1. Main Embrasures R245: Concrete Pass-Through Recess + DARK-GRAY 5-Step Cast-Steel Insert! ---
-  const buildThroughEmbrasure = (xOut, xIn) => {
-    const sOut = findSegmentContaining(outer, xOut, yEmbrAxis);
-    const sIn  = findSegmentContaining(holeRoom, xIn, yEmbrAxis);
+  const buildThroughEmbrasure = (outXY, inXY) => {
+    const sOut = findSegmentContaining(outer, outXY[0], outXY[1]);
+    const sIn  = findSegmentContaining(holeRoom, inXY[0], inXY[1]);
     if (!sOut || !sIn) return;
 
     const opOut = {
@@ -1218,8 +1310,10 @@ export function buildKorpusGroups(spec) {
       embrasure.concreteOuterW - 0.01, embrasure.concreteOuterH - 0.01, false, 0
     );
   };
-  buildThroughEmbrasure(-halfWBody, -halfWInt);
-  buildThroughEmbrasure(+halfWBody, +halfWInt);
+  const wL = spec.variant && spec.variant.wings ? spec.variant.wings.left : { embrOutXY: [-halfWBody, yEmbrAxis], embrInXY: [-halfWInt, yEmbrAxis] };
+  const wR = spec.variant && spec.variant.wings ? spec.variant.wings.right : { embrOutXY: [+halfWBody, yEmbrAxis], embrInXY: [+halfWInt, yEmbrAxis] };
+  buildThroughEmbrasure(wL.embrOutXY, wL.embrInXY);
+  buildThroughEmbrasure(wR.embrOutXY, wR.embrInXY);
 
   // Helper for pass-through doors
   const buildThroughDoor = (mapA, segA, mapB, segB, w, z0, z1) => {

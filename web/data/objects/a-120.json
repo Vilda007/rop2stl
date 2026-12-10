@@ -1,0 +1,116 @@
+{
+  "id": "a-120",
+  "region": "cs-1935-1938",
+  "category": "lo-vz-37",
+  "engine": "lo37-a",
+  "title": "LO vz. 37 — typ A, varianta A-120",
+  "subtitle": "„řopík“ · lehké opevnění nového typu · 1937–1938",
+  "tags": [
+    "LO vz. 37",
+    "typ A",
+    "A-120",
+    "osy 120°",
+    "N / Z provedení",
+    "boční palba"
+  ],
+  "desc": "Oboustranný železobetonový objekt lehkého opevnění vz. 37 typu A s úhlem os protilehlých střílen 120° (+30° vpřed, palebný vějíř 60° na každou stranu). Půdorys má uši zahnuté o +30° vpřed k nepříteli, boční stěny skloněné dovnitř kolmo na osy palby. Středová hloubka 3,45 m (N) / 4,15 m (Z) a svislý řez (podlaha 0,50 m, světlá výška 2,00 m, strop 0,60 m N / 1,00 m Z, lomený vchod R238/R239/R241A) jsou jednotné pro celou rodinu A-120 až A-220. Pro svahový terén existovaly rovněž lomené verze (jedna střelecká místnost o 1,00 m níže, 4 schody 25/25 cm).",
+  "specs": [
+    {
+      "k": "Posádka",
+      "v": "7 mužů"
+    },
+    {
+      "k": "Výzbroj",
+      "v": "2× TK vz. 37 / LK vz. 26"
+    },
+    {
+      "k": "Osy střílen",
+      "v": "120° (+30° vpřed, vějíř 60°)"
+    },
+    {
+      "k": "Šířka přes uši (N / Z)",
+      "v": "6,40 m / 7,12 m"
+    },
+    {
+      "k": "Středová hloubka (N / Z)",
+      "v": "3,45 m / 4,15 m"
+    },
+    {
+      "k": "Odolnost N / Z",
+      "v": "strop 0,60 / 1,00 m · čelo 0,80 / 1,20 m"
+    }
+  ],
+  "variants": [
+    {
+      "code": "A-120",
+      "wN": "6,40 m",
+      "note": "osy 120° (+30° vpřed), uši vpřed · aktivní 3D (N: 6,40 m · Z: 7,12 m)",
+      "active": true
+    },
+    {
+      "code": "A-140",
+      "wN": "6,95 m",
+      "note": "osy 140° (+20° vpřed), uši vpřed · aktivní 3D (N: 6,95 m · Z: 7,75 m)"
+    },
+    {
+      "code": "A-160",
+      "wN": "7,40 m",
+      "note": "osy 160° (+10° vpřed), rovné čelo · aktivní 3D (N: 7,40 m · Z: 7,93 m)"
+    },
+    {
+      "code": "A-180",
+      "wN": "8,70 m",
+      "note": "osy 180° (naproti sobě), rovné čelo · pilotní 3D (N: 8,70 m · Z: 9,50 m)"
+    },
+    {
+      "code": "A-200",
+      "wN": "8,40 m",
+      "note": "osy 200° (-10° vzad), čelní křídla vzad · aktivní 3D (N: 8,40 m · Z: 9,20 m)"
+    },
+    {
+      "code": "A-220",
+      "wN": "8,70 m",
+      "note": "osy 220° (-20° vzad), čelní křídla vzad · aktivní 3D (N: 8,70 m · Z: 9,50 m)"
+    }
+  ],
+  "provenance": "Geometrie je odvozena přímo z primárních pramenů: KST A120N/Z (PO 11, 1937) + Denkschrift OKH 1941 (6,40 m); řezy I–I' a II–II' z KST A140Z_rezy.pdf (výslovně totožné pro A-120 až A-220) a detaily z Pril-37-detaily-a.pdf (obruba stropu r=40/60 cm + 1:3, granátový skluz C). Parametrický SSOT generátor: web/js/geometry/lo37-a.js.",
+  "links": [
+    {
+      "label": "Ropiky.net — výkres A-180N & databáze LO",
+      "url": "https://www.ropiky.net/draws/a-180n.png",
+      "desc": "Detailní půdorys A-180N se vzduchotechnikou, výdechy, asymetrickou R241A a granátovým skluzem."
+    },
+    {
+      "label": "Pražská čára — přehled a výkresy objektů LO",
+      "url": "https://prazskacara.cz/objekty.php",
+      "desc": "Kompletní výkresy, umístění střílen, ventilátorů, záhozů a typologie řopíků."
+    },
+    {
+      "label": "Ropiky.cz — Typologie LO vz. 37 (řopíky)",
+      "url": "https://www.ropiky.cz/ropiky/",
+      "desc": "Přehled typů A–E, popis výzbroje, vybavení (lafety, ventilátor, periskopy) a odolností."
+    },
+    {
+      "label": "Bunkry.cz — Československé opevnění 1935–1938",
+      "url": "https://www.bunkry.cz/",
+      "desc": "Technické články, muzea v ČR a fotodokumentace zrekonstruovaných řopíků."
+    },
+    {
+      "label": "Opevneni.cz — E-databáze těžkého a lehkého opevnění",
+      "url": "https://www.opevneni.cz/",
+      "desc": "Komplexní přehled pevnostní linie, těžkých srubů a tvrzí."
+    },
+    {
+      "label": "GitHub — rop2stl (zdrojové kódy a KST podklady)",
+      "url": "https://github.com/Vilda007/rop2stl",
+      "desc": "Repozitář generátoru, OpenSCAD skripty a QA testy."
+    }
+  ],
+  "generator": {
+    "angleDeg": 120,
+    "faceWidthM": 6.4,
+    "faceWidthZM": 7.12,
+    "depthM": 3.45,
+    "crewPlaced": true
+  }
+}

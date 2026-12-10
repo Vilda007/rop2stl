@@ -14,7 +14,7 @@
 //   so the debossed text reads normally LEFT-TO-RIGHT without mirroring!
 
 import { ARIAL_BLACK_GLYPHS } from './font-arial-black.js';
-import { cleanRing, ensureCCW, ensureCW } from './polygon-ops.js';
+import { MeshBuilder, cleanRing, ensureCCW, ensureCW } from './polygon-ops.js';
 
 function lookupGlyph(ch) {
   if (ARIAL_BLACK_GLYPHS[ch]) return ARIAL_BLACK_GLYPHS[ch];
@@ -203,23 +203,52 @@ export function addBottomCapWithStamp(meshBuilder, outerRing, opts = {}) {
     ...opts,
   };
 
-  // Auto-shrink slightly if any glyph vertex would get too close to or outside the base perimeter
-  let shapes = [];
-  let scaleMul = 1.0;
-  for (let attempt = 0; attempt < 8; attempt++) {
-    shapes = layoutStampShapes(lines, { ...resolvedOpts, scaleMul });
-    let ok = true;
-    for (const sh of shapes) {
-      for (const [x, y] of sh.outerCCW) {
-        if (!pointInPoly(x, y, outer) || distToPolyEdges(x, y, outer) < resolvedOpts.marginM) {
-          ok = false;
-          break;
-        }
+  // Auto-shrink slightly if any glyph vertex would get too close to or outside the base perimeter,
+  // and guard against rare horizontal bridge-ray vertex coincidences in earcut hole splicing.
+  const verifyCapHoles = (outerRing, holesCW) => {
+    const testMb = new MeshBuilder(meshBuilder.eps || 1e-5);
+    testMb.addHorizontalCap(outerRing, holesCW, zBase, false);
+    const deg = new Map();
+    for (const [i0, i1, i2] of testMb.faces) {
+      for (const [u, v] of [[i0, i1], [i1, i2], [i2, i0]]) {
+        const k = u < v ? `${u}_${v}` : `${v}_${u}`;
+        deg.set(k, (deg.get(k) || 0) + 1);
       }
-      if (!ok) break;
     }
-    if (ok) break;
-    scaleMul *= 0.88;
+    let expectedBnd = outerRing.length;
+    for (const h of holesCW) expectedBnd += h.length;
+    let actualBnd = 0;
+    for (const c of deg.values()) {
+      if (c === 1) actualBnd++;
+      else if (c !== 2) return false;
+    }
+    return actualBnd === expectedBnd;
+  };
+
+  let shapes = [];
+  const yNudges = [0, -0.023, +0.029, -0.053, +0.061, -0.097];
+  for (const dy of yNudges) {
+    let scaleMul = 1.0;
+    let candidate = [];
+    for (let attempt = 0; attempt < 8; attempt++) {
+      candidate = layoutStampShapes(lines, { ...resolvedOpts, centerY: resolvedOpts.centerY + dy, scaleMul });
+      let ok = true;
+      for (const sh of candidate) {
+        for (const [x, y] of sh.outerCCW) {
+          if (!pointInPoly(x, y, outer) || distToPolyEdges(x, y, outer) < resolvedOpts.marginM) {
+            ok = false;
+            break;
+          }
+        }
+        if (!ok) break;
+      }
+      if (ok) break;
+      scaleMul *= 0.88;
+    }
+    if (candidate.length && verifyCapHoles(outer, candidate.map(sh => sh.outerCW))) {
+      shapes = candidate;
+      break;
+    }
   }
 
   if (!shapes.length) {

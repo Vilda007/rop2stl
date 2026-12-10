@@ -33,39 +33,41 @@ export const SCALE_PRESETS = [
   { id: '35',   label: '1:35',        denom: 35  },
 ];
 
-// --- Rodina A-XXX: tabulka variant [DENK + KST A140Z; provenience v komentářích] ---
-// Úhel = úhel rozevření os protilehlých střílen (A-180 = naproti sobě, owner 16:21 8.12.2026, c6fb007).
-// Řez (interiér 2.15, stěny 0.80/0.50, vchod 0.65, křídla 60°) je shodný pro celou rodinu [KST: „identical
-// sections I-I' & II-II' for A-120..A-220"]. Hloubka konstantní 3.45 m.
-// A-120 čelo 5.00 m je KANDIDÁT — PENDING VERIFY (job 20:15), nespouštět generování!
+// --- Rodina A-XXX: tabulka variant [DENK 1941 + KST 1937 1:25 PO 11/12] ---
+// Úhel XXX = úhel rozevření os protilehlých střílen promítnutý do půdorysu (A-180 = osy v přímce naproti sobě).
+// Sklon každé střílnové osy od bočního směru ±X: beta = (180 - XXX) / 2:
+//   - A-120 (+30°), A-140 (+20°): palba vpřed k nepříteli, boky skloněné dovnitř k čelu, uši zahnuté vpřed o +beta
+//   - A-160 (+10°): palba +10° vpřed, boky skloněné +10° dovnitř, čelo rovné (kratší uši se zadní hranou +10°)
+//   - A-180 (0°): osy v přímce, boky kolmé k čelu, rovné čelo i uši (pilotní baseline SSOT)
+//   - A-200 (-10°), A-220 (-20°): palba vzad k týlu, boky skloněné ven k čelu, čelní křídla i uši lomené vzad o -|beta|
+// Řez (podlaha 0.50, světlá výška 2.00, strop 0.60 N / 1.00 Z, hloubka interiéru 2.15) je shodný pro celou rodinu [KST A140Z_rezy].
+// „Lomený" (ll = lomený levý, lp = lomený pravý) v archivech KST značí VÝŠKOVÉ zalomení do svahu (-1,00 m, 4×25/25 cm),
+// nikoli půdorysný lom čela!
 export const VARIANTY_A = [
-  { id: 'A-120', angleDeg: 120, faceWidthM: 5.00, depthM: 3.45, status: 'pending-verify', note: 'čelo kandidát 5,00 m — čeká ověření (job 20.12.2026 20:15)' },
-  { id: 'A-140', angleDeg: 140, faceWidthM: 6.95, depthM: 3.45, status: 'confirmed' },
-  { id: 'A-160', angleDeg: 160, faceWidthM: 7.40, depthM: 3.45, status: 'confirmed' },
-  { id: 'A-180', angleDeg: 180, faceWidthM: 8.70, depthM: 3.45, status: 'confirmed', note: 'střílny naproti sobě [DENK, owner 16:21 8.12.2026]' },
-  { id: 'A-200', angleDeg: 200, faceWidthM: 8.40, depthM: 3.45, status: 'confirmed' },
-  { id: 'A-220', angleDeg: 220, faceWidthM: 8.70, depthM: 3.45, status: 'confirmed' },
+  { id: 'A-120', angleDeg: 120, betaDeg: +30, frontMode: 'ears_forward', faceWidthM: 6.40, faceWidthZM: 7.12, depthM: 3.45, status: 'confirmed', note: 'osy 120° (+30° vpřed), uši zahnuté vpřed [DENK 6,40 / KST A120N/Z]' },
+  { id: 'A-140', angleDeg: 140, betaDeg: +20, frontMode: 'ears_forward', faceWidthM: 6.95, faceWidthZM: 7.75, depthM: 3.45, status: 'confirmed', note: 'osy 140° (+20° vpřed), uši zahnuté vpřed [DENK 6,95 / KST A140Z řezy]' },
+  { id: 'A-160', angleDeg: 160, betaDeg: +10, frontMode: 'straight',     faceWidthM: 7.40, faceWidthZM: 7.93, depthM: 3.45, status: 'confirmed', note: 'osy 160° (+10° vpřed), rovné čelo [DENK 7,40 / KST A160Z 7,93]' },
+  { id: 'A-180', angleDeg: 180, betaDeg:   0, frontMode: 'straight',     faceWidthM: 8.70, faceWidthZM: 9.50, depthM: 3.45, status: 'confirmed', note: 'osy 180° (naproti sobě), rovné čelo [DENK 8,70 / SSOT baseline]' },
+  { id: 'A-200', angleDeg: 200, betaDeg: -10, frontMode: 'wings_back',   faceWidthM: 8.40, faceWidthZM: 9.20, depthM: 3.45, status: 'confirmed', note: 'osy 200° (-10° vzad), čelní křídla vzad [DENK 8,40 / KST A200N_lp]' },
+  { id: 'A-220', angleDeg: 220, betaDeg: -20, frontMode: 'wings_back',   faceWidthM: 8.70, faceWidthZM: 9.50, depthM: 3.45, status: 'confirmed', note: 'osy 220° (-20° vzad), čelní křídla vzad [DENK 8,70 / KST A220N 8,72]' },
 ];
 
-// Lom čela / rozevření čela v plánu [KST] — viz docs/ANALYZA-A-typu.md sekci „Lom čela / rozevření v plánu [KST]".
-// 9.12.2026 07:40 VYPNUTO (owner Vilda: karty A-140+ „půdorys je špatně, osy střílen jsou naproti sobě"):
-// 1) implementovaný SHEAR naklonil jen čelní hranu křídel — boční stěny uší (střílnové osy) se NEOTOČILY,
-//    osy střílen zůstávají 180° → geometrie nekonzistentní.
-// 2) Hodnota A-140 nemá měření (A140Z_rezy list je řezy); A-160 „±20°" pochází z listu A160Z_ll.pdf,
-//    který patrně patří LOMENÉ variantě (ll = lomený) — nutné ověřit razítka.
-// 3) Správná transformace = ROTACE celého křídla o pivotu (±halfWBody, 0), takže osa střílny křídla
-//    se otáčí stejně → úhel os střílen = R přesně (definice ownera 16:21 8.12.2026).
-// Čelo edge tilt při čisté rotaci křídla = (180−R)/2 — souhlas s [KST] měřením A-200 ±10–11°, A-220 ±20°,
-// A-120 ≈±30°. Směr otáčení (ven/dovnitř) čeká ověření z [DENK] buněk / rozítek A200N/A220N.
-// Funkce zůstává exportovaná (API stabilní) — vrací 0, dokud rotace není implementovaná a ověřená.
-export const FRONT_WING_TILT_OVERRIDES = { 160: 20.0 };
+// Parametry lomené (svahové) modifikace dle KST A160Z_ll (2.4.1938) a A200N_lp (31.3.1938):
+export const LOMENY_SPECS = Object.freeze({
+  elevationDropM: 1.00,   // výškový rozdíl mezi horní (±0) a dolní (-100) střeleckou místností
+  stairSteps: 4,          // 4 schody 25/25 cm v čelní chodbě
+  stairRiseM: 0.25,
+  stairTreadM: 0.25,
+  entranceRule: 'Vchod R238 + pancéřové dveře R239 vždy ústí do VYŠŠÍ (±0) střelecké místnosti; granátový skluz C je v NIŽŠÍ (-100) místnosti.',
+});
+
+export const FRONT_WING_TILT_OVERRIDES = {};
 
 export function frontWingTiltDeg(angleDeg) {
   const a = Math.round(Number(angleDeg));
-  if (FRONT_WING_TILT_OVERRIDES[a] != null) return FRONT_WING_TILT_OVERRIDES[a];
-  return ((a - 180) / 2) || 0;
+  return ((180 - a) / 2) || 0;
 }
-export const LOM_DISABLED = true; // rotation-based lom not yet implemented/verified — do not apply
+export const LOM_DISABLED = false;
 
 // Konstanty řezu rodiny A [KST A140Z]
 export const REZ_A_CONSTANTS = {
@@ -141,9 +143,20 @@ export function computeA180Spec(userOpts = {}) {
   const rEar   = isZ ? 0.50 : 0.40;      // [DENK r=40 / KST A160Z r=50]
   const rRearCorner = isZ ? 0.60 : 0.40; // [KST A120N r=40 / A160Z r=60]
 
+  const dInt = 2.15;                     // [DENK 2.15 & KST A140Z: 1.00+0.50+0.65]
+
+  // --- True A-XXX angled geometry branch (A-120, A-140, A-160, A-200, A-220) ---
+  // For angleDeg === 180, the code falls straight through to the bit-identical A-180 baseline below!
+  if (angleDeg !== 180) {
+    return buildAngledLO37ASpec({
+      opts, angleDeg, variantRow, isZ, scaleDenom, mmPerM,
+      tFront, tSide, tRear, hFloor, hInt, hRoof, rRoof, rEar, rRearCorner,
+      dInt, dTotal: opts.depthM != null ? Number(opts.depthM) : (tFront + dInt + tRear),
+    });
+  }
+
   // --- Interior dimensions (identical for N & Z per KST formwork!) ---
   const wInt = 4.65;                     // [KST A140Z: 1.50+0.50+0.65+0.50+1.50]
-  const dInt = 2.15;                     // [DENK 2.15 & KST A140Z: 1.00+0.50+0.65]
   const halfWInt = wInt / 2;             // 2.325 m
 
   const wBody = wInt + 2 * tSide;        // 5.85 m (N) / 6.25 m (Z)
@@ -578,11 +591,34 @@ export function computeA180Spec(userOpts = {}) {
     variant: {
       id: `A-${angleDeg}`,
       angleDeg,
-      frontWingTiltDeg: wingTiltDeg,
+      betaDeg: 0,
+      frontMode: 'straight',
+      frontWingTiltDeg: 0,
       faceWidthM: wEars,
       depthM: dTotal,
       status: variantRow ? variantRow.status : 'custom',
       table: variantRow || null,
+      xFrontStraightHalf: halfWBody - rRoof - curb.rimW,
+      wings: {
+        left: {
+          side: -1,
+          u: [-1, 0],
+          w: [0, -1],
+          embrInXY: [-halfWInt, yEmbrAxis],
+          embrOutXY: [-halfWBody, yEmbrAxis],
+          frontInXY: [-halfWInt, yFrontIn],
+          sideEndInXY: leftBevelInStart,
+        },
+        right: {
+          side: +1,
+          u: [+1, 0],
+          w: [0, -1],
+          embrInXY: [+halfWInt, yEmbrAxis],
+          embrOutXY: [+halfWBody, yEmbrAxis],
+          frontInXY: [+halfWInt, yFrontIn],
+          sideEndInXY: rightBevelInStart,
+        },
+      },
     },
     opts,
     isZ,
@@ -622,6 +658,698 @@ export function computeA180Spec(userOpts = {}) {
       // R238 outer lattice grille pivot inside LEFT wall recess (výklenek) of entrance vestibule (folds flush into recess at 90°!)
       r238Pivot: { x: -doorOuterW / 2 - 0.025, y: yRearIn + 0.036, zBot: doorOuterSillZ + 0.015, zTop: doorOuterSillZ + doorOuterH - 0.015 },
       // R239 inner armored door pivot on LEFT jamb viewed from outside (= UPPER/FRONT jamb at r239RoomX!), opens INWARD (+X)!
+      r239Pivot: { x: r239RoomX + 0.036, y: yVestFront - 0.056, zBot: doorInnerSillZ + 0.015, zTop: doorInnerSillZ + doorInnerH - 0.015 },
+    },
+  };
+}
+
+// ============================================================================
+// TRUE ANGLED GEOMETRY GENERATOR FOR LO vz. 37 TYP A-120, A-140, A-160, A-200, A-220
+// Derived directly from 1937 KST 1:25 plans (A120N/Z, A140Z_rezy, A160Z, A200N_lp, A220N/Z)
+// and Denkschrift OKH 1941 (data/denkschrift-lo37-typ-a.jpg).
+// ============================================================================
+const ANGLED_PRESETS = {
+  120: { frontMode: 'ears_forward', wFrontIn: 4.03, sEmbr: 0.68, sSideLen: 1.16, xRearFlatIn: 1.55, wTotalN: 6.40, wTotalZ: 7.12 },
+  140: { frontMode: 'ears_forward', wFrontIn: 4.18, sEmbr: 0.80, sSideLen: 1.36, xRearFlatIn: 1.42, wTotalN: 6.95, wTotalZ: 7.75 },
+  160: { frontMode: 'straight',     wFrontIn: 4.32, sEmbr: 0.92, sSideLen: 1.50, xRearFlatIn: 1.32, wTotalN: 7.40, wTotalZ: 7.93 },
+  200: { frontMode: 'wings_back',   wCenterIn: 2.30, wingLenIn: 1.18, sEmbr: 0.88, sSideLen: 1.50, xRearFlatIn: 1.25, wTotalN: 8.40, wTotalZ: 9.20 },
+  220: { frontMode: 'wings_back',   wCenterIn: 2.50, wingLenIn: 1.25, sEmbr: 0.80, sSideLen: 1.50, xRearFlatIn: 1.28, wTotalN: 8.70, wTotalZ: 9.50 },
+};
+
+function interpolateAngledPreset(angleDeg) {
+  if (ANGLED_PRESETS[angleDeg]) return ANGLED_PRESETS[angleDeg];
+  const lerp = (a, b, t) => a + (b - a) * t;
+  if (angleDeg < 140) {
+    const t = (angleDeg - 120) / 20;
+    const p0 = ANGLED_PRESETS[120], p1 = ANGLED_PRESETS[140];
+    return { frontMode: 'ears_forward', wFrontIn: lerp(p0.wFrontIn, p1.wFrontIn, t), sEmbr: lerp(p0.sEmbr, p1.sEmbr, t), sSideLen: lerp(p0.sSideLen, p1.sSideLen, t), xRearFlatIn: lerp(p0.xRearFlatIn, p1.xRearFlatIn, t), wTotalN: lerp(p0.wTotalN, p1.wTotalN, t), wTotalZ: lerp(p0.wTotalZ, p1.wTotalZ, t) };
+  }
+  if (angleDeg < 160) {
+    const t = (angleDeg - 140) / 20;
+    const p0 = ANGLED_PRESETS[140], p1 = ANGLED_PRESETS[160];
+    return { frontMode: angleDeg < 152 ? 'ears_forward' : 'straight', wFrontIn: lerp(p0.wFrontIn, p1.wFrontIn, t), sEmbr: lerp(p0.sEmbr, p1.sEmbr, t), sSideLen: lerp(p0.sSideLen, p1.sSideLen, t), xRearFlatIn: lerp(p0.xRearFlatIn, p1.xRearFlatIn, t), wTotalN: lerp(p0.wTotalN, p1.wTotalN, t), wTotalZ: lerp(p0.wTotalZ, p1.wTotalZ, t) };
+  }
+  if (angleDeg < 180) {
+    const t = (angleDeg - 160) / 20;
+    const p0 = ANGLED_PRESETS[160];
+    return { frontMode: 'straight', wFrontIn: lerp(p0.wFrontIn, 4.65, t), sEmbr: 0.95, sSideLen: lerp(p0.sSideLen, 1.60, t), xRearFlatIn: lerp(p0.xRearFlatIn, 1.20, t), wTotalN: lerp(p0.wTotalN, 8.70, t), wTotalZ: lerp(p0.wTotalZ, 9.50, t) };
+  }
+  if (angleDeg < 200) {
+    const t = (angleDeg - 180) / 20;
+    const p1 = ANGLED_PRESETS[200];
+    return { frontMode: 'wings_back', wCenterIn: lerp(2.10, p1.wCenterIn, t), wingLenIn: lerp(1.27, p1.wingLenIn, t), sEmbr: lerp(0.95, p1.sEmbr, t), sSideLen: lerp(1.55, p1.sSideLen, t), xRearFlatIn: lerp(1.20, p1.xRearFlatIn, t), wTotalN: lerp(8.70, p1.wTotalN, t), wTotalZ: lerp(9.50, p1.wTotalZ, t) };
+  }
+  const t = (angleDeg - 200) / 20;
+  const p0 = ANGLED_PRESETS[200], p1 = ANGLED_PRESETS[220];
+  return { frontMode: 'wings_back', wCenterIn: lerp(p0.wCenterIn, p1.wCenterIn, t), wingLenIn: lerp(p0.wingLenIn, p1.wingLenIn, t), sEmbr: lerp(p0.sEmbr, p1.sEmbr, t), sSideLen: lerp(p0.sSideLen, p1.sSideLen, t), xRearFlatIn: lerp(p0.xRearFlatIn, p1.xRearFlatIn, t), wTotalN: lerp(p0.wTotalN, p1.wTotalN, t), wTotalZ: lerp(p0.wTotalZ, p1.wTotalZ, t) };
+}
+
+function buildAngledLO37ASpec({
+  opts, angleDeg, variantRow, isZ, scaleDenom, mmPerM,
+  tFront, tSide, tRear, hFloor, hInt, hRoof, rRoof, rEar, rRearCorner, dInt, dTotal,
+}) {
+  const preset = interpolateAngledPreset(angleDeg);
+  const frontMode = preset.frontMode;
+  const betaDeg = (180 - angleDeg) / 2;
+  const betaRad = (betaDeg * Math.PI) / 180;
+  const cb = Math.cos(betaRad), sb = Math.sin(betaRad);
+
+  // Right wing unit vectors:
+  //   uR = firing axis outward (right); wR = side wall going rearward; nWR = outward normal of front wing/ear
+  const uR = [cb, sb];
+  const wR = [sb, -cb];
+  const nWR = [-sb, cb];
+  // Left wing mirror across X = 0:
+  const uL = [-cb, sb];
+  const wL = [-sb, -cb];
+  const nWL = [sb, cb];
+
+  const hKorpus = hFloor + hInt;
+  const hTotal = hFloor + hInt + hRoof;
+
+  const yFrontOut = 0.0;
+  const yFrontIn  = -tFront;
+  const yRearIn   = -(tFront + dInt);
+  const yRearOut  = -dTotal;
+
+  // Invariant central entrance core (identical across all LO vz. 37 typ A per KST!)
+  const vestHalfW = 0.36;
+  const vestRecessX = 0.44;
+  const vestRecessY = yRearIn + 0.67;
+  const vestDepth = 0.70;
+  const tBaffleWall = 0.45;
+  const pierHalfW = 0.825;
+  const r239RoomX = 0.54;
+  const nicheHalfW = 0.56;
+  const yVestFront = yRearIn + vestDepth;
+  const yBaffleFront = yRearIn + vestDepth + tBaffleWall;
+  const yWingFront = yBaffleFront + 0.38;
+
+  const defaultW = isZ ? preset.wTotalZ : preset.wTotalN;
+  const wEars = opts.faceWidthM != null && !isZ
+    ? Number(opts.faceWidthM)
+    : (opts.faceWidthM != null && isZ && variantRow && Math.abs(Number(opts.faceWidthM) - variantRow.faceWidthM) < 1e-6
+      ? preset.wTotalZ
+      : (opts.faceWidthM != null ? Number(opts.faceWidthM) : defaultW));
+  const halfWEars = wEars / 2;
+
+  function intersectLines(a0, a1, b0, b1) {
+    const x1 = a0[0], y1 = a0[1], x2 = a1[0], y2 = a1[1];
+    const x3 = b0[0], y3 = b0[1], x4 = b1[0], y4 = b1[1];
+    const den = (x1 - x2) * (y3 - y4) - (y1 - y2) * (x3 - x4);
+    const t = ((x1 - x3) * (y3 - y4) - (y1 - y3) * (x3 - x4)) / den;
+    return [x1 + t * (x2 - x1), y1 + t * (y2 - y1)];
+  }
+  function lineOffsetOutward(p0, p1, dist) {
+    const dx = p1[0] - p0[0], dy = p1[1] - p0[1];
+    const len = Math.hypot(dx, dy);
+    return { nx: dy / len, ny: -dx / len, d: dist, p0, p1 };
+  }
+
+  // Interior wing key points (right side, then mirrored to left)
+  const pKneeInR = frontMode === 'wings_back' ? [preset.wCenterIn / 2, yFrontIn] : null;
+  const pKneeInL = frontMode === 'wings_back' ? [-preset.wCenterIn / 2, yFrontIn] : null;
+  const pFrontInR = frontMode === 'wings_back'
+    ? [pKneeInR[0] + preset.wingLenIn * cb, pKneeInR[1] + preset.wingLenIn * sb]
+    : [preset.wFrontIn / 2, yFrontIn];
+  const pFrontInL = [-pFrontInR[0], pFrontInR[1]];
+
+  const embrInR = [pFrontInR[0] + preset.sEmbr * wR[0], pFrontInR[1] + preset.sEmbr * wR[1]];
+  const embrInL = [-embrInR[0], embrInR[1]];
+  const embrOutR = [embrInR[0] + tSide * uR[0], embrInR[1] + tSide * uR[1]];
+  const embrOutL = [-embrOutR[0], embrOutR[1]];
+
+  let sSide = preset.sSideLen;
+  if (pFrontInR[1] + sSide * wR[1] < yRearIn + 0.18) {
+    sSide = (pFrontInR[1] - (yRearIn + 0.18)) / cb;
+  }
+  const rightBevelInStart = [pFrontInR[0] + sSide * wR[0], pFrontInR[1] + sSide * wR[1]];
+  const leftBevelInStart  = [-rightBevelInStart[0], rightBevelInStart[1]];
+  const rightBevelInEnd   = [preset.xRearFlatIn, yRearIn];
+  const leftBevelInEnd    = [-preset.xRearFlatIn, yRearIn];
+
+  // Outer side wall reference points (offset outward by tSide along uR / uL)
+  const sideOutFrontR = [pFrontInR[0] + tSide * uR[0], pFrontInR[1] + tSide * uR[1]];
+  const sideOutRearR  = [rightBevelInStart[0] + tSide * uR[0], rightBevelInStart[1] + tSide * uR[1]];
+  const sideOutFrontL = [-sideOutFrontR[0], sideOutFrontR[1]];
+  const sideOutRearL  = [-sideOutRearR[0], sideOutRearR[1]];
+
+  // Outer rear bevels (offset outward by tRear)
+  const lb = lineOffsetOutward(leftBevelInStart, leftBevelInEnd, tRear);
+  const lbOut0 = [leftBevelInStart[0] + lb.nx * tRear, leftBevelInStart[1] + lb.ny * tRear];
+  const lbOut1 = [leftBevelInEnd[0]   + lb.nx * tRear, leftBevelInEnd[1]   + lb.ny * tRear];
+  const leftCornerOut   = intersectLines(sideOutFrontL, sideOutRearL, lbOut0, lbOut1);
+  const leftRearFlatOut = intersectLines([-10, yRearOut], [10, yRearOut], lbOut0, lbOut1);
+
+  const rb = lineOffsetOutward(rightBevelInEnd, rightBevelInStart, tRear);
+  const rbOut0 = [rightBevelInEnd[0]   + rb.nx * tRear, rightBevelInEnd[1]   + rb.ny * tRear];
+  const rbOut1 = [rightBevelInStart[0] + rb.nx * tRear, rightBevelInStart[1] + rb.ny * tRear];
+  const rightCornerOut   = intersectLines(sideOutFrontR, sideOutRearR, rbOut0, rbOut1);
+  const rightRearFlatOut = intersectLines([-10, yRearOut], [10, yRearOut], rbOut0, rbOut1);
+
+  // Representative body/interior widths (at embrasure axis)
+  const halfWInt = Math.abs(embrInR[0]);
+  const wInt = 2 * halfWInt;
+  const halfWBody = Math.abs(embrOutR[0]);
+  const wBody = 2 * halfWBody;
+  const yEmbrAxis = embrInR[1];
+  const zEmbrAxis = hFloor + 1.30;
+
+  // Solve ear length L_ear along uR from sideOutFrontR so extreme X of ear tip === halfWEars!
+  let earLenBase = 0;
+  let frontKneeOutR0 = null;
+  if (frontMode !== 'straight') {
+    const earFrontRefR0 = [sideOutFrontR[0] + tFront * nWR[0], sideOutFrontR[1] + tFront * nWR[1]];
+    frontKneeOutR0 = intersectLines([0, yFrontOut], [1, yFrontOut], earFrontRefR0, [earFrontRefR0[0] + uR[0], earFrontRefR0[1] + uR[1]]);
+    const rTip0 = Math.max(0.015, Math.min(rEar, (tFront / 2) * 0.90));
+    // Exact extreme X of right ear tip arcs (cRearR at offset rTip0*nWR, cFrontR at offset (tFront-rTip0)*nWR):
+    // Right ear spans angles [-pi/2 + beta .. +pi/2 + beta]; max cos(a) is 1.0 at a = 0 (included for |beta| < 90°).
+    // Wait: a = 0 lies on cRearR arc if beta > 0 (since -pi/2+beta <= 0 <= beta), and on cFrontR arc if beta < 0 (since beta <= 0 <= pi/2+beta)!
+    const activeOffX = betaRad >= 0 ? (rTip0 * nWR[0]) : ((tFront - rTip0) * nWR[0]);
+    earLenBase = Math.max(0.25, (halfWEars - rTip0 - sideOutFrontR[0] - activeOffX) / cb);
+  }
+
+  // Curb & front spill split-point bounds (guaranteed strictly inside central straight front edge for ALL inset in [0, rRoof]!)
+  const curb = { rimW: 0.10, drop: 0.10, slopeRun: 0.30 };
+
+  const computeFrontKneeX = (ins) => {
+    const yF = yFrontOut - ins;
+    if (frontMode === 'straight') {
+      const s0 = [sideOutFrontR[0] - ins * uR[0], sideOutFrontR[1] - ins * uR[1]];
+      const s1 = [sideOutRearR[0]  - ins * uR[0], sideOutRearR[1]  - ins * uR[1]];
+      const p = intersectLines(s0, s1, [0, yF], [1, yF]);
+      return p[0];
+    }
+    const earFrontPt = [
+      sideOutFrontR[0] + (tFront - ins) * nWR[0],
+      sideOutFrontR[1] + (tFront - ins) * nWR[1],
+    ];
+    const p = intersectLines([0, yF], [1, yF], earFrontPt, [earFrontPt[0] + uR[0], earFrontPt[1] + uR[1]]);
+    return p[0];
+  };
+
+  // Determine exact xRimFront & xInFront strictly inside central flat front edge for ALL inset in [0, rRoof]!
+  const minKneeX = Math.min(computeFrontKneeX(0), computeFrontKneeX(rRoof));
+  let xRimFront;
+  if (frontMode === 'wings_back') {
+    const kneeRim = computeFrontKneeX(rRoof + curb.rimW);
+    xRimFront = Math.max(0.75, Math.min(minKneeX - 0.08, kneeRim));
+  } else {
+    const s0 = [sideOutFrontR[0] - (rRoof + curb.rimW) * uR[0], sideOutFrontR[1] - (rRoof + curb.rimW) * uR[1]];
+    const s1 = [sideOutRearR[0]  - (rRoof + curb.rimW) * uR[0], sideOutRearR[1]  - (rRoof + curb.rimW) * uR[1]];
+    const pRimBody = intersectLines(s0, s1, [0, yFrontOut - rRoof], [1, yFrontOut - rRoof]);
+    xRimFront = Math.max(0.85, Math.min(minKneeX - 0.08, pRimBody[0]));
+  }
+  const xInFront = Math.max(0.45, xRimFront - curb.slopeRun);
+
+  // --- Parametric outer ring generator (identical vertex count for EVERY inset in [0, rRoof]!) ---
+  function buildOuterRing(inset = 0, segsEar = 10, segsCorner = 6) {
+    const ins = Math.max(0, inset);
+    const yF = yFrontOut - ins;
+    const earMaxIns = Math.max(0, tFront / 2 - 0.08);
+    const insEarRear = Math.min(ins, earMaxIns);
+    const yRO = yRearOut + ins;
+
+    // Inset outer side walls (shifted inward along -uR / -uL)
+    const sOut0R = [sideOutFrontR[0] - ins * uR[0], sideOutFrontR[1] - ins * uR[1]];
+    const sOut1R = [sideOutRearR[0]  - ins * uR[0], sideOutRearR[1]  - ins * uR[1]];
+    const sOut0L = [-sOut0R[0], sOut0R[1]];
+    const sOut1L = [-sOut1R[0], sOut1R[1]];
+
+    // Inset outer rear bevels
+    const lbIn0 = [lbOut0[0] - lb.nx * ins, lbOut0[1] - lb.ny * ins];
+    const lbIn1 = [lbOut1[0] - lb.nx * ins, lbOut1[1] - lb.ny * ins];
+    const lc  = intersectLines(sOut0L, sOut1L, lbIn0, lbIn1);
+    const lrf = intersectLines([-10, yRO], [10, yRO], lbIn0, lbIn1);
+
+    const rbIn0 = [rbOut0[0] - rb.nx * ins, rbOut0[1] - rb.ny * ins];
+    const rbIn1 = [rbOut1[0] - rb.nx * ins, rbOut1[1] - rb.ny * ins];
+    const rc  = intersectLines(sOut0R, sOut1R, rbIn0, rbIn1);
+    const rrf = intersectLines([-10, yRO], [10, yRO], rbIn0, rbIn1);
+
+    const rCornerEff = Math.max(0.03, rRearCorner - ins * 0.85);
+    const pts = [];
+    const pushArc = (cx, cy, r, a0, a1, segs) => {
+      for (let i = 0; i <= segs; i++) {
+        const a = a0 + ((a1 - a0) * i) / segs;
+        pts.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]);
+      }
+    };
+    const filletCorner = (prevPt, currPt, nextPt, r, segs) => {
+      const v1x = prevPt[0] - currPt[0], v1y = prevPt[1] - currPt[1];
+      const v2x = nextPt[0] - currPt[0], v2y = nextPt[1] - currPt[1];
+      const l1 = Math.hypot(v1x, v1y), l2 = Math.hypot(v2x, v2y);
+      const u1x = v1x / l1, u1y = v1y / l1;
+      const u2x = v2x / l2, u2y = v2y / l2;
+      const dot = Math.max(-0.999, Math.min(0.999, u1x * u2x + u1y * u2y));
+      const ang = Math.acos(dot);
+      const dist = Math.min(r / Math.tan(ang / 2), Math.min(l1, l2) * 0.35);
+      const effR = dist * Math.tan(ang / 2);
+      const p1 = [currPt[0] + u1x * dist, currPt[1] + u1y * dist];
+      const p2 = [currPt[0] + u2x * dist, currPt[1] + u2y * dist];
+      const bx = u1x + u2x, by = u1y + u2y;
+      const bl = Math.hypot(bx, by);
+      const cDist = effR / Math.sin(ang / 2);
+      const cx = currPt[0] + (bx / bl) * cDist;
+      const cy = currPt[1] + (by / bl) * cDist;
+      let a1 = Math.atan2(p1[1] - cy, p1[0] - cx);
+      let a2 = Math.atan2(p2[1] - cy, p2[0] - cx);
+      let da = a2 - a1;
+      while (da > Math.PI) da -= 2 * Math.PI;
+      while (da < -Math.PI) da += 2 * Math.PI;
+      pushArc(cx, cy, effR, a1, a1 + da, segs);
+    };
+
+    const halfSegs = Math.max(2, Math.round(segsEar / 2));
+
+    if (frontMode === 'straight') {
+      // A-160 (straight outer front edge y = yF, tilted side walls, chunky ear 0.80 N / 1.20 Z at root tapering gently to rEar tip!)
+      const xET = halfWEars - ins;
+      // Start ear rear face at y = yFrontIn (exact root thickness = tFront = 0.80 N / 1.20 Z per KST A160Z!),
+      // inset upward by insEarRear on roof fillet layers:
+      const yEarRoot = yFrontIn + insEarRear;
+      const pEarRootR = intersectLines(sOut0R, sOut1R, [0, yEarRoot], [1, yEarRoot]);
+      const pEarRootL = [-pEarRootR[0], pEarRootR[1]];
+      // Ear rear face rises along uR (+beta) from pEarRootR toward the rounded tip (matching KST A160Z 120 root -> r=50 tip!)
+      const yRearAtTip = pEarRootR[1] + (xET - pEarRootR[0]) * Math.tan(betaRad);
+      const availHalfT = Math.max(0.03, (yF - yRearAtTip) / 2);
+      const rTip = Math.max(0.015, Math.min(rEar - ins * 0.7, availHalfT * 0.92));
+      const xArcR = xET - rTip;
+      const yBotArc = Math.min(yF - 2 * rTip, yRearAtTip + rTip * (1 / cb - Math.tan(betaRad)));
+
+      // Left ear (CCW: front-left -> tip -> rear-left -> pEarRootL)
+      pushArc(-xArcR, yF - rTip, rTip, Math.PI / 2, Math.PI, halfSegs);
+      pushArc(-xArcR, yBotArc + rTip, rTip, Math.PI, 1.5 * Math.PI - betaRad, halfSegs);
+      pts.push(pEarRootL);
+      filletCorner(pEarRootL, lc, lrf, rCornerEff, segsCorner);
+      filletCorner(lc, lrf, rrf, Math.min(0.12, rCornerEff * 0.3), 2);
+      filletCorner(lrf, rrf, rc, Math.min(0.12, rCornerEff * 0.3), 2);
+      filletCorner(rrf, rc, pEarRootR, rCornerEff, segsCorner);
+      pts.push(pEarRootR);
+      // Right ear (CCW: pEarRootR -> rear-right -> tip -> front-right)
+      pushArc(+xArcR, yBotArc + rTip, rTip, -Math.PI / 2 + betaRad, 0, halfSegs);
+      pushArc(+xArcR, yF - rTip, rTip, 0, Math.PI / 2, halfSegs);
+    } else {
+      // A-120, A-140 ('ears_forward') AND A-200, A-220 ('wings_back')
+      // Ear has uniform thickness tEarEff = tFront - ins - insEarRear >= 0.08 m, oriented strictly along uR/uL!
+      const tEarEff = Math.max(0.08, tFront - ins - insEarRear);
+      const rTip = Math.max(0.015, Math.min(rEar - ins * 0.7, (tEarEff / 2) * 0.90));
+      const L_eff = Math.max(0.08, earLenBase - ins * 0.85);
+
+      const earRearOriginR  = [sideOutFrontR[0] + insEarRear * nWR[0], sideOutFrontR[1] + insEarRear * nWR[1]];
+      const earFrontOriginR = [sideOutFrontR[0] + (tFront - ins) * nWR[0], sideOutFrontR[1] + (tFront - ins) * nWR[1]];
+      const pEarRootR = intersectLines(sOut0R, sOut1R, earRearOriginR, [earRearOriginR[0] + uR[0], earRearOriginR[1] + uR[1]]);
+      const pEarRootL = [-pEarRootR[0], pEarRootR[1]];
+
+      const pKneeR = intersectLines([0, yF], [1, yF], earFrontOriginR, [earFrontOriginR[0] + uR[0], earFrontOriginR[1] + uR[1]]);
+      const pKneeL = [-pKneeR[0], pKneeR[1]];
+
+      // Ear tip arc centers in right ear frame:
+      const cRearR  = [
+        sideOutFrontR[0] + L_eff * uR[0] + (insEarRear + rTip) * nWR[0],
+        sideOutFrontR[1] + L_eff * uR[1] + (insEarRear + rTip) * nWR[1],
+      ];
+      const cFrontR = [
+        sideOutFrontR[0] + L_eff * uR[0] + (tFront - ins - rTip) * nWR[0],
+        sideOutFrontR[1] + L_eff * uR[1] + (tFront - ins - rTip) * nWR[1],
+      ];
+      const cRearL  = [-cRearR[0], cRearR[1]];
+      const cFrontL = [-cFrontR[0], cFrontR[1]];
+
+      // Left front knee (connects cleanly from [-xRimFront, yF]!)
+      pts.push(pKneeL);
+      // Left ear tip (CCW: front-normal angle = pi/2 - beta -> outward angle = pi - beta -> rear-normal angle = 1.5*pi - beta)
+      pushArc(cFrontL[0], cFrontL[1], rTip, Math.PI / 2 - betaRad, Math.PI - betaRad, halfSegs);
+      pushArc(cRearL[0],  cRearL[1],  rTip, Math.PI - betaRad,     1.5 * Math.PI - betaRad, halfSegs);
+      pts.push(pEarRootL);
+
+      filletCorner(pEarRootL, lc, lrf, rCornerEff, segsCorner);
+      filletCorner(lc, lrf, rrf, Math.min(0.12, rCornerEff * 0.3), 2);
+      filletCorner(lrf, rrf, rc, Math.min(0.12, rCornerEff * 0.3), 2);
+      filletCorner(rrf, rc, pEarRootR, rCornerEff, segsCorner);
+
+      pts.push(pEarRootR);
+      // Right ear tip (CCW: rear-normal angle = -pi/2 + beta -> outward angle = beta -> front-normal angle = pi/2 + beta)
+      pushArc(cRearR[0],  cRearR[1],  rTip, -Math.PI / 2 + betaRad, betaRad, halfSegs);
+      pushArc(cFrontR[0], cFrontR[1], rTip, betaRad,                Math.PI / 2 + betaRad, halfSegs);
+      pts.push(pKneeR);
+    }
+
+    // 4 exact front basin split points along the central straight front edge y = yF (identical contract to A-180!)
+    pts.push([+xRimFront, yF]);
+    pts.push([+xInFront,  yF]);
+    pts.push([-xInFront,  yF]);
+    pts.push([-xRimFront, yF]);
+
+    return pts;
+  }
+
+  /**
+   * Main body roof plateau polygon inset by `ins` on sides & rear, and `insFront` on front edge.
+   * For A-120/A-140/A-160: 6 vertices [pFrontL, lc, lrf, rrf, rc, pFrontR].
+   * For A-200/A-220 (chevron front): 8 vertices [pKneeL, pWingL, lc, lrf, rrf, rc, pWingR, pKneeR].
+   */
+  function buildBodyPlateauRing(ins, insFront = ins) {
+    const yF = yFrontOut - insFront;
+    const yRO = yRearOut + ins;
+
+    const sOut0R = [sideOutFrontR[0] - ins * uR[0], sideOutFrontR[1] - ins * uR[1]];
+    const sOut1R = [sideOutRearR[0]  - ins * uR[0], sideOutRearR[1]  - ins * uR[1]];
+    const sOut0L = [-sOut0R[0], sOut0R[1]];
+    const sOut1L = [-sOut1R[0], sOut1R[1]];
+
+    const lb0 = [lbOut0[0] - lb.nx * ins, lbOut0[1] - lb.ny * ins];
+    const lb1 = [lbOut1[0] - lb.nx * ins, lbOut1[1] - lb.ny * ins];
+    const lc  = intersectLines(sOut0L, sOut1L, lb0, lb1);
+    const lrf = intersectLines([-10, yRO], [10, yRO], lb0, lb1);
+
+    const rb0 = [rbOut0[0] - rb.nx * ins, rbOut0[1] - rb.ny * ins];
+    const rb1 = [rbOut1[0] - rb.nx * ins, rbOut1[1] - rb.ny * ins];
+    const rc  = intersectLines(sOut0R, sOut1R, rb0, rb1);
+    const rrf = intersectLines([-10, yRO], [10, yRO], rb0, rb1);
+
+    if (frontMode === 'wings_back') {
+      // 8-vertex chevron plateau (A-200, A-220)
+      const wingFrontPtR = [sideOutFrontR[0] + (tFront - ins) * nWR[0], sideOutFrontR[1] + (tFront - ins) * nWR[1]];
+      const pWingR = intersectLines(sOut0R, sOut1R, wingFrontPtR, [wingFrontPtR[0] + uR[0], wingFrontPtR[1] + uR[1]]);
+      const pKneeR = intersectLines([0, yF], [1, yF], wingFrontPtR, [wingFrontPtR[0] + uR[0], wingFrontPtR[1] + uR[1]]);
+      const pWingL = [-pWingR[0], pWingR[1]];
+      const pKneeL = [-pKneeR[0], pKneeR[1]];
+      return [pKneeL, pWingL, lc, lrf, rrf, rc, pWingR, pKneeR];
+    }
+
+    // 6-vertex straight-front body plateau (A-120, A-140, A-160)
+    const pFrontR = intersectLines(sOut0R, sOut1R, [0, yF], [1, yF]);
+    const pFrontL = [-pFrontR[0], pFrontR[1]];
+    return [pFrontL, lc, lrf, rrf, rc, pFrontR];
+  }
+
+  const outerRing = buildOuterRing(0, 10, 6);
+
+  // Room polygon CCW (follows angled front wings for A-200/A-220 and angled side walls for ALL!)
+  const roomPolyCCW = frontMode === 'wings_back'
+    ? [
+        pKneeInL,
+        pFrontInL,
+        leftBevelInStart,
+        leftBevelInEnd,
+        [-pierHalfW, yRearIn],
+        [-pierHalfW, yWingFront],
+        [-nicheHalfW, yWingFront],
+        [-nicheHalfW, yBaffleFront],
+        [+nicheHalfW, yBaffleFront],
+        [+nicheHalfW, yWingFront],
+        [+pierHalfW, yWingFront],
+        [+pierHalfW, yVestFront + 0.02],
+        [+r239RoomX, yVestFront + 0.02],
+        [+r239RoomX, yRearIn],
+        rightBevelInEnd,
+        rightBevelInStart,
+        pFrontInR,
+        pKneeInR,
+      ]
+    : [
+        pFrontInL,
+        leftBevelInStart,
+        leftBevelInEnd,
+        [-pierHalfW, yRearIn],
+        [-pierHalfW, yWingFront],
+        [-nicheHalfW, yWingFront],
+        [-nicheHalfW, yBaffleFront],
+        [+nicheHalfW, yBaffleFront],
+        [+nicheHalfW, yWingFront],
+        [+pierHalfW, yWingFront],
+        [+pierHalfW, yVestFront + 0.02],
+        [+r239RoomX, yVestFront + 0.02],
+        [+r239RoomX, yRearIn],
+        rightBevelInEnd,
+        rightBevelInStart,
+        pFrontInR,
+      ];
+
+  const vestibulePolyCCW = [
+    [-vestHalfW, yVestFront],
+    [-vestHalfW, vestRecessY],
+    [-vestRecessX, vestRecessY],
+    [-vestRecessX, yRearIn],
+    [+vestHalfW, yRearIn],
+    [+vestHalfW, yVestFront],
+  ];
+
+  // Doors, embrasures, chute, exhaust vents, periscopes, roof pins
+  const doorOuterW = 0.65, doorOuterH = 1.56, doorOuterSillZ = hFloor + 0.18;
+  const doorInnerW = 0.60, doorInnerH = 1.50, doorInnerSillZ = hFloor + 0.14;
+  const minWallRealM = opts.minWallProtect ? (opts.minWallMm / mmPerM) : 0;
+
+  const warnings = [];
+  if (tRear * mmPerM < 2.0) {
+    warnings.push(`Tenké hlavní stěny (${(tRear * mmPerM).toFixed(2)} mm v měřítku 1:${scaleDenom}) — doporučeno SLA nebo režim Exteriér.`);
+  }
+  if (opts.mode === 'interior' && tBaffleWall * mmPerM < opts.minWallMm) {
+    warnings.push(`Vnitřní příčka (${(tBaffleWall * mmPerM).toFixed(2)} mm) je pod limitem ${opts.minWallMm} mm — aktivní ochrana ji zesílí.`);
+  }
+  const doorsRecommended = scaleDenom <= 100;
+  if (opts.mode === 'interior' && opts.details.doorsGrille && !doorsRecommended) {
+    warnings.push(`Funkční otočná mříž R238 a dveře R239 dávají smysl od měřítka 1:87 (H0) a větších — v 1:${scaleDenom} jsou pruty mříže příliš tenké pro FDM.`);
+  }
+
+  const throatW = Math.max(0.095, minWallRealM * 0.72);
+  const throatH = Math.max(0.22,  minWallRealM * 0.95);
+  const embrasure = {
+    yAxis: yEmbrAxis,
+    zAxis: zEmbrAxis,
+    concreteOuterW: 0.76,
+    concreteOuterH: 0.62,
+    concreteStepD: 0.14,
+    steps: [
+      { d: 0.14, w: 0.64, h: 0.52 },
+      { d: 0.28, w: 0.50, h: 0.43 },
+      { d: 0.42, w: 0.37, h: 0.35 },
+      { d: 0.56, w: 0.25, h: 0.29 },
+      { d: 0.70, w: 0.16, h: 0.25 },
+      { d: 0.80, w: throatW, h: throatH },
+    ],
+    innerW: 0.52,
+    innerH: 0.46,
+    outerW: 0.76,
+    outerH: 0.62,
+    throatW,
+    throatH,
+    dThroat: 0.80,
+  };
+
+  const entrThroatW = Math.max(0.09, minWallRealM * 0.68);
+  const entrThroatH = Math.max(0.16, minWallRealM * 0.85);
+  const entrEmbr = {
+    xVest: +0.14,
+    xRoom: +0.20,
+    z: hFloor + 1.25,
+    steps: [
+      { d: 0.00, xL: -0.17, xR: +0.16, h: 0.36 },
+      { d: 0.22, xL: -0.10, xR: +0.14, h: 0.29 },
+      { d: 0.44, xL: -0.03, xR: +0.13, h: 0.23 },
+      { d: 0.66, xL: +0.02, xR: +0.12, h: 0.19 },
+      { d: 0.78, xL: +0.11 - entrThroatW, xR: +0.11, h: entrThroatH },
+    ],
+    innerW: 0.28,
+    innerH: 0.30,
+    w: 0.34,
+    h: 0.36,
+  };
+
+  const ventIntake = { x: -0.19, z: hFloor + 1.00, w: 0.23, h: 0.23 };
+
+  // Find actual straight rear-bevel segments in outerRing (guaranteed clear of corner fillets in BOTH N & Z!)
+  const findMainBevelSeg = (side) => {
+    let best = null;
+    for (let i = 0; i < outerRing.length; i++) {
+      const a = outerRing[i], b = outerRing[(i + 1) % outerRing.length];
+      const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2;
+      if (side < 0 ? mx > -0.9 : mx < 0.9) continue;
+      if (my > yRearIn + 0.95) continue;
+      if (Math.abs(a[0] - b[0]) < 0.20 || Math.abs(a[1] - b[1]) < 0.12) continue;
+      const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      if (!best || len > best.len) best = { a, b, len };
+    }
+    return best;
+  };
+  const segBevelL = findMainBevelSeg(-1);
+  const segBevelR = findMainBevelSeg(+1);
+
+  // Grenade chute C & exhaust vents: placed strictly inside the OVERLAP of both inner & outer straight bevel segments!
+  // This guarantees BOTH outer and inner bevel cutouts have >= 18 cm margin from every corner & fillet in both N and Z!
+  const pickBevelPoint = (inStart, inEnd, outSeg, norm, fracFromEnd) => {
+    // Inner bevel runs from inEnd (rear flat) -> inStart (side corner) as frac goes 0 -> 1.
+    // Clamp frac so the projected outer point also stays strictly within [0.15, 0.85] of outSeg!
+    let f = fracFromEnd;
+    if (outSeg) {
+      const ox = outSeg.b[0] - outSeg.a[0], oy = outSeg.b[1] - outSeg.a[1];
+      const olen2 = ox * ox + oy * oy;
+      for (let tries = 0; tries < 20; tries++) {
+        const ix = inEnd[0] + (inStart[0] - inEnd[0]) * f;
+        const iy = inEnd[1] + (inStart[1] - inEnd[1]) * f;
+        const px = ix + norm.nx * tRear, py = iy + norm.ny * tRear;
+        const u = ((px - outSeg.a[0]) * ox + (py - outSeg.a[1]) * oy) / olen2;
+        if (u >= 0.16 && u <= 0.84) return { inXY: [ix, iy], outXY: [px, py] };
+        f = f < 0.5 ? Math.min(0.45, f + 0.04) : Math.max(0.55, f - 0.04);
+      }
+    }
+    const ix = inEnd[0] + (inStart[0] - inEnd[0]) * f;
+    const iy = inEnd[1] + (inStart[1] - inEnd[1]) * f;
+    return { inXY: [ix, iy], outXY: [ix + norm.nx * tRear, iy + norm.ny * tRear] };
+  };
+
+  const chutePt = pickBevelPoint(leftBevelInStart, leftBevelInEnd, segBevelL, lb, 0.28);
+  const grenadeChute = {
+    outXY: chutePt.outXY,
+    inXY: chutePt.inXY,
+    zIn:  hFloor + (isZ ? 1.38 : 1.28),
+    zOut: hFloor + 0.56,
+    r: Math.max(0.08, minWallRealM * 0.65),
+    protrudeIn: 0.18,
+  };
+
+  const evPtL = pickBevelPoint(leftBevelInStart, leftBevelInEnd, segBevelL, lb, 0.72);
+  const evPtR = pickBevelPoint(rightBevelInStart, rightBevelInEnd, segBevelR, rb, 0.72);
+  const exhaustVents = [
+    { side: -1, outXY: evPtL.outXY, inXY: evPtL.inXY, z: hFloor + 1.76, r: Math.max(0.07, minWallRealM * 0.55) },
+    { side: +1, outXY: evPtR.outXY, inXY: evPtR.inXY, z: hFloor + 1.76, r: Math.max(0.07, minWallRealM * 0.55) },
+  ];
+
+  // Periscopes R246 strictly inside both firing rooms and inside roof basin
+  const periscopeR = Math.max(0.075, minWallRealM * 0.65);
+  const periscopeH = 0.24;
+  const periX = frontMode === 'wings_back' ? 1.50 : Math.min(1.50, preset.wFrontIn / 2 - 0.52);
+  const periY = frontMode === 'wings_back'
+    ? yFrontIn + Math.max(0, periX - preset.wCenterIn / 2) * Math.tan(betaRad) - 0.42
+    : yFrontIn - 0.38;
+  const periscopes = [
+    { x: -periX, y: periY, r: periscopeR, h: periscopeH },
+    { x: +periX, y: periY, r: periscopeR, h: periscopeH },
+  ];
+
+  // 4 alignment pins strictly centered inside solid concrete front & rear walls
+  const pinR = Math.min(0.14, Math.max(0.10, 1.05 / mmPerM));
+  const pinH = Math.min(0.26, Math.max(0.16, 2.4 / mmPerM));
+  const pinClearR = 0.28 / mmPerM;
+  const pinClearH = 0.35 / mmPerM;
+  const pinFrontX = frontMode === 'wings_back'
+    ? Math.min(preset.wCenterIn / 2 + 0.55, pFrontInR[0] - 0.15)
+    : Math.min(2.10, pFrontInR[0] - 0.10);
+  const pinFrontY = frontMode === 'wings_back'
+    ? yFrontIn + Math.max(0, pinFrontX - preset.wCenterIn / 2) * Math.tan(betaRad) + tFront * 0.50
+    : -tFront * 0.50;
+  const roofPins = [
+    { x: -pinFrontX, y: pinFrontY },
+    { x: +pinFrontX, y: pinFrontY },
+    { x: -0.62,      y: yRearOut + tRear * 0.50 },
+    { x: +0.62,      y: yRearOut + tRear * 0.50 },
+  ];
+
+  // Crew positions adapted cleanly to each wing's local firing-axis frame!
+  const leftGunner  = [embrInL[0] - 0.88 * uL[0], embrInL[1] - 0.88 * uL[1]];
+  const rightGunner = [embrInR[0] - 0.88 * uR[0], embrInR[1] - 0.88 * uR[1]];
+  const leftLoader  = [embrInL[0] - 0.82 * uL[0] + 0.36 * wL[0], embrInL[1] - 0.82 * uL[1] + 0.36 * wL[1]];
+  const rightLoader = [embrInR[0] - 0.82 * uR[0] + 0.36 * wR[0], embrInR[1] - 0.82 * uR[1] + 0.36 * wR[1]];
+  const cmdR_x = frontMode === 'wings_back' ? +1.18 : +0.86;
+  const cmdR_y = frontMode === 'wings_back' ? (yFrontIn - 0.56) : (yFrontIn - 0.42);
+  const crew = {
+    count: 7,
+    source: `osádka LO vz. 37 typ A-${angleDeg} = 7 mužů (střelci a nabíječi zarovnáni na osy střílen ${angleDeg}°)`,
+    positions: [
+      { x: leftGunner[0],  y: leftGunner[1],  facing: Math.atan2(uL[1], uL[0]), pose: 'gunner',     role: 'střelec levé střílny R245' },
+      { x: rightGunner[0], y: rightGunner[1], facing: Math.atan2(uR[1], uR[0]), pose: 'gunner',     role: 'střelec pravé střílny R245' },
+      { x: -1.15,          y: yFrontIn - 0.36, facing: Math.PI / 2,             pose: 'commander',  role: 'velitel — periskop vlevo' },
+      { x: +0.16,          y: yFrontIn - 0.30, facing: -Math.PI / 2 - 0.42,     pose: 'ventilator', role: 'sluha ventilátoru R244' },
+      { x: leftLoader[0],  y: leftLoader[1],  facing: Math.atan2(uL[1], uL[0]), pose: 'loader',     role: 'nabíječ levé střílny' },
+      { x: rightLoader[0], y: rightLoader[1], facing: Math.atan2(uR[1], uR[0]), pose: 'loader',     role: 'nabíječ pravé střílny' },
+      { x: cmdR_x,         y: cmdR_y,          facing: 0,                       pose: 'commander',  role: 'svědek pravého periskopu R246' },
+    ],
+  };
+
+  const dimsM = {
+    wEars, wBody, wInt, dTotal, dInt,
+    tFront, tSide, tRear,
+    hFloor, hInt, hRoof, hKorpus, hTotal,
+    rRoof, rEar, rRearCorner,
+    doorOuterW, doorOuterH, doorOuterSillZ,
+    doorInnerW, doorInnerH, doorInnerSillZ,
+    yEmbrAxis, zEmbrAxis,
+  };
+  const dimsMm = Object.fromEntries(
+    Object.entries(dimsM).map(([k, v]) => [k, Number((v * mmPerM).toFixed(2))])
+  );
+
+  return {
+    id: `a-${angleDeg}`,
+    name: `LO vz. 37 — typ A-${angleDeg} (${isZ ? 'zesílený Z' : 'normální N'})`,
+    variant: {
+      id: `A-${angleDeg}`,
+      angleDeg,
+      betaDeg,
+      frontMode,
+      frontWingTiltDeg: betaDeg,
+      faceWidthM: wEars,
+      depthM: dTotal,
+      status: variantRow ? variantRow.status : 'custom',
+      table: variantRow || null,
+      xFrontStraightHalf: xRimFront,
+      wings: {
+        left: {
+          side: -1,
+          u: uL,
+          w: wL,
+          embrInXY: embrInL,
+          embrOutXY: embrOutL,
+          frontInXY: pFrontInL,
+          sideEndInXY: leftBevelInStart,
+        },
+        right: {
+          side: +1,
+          u: uR,
+          w: wR,
+          embrInXY: embrInR,
+          embrOutXY: embrOutR,
+          frontInXY: pFrontInR,
+          sideEndInXY: rightBevelInStart,
+        },
+      },
+    },
+    opts,
+    isZ,
+    scaleDenom,
+    mmPerM,
+    dimsM,
+    dimsMm,
+    warnings,
+    coords: {
+      halfWEars, halfWBody, halfWInt, pierHalfW, r239RoomX, nicheHalfW, vestHalfW, vestRecessX, vestRecessY,
+      yFrontOut, yFrontIn, yRearIn, yRearOut, yVestFront, yBaffleFront, yWingFront,
+      leftCornerOut, leftRearFlatOut, rightCornerOut, rightRearFlatOut,
+      leftBevelInStart, leftBevelInEnd, rightBevelInStart, rightBevelInEnd,
+      lb, rb,
+    },
+    outerRing,
+    buildOuterRing,
+    buildBodyPlateauRing,
+    roomPolyCCW,
+    vestibulePolyCCW,
+    embrasure,
+    entrEmbr,
+    ventIntake,
+    grenadeChute,
+    exhaustVents,
+    periscopes,
+    curb,
+    pins: { list: roofPins, r: pinR, h: pinH, clearR: pinClearR, clearH: pinClearH },
+    doorsRecommended,
+    crew,
+    doors: {
+      pivotR: Math.max(0.022, 0.45 / mmPerM),
+      socketClearR: 0.25 / mmPerM,
+      pivotLen: Math.max(0.06, 1.2 / mmPerM),
+      barR: Math.max(0.014, 0.38 / mmPerM),
+      r238Pivot: { x: -doorOuterW / 2 - 0.025, y: yRearIn + 0.036, zBot: doorOuterSillZ + 0.015, zTop: doorOuterSillZ + doorOuterH - 0.015 },
       r239Pivot: { x: r239RoomX + 0.036, y: yVestFront - 0.056, zBot: doorInnerSillZ + 0.015, zTop: doorInnerSillZ + doorInnerH - 0.015 },
     },
   };
