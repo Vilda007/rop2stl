@@ -146,7 +146,7 @@
 </footer>
 
 <script type="module">
-  import { initCatalog } from './js/app-catalog.js';
+  import { initCatalog } from './js/app-catalog.js?v=202612102310';
   initCatalog();
 </script>
 </body>

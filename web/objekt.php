@@ -144,6 +144,15 @@ $eUrl   = htmlspecialchars($ogUrl, ENT_QUOTES);
       </div>
 
       <div class="cfg-group">
+        <span class="cfg-label">2b. Tvar v terénu (svah · výškový skok −1,00 m · 4 schody 25/25 cm)</span>
+        <div class="btn-row">
+          <button type="button" data-slope="rovny" class="active">Rovný (obě střílny ±0)</button>
+          <button type="button" data-slope="lomeny_levy">Lomený levý (ll · levá −1 m)</button>
+          <button type="button" data-slope="lomeny_pravy">Lomený pravý (lp · pravá −1 m)</button>
+        </div>
+      </div>
+
+      <div class="cfg-group">
         <span class="cfg-label">3. Režim 3D modelu</span>
         <div class="btn-row">
           <button type="button" data-mode="interior" class="active">Oddělávací střecha + interiér (2 díly)</button>
@@ -264,7 +273,7 @@ openscad -o a180-h0.stl -D 'scale_denom=87' -D 'provedeni="N"' -D 'part="korpus"
 </footer>
 
 <script type="module">
-  import { initObjectPage } from './js/app-object.js?v=202612102235';
+  import { initObjectPage } from './js/app-object.js?v=202612102310';
   initObjectPage();
 </script>
 </body>

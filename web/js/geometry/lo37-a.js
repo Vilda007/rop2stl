@@ -145,6 +145,25 @@ export function computeA180Spec(userOpts = {}) {
 
   const dInt = 2.15;                     // [DENK 2.15 & KST A140Z: 1.00+0.50+0.65]
 
+  const slopeModeRaw = userOpts.slopeMode || 'rovny';
+  const slopeMode = (slopeModeRaw === 'lomeny_levy' || slopeModeRaw === 'lomeny_pravy') ? slopeModeRaw : 'rovny';
+  const makeSlopeSpec = (hTotalVal) => ({
+    mode: slopeMode,
+    isLomeny: slopeMode !== 'rovny',
+    mirrored: slopeMode === 'lomeny_pravy',
+    label: slopeMode === 'lomeny_levy' ? 'lomený levý (ll)' : (slopeMode === 'lomeny_pravy' ? 'lomený pravý (lp)' : 'rovný'),
+    shortCode: slopeMode === 'lomeny_levy' ? 'll' : (slopeMode === 'lomeny_pravy' ? 'lp' : ''),
+    dropM: slopeMode !== 'rovny' ? 1.00 : 0.0,
+    xRampLow: -1.68,
+    xRampHigh: -0.845,
+    stairStartX: -0.825,
+    stairEndX: -1.575,
+    stairSteps: 4,
+    stairStepW: 0.25,
+    stairStepH: 0.25,
+    hTotalMaxM: hTotalVal + (slopeMode !== 'rovny' ? 1.00 : 0.0),
+  });
+
   // --- True A-XXX angled geometry branch (A-120, A-140, A-160, A-200, A-220) ---
   // For angleDeg === 180, the code falls straight through to the bit-identical A-180 baseline below!
   if (angleDeg !== 180) {
@@ -152,6 +171,7 @@ export function computeA180Spec(userOpts = {}) {
       opts, angleDeg, variantRow, isZ, scaleDenom, mmPerM,
       tFront, tSide, tRear, hFloor, hInt, hRoof, rRoof, rEar, rRearCorner,
       dInt, dTotal: opts.depthM != null ? Number(opts.depthM) : (tFront + dInt + tRear),
+      slopeSpec: makeSlopeSpec(hFloor + hInt + hRoof),
     });
   }
 
@@ -585,15 +605,19 @@ export function computeA180Spec(userOpts = {}) {
     ],
   };
 
+  const slopeSpec180 = makeSlopeSpec(hTotal);
+  const slopeSuffix180 = slopeSpec180.isLomeny ? ` · ${slopeSpec180.label}` : '';
   return {
     id: `a-${angleDeg}`,
-    name: `LO vz. 37 — typ A-${angleDeg} (${isZ ? 'zesílený Z' : 'normální N'})`,
+    name: `LO vz. 37 — typ A-${angleDeg} (${isZ ? 'zesílený Z' : 'normální N'}${slopeSuffix180})`,
     variant: {
       id: `A-${angleDeg}`,
       angleDeg,
       betaDeg: 0,
       frontMode: 'straight',
       frontWingTiltDeg: 0,
+      slopeMode,
+      slope: slopeSpec180,
       faceWidthM: wEars,
       depthM: dTotal,
       status: variantRow ? variantRow.status : 'custom',
@@ -706,7 +730,7 @@ function interpolateAngledPreset(angleDeg) {
 
 function buildAngledLO37ASpec({
   opts, angleDeg, variantRow, isZ, scaleDenom, mmPerM,
-  tFront, tSide, tRear, hFloor, hInt, hRoof, rRoof, rEar, rRearCorner, dInt, dTotal,
+  tFront, tSide, tRear, hFloor, hInt, hRoof, rRoof, rEar, rRearCorner, dInt, dTotal, slopeSpec,
 }) {
   const preset = interpolateAngledPreset(angleDeg);
   const frontMode = preset.frontMode;
@@ -1283,15 +1307,18 @@ function buildAngledLO37ASpec({
     Object.entries(dimsM).map(([k, v]) => [k, Number((v * mmPerM).toFixed(2))])
   );
 
+  const slopeSuffix = slopeSpec && slopeSpec.isLomeny ? ` · ${slopeSpec.label}` : '';
   return {
     id: `a-${angleDeg}`,
-    name: `LO vz. 37 — typ A-${angleDeg} (${isZ ? 'zesílený Z' : 'normální N'})`,
+    name: `LO vz. 37 — typ A-${angleDeg} (${isZ ? 'zesílený Z' : 'normální N'}${slopeSuffix})`,
     variant: {
       id: `A-${angleDeg}`,
       angleDeg,
       betaDeg,
       frontMode,
       frontWingTiltDeg: betaDeg,
+      slopeMode: slopeSpec ? slopeSpec.mode : 'rovny',
+      slope: slopeSpec,
       faceWidthM: wEars,
       depthM: dTotal,
       status: variantRow ? variantRow.status : 'custom',
