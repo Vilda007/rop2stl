@@ -46,7 +46,7 @@ $eUrl   = htmlspecialchars($ogUrl, ENT_QUOTES);
 <meta name="twitter:description" content="<?php echo $eDesc; ?>">
 <meta name="twitter:image" content="https://klepeto.kuzelovi.cz/rop/og-preview.png">
 <meta name="theme-color" content="#11151b">
-<link rel="stylesheet" href="style.css?v=202612090745">
+<link rel="stylesheet" href="style.css?v=202612102330">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" href="favicon-32x32.png" type="image/png" sizes="32x32">
@@ -85,6 +85,48 @@ $eUrl   = htmlspecialchars($ogUrl, ENT_QUOTES);
 </section>
 
 <div class="wrap">
+
+  <!-- ============ PANEL PŘEPÍNAČŮ VARIANTY (ÚHEL · N/Z · LOMENÍ · ZÁKLAD) ============ -->
+  <section id="variant-switcher-panel" class="panel variant-switcher-panel">
+    <div class="variant-switcher-grid">
+      <div class="vs-group">
+        <span class="cfg-label">Úhel střílen (varianta A-XXX)</span>
+        <div class="btn-row">
+          <button type="button" data-angle="120">A-120</button>
+          <button type="button" data-angle="140">A-140</button>
+          <button type="button" data-angle="160">A-160</button>
+          <button type="button" data-angle="180" class="active">A-180</button>
+          <button type="button" data-angle="200">A-200</button>
+          <button type="button" data-angle="220">A-220</button>
+        </div>
+      </div>
+
+      <div class="vs-group">
+        <span class="cfg-label">Odolnost (stěny &amp; strop)</span>
+        <div class="btn-row">
+          <button type="button" data-prov="N" class="active">Normální (N)</button>
+          <button type="button" data-prov="Z">Zesílený (Z)</button>
+        </div>
+      </div>
+
+      <div class="vs-group">
+        <span class="cfg-label">Lomení (svah · −1,00 m · 4 schody)</span>
+        <div class="btn-row">
+          <button type="button" data-slope="rovny" class="active">Rovný</button>
+          <button type="button" data-slope="lomeny_levy">Lomený levý (ll)</button>
+          <button type="button" data-slope="lomeny_pravy">Lomený pravý (lp)</button>
+        </div>
+      </div>
+
+      <div class="vs-group vs-group-base" id="base-mode-group" style="display:none">
+        <span class="cfg-label">Základ (lomená varianta)</span>
+        <div class="btn-row">
+          <button type="button" data-base="flat" class="active" title="Společná rovná podstava na Z=0 (snadný 3D tisk bez podpor)">Jednotný základ (Z=0)</button>
+          <button type="button" data-base="stepped" title="Reálný stupňovitý základ do svahu — horní místnost je o 1 m výše ve vzduchu">Stupňovitý základ (svah)</button>
+        </div>
+      </div>
+    </div>
+  </section>
 
   <!-- ============ 3D NÁHLED & PARAMETRICKÝ GENERÁTOR STL ============ -->
   <section id="generator-section" class="workbench">
@@ -136,24 +178,7 @@ $eUrl   = htmlspecialchars($ogUrl, ENT_QUOTES);
       </div>
 
       <div class="cfg-group">
-        <span class="cfg-label">2. Odolnostní provedení (stěny &amp; strop)</span>
-        <div class="btn-row">
-          <button type="button" data-prov="N" class="active">Normální (N · 80/60/50 cm · strop 60)</button>
-          <button type="button" data-prov="Z">Zesílený (Z · 120/80 cm · strop 100)</button>
-        </div>
-      </div>
-
-      <div class="cfg-group">
-        <span class="cfg-label">2b. Tvar v terénu (svah · výškový skok −1,00 m · 4 schody 25/25 cm)</span>
-        <div class="btn-row">
-          <button type="button" data-slope="rovny" class="active">Rovný (obě střílny ±0)</button>
-          <button type="button" data-slope="lomeny_levy">Lomený levý (ll · levá −1 m)</button>
-          <button type="button" data-slope="lomeny_pravy">Lomený pravý (lp · pravá −1 m)</button>
-        </div>
-      </div>
-
-      <div class="cfg-group">
-        <span class="cfg-label">3. Režim 3D modelu</span>
+        <span class="cfg-label">2. Režim 3D modelu</span>
         <div class="btn-row">
           <button type="button" data-mode="interior" class="active">Oddělávací střecha + interiér (2 díly)</button>
           <button type="button" data-mode="exterior">Pouze exteriér (1 kus pro tisk)</button>
@@ -161,7 +186,7 @@ $eUrl   = htmlspecialchars($ogUrl, ENT_QUOTES);
       </div>
 
       <div class="cfg-group">
-        <span class="cfg-label">4. Konstrukční detaily a tisk</span>
+        <span class="cfg-label">3. Konstrukční detaily a tisk</span>
         <div class="check-grid">
           <label class="check-item"><input type="checkbox" id="det-embrasure" checked> Ocelolitinové střílny R245 (úzká štěrbina) + asymetrická R241A</label>
           <label class="check-item"><input type="checkbox" id="det-chute" checked> Kulatý skluz C (~50°, vedle vchodu) + poklop</label>
@@ -188,7 +213,7 @@ $eUrl   = htmlspecialchars($ogUrl, ENT_QUOTES);
       </div>
 
       <div class="cfg-group interior-only">
-        <span class="cfg-label">5. Volitelné vnitřní vybavení</span>
+        <span class="cfg-label">4. Volitelné vnitřní vybavení</span>
         <div class="check-grid">
           <label class="check-item"><input type="checkbox" id="eq-tables" checked> Stolky + žlábky + TK vz. 37 na lafetě</label>
           <label class="check-item"><input type="checkbox" id="eq-ventilator" checked> Ventilátor R244 (klika do chodby) + široké lapače + výdechy</label>
@@ -203,7 +228,7 @@ $eUrl   = htmlspecialchars($ogUrl, ENT_QUOTES);
       </div>
 
       <div class="cfg-group">
-        <span class="cfg-label">6. Stažení vodotěsných STL (připraveno na Z=0 podložku)</span>
+        <span class="cfg-label">5. Stažení vodotěsných STL (připraveno na Z=0 podložku)</span>
         <div class="dl-actions" id="stl-downloads"></div>
       </div>
     </div>
@@ -273,7 +298,7 @@ openscad -o a180-h0.stl -D 'scale_denom=87' -D 'provedeni="N"' -D 'part="korpus"
 </footer>
 
 <script type="module">
-  import { initObjectPage } from './js/app-object.js?v=202612102310';
+  import { initObjectPage } from './js/app-object.js?v=202612102330';
   initObjectPage();
 </script>
 </body>

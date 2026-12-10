@@ -217,14 +217,14 @@
       "badge": "A-ll / lp",
       "title": "LO vz. 37 — lomené (svahové) varianty typu A",
       "subtitle": "A-120 až A-220 lomený levý (ll) / pravý (lp) · skok −1,00 m",
-      "desc": "Plně funkční parametrický 3D generátor i technické výkresy pro všechny svahové varianty A-120 až A-220 (N i Z, lomený levý ll i lomený pravý lp). Jedna střelecká místnost se střílnou a uchem je o 1,00 m níže (4 schody 25/25 cm v čelní chodbě, vchod R239 vždy do horní ±0 místnosti, podklady KST A160Z_ll & A200N_lp). Přepínač svahu je přímo na každé kartě A-120..A-220.",
+      "desc": "Plně funkční parametrický 3D generátor i technické výkresy pro všechny svahové varianty A-120 až A-220 (N i Z, lomený levý ll i pravý lp, jednotný rovný i reálný stupňovitý základ do svahu). V panelu přepínačů na kartě lze volně kombinovat úhel střílen, odolnost, lomení i typ základu.",
       "status": "ready",
       "engine": "lo37-a",
-      "href": "objekt.php?id=a-160&slope=ll",
+      "href": "objekt.php?id=a-160&slope=ll&base=stepped",
       "meta": [
-        "Aktivní STL + SVG pro A-120..A-220 (ll i lp)",
-        "Výškový skok −1,00 m · 4 schody 25/25 cm",
-        "KST plány A160Z_ll & A200N_lp v data/kst/"
+        "Všechny úhly A-120..A-220 (ll i lp, N i Z)",
+        "Přepínač: jednotný (Z=0) / stupňovitý základ",
+        "Výškový skok −1,00 m · 4 schody 25/25 cm"
       ],
       "links": [
         {

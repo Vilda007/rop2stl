@@ -8,10 +8,10 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
 
-import { computeA180Spec, SCALE_PRESETS, DEFAULT_OPTIONS } from './geometry/lo37-a.js?v=202612102310';
-import { buildA180Model } from './mesh/a180-builder.js?v=202612102310';
+import { computeA180Spec, SCALE_PRESETS, DEFAULT_OPTIONS } from './geometry/lo37-a.js?v=202612102330';
+import { buildA180Model } from './mesh/a180-builder.js?v=202612102330';
 import { meshToBinarySTL, triggerDownload } from './mesh/stl-exporter.js';
-import { renderPlanSVG, renderSection1SVG, renderSection2SVG } from './drawings/svg-a180.js?v=202612102310';
+import { renderPlanSVG, renderSection1SVG, renderSection2SVG } from './drawings/svg-a180.js?v=202612102330';
 
 const STORAGE_KEY = 'rop2stl_custom_objects_v1';
 
@@ -79,60 +79,62 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
 
   // All LO vz. 37 typ A variants (A-120..A-220) now render full angled 3D geometry + synchronized CAD SVG from SSOT lo37-a.js.
 
-  // Fill static header / metadata (if not fullscreen-only viewer)
-  if (!fullscreenViewer) {
-    document.title = `${objData.title} — ŘOP2STL`;
-    setText('obj-title', objData.title);
-    setText('obj-subtitle', objData.subtitle || '');
-    setText('obj-crumb', objData.title);
-    setText('obj-desc', objData.desc || '');
-    setText('obj-provenance', objData.provenance || '');
+  // Helper: fill static header / metadata (re-used when switching A-120..A-220 live!)
+  function applyObjectMetadata(data) {
+    if (fullscreenViewer || !data) return;
+    document.title = `${data.title} — ŘOP2STL`;
+    setText('obj-title', data.title);
+    setText('obj-subtitle', data.subtitle || '');
+    setText('obj-crumb', data.title);
+    setText('obj-desc', data.desc || '');
+    setText('obj-provenance', data.provenance || '');
 
     const tagsEl = document.getElementById('obj-tags');
-    if (tagsEl && objData.tags) {
-      tagsEl.innerHTML = objData.tags.map((t, idx) =>
+    if (tagsEl && data.tags) {
+      tagsEl.innerHTML = data.tags.map((t, idx) =>
         `<span class="tag${idx === 2 ? ' tag-accent' : ''}">${esc(t)}</span>`
       ).join('');
     }
     const specsEl = document.getElementById('obj-specs');
-    if (specsEl && objData.specs) {
-      specsEl.innerHTML = objData.specs.map(s =>
+    if (specsEl && data.specs) {
+      specsEl.innerHTML = data.specs.map(s =>
         `<div class="spec"><div class="k">${esc(s.k)}</div><div class="v">${esc(s.v)}</div></div>`
       ).join('');
     }
     const varEl = document.getElementById('obj-variants');
-    if (varEl && objData.variants) {
+    if (varEl && data.variants) {
       varEl.innerHTML = `<tr><th>Varianta</th><th>Šířka (N)</th><th>Poznámka</th></tr>` +
-        objData.variants.map(v =>
+        data.variants.map(v =>
           `<tr${v.active ? ' class="hl"' : ''}><td>${esc(v.code)}</td><td class="num">${esc(v.wN)}</td><td style="color:var(--text-dim);font-size:.82rem">${esc(v.note)}</td></tr>`
         ).join('');
     }
     const linksEl = document.getElementById('obj-links');
     if (linksEl) {
-      const links = objData.links || [];
+      const links = data.links || [];
       linksEl.innerHTML = links.length
         ? links.map(l => `<li><a href="${esc(l.url)}" target="_blank" rel="noopener">↗ ${esc(l.label)}</a>${l.desc ? `<div class="link-desc">${esc(l.desc)}</div>` : ''}</li>`).join('')
         : '<li style="color:var(--text-dim)">Žádné externí odkazy zatím nepřidány.</li>';
     }
   }
+  applyObjectMetadata(objData);
 
   if (objData.engine !== 'lo37-a') {
+    const swPanel = document.getElementById('variant-switcher-panel');
+    if (swPanel) swPanel.style.display = 'none';
     const genSec = document.getElementById('generator-section');
     if (genSec) genSec.innerHTML = `<div class="panel"><h2>3D generátor a technické výkresy</h2><p style="color:var(--text-dim)">Parametrický 3D generátor pro tento objekt se připravuje. Zatím je plně dostupný pro pilotní objekt <a href="objekt.php?id=a-180">LO vz. 37 — typ A-180</a>.</p></div>`;
     return;
   }
 
   // =====================================================================
-  // STATE for A-180 Parametric Engine
+  // STATE for A-XXX Parametric Engine
   // =====================================================================
   const state = structuredClone(DEFAULT_OPTIONS);
   state.details.earthMound = false;   // issue #1: oblý násep jako samostatný díl, nezávisle na režimu (není součástí DEFAULT_OPTIONS v lo37-a.js)
-  // Parametry varianty z karty (SSOT VARIANTY_A): angleDeg, faceWidthM, depthM [DENK]
-  // crewPlaced=false → osádka se NEUMÍŠTÍ (pozice validovány jen pro A-180; TODO Vilda 8.12.2026)
+  state.angleDeg = 180;
   if (objData && objData.generator) {
     const g = objData.generator;
     if (Number.isFinite(Number(g.angleDeg))) state.angleDeg = Math.round(Number(g.angleDeg));
-    // Leave faceWidthM / depthM null so computeA180Spec automatically resolves exact N and Z dimensions from VARIANTY_A!
     if (g.crewPlaced === false) state.equipment.crew = false;
   }
   if (qp.get('scale')) state.scaleDenom = Math.max(5, Number(qp.get('scale')) || 87);
@@ -142,6 +144,22 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
   state.slopeMode = (slopeParam === 'll' || slopeParam === 'lomeny_levy')
     ? 'lomeny_levy'
     : ((slopeParam === 'lp' || slopeParam === 'lomeny_pravy') ? 'lomeny_pravy' : 'rovny');
+  state.baseMode = (qp.get('base') || '').toLowerCase() === 'stepped' ? 'stepped' : 'flat';
+
+  function syncUrlParams() {
+    try {
+      const next = new URLSearchParams(location.search);
+      next.set('id', `a-${state.angleDeg}`);
+      if (state.provedeni === 'Z') next.set('prov', 'Z'); else next.delete('prov');
+      if (state.slopeMode === 'lomeny_levy') next.set('slope', 'll');
+      else if (state.slopeMode === 'lomeny_pravy') next.set('slope', 'lp');
+      else next.delete('slope');
+      if (state.slopeMode !== 'rovny' && state.baseMode === 'stepped') next.set('base', 'stepped');
+      else next.delete('base');
+      const qs = next.toString();
+      history.replaceState(null, '', qs ? `${location.pathname}?${qs}` : location.pathname);
+    } catch { /* ignore history restrictions */ }
+  }
 
   let roofViewMode = qp.get('viewroof') || 'assembled'; // 'assembled' | 'open' | 'hidden'
   let show3DDims = qp.get('koty') === '1';
@@ -433,6 +451,10 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
     if (doorsAngleRow) {
       doorsAngleRow.style.display = (doorsAllowed && state.details.doorsGrille) ? 'flex' : 'none';
     }
+    const baseGroup = document.getElementById('base-mode-group');
+    if (baseGroup) {
+      baseGroup.style.display = (state.slopeMode !== 'rovny') ? '' : 'none';
+    }
   }
 
   function updateQAAndDownloads(spec, parts) {
@@ -453,7 +475,7 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
         <span class="qa-pill ${allWatertight ? 'qa-ok' : 'qa-err'}">${allWatertight ? '✓ Vodotěsný STL (0 děr)' : '✗ Chyba sítě'}</span>
         <span class="qa-pill">Měřítko <strong>1:${spec.scaleDenom}</strong></span>
         <span class="qa-pill">Rozměr: <strong>${spec.dimsMm.wEars} × ${spec.dimsMm.dTotal} × ${hDispMm} mm</strong></span>
-        ${isLom ? `<span class="qa-pill">Svah: <strong>${esc(sl.label)}</strong></span>` : ''}
+        ${isLom ? `<span class="qa-pill">Svah: <strong>${esc(sl.label)} · ${esc(sl.baseLabel)}</strong></span>` : ''}
         <span class="qa-pill">${totalTris.toLocaleString('cs-CZ')} trojúhelníků</span>
       `;
     }
@@ -466,8 +488,9 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
 
     if (dlEl) {
       const code = (spec.id || 'a-180').replace('-', '');
-      const slopeTag = isLom ? `-${sl.shortCode}` : '';
-      const slopeHdr = isLom ? ` ${sl.shortCode.toUpperCase()}` : '';
+      const baseTag = (isLom && sl.steppedBase) ? '-stup' : '';
+      const slopeTag = isLom ? `-${sl.shortCode}${baseTag}` : '';
+      const slopeHdr = isLom ? ` ${sl.shortCode.toUpperCase()}${sl.steppedBase ? ' STEP' : ''}` : '';
       const varId = `${(spec.variant && spec.variant.id) || 'A-180'}${slopeHdr}`;
       const tag = `${code}${slopeTag}-${spec.opts.provedeni.toLowerCase()}-1_${spec.scaleDenom}`;
       const hasGrass = Boolean(parts.grass);
@@ -583,7 +606,7 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
       ['Tloušťka čelní stěny / uší', `${fmtM(m.tFront)} m`, `${mm.tFront} mm`, spec.isZ ? '[KST Z 1,20]' : '[DENK N 0,80]'],
       ['Boční / týlní stěna', `${fmtM(m.tSide)} / ${fmtM(m.tRear)} m`, `${mm.tSide} / ${mm.tRear} mm`, spec.isZ ? '[KST Z 0,80]' : '[KST/DENK 0,60 / 0,50]'],
       ['Celková výška (bez periskopu)', isLom ? `${fmtM(m.hTotal)} / ${fmtM(sl.hTotalMaxM)} m` : `${fmtM(m.hTotal)} m`, isLom ? `${mm.hTotal} / ${hMaxMm} mm` : `${mm.hTotal} mm`, isLom ? `[KST lomený: +${fmtM(sl.dropM)} m]` : `[KST: ${fmtM(m.hFloor)}+${fmtM(m.hInt)}+${fmtM(m.hRoof)}]`],
-      ...(isLom ? [['Svahový skok (lomení)', `−${fmtM(sl.dropM)} m · 4×25/25 cm (${sl.shortCode})`, `${(sl.dropM * spec.mmPerM).toFixed(1)} mm`, '[KST A160Z_ll / A200N_lp]']] : []),
+      ...(isLom ? [['Svahový skok & základ', `−${fmtM(sl.dropM)} m · 4×25/25 cm · ${sl.baseLabel}`, `${(sl.dropM * spec.mmPerM).toFixed(1)} mm`, '[KST A160Z_ll / A200N_lp]']] : []),
       ['Světlá výška interiéru', `${fmtM(m.hInt)} m`, `${mm.hInt} mm`, '[KST A140Z 2,00]'],
       ['Strop + obruba (zaoblení)', `${fmtM(m.hRoof)} m (r=${Math.round(m.rRoof * 100)} cm)`, `${mm.hRoof} mm`, '[KST Pril-37-detaily-a]'],
       ['Boční střílny R245', `2× osa ${fmtM(1.30)} m (${angleDeg}°)${isLom ? ' · skok 1,00 m' : ''}`, `osa ${(1.30 * spec.mmPerM).toFixed(1)} mm`, '[KST & DENK 60°]'],
@@ -636,12 +659,28 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
   }
   syncScaleUI();
 
+  // Angle variant (A-120 .. A-220)
+  document.querySelectorAll('[data-angle]').forEach(btn => {
+    btn.classList.toggle('active', Number(btn.dataset.angle) === state.angleDeg);
+    btn.onclick = async () => {
+      const nextAngle = Number(btn.dataset.angle);
+      if (!Number.isFinite(nextAngle)) return;
+      state.angleDeg = nextAngle;
+      document.querySelectorAll('[data-angle]').forEach(b => b.classList.toggle('active', b === btn));
+      syncUrlParams();
+      rebuildAll();
+      const nextData = await loadObjectData(`a-${nextAngle}`);
+      if (nextData) applyObjectMetadata(nextData);
+    };
+  });
+
   // Resistance (N / Z)
   document.querySelectorAll('[data-prov]').forEach(btn => {
     btn.classList.toggle('active', btn.dataset.prov === state.provedeni);
     btn.onclick = () => {
       state.provedeni = btn.dataset.prov;
       document.querySelectorAll('[data-prov]').forEach(b => b.classList.toggle('active', b === btn));
+      syncUrlParams();
       rebuildAll();
     };
   });
@@ -652,6 +691,18 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
     btn.onclick = () => {
       state.slopeMode = btn.dataset.slope;
       document.querySelectorAll('[data-slope]').forEach(b => b.classList.toggle('active', b === btn));
+      syncUrlParams();
+      rebuildAll();
+    };
+  });
+
+  // Base mode for lomený (jednotný základ Z=0 vs stupňovitý základ do svahu)
+  document.querySelectorAll('[data-base]').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.base === state.baseMode);
+    btn.onclick = () => {
+      state.baseMode = btn.dataset.base;
+      document.querySelectorAll('[data-base]').forEach(b => b.classList.toggle('active', b === btn));
+      syncUrlParams();
       rebuildAll();
     };
   });
@@ -770,7 +821,8 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
                    : renderSection2SVG(spec);
       const code = (spec.id || 'a-180').replace('-', '');
       const slSvg = spec.variant && spec.variant.slope;
-      const slopeTag = (slSvg && slSvg.isLomeny) ? `-${slSvg.shortCode}` : '';
+      const baseSvgTag = (slSvg && slSvg.isLomeny && slSvg.steppedBase) ? '-stup' : '';
+      const slopeTag = (slSvg && slSvg.isLomeny) ? `-${slSvg.shortCode}${baseSvgTag}` : '';
       const base = `${code}${slopeTag}-${spec.opts.provedeni.toLowerCase()}-1_${spec.scaleDenom}`;
       triggerDownload(svgStr, `${base}-${tab}.svg`, 'image/svg+xml');
     };

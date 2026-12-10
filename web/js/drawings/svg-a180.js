@@ -641,18 +641,18 @@ function renderSection1LomenySVG(spec, sl) {
   elements.push(`<rect width="${W}" height="${H}" fill="url(#grid-sec1)"/>`);
 
   const secAng = (spec.variant && spec.variant.angleDeg) || 180;
-  elements.push(`<text x="18" y="24" fill="#e8e6e3" font-size="13" font-weight="600" font-family="Inter, system-ui, sans-serif">PODÉLNÝ ŘEZ I–I' — ${spec.name} · ${sl.label}</text>`);
+  elements.push(`<text x="18" y="24" fill="#e8e6e3" font-size="13" font-weight="600" font-family="Inter, system-ui, sans-serif">PODÉLNÝ ŘEZ I–I' — ${spec.name} · ${sl.label} (${sl.baseLabel})</text>`);
   elements.push(`<text x="18" y="40" fill="#8f9aa8" font-size="10" font-family="JetBrains Mono, monospace">Svahová varianta (${secAng}°) · Výškový skok −1,00 m · 4 schody 25/25 cm · [KST A160Z_ll / A200N_lp]</text>`);
 
   // Model flat base line Z = 0 + natural terrain slope indicator
   elements.push(`<line x1="20" y1="${yGround}" x2="${W - 20}" y2="${yGround}" stroke="#4e5968" stroke-width="1" stroke-dasharray="6,3"/>`);
-  const [trL, trLY] = map(-halfWEars - 0.65, 0.08);
-  const [trM1, trM1Y] = map(sl.xRampLow, 0.08);
-  const [trM2, trM2Y] = map(sl.xRampHigh, drop + 0.08);
-  const [trR, trRY] = map(+halfWEars + 0.65, drop + 0.08);
-  elements.push(`<polyline points="${trL.toFixed(1)},${trLY.toFixed(1)} ${trM1.toFixed(1)},${trM1Y.toFixed(1)} ${trM2.toFixed(1)},${trM2Y.toFixed(1)} ${trR.toFixed(1)},${trRY.toFixed(1)}" fill="none" stroke="#6ea354" stroke-width="1" stroke-dasharray="4,3" opacity="0.65"/>`);
+  const [trL, trLY] = map(-halfWEars - 0.65, 0.04);
+  const [trM1, trM1Y] = map(sl.xRampLow, 0.04);
+  const [trM2, trM2Y] = map(sl.xRampHigh, drop + 0.04);
+  const [trR, trRY] = map(+halfWEars + 0.65, drop + 0.04);
+  elements.push(`<polyline points="${trL.toFixed(1)},${trLY.toFixed(1)} ${trM1.toFixed(1)},${trM1Y.toFixed(1)} ${trM2.toFixed(1)},${trM2Y.toFixed(1)} ${trR.toFixed(1)},${trRY.toFixed(1)}" fill="none" stroke="#6ea354" stroke-width="1.1" stroke-dasharray="4,3" opacity="0.7"/>`);
 
-  // Stepped protective ears behind cut plane
+  // Stepped protective ears behind cut plane (stepped foundation vs unified flat Z=0 base!)
   const earPoly = [
     [-halfWEars, 0],
     [-halfWEars, hTotal - rRoof],
@@ -661,7 +661,9 @@ function renderSection1LomenySVG(spec, sl) {
     [sl.xRampHigh, hTotalMax],
     [+halfWEars - rRoof, hTotalMax],
     [+halfWEars, hTotalMax - rRoof],
-    [+halfWEars, 0],
+    ...(sl.steppedBase
+      ? [[+halfWEars, drop], [sl.xRampHigh, drop], [sl.xRampLow, 0]]
+      : [[+halfWEars, 0]]),
   ];
   elements.push(`<path d="${ptsToPath(earPoly, map)}" fill="#1a2029" stroke="#536070" stroke-width="1.2" stroke-dasharray="5,3"/>`);
 
@@ -705,7 +707,13 @@ function renderSection1LomenySVG(spec, sl) {
   bodyPoly.push([+halfWBody - rRoof, hTotalMax]);
   bodyPoly.push([+halfWBody - rRoof * 0.30, hTotalMax - rRoof * 0.30]);
   bodyPoly.push([+halfWBody, hTotalMax - rRoof]);
-  bodyPoly.push([+halfWBody, 0]);
+  if (sl.steppedBase) {
+    bodyPoly.push([+halfWBody, drop]);
+    bodyPoly.push([sl.xRampHigh, drop]);
+    bodyPoly.push([sl.xRampLow, 0]);
+  } else {
+    bodyPoly.push([+halfWBody, 0]);
+  }
   elements.push(`<path d="${ptsToPath(bodyPoly, map)}" fill="url(#hatch-sec1)" stroke="#d9a441" stroke-width="1.8" stroke-linejoin="round"/>`);
 
   // Stepped interior room cavity + 4 concrete stairs (4 × 25/25 cm)
