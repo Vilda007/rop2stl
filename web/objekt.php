@@ -298,7 +298,7 @@ openscad -o a180-h0.stl -D 'scale_denom=87' -D 'provedeni="N"' -D 'part="korpus"
 </footer>
 
 <script type="module">
-  import { initObjectPage } from './js/app-object.js?v=202612110020';
+  import { initObjectPage } from './js/app-object.js?v=202612110021';
   initObjectPage();
 </script>
 </body>

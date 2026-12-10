@@ -80,6 +80,7 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
   // All LO vz. 37 typ A variants (A-120..A-220) now render full angled 3D geometry + synchronized CAD SVG from SSOT lo37-a.js.
 
   let baseObjData = objData;
+  const engine = getEngine(objData.engine);
 
   // Helper: fill static header / metadata + dynamic adaptation for active variant/resistance/slope/roof!
   function applyObjectMetadata(data, spec = null) {
@@ -202,7 +203,6 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
   }
   applyObjectMetadata(objData);
 
-  const engine = getEngine(objData.engine);
   if (!engine) {
     const swPanel = document.getElementById('variant-switcher-panel');
     if (swPanel) swPanel.style.display = 'none';
