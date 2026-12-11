@@ -16,9 +16,10 @@ import {
   MATERIAL_COLORS, mergeAll, findSegmentContaining, openingRingOnSegment, centeredRectRing,
   insetPolygonCCW, roundPolygonCorners, addSteppedEmbrasureInsert, addRoundedRoofLoft,
   addRoofGrassCap, computeRoofLegoStuds, addKorpusTopRimWithJoints, addRoofBottomWithJoints,
+  buildRoofBellShafts,
   addSoldier1938, addGenericBottomStamp,
   fmtM, fmtDual, ptsToPath, svgDefs, dimLineH, dimLineV,
-} from '../mesh/lo-shared.js?v=202612111900';
+} from '../mesh/lo-shared.js?v=202612112000';
 
 // ============================================================================
 // SHARED WATERTIGHT TO INTERIOR BUILDERS (reused by to-tvrz.js & to-konkretni.js)
@@ -305,29 +306,32 @@ const GRADE_PARAMS = {
 };
 
 /**
- * Watertight cast-steel armored bell (AJ/N) or heavy MG cupola (JA/M) with sloped concrete collar
- * and perimeter armored observation/firing slit hoods.
+ * Watertight cast-steel armored bell (AJ/N, Zp) or heavy MG cupola (JA/M, K2k).
+ * - Standard mode: solid steel dome + sloped concrete collar anchored into roof slab.
+ * - Removable pull-out mode (`opts.buriedSkirtZ != null`): full authentic cast-steel casting with
+ *   buried cylindrical skirt down to `buriedSkirtZ`, hollow inner observer shaft (Ø 1,30–1,46 m),
+ *   and internal steel standing platform (podlážka) so it drops/pulls cleanly into roof sockets!
  */
 export function addArmoredBellOrCupola(metalMb, concreteMb, cx, cy, zRoof, opts = {}) {
   const isCupola = Boolean(opts.isCupola);
   const rOuter = opts.rOuter || (isCupola ? 1.18 : 1.03);
+  const rInner = Math.max(0.48, opts.rInner || (rOuter - 0.30));
   const hExposed = opts.hExposed || (isCupola ? 0.94 : 1.02);
-  const collarH = opts.collarH || 0.24;
+  const collarH = opts.collarH != null ? opts.collarH : 0.24;
   const collarR = rOuter + 0.42;
   const segs = opts.segs || 24;
+  const removable = opts.buriedSkirtZ != null;
 
-  if (concreteMb && collarH > 0.01) {
+  if (!removable && concreteMb && collarH > 0.01) {
     concreteMb.addFrustum(cx, cy, collarR, rOuter + 0.14, zRoof - 0.12, zRoof + collarH, segs);
   }
 
-  const zBase = zRoof + collarH - 0.10;
+  const zBase = removable ? opts.buriedSkirtZ : (zRoof + collarH - 0.10);
   const zCylTop = zRoof + hExposed * 0.56;
   const domeH = (zRoof + hExposed) - zCylTop;
-  const profile = [
-    [rOuter * 1.02, zBase],
-    [rOuter,        zBase + 0.12],
-    [rOuter,        zCylTop],
-  ];
+  const profile = removable
+    ? [[rOuter, zBase], [rOuter, zRoof + 0.08], [rOuter, zCylTop]]
+    : [[rOuter * 1.02, zBase], [rOuter, zBase + 0.12], [rOuter, zCylTop]];
   const domeSteps = 6;
   for (let s = 1; s < domeSteps; s++) {
     const phi = (Math.PI / 2) * (s / domeSteps);
@@ -343,9 +347,27 @@ export function addArmoredBellOrCupola(metalMb, concreteMb, cx, cy, zRoof, opts 
     return ring;
   });
 
-  const botCenter = metalMb.addVertex(cx, cy, zBase);
-  const r0 = rings[0];
-  for (let k = 0; k < segs; k++) metalMb.addTri(botCenter, r0[(k + 1) % segs], r0[k]);
+  if (removable) {
+    // Hollow buried steel skirt (annular base ring + inner observer shaft + standing platform ceiling!)
+    const zWellTop = zRoof + hExposed * 0.25;
+    const outBotPts = [], inBotPts = [];
+    for (let k = 0; k < segs; k++) {
+      const a = (2 * Math.PI * k) / segs;
+      outBotPts.push([cx + rOuter * Math.cos(a), cy + rOuter * Math.sin(a)]);
+      inBotPts.push([cx + rInner * Math.cos(a), cy + rInner * Math.sin(a)]);
+    }
+    const inBotCW = ensureCW(inBotPts);
+    // Annular bottom face at zBase (downward normal)
+    metalMb.addHorizontalCap(ensureCCW(outBotPts), [inBotCW], zBase, false);
+    // Inner cylindrical shaft wall (zBase -> zWellTop) facing inward
+    for (let k = 0; k < segs; k++) metalMb.addVerticalWall(inBotCW[k], inBotCW[(k + 1) % segs], zBase, zWellTop);
+    // Inner dome underside cap at zWellTop (downward normal)
+    metalMb.addHorizontalCap(ensureCCW(inBotPts), [], zWellTop, false);
+  } else {
+    const botCenter = metalMb.addVertex(cx, cy, zBase);
+    const r0 = rings[0];
+    for (let k = 0; k < segs; k++) metalMb.addTri(botCenter, r0[(k + 1) % segs], r0[k]);
+  }
 
   for (let j = 0; j < rings.length - 1; j++) {
     const ra = rings[j], rb = rings[j + 1];
@@ -636,6 +658,7 @@ export function computeTOSrubSpec(rawOpts = {}) {
     roofPins: true,
     grassMound: false,
     earthMound: false,
+    removableArmor: false,
     ...(rawOpts.details || {}),
   };
   const equipment = {
@@ -801,23 +824,27 @@ export function computeTOSrubSpec(rawOpts = {}) {
     hasLeft, hasRight, xInLeft, xInRight, yFrontIn, yRearIn, yCorrN, yCorrS, yCaseN, doorX, rearEmbrX
   );
 
-  // Armored bells & cupolas on roof positioned over front ear chambers
+  // Armored bells & cupolas positioned strictly above reachable upper-floor rooms (front row yFrontIn - 0,95 m!)
   const bells = [];
   const bellY = yFrontIn - 0.95;
-  const leftBellX  = hasLeft  ? -7.10 : -2.80;
-  const rightBellX = hasRight ? +7.10 : +2.80;
-  const centerBellX = (leftBellX + rightBellX) / 2;
+  const svMidX = (interiorPlan.zones.cmdMinX + interiorPlan.zones.xDivSVT) / 2;
+  const tMidX  = interiorPlan.zones.hasSeparateT
+    ? (interiorPlan.zones.xDivSVT + interiorPlan.zones.cMaxX) / 2
+    : (interiorPlan.zones.xDivSVT - 0.85);
+  const leftBellX  = hasLeft  ? -6.60 : (zvony === '2z1k' ? (interiorPlan.zones.cmdMinX + 0.85) : svMidX);
+  const rightBellX = hasRight ? +6.60 : (zvony === '2z1k' ? tMidX : svMidX);
+  const centerBellX = (hasLeft && hasRight) ? svMidX : (hasLeft ? svMidX : tMidX);
 
   if (zvony === '2z') {
-    bells.push({ kind: 'AJ/N', isCupola: false, x: leftBellX,  y: bellY, rOuter: g.bellR, hExposed: 1.02 });
-    bells.push({ kind: 'AJ/N', isCupola: false, x: rightBellX, y: bellY, rOuter: g.bellR, hExposed: 1.02 });
+    bells.push({ kind: 'AJ/N', isCupola: false, x: leftBellX,  y: bellY, rOuter: g.bellR, rInner: 0.68, hExposed: 1.02 });
+    bells.push({ kind: 'AJ/N', isCupola: false, x: rightBellX, y: bellY, rOuter: g.bellR, rInner: 0.68, hExposed: 1.02 });
   } else if (zvony === '1z1k') {
-    bells.push({ kind: 'AJ/N', isCupola: false, x: leftBellX,  y: bellY, rOuter: g.bellR, hExposed: 1.02 });
-    bells.push({ kind: 'JA/M', isCupola: true,  x: rightBellX, y: bellY, rOuter: g.bellR + 0.16, hExposed: 0.94, fireAngleRad: hasRight ? 0.25 : Math.PI / 2 });
+    bells.push({ kind: 'AJ/N', isCupola: false, x: leftBellX,  y: bellY, rOuter: g.bellR, rInner: 0.68, hExposed: 1.02 });
+    bells.push({ kind: 'JA/M', isCupola: true,  x: rightBellX, y: bellY, rOuter: g.bellR + 0.16, rInner: 0.74, hExposed: 0.94, fireAngleRad: hasRight ? 0.25 : Math.PI / 2 });
   } else {
-    bells.push({ kind: 'AJ/N', isCupola: false, x: leftBellX,  y: bellY, rOuter: g.bellR, hExposed: 1.02 });
-    bells.push({ kind: 'JA/M', isCupola: true,  x: centerBellX, y: yFrontIn - 0.55, rOuter: g.bellR + 0.16, hExposed: 0.94, fireAngleRad: Math.PI / 2 });
-    bells.push({ kind: 'AJ/N', isCupola: false, x: rightBellX, y: bellY, rOuter: g.bellR, hExposed: 1.02 });
+    bells.push({ kind: 'AJ/N', isCupola: false, x: leftBellX,  y: bellY, rOuter: g.bellR, rInner: 0.68, hExposed: 1.02 });
+    bells.push({ kind: 'JA/M', isCupola: true,  x: centerBellX, y: bellY, rOuter: g.bellR + 0.16, rInner: 0.74, hExposed: 0.94, fireAngleRad: Math.PI / 2 });
+    bells.push({ kind: 'AJ/N', isCupola: false, x: rightBellX, y: bellY, rOuter: g.bellR, rInner: 0.68, hExposed: 1.02 });
   }
 
   const pinXLeft  = xLeftFlank  + 2.30;
@@ -845,7 +872,6 @@ export function computeTOSrubSpec(rawOpts = {}) {
     crewPositions.push({ role: 'střelec L1 (vpravo)', pose: 'gunner', x: xInRight - 1.55, y: yL1, facing: 0 });
     crewPositions.push({ role: 'střelec TK (vpravo)', pose: 'gunner', x: xInRight - 1.35, y: yTK, facing: 0 });
   }
-  const svMidX = (interiorPlan.zones.cmdMinX + interiorPlan.zones.xDivSVT) / 2;
   crewPositions.push({ role: 'velitel srubu (SV)', pose: 'commander', x: svMidX, y: yCorrN + 0.65, facing: Math.PI / 2 });
 
   const wEars = xRightEar - xLeftEar;
@@ -1029,32 +1055,50 @@ export function buildTOSrubModel(spec) {
     [stairSpec.x0, stairSpec.y1],
   ]);
 
-  const addEntranceApron = (concreteMb, metalMb) => {
-    concreteMb.addBox(doorX - 1.15, yRearOut - 1.35, zCut, doorX + 1.15, yRearOut + 0.06, zCut + 0.20);
-    concreteMb.addBox(doorX - 1.05, yRearOut - 0.95, zCut + 0.19, doorX + 1.05, yRearOut + 0.05, zCut + 0.38);
-    concreteMb.addBox(doorX - 0.95, yRearOut - 0.55, zCut + 0.37, doorX + 0.95, yRearOut + 0.04, doorOuterSillZ + 0.02);
-    concreteMb.addBox(doorX + 1.08, yRearOut - 1.33, zCut, doorX + 1.45, yRearOut + 0.08, doorOuterSillZ + 1.15);
+  const zSplit = zLowerTop - tSlabLow; // -0,50 m: top of 1st (lower) floor = flat underside of 2nd (upper) floor slab!
+  const removableArmor = Boolean(details.removableArmor);
+
+  const addEntranceApron = (concreteMb, metalMb, zApronBot = zCut) => {
+    const zB = Math.min(zApronBot, zCut);
+    const zMid1 = zB + (doorOuterSillZ - zB) * 0.36;
+    const zMid2 = zB + (doorOuterSillZ - zB) * 0.70;
+    concreteMb.addBox(doorX - 1.15, yRearOut - 1.35, zB, doorX + 1.15, yRearOut + 0.04, zMid1);
+    concreteMb.addBox(doorX - 1.05, yRearOut - 0.95, zMid1 - 0.01, doorX + 1.05, yRearOut + 0.04, zMid2);
+    concreteMb.addBox(doorX - 0.95, yRearOut - 0.55, zMid2 - 0.01, doorX + 0.95, yRearOut + 0.03, doorOuterSillZ + 0.02);
+    concreteMb.addBox(doorX + 1.08, yRearOut - 1.33, zB, doorX + 1.45, yRearOut + 0.06, doorOuterSillZ + 1.15);
     if (details.periscopes && metalMb) {
       metalMb.addCylinder(doorX - 1.50, yRearOut - 0.04, 0.14, hKorpus - 0.45, hKorpus - 0.15, 10);
     }
   };
 
-  const addRoofBellsAndVents = (concreteMb, metalMb) => {
-    for (const b of bells) {
-      addArmoredBellOrCupola(metalMb, concreteMb, b.x, b.y, hTotal, {
-        isCupola: b.isCupola, rOuter: b.rOuter, hExposed: b.hExposed, fireAngleRad: b.fireAngleRad,
-      });
+  const addRoofVents = (metalMb) => {
+    if (!details.periscopes) return;
+    const ventX = hasLeft && hasRight ? [-2.40, +2.40] : [doorX];
+    const ventH = (spec.opts.lego && details.grassMound)
+      ? Math.max(0.34, (LEGO_PLATE_MIN_H + 1.0) / mmPerM)
+      : 0.34;
+    for (const vx of ventX) {
+      metalMb.addCylinder(vx, yRearIn + 0.95, 0.16, hTotal - 0.08, hTotal + ventH, 12);
+      metalMb.addFrustum(vx, yRearIn + 0.95, 0.28, 0.10, hTotal + ventH - 0.04, hTotal + ventH + 0.12, 12);
     }
-    if (details.periscopes) {
-      const ventX = hasLeft && hasRight ? [-2.40, +2.40] : [doorX];
-      const ventH = (spec.opts.lego && details.grassMound)
-        ? Math.max(0.34, (LEGO_PLATE_MIN_H + 1.0) / mmPerM)
-        : 0.34;
-      for (const vx of ventX) {
-        metalMb.addCylinder(vx, yRearIn + 0.95, 0.16, hTotal - 0.08, hTotal + ventH, 12);
-        metalMb.addFrustum(vx, yRearIn + 0.95, 0.28, 0.10, hTotal + ventH - 0.04, hTotal + ventH + 0.12, 12);
+  };
+
+  const addRoofBellsAndVents = (concreteMb, metalMb, pancirMb = null, zLedge = null) => {
+    for (const b of bells) {
+      if (pancirMb && zLedge != null) {
+        addArmoredBellOrCupola(pancirMb, null, b.x, b.y, hTotal, {
+          isCupola: b.isCupola, rOuter: b.rOuter, rInner: b.rInner,
+          hExposed: b.hExposed, fireAngleRad: b.fireAngleRad,
+          buriedSkirtZ: zLedge + 0.015,
+        });
+      } else {
+        addArmoredBellOrCupola(metalMb, concreteMb, b.x, b.y, hTotal, {
+          isCupola: b.isCupola, rOuter: b.rOuter, rInner: b.rInner,
+          hExposed: b.hExposed, fireAngleRad: b.fireAngleRad,
+        });
       }
     }
+    addRoofVents(metalMb);
   };
 
   const roofGrassCutouts = () => {
@@ -1077,24 +1121,24 @@ export function buildTOSrubModel(spec) {
     if (hasRight) addKrakorecOverhang(concreteMb, xRightFlank, +1, yEarBack - 0.08, yFlankRear + 0.08, hKorpus, hTotal, overhangW);
   };
 
-  const addDitches = (concreteMb) => {
+  const addDitches = (concreteMb, zRimOverride = null) => {
     const zFloor = spec.opts.mode === 'exterior' ? spec.dimsM.zCut - 0.12 : spec.dimsM.zLowerBot;
-    if (hasLeft)  addDiamondDitch(concreteMb, xLeftFlank,  -1, yEarBack - 0.10, yFlankRear + 0.10, zFloor, spec.dimsM.ditchRim, ditchW);
-    if (hasRight) addDiamondDitch(concreteMb, xRightFlank, +1, yEarBack - 0.10, yFlankRear + 0.10, zFloor, spec.dimsM.ditchRim, ditchW);
+    const zRim   = zRimOverride != null ? zRimOverride : spec.dimsM.ditchRim;
+    if (hasLeft)  addDiamondDitch(concreteMb, xLeftFlank,  -1, yEarBack - 0.10, yFlankRear + 0.10, zFloor, zRim, ditchW);
+    if (hasRight) addDiamondDitch(concreteMb, xRightFlank, +1, yEarBack - 0.10, yFlankRear + 0.10, zFloor, zRim, ditchW);
   };
 
   const addUpperInteriorWalls = (concreteMb, metalMb) => {
     for (const w of interiorPlan.upperWalls) addInteriorWallWithDoors(concreteMb, metalMb, w, hFloor, hKorpus, mmPerM);
-    // Protective handrail around stairwell south opening at upper floor
     if (metalMb) {
       metalMb.addBox(stairSpec.x0 + 0.04, stairSpec.y0 - 0.06, hFloor, stairSpec.x0 + (stairSpec.x1 - stairSpec.x0) * 0.48, stairSpec.y0, hFloor + 0.90);
     }
   };
 
   const addLowerInteriorWallsAndStairs = (concreteMb, metalMb) => {
-    for (const w of interiorPlan.lowerWalls) addInteriorWallWithDoors(concreteMb, metalMb, w, zLowerBot, zLowerTop - tSlabLow, mmPerM);
-    // Authentic two-flight 180° staircase climbing from zLowerBot (-2,90) up to zLowerTop (0,00)!
-    addTwoFlightStaircase(concreteMb, metalMb, stairSpec.x0, stairSpec.y0, stairSpec.x1, stairSpec.y1, zLowerBot, zLowerTop, { stepsPerFlight: 6 });
+    for (const w of interiorPlan.lowerWalls) addInteriorWallWithDoors(concreteMb, metalMb, w, zLowerBot, zSplit, mmPerM);
+    // Authentic two-flight 180° staircase climbing from zLowerBot (-2,90) up to zSplit (-0,50) — zero protrusion above zSplit!
+    addTwoFlightStaircase(concreteMb, metalMb, stairSpec.x0, stairSpec.y0, stairSpec.x1, stairSpec.y1, zLowerBot, zSplit - 0.02, { stepsPerFlight: 6 });
   };
 
   const yFrontSafe = yFrontIn - 0.12;
@@ -1104,18 +1148,15 @@ export function buildTOSrubModel(spec) {
   const addUpperEquipment = (eqMetal, eqWood, eqCrew) => {
     const zF = hFloor - 0.01;
     if (equipment.tables) {
-      // Weapons in casemates S (L1 + TK) and LK-rear
       for (const em of embrasures) {
         if (em.kind === 'L1') addCannonL1(eqMetal, eqWood, em.inXY, em.fireDir, hFloor, em.z);
         else if (em.kind === 'TK') addTwinMG(eqMetal, eqWood, em.inXY, em.fireDir, hFloor, em.z);
         else eqWood.addBox(em.inXY[0] - 0.38, em.inXY[1] + 0.08, hFloor + 0.84, em.inXY[0] + 0.38, em.inXY[1] + 0.52, hFloor + 0.92);
       }
-      // Commander desk SV (strictly inside SV bay!)
       const svMid = (zones.cmdMinX + zones.xDivSVT) / 2;
       const svHalf = Math.min(0.62, (zones.xDivSVT - zones.cmdMinX) * 0.32);
       eqWood.addBox(svMid - svHalf, yFrontSafe - 0.72, zF, svMid + svHalf, yFrontSafe - 0.14, zF + 0.78);
       eqMetal.addBox(svMid - svHalf * 0.75, yFrontSafe - 0.62, zF + 0.78, svMid + svHalf * 0.75, yFrontSafe - 0.24, zF + 1.08);
-      // Telephone desk T (strictly inside T bay when present!)
       if (zones.hasSeparateT) {
         const tMid = (zones.xDivSVT + zones.cMaxX) / 2;
         const tHalf = Math.min(0.42, (zones.cMaxX - zones.xDivSVT) * 0.30);
@@ -1123,14 +1164,12 @@ export function buildTOSrubModel(spec) {
       }
     }
     if (equipment.crates) {
-      // M47 / Mk ammo racks in left front bay
       if (hasLeft) {
         const m0 = xInLeft + 0.40, m1 = Math.min(xInLeft + 2.60, zones.xLoadL - 0.85);
         for (let l = 0; l < 2; l++) {
           eqWood.addBox(m0, yFrontSafe - 0.85, zF + 0.44 * l, m1, yFrontSafe - 0.14, zF + 0.36 + 0.44 * l);
         }
       }
-      // Washbasin + WC cubicles in right front bay (L+WC upper, per B-S 8)
       if (hasRight) {
         const w0 = zones.xLoadR + 0.80, w1 = Math.min(w0 + 1.80, xInRight - 0.40);
         eqWood.addBox(w0, yFrontSafe - 0.80, zF, w1, yFrontSafe - 0.16, zF + 0.86);
@@ -1147,54 +1186,45 @@ export function buildTOSrubModel(spec) {
     const yCaseMid = (yCaseN + yRearIn) / 2;
 
     if (equipment.tables) {
-      // Diesel generator A in right front room (or center-right for left-only)
       if (hasRight) {
         const a0 = zones.xLoadR + 0.85, a1 = xInRight - 0.55;
         if (a1 - a0 > 1.20) {
           eqMetal.addBox(a0, yFrontSafe - 1.15, zF, a1 - 0.40, yFrontSafe - 0.20, zF + 1.05);
           eqMetal.addCylinder((a0 + a1 - 0.40) / 2, yFrontSafe - 0.68, 0.30, zF + 1.02, zF + 1.56, 12);
         }
-        // Collective filter bank F + well C inside right rear chamber (under right casemate S!)
         const f0 = zones.xLoadR + 0.90, f1 = xInRight - 0.60;
         for (let i = 0; i < 3; i++) {
           const fx = f0 + 0.48 + i * 0.78;
           if (fx + 0.35 < f1) eqMetal.addCylinder(fx, yCaseN - 0.65, 0.30, zF, zF + 1.38, 14);
         }
-        // Well C in rear-right corner of F (exact B-S 8 position!)
         eqMetal.addCylinder(xInRight - 0.85, yRearSafe + 0.65, 0.38, zF - 0.02, zF + 0.72, 14);
       } else {
-        // Left-only: generator & filter bank compactly in center front right / rear center
         const agMid = (zones.cmdMinX + zones.cMaxX) / 2;
         eqMetal.addBox(agMid - 0.65, yFrontSafe - 1.05, zF, agMid + 0.65, yFrontSafe - 0.25, zF + 0.98);
         eqMetal.addCylinder(zones.eMinX + 0.55, yRearSafe + 0.65, 0.34, zF, zF + 1.25, 14);
       }
     }
     if (equipment.crates) {
-      // Bunks Um8 inside left rear chamber (under left casemate S!) + Um4 in left front chamber
       if (hasLeft) {
         const b0 = xInLeft + 0.45, b1 = Math.min(b0 + 2.05, zones.xLoadL - 0.85);
         for (let l = 0; l < 3; l++) {
           eqWood.addBox(b0, yCaseMid - 0.95, zF + 0.56 * l, b1, yCaseMid - 0.15, zF + 0.14 + 0.56 * l);
           eqWood.addBox(b0, yCaseMid + 0.15, zF + 0.56 * l, b1, yCaseMid + 0.95, zF + 0.14 + 0.56 * l);
         }
-        // Um4 bunks in left front room
         for (let l = 0; l < 2; l++) {
           eqWood.addBox(b0, yFrontSafe - 0.95, zF + 0.62 * l, b1, yFrontSafe - 0.18, zF + 0.14 + 0.62 * l);
         }
       }
-      // Up2 NCO bunks under SV
       const up0 = zones.cmdMinX + 0.20, up1 = Math.min(zones.xDivSVT - 0.20, up0 + 1.85);
       if (up1 - up0 >= 0.95) {
         for (let l = 0; l < 2; l++) {
           eqWood.addBox(up0, yFrontSafe - 0.88, zF + 0.62 * l, up1, yFrontSafe - 0.16, zF + 0.14 + 0.62 * l);
         }
       }
-      // Mk ammo crates under E & P provisions under SAS
       const emid = (zones.eMinX + zones.eMaxX) / 2;
       const smid = (zones.sasMinX + zones.sasMaxX) / 2;
       eqWood.addBox(emid - 0.38, yRearSafe + 0.30, zF, emid + 0.38, yRearSafe + 1.45, zF + 0.88);
       eqWood.addBox(smid - 0.36, yRearSafe + 0.30, zF, smid + 0.36, yRearSafe + 1.45, zF + 0.92);
-      // WC cubicle in lower side bay (when present)
       if (zones.sideBayX !== null) {
         const wx = zones.sideBayX;
         eqWood.addBox(wx - 0.40, yRearSafe + 0.08, zF, wx + 0.40, yRearSafe + 0.85, zF + 0.45);
@@ -1207,183 +1237,211 @@ export function buildTOSrubModel(spec) {
     }
   };
 
-  // ==== PODLAŽNÍ DÍLY ('dolni' | 'horni') ====
-  const buildFloorPiece = (which) => {
+  const holeRoom = ensureCW(spec.roomPolyCCW);
+  const lowerRimLegoPts = spec.opts.lego ? computeLegoRimPoints(outer, [holeRoom], mmPerM) : [];
+
+  // ---- PART 1: 1. DOLNÍ (SPODNÍ) PATRO (zBaseBot .. zSplit, otevřené nahoře s čepy / LEGO) ----
+  const buildLowerPart = () => {
     const korpC = new MeshBuilder(1e-5);
     const korpM = new MeshBuilder(1e-5);
-    const holeRoom = ensureCW(spec.roomPolyCCW);
+    addGenericBottomStamp(korpC, outer, `TO Srub ${spec.odolnost}`, mmPerM, {
+      centerX: (xLeftFlank + xRightFlank) / 2, centerY: (yFrontOut + yRearOut) / 2,
+      maxWidthM: Math.min(8.5, spec.dimsM.wBody * 0.55), maxHeightM: 2.20, zBase: zBaseBot,
+    });
+    addLegoFloorTop(korpC, ensureCCW(spec.roomPolyCCW), [], zLowerBot, spec.opts.lego, spec.mmPerM);
+    for (let i = 0; i < outer.length; i++) addWallWithMultiOpenings(korpC, outer[i], outer[(i + 1) % outer.length], zBaseBot, zSplit, []);
+    for (let i = 0; i < holeRoom.length; i++) addWallWithMultiOpenings(korpC, holeRoom[i], holeRoom[(i + 1) % holeRoom.length], zLowerBot, zSplit, []);
+    if (lowerRimLegoPts.length > 0) {
+      addLegoStudCap(korpC, outer, [holeRoom], zSplit, lowerRimLegoPts, mmPerM);
+    } else {
+      korpC.addHorizontalCap(outer, [holeRoom], zSplit, true);
+      if (details.roofPins) {
+        for (const pp of pins.list) korpC.addFrustum(pp.x, pp.y, pins.r, pins.r * 0.84, zSplit - 0.02, zSplit + pins.h, 12);
+      }
+    }
+    addLowerInteriorWallsAndStairs(korpC, korpM);
+    addDitches(korpC, zSplit);
+
+    const eqMetal = new MeshBuilder(1e-5), eqWood = new MeshBuilder(1e-5), eqCrew = new MeshBuilder(1e-5);
+    addLowerEquipment(eqMetal, eqWood, eqCrew);
+
+    const bare = mergeAll([korpC, korpM]);
+    const full = mergeAll([korpC, korpM, eqMetal, eqWood, eqCrew]);
+    const eqOnly = mergeAll([eqMetal, eqWood, eqCrew]);
+    const eqSubs = [];
+    if (eqWood.faces.length)  eqSubs.push({ key: 'woodFurniture', color: MATERIAL_COLORS.woodFurniture, positionsMm: eqWood.toPositionArray(mmPerM) });
+    if (eqMetal.faces.length) eqSubs.push({ key: 'metal', color: MATERIAL_COLORS.metal, positionsMm: eqMetal.toPositionArray(mmPerM) });
+    if (eqCrew.faces.length)  eqSubs.push({ key: 'crew', color: MATERIAL_COLORS.crew, positionsMm: eqCrew.toPositionArray(mmPerM) });
+    return {
+      part: {
+        label: '1. Dolní patro (strojovna A, filtrovna F, ubikace Um, schodiště)',
+        mesh: bare, combinedMesh: full,
+        qa: bare.verifyManifold(), combinedQa: full.verifyManifold(),
+        submeshes: [
+          { key: 'concrete', color: MATERIAL_COLORS.concrete, positionsMm: korpC.toPositionArray(mmPerM) },
+          ...(korpM.faces.length ? [{ key: 'metal', color: MATERIAL_COLORS.metal, positionsMm: korpM.toPositionArray(mmPerM) }] : []),
+        ],
+      },
+      equipmentPart: eqSubs.length ? { label: 'Technika dolního patra (A, F, Um, Up, C)', mesh: eqOnly, qa: eqOnly.verifyManifold(), submeshes: eqSubs } : null,
+    };
+  };
+
+  // ---- PART 2: 2. HORNÍ (BOJOVÉ) PATRO VČETNĚ STROPU DOLNÍHO PATRA (zSplit .. hKorpus, plochá základna!) ----
+  const buildUpperPart = () => {
+    const korpC = new MeshBuilder(1e-5);
+    const korpM = new MeshBuilder(1e-5);
     const outerOps = new Map(), roomOps = new Map();
     const pushOp = (m, seg, op) => {
       if (!seg) return;
       if (!m.has(seg.idx)) m.set(seg.idx, []);
       m.get(seg.idx).push(op);
     };
-    if (which === 'horni') {
-      for (const em of embrasures) {
-        const sOut = findSegmentContaining(outer, em.outXY[0], em.outXY[1], 0.12);
-        const sIn  = findSegmentContaining(holeRoom, em.inXY[0], em.inXY[1], 0.12);
-        if (!sOut || !sIn) continue;
-        const opOut = { u0: sOut.u - (em.concreteOuterW / 2) / sOut.len, u1: sOut.u + (em.concreteOuterW / 2) / sOut.len, z0: em.z - em.concreteOuterH / 2, z1: em.z + em.concreteOuterH / 2 };
-        const opIn  = { u0: sIn.u - (em.innerW / 2) / sIn.len, u1: sIn.u + (em.innerW / 2) / sIn.len, z0: em.z - em.innerH / 2, z1: em.z + em.innerH / 2 };
-        pushOp(outerOps, sOut, opOut);
-        pushOp(roomOps,  sIn,  opIn);
-        const rOut = openingRingOnSegment(sOut.a, sOut.b, opOut.u0, opOut.u1, opOut.z0, opOut.z1);
-        const rInRaw = openingRingOnSegment(sIn.a, sIn.b, opIn.u0, opIn.u1, opIn.z0, opIn.z1);
-        korpC.addSteppedTunnel([rOut, [rInRaw[1], rInRaw[0], rInRaw[3], rInRaw[2]]], false);
-        const dx = sOut.b[0] - sOut.a[0], dy = sOut.b[1] - sOut.a[1];
-        const dirU = [dx / sOut.len, dy / sOut.len], normalIn = [-dy / sOut.len, dx / sOut.len];
-        const cXY = [sOut.a[0] + sOut.u * dx, sOut.a[1] + sOut.u * dy];
-        const steps = details.embrasureSteps ? em.steps : [em.steps[0], em.steps[em.steps.length - 1]];
-        addSteppedEmbrasureInsert(korpM, cXY, dirU, normalIn, em.z, em.wallT, steps, em.concreteOuterW - 0.01, em.concreteOuterH - 0.01, false);
-      }
-      const dOut = findSegmentContaining(outer, doorX, yRearOut, 0.12);
-      const dIn  = findSegmentContaining(holeRoom, doorX, yRearIn, 0.12);
-      if (dOut && dIn) {
-        const opOut = { u0: dOut.u - (doorOuterW / 2) / dOut.len, u1: dOut.u + (doorOuterW / 2) / dOut.len, z0: doorOuterSillZ, z1: doorOuterSillZ + doorOuterH };
-        const opIn  = { u0: dIn.u - (doorOuterW / 2) / dIn.len, u1: dIn.u + (doorOuterW / 2) / dIn.len, z0: doorOuterSillZ, z1: doorOuterSillZ + doorOuterH };
-        pushOp(outerOps, dOut, opOut);
-        pushOp(roomOps,  dIn,  opIn);
-        const rOut = openingRingOnSegment(dOut.a, dOut.b, opOut.u0, opOut.u1, opOut.z0, opOut.z1);
-        const rInRaw = openingRingOnSegment(dIn.a, dIn.b, opIn.u0, opIn.u1, opIn.z0, opIn.z1);
-        korpC.addSteppedTunnel([rOut, [rInRaw[1], rInRaw[0], rInRaw[3], rInRaw[2]]], false);
-        korpM.addBox(doorX - doorOuterW / 2 + 0.04, yRearOut + 0.35, doorOuterSillZ + 0.03, doorX + doorOuterW / 2 - 0.04, yRearOut + 0.55, doorOuterSillZ + doorOuterH - 0.03);
-      }
+
+    for (const em of embrasures) {
+      const sOut = findSegmentContaining(outer, em.outXY[0], em.outXY[1], 0.12);
+      const sIn  = findSegmentContaining(holeRoom, em.inXY[0], em.inXY[1], 0.12);
+      if (!sOut || !sIn) continue;
+      const opOut = { u0: sOut.u - (em.concreteOuterW / 2) / sOut.len, u1: sOut.u + (em.concreteOuterW / 2) / sOut.len, z0: em.z - em.concreteOuterH / 2, z1: em.z + em.concreteOuterH / 2 };
+      const opIn  = { u0: sIn.u - (em.innerW / 2) / sIn.len, u1: sIn.u + (em.innerW / 2) / sIn.len, z0: em.z - em.innerH / 2, z1: em.z + em.innerH / 2 };
+      pushOp(outerOps, sOut, opOut);
+      pushOp(roomOps,  sIn,  opIn);
+      const rOut = openingRingOnSegment(sOut.a, sOut.b, opOut.u0, opOut.u1, opOut.z0, opOut.z1);
+      const rInRaw = openingRingOnSegment(sIn.a, sIn.b, opIn.u0, opIn.u1, opIn.z0, opIn.z1);
+      korpC.addSteppedTunnel([rOut, [rInRaw[1], rInRaw[0], rInRaw[3], rInRaw[2]]], false);
+      const dx = sOut.b[0] - sOut.a[0], dy = sOut.b[1] - sOut.a[1];
+      const dirU = [dx / sOut.len, dy / sOut.len], normalIn = [-dy / sOut.len, dx / sOut.len];
+      const cXY = [sOut.a[0] + sOut.u * dx, sOut.a[1] + sOut.u * dy];
+      const steps = details.embrasureSteps ? em.steps : [em.steps[0], em.steps[em.steps.length - 1]];
+      addSteppedEmbrasureInsert(korpM, cXY, dirU, normalIn, em.z, em.wallT, steps, em.concreteOuterW - 0.01, em.concreteOuterH - 0.01, false);
     }
 
-    const lowerRimLegoPts = spec.opts.lego ? computeLegoRimPoints(outer, [holeRoom], mmPerM) : [];
-    let horniRimLegoPts = [];
-    if (which === 'horni') {
-      if (lowerRimLegoPts.length > 0) {
-        addLegoSocketCap(korpC, outer, [holeRoom], zLowerTop, lowerRimLegoPts, mmPerM);
-      } else {
-        const zSock = zLowerTop + pins.h + pins.clearH;
-        const socketRingsCW = [];
-        for (const pp of pins.list) {
-          const rc = [];
-          for (let k = 0; k < 12; k++) { const an = (2 * Math.PI * k) / 12; rc.push([pp.x + (pins.r + pins.clearR) * Math.cos(an), pp.y + (pins.r + pins.clearR) * Math.sin(an)]); }
-          socketRingsCW.push(ensureCW(rc));
+    const dOut = findSegmentContaining(outer, doorX, yRearOut, 0.12);
+    const dIn  = findSegmentContaining(holeRoom, doorX, yRearIn, 0.12);
+    if (dOut && dIn) {
+      const opOut = { u0: dOut.u - (doorOuterW / 2) / dOut.len, u1: dOut.u + (doorOuterW / 2) / dOut.len, z0: doorOuterSillZ, z1: doorOuterSillZ + doorOuterH };
+      const opIn  = { u0: dIn.u - (doorOuterW / 2) / dIn.len, u1: dIn.u + (doorOuterW / 2) / dIn.len, z0: doorOuterSillZ, z1: doorOuterSillZ + doorOuterH };
+      pushOp(outerOps, dOut, opOut);
+      pushOp(roomOps,  dIn,  opIn);
+      const rOut = openingRingOnSegment(dOut.a, dOut.b, opOut.u0, opOut.u1, opOut.z0, opOut.z1);
+      const rInRaw = openingRingOnSegment(dIn.a, dIn.b, opIn.u0, opIn.u1, opIn.z0, opIn.z1);
+      korpC.addSteppedTunnel([rOut, [rInRaw[1], rInRaw[0], rInRaw[3], rInRaw[2]]], false);
+      korpM.addBox(doorX - doorOuterW / 2 + 0.04, yRearOut + 0.35, doorOuterSillZ + 0.03, doorX + doorOuterW / 2 - 0.04, yRearOut + 0.55, doorOuterSillZ + doorOuterH - 0.03);
+    }
+
+    // Flat underside of 2nd floor at zSplit (= ceiling of lower floor + perimeter wall base + pin/LEGO sockets!)
+    if (lowerRimLegoPts.length > 0) {
+      addLegoSocketCap(korpC, outer, [stairHoleCW], zSplit, lowerRimLegoPts, mmPerM);
+    } else if (details.roofPins) {
+      const zSock = zSplit + pins.h + pins.clearH;
+      const socketRingsCW = [];
+      for (const pp of pins.list) {
+        const rc = [];
+        for (let k = 0; k < 12; k++) {
+          const an = (2 * Math.PI * k) / 12;
+          rc.push([pp.x + (pins.r + pins.clearR) * Math.cos(an), pp.y + (pins.r + pins.clearR) * Math.sin(an)]);
         }
-        korpC.addHorizontalCap(outer, [holeRoom, ...socketRingsCW], zLowerTop, false);
-        for (const ring of socketRingsCW) {
-          for (let k = 0; k < ring.length; k++) korpC.addVerticalWall(ring[k], ring[(k + 1) % ring.length], zLowerTop, zSock);
-          korpC.addHorizontalCap(ring, [], zSock, false);
-        }
+        socketRingsCW.push(ensureCW(rc));
       }
-      for (let i = 0; i < outer.length; i++) addWallWithMultiOpenings(korpC, outer[i], outer[(i + 1) % outer.length], zLowerTop, hKorpus, outerOps.get(i) || []);
-      for (let i = 0; i < holeRoom.length; i++) addWallWithMultiOpenings(korpC, holeRoom[i], holeRoom[(i + 1) % holeRoom.length], zLowerTop, hKorpus, roomOps.get(i) || []);
-      horniRimLegoPts = addKorpusTopRimWithJoints(korpC, outer, [holeRoom], hKorpus, spec.dimsM.hRoof, spec);
-
-      const slabRing = ensureCCW(insetPolygonCCW(spec.roomPolyCCW, 0.0003));
-      for (let k = 0; k < slabRing.length; k++) korpC.addVerticalWall(slabRing[k], slabRing[(k + 1) % slabRing.length], zLowerTop - tSlabLow, zLowerTop);
-      korpC.addHorizontalCap(slabRing, [stairHoleCW], zLowerTop - tSlabLow, false);
-      addLegoFloorTop(korpC, slabRing, [stairHoleCW], zLowerTop, spec.opts.lego, spec.mmPerM);
-      for (let k = 0; k < stairHoleCW.length; k++) korpC.addVerticalWall(stairHoleCW[k], stairHoleCW[(k + 1) % stairHoleCW.length], zLowerTop - tSlabLow, zLowerTop);
-
-      addUpperInteriorWalls(korpC, korpM);
+      korpC.addHorizontalCap(outer, [stairHoleCW, ...socketRingsCW], zSplit, false);
+      for (const ring of socketRingsCW) {
+        for (let k = 0; k < ring.length; k++) korpC.addVerticalWall(ring[k], ring[(k + 1) % ring.length], zSplit, zSock);
+        korpC.addHorizontalCap(ring, [], zSock, false);
+      }
     } else {
-      addGenericBottomStamp(korpC, outer, `TO Srub ${spec.odolnost}`, mmPerM, {
-        centerX: (xLeftFlank + xRightFlank) / 2, centerY: (yFrontOut + yRearOut) / 2, maxWidthM: Math.min(8.5, spec.dimsM.wBody * 0.55), maxHeightM: 2.20, zBase: zBaseBot,
-      });
-      addLegoFloorTop(korpC, ensureCCW(spec.roomPolyCCW), [], zLowerBot, spec.opts.lego, spec.mmPerM);
-      for (let i = 0; i < outer.length; i++) addWallWithMultiOpenings(korpC, outer[i], outer[(i + 1) % outer.length], zBaseBot, zLowerTop, []);
-      for (let i = 0; i < holeRoom.length; i++) addWallWithMultiOpenings(korpC, holeRoom[i], holeRoom[(i + 1) % holeRoom.length], zLowerBot, zLowerTop, []);
-      if (lowerRimLegoPts.length > 0) {
-        addLegoStudCap(korpC, outer, [holeRoom], zLowerTop, lowerRimLegoPts, mmPerM);
-      } else {
-        korpC.addHorizontalCap(outer, [holeRoom], zLowerTop, true);
-        for (const pp of pins.list) korpC.addFrustum(pp.x, pp.y, pins.r, pins.r * 0.84, zLowerTop - 0.02, zLowerTop + pins.h, 12);
-      }
-      addLowerInteriorWallsAndStairs(korpC, korpM);
+      korpC.addHorizontalCap(outer, [stairHoleCW], zSplit, false);
     }
 
-    const eqMetal = new MeshBuilder(1e-5);
-    const eqWood  = new MeshBuilder(1e-5);
-    const eqCrew  = new MeshBuilder(1e-5);
-    if (which === 'horni') {
-      addUpperEquipment(eqMetal, eqWood, eqCrew);
-    } else {
-      addLowerEquipment(eqMetal, eqWood, eqCrew);
-      addDitches(korpC);
-      addEntranceApron(korpC, null);
-    }
+    // Outer perimeter walls (zSplit .. hKorpus) + stairwell opening walls (zSplit .. zLowerTop) + upper floor & inner walls!
+    for (let i = 0; i < outer.length; i++) addWallWithMultiOpenings(korpC, outer[i], outer[(i + 1) % outer.length], zSplit, hKorpus, outerOps.get(i) || []);
+    for (let k = 0; k < stairHoleCW.length; k++) korpC.addVerticalWall(stairHoleCW[k], stairHoleCW[(k + 1) % stairHoleCW.length], zSplit, zLowerTop);
+    addLegoFloorTop(korpC, ensureCCW(spec.roomPolyCCW), [stairHoleCW], zLowerTop, spec.opts.lego, spec.mmPerM);
+    for (let i = 0; i < holeRoom.length; i++) addWallWithMultiOpenings(korpC, holeRoom[i], holeRoom[(i + 1) % holeRoom.length], zLowerTop, hKorpus, roomOps.get(i) || []);
+    const horniRimLegoPts = addKorpusTopRimWithJoints(korpC, outer, [holeRoom], hKorpus, spec.dimsM.hRoof, spec);
 
-    if (which === 'horni') {
-      const cuts = roofGrassCutouts();
-      const roofLegoOpts = roofLegoOptsFor(cuts);
-      const roofC = new MeshBuilder(1e-5);
-      const roofM = new MeshBuilder(1e-5);
-      const zFillet = hTotal - rRoof;
-      for (let i = 0; i < outer.length; i++) roofC.addVerticalWall(outer[i], outer[(i + 1) % outer.length], hKorpus, zFillet);
-      addRoundedRoofLoft(roofC, spec.rawOuter, spec.cornerRadii, zFillet, hTotal, rRoof, 6, 2, roofLegoOpts);
-      addRoofBottomWithJoints(roofC, outer, hKorpus, spec.dimsM.hRoof, spec, horniRimLegoPts);
-      addOverhangs(roofC);
-      addRoofBellsAndVents(roofC, roofM);
-      const korpBare2 = mergeAll([korpC, korpM]);
-      const korpusFull2 = mergeAll([korpC, korpM, eqMetal, eqWood, eqCrew]);
-      const eqOnly2 = mergeAll([eqMetal, eqWood, eqCrew]);
-      const roofFull2 = mergeAll([roofC, roofM]);
-      const out = {
-        spec,
-        parts: {
-          korpus: {
-            label: 'Bojové patro (1,0 m nosné zdi, 0,9 m chodba, SAS)',
-            mesh: korpBare2, combinedMesh: korpusFull2,
-            qa: korpBare2.verifyManifold(), combinedQa: korpusFull2.verifyManifold(),
-            submeshes: [
-              { key: 'concrete', color: MATERIAL_COLORS.concrete, positionsMm: korpC.toPositionArray(mmPerM) },
-              ...(korpM.faces.length ? [{ key: 'metal', color: MATERIAL_COLORS.metal, positionsMm: korpM.toPositionArray(mmPerM) }] : []),
-            ],
-          },
-          strecha: {
-            label: 'Stropnice se zvony (oddělávací)',
-            mesh: roofFull2, qa: roofFull2.verifyManifold(),
-            submeshes: [
-              { key: 'concrete', color: MATERIAL_COLORS.concrete, positionsMm: roofC.toPositionArray(mmPerM) },
-              ...(roofM.faces.length ? [{ key: 'metal', color: MATERIAL_COLORS.metal, positionsMm: roofM.toPositionArray(mmPerM) }] : []),
-            ],
-          },
-        },
-      };
-      const eqSubs2 = [];
-      if (eqWood.faces.length)  eqSubs2.push({ key: 'woodFurniture', color: MATERIAL_COLORS.woodFurniture, positionsMm: eqWood.toPositionArray(mmPerM) });
-      if (eqMetal.faces.length) eqSubs2.push({ key: 'metal', color: MATERIAL_COLORS.metal, positionsMm: eqMetal.toPositionArray(mmPerM) });
-      if (eqCrew.faces.length)  eqSubs2.push({ key: 'crew', color: MATERIAL_COLORS.crew, positionsMm: eqCrew.toPositionArray(mmPerM) });
-      if (eqSubs2.length) out.parts.equipment = { label: 'Výzbroj bojového patra', mesh: eqOnly2, qa: eqOnly2.verifyManifold(), submeshes: eqSubs2 };
-      if (details.grassMound) {
-        const grass = new MeshBuilder(1e-5);
-        addRoofGrassCap(grass, spec.rawOuter, spec.cornerRadii, hTotal, rRoof, 0.14, 0.24, 2, cuts, roofLegoOpts);
-        out.parts.grass = { label: 'Terénní zához na stropnici (tráva)', mesh: grass, qa: grass.verifyManifold(), submeshes: [{ key: 'grass', color: MATERIAL_COLORS.grass, positionsMm: grass.toPositionArray(mmPerM) }] };
-      }
-      return out;
-    }
+    addUpperInteriorWalls(korpC, korpM);
+    addEntranceApron(korpC, korpM, zSplit);
 
-    const korpBare3 = mergeAll([korpC, korpM]);
-    const korpusFull3 = mergeAll([korpC, korpM, eqMetal, eqWood, eqCrew]);
-    const eqOnly3 = mergeAll([eqMetal, eqWood, eqCrew]);
-    const parts3 = {
-      korpus: {
-        label: 'Dolní patro (souosé 1,0 m zdi, dvouramenné schodiště)',
-        mesh: korpBare3, combinedMesh: korpusFull3,
-        qa: korpBare3.verifyManifold(), combinedQa: korpusFull3.verifyManifold(),
+    const eqMetal = new MeshBuilder(1e-5), eqWood = new MeshBuilder(1e-5), eqCrew = new MeshBuilder(1e-5);
+    addUpperEquipment(eqMetal, eqWood, eqCrew);
+
+    const bare = mergeAll([korpC, korpM]);
+    const full = mergeAll([korpC, korpM, eqMetal, eqWood, eqCrew]);
+    const eqOnly = mergeAll([eqMetal, eqWood, eqCrew]);
+    const eqSubs = [];
+    if (eqWood.faces.length)  eqSubs.push({ key: 'woodFurniture', color: MATERIAL_COLORS.woodFurniture, positionsMm: eqWood.toPositionArray(mmPerM) });
+    if (eqMetal.faces.length) eqSubs.push({ key: 'metal', color: MATERIAL_COLORS.metal, positionsMm: eqMetal.toPositionArray(mmPerM) });
+    if (eqCrew.faces.length)  eqSubs.push({ key: 'crew', color: MATERIAL_COLORS.crew, positionsMm: eqCrew.toPositionArray(mmPerM) });
+    return {
+      horniRimLegoPts,
+      part: {
+        label: '2. Horní bojové patro (vč. stropu dolního patra, SAS, SV, střelecké místnosti)',
+        mesh: bare, combinedMesh: full,
+        qa: bare.verifyManifold(), combinedQa: full.verifyManifold(),
         submeshes: [
           { key: 'concrete', color: MATERIAL_COLORS.concrete, positionsMm: korpC.toPositionArray(mmPerM) },
           ...(korpM.faces.length ? [{ key: 'metal', color: MATERIAL_COLORS.metal, positionsMm: korpM.toPositionArray(mmPerM) }] : []),
         ],
       },
+      equipmentPart: eqSubs.length ? { label: 'Výzbroj bojového patra', mesh: eqOnly, qa: eqOnly.verifyManifold(), submeshes: eqSubs } : null,
     };
-    const eqSubs3 = [];
-    if (eqWood.faces.length)  eqSubs3.push({ key: 'woodFurniture', color: MATERIAL_COLORS.woodFurniture, positionsMm: eqWood.toPositionArray(mmPerM) });
-    if (eqMetal.faces.length) eqSubs3.push({ key: 'metal', color: MATERIAL_COLORS.metal, positionsMm: eqMetal.toPositionArray(mmPerM) });
-    if (eqCrew.faces.length)  eqSubs3.push({ key: 'crew', color: MATERIAL_COLORS.crew, positionsMm: eqCrew.toPositionArray(mmPerM) });
-    if (eqSubs3.length) parts3.equipment = { label: 'Technika dolního patra (A, F, Um, Up, C)', mesh: eqOnly3, qa: eqOnly3.verifyManifold(), submeshes: eqSubs3 };
-    return { spec, parts: parts3 };
   };
 
-  if (spec.opts.mode === 'interior' && podlazi !== 'vse') return buildFloorPiece(podlazi);
+  // ---- PART 3: 3. STROPNICE SE ŠACHTAMI ZVONŮ (hKorpus .. hTotal) + volitelně oddělávací pancíře ----
+  const buildRoofParts = (horniRimLegoPts) => {
+    const cuts = roofGrassCutouts();
+    const roofLegoOpts = roofLegoOptsFor(cuts);
+    const roofC = new MeshBuilder(1e-5);
+    const roofM = new MeshBuilder(1e-5);
+    const pancirM = removableArmor ? new MeshBuilder(1e-5) : null;
+    const zFillet = hTotal - rRoof;
+
+    for (let i = 0; i < outer.length; i++) roofC.addVerticalWall(outer[i], outer[(i + 1) % outer.length], hKorpus, zFillet);
+    const { bottomHolesCW, topHolesCW, zLedge } = buildRoofBellShafts(roofC, bells, hKorpus, hTotal, mmPerM, removableArmor);
+    addRoundedRoofLoft(roofC, spec.rawOuter, spec.cornerRadii, zFillet, hTotal, rRoof, 6, 2, roofLegoOpts, topHolesCW);
+    addRoofBottomWithJoints(roofC, outer, hKorpus, spec.dimsM.hRoof, spec, horniRimLegoPts, spec.pins, bottomHolesCW);
+    addOverhangs(roofC);
+    addRoofBellsAndVents(roofC, roofM, pancirM, zLedge);
+
+    let roofGrass = null;
+    if (details.grassMound) {
+      roofGrass = new MeshBuilder(1e-5);
+      addRoofGrassCap(roofGrass, spec.rawOuter, spec.cornerRadii, hTotal, rRoof, 0.14, 0.24, 2, cuts, roofLegoOpts);
+    }
+
+    const roofFull = mergeAll([roofC, roofM]);
+    const roofSubs = [{ key: 'concreteRoof', color: MATERIAL_COLORS.concreteRoof, positionsMm: roofC.toPositionArray(mmPerM) }];
+    if (roofM.faces.length) roofSubs.push({ key: 'metal', color: MATERIAL_COLORS.metal, positionsMm: roofM.toPositionArray(mmPerM) });
+    if (roofGrass) roofSubs.push({ key: 'grass', color: MATERIAL_COLORS.grass, positionsMm: roofGrass.toPositionArray(mmPerM) });
+
+    const out = {
+      strecha: {
+        label: removableArmor ? '3. Stropnice (s osazovacími šachtami pro pancíře)' : '3. Stropnice se zvony (oddělávací)',
+        mesh: roofFull, qa: roofFull.verifyManifold(), submeshes: roofSubs,
+      },
+    };
+    if (pancirM && pancirM.faces.length) {
+      out.pancir = {
+        label: 'Pancéřové prvky — zvony / kopule (vytahovací)',
+        mesh: pancirM, qa: pancirM.verifyManifold(),
+        attachedToRoof: true,
+        submeshes: [{ key: 'metal', color: MATERIAL_COLORS.metal, positionsMm: pancirM.toPositionArray(mmPerM) }],
+      };
+    }
+    if (roofGrass) {
+      out.grass = {
+        label: 'Terénní zához na stropnici (tráva)',
+        mesh: roofGrass, qa: roofGrass.verifyManifold(),
+        attachedToRoof: true,
+        submeshes: [{ key: 'grass', color: MATERIAL_COLORS.grass, positionsMm: roofGrass.toPositionArray(mmPerM) }],
+      };
+    }
+    return out;
+  };
 
   if (spec.opts.mode === 'exterior') {
     const concrete = new MeshBuilder(1e-5);
     const metal = new MeshBuilder(1e-5);
+    const pancirM = removableArmor ? new MeshBuilder(1e-5) : null;
     const zWallTop = hTotal - rRoof;
     const ops = new Map();
     const pushOp = (seg, op) => { if (!seg) return; if (!ops.has(seg.idx)) ops.set(seg.idx, []); ops.get(seg.idx).push(op); };
@@ -1426,11 +1484,25 @@ export function buildTOSrubModel(spec) {
     for (let i = 0; i < outer.length; i++) {
       addWallWithMultiOpenings(concrete, outer[i], outer[(i + 1) % outer.length], spec.dimsM.zCut, zWallTop, ops.get(i));
     }
-    addRoundedRoofLoft(concrete, spec.rawOuter, spec.cornerRadii, zWallTop, hTotal, rRoof, 6, 2, roofLegoOpts);
+    let extTopHolesCW = [], extZLedge = null;
+    if (removableArmor) {
+      const clearM = 0.28 / Math.max(1, mmPerM);
+      extZLedge = Math.min(hTotal - 0.35, hKorpus + Math.max(0.32, (hTotal - hKorpus) * 0.24));
+      for (const b of bells) {
+        const rSock = (b.rOuter || 1.03) + clearM;
+        const pts = [];
+        for (let k = 0; k < 24; k++) { const a = (2 * Math.PI * k) / 24; pts.push([b.x + rSock * Math.cos(a), b.y + rSock * Math.sin(a)]); }
+        const rcw = ensureCW(pts);
+        extTopHolesCW.push(rcw);
+        for (let k = 0; k < 24; k++) concrete.addVerticalWall(rcw[k], rcw[(k + 1) % 24], extZLedge, hTotal);
+        concrete.addHorizontalCap(ensureCCW(pts), [], extZLedge, true);
+      }
+    }
+    addRoundedRoofLoft(concrete, spec.rawOuter, spec.cornerRadii, zWallTop, hTotal, rRoof, 6, 2, roofLegoOpts, extTopHolesCW);
     addOverhangs(concrete);
     addDitches(concrete);
     addEntranceApron(concrete, metal);
-    addRoofBellsAndVents(concrete, metal);
+    addRoofBellsAndVents(concrete, metal, pancirM, extZLedge);
 
     const printable = mergeAll([concrete, metal]);
     parts.exterior = {
@@ -1441,6 +1513,14 @@ export function buildTOSrubModel(spec) {
         { key: 'metal',    color: MATERIAL_COLORS.metal,    positionsMm: metal.toPositionArray(mmPerM) },
       ],
     };
+    if (pancirM && pancirM.faces.length) {
+      parts.pancir = {
+        label: 'Pancéřové prvky — zvony / kopule (vytahovací)',
+        mesh: pancirM, qa: pancirM.verifyManifold(),
+        attachedToRoof: true,
+        submeshes: [{ key: 'metal', color: MATERIAL_COLORS.metal, positionsMm: pancirM.toPositionArray(mmPerM) }],
+      };
+    }
 
     if (details.grassMound) {
       const grass = new MeshBuilder(1e-5);
@@ -1459,113 +1539,27 @@ export function buildTOSrubModel(spec) {
         submeshes: [{ key: 'grass', color: 0x628b48, positionsMm: mound.toPositionArray(mmPerM) }],
       };
     }
+  } else if (podlazi === 'dolni') {
+    const low = buildLowerPart();
+    parts.korpus = low.part;
+    if (low.equipmentPart) parts.equipment = low.equipmentPart;
+  } else if (podlazi === 'horni') {
+    const up = buildUpperPart();
+    parts.korpus = up.part;
+    if (up.equipmentPart) parts.equipment = up.equipmentPart;
+    Object.assign(parts, buildRoofParts(up.horniRimLegoPts));
   } else {
-    // INTERIOR MODE (obě patra)
-    const korpC = new MeshBuilder(1e-5);
-    const korpM = new MeshBuilder(1e-5);
-    const holeRoom = ensureCW(spec.roomPolyCCW);
-    const outerOps = new Map(), roomOps = new Map();
-    const pushOp = (m, seg, op) => { if (!seg) return; if (!m.has(seg.idx)) m.set(seg.idx, []); m.get(seg.idx).push(op); };
-
-    for (const em of embrasures) {
-      const sOut = findSegmentContaining(outer, em.outXY[0], em.outXY[1], 0.12);
-      const sIn  = findSegmentContaining(holeRoom, em.inXY[0], em.inXY[1], 0.12);
-      if (!sOut || !sIn) continue;
-      const opOut = { u0: sOut.u - (em.concreteOuterW / 2) / sOut.len, u1: sOut.u + (em.concreteOuterW / 2) / sOut.len, z0: em.z - em.concreteOuterH / 2, z1: em.z + em.concreteOuterH / 2 };
-      const opIn  = { u0: sIn.u - (em.innerW / 2) / sIn.len, u1: sIn.u + (em.innerW / 2) / sIn.len, z0: em.z - em.innerH / 2, z1: em.z + em.innerH / 2 };
-      pushOp(outerOps, sOut, opOut);
-      pushOp(roomOps,  sIn,  opIn);
-      const rOut = openingRingOnSegment(sOut.a, sOut.b, opOut.u0, opOut.u1, opOut.z0, opOut.z1);
-      const rInRaw = openingRingOnSegment(sIn.a, sIn.b, opIn.u0, opIn.u1, opIn.z0, opIn.z1);
-      korpC.addSteppedTunnel([rOut, [rInRaw[1], rInRaw[0], rInRaw[3], rInRaw[2]]], false);
-      const dx = sOut.b[0] - sOut.a[0], dy = sOut.b[1] - sOut.a[1];
-      const dirU = [dx / sOut.len, dy / sOut.len], normalIn = [-dy / sOut.len, dx / sOut.len];
-      const cXY = [sOut.a[0] + sOut.u * dx, sOut.a[1] + sOut.u * dy];
-      const steps = details.embrasureSteps ? em.steps : [em.steps[0], em.steps[em.steps.length - 1]];
-      addSteppedEmbrasureInsert(korpM, cXY, dirU, normalIn, em.z, em.wallT, steps, em.concreteOuterW - 0.01, em.concreteOuterH - 0.01, false);
-    }
-
-    const dOut = findSegmentContaining(outer, doorX, yRearOut, 0.12);
-    const dIn  = findSegmentContaining(holeRoom, doorX, yRearIn, 0.12);
-    if (dOut && dIn) {
-      const opOut = { u0: dOut.u - (doorOuterW / 2) / dOut.len, u1: dOut.u + (doorOuterW / 2) / dOut.len, z0: doorOuterSillZ, z1: doorOuterSillZ + doorOuterH };
-      const opIn  = { u0: dIn.u - (doorOuterW / 2) / dIn.len, u1: dIn.u + (doorOuterW / 2) / dIn.len, z0: doorOuterSillZ, z1: doorOuterSillZ + doorOuterH };
-      pushOp(outerOps, dOut, opOut);
-      pushOp(roomOps,  dIn,  opIn);
-      const rOut = openingRingOnSegment(dOut.a, dOut.b, opOut.u0, opOut.u1, opOut.z0, opOut.z1);
-      const rInRaw = openingRingOnSegment(dIn.a, dIn.b, opIn.u0, opIn.u1, opIn.z0, opIn.z1);
-      korpC.addSteppedTunnel([rOut, [rInRaw[1], rInRaw[0], rInRaw[3], rInRaw[2]]], false);
-    }
-
-    addGenericBottomStamp(korpC, outer, `TO Srub ${spec.odolnost}`, mmPerM, {
-      centerX: (xLeftFlank + xRightFlank) / 2, centerY: (yFrontOut + yRearOut) / 2, maxWidthM: Math.min(8.5, spec.dimsM.wBody * 0.55), maxHeightM: 2.20, zBase: zBaseBot,
-    });
-    addLegoFloorTop(korpC, ensureCCW(spec.roomPolyCCW), [], zLowerBot, spec.opts.lego, spec.mmPerM);
-    for (let i = 0; i < outer.length; i++) addWallWithMultiOpenings(korpC, outer[i], outer[(i + 1) % outer.length], zBaseBot, hKorpus, outerOps.get(i));
-    for (let i = 0; i < holeRoom.length; i++) addWallWithMultiOpenings(korpC, holeRoom[i], holeRoom[(i + 1) % holeRoom.length], zLowerBot, zLowerTop - tSlabLow, []);
-    for (let i = 0; i < holeRoom.length; i++) addWallWithMultiOpenings(korpC, holeRoom[i], holeRoom[(i + 1) % holeRoom.length], zLowerTop, hKorpus, roomOps.get(i));
-
-    // Inter-floor slab with exact opening over the 2-flight 180° stairwell!
-    korpC.addHorizontalCap(ensureCCW(spec.roomPolyCCW), [stairHoleCW], zLowerTop - tSlabLow, false);
-    addLegoFloorTop(korpC, ensureCCW(spec.roomPolyCCW), [stairHoleCW], zLowerTop, spec.opts.lego, spec.mmPerM);
-    for (let k = 0; k < stairHoleCW.length; k++) korpC.addVerticalWall(stairHoleCW[k], stairHoleCW[(k + 1) % stairHoleCW.length], zLowerTop - tSlabLow, zLowerTop);
-
-    const rimLegoPts = addKorpusTopRimWithJoints(korpC, outer, [holeRoom], hKorpus, spec.dimsM.hRoof, spec);
-
-    // Coaxial 1,00 m load-bearing walls + 0,50 m E/SAS + 0,15 m partitions on BOTH floors + 180° two-flight stairs!
-    addUpperInteriorWalls(korpC, korpM);
-    addLowerInteriorWallsAndStairs(korpC, korpM);
-    addDitches(korpC);
-    addEntranceApron(korpC, korpM);
-
-    const eqMetal = new MeshBuilder(1e-5);
-    const eqWood  = new MeshBuilder(1e-5);
-    const eqCrew  = new MeshBuilder(1e-5);
-    addUpperEquipment(eqMetal, eqWood, eqCrew);
-    addLowerEquipment(eqMetal, eqWood, eqCrew);
-
-    const cuts = roofGrassCutouts();
-    const roofLegoOpts = roofLegoOptsFor(cuts);
-    const roofC = new MeshBuilder(1e-5);
-    const roofM = new MeshBuilder(1e-5);
-    const zFillet = hTotal - rRoof;
-    for (let i = 0; i < outer.length; i++) roofC.addVerticalWall(outer[i], outer[(i + 1) % outer.length], hKorpus, zFillet);
-    addRoundedRoofLoft(roofC, spec.rawOuter, spec.cornerRadii, zFillet, hTotal, rRoof, 6, 2, roofLegoOpts);
-    addRoofBottomWithJoints(roofC, outer, hKorpus, spec.dimsM.hRoof, spec, rimLegoPts);
-    addOverhangs(roofC);
-    addRoofBellsAndVents(roofC, roofM);
-
-    let roofGrass = null;
-    if (details.grassMound) {
-      roofGrass = new MeshBuilder(1e-5);
-      addRoofGrassCap(roofGrass, spec.rawOuter, spec.cornerRadii, hTotal, rRoof, 0.14, 0.24, 2, cuts, roofLegoOpts);
-    }
-
-    const korpusBare = mergeAll([korpC, korpM]);
-    const equipOnly  = mergeAll([eqMetal, eqWood, eqCrew]);
-    const korpusFull = mergeAll([korpC, korpM, eqMetal, eqWood, eqCrew]);
-    const roofFull   = mergeAll([roofC, roofM]);
-
-    parts.korpus = {
-      label: 'Korpus (dvě patra — souosé 1,0 m zdi, 0,9 m chodba, SAS)',
-      mesh: korpusBare, combinedMesh: korpusFull,
-      qa: korpusBare.verifyManifold(), combinedQa: korpusFull.verifyManifold(),
-      submeshes: [
-        { key: 'concrete', color: MATERIAL_COLORS.concrete, positionsMm: korpC.toPositionArray(mmPerM) },
-        ...(korpM.faces.length ? [{ key: 'metal', color: MATERIAL_COLORS.metal, positionsMm: korpM.toPositionArray(mmPerM) }] : []),
-      ],
-    };
-    const eqSubs = [];
-    if (eqWood.faces.length)  eqSubs.push({ key: 'woodFurniture', color: MATERIAL_COLORS.woodFurniture, positionsMm: eqWood.toPositionArray(mmPerM) });
-    if (eqMetal.faces.length) eqSubs.push({ key: 'metal', color: MATERIAL_COLORS.metal, positionsMm: eqMetal.toPositionArray(mmPerM) });
-    if (eqCrew.faces.length)  eqSubs.push({ key: 'crew', color: MATERIAL_COLORS.crew, positionsMm: eqCrew.toPositionArray(mmPerM) });
-    if (eqSubs.length) parts.equipment = { label: 'Výzbroj a vybavení', mesh: equipOnly, qa: equipOnly.verifyManifold(), submeshes: eqSubs };
-
-    const roofSubs = [{ key: 'concreteRoof', color: MATERIAL_COLORS.concreteRoof, positionsMm: roofC.toPositionArray(mmPerM) }];
-    if (roofM.faces.length) roofSubs.push({ key: 'metal', color: MATERIAL_COLORS.metal, positionsMm: roofM.toPositionArray(mmPerM) });
-    if (roofGrass) roofSubs.push({ key: 'grass', color: MATERIAL_COLORS.grass, positionsMm: roofGrass.toPositionArray(mmPerM) });
-    parts.strecha = { label: 'Stropnice se zvony (oddělávací)', mesh: roofFull, qa: roofFull.verifyManifold(), submeshes: roofSubs };
-    if (roofGrass) parts.grass = { label: 'Trávník na stropnici', mesh: roofGrass, qa: roofGrass.verifyManifold(), attachedToRoof: true, submeshes: [{ key: 'grass', color: MATERIAL_COLORS.grass, positionsMm: roofGrass.toPositionArray(mmPerM) }] };
+    // INTERIOR MODE ('vse'): TRUE 3-PART VERTICAL SPLIT!
+    //   1. parts.korpus      = 1. Dolní patro (zBaseBot .. zSplit)
+    //   2. parts.horniPatro  = 2. Horní bojové patro vč. stropu dolního patra (zSplit .. hKorpus)
+    //   3. parts.strecha     = 3. Stropnice se šachtami zvonů (hKorpus .. hTotal)
+    const low = buildLowerPart();
+    const up  = buildUpperPart();
+    parts.korpus = low.part;
+    if (low.equipmentPart) parts.equipmentLower = low.equipmentPart;
+    parts.horniPatro = up.part;
+    if (up.equipmentPart) parts.equipment = up.equipmentPart;
+    Object.assign(parts, buildRoofParts(up.horniRimLegoPts));
     if (details.earthMound) {
       const mound = buildFrontalGlacisMound(spec);
       parts.mound = { label: 'Čelní ochranný zához (glacis)', mesh: mound, qa: mound.verifyManifold(), submeshes: [{ key: 'grass', color: 0x628b48, positionsMm: mound.toPositionArray(mmPerM) }] };

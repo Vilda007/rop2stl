@@ -46,23 +46,31 @@ for (const layout of LAYOUTS) {
       ok(`${tag} zvony vrchol\u00ed na stropnici`, spec.bells.every(b => b.rOuter > 0.5));
       const expBells = { '2z': 2, '1z1k': 2, '2z1k': 3 }[zvony];
       ok(`${tag} po\u010det panc\u00e9\u0159ov\u00fdch prvk\u016f ${expBells}`, spec.bells.length === expBells);
-      // interiérové patra: korpus sahá od základů ke koruně stěn, stropnice je samostatná
+      // 3dílný vertikální split dvoupatrového srubu: 1. dolní patro (korpus), 2. horní patro (vč. stropu dolního patra), 3. stropnice!
+      const zSplit = dM.zLowerTop - dM.tSlabLow;
       let kzMin = 1e9, kzMax = -1e9;
       for (const v of inte.korpus.mesh.verts) { kzMin = Math.min(kzMin, v[2]); kzMax = Math.max(kzMax, v[2]); }
-      ok(`${tag} korpus od dna z\u00e1klad\u016f ke korun\u011b`, Math.abs(kzMin - dM.zBaseBot) < 0.06 && Math.abs(kzMax - (dM.hKorpus + 0.45)) < 0.5, `z [${kzMin.toFixed(2)}, ${kzMax.toFixed(2)}]`);
-      ok(`${tag} stropnice odd\u011blen\u00e1`, inte.strecha && inte.strecha.mesh.verifyManifold().watertight);
+      ok(`${tag} 1. dolní patro od základů po zSplit`, Math.abs(kzMin - dM.zBaseBot) < 0.06 && kzMax >= zSplit - 0.02 && kzMax <= zSplit + 0.50, `z [${kzMin.toFixed(2)}, ${kzMax.toFixed(2)}]`);
+      let hzMin = 1e9, hzMax = -1e9;
+      for (const v of (inte.horniPatro?.mesh.verts || [])) { hzMin = Math.min(hzMin, v[2]); hzMax = Math.max(hzMax, v[2]); }
+      ok(`${tag} 2. horní patro vč. stropu dolního patra`, Boolean(inte.horniPatro && inte.horniPatro.mesh.verifyManifold().watertight) && Math.abs(hzMin - zSplit) < 0.04 && Math.abs(hzMax - dM.hKorpus) < 0.50, `z [${hzMin.toFixed(2)}, ${hzMax.toFixed(2)}]`);
+      ok(`${tag} 3. stropnice oddělená`, Boolean(inte.strecha && inte.strecha.mesh.verifyManifold().watertight));
     }
   }
 }
 
-// kontrola vybavení dolního patra (strojovna/filtrovna/studna)
-const eqSpec = computeTOSrubSpec({ mode: 'interior', odolnost: 'II', zvony: '2z1k' });
+// kontrola vybavení dolního i horního patra (oddělené díly equipmentLower + equipment) + vytahovací pancíře
+const eqSpec = computeTOSrubSpec({ mode: 'interior', odolnost: 'II', zvony: '2z1k', details: { removableArmor: true } });
 const eqParts = buildTOSrubModel(eqSpec).parts;
-if (eqParts.equipment) {
+if (eqParts.equipmentLower && eqParts.equipment) {
   let lz = 1e9, hz = -1e9;
-  for (const v of eqParts.equipment.mesh.verts) { if (v[2] < lz) lz = v[2]; if (v[2] > hz) hz = v[2]; }
-  ok('vybaven\u00ed dol\u00edho patra p\u0159\u00edtomn\u00e9 (strojovn\u00edk a technologii)', lz < -1.4 && hz > 1.0, `z [${lz.toFixed(2)}, ${hz.toFixed(2)}]`);
+  for (const v of eqParts.equipmentLower.mesh.verts) { if (v[2] < lz) lz = v[2]; }
+  for (const v of eqParts.equipment.mesh.verts) { if (v[2] > hz) hz = v[2]; }
+  ok('vybavení obou pater oddělené (dolní technika + horní výzbroj)', lz < -1.4 && hz > 1.0, `z [${lz.toFixed(2)}, ${hz.toFixed(2)}]`);
+} else {
+  ok('vybavení obou pater oddělené (dolní technika + horní výzbroj)', false);
 }
+ok('vytahovací pancéřové prvky (parts.pancir vodotěsný)', Boolean(eqParts.pancir && eqParts.pancir.mesh.verifyManifold().watertight && eqParts.strecha.mesh.verifyManifold().watertight));
 
 // ==== PODLAŽNÍ DÍLY (prohlédnutí/tisk patra po jednom, čepy jako u střechy) ====
 for (const layout of LAYOUTS) {
@@ -84,7 +92,8 @@ for (const layout of LAYOUTS) {
       let zmin = 1e9, zmax = -1e9;
       for (const v of parts.korpus.mesh.verts) { zmin = Math.min(zmin, v[2]); zmax = Math.max(zmax, v[2]); }
       if (which === 'dolni') {
-        ok(`${tag} sahá od dna, otevřený s čepy nahoře`, Math.abs(zmin - dM.zBaseBot) < 0.05 && zmax > 0.25 && zmax < 1.5, `z [${zmin.toFixed(2)}, ${zmax.toFixed(2)}]`); // korek do úrovně korek oblého příkopu (~1,21)
+        const zSp = dM.zLowerTop - dM.tSlabLow;
+        ok(`${tag} sahá od dna po zSplit (${zSp.toFixed(2)} m), otevřený s čepy nahoře`, Math.abs(zmin - dM.zBaseBot) < 0.05 && zmax >= zSp - 0.02 && zmax <= zSp + 0.50, `z [${zmin.toFixed(2)}, ${zmax.toFixed(2)}]`);
         ok(`${tag} nemá stropnici (strop = součást bojového patra)`, !parts.strecha);
       } else {
         ok(`${tag} začíná spodní stranou stropu dolního patra (s čepy pro stropnici)`, Math.abs(zmin - (0 - 0.5)) < 0.03 && zmax >= dM.hKorpus - 0.02 && zmax <= dM.hKorpus + 0.48, `z [${zmin.toFixed(2)}, ${zmax.toFixed(2)}]`);
