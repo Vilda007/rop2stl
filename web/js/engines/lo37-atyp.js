@@ -5,7 +5,8 @@
 //   - [ROPIKY.NET / VII/LI/27] LI/27/A-140Z (přechody řeky Moravy, žel. most Devínská Nová Ves – Marchegg, 3. 8. 1938):
 //     docs/plany/li-27-a140z/plan-ropiky.jpg (zaměřil T. Svoboda 04/1992) — 2 bojová patra (4× střílna K: -80 a +130 cm),
 //     čelo 520 cm bez uší, stěny 80 cm, dolní patro 185 cm bez vchodu, mezipatrová deska 25 cm s průlezem 65×80 cm a žebříkem
-//     v pravé střelecké místnosti, horní patro 200 cm se vstupem přes vykonzolovanou inundační šachtu 130×135 cm, strop 106 cm (5,66 m).
+//     v levé střelecké místnosti, horní patro 200 cm se vstupem přes inundační šachtu 130×135 cm (mříž R238 panty vlevo dovnitř,
+//     proti vchodu vchodová střílna R241A + nasávání ventilátoru R244, vpravo pancéřové dveře R239 panty vpravo dovnitř), strop 106 cm (5,66 m).
 //   - [KST / ROPIKY.NET] Atypická velitelská pozorovatelna LO (pětiboký objekt se 3 pozorovacími průzory 180° + 2× R246)
 
 import {
@@ -20,6 +21,7 @@ import {
   insetPolygonCCW, roundPolygonCorners, addSteppedEmbrasureInsert, addRoundedRoofLoft,
   addRoofGrassCap, periscopeCutouts, computeRoofLegoStuds, addKorpusTopRimWithJoints, addRoofBottomWithJoints,
   addPeriscopesGeneric, addGunTableAndMG, addSoldier1938, addGenericBottomStamp,
+  computeDoorHingeMetrics, addRobustDoorHingeMount, buildGenericArticulatedDoors,
   fmtM, fmtDual, ptsToPath, svgDefs, dimLineH, dimLineV,
 } from '../mesh/lo-shared.js?v=202612112000';
 import { addWallWithMultiOpenings } from './to-srub.js?v=202612112000';
@@ -135,8 +137,9 @@ export function computeLO37AtypSpec(userOpts = {}) {
   // Přesné rozměry dle zaměření T. Svobody (docs/plany/li-27-a140z/plan-ropiky.jpg):
   //   - čelo 5,20 m bez ochranných uší, úhel střílen 140° (±70° od +Y), stěny 0,80 m (Z) / 0,65 m (N)
   //   - základová deska 0,50 m (-260..-210) + dolní bojové patro 1,85 m (-210..-25, 2× střílna K na -80 = z 1,80 m, BEZ vchodu!)
-  //   - mezipatrová deska 0,25 m (-25..0) s průlezem 65×80 cm a ocelovým žebříkem v pravé (2.) střelecké místnosti
-  //   - horní bojové patro 2,00 m (0..+200, 2× střílna K na +130 = z 3,90 m) se vstupem POUZE nahoře přes inundační šachtu 130×135 cm!
+  //   - mezipatrová deska 0,25 m (-25..0) s průlezem 65×80 cm a ocelovým žebříkem v LEVÉ střelecké místnosti
+  //   - horní bojové patro 2,00 m (0..+200, 2× střílna K na +130 = z 3,90 m) se vstupem POUZE nahoře přes inundační šachtu 130×135 cm:
+  //     mříž R238 (panty vlevo, dovnitř), chodbička s R241A + nasáváním ventilátoru proti vchodu, vpravo dveře R239 (panty vpravo, dovnitř)!
   //   - stropnice 1,06 m (Z, celkem 5,66 m = 260+306 cm) / 0,70 m (N, celkem 5,30 m)
   if (atypType === 'A-dvoupatrovy') {
     const isZ = provedeni === 'Z';
@@ -208,10 +211,80 @@ export function computeLO37AtypSpec(userOpts = {}) {
 
     const yFrontIn = -tFront;
     const yRearIn  = yRearBodyOut + tRear;
-    const doorX = -0.10;
+    const ySpN     = yFrontIn - 1.00; // 1,00 m front corridor between front wall & splinter wall
+    const ySpS     = ySpN - 0.50;     // 0,50 m central splinter wall (vestibule depth = 0,75 m!)
+    const yUwing   = ySpN + 0.25;     // short U-niche wing cheeks flanking R244 + R241A
+    const xBafL    = -0.74;           // left outer face of solid left return wall & central baffle
+    const xVestL   = -0.42;           // left inner wall of vestibule (recessed for left-hinged R238!)
+    const xVestR   = +0.36;           // right inner wall of vestibule (R239 inner doorway!)
+    const xR239Room = +0.58;          // right outer face of R239 doorway wall (0,22 m thick)
+    const doorX = 0.00;               // centered rear entrance opening & inundation shaft
     const doorOuterW = 0.65, doorOuterH = 1.52, doorOuterSillZ = zUpperFloor + 0.10; // Vstup POUZE v horním patře!
-    // Rectangular floor hatch 65×80 cm in the 2nd (right) casemate rear corner (per HORNÍ PATRO & ŘEZ A-A'!)
-    const hatch = { x0: +0.76, y0: yRearIn + 0.10, x1: +1.41, y1: yRearIn + 0.90 };
+    const doorInnerW = 0.60, doorInnerH = 1.48, doorInnerSillZ = zUpperFloor + 0.10; // Pancéřové dveře R239 vpravo!
+
+    // Monolithic concrete room & vestibule polygons matching docs/plany/li-27-a140z/plan-ropiky.jpg:
+    //  - UPPER FLOOR: upperRoomPolyCCW + upperVestPolyCCW (solid left return wall, R241A+intake straight ahead, R239 right!)
+    //  - LOWER FLOOR: lowerRoomPolyCCW (coaxial central splinter wall + solid left return wall, open right rear alcove, NO entrance!)
+    const baseRoom = roomPolyCCW;
+    const upperRoomPolyCCW = ensureCCW([
+      baseRoom[0],
+      [xBafL,     yRearIn],
+      [xBafL,     yUwing],
+      [-0.44,     yUwing],
+      [-0.44,     ySpN],
+      [+0.36,     ySpN],
+      [+0.36,     yUwing],
+      [xR239Room, yUwing],
+      [xR239Room, yRearIn],
+      baseRoom[1],
+      baseRoom[2],
+      baseRoom[3],
+      baseRoom[4],
+      baseRoom[5],
+    ]);
+    const upperVestPolyCCW = ensureCCW([
+      [xVestL, yRearIn],
+      [xVestR, yRearIn],
+      [xVestR, ySpS],
+      [xVestL, ySpS],
+    ]);
+    const lowerRoomPolyCCW = ensureCCW([
+      baseRoom[0],
+      [xBafL,     yRearIn],
+      [xBafL,     yUwing],
+      [-0.44,     yUwing],
+      [-0.44,     ySpN],
+      [+0.36,     ySpN],
+      [+0.36,     yUwing],
+      [xR239Room, yUwing],
+      [xR239Room, ySpS],
+      [xVestL,    ySpS],
+      [xVestL,    yRearIn],
+      baseRoom[1],
+      baseRoom[2],
+      baseRoom[3],
+      baseRoom[4],
+      baseRoom[5],
+    ]);
+
+    // Entrance loophole R241A (opposite entrance on right half of splinter wall) + ventilator fresh-air intake (left half)
+    const entrEmbr = {
+      xVest: +0.13, xRoom: +0.16, z: zUpperFloor + 1.25,
+      outerW: 0.32, outerH: 0.34, innerW: 0.24, innerH: 0.28,
+      steps: [
+        { d: 0.00, w: 0.30, h: 0.32 },
+        { d: 0.32, w: 0.22, h: 0.25 },
+        { d: 0.64, w: 0.14, h: 0.20 },
+        { d: 0.86, w: 0.09, h: 0.16 },
+      ],
+    };
+    const ventIntake = {
+      x: -0.22, z: zUpperFloor + 1.00,
+      outerW: 0.22, outerH: 0.22, innerW: 0.20, innerH: 0.20,
+    };
+
+    // Rectangular floor hatch 65×80 cm in the LEFT (-X) casemate rear corner (per HORNÍ PATRO & ŘEZ A-A'!)
+    const hatch = { x0: -1.43, y0: yRearIn + 0.10, x1: -0.78, y1: yRearIn + 0.90 };
     // Rear-positioned periscopes R246 (per T. Svoboda field note!)
     const periscopes = [
       { x: -1.45, y: yFrontIn - 1.10, r: Math.max(0.075, 0.65 / mmPerM) },
@@ -244,18 +317,55 @@ export function computeLO37AtypSpec(userOpts = {}) {
       ],
     };
 
+    const doorsRecommended = scaleDenom <= 100;
+    const doorMetrics = computeDoorHingeMetrics(mmPerM);
+    const wallClr = Math.max(0.055, doorMetrics.rIn + 0.015);
+    const doors = {
+      metrics: doorMetrics,
+      pivotR: doorMetrics.pivotR,
+      socketClearR: doorMetrics.socketClearR,
+      barR: doorMetrics.barR,
+      // R238 entry lattice grille: hinges on LEFT (-X) jamb, opens INWARD (+Y) against left vestibule wall!
+      r238Pivot: {
+        x: doorX - doorOuterW / 2 - 0.015,
+        y: yRearIn + wallClr,
+        zBot: doorOuterSillZ + 0.015,
+        zTop: doorOuterSillZ + doorOuterH - 0.015,
+        leafW: doorOuterW - 0.05,
+        anchorDir: [-1, 0],
+        anchorReach: Math.max(doorMetrics.rOut + 0.05, 0.16),
+        closedAngle: 0,
+        swingSign: +1,
+      },
+      // R239 armored door on RIGHT side of vestibule: hinges on RIGHT (yRearIn rear wall) jamb, opens INWARD (+X)!
+      r239Pivot: {
+        x: xR239Room + wallClr,
+        y: yRearIn + wallClr,
+        zBot: doorInnerSillZ + 0.015,
+        zTop: doorInnerSillZ + doorInnerH - 0.015,
+        leafW: doorInnerW - 0.04,
+        anchorDir: [0, -1],
+        anchorReach: wallClr + 0.08,
+        closedAngle: +Math.PI / 2,
+        swingSign: -1,
+        handleSide: -1,
+      },
+    };
+    const grilleOpenDeg = Math.max(0, Math.min(90, Number(userOpts.grilleOpenDeg) || 0));
+    const doorOpenDeg   = Math.max(0, Math.min(90, Number(userOpts.doorOpenDeg)   || 0));
+
     return {
       id: 'lo37-atypy',
       engine: 'lo37-atyp',
       atypType,
       name: `LO vz. 37 — LI/27/A-140${provedeni} dvoupatrový (inundační · 4 střílny)`,
       scaleDenom, mmPerM,
-      opts: { mode, scaleDenom, provedeni, atypType, details, equipment, lego: !!userOpts.lego },
+      opts: { mode, scaleDenom, provedeni, atypType, details, equipment, lego: !!userOpts.lego, grilleOpenDeg, doorOpenDeg },
       dimsM: {
         wEars: wBody, wBody, wInt, dTotal, dBody, dInt,
         tFront, tSide, tRear, hFloor: zUpperFloor, hBase, hLower, tMidSlab, hInt: hUpper, hRoof, hKorpus, hTotal, rRoof,
         zLowerFloor, zLowerCeil, zUpperFloor, zEmbrLower, zEmbrUpper,
-        doorOuterW, doorOuterH, doorOuterSillZ, shaftW, shaftD, shaftWall,
+        doorOuterW, doorOuterH, doorOuterSillZ, doorInnerW, doorInnerH, doorInnerSillZ, shaftW, shaftD, shaftWall,
       },
       dimsMm: {
         wEars: +(wBody * mmPerM).toFixed(1), wBody: +(wBody * mmPerM).toFixed(1), wInt: +(wInt * mmPerM).toFixed(1),
@@ -265,9 +375,14 @@ export function computeLO37AtypSpec(userOpts = {}) {
         hKorpus: +(hKorpus * mmPerM).toFixed(1), hTotal: +(hTotal * mmPerM).toFixed(1),
         doorOuterW: +(doorOuterW * mmPerM).toFixed(1), doorOuterH: +(doorOuterH * mmPerM).toFixed(1),
       },
-      coords: { frontHalf, xFlankEnd, yFlankEnd, yFrontOut: 0, yFrontIn, yRearIn, yRearBodyOut, yRearExtOut, rearHalf, doorX },
-      hatch, rawBodyOuter, bodyCornerRadii, bodyOuterRing, roomPolyCCW, embrasures, periscopes, pins, crew,
-      warnings: [], doorsRecommended: false,
+      coords: {
+        frontHalf, xFlankEnd, yFlankEnd, yFrontOut: 0, yFrontIn, yRearIn, yRearBodyOut, yRearExtOut, rearHalf, doorX,
+        ySpN, ySpS, yUwing, xBafL, xVestL, xVestR, xR239Room,
+      },
+      hatch, rawBodyOuter, bodyCornerRadii, bodyOuterRing, roomPolyCCW,
+      upperRoomPolyCCW, upperVestPolyCCW, lowerRoomPolyCCW,
+      entrEmbr, ventIntake, embrasures, periscopes, pins, crew, doors,
+      warnings: [], doorsRecommended,
       variant: { id: 'A-dvoupatrovy', angleDeg: 140 },
     };
   }
@@ -533,16 +648,17 @@ export function computeLO37AtypSpec(userOpts = {}) {
 
 /**
  * Authentic LI/27/A-140Z two-story inundation bunker builder (4× embrasures K, upper-only entrance
- * via cantilevered rear inundation shaft 130×135 cm, 25 cm inter-floor slab with 65×80 cm floor hatch
- * + vertical steel wall ladder in the 2nd right casemate, solid flood-proof lower rear wall!).
+ * via cantilevered rear inundation shaft 130×135 cm: R238 lattice grille hinged left opening inward,
+ * R241A entrance loophole + ventilator intake opposite entrance, R239 armored door on right hinged right
+ * opening inward; 25 cm inter-floor slab with 65×80 cm floor hatch + vertical steel ladder in LEFT casemate).
  */
 function buildLI27TwoStoryModel(spec) {
-  const { mmPerM, embrasures, hatch } = spec;
+  const { mmPerM, embrasures, hatch, entrEmbr, ventIntake } = spec;
   const {
     hBase, zLowerFloor, zLowerCeil, zUpperFloor, hKorpus, hTotal, rRoof, tRear,
-    doorOuterW, doorOuterH, doorOuterSillZ, shaftW, shaftD, shaftWall,
+    doorOuterW, doorOuterH, doorOuterSillZ, doorInnerW, doorInnerH, doorInnerSillZ, shaftW, shaftD, shaftWall,
   } = spec.dimsM;
-  const { yFrontIn, yRearIn, yRearBodyOut, yRearExtOut, doorX } = spec.coords;
+  const { yFrontIn, yRearIn, yRearBodyOut, yRearExtOut, doorX, ySpN, ySpS, xVestR, xR239Room } = spec.coords;
   const { details, equipment } = spec.opts;
   const outer = ensureCCW(spec.bodyOuterRing);
   const parts = {};
@@ -604,22 +720,6 @@ function buildLI27TwoStoryModel(spec) {
     const outerPlinth = roundPolygonCorners(ensureCCW(expandPoly(spec.rawBodyOuter, +0.12)), spec.bodyCornerRadii, 2);
     const innerPlinth = ensureCW(insetPolygonCCW(spec.rawBodyOuter, 0.16));
     concreteMb.addExtrudedPoly(outerPlinth, [innerPlinth], 0.002, 0.36);
-  };
-
-  // Central concrete splinter wall & baffle (exact inverted-L/T block on BOTH floors: 1,00 m front corridor + 0,50 m wall!)
-  const addCentralBaffle = (concreteMb, metalMb, zBot, zTop, isUpper) => {
-    const ySpN = yFrontIn - 1.00; // 1,00 m front corridor between front wall & splinter wall!
-    const ySpS = ySpN - 0.50;     // 0,50 m thick central splinter wall (exact plan dim '50'!)
-    // Main transverse splinter wall (x = -0.82 .. +0.72)
-    concreteMb.addBox(-0.82, ySpS, zBot - 0.01, +0.72, ySpN, zTop - 0.03);
-    // Right return wall closing rear entrance corridor off from 2nd (right) casemate!
-    concreteMb.addBox(+0.24, yRearIn + 0.01, zBot - 0.006, +0.71, ySpS + 0.01, zTop - 0.036);
-    // Left short cheek framing the 65 cm inner doorway into 1st (left) casemate
-    concreteMb.addBox(-0.81, ySpS - 0.32, zBot - 0.006, -0.46, ySpS + 0.01, zTop - 0.036);
-    if (isUpper && metalMb) {
-      // Steel frame of upper entrance loophole facing straight down entrance corridor
-      metalMb.addBox(doorX - 0.16, ySpS - 0.04, zBot + 1.15, doorX + 0.16, ySpS + 0.04, zBot + 1.42);
-    }
   };
 
   if (spec.opts.mode === 'exterior') {
@@ -695,13 +795,16 @@ function buildLI27TwoStoryModel(spec) {
     }
   } else {
     // INTERIOR MODE: TRUE 3-PART VERTICAL SPLIT FOR LI/27/A-140Z!
-    //   1. parts.korpus      = 1. Dolní bojové patro (0.00 .. zLowerCeil = 2.35 m, 2× dolní střílna K, bez vchodu)
-    //   2. parts.horniPatro  = 2. Horní bojové patro (2.35 .. 4.60 m, vč. 25 cm mezipatrové desky s průlezem 65×80 cm + inundační šachta!)
+    //   1. parts.korpus      = 1. Dolní bojové patro (0.00 .. zLowerCeil = 2.35 m, 2× dolní střílna K, bez vchodu, žebřík vlevo)
+    //   2. parts.horniPatro  = 2. Horní bojové patro (2.35 .. 4.60 m, vč. 25 cm mezipatrové desky s průlezem 65×80 cm vlevo,
+    //                          inundační šachtou, mříží R238 vlevo, R241A + nasáváním ventilátoru proti vchodu, dveřmi R239 vpravo!)
     //   3. parts.strecha     = 3. Stropnice 1,06 m s 2× R246 (4.60 .. 5.66 m)
-    const holeRoom = ensureCW(spec.roomPolyCCW);
+    const holeLowerRoom = ensureCW(spec.lowerRoomPolyCCW);
+    const holeUpperRoom = ensureCW(spec.upperRoomPolyCCW);
+    const holeUpperVest = ensureCW(spec.upperVestPolyCCW);
     const zSplit = zLowerCeil; // 2,35 m
     const hatchCW = ensureCW([[hatch.x0, hatch.y0], [hatch.x1, hatch.y0], [hatch.x1, hatch.y1], [hatch.x0, hatch.y1]]);
-    const lowerRimLegoPts = spec.opts.lego ? computeLegoRimPoints(outer, [holeRoom], mmPerM) : [];
+    const lowerRimLegoPts = spec.opts.lego ? computeLegoRimPoints(outer, [holeLowerRoom], mmPerM) : [];
     const pushOp = (m, seg, op) => { if (!seg) return; if (!m.has(seg.idx)) m.set(seg.idx, []); m.get(seg.idx).push(op); };
 
     // --- PART 1: 1. DOLNÍ BOJOVÉ PATRO (0.00 .. 2.35 m) ---
@@ -710,7 +813,7 @@ function buildLI27TwoStoryModel(spec) {
     const lowOuterOps = new Map(), lowRoomOps = new Map();
     for (const em of embrasures.filter(e => e.level === 'lower')) {
       const sOut = findSegmentContaining(outer, em.outXY[0], em.outXY[1], 0.10);
-      const sIn  = findSegmentContaining(holeRoom, em.inXY[0], em.inXY[1], 0.12);
+      const sIn  = findSegmentContaining(holeLowerRoom, em.inXY[0], em.inXY[1], 0.12);
       if (!sOut || !sIn) continue;
       const opOut = { u0: sOut.u - (em.concreteOuterW / 2) / sOut.len, u1: sOut.u + (em.concreteOuterW / 2) / sOut.len, z0: em.z - em.concreteOuterH / 2, z1: em.z + em.concreteOuterH / 2 };
       const opIn  = { u0: sIn.u - (em.innerW / 2) / sIn.len, u1: sIn.u + (em.innerW / 2) / sIn.len, z0: em.z - em.innerH / 2, z1: em.z + em.innerH / 2 };
@@ -729,20 +832,19 @@ function buildLI27TwoStoryModel(spec) {
     addGenericBottomStamp(lowC, outer, `LI/27 A-140Z 2P`, mmPerM, {
       centerX: 0, centerY: yRearBodyOut * 0.48, maxWidthM: 3.60, maxHeightM: 1.10,
     });
-    addLegoFloorTop(lowC, ensureCCW(spec.roomPolyCCW), [], zLowerFloor, spec.opts.lego, spec.mmPerM);
+    addLegoFloorTop(lowC, ensureCCW(spec.lowerRoomPolyCCW), [], zLowerFloor, spec.opts.lego, spec.mmPerM);
     for (let i = 0; i < outer.length; i++) addWallWithMultiOpenings(lowC, outer[i], outer[(i + 1) % outer.length], 0, zSplit, lowOuterOps.get(i));
-    for (let i = 0; i < holeRoom.length; i++) addWallWithMultiOpenings(lowC, holeRoom[i], holeRoom[(i + 1) % holeRoom.length], zLowerFloor, zSplit, lowRoomOps.get(i));
+    for (let i = 0; i < holeLowerRoom.length; i++) addWallWithMultiOpenings(lowC, holeLowerRoom[i], holeLowerRoom[(i + 1) % holeLowerRoom.length], zLowerFloor, zSplit, lowRoomOps.get(i));
     if (lowerRimLegoPts.length > 0) {
-      addLegoStudCap(lowC, outer, [holeRoom], zSplit, lowerRimLegoPts, mmPerM);
+      addLegoStudCap(lowC, outer, [holeLowerRoom], zSplit, lowerRimLegoPts, mmPerM);
     } else {
-      lowC.addHorizontalCap(outer, [holeRoom], zSplit, true);
+      lowC.addHorizontalCap(outer, [holeLowerRoom], zSplit, true);
       if (details.roofPins && spec.pins && spec.pins.list) {
         for (const pp of spec.pins.list) lowC.addFrustum(pp.x, pp.y, spec.pins.r, spec.pins.r * 0.84, zSplit - 0.02, zSplit + spec.pins.h, 12);
       }
     }
-    addCentralBaffle(lowC, lowM, zLowerFloor, zSplit, false);
-    // Lower segment of vertical steel wall ladder (0.50 .. 2.33 m, flush below zSplit!)
-    const lx = hatch.x0 + 0.08, ly0 = hatch.y0 + 0.16, ly1 = hatch.y1 - 0.16;
+    // Lower segment of vertical steel wall ladder mounted on left return wall inside LEFT (-X) hatch bay (0.50 .. 2.33 m!)
+    const lx = hatch.x1 - 0.07, ly0 = hatch.y0 + 0.16, ly1 = hatch.y1 - 0.16;
     lowM.addBox(lx - 0.025, ly0 - 0.025, zLowerFloor, lx + 0.025, ly0 + 0.025, zSplit - 0.02);
     lowM.addBox(lx - 0.025, ly1 - 0.025, zLowerFloor, lx + 0.025, ly1 + 0.025, zSplit - 0.02);
     for (let r = 0; r < 6; r++) {
@@ -764,10 +866,10 @@ function buildLI27TwoStoryModel(spec) {
     // --- PART 2: 2. HORNÍ BOJOVÉ PATRO VČ. MEZIPATROVÉ DESKY 25 cm + INUNDAČNÍ ŠACHTY (2.35 .. 4.60 m) ---
     const upC = new MeshBuilder(1e-5);
     const upM = new MeshBuilder(1e-5);
-    const upOuterOps = new Map(), upRoomOps = new Map();
+    const upOuterOps = new Map(), upRoomOps = new Map(), upVestOps = new Map();
     for (const em of embrasures.filter(e => e.level === 'upper')) {
       const sOut = findSegmentContaining(outer, em.outXY[0], em.outXY[1], 0.10);
-      const sIn  = findSegmentContaining(holeRoom, em.inXY[0], em.inXY[1], 0.12);
+      const sIn  = findSegmentContaining(holeUpperRoom, em.inXY[0], em.inXY[1], 0.12);
       if (!sOut || !sIn) continue;
       const opOut = { u0: sOut.u - (em.concreteOuterW / 2) / sOut.len, u1: sOut.u + (em.concreteOuterW / 2) / sOut.len, z0: em.z - em.concreteOuterH / 2, z1: em.z + em.concreteOuterH / 2 };
       const opIn  = { u0: sIn.u - (em.innerW / 2) / sIn.len, u1: sIn.u + (em.innerW / 2) / sIn.len, z0: em.z - em.innerH / 2, z1: em.z + em.innerH / 2 };
@@ -783,19 +885,76 @@ function buildLI27TwoStoryModel(spec) {
       addSteppedEmbrasureInsert(upM, cXY, dirU, normalIn, em.z, em.wallT, steps, em.concreteOuterW - 0.01, em.concreteOuterH - 0.01, false);
     }
 
+    // 1) Outer entrance doorway R238 (outer rear wall -> upper vestibule)
     const dOut = findSegmentContaining(outer, doorX, yRearBodyOut, 0.10);
-    const dIn  = findSegmentContaining(holeRoom, doorX, yRearIn, 0.12);
-    if (dOut && dIn) {
+    const dVest = findSegmentContaining(holeUpperVest, doorX, yRearIn, 0.10);
+    if (dOut && dVest) {
       const opOut = { u0: dOut.u - (doorOuterW / 2) / dOut.len, u1: dOut.u + (doorOuterW / 2) / dOut.len, z0: doorOuterSillZ, z1: doorOuterSillZ + doorOuterH };
-      const opIn  = { u0: dIn.u - (doorOuterW / 2) / dIn.len, u1: dIn.u + (doorOuterW / 2) / dIn.len, z0: doorOuterSillZ, z1: doorOuterSillZ + doorOuterH };
+      const opIn  = { u0: dVest.u - (doorOuterW / 2) / dVest.len, u1: dVest.u + (doorOuterW / 2) / dVest.len, z0: doorOuterSillZ, z1: doorOuterSillZ + doorOuterH };
       pushOp(upOuterOps, dOut, opOut);
-      pushOp(upRoomOps,  dIn,  opIn);
+      pushOp(upVestOps,  dVest, opIn);
       const rOut = openingRingOnSegment(dOut.a, dOut.b, opOut.u0, opOut.u1, opOut.z0, opOut.z1);
-      const rInRaw = openingRingOnSegment(dIn.a, dIn.b, opIn.u0, opIn.u1, opIn.z0, opIn.z1);
+      const rInRaw = openingRingOnSegment(dVest.a, dVest.b, opIn.u0, opIn.u1, opIn.z0, opIn.z1);
       upC.addSteppedTunnel([rOut, [rInRaw[1], rInRaw[0], rInRaw[3], rInRaw[2]]], false);
     }
 
-    // 100% FLAT underside of 2nd floor at zSplit (= strop dolního patra + průlez 65×80 cm + zámky/LEGO!)
+    // 2) Inner armored doorway R239 on RIGHT (+X) side of vestibule (vestibule -> right casemate!)
+    const yDoorMid = (yRearIn + ySpS) / 2;
+    const iVest = findSegmentContaining(holeUpperVest, xVestR, yDoorMid, 0.08);
+    const iRoom = findSegmentContaining(holeUpperRoom, xR239Room, yDoorMid, 0.08);
+    if (iVest && iRoom) {
+      const opV = { u0: iVest.u - (doorInnerW / 2) / iVest.len, u1: iVest.u + (doorInnerW / 2) / iVest.len, z0: doorInnerSillZ, z1: doorInnerSillZ + doorInnerH };
+      const opR = { u0: iRoom.u - (doorInnerW / 2) / iRoom.len, u1: iRoom.u + (doorInnerW / 2) / iRoom.len, z0: doorInnerSillZ, z1: doorInnerSillZ + doorInnerH };
+      pushOp(upVestOps, iVest, opV);
+      pushOp(upRoomOps, iRoom, opR);
+      const rV = openingRingOnSegment(iVest.a, iVest.b, opV.u0, opV.u1, opV.z0, opV.z1);
+      const rRRaw = openingRingOnSegment(iRoom.a, iRoom.b, opR.u0, opR.u1, opR.z0, opR.z1);
+      upC.addSteppedTunnel([rV, [rRRaw[1], rRRaw[0], rRRaw[3], rRRaw[2]]], false);
+    }
+
+    // 3) Entrance loophole R241A directly opposite entrance on right half of central splinter wall!
+    const eVest = findSegmentContaining(holeUpperVest, entrEmbr.xVest, ySpS, 0.08);
+    const eRoom = findSegmentContaining(holeUpperRoom, entrEmbr.xRoom, ySpN, 0.08);
+    if (eVest && eRoom) {
+      const opV = { u0: eVest.u - (entrEmbr.outerW / 2) / eVest.len, u1: eVest.u + (entrEmbr.outerW / 2) / eVest.len, z0: entrEmbr.z - entrEmbr.outerH / 2, z1: entrEmbr.z + entrEmbr.outerH / 2 };
+      const opR = { u0: eRoom.u - (entrEmbr.innerW / 2) / eRoom.len, u1: eRoom.u + (entrEmbr.innerW / 2) / eRoom.len, z0: entrEmbr.z - entrEmbr.innerH / 2, z1: entrEmbr.z + entrEmbr.innerH / 2 };
+      pushOp(upVestOps, eVest, opV);
+      pushOp(upRoomOps, eRoom, opR);
+      const rV = openingRingOnSegment(eVest.a, eVest.b, opV.u0, opV.u1, opV.z0, opV.z1);
+      const rRRaw = openingRingOnSegment(eRoom.a, eRoom.b, opR.u0, opR.u1, opR.z0, opR.z1);
+      upC.addSteppedTunnel([rV, [rRRaw[1], rRRaw[0], rRRaw[3], rRRaw[2]]], false);
+      const steps241 = details.embrasureSteps ? entrEmbr.steps : [entrEmbr.steps[0], entrEmbr.steps[entrEmbr.steps.length - 1]];
+      addSteppedEmbrasureInsert(upM, [entrEmbr.xVest, ySpS], [1, 0], [0, 1], entrEmbr.z, ySpN - ySpS, steps241, entrEmbr.outerW - 0.01, entrEmbr.outerH - 0.01, false);
+    }
+
+    // 4) Ventilator fresh-air intake duct & slatted protective grille directly opposite entrance on left half of splinter wall!
+    const vVest = findSegmentContaining(holeUpperVest, ventIntake.x, ySpS, 0.08);
+    const vRoom = findSegmentContaining(holeUpperRoom, ventIntake.x, ySpN, 0.08);
+    if (vVest && vRoom) {
+      const opV = { u0: vVest.u - (ventIntake.outerW / 2) / vVest.len, u1: vVest.u + (ventIntake.outerW / 2) / vVest.len, z0: ventIntake.z - ventIntake.outerH / 2, z1: ventIntake.z + ventIntake.outerH / 2 };
+      const opR = { u0: vRoom.u - (ventIntake.innerW / 2) / vRoom.len, u1: vRoom.u + (ventIntake.innerW / 2) / vRoom.len, z0: ventIntake.z - ventIntake.innerH / 2, z1: ventIntake.z + ventIntake.innerH / 2 };
+      pushOp(upVestOps, vVest, opV);
+      pushOp(upRoomOps, vRoom, opR);
+      const rV = openingRingOnSegment(vVest.a, vVest.b, opV.u0, opV.u1, opV.z0, opV.z1);
+      const rRRaw = openingRingOnSegment(vRoom.a, vRoom.b, opR.u0, opR.u1, opR.z0, opR.z1);
+      upC.addSteppedTunnel([rV, [rRRaw[1], rRRaw[0], rRRaw[3], rRRaw[2]]], false);
+      // Dark-gray protective louvered intake grille recessed on vestibule face (visible looking into entrance!)
+      const gx0 = ventIntake.x - ventIntake.outerW / 2 + 0.008;
+      const gx1 = ventIntake.x + ventIntake.outerW / 2 - 0.008;
+      const gz0 = ventIntake.z - ventIntake.outerH / 2 + 0.008;
+      const gz1 = ventIntake.z + ventIntake.outerH / 2 - 0.008;
+      const ft = 0.022;
+      upM.addBox(gx0, ySpS + 0.012, gz0, gx1, ySpS + 0.044, gz0 + ft);
+      upM.addBox(gx0, ySpS + 0.012, gz1 - ft, gx1, ySpS + 0.044, gz1);
+      upM.addBox(gx0, ySpS + 0.015, gz0 + ft + 0.002, gx0 + ft, ySpS + 0.042, gz1 - ft - 0.002);
+      upM.addBox(gx1 - ft, ySpS + 0.015, gz0 + ft + 0.002, gx1, ySpS + 0.042, gz1 - ft - 0.002);
+      for (const frac of [0.28, 0.50, 0.72]) {
+        const sz = gz0 + (gz1 - gz0) * frac;
+        upM.addBox(gx0 + ft + 0.002, ySpS + 0.018, sz - 0.010, gx1 - ft - 0.002, ySpS + 0.040, sz + 0.010);
+      }
+    }
+
+    // 100% FLAT underside of 2nd floor at zSplit (= strop dolního patra + průlez 65×80 cm vlevo + zámky/LEGO!)
     if (lowerRimLegoPts.length > 0) {
       addLegoSocketCap(upC, outer, [hatchCW], zSplit, lowerRimLegoPts, mmPerM);
     } else if (details.roofPins && spec.pins && spec.pins.list) {
@@ -817,23 +976,36 @@ function buildLI27TwoStoryModel(spec) {
 
     for (let i = 0; i < outer.length; i++) addWallWithMultiOpenings(upC, outer[i], outer[(i + 1) % outer.length], zSplit, hKorpus, upOuterOps.get(i));
     for (let k = 0; k < hatchCW.length; k++) upC.addVerticalWall(hatchCW[k], hatchCW[(k + 1) % hatchCW.length], zSplit, zUpperFloor);
-    addLegoFloorTop(upC, ensureCCW(spec.roomPolyCCW), [hatchCW], zUpperFloor, spec.opts.lego, spec.mmPerM);
-    for (let i = 0; i < holeRoom.length; i++) addWallWithMultiOpenings(upC, holeRoom[i], holeRoom[(i + 1) % holeRoom.length], zUpperFloor, hKorpus, upRoomOps.get(i));
-    const rimLegoPts = addKorpusTopRimWithJoints(upC, outer, [holeRoom], hKorpus, spec.dimsM.hRoof, spec);
+    addLegoFloorTop(upC, ensureCCW(spec.upperRoomPolyCCW), [hatchCW], zUpperFloor, spec.opts.lego, spec.mmPerM);
+    addLegoFloorTop(upC, ensureCCW(spec.upperVestPolyCCW), [], zUpperFloor, spec.opts.lego, spec.mmPerM);
+    for (let i = 0; i < holeUpperRoom.length; i++) addWallWithMultiOpenings(upC, holeUpperRoom[i], holeUpperRoom[(i + 1) % holeUpperRoom.length], zUpperFloor, hKorpus, upRoomOps.get(i));
+    for (let i = 0; i < holeUpperVest.length; i++) addWallWithMultiOpenings(upC, holeUpperVest[i], holeUpperVest[(i + 1) % holeUpperVest.length], zUpperFloor, hKorpus, upVestOps.get(i));
+    const rimLegoPts = addKorpusTopRimWithJoints(upC, outer, [holeUpperRoom, holeUpperVest], hKorpus, spec.dimsM.hRoof, spec);
 
-    addCentralBaffle(upC, upM, zUpperFloor, hKorpus, true);
-    // Upper handhold segment of steel ladder rising through hatch
+    // Robust roof-locked lift-and-drop pintle hinge mounts for R238 (left jamb) & R239 (right jamb)
+    if (details.doorsGrille && spec.doorsRecommended && spec.doors) {
+      addRobustDoorHingeMount(upM, spec.doors.r238Pivot, spec.doors.metrics, zUpperFloor, hKorpus);
+      addRobustDoorHingeMount(upM, spec.doors.r239Pivot, spec.doors.metrics, zUpperFloor, hKorpus);
+    }
+
+    // Upper handhold segment of steel ladder rising through LEFT (-X) hatch
     upM.addBox(lx - 0.025, ly0 - 0.025, zSplit + 0.02, lx + 0.025, ly0 + 0.025, zUpperFloor + 0.25);
     upM.addBox(lx - 0.025, ly1 - 0.025, zSplit + 0.02, lx + 0.025, ly1 + 0.025, zUpperFloor + 0.25);
     upM.addBox(lx - 0.02, ly0 + 0.025, zUpperFloor + 0.06, lx + 0.02, ly1 - 0.025, zUpperFloor + 0.10);
-    // Cantilevered inundation shaft sits flush on zSplit (2.35 m) for support-free flat printing!
-    addInundationShaft(upC, upM, zSplit);
+    // Cantilevered inundation shaft sits flush on zSplit (2.35 m) for support-free flat printing (open doorway in interior mode!)
+    addInundationShaft(upC, null, zSplit);
 
     const eqUpM = new MeshBuilder(1e-5), eqUpW = new MeshBuilder(1e-5), eqUpCrew = new MeshBuilder(1e-5);
     if (equipment.tables) {
       for (const em of embrasures.filter(e => e.level === 'upper')) {
         addGunTableAndMG(eqUpM, eqUpW, em.inXY, em.fireDir, zUpperFloor, mmPerM, true, em.z);
       }
+    }
+    if (equipment.ventilator) {
+      // Hand ventilator R244 mounted in front U-niche aligned straight with fresh-air intake duct!
+      const vx = ventIntake.x;
+      eqUpM.addBox(vx - 0.12, ySpN + 0.02, zUpperFloor + 0.85, vx + 0.12, ySpN + 0.24, zUpperFloor + 1.15);
+      eqUpM.addCylinder(vx, ySpN + 0.13, 0.085, zUpperFloor + 1.14, hKorpus - 0.06, 12);
     }
     if (equipment.crew && !spec.opts.lego) {
       for (const p of spec.crew.positions.filter(c => c.z >= zSplit)) addSoldier1938(eqUpCrew, p.x, p.y, p.facing, p.z, p.pose);
@@ -900,6 +1072,15 @@ function buildLI27TwoStoryModel(spec) {
     if (roofGrass) roofSubs.push({ key: 'grass', color: MATERIAL_COLORS.grass, positionsMm: roofGrass.toPositionArray(mmPerM) });
     parts.strecha = { label: '3. Stropnice 1,06 m s 2× R246 (oddělávací)', mesh: roofFull, qa: roofFull.verifyManifold(), submeshes: roofSubs };
     if (roofGrass) parts.grass = { label: 'Trávník na stropnici', mesh: roofGrass, qa: roofGrass.verifyManifold(), attachedToRoof: true, submeshes: [{ key: 'grass', color: MATERIAL_COLORS.grass, positionsMm: roofGrass.toPositionArray(mmPerM) }] };
+    if (details.doorsGrille && spec.doorsRecommended && spec.doors) {
+      const dg = buildGenericArticulatedDoors(spec);
+      parts.doorsGrille = {
+        label: 'Otočná mříž R238 + pancéřové dveře R239 (horní patro · tisk na plocho)',
+        mesh: dg.printPlate, assembledMesh: dg.assembled,
+        qa: dg.printPlate.verifyManifold(), assembledQa: dg.assembled.verifyManifold(),
+        submeshes: [{ key: 'metal', color: MATERIAL_COLORS.metal, positionsMm: dg.assembled.toPositionArray(mmPerM) }],
+      };
+    }
   }
   return { spec, parts };
 }
@@ -1174,39 +1355,57 @@ export function renderLO37AtypPlanSVG(spec) {
     // Side-by-side DOLNÍ PATRO + HORNÍ PATRO matching docs/plany/li-27-a140z/plan-ropiky.jpg!
     const W = 820, H = 470, s = 44;
     const cyFront = 115;
-    const { wBody, dTotal, tFront, shaftW, shaftD } = spec.dimsM;
-    const { yFrontIn, yRearIn, yRearBodyOut, yRearExtOut, doorX } = spec.coords;
+    const { wBody, dTotal, tFront, shaftW, doorOuterW, doorInnerW } = spec.dimsM;
+    const { yRearIn, yRearBodyOut, yRearExtOut, doorX, ySpN, ySpS, xVestR, xR239Room } = spec.coords;
     const h = spec.hatch;
     const el = [
       `<rect width="${W}" height="${H}" fill="#12161c"/>`,
       `<rect width="${W}" height="${H}" fill="url(#grid-plan)"/>`,
       `<text x="18" y="24" fill="#e8e6e3" font-size="13" font-weight="600" font-family="Inter, sans-serif">PŮDORYSY OBOU PATER — ${spec.name}</text>`,
-      `<text x="18" y="40" fill="#8f9aa8" font-size="10" font-family="JetBrains Mono, monospace">Měřítko 1:${spec.scaleDenom} · Čelo 5,20 m bez uší · Stěny ${fmtM(tFront)} m · Vstup POUZE v horním patře (inundační šachta 1,30×1,35 m)</text>`,
+      `<text x="18" y="40" fill="#8f9aa8" font-size="10" font-family="JetBrains Mono, monospace">Měřítko 1:${spec.scaleDenom} · Čelo 5,20 m bez uší · Stěny ${fmtM(tFront)} m · Vstup POUZE v horním patře (R238 vlevo, R241A+vent. proti, R239 vpravo)</text>`,
     ];
     const drawFloor = (cx, title, isUpper) => {
       const map = (x, y) => [cx + x * s, cyFront - y * s];
-      el.push(`<text x="${cx}" y="68" text-anchor="middle" fill="#d9a441" font-size="11" font-weight="700">${title}</text>`);
-      el.push(`<path d="${ptsToPath(spec.bodyOuterRing, map)} ${ptsToPath(spec.roomPolyCCW, map)}" fill="url(#hatch-plan)" fill-rule="evenodd" stroke="#d9a441" stroke-width="1.6"/>`);
-      el.push(`<path d="${ptsToPath(spec.roomPolyCCW, map)}" fill="#171c24" stroke="#8a95a5" stroke-width="1.1"/>`);
-      // Central splinter baffle (1,00 m front corridor + 0,50 m wall + right return leg)
-      const ySpN = yFrontIn - 1.00, ySpS = ySpN - 0.50;
       const box = (x0, y0, x1, y1, fill, stroke, dash = '') => {
         const [ax, ay] = map(x0, y1), [bx, by] = map(x1, y0);
         return `<rect x="${ax.toFixed(1)}" y="${ay.toFixed(1)}" width="${(bx - ax).toFixed(1)}" height="${(by - ay).toFixed(1)}" fill="${fill}" stroke="${stroke}" stroke-width="1.2"${dash ? ` stroke-dasharray="${dash}"` : ''}/>`;
       };
-      el.push(box(-0.82, ySpS, +0.72, ySpN, 'url(#hatch-plan)', '#c5d0dc'));
-      el.push(box(+0.24, yRearIn, +0.71, ySpS, 'url(#hatch-plan)', '#c5d0dc'));
-      el.push(box(-0.81, ySpS - 0.32, -0.46, ySpS, 'url(#hatch-plan)', '#c5d0dc'));
-      // Floor hatch 65×80 cm + ladder in 2nd (right) casemate!
+      el.push(`<text x="${cx}" y="68" text-anchor="middle" fill="#d9a441" font-size="11" font-weight="700">${title}</text>`);
+      if (isUpper) {
+        el.push(`<path d="${ptsToPath(spec.bodyOuterRing, map)} ${ptsToPath(spec.upperRoomPolyCCW, map)} ${ptsToPath(spec.upperVestPolyCCW, map)}" fill="url(#hatch-plan)" fill-rule="evenodd" stroke="#d9a441" stroke-width="1.6"/>`);
+        el.push(`<path d="${ptsToPath(spec.upperRoomPolyCCW, map)}" fill="#171c24" stroke="#8a95a5" stroke-width="1.1"/>`);
+        el.push(`<path d="${ptsToPath(spec.upperVestPolyCCW, map)}" fill="#171c24" stroke="#8a95a5" stroke-width="1.1"/>`);
+      } else {
+        el.push(`<path d="${ptsToPath(spec.bodyOuterRing, map)} ${ptsToPath(spec.lowerRoomPolyCCW, map)}" fill="url(#hatch-plan)" fill-rule="evenodd" stroke="#d9a441" stroke-width="1.6"/>`);
+        el.push(`<path d="${ptsToPath(spec.lowerRoomPolyCCW, map)}" fill="#171c24" stroke="#8a95a5" stroke-width="1.1"/>`);
+      }
+      // Floor hatch 65×80 cm + ladder in LEFT (-X) casemate!
       el.push(box(h.x0, h.y0, h.x1, h.y1, isUpper ? '#2a2216' : '#1b2633', '#d9a441', isUpper ? '' : '4,2'));
       const [hx, hy] = map((h.x0 + h.x1) / 2, (h.y0 + h.y1) / 2);
-      el.push(`<text x="${hx.toFixed(1)}" y="${(hy + 3).toFixed(1)}" text-anchor="middle" fill="#d9a441" font-size="7.5" font-weight="700">${isUpper ? 'PRŮLEZ ↓' : 'ŽEBŘÍK ↑'}</text>`);
-      // Inundation shaft (solid on upper floor, dashed projection on lower floor!)
+      el.push(`<text x="${hx.toFixed(1)}" y="${(hy + 3).toFixed(1)}" text-anchor="middle" fill="#d9a441" font-size="7.2" font-weight="700">${isUpper ? 'PRŮLEZ ↓' : 'ŽEBŘÍK ↑'}</text>`);
+      // Inundation shaft + upper doors R238 (hinged left, inward) & R239 (right side, hinged right, inward) + R241A + vent intake!
       const sx0 = doorX - shaftW / 2, sx1 = doorX + shaftW / 2;
       if (isUpper) {
         el.push(box(sx0, yRearExtOut, sx1, yRearBodyOut, 'url(#hatch-plan)', '#d9a441'));
         el.push(box(sx0 + 0.25, yRearExtOut + 0.25, sx1 - 0.25, yRearBodyOut, '#1d2633', '#8fb8d8'));
-        el.push(box(doorX - 0.32, yRearBodyOut, doorX + 0.32, yRearIn, '#171c24', '#e6a84c'));
+        // Outer entrance doorway R238 + left-hinged inward-opening lattice grille arc
+        el.push(box(doorX - doorOuterW / 2, yRearBodyOut, doorX + doorOuterW / 2, yRearIn, '#171c24', '#e6a84c'));
+        const [gLx, gY] = map(doorX - doorOuterW / 2, yRearIn);
+        const [gRx] = map(doorX + doorOuterW / 2, yRearIn);
+        const rG = doorOuterW * s;
+        el.push(`<line x1="${gLx.toFixed(1)}" y1="${gY.toFixed(1)}" x2="${gLx.toFixed(1)}" y2="${(gY - rG).toFixed(1)}" stroke="#e8e6e3" stroke-width="1.3"/>`);
+        el.push(`<path d="M ${gRx.toFixed(1)},${gY.toFixed(1)} A ${rG.toFixed(1)},${rG.toFixed(1)} 0 0,0 ${gLx.toFixed(1)},${(gY - rG).toFixed(1)}" fill="none" stroke="#e8e6e3" stroke-width="0.9" stroke-dasharray="3,2"/>`);
+        // Inner armored doorway R239 on RIGHT (+X) side of vestibule + right-hinged (yRearIn jamb) inward-opening arc
+        const yDMid = (yRearIn + ySpS) / 2;
+        el.push(box(xVestR, yDMid - doorInnerW / 2, xR239Room, yDMid + doorInnerW / 2, '#171c24', '#e6a84c'));
+        const [d2X, d2BotY] = map(xR239Room, yDMid - doorInnerW / 2);
+        const [, d2TopY] = map(xR239Room, yDMid + doorInnerW / 2);
+        const rD2 = doorInnerW * s;
+        el.push(`<line x1="${d2X.toFixed(1)}" y1="${d2BotY.toFixed(1)}" x2="${(d2X + rD2).toFixed(1)}" y2="${d2BotY.toFixed(1)}" stroke="#e8e6e3" stroke-width="1.3"/>`);
+        el.push(`<path d="M ${d2X.toFixed(1)},${d2TopY.toFixed(1)} A ${rD2.toFixed(1)},${rD2.toFixed(1)} 0 0,1 ${(d2X + rD2).toFixed(1)},${d2BotY.toFixed(1)}" fill="none" stroke="#e8e6e3" stroke-width="0.9" stroke-dasharray="3,2"/>`);
+        // Entrance loophole R241A (right half) & ventilator intake grille (left half) opposite entrance on central splinter wall!
+        el.push(box(spec.entrEmbr.xVest - 0.14, ySpS, spec.entrEmbr.xRoom + 0.12, ySpN, '#12161c', '#6b9ac4'));
+        el.push(box(spec.ventIntake.x - 0.10, ySpS, spec.ventIntake.x + 0.10, ySpN, '#12161c', '#8fb8d8'));
         const [shx, shy] = map(doorX, (yRearBodyOut + yRearExtOut) / 2);
         el.push(`<text x="${shx.toFixed(1)}" y="${(shy + 3).toFixed(1)}" text-anchor="middle" fill="#e6ecf2" font-size="7.2" font-weight="700">ŠACHTA</text>`);
       } else {
@@ -1226,7 +1425,7 @@ export function renderLO37AtypPlanSVG(spec) {
     };
     drawFloor(215, 'DOLNÍ PATRO (2× střílna K · -80 cm)', false);
     drawFloor(605, 'HORNÍ PATRO (2× střílna K · +130 cm · vstup šachtou)', true);
-    el.push(`<text x="${W / 2}" y="${H - 14}" text-anchor="middle" fill="#8f9aa8" font-size="9.5" font-family="Inter, sans-serif">LI/27/A-140Z (řeka Morava, žel. most) · Celkem 4× střílna K (140°) · Šířka ${fmtDual(wBody, spec)} · Hloubka vč. šachty ${fmtDual(dTotal, spec)}</text>`);
+    el.push(`<text x="${W / 2}" y="${H - 14}" text-anchor="middle" fill="#8f9aa8" font-size="9.5" font-family="Inter, sans-serif">LI/27/A-140Z (řeka Morava, žel. most) · Celkem 4× střílna K (140°) · Průlez vlevo · Šířka ${fmtDual(wBody, spec)} · Hloubka ${fmtDual(dTotal, spec)}</text>`);
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Půdorys ${spec.name}">${svgDefs('plan')}${el.join('\n')}</svg>`;
   }
   const W = 760, H = 470, s = 68, cx = W / 2 - 15, cyFront = 110;
@@ -1334,7 +1533,7 @@ export function renderLO37AtypSection1SVG(spec) {
     // Central splinter wall
     const [cL] = map(-0.35, 0), [cR] = map(+0.35, 0);
     el.push(`<rect x="${cL.toFixed(1)}" y="${yU1.toFixed(1)}" width="${(cR - cL).toFixed(1)}" height="${(yL0 - yU1).toFixed(1)}" fill="url(#hatch-sec1)" stroke="#c5d0dc" stroke-width="1.2"/>`);
-    // Floor hatch cutout + steel ladder in right (2nd) casemate!
+    // Floor hatch cutout + steel ladder in LEFT (-X) casemate!
     const [hL] = map(spec.hatch.x0, 0), [hR] = map(spec.hatch.x1, 0);
     el.push(`<rect x="${hL.toFixed(1)}" y="${yU0.toFixed(1)}" width="${(hR - hL).toFixed(1)}" height="${(yL1 - yU0).toFixed(1)}" fill="#141920" stroke="#d9a441" stroke-width="1.2"/>`);
     for (let r = 0; r < 6; r++) {

@@ -5,7 +5,7 @@
   "badge": "Atypy LO",
   "title": "LO vz. 37 — Atypy (šikmý 10 %, C-180, LI/27/A-140Z dvoupatrový, pozorovatelna)",
   "subtitle": "Šikmý typ dle výnosu 30.984/37 · půlkruhový C-180 (Vranov) · dvoupatrový inundační LI/27/A-140Z (4 střílny) · pozorovatelna",
-  "desc": "Atypické konstrukce lehkého opevnění vz. 37 přizpůsobené extrémnímu terénu a speciálním taktickým úkolům: šikmý A-180 se sklonem stropu a podlahy 10 % (výnos MNO čj. 30.984/1937), půlkruhový objekt C-180 se 3 střílnami pro 180° vějíř z oblasti Vranovské přehrady (III. sbor), konkrétní dvoupatrový inundační atyp LI/27/A-140Z (most přes Moravu u Devínské Nové Vsi — bez uší, 4 střílny K ve 2 patrech, vstup pouze nahoře přes inundační šachtu 130×135 cm a průlez s žebříkem v podlaze 2. střelecké místnosti) a atypická velitelská pozorovatelna se 3 průzory.",
+  "desc": "Atypické konstrukce lehkého opevnění vz. 37 přizpůsobené extrémnímu terénu a speciálním taktickým úkolům: šikmý A-180 se sklonem stropu a podlahy 10 % (výnos MNO čj. 30.984/1937), půlkruhový objekt C-180 se 3 střílnami pro 180° vějíř z oblasti Vranovské přehrady (III. sbor), konkrétní dvoupatrový inundační atyp LI/27/A-140Z (most přes Moravu u Devínské Nové Vsi — bez uší, 4 střílny K ve 2 patrech, vstup pouze nahoře přes inundační šachtu 130×135 cm: mříž R238 vlevo, vchodová střílna R241A + nasávání ventilátoru R244 proti vchodu, pancéřové dveře R239 vpravo a průlez 65×80 cm s žebříkem v levé střelecké místnosti) a atypická velitelská pozorovatelna se 3 průzory.",
   "provenance": "Primární prameny: archivní výnos MNO hl. št. ŘOP čj. 30.984/1937 (data/kst/37-30984.pdf), databáze ropiky.net (5/1201/C-180 Vranov, zaměření dvoupatrového LI/27/A-140Z T. Svoboda 04/1992 — docs/plany/li-27-a140z/plan-ropiky.jpg, velitelské pozorovatelny).",
   "status": "ready",
   "engine": "lo37-atyp",
@@ -19,7 +19,7 @@
   "variants": [
     { "code": "A-sikmy", "wN": "8,70 × 3,45 m", "note": "Plynulý sklon stropu a dna 10 % dle výnosu čj. 30.984/1937 (N / Z)", "active": true },
     { "code": "C-180", "wN": "4,40 × 4,10 m", "note": "Půlkruhový objekt Vranovské přehrady (3 střílny 180°, TK vz. 24)" },
-    { "code": "A-dvoupatrovy", "wN": "6,62 × 5,20 × 5,66 m", "note": "Konkrétní dvoupatrový inundační atyp LI/27/A-140Z (4 střílny K, vstup jen nahoře šachtou, průlez v podlaze 2. místnosti)" },
+    { "code": "A-dvoupatrovy", "wN": "6,62 × 5,20 × 5,66 m", "note": "Konkrétní dvoupatrový inundační atyp LI/27/A-140Z (4 střílny K, vstup jen nahoře šachtou: R238 vlevo, R241A+vent. proti, R239 vpravo, průlez v levé místnosti)" },
     { "code": "K-pozorovatelna", "wN": "3,30 × 3,70 m", "note": "Pětiboká velitelská pozorovatelna se 3 průzory (180°) a 2× R246" }
   ],
   "links": [

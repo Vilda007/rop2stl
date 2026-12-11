@@ -9,7 +9,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
 
 import { SCALE_PRESETS, DEFAULT_OPTIONS } from './geometry/lo37-a.js?v=202612112100';
-import { getEngine } from './engines/registry.js?v=202612112100';
+import { getEngine } from './engines/registry.js?v=202612112200';
 import { meshToBinarySTL, triggerDownload } from './mesh/stl-exporter.js';
 
 const STORAGE_KEY = 'rop2stl_custom_objects_v1';
@@ -550,6 +550,7 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
   let strechaObj = null;
   let horniPatroObj = null;
   let equipUpperObj = null;
+  let doorsGrilleObj = null;
   let pancirObj = null;
   let cameraInitialized = false;
 
@@ -635,6 +636,10 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
       equipUpperObj.visible = !upperHidden;
       equipUpperObj.position.z = upperLift;
     }
+    if (doorsGrilleObj) {
+      doorsGrilleObj.visible = !upperHidden;
+      doorsGrilleObj.position.z = upperLift;
+    }
 
     const roofHidden = upperHidden || roofViewMode === 'hidden';
     const roofLift = upperLift + (roofViewMode === 'open' ? liftStep : 0);
@@ -674,6 +679,7 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
     strechaObj = null;
     horniPatroObj = null;
     equipUpperObj = null;
+    doorsGrilleObj = null;
     pancirObj = null;
 
     // Center X=0, Y=-dTotal/2 so model sits centered on build plate
@@ -712,7 +718,12 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
         meshGroup.add(pancirObj);
       }
       if (parts.doorsGrille) {
-        meshGroup.add(makeThreeGroup(parts.doorsGrille.submeshes, centerXY));
+        if (parts.horniPatro) {
+          doorsGrilleObj = makeThreeGroup(parts.doorsGrille.submeshes, centerXY);
+          meshGroup.add(doorsGrilleObj);
+        } else {
+          meshGroup.add(makeThreeGroup(parts.doorsGrille.submeshes, centerXY));
+        }
       }
       applyRoofMode();
     }
@@ -890,6 +901,7 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
           <button class="btn-primary" id="dl-horni">⬇ Stáhnout 2. HORNÍ PATRO STL${hasEquip && mergeEquipmentInKorpus ? ' (+ výzbroj)' : ''}</button>
           ${hasStrechaP ? `<button class="btn-primary btn-amber" id="dl-strecha">⬇ Stáhnout 3. STROPNICI STL${flipRoofForPrint ? ' (vzhůru nohama)' : ''}</button>` : ''}
           ${hasPancir ? `<button class="btn-secondary" id="dl-pancir">⬇ Stáhnout Pancéřové prvky STL (zvony/kopule)</button>` : ''}
+          ${hasDoors ? `<button class="btn-secondary" id="dl-doors">⬇ Otočná mříž R238 + dveře R239 STL (na plocho)</button>` : ''}
           ${hasEquipLow ? `<button class="btn-secondary" id="dl-equip-low">⬇ Vybavení dolního patra zvlášť STL</button>` : ''}
           ${hasEquip ? `<button class="btn-secondary" id="dl-equip">⬇ Výzbroj horního patra zvlášť STL</button>` : ''}
           ${hasGrass ? `<button class="btn-secondary" id="dl-grass">⬇ Zához / tráva STL</button>` : ''}
@@ -966,15 +978,6 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
           triggerDownload(stl, `${tag}-strecha.stl`);
           trackDl(spec, 'strecha');
         };
-        if (hasDoors) {
-          document.getElementById('dl-doors').onclick = () => {
-            const stl = meshToBinarySTL(parts.doorsGrille.mesh, spec.mmPerM, {
-              headerText: `rop2stl ${varId} ${spec.opts.provedeni} mriz-dvere 1:${spec.scaleDenom}`,
-            });
-            triggerDownload(stl, `${tag}-mriz-dvere.stl`);
-            trackDl(spec, 'mriz-dvere');
-          };
-        }
         if (hasEquip) {
           document.getElementById('dl-equip').onclick = () => {
             const stl = meshToBinarySTL(parts.equipment.mesh, spec.mmPerM, {
@@ -982,6 +985,18 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
             });
             triggerDownload(stl, `${tag}-vybaveni.stl`);
             trackDl(spec, 'vybaveni');
+          };
+        }
+      }
+      if (hasDoors) {
+        const dBtn = document.getElementById('dl-doors');
+        if (dBtn) {
+          dBtn.onclick = () => {
+            const stl = meshToBinarySTL(parts.doorsGrille.mesh, spec.mmPerM, {
+              headerText: `rop2stl ${varId} ${spec.opts.provedeni} mriz-dvere 1:${spec.scaleDenom}`,
+            });
+            triggerDownload(stl, `${tag}-mriz-dvere.stl`);
+            trackDl(spec, 'mriz-dvere');
           };
         }
       }
