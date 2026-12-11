@@ -667,6 +667,56 @@ export function buildTOSrubModel(spec) {
     if (hasRight) addDiamondDitch(concreteMb, xRightFlank, +1, yEarBack - 0.10, yFlankRear + 0.10, zFloor, spec.dimsM.ditchRim, ditchW);
   };
 
+  // ==== DISPOZICE DLE NAKRESŮ StM-S 50 "U Trati" (stm-s50.cz/nakresy.html) — sdíleno celkem i podlažními díly ====
+  const addSasWalls = (concreteMb, metalMb) => {  // SAS protiplynová předsíň mezi vchodem a chodbou (bojové patro)
+    const sasHalf = doorOuterW / 2 + 0.28;
+    concreteMb.addBox(doorX - sasHalf - 0.15, yRearIn + 0.05, hFloor, doorX - sasHalf + 0.15, yRearIn + 1.45, hKorpus - 0.06);
+    concreteMb.addBox(doorX + sasHalf - 0.15, yRearIn + 0.05, hFloor, doorX + sasHalf + 0.15, yRearIn + 1.45, hKorpus - 0.06);
+    concreteMb.addBox(doorX - sasHalf - 0.15, yRearIn + 1.42, hFloor, doorX - sasHalf + 0.15, yRearIn + 1.55, hKorpus - 0.06);
+    concreteMb.addBox(doorX + sasHalf - 0.15, yRearIn + 1.42, hFloor, doorX + sasHalf + 0.15, yRearIn + 1.55, hKorpus - 0.06);
+    // protiplynové dveře SAS (plechová křídla na obou koncích předsíně)
+    metalMb.addBox(doorX - 0.78, yRearIn + 1.45, hFloor - 0.01, doorX + 0.78, yRearIn + 1.51, hKorpus - 0.15);
+    metalMb.addBox(doorX - 0.78, yRearIn + 0.04, hFloor - 0.01, doorX + 0.78, yRearIn + 0.10, hKorpus - 0.15);
+  };
+  const addUpperCommand = (eqMetal, eqWood) => {   // SV velitel · Ra radiotelefonista · T telefonista (nábytek v koridoru vedle šachty)
+    if (!equipment.tables) return;
+    const zF = hFloor - 0.02;
+    eqWood.addBox(-2.90, -4.40, zF, -1.70, -3.70, zF + 0.78);      // pult velitele s mapou (levá strana šachty)
+    eqMetal.addBox(-2.95, -4.46, zF + 1.25, -1.65, -3.62, zF + 2.02);
+    eqWood.addBox(-3.60, -5.75, zF, -2.70, -5.25, zF + 0.44);      // stolek Ra (radiotelefonista)
+    eqMetal.addBox(-3.45, -5.55, zF + 0.44, -2.85, -5.45, zF + 0.78);
+    eqWood.addBox(2.70, -4.40, zF, 3.60, -3.90, zF + 0.44);        // stolek T (telefonista, pravá strana)
+  };
+  const addUpperStores = (eqMetal, eqWood) => {    // Md4, Mlk, P, N v bojovém patře
+    if (!equipment.crates) return;
+    const zF = hFloor - 0.01;
+    for (let l = 0; l < 3; l++) {
+      eqWood.addBox(xInLeft + 0.60, yFrontIn - 1.20, zF + 0.44 * l, xInLeft + 1.80, yFrontIn - 0.35, zF + 0.36 + 0.44 * l);
+      if (hasRight) eqWood.addBox(xInRight - 1.80, yFrontIn - 1.20, zF + 0.44 * l, xInRight - 0.60, yFrontIn - 0.35, zF + 0.36 + 0.44 * l);
+    }
+    eqWood.addBox(xInLeft + 2.10, yFrontIn - 0.95, zF, xInLeft + 2.90, yFrontIn - 0.35, zF + 0.88);
+    if (hasRight) eqWood.addBox(xInRight - 2.90, yFrontIn - 0.95, zF, xInRight - 2.10, yFrontIn - 0.35, zF + 0.88);
+    eqWood.addBox(xInLeft + 0.35, -8.30, zF, xInLeft + 1.85, -7.45, zF + 1.10);   // P sklad potravin (zadní levá místnost)
+    eqMetal.addCylinder(doorX - 1.75, yRearIn + 1.85, 0.38, zF, zF + 1.45, 12);  // N nádrže na vodu (koridor před SAS)
+    eqMetal.addCylinder(doorX - 2.55, yRearIn + 1.85, 0.38, zF, zF + 1.45, 12);
+  };
+  const addLowerAmenities = (eqMetal, eqWood) => { // WC + Up + Mk + Y + N v dolním patře
+    if (!equipment.tables || !equipment.crates) return;
+    const zF = zLowerBot + 0.02;
+    eqWood.addBox(-3.30, -9.14, zF, -3.24, -8.35, zF + 2.05);      // WC kabinka u umývárny
+    eqWood.addBox(-2.40, -9.14, zF, -2.34, -8.35, zF + 2.05);
+    eqWood.addBox(-3.22, -9.12, zF, -2.42, -9.05, zF + 2.05);      // zádí kabinky (odsazen 2 cm)
+    eqWood.addBox(-3.18, -8.95, zF, -2.42, -8.62, zF + 0.42);
+    eqWood.addBox(-7.90, -3.95, zF, -5.90, -3.55, zF + 0.52);      // Up ubikace poddůstojníků
+    eqWood.addBox(-7.90, -3.95, zF + 0.60, -5.90, -3.55, zF + 1.12);
+    eqWood.addBox(-7.90, -3.30, zF, -6.60, -2.90, zF + 1.80);
+    eqWood.addBox(doorX - 0.70, yRearIn + 1.35, zF, doorX + 0.70, yRearIn + 2.05, zF + 0.95);  // Mk munice kulometů (zadní hala)
+    eqWood.addBox(5.55, -4.75, zF, 6.10, -4.05, zF + 1.70);        // Y sklad nářadí (skříně u strojovny)
+    eqWood.addBox(5.55, -3.95, zF, 6.10, -3.25, zF + 1.70);
+    eqMetal.addCylinder(-4.05, -6.65, 0.38, zF, zF + 1.45, 12);    // N nádrže na vodu
+    eqMetal.addCylinder(-4.85, -6.65, 0.38, zF, zF + 1.45, 12);
+  };
+
   // ==== PODLAŽNÍ DÍLY (odělitelné konstrukce; parting = strop dolního patra z = 0) ====
   const buildFloorPiece = (which) => { // 'dolni' | 'horni'
     const korpC = new MeshBuilder(1e-5);
@@ -768,6 +818,9 @@ export function buildTOSrubModel(spec) {
     const eqWood  = new MeshBuilder(1e-5);
     const eqCrew  = new MeshBuilder(1e-5);
     if (which === 'horni') {
+      addSasWalls(eqMetal, eqWood);
+      addUpperCommand(eqMetal, eqWood);
+      addUpperStores(eqMetal, eqWood);
       if (equipment.tables) {
         for (const em of embrasures) {
           if (em.kind === 'L1') addCannonL1(eqMetal, eqWood, em.inXY, em.fireDir, hFloor, em.z);
@@ -812,6 +865,7 @@ export function buildTOSrubModel(spec) {
         eqWood.addBox(-6.20, -8.60, zF, -5.30, -7.90, zF + 0.45);
         eqWood.addBox(-7.55, -6.55, zF, -6.25, -6.15, zF + 0.80);
       }
+      addLowerAmenities(eqMetal, eqWood);
       if (equipment.ventilator) {
         eqMetal.addCylinder(-0.35, -6.70, 0.42, zF - 0.05, zF + 0.75, 14);
         eqMetal.addBox(0.25, -7.05, zF, 0.75, -6.55, zF + 1.00);
@@ -1079,16 +1133,19 @@ export function buildTOSrubModel(spec) {
       for (const p of pins.list) korpC.addFrustum(p.x, p.y, pins.r, pins.r * 0.84, hKorpus - 0.02, hKorpus + pins.h, 12);
     }
 
-    // Interior heavy weapons & fortress equipment
+    // Interior heavy weapons, dispozice dle nakresů (SAS, SV/Ra/T, sklady) & fortress equipment
     const eqMetal = new MeshBuilder(1e-5);
     const eqWood  = new MeshBuilder(1e-5);
     const eqCrew  = new MeshBuilder(1e-5);
+    addSasWalls(eqMetal, eqWood);
+    addUpperCommand(eqMetal, eqWood);
+    addUpperStores(eqMetal, eqWood);
     if (equipment.tables) {
       for (const em of embrasures) {
         if (em.kind === 'L1') addCannonL1(eqMetal, eqWood, em.inXY, em.fireDir, hFloor, em.z);
         else if (em.kind === 'TK') addTwinMG(eqMetal, eqWood, em.inXY, em.fireDir, hFloor, em.z);
         else {
-          // Rear close-defense LK shelf
+          // skříň LK pod betonem chránící vchod (r dle nakresů)
           eqWood.addBox(em.inXY[0] - 0.42, em.inXY[1] + 0.06, hFloor + 0.84, em.inXY[0] + 0.42, em.inXY[1] + 0.56, hFloor + 0.92);
         }
       }
@@ -1138,6 +1195,7 @@ export function buildTOSrubModel(spec) {
       eqWood.addBox(-6.20, -8.60, zF, -5.30, -7.90, zF + 0.45);
       eqWood.addBox(-7.55, -6.55, zF, -6.25, -6.15, zF + 0.80);
     }
+    addLowerAmenities(eqMetal, eqWood);
     if (equipment.ventilator) {
       // Studna s čerpadlem (hala u vchodu)
       eqMetal.addCylinder(-0.35, -6.70, 0.42, zF - 0.05, zF + 0.75, 14);
