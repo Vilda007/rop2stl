@@ -840,14 +840,21 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
     const container = document.getElementById('svg-drawings-container');
     if (!container) return;
     const planSvg = engine.renderPlan(spec);
+    const planlowBtn = document.querySelector('[data-drawtab="planlow"]');
+    const hasLower = typeof engine.renderPlanLower === 'function';
+    if (planlowBtn) planlowBtn.hidden = !hasLower;
+    if (activeDrawingTab === 'planlow' && !hasLower) activeDrawingTab = 'plan';
     if (activeDrawingTab === 'plan') {
       container.innerHTML = planSvg;
+    } else if (activeDrawingTab === 'planlow') {
+      container.innerHTML = engine.renderPlanLower(spec);
     } else if (activeDrawingTab === 'sec1') {
       container.innerHTML = engine.renderSec1(spec);
     } else if (activeDrawingTab === 'sec2') {
       container.innerHTML = engine.renderSec2(spec);
     } else {
-      container.innerHTML = `<div class="all-svgs">${planSvg}${engine.renderSec1(spec)}${engine.renderSec2(spec)}</div>`;
+      const lowSvg = hasLower ? engine.renderPlanLower(spec) : '';
+      container.innerHTML = `<div class="all-svgs">${planSvg}${lowSvg}${engine.renderSec1(spec)}${engine.renderSec2(spec)}</div>`;
     }
   }
 
@@ -1093,6 +1100,7 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
       const spec = currentBuild.spec;
       const tab = activeDrawingTab === 'all' ? 'plan' : activeDrawingTab;
       const svgStr = tab === 'plan' ? engine.renderPlan(spec)
+                   : tab === 'planlow' ? engine.renderPlanLower(spec)
                    : tab === 'sec1' ? engine.renderSec1(spec)
                    : engine.renderSec2(spec);
       const code = (spec.id || 'a-180').replace('-', '');
