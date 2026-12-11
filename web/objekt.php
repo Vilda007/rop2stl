@@ -140,7 +140,7 @@ $jUrl   = rop_json_str($ogUrl);
 <main>
 <section class="obj-hero">
   <div class="wrap">
-    <p class="crumb"><a href="index.php">Databáze</a> / <strong id="obj-crumb">Načítám…</strong></p>
+    <p class="crumb"><a href="index.php">Databáze</a> / <strong id="obj-crumb">Načítám…</strong><span id="obj-views" title="Počet zobrazení této karty (anonymní)" style="float:right;color:#9db2c7;font-variant-numeric:tabular-nums"></span></p>
     <h1 id="obj-title">LO vz. 37 — typ A, varianta A-180</h1>
     <p class="subtitle" id="obj-subtitle"></p>
     <div class="obj-tags" id="obj-tags"></div>
@@ -355,13 +355,13 @@ openscad -o a180-h0.stl -D 'scale_denom=87' -D 'provedeni="N"' -D 'part="korpus"
 
 <footer class="site-footer">
   <div class="wrap">
-    <p>ŘOP2STL · <a href="index.php">Zpět do databáze</a> · <a href="https://github.com/Vilda007/rop2stl" target="_blank" rel="noopener">GitHub</a></p>
+    <p>ŘOP2STL · <a href="index.php">Zpět do databáze</a> · <a href="statistiky.php">📊 Statistiky</a> · <a href="https://github.com/Vilda007/rop2stl" target="_blank" rel="noopener">GitHub</a></p>
     <p class="fine">Geometrie vychází z primárních pramenů Denkschrift OKH 1941 a KST archivu ŘOP 1937.</p>
   </div>
 </footer>
 
 <script type="module">
-  import { initObjectPage } from './js/app-object.js?v=202612111300';
+  import { initObjectPage } from './js/app-object.js?v=202612111246';
   initObjectPage();
 </script>
 </body>

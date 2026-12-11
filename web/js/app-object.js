@@ -14,6 +14,37 @@ import { meshToBinarySTL, triggerDownload } from './mesh/stl-exporter.js';
 
 const STORAGE_KEY = 'rop2stl_custom_objects_v1';
 
+// ==== Statistiky: počítadlo zobrazení karty + stažení STL/SVG (api/stats.php, file-backed, anonymní) ====
+const STATS_API = 'api/stats.php';
+
+function statParams(spec, piece) {
+  const o = spec.opts || {};
+  return {
+    obj: String(spec.id || 'a-180'),
+    piece,
+    cfg: [o.provedeni || 'X', o.podlazi || 'vse', o.layout || '', o.odolnost || '', o.zvony || '',
+          '1:' + (spec.scaleDenom || '?'), o.mode || 'interior'].filter(Boolean).join('|'),
+  };
+}
+
+function trackDl(spec, piece) {
+  try {
+    const p = new URLSearchParams({ act: 'd', ...statParams(spec, piece) });
+    fetch(`${STATS_API}?${p.toString()}`, { method: 'POST', cache: 'no-store', keepalive: true }).catch(() => {});
+  } catch { /* ignore */ }
+}
+
+async function initViewCounter(id) {
+  const el = document.getElementById('obj-views');
+  if (!el) return;
+  try {
+    const r = await fetch(`${STATS_API}?act=v&obj=${encodeURIComponent(id)}`, { method: 'POST', cache: 'no-store' });
+    if (!r.ok) throw 0;
+    const j = await r.json();
+    if (typeof j.n === 'number') el.textContent = `👁 ${Number(j.n).toLocaleString('cs-CZ')}`;
+  } catch { /* silent */ }
+}
+
 function esc(s) {
   return String(s || '')
     .replace(/&/g, '&amp;').replace(/</g, '&lt;')
@@ -76,6 +107,9 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
     if (main) main.innerHTML = `<div class="wrap" style="padding:60px 20px"><h1>Objekt „${esc(id)}“ nenalezen</h1><p style="margin-top:12px"><a href="index.php">← Zpět do katalogu</a></p></div>`;
     return;
   }
+
+  // počítadlo zobrazení karty (asynchronní, neblokuje render)
+  initViewCounter(id);
 
   // All LO vz. 37 typ A variants (A-120..A-220) now render full angled 3D geometry + synchronized CAD SVG from SSOT lo37-a.js.
 
@@ -721,6 +755,7 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
             headerText: `rop2stl ${varId} ${spec.opts.provedeni} exterior 1:${spec.scaleDenom}`,
           });
           triggerDownload(stl, `${tag}-exterier.stl`);
+          trackDl(spec, 'exterier');
         };
       } else {
         const hasEquip = Boolean(parts.equipment);
@@ -731,7 +766,7 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
           : `⬇ Stáhnout Korpus STL${hasEquip && mergeEquipmentInKorpus ? ' (+ vybavení)' : ''}`;
         dlEl.innerHTML = `
           <button class="btn-primary" id="dl-korpus">${podKorpusLabel}</button>
-          ${hasStrechaP ? `<button class="btn-primary btn-amber" id="dl-strecha">⬇ Stáhnout ${podlazi === 'dolni' ? 'Stropnice dolního patra (oddělávací)' : 'Střecha'} STL${flipRoofForPrint && podlazi !== 'dolni' ? ' (vzhůru nohama)' : ''}</button>` : ''}
+          ${hasStrechaP ? `<button class="btn-primary btn-amber" id="dl-strecha">⬇ Stáhnout Střecha STL${flipRoofForPrint ? ' (vzhůru nohama)' : ''}</button>` : ''}
           ${hasDoors ? `<button class="btn-secondary" id="dl-doors">⬇ Otočná mříž R238 + dveře R239 STL (na plocho)</button>` : ''}
           ${hasEquip ? `<button class="btn-secondary" id="dl-equip">⬇ Vybavení zvlášť STL</button>` : ''}
           ${hasGrass ? `<button class="btn-secondary" id="dl-grass">⬇ Zához / tráva STL</button>` : ''}
@@ -744,6 +779,7 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
             headerText: `rop2stl ${varId} ${spec.opts.provedeni} korpus${podTag} 1:${spec.scaleDenom}`,
           });
           triggerDownload(stl, `${tag}${podTag}-korpus.stl`);
+          trackDl(spec, 'korpus');
         };
         if (hasStrechaP) document.getElementById('dl-strecha').onclick = () => {
           const stl = meshToBinarySTL(parts.strecha.mesh, spec.mmPerM, {
@@ -751,6 +787,7 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
             flipUpsideDown: flipRoofForPrint,
           });
           triggerDownload(stl, `${tag}-strecha.stl`);
+          trackDl(spec, 'strecha');
         };
         if (hasDoors) {
           document.getElementById('dl-doors').onclick = () => {
@@ -758,6 +795,7 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
               headerText: `rop2stl ${varId} ${spec.opts.provedeni} mriz-dvere 1:${spec.scaleDenom}`,
             });
             triggerDownload(stl, `${tag}-mriz-dvere.stl`);
+            trackDl(spec, 'mriz-dvere');
           };
         }
         if (hasEquip) {
@@ -766,6 +804,7 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
               headerText: `rop2stl ${varId} ${spec.opts.provedeni} vybaveni 1:${spec.scaleDenom}`,
             });
             triggerDownload(stl, `${tag}-vybaveni.stl`);
+            trackDl(spec, 'vybaveni');
           };
         }
       }
@@ -777,6 +816,7 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
               headerText: `rop2stl ${varId} ${spec.opts.provedeni} zahoz 1:${spec.scaleDenom}`,
             });
             triggerDownload(stl, `${tag}-zahoz-trava.stl`);
+            trackDl(spec, 'zahoz');
           };
         }
       }
@@ -788,6 +828,7 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
               headerText: `rop2stl ${varId} ${spec.opts.provedeni} nasep 1:${spec.scaleDenom}`,
             });
             triggerDownload(stl, `${tag}-nasep.stl`);
+            trackDl(spec, 'nasep');
           };
         }
       }
@@ -1058,6 +1099,7 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
       const slopeTag = (slSvg && slSvg.isLomeny) ? `-${slSvg.shortCode}${baseSvgTag}` : '';
       const base = `${code}${slopeTag}-${spec.opts.provedeni.toLowerCase()}-1_${spec.scaleDenom}`;
       triggerDownload(svgStr, `${base}-${tab}.svg`, 'image/svg+xml');
+      trackDl(spec, `svg-${tab}`);
     };
   }
 
