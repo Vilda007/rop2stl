@@ -25,11 +25,15 @@ $ogTitle = 'Karta objektu — ŘOP2STL';
 $ogDesc  = 'Karta pevnostního objektu s technickými výkresy SVG, rozměry z primárních pramenů a online generátorem 3D STL modelů v libovolném měřítku.';
 $kwList  = array('ŘOP', 'řopík', 'československé opevnění', '3D tisk', 'STL model', 'H0 1:87', 'TT 1:120', 'N 1:160', '1:72', '1:35', 'technické výkresy SVG');
 $objExists = false;
+$isTO = false;
 $objFile = dirname(__FILE__) . '/data/objects/' . $objId . '.json';
 if (is_file($objFile)) {
   $objExists = true;
   $rawJson = @file_get_contents($objFile);
   if ($rawJson !== false) {
+    if (preg_match('/"category"\s*:\s*"to"/', $rawJson)) {
+      $isTO = true;
+    }
     if (preg_match('/"title"\s*:\s*"([^"]+)"/', $rawJson, $mTitle)) {
       $baseTitle = $mTitle[1];
       $ogTitle = $baseTitle . ' — 3D STL model a výkresy | ŘOP2STL';
@@ -87,7 +91,7 @@ $jUrl   = rop_json_str($ogUrl);
 <meta name="twitter:image" content="https://klepeto.kuzelovi.cz/rop/og-preview.png">
 <meta name="twitter:image:alt" content="<?php echo htmlspecialchars($baseTitle . ' — 3D STL model a technické výkresy ŘOP2STL', ENT_QUOTES); ?>">
 <meta name="theme-color" content="#11151b">
-<link rel="stylesheet" href="style.css?v=202612102330">
+<link rel="stylesheet" href="style.css?v=202612111830">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" href="favicon-32x32.png" type="image/png" sizes="32x32">
@@ -148,6 +152,15 @@ $jUrl   = rop_json_str($ogUrl);
 </section>
 
 <div class="wrap">
+
+  <!-- ============ UPOZORNĚNÍ PRO KARTY TĚŽKÉHO OPEVNĚNÍ (TO) ============ -->
+  <div id="to-wip-alert" class="to-wip-alert" role="status"<?php if (!$isTO) echo ' style="display:none"'; ?>>
+    <span class="to-wip-ico" aria-hidden="true">🚧</span>
+    <div class="to-wip-body">
+      <strong>Výstavba objektu probíhá…</strong>
+      <span>Těžké opevnění (TO) je v aktivním vývoji — geometrie, dispozice interiérů, pancéřové prvky i výkresy se průběžně zpřesňují podle archivních plánů.</span>
+    </div>
+  </div>
 
   <!-- ============ PANEL PŘEPÍNAČŮ VARIANTY (ÚHEL · N/Z · LOMENÍ · ZÁKLAD) ============ -->
   <section id="variant-switcher-panel" class="panel variant-switcher-panel">
@@ -363,7 +376,7 @@ openscad -o a180-h0.stl -D 'scale_denom=87' -D 'provedeni="N"' -D 'part="korpus"
 </footer>
 
 <script type="module">
-  import { initObjectPage } from './js/app-object.js?v=202612111800';
+  import { initObjectPage } from './js/app-object.js?v=202612111830';
   initObjectPage();
 </script>
 </body>

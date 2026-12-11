@@ -52,7 +52,7 @@ export const TO_TVRZ_SWITCHERS = [
 /**
  * Watertight 10cm Fortress Howitzer vz. 38 (Y) inside a casemate bay aimed strictly along fireDir at zAxisM.
  */
-function addHowitzer10cm(metalMb, woodMb, embrInXY, fireDir, hFloor, zAxisM) {
+export function addHowitzer10cm(metalMb, woodMb, embrInXY, fireDir, hFloor, zAxisM) {
   const ux = fireDir[0], uy = fireDir[1];
   const tx = -uy, ty = ux;
   const ang = Math.atan2(uy, ux);
@@ -140,7 +140,7 @@ function addArtilleryTurretRO(metalMb, concreteMb, cx, cy, zRoof, isRaised) {
  * Watertight cantilevered concrete overhang (krakorec) along an X-parallel firing wall (facing +Y or -Y)
  * or Y-parallel firing wall (facing +X or -X).
  */
-function addFrontKrakorecY(concreteMb, x1, x2, yWall, sideSignY, zKorpus, zTop, projD) {
+export function addFrontKrakorecY(concreteMb, x1, x2, yWall, sideSignY, zKorpus, zTop, projD) {
   const yIn  = yWall - sideSignY * 0.18;
   const yOut = yWall + sideSignY * projD;
   const zBot = zKorpus + 0.05;

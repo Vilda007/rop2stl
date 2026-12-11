@@ -1,0 +1,32 @@
+{
+  "id": "to-ts-76a",
+  "category": "to",
+  "engine": "to-konkretni",
+  "preserveMetadata": true,
+  "defaults": { "toObject": "ts-76a", "scaleDenom": 160 },
+  "hideSwitchers": ["toObject", "turretPos"],
+  "title": "TO — T-S 76a (Dělostřelecká pozorovatelna · kóta 673 Baba)",
+  "subtitle": "Dvoustupňová dělostřelecká pozorovatelna tvrze Stachelberg · III. stupeň odolnosti · 14,4 × 12,6 m",
+  "status": "ready",
+  "provenance": "Geometrie a dvoustupňová vrcholová silueta vycházejí z podkladů v docs/zdroje/stachelberg/t-s-76a.md a půdorysu imgy/t-s-76a-pudorys.jpg.",
+  "desc": "Izolovaná dělostřelecká pozorovatelna T-S 76a navržená pro vrchol kóty 673 Baba za linií tvrze Stachelberg (III. stupeň odolnosti, čelo 2,75 m, stropnice 2,50 m). Typická kompaktní dvoustupňová silueta reaguje na tvar vrcholu: spodní patro nese dělostřelecký pozorovací zvon Zp a týlovou obranu, zatímco horní vyvýšená betonová nástavba nese šestistřílnový kulometný/pozorovací zvon Zlk pro 360° přehled do údolí.",
+  "tags": [
+    "TO",
+    "T-S 76a",
+    "Pozorovatelna (kóta 673)",
+    "Odolnost III",
+    "Dvoustupňová · Zp + Zlk"
+  ],
+  "specs": [
+    { "k": "Zařazení", "v": "Dělostřelecká pozorovatelna tvrze Stachelberg (kóta 673 Baba)" },
+    { "k": "Odolnost ŘOP", "v": "III. stupeň (čelo 2,75 m · stropnice 2,50 m)" },
+    { "k": "Půdorys (reál)", "v": "14,40 × 12,60 m · výška 6,90 m (dvoustupňová stropnice)" },
+    { "k": "Výzbroj & pancíře", "v": "Dělostřelecký pozorovací zvon Zp · horní 6-střílnový zvon Zlk · LK obrana vchodu" }
+  ],
+  "variants": [
+    { "code": "T-S 76a", "wN": "14,4 × 12,6 × 6,9 m", "note": "Dvoustupňová vrcholová dělostřelecká pozorovatelna III. st. se zvony Zp a Zlk", "active": true }
+  ],
+  "links": [
+    { "label": "Tvrz Stachelberg — T-S 76a", "url": "https://www.stachelberg.cz/", "desc": "Popis dělostřelecké pozorovatelny T-S 76a na kótě Baba" }
+  ]
+}

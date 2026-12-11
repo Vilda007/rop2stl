@@ -1,0 +1,32 @@
+{
+  "id": "to-mjs-13a",
+  "category": "to",
+  "engine": "to-konkretni",
+  "preserveMetadata": true,
+  "defaults": { "toObject": "mjs-13a", "scaleDenom": 160 },
+  "hideSwitchers": ["toObject", "turretPos"],
+  "title": "TO — MJ-S 13a „Hrádek“ (Šatov · izolovaný dělostřelecký srub)",
+  "subtitle": "Izolovaný dělostřelecký srub jižní Moravy · III. stupeň odolnosti · 35,6 × 12,5 m · 3× 10cm houfnice Y (pilovitě) + L1",
+  "status": "ready",
+  "provenance": "Geometrie pilovitého odstupňování tří dělostřeleckých střílen Y (10cm houfnice vz. 38), kasematní střílny L1 a dvou zvonů Zlk vychází z archivního plánu v docs/plany/mj-s-13a/horni-patro-prazskacara.jpg a docs/plany/mj-s-13a/README.md.",
+  "desc": "Projektovaný izolovaný dělostřelecký srub MJ-S 13a „Hrádek“ pro úsek Znojmo / Šatov (jižní Morava, III. stupeň odolnosti, čelo 2,75 m, stropnice 2,50 m). Na rozdíl od tvrzových dělostřeleckých srubů šlo o samostatný objekt bez podzemní tvrze — z pilovitě odstupňované palebné stěny vedly boční přehradnou palbu tři 10cm pevnostní houfnice vz. 38 (Y) kryté mohutným krakorcem a diamantovým příkopem, doplněné o 4cm protitankový kanón L1 na vchodovém křídle a dva zvony Zlk.",
+  "tags": [
+    "TO",
+    "MJ-S 13a Hrádek",
+    "Izolovaný děl. srub",
+    "3× 10cm houfnice Y + L1",
+    "Odolnost III · Šatov"
+  ],
+  "specs": [
+    { "k": "Stavební úsek", "v": "ŽSV Brno · podúsek Šatov / Znojmo (izolovaný dělostřelecký srub)" },
+    { "k": "Odolnost ŘOP", "v": "III. stupeň (čelo 2,75 m · stropnice 2,50 m)" },
+    { "k": "Půdorys (reál)", "v": "35,60 × 12,50 m · 5,90 m nad terénem (pilovitá palebná stěna)" },
+    { "k": "Výzbroj & pancíře", "v": "3× 10cm houfnice vz. 38 (Y) · 1× 4cm PT kanón L1 · 2× zvon Zlk" }
+  ],
+  "variants": [
+    { "code": "MJ-S 13a", "wN": "35,6 × 12,5 × 5,9 m", "note": "Izolovaný dělostřelecký srub III. st. se 3× pilovitými střílnami Y, L1 a 2× Zlk", "active": true }
+  ],
+  "links": [
+    { "label": "Opevnění.cz — jižní Morava (MJ-S)", "url": "https://www.opevneni.cz/", "desc": "Přehled těžkého opevnění v úseku Morava-Jih (Šatov / Znojmo)" }
+  ]
+}

@@ -8,6 +8,7 @@ import { computeLO36Spec,  buildLO36Model }  from '../web/js/engines/lo36.js';
 import { computeLO37AtypSpec, buildLO37AtypModel } from '../web/js/engines/lo37-atyp.js';
 import { computeTOSrubSpec, buildTOSrubModel } from '../web/js/engines/to-srub.js';
 import { computeTOTvrzSpec, buildTOTvrzModel } from '../web/js/engines/to-tvrz.js';
+import { computeTOKonkretniSpec, buildTOKonkretniModel } from '../web/js/engines/to-konkretni.js';
 import { computeA180Spec } from '../web/js/geometry/lo37-a.js';
 import { buildA180Model } from '../web/js/mesh/a180-builder.js';
 import { DEFAULT_OPTIONS } from '../web/js/geometry/lo37-a.js';
@@ -105,6 +106,10 @@ for (const podlazi of ['dolni', 'horni'])
 // TO Tvrz (všechny 4 reálné tvrzové objekty — u zvonu malá šachta bez LEGO podlahy)
 for (const tvrzObject of ['vez-ro', 'del-srub', 'vchodovy']) for (const mode of ['interior', 'exterior'])
   checkLego(`TO-TVRZ-${tvrzObject}-${mode} lego`, { tvrzObject, mode, ...DET_EQ }, computeTOTvrzSpec, buildTOTvrzModel);
+// TO Konkrétní historické objekty (všech 7 dle dokumentace · 1:160 s trávou)
+const DET_EQ_TO = { details: { ...fullDet, earthMound: true }, equipment: fullEq };
+for (const toObject of ['ts-20', 'ts-73', 'ts-72', 'ts-76a', 'ts-80', 'mjs-13a', 'stm-s33']) for (const mode of ['interior', 'exterior'])
+  checkLego(`TO-KONKRETNI-${toObject}-${mode} lego`, { toObject, mode, scaleDenom: 160, ...DET_EQ_TO }, computeTOKonkretniSpec, buildTOKonkretniModel);
 
 console.log(`\nQA LEGO: PASS=${passAll} FAIL=${failAll}`);
 process.exit(failAll > 0 ? 1 : 0);

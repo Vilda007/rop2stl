@@ -1,0 +1,34 @@
+{
+  "id": "to-ns-82",
+  "category": "to",
+  "engine": "to-srub",
+  "preserveMetadata": true,
+  "defaults": { "layout": "oboustranny", "odolnost": "II", "zvony": "2z", "podlazi": "vse", "scaleDenom": 160 },
+  "hideSwitchers": ["layout", "odolnost", "zvony"],
+  "title": "TO — N-S 82 „Březinka“ (Běloves / Náchod)",
+  "subtitle": "Samostatný oboustranný dvoupatrový pěchotní srub · II. stupeň odolnosti · 2× pancéřový zvon · muzeum KVH Náchod",
+  "status": "ready",
+  "provenance": "Historická data a popis objektu N-S 82 Březinka vycházejí z docs/zdroje/dobrosov/n-s-82-brezinka.md, technických podkladů II. stupně odolnosti ŘOP a zaměření oboustranných dvoupatrových srubů.",
+  "desc": "Nejkompletněji zrekonstruovaný samostatný oboustranný pěchotní srub československého opevnění N-S 82 „Březinka“ v Běloveském pevnostním skanzenu u Náchoda (vybetonován roku 1937, II. stupeň odolnosti — čelo 2,25 m, stropnice 2,00 m). Dvoupatrový objekt disponuje funkční výzbrojí (4cm protitankový kanón vz. 36 L1 a dvojčata těžkých kulometů TK vz. 37), dvěma pancéřovými zvony (čtyřstřílnovým pro TK a třístřílnovým pro LK), krakorci a oboustrannými diamantovými příkopy hlubokými 3,2 m.",
+  "tags": [
+    "TO",
+    "N-S 82 Březinka",
+    "Odolnost II · 2 patra",
+    "2× zvon (TK + LK)",
+    "L1 + TK vz. 37 · Muzeum"
+  ],
+  "specs": [
+    { "k": "Stavební úsek", "v": "ŽSV Náchod · Běloveský pevnostní skanzen (dobový stav 1938)" },
+    { "k": "Odolnost ŘOP", "v": "II. stupeň (čelo 2,25 m · stropnice 2,00 m · 2 podlaží)" },
+    { "k": "Půdorys (reál)", "v": "22,40 × 10,20 m · 4,40 m nad terénem (celkem 7,80 m se spodním patrem)" },
+    { "k": "Výzbroj & pancíře", "v": "4cm PT kanón L1 · dvojčata TK vz. 37 · 2× pancéřový zvon · diamantové příkopy 3,2 m" }
+  ],
+  "variants": [
+    { "code": "N-S 82 (obě patra)", "wN": "22,4 × 10,2 × 7,8 m", "note": "Kompletní dvoupatrový srub (bojové + dolní patro)", "active": true },
+    { "code": "N-S 82 (horní patro)", "wN": "22,4 × 10,2 × 4,4 m", "note": "Pouze nadzemní bojové patro (pro dioráma v terénu)" }
+  ],
+  "links": [
+    { "label": "Březinka (N-S 82) — oficiální stránky muzea", "url": "https://www.brezinka.cz/", "desc": "Klub vojenské historie Náchod — prohlídky zrekonstruovaného srubu N-S 82" },
+    { "label": "Pevnost Dobrošov — N-S 82 Březinka", "url": "https://www.pevnostdobrosov.cz/", "desc": "Historický přehled sousedního úseku Dobrošov a Běloves" }
+  ]
+}

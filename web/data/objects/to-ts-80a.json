@@ -1,0 +1,32 @@
+{
+  "id": "to-ts-80a",
+  "category": "to",
+  "engine": "to-tvrz",
+  "preserveMetadata": true,
+  "defaults": { "tvrzObject": "vchodovy", "scaleDenom": 160 },
+  "hideSwitchers": ["tvrzObject", "turretPos", "zvonMount"],
+  "title": "TO — T-S 80a (Tvrz Stachelberg · vchodový objekt)",
+  "subtitle": "Logistický vchodový objekt dělostřelecké tvrze · IV. stupeň odolnosti · vjezd 3,70 m · překladiště 600 mm",
+  "status": "ready",
+  "provenance": "Geometrie a rozměry vchodového objektu vycházejí z docs/zdroje/stachelberg/t-s-80a.md, půdorysu imgy/t-s-80a-pudorys.jpg a realizovaného vchodového objektu K-S 22a Krok (tvrz Bouda).",
+  "desc": "Projektovaný vchodový objekt T-S 80a na týlovém svahu dělostřelecké tvrze Stachelberg (IV. stupeň odolnosti, stěny a strop 3,50 m). Sloužil jako hlavní zásobovací brána celého podzemního systému pro 778 mužů posádky: nákladní automobily zajížděly vjezdem o šířce 3,70 m krytým mřížovými a 4tunovými posuvnými pancéřovými vraty, bočními obrannými střílnami, opěrnými křídlovými zdmi a stropním zvonem AJ/N přímo k podzemnímu překladišti 600mm dráhy.",
+  "tags": [
+    "TO Tvrz",
+    "T-S 80a",
+    "Vchodový objekt",
+    "Vjezd 3,70 m · 600 mm",
+    "Stachelberg · IV. st."
+  ],
+  "specs": [
+    { "k": "Zařazení", "v": "Dělostřelecká tvrz Stachelberg (vchodový objekt na týlovém svahu)" },
+    { "k": "Odolnost ŘOP", "v": "IV. stupeň (stěny a strop 3,50 m · posuvná pancéřová vrata)" },
+    { "k": "Půdorys (reál)", "v": "21,20 × 13,60 m · 7,30 m · vjezd 3,70 × 3,45 m" },
+    { "k": "Obrana vchodu", "v": "2× obranná střílna · opěrné křídlové zdi · stropní zvon AJ/N" }
+  ],
+  "variants": [
+    { "code": "T-S 80a", "wN": "21,2 × 13,6 × 7,3 m", "note": "Tvrzový vchodový objekt IV. st. — vjezd 3,70 m, křídlové zdi, zvon AJ/N", "active": true }
+  ],
+  "links": [
+    { "label": "Tvrz Stachelberg — T-S 80a", "url": "https://www.stachelberg.cz/", "desc": "Popis vchodového objektu T-S 80a tvrze Stachelberg" }
+  ]
+}

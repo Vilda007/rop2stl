@@ -36,12 +36,17 @@ import {
 import {
   TO_SRUB_SWITCHERS, computeTOSrubSpec, buildTOSrubModel,
   renderTOSrubPlanSVG, renderTOSrubPlanLowerSVG, renderTOSrubSection1SVG, renderTOSrubSection2SVG,
-} from './to-srub.js?v=202612111800';
+} from './to-srub.js?v=202612111830';
 
 import {
   TO_TVRZ_SWITCHERS, computeTOTvrzSpec, buildTOTvrzModel,
   renderTOTvrzPlanSVG, renderTOTvrzSection1SVG, renderTOTvrzSection2SVG,
-} from './to-tvrz.js?v=202612111800';
+} from './to-tvrz.js?v=202612111830';
+
+import {
+  TO_KONKRETNI_SWITCHERS, computeTOKonkretniSpec, buildTOKonkretniModel,
+  renderTOKonkretniPlanSVG, renderTOKonkretniSection1SVG, renderTOKonkretniSection2SVG,
+} from './to-konkretni.js?v=202612111830';
 
 export const ENGINE_REGISTRY = {
   'lo37-a': {
@@ -133,6 +138,16 @@ export const ENGINE_REGISTRY = {
     renderSec2: renderTOTvrzSection2SVG,
     switchers: TO_TVRZ_SWITCHERS,
     defaults: { tvrzObject: 'vez-ro', turretPos: 'vysunuta', zvonMount: 's-betonem', scaleDenom: 160 },
+  },
+  'to-konkretni': {
+    id: 'to-konkretni',
+    computeSpec: computeTOKonkretniSpec,
+    buildModel: buildTOKonkretniModel,
+    renderPlan: renderTOKonkretniPlanSVG,
+    renderSec1: renderTOKonkretniSection1SVG,
+    renderSec2: renderTOKonkretniSection2SVG,
+    switchers: TO_KONKRETNI_SWITCHERS,
+    defaults: { toObject: 'ts-20', turretPos: 'vysunuta', scaleDenom: 160 },
   },
 };
 

@@ -164,7 +164,7 @@ export function addArmoredBellOrCupola(metalMb, concreteMb, cx, cy, zRoof, opts 
 /**
  * Watertight 4cm Fortress Anti-Tank Cannon vz. 36 (L1) aimed along fireDir centered at zAxisM.
  */
-function addCannonL1(metalMb, woodMb, embrInXY, fireDir, hFloor, zAxisM) {
+export function addCannonL1(metalMb, woodMb, embrInXY, fireDir, hFloor, zAxisM) {
   const ux = fireDir[0], uy = fireDir[1];
   const tx = -uy, ty = ux;
   const ang = Math.atan2(uy, ux);
@@ -187,7 +187,7 @@ function addCannonL1(metalMb, woodMb, embrInXY, fireDir, hFloor, zAxisM) {
 /**
  * Watertight Heavy Twin Machine Gun (dvojče TK vz. 37) on fortress table aimed at zAxisM.
  */
-function addTwinMG(metalMb, woodMb, embrInXY, fireDir, hFloor, zAxisM) {
+export function addTwinMG(metalMb, woodMb, embrInXY, fireDir, hFloor, zAxisM) {
   const ux = fireDir[0], uy = fireDir[1];
   const tx = -uy, ty = ux;
   const ang = Math.atan2(uy, ux);
@@ -477,7 +477,7 @@ export function computeTOSrubSpec(rawOpts = {}) {
  * Watertight cantilevered overhang (krakorec) over an active flanking firing wall.
  * 45-degree sloped soffit underneath so it prints cleanly with minimal/no supports.
  */
-function addKrakorecOverhang(concreteMb, xWall, sideSign, y1, y2, zKorpus, zTop, projW) {
+export function addKrakorecOverhang(concreteMb, xWall, sideSign, y1, y2, zKorpus, zTop, projW) {
   const xIn  = xWall - sideSign * 0.14; // anchored solidly into roof wall
   const xOut = xWall + sideSign * projW;
   const zSoffitBot = zKorpus + 0.05;
@@ -525,7 +525,7 @@ function addKrakorecOverhang(concreteMb, xWall, sideSign, y1, y2, zKorpus, zTop,
 /**
  * Watertight recessed concrete diamond ditch (diamantový příkop) directly under an active flank firing wall.
  */
-function addDiamondDitch(concreteMb, xWall, sideSign, y1, y2, zFloor, zRim, ditchW) {
+export function addDiamondDitch(concreteMb, xWall, sideSign, y1, y2, zFloor, zRim, ditchW) {
   const yMin = Math.min(y1, y2), yMax = Math.max(y1, y2);
   const x0 = Math.min(xWall - sideSign * 0.08, xWall + sideSign * ditchW);
   const x1 = Math.max(xWall - sideSign * 0.08, xWall + sideSign * ditchW);
