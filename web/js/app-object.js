@@ -9,7 +9,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
 
 import { SCALE_PRESETS, DEFAULT_OPTIONS } from './geometry/lo37-a.js?v=202612110020';
-import { getEngine } from './engines/registry.js?v=202612110800';
+import { getEngine } from './engines/registry.js?v=202612111000';
 import { meshToBinarySTL, triggerDownload } from './mesh/stl-exporter.js';
 
 const STORAGE_KEY = 'rop2stl_custom_objects_v1';
@@ -151,6 +151,69 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
           { k: 'Stěny / střecha', v: `čelo 50 · zkosení ${Math.round(m.tBevel * 100)} · boky 40 cm · ${spec.isCorrugated ? 'vlnitý plech' : 'beton 22 cm'}` },
           { k: 'Vstup & posádka', v: 'otevřená šachta (4 schody, bez dveří) · 2 muži' },
         ];
+      } else if (engine && engine.id === 'lo37-atyp') {
+        title = spec.name;
+        const provLabel = spec.opts && spec.opts.provedeni === 'Z' ? 'Zesílené (Z)' : 'Normální (N)';
+        if (spec.atypType === 'A-sikmy') {
+          subtitle = `Šikmý řopík do svahu · plynulý sklon stropu a dna 10 % (Δ +${fmtM(spec.slopeRiseM)} m) · výnos ŘOP čj. 30.984/1937 · ${provLabel}`;
+          desc = `Atypický objekt A-180 navržený dle směrnice ŘOP čj. 30.984/1937 z 16. 9. 1937 pro mírnější svahy do sklonu 10 %. Podlaha i stropnice plynule stoupají pod úhlem 10 % při prodloužené spodní základové stěně na dolní straně svahu (model zachovává rovnou tiskovou základnu Z = 0).`;
+          tags = ['LO vz. 37', 'A-180 šikmý (10 %)', provLabel, 'Výnos 30.984/1937'];
+        } else if (spec.atypType === 'C-180') {
+          subtitle = 'Půlkruhový 3-střílnový atyp (úsek 5 Vranov nad Dyjí) · palebný vějíř 180° · TK vz. 24';
+          desc = 'Unikátní půlkruhový objekt budovaný ve stavebním úseku 5 (Vranov nad Dyjí / ZVV Brno) pro pokrytí širokých údolí a přehradní hráze. Tři čelně-šikmé střílny (−60°, 0°, +60°) tvoří souvislý 180° palebný vějíř z jediné střelecké místnosti s týlovým zalomeným krytím vchodu.';
+          tags = ['LO vz. 37', 'Atyp C-180 (Vranov)', '3 střílny (180°)', 'TK vz. 24'];
+        } else if (spec.atypType === 'A-dvoupatrovy') {
+          subtitle = `Dvoupatrový (podsklepený) řopík do strmých svahů · horní bojové patro + suterén (+${fmtM(spec.basementH)} m) · ${provLabel}`;
+          desc = `Zvláštní dvoupatrové provedení objektu A-180 pro strmé skalnaté svahy a prudké břehy řek. Horní bojové patro odpovídá standardnímu A-180, zatímco pod ním je vybetonován masivní suterénní podstavec se spodním vchodem a vnitřním schodištěm/žebříkem.`;
+          tags = ['LO vz. 37', 'A-180 dvoupatrový', provLabel, 'Suterén +2,00 m'];
+        } else {
+          subtitle = 'Atypická velitelská pozorovatelna LO · 3 široké pozorovací průzory (180°) · 2× periskop R246';
+          desc = 'Pětiboký lehký objekt určený pro velitele úseku nebo dělostřeleckého pozorovatele v linii LO vz. 37. Místo kulometných střílen nese 3 široké stupňovité pozorovací průzory pokrývající 180° horizontu, dva stropní periskopy R246 a vnitřní mapový a pozorovací stolek.';
+          tags = ['LO vz. 37', 'Pozorovatelna LO', '3 průzory (180°)', '2× R246'];
+        }
+        specs = [
+          { k: 'Aktivní atyp', v: spec.variant ? spec.variant.id : spec.atypType },
+          { k: 'Rozměry (š × h × v)', v: `${fmtM(m.wEars)} × ${fmtM(m.dTotal)} × ${fmtM(m.hTotal)} m` },
+          { k: 'Stěny / strop', v: `čelo ${Math.round(m.tFront * 100)} · boky ${Math.round(m.tSide * 100)} · týl ${Math.round(m.tRear * 100)} · strop ${Math.round(m.hRoof * 100)} cm` },
+          { k: 'Měřítko modelu', v: `1:${spec.scaleDenom} (${spec.dimsMm.wEars} × ${spec.dimsMm.dTotal} × ${spec.dimsMm.hTotal} mm)` },
+        ];
+      } else if (engine && engine.id === 'to-srub') {
+        title = spec.name;
+        const gi = spec.gradeInfo;
+        subtitle = `Těžké opevnění ČSR · ${spec.layoutLabel} · odolnost ${gi.label} (proti ${gi.against}) · ${spec.bellLabel}`;
+        desc = `Samostatný železobetonový pěchotní srub (${spec.layoutLabel}) v ${gi.label} odolnosti ŘOP (čelo ${fmtM(m.tFront)} m, boky ${fmtM(m.tSide)} m, stropnice ${fmtM(m.hRoof)} m, pancíře ${gi.armorMm}, cca ${gi.concreteM3} m³ betonu). Aktivní křídla nesou 4cm protitankový kanón vz. 36 (L1) a dvojče těžkých kulometů TK vz. 37 chráněné bočními uchy, železobetonovým krakorcem (+${fmtM(m.overhangW)} m) a diamantovým příkopem (${fmtM(m.ditchW)} m); stropnici doplňuje sestava ${spec.bellLabel}.`;
+        tags = ['TO', `Odolnost ${spec.odolnost}`, spec.layoutLabel, spec.bellLabel, 'L1 + TK vz. 37'];
+        specs = [
+          { k: 'Odolnost ŘOP', v: `${gi.label} (proti ${gi.against} · pancíř ${gi.armorMm})` },
+          { k: 'Rozměry (š × h × v)', v: `${fmtM(m.wEars)} × ${fmtM(m.dTotal)} × ${fmtM(m.hTotal)} m (+ zvony)` },
+          { k: 'Stěny / stropnice', v: `čelo ${fmtM(m.tFront)} · boky ${fmtM(m.tSide)} · týl ${fmtM(m.tRear)} · strop ${fmtM(m.hRoof)} m` },
+          { k: 'Pancéřové prvky', v: `${spec.bellLabel} · krakorec +${fmtM(m.overhangW)} m · příkop ${fmtM(m.ditchW)} m` },
+        ];
+      } else if (engine && engine.id === 'to-tvrz') {
+        title = spec.name;
+        if (spec.tvrzObject === 'vez-ro') {
+          subtitle = `Tvrzový objekt pro otočnou výsuvnou dělostřeleckou věž RO · odolnost IV (3,50 m) · ${spec.isRaised ? 'vysunutá (palebná)' : 'zasunutá (krytá)'}`;
+          desc = `Nejtěžší a nejdražší bojový objekt československých dělostřeleckých tvrzí (odolnost IV proti 420 mm, obvodové stěny a strop 3,50 m). V ocelovém předpancíři Ø 6,4 m je uložena otočná a výsuvná pancéřová věž RO s dvojčetem 10cm houfnic vz. 38 pro 360° kruhovou palbu (${spec.isRaised ? 'aktuálně ve vysunuté palebné poloze' : 'aktuálně v zasunuté kryté poloze'}), doplněná pozorovacím zvonem AJ/N.`;
+          tags = ['TO Tvrz', 'Věž RO', 'Odolnost IV (3,50 m)', spec.isRaised ? 'Vysunutá' : 'Zasunutá'];
+        } else if (spec.tvrzObject === 'del-srub') {
+          subtitle = 'Tvrzový dělostřelecký srub · 3× 10cm houfnice vz. 38 · odolnost IV (3,50 m) · 2× zvon AJ/N';
+          desc = 'Monumentální tvrzový dělostřelecký srub (odolnost IV, cca 5 500 m³ betonu) určený k boční přehradné palbě třemi 10cm pevnostními houfnicemi vz. 38 do sousedních intervalů. Všechny tři dělové střílny kryje souvislý železobetonový krakorec (+1,60 m) a hluboký diamantový příkop; na stropnici jsou osazeny dva pozorovací zvony AJ/N.';
+          tags = ['TO Tvrz', 'Dělostřelecký srub', '3× 10cm houfnice', 'Odolnost IV'];
+        } else if (spec.tvrzObject === 'vchodovy') {
+          subtitle = 'Vchodový objekt dělostřelecké tvrze (typ Bouda K-S 22a Krok) · vjezd 3,70 m · překladiště 600 mm';
+          desc = 'Logistická brána dělostřelecké tvrze budovaná na týlovém svahu kopce mimo dohled nepřítele (vzor K-S 22a Krok na Boudě). Vjezd pro nákladní automobily šířky 3,70 m chrání mřížová vrata, 4tunová posuvná pancéřová vrata, dvojice obranných střílen, opěrné křídlové zdi a stropní zvon AJ/N; uvnitř navazuje překladiště s 600mm pevnostní dráhou.';
+          tags = ['TO Tvrz', 'Vchodový objekt', 'K-S 22a Krok', 'Vjezd 3,70 m'];
+        } else {
+          subtitle = `Pancéřový pozorovací a kulometný zvon AJ/N · Ø 2,10 m · legovaná ocel 30 cm · ${spec.isEmbedded ? 'v betonovém límci' : 'samostatný ocelový odlitek'}`;
+          desc = `Detailní sběratelský a dioramový model československého pevnostního pancéřového zvonu AJ/N (vnější průměr 2,10 m, tloušťka ocelolitinové stěny 30 cm, 4 pozorovací/střelecké průzory). ${spec.isEmbedded ? 'Zapuštěný v betonovém stropním límci s úkosem proti střepinám.' : 'Zobrazen jako kompletní samostatný ocelový odlitek včetně spodní kotevní suknice a příruby.'}`;
+          tags = ['TO', 'Zvon AJ/N', 'Ø 2,10 m · ocel 30 cm', spec.isEmbedded ? 'S betonovým límcem' : 'Samostatný odlitek'];
+        }
+        specs = [
+          { k: 'Aktivní tvrzový objekt', v: spec.variant ? spec.variant.id : spec.tvrzObject },
+          { k: 'Rozměry (š × h × v)', v: `${fmtM(m.wEars)} × ${fmtM(m.dTotal)} × ${fmtM(m.hTotal)} m` },
+          { k: 'Stěny / strop', v: `stěny ${fmtM(m.tFront)} m · strop/kopule ${fmtM(m.hRoof)} m` },
+          { k: 'Model (1:' + spec.scaleDenom + ')', v: `${spec.dimsMm.wEars} × ${spec.dimsMm.dTotal} × ${spec.dimsMm.hTotal} mm` },
+        ];
       } else if (spec.name) {
         title = spec.name;
         const provTxt = spec.opts && spec.opts.provedeni === 'Z' ? 'Zesílené provedení (Z)' : (spec.opts && spec.opts.grade ? `Třída odolnosti ${spec.opts.grade}` : 'Normální provedení (N)');
@@ -213,7 +276,7 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
     const swPanel = document.getElementById('variant-switcher-panel');
     if (swPanel) swPanel.style.display = 'none';
     const genSec = document.getElementById('generator-section');
-    if (genSec) genSec.innerHTML = `<div class="panel"><h2>3D generátor a technické výkresy</h2><p style="color:var(--text-dim)">Parametrický 3D generátor pro tento objekt se připravuje. Zatím jsou plně dostupné objekty LO vz. 37 typ A, C, B, D, E a vz. 36.</p></div>`;
+    if (genSec) genSec.innerHTML = `<div class="panel"><h2>3D generátor a technické výkresy</h2><p style="color:var(--text-dim)">Parametrický 3D generátor pro tento objekt se připravuje. Plně dostupné jsou všechny objekty ČS opevnění (LO vz. 37 A–E, Atypy LO, LO vz. 36, TO Pěchotní srub a TO Tvrze, věže a zvony).</p></div>`;
     return;
   }
   const isEngineA = engine.id === 'lo37-a';
@@ -768,7 +831,7 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
       ['Celková výška (bez periskopu)', isLom ? `${fmtM(m.hTotal)} / ${fmtM(sl.hTotalMaxM)} m` : `${fmtM(m.hTotal)} m`, isLom ? `${mm.hTotal} / ${hMaxMm} mm` : `${mm.hTotal} mm`, `[${fmtM(m.hFloor)}+${fmtM(m.hInt)}+${fmtM(m.hRoof)} m]`],
       ['Světlá výška interiéru', `${fmtM(m.hInt)} m`, `${mm.hInt} mm`, '[KST]'],
       ['Strop / střecha', spec.isCorrugated ? `Obloukový vlnitý plech (+${Math.round(m.archRise * 100)} cm oblouk)` : `${fmtM(m.hRoof)} m (r=${Math.round(m.rRoof * 100)} cm)`, `${mm.hRoof} mm`, spec.isCorrugated ? '[ŘOP 1937 / ropiky.net]' : '[KST]'],
-      ['Vchod', spec.engine === 'lo37-c' ? `Otevřená šachta se 4 schody (${fmtM(m.doorOuterW)}×${fmtM(m.doorOuterH)} m, bez dveří)` : `${fmtM(m.doorOuterW)} × ${fmtM(m.doorOuterH)} m`, `${mm.doorOuterW} × ${mm.doorOuterH} mm`, '[Denkschrift / KST]'],
+      ['Vchod', spec.engine === 'lo37-c' ? `Otevřená šachta se 4 schody (${fmtM(m.doorOuterW)}×${fmtM(m.doorOuterH)} m, bez dveří)` : (spec.tvrzObject === 'vchodovy' ? `Vjezdový portál ${fmtM(m.doorOuterW)} × ${fmtM(m.doorOuterH)} m` : `${fmtM(m.doorOuterW)} × ${fmtM(m.doorOuterH)} m`), `${mm.doorOuterW} × ${mm.doorOuterH} mm`, '[Denkschrift / ŘOP]'],
     ];
     tb.innerHTML = `<tr><th>Parametr</th><th>Reál (1:1)</th><th>Model (1:${spec.scaleDenom})</th><th>Pramen</th></tr>` +
       rows.map(([k, v1, v2, src]) =>

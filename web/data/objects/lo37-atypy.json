@@ -1,0 +1,29 @@
+{
+  "id": "lo37-atypy",
+  "region": "cs-1935-1938",
+  "category": "atypy",
+  "badge": "Atypy LO",
+  "title": "LO vz. 37 — Atypy (šikmý 10 %, C-180, dvoupatrový, pozorovatelna)",
+  "subtitle": "Šikmý typ dle výnosu 30.984/37 · půlkruhový C-180 (Vranov) · dvoupatrový A-180 · pozorovatelna",
+  "desc": "Atypické konstrukce lehkého opevnění vz. 37 přizpůsobené extrémnímu terénu a speciálním taktickým úkolům: šikmý A-180 se sklonem stropu a podlahy 10 % (výnos MNO čj. 30.984/1937), půlkruhový objekt C-180 se 3 střílnami pro 180° vějíř z oblasti Vranovské přehrady (III. sbor), dvoupatrový podsklepený A-180 do strmých svahů a atypická velitelská pozorovatelna se 3 průzory.",
+  "provenance": "Primární prameny: archivní výnos MNO hl. št. ŘOP čj. 30.984/1937 (data/kst/37-30984.pdf — šikmý typ A max. 10 % + prodloužené základy), databáze ropiky.net (úsek 5 Vranov nad Dyjí: 5/1201/C-180, ZVV Brno dvoupatrové atypy a velitelské pozorovatelny).",
+  "status": "ready",
+  "engine": "lo37-atyp",
+  "tags": ["LO vz. 37", "Atypy", "Šikmý 10 %", "C-180 Vranov", "Dvoupatrový", "Pozorovatelna"],
+  "specs": [
+    { "k": "A-180 šikmý", "v": "8,70 × 3,45 m · sklon 10 % (+0,87 m) · N / Z" },
+    { "k": "C-180 Vranov", "v": "4,40 × 4,10 × 3,00 m · 3 střílny (180°) · TK vz. 24" },
+    { "k": "A-180 dvoupatrový", "v": "8,70 × 3,45 × 5,30 m (suterén + bojové patro)" },
+    { "k": "Pozorovatelna LO", "v": "3,30 × 3,70 × 3,05 m · 3 průzory (180°) · 2× R246" }
+  ],
+  "variants": [
+    { "code": "A-sikmy", "wN": "8,70 × 3,45 m", "note": "Plynulý sklon stropu a dna 10 % dle výnosu čj. 30.984/1937 (N / Z)", "active": true },
+    { "code": "C-180", "wN": "4,40 × 4,10 m", "note": "Půlkruhový objekt Vranovské přehrady (3 střílny 180°, TK vz. 24)" },
+    { "code": "A-dvoupatrovy", "wN": "8,70 × 3,45 m", "note": "Dvoupatrový podsklepený řopík do strmého svahu (+2,20 m suterén)" },
+    { "code": "K-pozorovatelna", "wN": "3,30 × 3,70 m", "note": "Pětiboká velitelská pozorovatelna se 3 průzory (180°) a 2× R246" }
+  ],
+  "links": [
+    { "label": "Ropiky.net — databáze atypických objektů", "url": "https://www.ropiky.net/", "desc": "Evidenční listy atypů LO vz. 37 včetně C-180 (úsek 5 Vranov nad Dyjí)." },
+    { "label": "Ropiky.cz — LO vz. 37", "url": "https://www.ropiky.cz/typologie/lo-vz-37/", "desc": "Typologie lehkého opevnění a konstrukční zásady ŘOP." }
+  ]
+}
