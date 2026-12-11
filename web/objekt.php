@@ -240,17 +240,21 @@ $jUrl   = rop_json_str($ogUrl);
         <button type="button" data-cam="side">Z boku</button>
         <button type="button" id="cam-dims">Kóty</button>
         <span class="sep"></span>
-        <button type="button" id="btn-legalize" class="btn-legalize" disabled title="Dostupné pouze pro měřítka 1:48 a 1:35">🧱 Legalizuj!</button>
+        <button type="button" id="btn-legalize" class="btn-legalize" disabled title="Dostupné pro měřítka 1:48 a větší (≤ 1:48, vč. vlastního)">🧱 Legalizuj!</button>
       </div>
 
       <div id="scene-3d"></div>
       <div id="legalize-panel" class="legalize-panel" style="display:none">
         <div class="legalize-head">
           <div>
-            <strong>🧱 Legalizuj! — LEGO stavebnice (8 × 8 × 9,6 mm)</strong>
+            <strong>🧱 Legalizuj! — LEGO stavebnice</strong>
             <div id="legalize-stats" class="legalize-stats"></div>
           </div>
           <button type="button" id="btn-legalize-exit" class="btn-secondary" style="padding:5px 10px;font-size:.8rem">✕ Zpět na klasický model</button>
+        </div>
+        <div class="btn-row" id="legalize-mode-row" style="margin-bottom:10px">
+          <button type="button" data-legmode="bricks" class="active">🧱 Pravé LEGO dílky (kostky, destičky, šikminy)</button>
+          <button type="button" data-legmode="slice">✂ Přesný tvar rozřezaný na LEGO dílky</button>
         </div>
         <div class="legalize-controls">
           <div class="legalize-row">
@@ -434,7 +438,7 @@ openscad -o a180-h0.stl -D 'scale_denom=87' -D 'provedeni="N"' -D 'part="korpus"
 </footer>
 
 <script type="module">
-  import('./js/app-object.js?v=202612120002')
+  import('./js/app-object.js?v=202612120003')
     .then(m => m.initObjectPage())
     .catch(err => {
       console.error('ŘOP2STL 3D init error:', err);
