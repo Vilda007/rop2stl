@@ -1213,6 +1213,55 @@ function addRoofTurfCap(mb, spec, capToFront) {
     const z = (zRoofFlat - 0.01) + (zTurfCrown - (zRoofFlat - 0.01)) * Math.sin(t * Math.PI * 0.5);
     capRings.push({ z, pts: ensureCCW(spec.buildBodyPlateauRing(insSide, insFront)) });
   }
+
+  // If periscopes R246 are enabled, carve watertight circular through-holes clearing the mushroom caps
+  // (+0.28 mm radial print tolerance) so the separate grass STL piece slides cleanly over the periscopes!
+  if (spec.opts.details.periscopes && Array.isArray(spec.periscopes) && spec.periscopes.length > 0) {
+    const botRing = capRings[0].pts;
+    const topRing = capRings[capRings.length - 1].pts;
+    const zBot = capRings[0].z;
+    const zTop = capRings[capRings.length - 1].z;
+    const clearM = 0.28 / Math.max(1, spec.mmPerM || 11.5);
+    const ptInPoly = (px, py, poly) => {
+      let ins = false;
+      for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+        const xi = poly[i][0], yi = poly[i][1], xj = poly[j][0], yj = poly[j][1];
+        if (((yi > py) !== (yj > py)) && (px < ((xj - xi) * (py - yi)) / (yj - yi + 1e-15) + xi)) ins = !ins;
+      }
+      return ins;
+    };
+    const minEdgeD = (px, py, poly) => {
+      let best = Infinity;
+      for (let i = 0; i < poly.length; i++) {
+        const a = poly[i], b = poly[(i + 1) % poly.length];
+        const dx = b[0] - a[0], dy = b[1] - a[1], l2 = dx * dx + dy * dy;
+        const u = l2 > 1e-12 ? Math.max(0, Math.min(1, ((px - a[0]) * dx + (py - a[1]) * dy) / l2)) : 0;
+        const d = Math.hypot(px - (a[0] + u * dx), py - (a[1] + u * dy));
+        if (d < best) best = d;
+      }
+      return best;
+    };
+    const holeRingsCW = [];
+    for (const p of spec.periscopes) {
+      const rH = p.r * 1.38 + clearM;
+      if (!ptInPoly(p.x, p.y, topRing) || minEdgeD(p.x, p.y, topRing) <= rH + 0.02) continue;
+      const pts = [];
+      for (let k = 0; k < 16; k++) {
+        const a = (2 * Math.PI * k) / 16;
+        pts.push([p.x + rH * Math.cos(a), p.y + rH * Math.sin(a)]);
+      }
+      holeRingsCW.push(ensureCW(pts));
+    }
+    if (holeRingsCW.length > 0) {
+      mb.addLoft(capRings, false, false);
+      mb.addHorizontalCap(botRing, holeRingsCW, zBot, false);
+      mb.addHorizontalCap(topRing, holeRingsCW, zTop, true);
+      for (const rcw of holeRingsCW) {
+        for (let k = 0; k < rcw.length; k++) mb.addVerticalWall(rcw[k], rcw[(k + 1) % rcw.length], zBot, zTop);
+      }
+      return;
+    }
+  }
   mb.addLoft(capRings, true, true);
 }
 
