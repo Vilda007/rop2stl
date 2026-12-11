@@ -11,7 +11,7 @@
 import {
   MeshBuilder, ensureCCW, ensureCW, addLegoFloorTop, LEGO_PLATE_MIN_H,
   computeLegoRimPoints, addLegoStudCap, addLegoSocketCap,
-} from '../geometry/polygon-ops.js?v=202612111900';
+} from '../geometry/polygon-ops.js?v=202612112345';
 import {
   MATERIAL_COLORS, mergeAll, findSegmentContaining, openingRingOnSegment, centeredRectRing,
   roundPolygonCorners, addSteppedEmbrasureInsert, addRoundedRoofLoft,
@@ -19,13 +19,13 @@ import {
   buildRoofBellShafts,
   addSoldier1938, addGenericBottomStamp,
   fmtM, fmtDual, ptsToPath, svgDefs, dimLineH, dimLineV,
-} from '../mesh/lo-shared.js?v=202612112000';
+} from '../mesh/lo-shared.js?v=202612112345';
 import {
   addArmoredBellOrCupola, addWallWithMultiOpenings, addCannonL1, addTwinMG,
   addKrakorecOverhang, addDiamondDitch,
   addInteriorWallWithDoors, addTwoFlightStaircase, addFortressShaftVy, renderInteriorWallsSVG,
-} from './to-srub.js?v=202612112000';
-import { addHowitzer10cm, addFrontKrakorecY } from './to-tvrz.js?v=202612112230';
+} from './to-srub.js?v=202612112345';
+import { addHowitzer10cm, addFrontKrakorecY } from './to-tvrz.js?v=202612112345';
 
 export const TO_KONKRETNI_SWITCHERS = [
   {

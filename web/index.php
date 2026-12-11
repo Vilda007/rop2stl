@@ -1,4 +1,4 @@
-<?php header("X-Powered-By:"); ?>
+<?php header("X-Powered-By:"); header("Cache-Control: no-cache, must-revalidate"); header("Pragma: no-cache"); ?>
 <!DOCTYPE html>
 <html lang="cs">
 <head>
@@ -210,7 +210,7 @@
 </footer>
 
 <script type="module">
-  import { initCatalog } from './js/app-catalog.js?v=202612102310';
+  import { initCatalog } from './js/app-catalog.js?v=202612112345';
   initCatalog();
 </script>
 </body>

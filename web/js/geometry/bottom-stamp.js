@@ -13,8 +13,8 @@
 //     y = yBaseline + v
 //   so the debossed text reads normally LEFT-TO-RIGHT without mirroring!
 
-import { ARIAL_BLACK_GLYPHS } from './font-arial-black.js';
-import { MeshBuilder, cleanRing, ensureCCW, ensureCW } from './polygon-ops.js';
+import { ARIAL_BLACK_GLYPHS } from './font-arial-black.js?v=202612112345';
+import { MeshBuilder, cleanRing, ensureCCW, ensureCW } from './polygon-ops.js?v=202612112345';
 
 function lookupGlyph(ch) {
   if (ARIAL_BLACK_GLYPHS[ch]) return ARIAL_BLACK_GLYPHS[ch];
