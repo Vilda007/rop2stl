@@ -63,5 +63,33 @@ if (eqParts.equipment) {
   ok('vybaven\u00ed dol\u00edho patra p\u0159\u00edtomn\u00e9 (strojovn\u00edk a technologii)', lz < -1.4 && hz > 1.0, `z [${lz.toFixed(2)}, ${hz.toFixed(2)}]`);
 }
 
+// ==== PODLAŽNÍ DÍLY (prohlédnutí/tisk patra po jednom, čepy jako u střechy) ====
+for (const layout of LAYOUTS) {
+  for (const odolnost of GRADES) {
+    for (const which of ['dolni', 'horni']) {
+      const tag = `PIECE ${layout}/${odolnost}/${which}`;
+      const spec = computeTOSrubSpec({ layout, odolnost, zvony: '2z', scaleDenom: 160, mode: 'interior', podlazi: which });
+      const dM = spec.dimsM;
+      const { parts } = buildTOSrubModel(spec);
+      let allWt = true, cnt = 0;
+      for (const pa of Object.values(parts)) {
+        cnt++;
+        if (!pa.mesh.verifyManifold().watertight) allWt = false;
+        if (pa.combinedMesh && !pa.combinedMesh.verifyManifold().watertight) allWt = false;
+      }
+      ok(`${tag} vodotěsné díly (${cnt} částí)`, allWt);
+      let zmin = 1e9, zmax = -1e9;
+      for (const v of parts.korpus.mesh.verts) { zmin = Math.min(zmin, v[2]); zmax = Math.max(zmax, v[2]); }
+      if (which === 'dolni') {
+        ok(`${tag} sahá od dna základů s čepy`, Math.abs(zmin - dM.zBaseBot) < 0.05 && zmax > 0.25 && zmax < 1.5, `z [${zmin.toFixed(2)}, ${zmax.toFixed(2)}]`);
+        ok(`${tag} nemá stropnici ani zvony`, !parts.strecha);
+      } else {
+        ok(`${tag} začíná na stropu dolního patra`, Math.abs(zmin - 0) < 0.03 && Math.abs(zmax - dM.hKorpus) < 0.005, `z [${zmin.toFixed(2)}, ${zmax.toFixed(2)}]`);
+        ok(`${tag} má stropnici (oddělávací)`, Boolean(parts.strecha));
+      }
+    }
+  }
+}
+
 console.log(`\nQA TO SRUB: PASS=${pass} FAIL=${fail}`);
 if (fail > 0) process.exit(1);

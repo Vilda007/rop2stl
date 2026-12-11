@@ -36,7 +36,7 @@ import {
 import {
   TO_SRUB_SWITCHERS, computeTOSrubSpec, buildTOSrubModel,
   renderTOSrubPlanSVG, renderTOSrubSection1SVG, renderTOSrubSection2SVG,
-} from './to-srub.js?v=202612111200';
+} from './to-srub.js?v=202612111300';
 
 import {
   TO_TVRZ_SWITCHERS, computeTOTvrzSpec, buildTOTvrzModel,
@@ -121,7 +121,7 @@ export const ENGINE_REGISTRY = {
     renderSec1: renderTOSrubSection1SVG,
     renderSec2: renderTOSrubSection2SVG,
     switchers: TO_SRUB_SWITCHERS,
-    defaults: { layout: 'oboustranny', odolnost: 'II', zvony: '2z', scaleDenom: 160 },
+    defaults: { layout: 'oboustranny', odolnost: 'II', zvony: '2z', podlazi: 'vse', scaleDenom: 160 },
   },
   'to-tvrz': {
     id: 'to-tvrz',
