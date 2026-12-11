@@ -169,13 +169,13 @@
    "badge": "Atypy LO",
    "title": "Atypy LO vz. 37 (šikmý 10 %, C-180, LI/27/A-140Z dvoupatrový, pozorovatelna)",
    "subtitle": "A-180 šikmý (výnos 30.984/37) · C-180 Vranov · LI/27/A-140Z dvoupatrový (3 díly) · pozorovatelna LO",
-   "desc": "Speciální a atypické objekty lehkého opevnění vz. 37 pro náročný terén a velitelská stanoviště: A-180 šikmý se sklonem stropu a dna 10 % dle výnosu čj. 30.984/1937, půlkruhový 3-střílnový C-180 (Vranov nad Dyjí, 180°), konkrétní dvoupatrový inundační atyp LI/27/A-140Z (4 střílny K, inundační šachta nahoře, rozstřel na 3 samostatné díly) a 3-průzorová pozorovatelna LO.",
+   "desc": "Speciální a atypické objekty lehkého opevnění vz. 37 pro náročný terén a velitelská stanoviště: A-180 šikmý se sklonem stropu a dna 10 % dle výnosu čj. 30.984/1937, půlkruhový C-180 (Vranov nad Dyjí — plynulá 180° půlkruhová štěrbinová střílna, střelecká rampa 800 mm se segmentovými prkny pro TK vz. 7/24), konkrétní dvoupatrový inundační atyp LI/27/A-140Z (4 střílny K, inundační šachta nahoře, rozstřel na 3 samostatné díly) a 3-průzorová pozorovatelna LO.",
    "status": "ready",
    "engine": "lo37-atyp",
    "dataFile": "data/objects/lo37-atypy.json",
    "meta": [
     "A-180 šikmý 10 % (N/Z) · LI/27/A-140Z (2 patra · 3 díly)",
-    "C-180 Vranov (3 střílny) · Pozorovatelna",
+    "C-180 Vranov (180° štěrbinová střílna) · Pozorovatelna",
     "Exteriér + interiér + SVG"
    ],
    "links": [

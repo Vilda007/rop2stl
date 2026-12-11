@@ -4,27 +4,27 @@
   "category": "atypy",
   "badge": "Atypy LO",
   "title": "LO vz. 37 — Atypy (šikmý 10 %, C-180, LI/27/A-140Z dvoupatrový, pozorovatelna)",
-  "subtitle": "Šikmý typ dle výnosu 30.984/37 · půlkruhový C-180 (Vranov) · dvoupatrový inundační LI/27/A-140Z (4 střílny) · pozorovatelna",
-  "desc": "Atypické konstrukce lehkého opevnění vz. 37 přizpůsobené extrémnímu terénu a speciálním taktickým úkolům: šikmý A-180 se sklonem stropu a podlahy 10 % (výnos MNO čj. 30.984/1937), půlkruhový objekt C-180 se 3 střílnami pro 180° vějíř z oblasti Vranovské přehrady (III. sbor), konkrétní dvoupatrový inundační atyp LI/27/A-140Z (most přes Moravu u Devínské Nové Vsi — bez uší, 4 střílny K ve 2 patrech, vstup pouze nahoře přes inundační šachtu 130×135 cm: mříž R238 vlevo, vchodová střílna R241A + nasávání ventilátoru R244 proti vchodu, pancéřové dveře R239 vpravo a průlez 65×80 cm s žebříkem v levé střelecké místnosti) a atypická velitelská pozorovatelna se 3 průzory.",
-  "provenance": "Primární prameny: archivní výnos MNO hl. št. ŘOP čj. 30.984/1937 (data/kst/37-30984.pdf), databáze ropiky.net (5/1201/C-180 Vranov, zaměření dvoupatrového LI/27/A-140Z T. Svoboda 04/1992 — docs/plany/li-27-a140z/plan-ropiky.jpg, velitelské pozorovatelny).",
+  "subtitle": "Šikmý typ dle výnosu 30.984/37 · půlkruhový C-180 (180° štěrbinová střílna) · dvoupatrový LI/27/A-140Z · pozorovatelna",
+  "desc": "Atypické konstrukce lehkého opevnění vz. 37 přizpůsobené extrémnímu terénu a speciálním taktickým úkolům: šikmý A-180 se sklonem stropu a podlahy 10 % (výnos MNO čj. 30.984/1937), půlkruhový objekt C-180 z oblasti Vranovské přehrady (5/1201 Oslnovice, Brno/5/1214 Bítov — D-půdorys 3,50 × 3,00 × 2,80 m s plynulou nepřerušovanou 180° půlkruhovou štěrbinovou střílnou výšky 310 mm, spádovaným nadpražím s okapní hranou, parapetem s ozubem, vykonzolovanou 800 mm střeleckou rampou se segmentovými prkny pro TK vz. 7/24 a přímým zadním vchodem bez dalších otvorů), konkrétní dvoupatrový inundační atyp LI/27/A-140Z (most přes Moravu u Devínské Nové Vsi — bez uší, 4 střílny K ve 2 patrech, vstup pouze nahoře přes inundační šachtu) a atypická velitelská pozorovatelna se 3 průzory.",
+  "provenance": "Primární prameny: archivní výnos MNO hl. št. ŘOP čj. 30.984/1937 (data/kst/37-30984.pdf), zaměření C-180 5/1201 Oslnovice — Vít Pažourek 2007 (ropiky.net článek 1291893064, docs/zdroje/c180-tk-vz724/), zaměření dvoupatrového LI/27/A-140Z T. Svoboda 04/1992 (docs/plany/li-27-a140z/plan-ropiky.jpg).",
   "status": "ready",
   "engine": "lo37-atyp",
   "tags": ["LO vz. 37", "Atypy", "Šikmý 10 %", "C-180 Vranov", "Dvoupatrový", "Pozorovatelna"],
   "specs": [
     { "k": "A-180 šikmý", "v": "8,70 × 3,45 m · sklon 10 % (+0,87 m) · N / Z" },
-    { "k": "C-180 Vranov", "v": "4,40 × 4,10 × 3,00 m · 3 střílny (180°) · TK vz. 24" },
+    { "k": "C-180 Vranov", "v": "3,50 × 3,00 × 2,80 m · stěny 0,40 m · plynulá 180° štěrbinová střílna (310 mm) · rampa 800 mm + TK vz. 7/24" },
     { "k": "LI/27/A-140Z (2P)", "v": "6,62 × 5,20 × 5,66 m · bez uší · 4× střílna K · vstup inundační šachtou nahoře + průlez s žebříkem" },
     { "k": "Pozorovatelna LO", "v": "3,30 × 3,70 × 3,05 m · 3 průzory (180°) · 2× R246" }
   ],
   "variants": [
     { "code": "A-sikmy", "wN": "8,70 × 3,45 m", "note": "Plynulý sklon stropu a dna 10 % dle výnosu čj. 30.984/1937 (N / Z)", "active": true },
-    { "code": "C-180", "wN": "4,40 × 4,10 m", "note": "Půlkruhový objekt Vranovské přehrady (3 střílny 180°, TK vz. 24)" },
+    { "code": "C-180", "wN": "3,50 × 3,00 × 2,80 m", "note": "Půlkruhový D-objekt (5/1201 Oslnovice, Vranov) — nepřerušovaná 180° štěrbinová střílna, spádované nadpraží, střelecká rampa 800 mm se segmentovými prkny pro TK vz. 7/24" },
     { "code": "A-dvoupatrovy", "wN": "6,62 × 5,20 × 5,66 m", "note": "Konkrétní dvoupatrový inundační atyp LI/27/A-140Z (4 střílny K, vstup jen nahoře šachtou: R238 vlevo, R241A+vent. proti, R239 vpravo, průlez v levé místnosti)" },
     { "code": "K-pozorovatelna", "wN": "3,30 × 3,70 m", "note": "Pětiboká velitelská pozorovatelna se 3 průzory (180°) a 2× R246" }
   ],
   "links": [
+    { "label": "Ropiky.net — Výzbroj objektů typu C-180 (V. Pažourek)", "url": "https://www.ropiky.net/clanky_item.php?id=1291893064", "desc": "Zaměření střílny a stolku objektu 5/1201 Oslnovice a zkoušky TK vz. 7/24 + LK vz. 26." },
     { "label": "Ropiky.net — LI/27/A-140Z (dvoupatrový inundační atyp)", "url": "https://www.ropiky.net/dbase_objekt.php?id=1075728845", "desc": "Evidenční list a zaměření konkrétního dvoupatrového A-140Z pod železničním mostem přes Moravu." },
-    { "label": "Ropiky.net — databáze atypických objektů", "url": "https://www.ropiky.net/", "desc": "Evidenční listy atypů LO vz. 37 včetně C-180 (úsek 5 Vranov nad Dyjí)." },
     { "label": "Ropiky.cz — LO vz. 37", "url": "https://www.ropiky.cz/typologie/lo-vz-37/", "desc": "Typologie lehkého opevnění a konstrukční zásady ŘOP." }
   ]
 }
