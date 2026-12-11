@@ -324,7 +324,7 @@ dialog.modal::backdrop { background: rgba(0,0,0,.68); backdrop-filter: blur(4px)
   margin-top: 14px; padding: 12px; border: 1px dashed var(--line); border-radius: 10px;
   font-size: .85rem; line-height: 1.45;
 }
-.podpora img { border-radius: 8px; background: #fff; flex: 0 0 auto; }
+.podpora img { width: 150px; height: auto; border-radius: 8px; background: #fff; flex: 0 0 auto; }
 .podpora p { margin: 5px 0 0; color: var(--text-dim); }
 .podpora strong { color: var(--text); }
 .podpora-ucet { font-variant-numeric: tabular-nums; }
