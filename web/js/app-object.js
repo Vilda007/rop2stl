@@ -8,8 +8,8 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
 
-import { SCALE_PRESETS, DEFAULT_OPTIONS } from './geometry/lo37-a.js?v=202612110020';
-import { getEngine } from './engines/registry.js?v=202612112000';
+import { SCALE_PRESETS, DEFAULT_OPTIONS } from './geometry/lo37-a.js?v=202612112100';
+import { getEngine } from './engines/registry.js?v=202612112100';
 import { meshToBinarySTL, triggerDownload } from './mesh/stl-exporter.js';
 
 const STORAGE_KEY = 'rop2stl_custom_objects_v1';
@@ -17,13 +17,47 @@ const STORAGE_KEY = 'rop2stl_custom_objects_v1';
 // ==== Statistiky: počítadlo zobrazení karty + stažení STL/SVG (api/stats.php, file-backed, anonymní) ====
 const STATS_API = 'api/stats.php';
 
+function resolveStatModelCode(spec) {
+  const o = spec.opts || {};
+  if (spec.engine === 'lo37-a') {
+    const base = (spec.variant && spec.variant.id) || `A-${o.angleDeg || 180}`;
+    const sl = spec.variant && spec.variant.slope;
+    const slTag = (sl && sl.isLomeny) ? `-${sl.shortCode}${sl.steppedBase ? '-stup' : ''}` : '';
+    return `${base}${slTag}`;
+  }
+  if (spec.engine === 'lo37-atyp') {
+    if (spec.atypType === 'A-dvoupatrovy') return 'LI27-A140Z';
+    return String(spec.atypType || 'LO37-Atyp');
+  }
+  if (spec.engine === 'to-srub') return 'TO-Srub';
+  if (spec.engine === 'to-konkretni' && spec.code) return String(spec.code).replace(/\s+/g, '-');
+  if (spec.engine === 'to-tvrz') return `TO-${(spec.variant && spec.variant.id) || spec.tvrzObject || 'Tvrz'}`;
+  if (spec.engine === 'lo36') return `LO36-${spec.vz36Type || 'A'}-${spec.grade || 'I'}`;
+  if (spec.variant && spec.variant.id) return String(spec.variant.id).replace(/\s+/g, '-');
+  return String(spec.id || 'a-180').toUpperCase();
+}
+
 function statParams(spec, piece) {
   const o = spec.opts || {};
+  const d = o.details || {};
+  const modelCode = resolveStatModelCode(spec).replace(/[^A-Za-z0-9._-]/g, '');
+  const parts = [
+    modelCode,
+    o.provedeni || 'X',
+    o.podlazi || 'vse',
+    o.layout || '',
+    o.odolnost && o.odolnost !== o.provedeni ? o.odolnost : '',
+    o.zvony || '',
+    '1:' + (spec.scaleDenom || '?'),
+    o.mode || 'interior',
+    o.lego ? 'LEGO' : '',
+    d.removableArmor ? 'pancir' : '',
+    (d.doorsGrille && spec.doorsRecommended && o.mode === 'interior') ? 'panty' : '',
+  ].filter(Boolean);
   return {
     obj: String(spec.id || 'a-180'),
     piece,
-    cfg: [o.provedeni || 'X', o.podlazi || 'vse', o.layout || '', o.odolnost || '', o.zvony || '',
-          '1:' + (spec.scaleDenom || '?'), o.mode || 'interior'].filter(Boolean).join('|'),
+    cfg: parts.join('|'),
   };
 }
 
@@ -1170,6 +1204,18 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
       applyRoofMode();
     };
   });
+  const explode3Btn = document.getElementById('btn-explode-3');
+  if (explode3Btn) {
+    explode3Btn.onclick = () => {
+      const already = (upperViewMode === 'open' && roofViewMode === 'open');
+      upperViewMode = already ? 'assembled' : 'open';
+      roofViewMode  = already ? 'assembled' : 'open';
+      document.querySelectorAll('[data-upperview]').forEach(b => b.classList.toggle('active', b.dataset.upperview === upperViewMode));
+      document.querySelectorAll('[data-roofview]').forEach(b => b.classList.toggle('active', b.dataset.roofview === roofViewMode));
+      explode3Btn.classList.toggle('active', !already);
+      applyRoofMode();
+    };
+  }
   document.querySelectorAll('[data-armorview]').forEach(btn => {
     btn.classList.toggle('active', btn.dataset.armorview === armorViewMode);
     btn.onclick = () => {

@@ -47,6 +47,20 @@ function cfg_parts($k) {
     }
     return array('obj' => $obj, 'piece' => $piece, 'cfg' => $cfg);
 }
+/* Doplní název modelu před konfiguraci u starších záznamů bez prefixu (např. a-180 + N|vse|1:48|interior -> A-180|N|vse|1:48|interior). */
+function cfg_with_model($obj, $cfg) {
+    $segs = explode('|', strval($cfg));
+    $first = count($segs) ? $segs[0] : '';
+    $legacyFirst = array('N', 'Z', 'X', 'I', 'II', 'III', 'IV', 'n', 'z', 'x', '2', '2 (arab)');
+    $isLegacy = false;
+    foreach ($legacyFirst as $lf) {
+        if ($first === $lf) { $isLegacy = true; break; }
+    }
+    if ($isLegacy && $obj !== '' && $obj !== '?' && $obj !== 'x') {
+        return strtoupper($obj) . '|' . $cfg;
+    }
+    return $cfg;
+}
 $views = array();
 $dls = array();
 foreach ($st['views'] as $k => $n) $views[strval($k)] = (int)$n;
@@ -60,20 +74,28 @@ $tot = array(
 );
 arsort($views);
 arsort($dls);
-$maxCfg = 1; $maxPiece = 1;
+$maxCfg = 1; $maxPiece = 1; $maxModel = 1;
 $cfgAgg = array();
 $pieceAgg = array();
+$modelAgg = array();
 foreach ($dls as $k => $n) {
     $q = cfg_parts(strval($k));
-    if (isset($cfgAgg[$q['cfg']])) $cfgAgg[$q['cfg']] = (int)$cfgAgg[$q['cfg']] + (int)$n; else $cfgAgg[$q['cfg']] = (int)$n;
+    $fullCfg = cfg_with_model($q['obj'], $q['cfg']);
+    $mSegs = explode('|', $fullCfg);
+    $modelLbl = (count($mSegs) && $mSegs[0] !== '') ? $mSegs[0] : strtoupper($q['obj']);
+    if (isset($cfgAgg[$fullCfg])) $cfgAgg[$fullCfg] = (int)$cfgAgg[$fullCfg] + (int)$n; else $cfgAgg[$fullCfg] = (int)$n;
     if (isset($pieceAgg[$q['piece']])) $pieceAgg[$q['piece']] = (int)$pieceAgg[$q['piece']] + (int)$n; else $pieceAgg[$q['piece']] = (int)$n;
+    if (isset($modelAgg[$modelLbl])) $modelAgg[$modelLbl] = (int)$modelAgg[$modelLbl] + (int)$n; else $modelAgg[$modelLbl] = (int)$n;
 }
 arsort($cfgAgg);
 arsort($pieceAgg);
+arsort($modelAgg);
 $keys = array_keys($cfgAgg);
 if (count($keys) && (int)$cfgAgg[$keys[0]] > 0) $maxCfg = (int)$cfgAgg[$keys[0]];
 $keysP = array_keys($pieceAgg);
 if (count($keysP) && (int)$pieceAgg[$keysP[0]] > 0) $maxPiece = (int)$pieceAgg[$keysP[0]];
+$keysM = array_keys($modelAgg);
+if (count($keysM) && (int)$modelAgg[$keysM[0]] > 0) $maxModel = (int)$modelAgg[$keysM[0]];
 $keysV = array_keys($views);
 $maxView = 1;
 if (count($keysV) && (int)$views[$keysV[0]] > 0) $maxView = (int)$views[$keysV[0]];
@@ -148,6 +170,24 @@ if (count($keysV) && (int)$views[$keysV[0]] > 0) $maxView = (int)$views[$keysV[0
   </section>
 
   <section class="stats-section">
+    <h2>⬇ Stažení STL — podle modelu</h2>
+<?php if (!count($modelAgg)): ?>
+    <p class="stats-fine">Zatím žádná stažení.</p>
+<?php else: ?>
+    <table class="stats">
+      <tr><th>Model</th><th>Stažení</th><th class="bar-cell"></th></tr>
+<?php $c = 0; foreach ($modelAgg as $mdl => $n): if ($c >= 25) break; $c++; ?>
+      <tr>
+        <td><strong><?php echo htmlspecialchars(strval($mdl), ENT_QUOTES); ?></strong></td>
+        <td class="num"><?php echo number_format((int)$n, 0, ',', '&nbsp;'); ?></td>
+        <td class="bar-cell"><div class="bar amber" style="width:<?php echo max(1, (int)round(100 * $n / max($maxModel, 1))); ?>%"></div></td>
+      </tr>
+<?php endforeach; ?>
+    </table>
+<?php endif; ?>
+  </section>
+
+  <section class="stats-section">
     <h2>⬇ Stažení STL — podle dílu</h2>
 <?php if (!count($pieceAgg)): ?>
     <p class="stats-fine">Zatím žádná stažení.</p>
@@ -176,7 +216,7 @@ if (count($keysV) && (int)$views[$keysV[0]] > 0) $maxView = (int)$views[$keysV[0
       </tr>
 <?php endforeach; ?>
     </table>
-    <p class="stats-fine">Konfigurace = provedení | patro | rozvržení | odolnost | zvony | měřítko | režim — čísla spojují dle nastavení na kartě v momentě stažení.</p>
+    <p class="stats-fine">Konfigurace = model | provedení | patro | rozvržení | odolnost | zvony | měřítko | režim — čísla spojují dle nastavení na kartě v momentě stažení.</p>
 <?php endif; ?>
   </section>
 <?php endif; ?>
