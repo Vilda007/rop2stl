@@ -1,5 +1,5 @@
 // qa-to-srub.mjs — QA pro TO pěchotní srub (dvě patra, odolnosti, zvony); 2026-12-11 Oprava Vildova TODO.
-import { computeTOSrubSpec, buildTOSrubModel } from '../web/js/engines/to-srub.js';
+import { computeTOSrubSpec, buildTOSrubModel, renderTOSrubPlanSVG, renderTOSrubPlanLowerSVG } from '../web/js/engines/to-srub.js';
 import { MeshBuilder } from '../web/js/geometry/polygon-ops.js';
 
 let pass = 0, fail = 0;
@@ -89,6 +89,20 @@ for (const layout of LAYOUTS) {
       }
     }
   }
+}
+
+// ---- výkresy: půdorysy obou pater ----
+for (const layout of LAYOUTS) {
+  const spec = computeTOSrubSpec({ layout, odolnost: 'II', zvony: '2z', scaleDenom: 160, mode: 'exterior' });
+  const up = renderTOSrubPlanSVG(spec);
+  const low = renderTOSrubPlanLowerSVG(spec);
+  ok(`VÝKRES ${layout} horní patro — nadpis`, up.includes('PŮDORYS HORNÍHO (BOJOVÉHO) PATRA'));
+  ok(`VÝKRES ${layout} dolní patro — nadpis`, low.includes('PŮDORYS DOLNÍHO PATRA'));
+  ok(`VÝKRES ${layout} dolní schod v týlu`, low.includes('SCHODIŠTĚ'));
+  const partCount = (low.match(/wallRect/g) || []).length; // funkce se volá v šabloně → počítá výsledné recty
+  ok(`VÝKRES ${layout} dolní vybavení (WC+agregát)`, low.includes('>WC<') && low.includes('>AGREGÁT<'));
+  const lowBare = renderTOSrubPlanLowerSVG(computeTOSrubSpec({ layout, odolnost: 'II', zvony: '2z', scaleDenom: 160, mode: 'exterior', equipment: { tables: false, crates: false } }));
+  ok(`VÝKRES ${layout} bez vybavení — žádné WC`, !lowBare.includes('>WC<') && !lowBare.includes('>AGREGÁT<'));
 }
 
 console.log(`\nQA TO SRUB: PASS=${pass} FAIL=${fail}`);

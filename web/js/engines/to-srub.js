@@ -1342,6 +1342,102 @@ export function renderTOSrubPlanSVG(spec) {
   </svg>`;
 }
 
+export function renderTOSrubPlanLowerSVG(spec) {
+  const W = 780, H = 480;
+  const s = Math.min(25, 520 / spec.dimsM.wEars);
+  const cx = W / 2 - ((spec.coords.xLeftEar + spec.coords.xRightEar) / 2) * s;
+  const cyFront = 115;
+  const map = (x, y) => [cx + x * s, cyFront - y * s];
+
+  const { xLeftFlank, xLeftEar, xRightEar, xRightFlank, yFrontIn, yRearIn, yRearOut, doorX } = spec.coords;
+  const { wEars, dTotal, tFront, ditchW, hLower } = spec.dimsM;
+  const eq = spec.opts.lego ? {} : (spec.opts.equipment || {});
+  const outerPath = ptsToPath(spec.outerRing, map);
+  const roomPath  = ptsToPath(spec.roomPolyCCW, map);
+
+  // --- stěny a příčky dolního patra (zrcadlo geometrie buildFloorPiece('dolni')) ---
+  const wallRect = (x0, y0, x1, y1, fill = '#39434f', stroke = '#c5d0dc') => {
+    const [ax, ay] = map(x0, y1), [bx, by] = map(x1, y0);
+    return `<rect x="${ax.toFixed(1)}" y="${ay.toFixed(1)}" width="${(bx - ax).toFixed(1)}" height="${(by - ay).toFixed(1)}" fill="${fill}" fill-opacity="0.94" stroke="${stroke}" stroke-width="1.1"/>`;
+  };
+  const boxRect = (x0, y0, x1, y1, fill, stroke, label) => {
+    const [ax, ay] = map(x0, y1), [bx, by] = map(x1, y0);
+    const w = bx - ax, h = by - ay;
+    const lx = ax + w / 2, ly = ay + h / 2 + 3;
+    return `<rect x="${ax.toFixed(1)}" y="${ay.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" fill="${fill}" fill-opacity="0.38" stroke="${stroke}" stroke-width="1"/>` +
+      (label ? `<text x="${lx.toFixed(1)}" y="${Math.max(ly, 14).toFixed(1)}" text-anchor="middle" font-size="7.5" font-weight="700" fill="${stroke}">${label}</text>` : '');
+  };
+
+  const partitions = [
+    // střední koridor (příčky u schodiště, s dveřními vrata do křídel)
+    wallRect(-1.55, -9.16, -1.15, -6.10),
+    wallRect(-1.55, -5.20, -1.15, -2.30),
+    wallRect(-1.53, -6.14, -1.17, -5.16, '#2e3843', '#9aa8b8'),
+    wallRect(1.15, -9.16, 1.55, -6.10),
+    wallRect(1.15, -5.20, 1.55, -2.30),
+    wallRect(1.17, -6.14, 1.53, -5.16, '#2e3843', '#9aa8b8'),
+    // křídla (ústředna/dílna ↔ ubikace)
+    wallRect(-5.40, -9.16, -5.00, -5.20),
+    wallRect(-5.40, -4.30, -5.00, -2.30),
+    wallRect(-5.38, -5.24, -5.02, -4.26, '#2e3843', '#9aa8b8'),
+    wallRect(5.00, -9.16, 5.40, -5.20),
+    wallRect(5.00, -4.30, 5.40, -2.30),
+    wallRect(5.02, -5.24, 5.38, -4.26, '#2e3843', '#9aa8b8'),
+  ].join('');
+
+  // schodiště: 10 stupňů z týlu do dolního patra (zrcadlo mesh addBox smyčky)
+  const steps = [];
+  for (let k = 0; k < 10; k++) {
+    const y0 = -3.10 - k * 0.264, y1 = -3.10 - (k + 1) * 0.264;
+    const [ax, ay] = map(doorX - 0.88, y1), [bx, by] = map(doorX + 0.92, y0);
+    steps.push(`<rect x="${ax.toFixed(1)}" y="${ay.toFixed(1)}" width="${(bx - ax).toFixed(1)}" height="${(by - ay).toFixed(1)}" fill="${k % 2 ? '#232a34' : '#2b3541'}" stroke="#d9a441" stroke-width="0.8"/>`);
+  }
+  const stair = steps.join('') +
+    `<text x="${(cx + doorX * s).toFixed(1)}" y="${(cyFront + 6.35 * s).toFixed(1)}" text-anchor="middle" font-size="8.5" font-weight="700" fill="#d9a441">SCHODIŠTĚ ↑</text>`;
+
+  // vybavení dolního patra (zrcadlo addLowerAmenities + vybavení podlaží)
+  let equipSvg = '';
+  if (eq.tables && eq.crates) {
+    equipSvg = [
+      boxRect(-3.30, -9.14, -2.34, -8.35, '#3e4b59', '#c8b98a', 'WC'),
+      boxRect(-7.90, -3.95, -5.90, -3.55, '#3e4b59', '#c8b98a', 'UBIKACE (Up)'),
+      boxRect(doorX - 0.70, yRearIn + 1.35, doorX + 0.70, yRearIn + 2.05, '#3e4b59', '#f09579', 'MUNICE MK'),
+      boxRect(2.30, -7.10, 4.30, -6.10, '#3e4b59', '#8fb8d8', 'AGREGÁT'),
+      boxRect(-0.35, -7.05, 0.75, -6.55, '#3e4b59', '#8fb8d8', 'VENT'),
+      boxRect(4.45, -5.90, 4.78, -5.20, '#3e4b59', '#8fb8d8', ''),
+      boxRect(5.55, -4.75, 6.10, -3.25, '#3e4b59', '#c8b98a', 'NÁŘADÍ'),
+      boxRect(2.10, -8.70, 4.95, -7.92, '#3e4b59', '#c8b98a', 'PALIVOVÉ BEDNY'),
+      boxRect(-7.95, -8.60, -5.30, -7.60, '#3e4b59', '#c8b98a', 'BEDNY'),
+      boxRect(-7.90, -5.05, -5.70, -4.15, '#3e4b59', '#c8b98a', 'SKLAD'),
+      `<circle cx="${map(-4.05, -6.65)[0].toFixed(1)}" cy="${map(-4.05, -6.65)[1].toFixed(1)}" r="${(0.38 * s).toFixed(1)}" fill="#3e4b59" fill-opacity="0.4" stroke="#c8d4e0" stroke-width="1"/>`,
+      `<circle cx="${map(-4.85, -6.65)[0].toFixed(1)}" cy="${map(-4.85, -6.65)[1].toFixed(1)}" r="${(0.38 * s).toFixed(1)}" fill="#3e4b59" fill-opacity="0.4" stroke="#c8d4e0" stroke-width="1"/>`,
+      `<text x="${map(-4.45, -6.65)[0].toFixed(1)}" y="${(map(-4.45, -6.65)[1] - 0.55 * s).toFixed(1)}" text-anchor="middle" font-size="7.5" font-weight="700" fill="#c8d4e0">VODA</text>`,
+    ].join('');
+  }
+
+  const [dx0, dy0] = map(doorX - 0.48, yRearOut);
+  const [dx1, dy1] = map(doorX + 0.48, yRearIn);
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" class="cad-svg">
+    ${svgDefs('tosrub-l')}
+    <rect width="${W}" height="${H}" fill="#13171d"/>
+    <rect width="${W}" height="${H}" fill="url(#grid-tosrub-l)"/>
+    <text x="16" y="24" font-size="13.5" font-weight="700" fill="#e6ecf2">PŮDORYS DOLNÍHO PATRA — ${spec.name}</text>
+    <text x="16" y="40" font-size="10.5" fill="#92a0b0">Měřítko 1:${spec.scaleDenom} · Ubikace · strojovna (agregát) · filtrovna · WC · schod z týlu · světlá ${fmtM(hLower)} m</text>
+    <text x="16" y="54" font-size="10" fill="#d9a441">Pod bojovým patrem · založen pod terénem · spodek stropu na korunách dolních stěn</text>
+    <path d="${outerPath} ${roomPath}" fill="url(#hatch-tosrub-l)" fill-rule="evenodd" stroke="#c5d0dc" stroke-width="1.6"/>
+    <path d="${roomPath}" fill="#181e27" stroke="#9aa8b8" stroke-width="1.2"/>
+    <rect x="${dx0.toFixed(1)}" y="${dy1.toFixed(1)}" width="${(dx1 - dx0).toFixed(1)}" height="${(dy0 - dy1).toFixed(1)}" fill="#181e27" stroke="#c5d0dc" stroke-width="1.1"/>
+    ${partitions}
+    ${equipSvg}
+    ${stair}
+    ${dimLineH(cx + xLeftEar * s, cx + xRightEar * s, 68, `celková šířka ${fmtDual(wEars, spec)}`, cyFront, '#d9a441')}
+    ${dimLineV(W - 46, cyFront - yRearOut * s, cyFront - yFrontIn * s, `dolní patro ${fmtM(hLower)} m`, cx + xRightEar * s, '#6b9ac4')}
+    ${dimLineV(38, cyFront - yFrontIn * s, cyFront - yRearIn * s, `interiér ${fmtM(Math.abs(yFrontIn - yRearIn))} m`, cx + xLeftEar * s, '#d9a441')}
+    <text x="${W / 2}" y="${H - 16}" text-anchor="middle" font-size="10" fill="#92a0b0">Čelo ↑ (+Y nepřítel) · Vchod a schod z týlu (dole) · Příčky 0,40 m · Diamantové příkopy ${fmtM(ditchW)} m</text>
+  </svg>`;
+}
+
 export function renderTOSrubSection1SVG(spec) {
   const W = 780, H = 430;
   const s = Math.min(24, 530 / (spec.dimsM.wEars + 4));
