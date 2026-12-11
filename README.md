@@ -73,7 +73,11 @@ Otevřená databáze pevnostních objektů meziválečného československého o
 
 ## Podpořte vývoj
 
-Projekt je nekomerční, běží na dobrovolnictví. Pokud ti generátor nebo databáze pomáhají, můžeš vývoj podpořit dobrovolným příspěvkem **100 Kč** — QR platbou (`web/podpora-qr.jpg`) nebo převodem na **Air Bank 3301332010/3030** (zpráva pro příjemce `ROP2STL`). Příspěvky pokrývají provoz serveru, pořizování plánových podkladů a další vývoj. Děkuje Vilém Kužel.
+Dobrovolný příspěvek 100 Kč (nebo jiná libovolná částka podle vlastního uvážení) na vývoj ŘOP2STL – stačí naskenovat QR kód ([`web/podpora-qr.jpg`](web/podpora-qr.jpg)), nebo poslat ručně:
+
+Air Bank 3301332010/3030  ·  zpráva pro příjemce: `ROP2STL`
+
+Příspěvky jdou na provoz serveru, tokeny pro AI a kafe pro mě — děkuje Vilém Kužel.
 
 ## Architektura a struktura repozitáře
 

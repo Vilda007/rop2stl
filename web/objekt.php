@@ -363,10 +363,9 @@ $jUrl   = rop_json_str($ogUrl);
         <div class="podpora">
           <img src="podpora-qr.jpg" alt="QR platba — podpora vývoje ŘOP2STL (100 Kč, Air Bank)" width="150" height="177" loading="lazy">
           <div>
-            <strong>Líbí se ti generátor? Podpoř jeho vývoj.</strong>
-            <p>Dobrovolný příspěvek 100 Kč na vývoj ŘOP2STL stačí naskenovat QR kódem, nebo poslat ručně:</p>
+            <p>Dobrovolný příspěvek 100 Kč (nebo jiná libovolná částka podle vlastního uvážení) na vývoj ŘOP2STL – stačí naskenovat QR kód, nebo poslat ručně:</p>
             <p class="podpora-ucet">Air Bank&nbsp;3301332010/3030 &nbsp;·&nbsp; zpráva pro příjemce: <code>ROP2STL</code></p>
-            <p class="hint">Příspěvky jdou na provoz serveru, licenční poplatky za prameny a další vývoj — děkuje Vilém Kužel.</p>
+            <p class="hint">Příspěvky jdou na provoz serveru, tokeny pro AI a kafe pro mě — děkuje Vilém Kužel.</p>
           </div>
         </div>
       </div>
