@@ -12,7 +12,7 @@ import { computeA180Spec } from '../web/js/geometry/lo37-a.js';
 import { buildA180Model } from '../web/js/mesh/a180-builder.js';
 import { DEFAULT_OPTIONS } from '../web/js/geometry/lo37-a.js';
 
-const fullDet = { embrasureSteps: true, roofPins: true, stairs: true, grenadeChute: true, periscopes: true, lining: true, doorsGrille: false };
+const fullDet = { embrasureSteps: true, roofPins: true, stairs: true, grenadeChute: true, periscopes: true, lining: true, doorsGrille: false, grassMound: true };
 const fullEq = { tables: true, lining: true, crates: true, crew: true, ventilator: true };
 
 let passAll = 0, failAll = 0;
@@ -28,7 +28,7 @@ function watertightBad(parts) {
   return bad;
 }
 
-// LEGO test: srovná build bez/za lego; studů musí být dost a vybavení nesmí zůstat
+// LEGO test: srovná build bez/za lego; kontroluje podlahu, spoj korpus↔střecha, spoj střecha↔tráva i výstupky na trávě!
 function checkLego(label, args, computeFn, buildFn) {
   try {
     const plain = buildFn(computeFn(args)).parts || {};
@@ -36,16 +36,33 @@ function checkLego(label, args, computeFn, buildFn) {
     const bad = watertightBad(lego);
     if (bad.length) { failAll++; console.log(`✗ ${label} — NE watertight: ${bad.join(', ')}`); return; }
     const exterior = args.mode === 'exterior';
+    const isCorrugatedC = args.roofType === 'plech';
+    const dg = lego.grass && plain.grass ? (tri(lego.grass.mesh) - tri(plain.grass.mesh)) : 0;
     if (!exterior) {
       const dk = tri(lego.korpus && lego.korpus.mesh) - tri(plain.korpus && plain.korpus.mesh);
-      if (dk < 24) { failAll++; console.log(`✗ ${label} — CHÝBÍ STUDS (Δ korpus = ${dk})`); return; }
+      const tinyScale = (args.scaleDenom || 87) >= 150;
+      if (!tinyScale && dk < 24) { failAll++; console.log(`✗ ${label} — CHYBÍ STUDS na korpusu (Δ korpus = ${dk})`); return; }
       const eqPlain = plain.equipment?.mesh?.faces?.length ?? 0;
       const eqLego = lego.equipment?.mesh?.faces?.length ?? 0;
       const eqLeft = Object.keys(lego).filter((k) => /equipment|vybaven/i.test(k) && eqLego > 0 && tri(lego[k].mesh) >= eqPlain && eqPlain > 0);
       if (eqLeft.length) { failAll++; console.log(`✗ ${label} — VYBAVENÍ NEBYLO SNÍŽENO (${eqLego} ≥ ${eqPlain} tris)`); return; }
-      passAll++; console.log(`✓ ${label} — studs OK (Δ tris ${dk})`); return;
+      if (!isCorrugatedC && lego.grass && dg < 48) {
+        failAll++; console.log(`✗ ${label} — CHYBÍ LEGO spoje/výstupky na trávě (Δ tráva = ${dg})`); return;
+      }
+      const ds = lego.strecha && plain.strecha ? (tri(lego.strecha.mesh) - tri(plain.strecha.mesh)) : 0;
+      if (!isCorrugatedC && lego.strecha && ds < 24) {
+        failAll++; console.log(`✗ ${label} — CHYBÍ LEGO spoje na střeše (Δ střecha = ${ds})`); return;
+      }
+      passAll++; console.log(`✓ ${label} — LEGO OK (Δ korpus ${dk}, Δ střecha ${ds}, Δ tráva ${dg})`); return;
     }
-    passAll++; console.log(`✓ ${label} — exterior (studs jen u interiéru, návrh): wt OK`);
+    if (!isCorrugatedC && lego.grass && dg < 48) {
+      failAll++; console.log(`✗ ${label} — CHYBÍ LEGO spoje/výstupky na trávě v exteriéru (Δ tráva = ${dg})`); return;
+    }
+    const de = lego.exterior && plain.exterior ? (tri(lego.exterior.mesh) - tri(plain.exterior.mesh)) : 0;
+    if (!isCorrugatedC && de < 24) {
+      failAll++; console.log(`✗ ${label} — CHYBÍ LEGO výstupky na střeše v exteriéru (Δ ext = ${de})`); return;
+    }
+    passAll++; console.log(`✓ ${label} — exterior LEGO OK (Δ ext ${de}, Δ tráva ${dg})`);
   } catch (e) {
     failAll++; console.log(`✗ ${label} — EXC ${e.message}`);
   }
@@ -53,10 +70,14 @@ function checkLego(label, args, computeFn, buildFn) {
 
 const DET_EQ = { details: fullDet, equipment: fullEq };
 
-// A-180 (A family)
-for (const mode of ['interior', 'exterior']) {
-  const st = structuredClone(DEFAULT_OPTIONS); st.mode = mode;
-  checkLego(`A-180 ${mode} lego`, st, computeA180Spec, buildA180Model);
+// A-180 (A family: 1:87 + 1:72 + 1:48 minifig + 1:160 + lomený ll/lp)
+for (const scaleDenom of [87, 72, 48, 160]) for (const mode of ['interior', 'exterior']) {
+  const st = structuredClone(DEFAULT_OPTIONS); st.mode = mode; st.scaleDenom = scaleDenom; st.details.grassMound = true;
+  checkLego(`A-180 1:${scaleDenom} ${mode} lego`, st, computeA180Spec, buildA180Model);
+}
+for (const slopeVariant of ['ll', 'lp']) {
+  const st = structuredClone(DEFAULT_OPTIONS); st.mode = 'interior'; st.slopeVariant = slopeVariant; st.details.grassMound = true;
+  checkLego(`A-180 ${slopeVariant} interior lego`, st, computeA180Spec, buildA180Model);
 }
 // LO37 C (2×2)
 for (const subVariant of ['C1', 'C2']) for (const roofType of ['beton', 'plech']) for (const mode of ['interior', 'exterior'])
@@ -76,9 +97,11 @@ for (const vz36Type of ['I', 'II']) for (const mode of ['interior', 'exterior'])
 // Atypy (všechny 4 reálné varianty!)
 for (const atypType of ['A-sikmy', 'A-dvoupatrovy', 'C-180', 'K-pozorovatelna']) for (const mode of ['interior', 'exterior'])
   checkLego(`ATYP-${atypType}-${mode} lego`, { atypType, mode, ...DET_EQ }, computeLO37AtypSpec, buildLO37AtypModel);
-// TO Srub (všechny 3 layouty × odolnosti I/II)
+// TO Srub (všechny 3 layouty × odolnosti I/II + rozdělená patra dolni/horni)
 for (const layout of ['oboustranny', 'levostranny', 'pravostranny']) for (const odolnost of ['I', 'II']) for (const mode of ['interior', 'exterior'])
   checkLego(`TO-${layout}-${odolnost}-${mode} lego`, { layout, odolnost, mode, ...DET_EQ }, computeTOSrubSpec, buildTOSrubModel);
+for (const podlazi of ['dolni', 'horni'])
+  checkLego(`TO-oboustranny-II-${podlazi} lego`, { layout: 'oboustranny', odolnost: 'II', mode: 'interior', podlazi, ...DET_EQ }, computeTOSrubSpec, buildTOSrubModel);
 // TO Tvrz (všechny 4 reálné tvrzové objekty — u zvonu malá šachta bez LEGO podlahy)
 for (const tvrzObject of ['vez-ro', 'del-srub', 'vchodovy']) for (const mode of ['interior', 'exterior'])
   checkLego(`TO-TVRZ-${tvrzObject}-${mode} lego`, { tvrzObject, mode, ...DET_EQ }, computeTOTvrzSpec, buildTOTvrzModel);

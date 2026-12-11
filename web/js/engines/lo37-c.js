@@ -12,13 +12,14 @@
 //     and 4 descending concrete steps leading straight into the firing room (NO armored door, NO roof over stairwell!):
 //       C1 = left entrance stairwell (under bevel), C2 = right entrance stairwell.
 
-import { MeshBuilder, ensureCCW, ensureCW, addLegoFloorTop } from '../geometry/polygon-ops.js?v=202612111520';
+import { MeshBuilder, ensureCCW, ensureCW, addLegoFloorTop, LEGO_H, LEGO_SOCKET_CLEAR_H } from '../geometry/polygon-ops.js?v=202612111800';
 import {
   MATERIAL_COLORS, mergeAll, findSegmentContaining, openingRingOnSegment, centeredRectRing,
   insetPolygonCCW, roundPolygonCorners, addSteppedEmbrasureInsert, addRoundedRoofLoft,
-  addRoofGrassCap, periscopeCutouts, addPeriscopesGeneric, addGunTableAndMG, addSoldier1938, addGenericBottomStamp,
+  addRoofGrassCap, periscopeCutouts, computeRoofLegoStuds, addKorpusTopRimWithJoints, addRoofBottomWithJoints,
+  addPeriscopesGeneric, addGunTableAndMG, addSoldier1938, addGenericBottomStamp,
   fmtM, fmtDual, ptsToPath, svgDefs, dimLineH, dimLineV,
-} from '../mesh/lo-shared.js?v=202612111730';
+} from '../mesh/lo-shared.js?v=202612111800';
 
 export const LO37_C_SWITCHERS = [
   {
@@ -520,6 +521,11 @@ export function buildLO37CModel(spec) {
       concrete.addVerticalWallWithOpenings(outer[i], outer[(i + 1) % outer.length], 0, zWallTop, ops.get(i));
     }
 
+    const pCuts = periscopeCutouts(spec.periscopes, mmPerM, details.periscopes);
+    const roofLegoPts = (!isCorrugated && spec.opts.lego)
+      ? computeRoofLegoStuds(spec.rawBodyOuter, spec.bodyCornerRadii, rRoof, 0.04, 4, mmPerM, pCuts)
+      : [];
+    const roofLegoOpts = (!isCorrugated && spec.opts.lego) ? { lego: true, mmPerM, studPts: roofLegoPts } : null;
     if (isCorrugated) {
       // Flat top cap closing vertical walls + concrete arch gable seal + dark-gray corrugated steel arch!
       concrete.addHorizontalCap(outer, [], hKorpus, true);
@@ -527,8 +533,8 @@ export function buildLO37CModel(spec) {
       addCorrugatedArchRoof(metal, spec, hKorpus);
     } else {
       // Thin 22 cm reinforced concrete roof slab (r = 6 cm)
-      addRoundedRoofLoft(concrete, spec.rawBodyOuter, spec.bodyCornerRadii, zWallTop, hTotal, rRoof, 6, 4);
-      if (details.periscopes && spec.periscopes.length) addPeriscopesGeneric(metal, spec.periscopes, hTotal, details.grassMound);
+      addRoundedRoofLoft(concrete, spec.rawBodyOuter, spec.bodyCornerRadii, zWallTop, hTotal, rRoof, 6, 4, roofLegoOpts);
+      if (details.periscopes && spec.periscopes.length) addPeriscopesGeneric(metal, spec.periscopes, hTotal, details.grassMound, roofLegoOpts);
     }
 
     addEntranceStairwell(concrete, spec, hKorpus);
@@ -549,7 +555,7 @@ export function buildLO37CModel(spec) {
       if (isCorrugated) {
         addArchedTurfCap(grass, spec, hKorpus);
       } else {
-        addRoofGrassCap(grass, spec.rawBodyOuter, spec.bodyCornerRadii, hTotal, rRoof, 0.04, 0.14, 4, periscopeCutouts(spec.periscopes, mmPerM, details.periscopes));
+        addRoofGrassCap(grass, spec.rawBodyOuter, spec.bodyCornerRadii, hTotal, rRoof, 0.04, 0.14, 4, pCuts, roofLegoOpts);
       }
       parts.grass = {
         label: 'Terénní zához (tráva)',
@@ -613,15 +619,12 @@ export function buildLO37CModel(spec) {
     addGenericBottomStamp(korpC, outer, `LO vz. 37 — ${spec.subVariant}`, mmPerM, {
       centerX: 0.05, centerY: -1.25, maxWidthM: 1.95, maxHeightM: 0.90,
     });
+    const effRoofThick = isCorrugated ? Math.max(0.04, (LEGO_H + LEGO_SOCKET_CLEAR_H + 0.65) / mmPerM) : spec.dimsM.hRoof;
     addLegoFloorTop(korpC, ensureCCW(spec.roomPolyCCW), [], hFloor, spec.opts.lego, spec.mmPerM);
-    korpC.addHorizontalCap(outer, [holeRoom], hKorpus, true);
+    const rimLegoPts = addKorpusTopRimWithJoints(korpC, outer, [holeRoom], hKorpus, effRoofThick, spec);
     for (let i = 0; i < outer.length; i++) korpC.addVerticalWallWithOpenings(outer[i], outer[(i + 1) % outer.length], 0, hKorpus, outerOps.get(i));
     for (let i = 0; i < holeRoom.length; i++) korpC.addVerticalWallWithOpenings(holeRoom[i], holeRoom[(i + 1) % holeRoom.length], hFloor, hKorpus, roomOps.get(i));
     addEntranceStairwell(korpC, spec, hKorpus);
-
-    if (details.roofPins) {
-      for (const p of spec.pins.list) korpC.addFrustum(p.x, p.y, spec.pins.r, spec.pins.r * 0.84, hKorpus - 0.02, hKorpus + spec.pins.h, 12);
-    }
 
     // Interior equipment
     const eqMetal = new MeshBuilder(1e-5);
@@ -656,31 +659,22 @@ export function buildLO37CModel(spec) {
     }
 
     // Removable roof: EITHER arched corrugated steel sheet on concrete arch seal OR thin 22 cm concrete slab!
+    const pCuts = periscopeCutouts(spec.periscopes, mmPerM, details.periscopes);
+    const roofLegoPts = (!isCorrugated && spec.opts.lego)
+      ? computeRoofLegoStuds(spec.rawBodyOuter, spec.bodyCornerRadii, rRoof, 0.04, 4, mmPerM, pCuts)
+      : [];
+    const roofLegoOpts = (!isCorrugated && spec.opts.lego) ? { lego: true, mmPerM, studPts: roofLegoPts } : null;
     const roofC = new MeshBuilder(1e-5);
     const roofM = new MeshBuilder(1e-5);
 
     const addRoofBottomWithPins = (targetMb) => {
-      if (details.roofPins) {
-        const holeRingsCW = [];
-        const rHole = spec.pins.r + spec.pins.clearR;
-        const zSock = hKorpus + spec.pins.h + spec.pins.clearH;
-        for (const p of spec.pins.list) {
-          const rc = [];
-          for (let k = 0; k < 12; k++) { const a = (2 * Math.PI * k) / 12; rc.push([p.x + rHole * Math.cos(a), p.y + rHole * Math.sin(a)]); }
-          const rcw = ensureCW(rc);
-          holeRingsCW.push(rcw);
-          for (let k = 0; k < 12; k++) targetMb.addVerticalWall(rcw[k], rcw[(k + 1) % 12], hKorpus, zSock);
-          targetMb.addHorizontalCap(rc, [], zSock, false);
-        }
-        targetMb.addHorizontalCap(outer, holeRingsCW, hKorpus, false);
-      } else {
-        targetMb.addHorizontalCap(outer, [], hKorpus, false);
-      }
+      addRoofBottomWithJoints(targetMb, outer, hKorpus, effRoofThick, spec, rimLegoPts);
     };
 
     if (isCorrugated) {
-      // Base seat ring (4 cm thin flange housing female pin sockets) + concrete arch gable seal + corrugated iron arch!
-      const zSeatTop = hKorpus + 0.04;
+      // Base seat ring (flange housing female pin/LEGO sockets) + concrete arch gable seal + corrugated iron arch!
+      const seatH = rimLegoPts.length > 0 ? effRoofThick : 0.04;
+      const zSeatTop = hKorpus + seatH;
       for (let i = 0; i < outer.length; i++) roofC.addVerticalWall(outer[i], outer[(i + 1) % outer.length], hKorpus, zSeatTop);
       roofC.addHorizontalCap(outer, [], zSeatTop, true);
       addRoofBottomWithPins(roofC);
@@ -689,18 +683,18 @@ export function buildLO37CModel(spec) {
     } else {
       const zFillet = hTotal - rRoof;
       for (let i = 0; i < outer.length; i++) roofC.addVerticalWall(outer[i], outer[(i + 1) % outer.length], hKorpus, zFillet);
-      addRoundedRoofLoft(roofC, spec.rawBodyOuter, spec.bodyCornerRadii, zFillet, hTotal, rRoof, 6, 4);
+      addRoundedRoofLoft(roofC, spec.rawBodyOuter, spec.bodyCornerRadii, zFillet, hTotal, rRoof, 6, 4, roofLegoOpts);
       addRoofBottomWithPins(roofC);
-      if (details.periscopes && spec.periscopes.length) addPeriscopesGeneric(roofM, spec.periscopes, hTotal, details.grassMound);
+      if (details.periscopes && spec.periscopes.length) addPeriscopesGeneric(roofM, spec.periscopes, hTotal, details.grassMound, roofLegoOpts);
     }
 
     let roofGrass = null;
     if (details.grassMound) {
       roofGrass = new MeshBuilder(1e-5);
       if (isCorrugated) {
-        addArchedTurfCap(roofGrass, spec, hKorpus + 0.03);
+        addArchedTurfCap(roofGrass, spec, hKorpus + (rimLegoPts.length > 0 ? effRoofThick - 0.01 : 0.03));
       } else {
-        addRoofGrassCap(roofGrass, spec.rawBodyOuter, spec.bodyCornerRadii, hTotal, rRoof, 0.04, 0.14, 4, periscopeCutouts(spec.periscopes, mmPerM, details.periscopes));
+        addRoofGrassCap(roofGrass, spec.rawBodyOuter, spec.bodyCornerRadii, hTotal, rRoof, 0.04, 0.14, 4, pCuts, roofLegoOpts);
       }
     }
     let mound = null;

@@ -257,7 +257,7 @@ $jUrl   = rop_json_str($ogUrl);
           <label class="check-item"><input type="checkbox" id="det-curb" checked> Zapuštěná obruba záhozu stropu (otevřená vpředu)</label>
           <label class="check-item interior-only"><input type="checkbox" id="det-pins" checked> 4 čepy stropnice (samec/samice)</label>
           <label class="check-item interior-only" id="det-doors-wrap"><input type="checkbox" id="det-doors"> Otočná mříž R238 + dveře R239 (od 1:100 výše)</label>
-          <label class="check-item interior-only" id="lego-studs-wrap"><input type="checkbox" id="lego-studs"> 🧱 LEGO podlahy — výstupky pro mini figurky (vybavení na podlaze se vypne)</label>
+          <label class="check-item" id="lego-studs-wrap"><input type="checkbox" id="lego-studs"> 🧱 LEGO systém — výstupky na podlahách, střeše i trávě + LEGO spoje korpus/střecha/tráva</label>
           <label class="check-item"><input type="checkbox" id="det-grass"> Zához (tráva) na stropu — v obou režimech; s náspem na něj vpředu navazuje</label>
           <label class="check-item"><input type="checkbox" id="det-mound"> Oblý oválný násep před čelem — samostatný díl pro tisk, v obou režimech</label>
           <label class="check-item"><input type="checkbox" id="det-minwall" checked> Ochrana min. tloušťky (N/TT)</label>
@@ -363,7 +363,7 @@ openscad -o a180-h0.stl -D 'scale_denom=87' -D 'provedeni="N"' -D 'part="korpus"
 </footer>
 
 <script type="module">
-  import { initObjectPage } from './js/app-object.js?v=202612111730';
+  import { initObjectPage } from './js/app-object.js?v=202612111800';
   initObjectPage();
 </script>
 </body>

@@ -172,9 +172,52 @@ function pointInTri(px, py, ax, ay, bx, by, cx, cy) {
   return c1 >= -1e-11 && c2 >= -1e-11 && c3 >= -1e-11;
 }
 
+function locallyInside(prev, curr, next, target) {
+  const c = cross2(prev[0], prev[1], curr[0], curr[1], next[0], next[1]);
+  if (c < -1e-11) {
+    // Reflex vertex: interior is outside the exterior wedge
+    return cross2(curr[0], curr[1], target[0], target[1], next[0], next[1]) < 1e-11 ||
+           cross2(prev[0], prev[1], curr[0], curr[1], target[0], target[1]) > -1e-11;
+  }
+  // Convex or collinear vertex: target must be to the left of both prev->curr and curr->next
+  return cross2(prev[0], prev[1], curr[0], curr[1], target[0], target[1]) >= -1e-11 &&
+         cross2(curr[0], curr[1], next[0], next[1], target[0], target[1]) >= -1e-11;
+}
+
+function segsProperlyIntersect(a, b, c, d) {
+  const d1 = cross2(a[0], a[1], b[0], b[1], c[0], c[1]);
+  const d2 = cross2(a[0], a[1], b[0], b[1], d[0], d[1]);
+  const d3 = cross2(c[0], c[1], d[0], d[1], a[0], a[1]);
+  const d4 = cross2(c[0], c[1], d[0], d[1], b[0], b[1]);
+  return ((d1 > 1e-10 && d2 < -1e-10) || (d1 < -1e-10 && d2 > 1e-10)) &&
+         ((d3 > 1e-10 && d4 < -1e-10) || (d3 < -1e-10 && d4 > 1e-10));
+}
+
+function isBridgeClear(outer, oIdx, mPt) {
+  const n = outer.length;
+  const prev = outer[(oIdx - 1 + n) % n];
+  const curr = outer[oIdx];
+  const next = outer[(oIdx + 1) % n];
+  if (!locallyInside(prev, curr, next, mPt)) return false;
+  const l2 = (curr[0] - mPt[0]) ** 2 + (curr[1] - mPt[1]) ** 2;
+  for (let i = 0; i < n; i++) {
+    const a = outer[i], b = outer[(i + 1) % n];
+    const aIsCurr = Math.abs(a[0] - curr[0]) < 1e-10 && Math.abs(a[1] - curr[1]) < 1e-10;
+    const bIsCurr = Math.abs(b[0] - curr[0]) < 1e-10 && Math.abs(b[1] - curr[1]) < 1e-10;
+    // Reject if ANY other vertex (including prev/next!) lies strictly on the interior of segment mPt -> curr!
+    if (!aIsCurr && Math.abs(cross2(mPt[0], mPt[1], curr[0], curr[1], a[0], a[1])) < 1e-10) {
+      const dot = (a[0] - mPt[0]) * (curr[0] - mPt[0]) + (a[1] - mPt[1]) * (curr[1] - mPt[1]);
+      if (dot > 1e-10 && dot < l2 - 1e-10) return false;
+    }
+    if (aIsCurr || bIsCurr) continue;
+    if (segsProperlyIntersect(mPt, curr, a, b)) return false;
+  }
+  return true;
+}
+
 /**
  * Bridge a single CW hole into a CCW outer ring by finding the rightmost hole
- * vertex and a mutually visible outer vertex (Eberly algorithm).
+ * vertex and a mutually visible outer vertex (Eberly algorithm + locallyInside & visibility guard).
  */
 function bridgeHole(outer, hole) {
   // Find rightmost vertex in hole (tie-break by highest y)
@@ -184,7 +227,8 @@ function bridgeHole(outer, hole) {
       hIdx = i;
     }
   }
-  const [mx, my] = hole[hIdx];
+  const mPt = hole[hIdx];
+  const [mx, my] = mPt;
 
   // Shoot horizontal ray +X from M to find closest intersection with outer edges
   let bestX = Infinity;
@@ -192,8 +236,6 @@ function bridgeHole(outer, hole) {
   const n = outer.length;
   for (let i = 0; i < n; i++) {
     const a = outer[i], b = outer[(i + 1) % n];
-    // For CCW outer, a rightward ray escaping interior ONLY crosses edges going UPWARD (a.y <= my < b.y)!
-    // Testing downward edges as well would falsely hit the reverse half of an existing zero-width hole bridge.
     if (a[1] <= my && b[1] > my) {
       const t = (my - a[1]) / (b[1] - a[1]);
       const ix = a[0] + t * (b[0] - a[0]);
@@ -203,54 +245,67 @@ function bridgeHole(outer, hole) {
       }
     }
   }
-  if (bestEdgeIdx === -1) {
-    // Fallback: nearest vertex to the right (or overall nearest)
-    let minD = Infinity, bestV = 0;
-    for (let i = 0; i < n; i++) {
-      const d = Math.hypot(outer[i][0] - mx, outer[i][1] - my);
-      if (d < minD) { minD = d; bestV = i; }
+
+  let chosenIdx = -1;
+  if (bestEdgeIdx !== -1) {
+    const ea = outer[bestEdgeIdx], eb = outer[(bestEdgeIdx + 1) % n];
+    if (Math.abs(ea[1] - my) < 1e-9 && isBridgeClear(outer, bestEdgeIdx, mPt)) {
+      chosenIdx = bestEdgeIdx;
+    } else {
+      const pIdx = Math.abs(ea[0] - eb[0]) < 1e-9
+        ? (Math.abs(ea[1] - my) <= Math.abs(eb[1] - my) ? bestEdgeIdx : (bestEdgeIdx + 1) % n)
+        : (ea[0] > eb[0] ? bestEdgeIdx : (bestEdgeIdx + 1) % n);
+      const [px, py] = outer[pIdx];
+      const ix = bestX, iy = my;
+      chosenIdx = pIdx;
+      let bestAngle = Infinity;
+      let bestDist = Infinity;
+
+      for (let i = 0; i < n; i++) {
+        if (i === pIdx) continue;
+        const prev = outer[(i - 1 + n) % n];
+        const curr = outer[i];
+        const next = outer[(i + 1) % n];
+        if (cross2(prev[0], prev[1], curr[0], curr[1], next[0], next[1]) >= 1e-11) continue;
+        if (curr[0] < mx - 1e-9) continue;
+
+        const areaMIP = cross2(mx, my, ix, iy, px, py);
+        let inside = false;
+        if (areaMIP > 1e-11) {
+          inside = pointInTri(curr[0], curr[1], mx, my, ix, iy, px, py);
+        } else if (areaMIP < -1e-11) {
+          inside = pointInTri(curr[0], curr[1], mx, my, px, py, ix, iy);
+        }
+        if (inside && isBridgeClear(outer, i, mPt)) {
+          const ang = Math.abs(Math.atan2(curr[1] - my, curr[0] - mx));
+          const dist = Math.hypot(curr[0] - mx, curr[1] - my);
+          if (ang < bestAngle - 1e-9 || (Math.abs(ang - bestAngle) <= 1e-9 && dist < bestDist)) {
+            bestAngle = ang;
+            bestDist = dist;
+            chosenIdx = i;
+          }
+        }
+      }
+      if (!isBridgeClear(outer, chosenIdx, mPt)) chosenIdx = -1;
     }
-    return spliceRings(outer, bestV, hole, hIdx);
   }
 
-  const ea = outer[bestEdgeIdx], eb = outer[(bestEdgeIdx + 1) % n];
-  // Candidate visible vertex P = endpoint of edge with larger x (tie-break vertical edges by closer Y)
-  let pIdx = Math.abs(ea[0] - eb[0]) < 1e-9
-    ? (Math.abs(ea[1] - my) <= Math.abs(eb[1] - my) ? bestEdgeIdx : (bestEdgeIdx + 1) % n)
-    : (ea[0] > eb[0] ? bestEdgeIdx : (bestEdgeIdx + 1) % n);
-  const [px, py] = outer[pIdx];
-
-  // Check if any reflex vertex of outer lies strictly inside triangle (M, I, P)
-  const ix = bestX, iy = my;
-  let chosenIdx = pIdx;
-  let bestAngle = Infinity;
-  let bestDist = Infinity;
-
-  for (let i = 0; i < n; i++) {
-    if (i === pIdx) continue;
-    const prev = outer[(i - 1 + n) % n];
-    const curr = outer[i];
-    const next = outer[(i + 1) % n];
-    // Reflex vertex in CCW ring has cross < 0
-    if (cross2(prev[0], prev[1], curr[0], curr[1], next[0], next[1]) >= 1e-11) continue;
-    if (curr[0] < mx - 1e-9) continue;
-
-    // Check if curr is inside triangle (M, I, P)
-    const areaMIP = cross2(mx, my, ix, iy, px, py);
-    let inside = false;
-    if (areaMIP > 1e-11) {
-      inside = pointInTri(curr[0], curr[1], mx, my, ix, iy, px, py);
-    } else if (areaMIP < -1e-11) {
-      inside = pointInTri(curr[0], curr[1], mx, my, px, py, ix, iy);
+  // Exact visibility fallback: pick the closest outer vertex (preferring right of M) with strictly clear, locallyInside bridge!
+  if (chosenIdx === -1) {
+    let bestScore = Infinity;
+    for (let i = 0; i < n; i++) {
+      if (!isBridgeClear(outer, i, mPt)) continue;
+      const d = Math.hypot(outer[i][0] - mx, outer[i][1] - my);
+      const score = outer[i][0] >= mx - 1e-9 ? d : (d + 1e6);
+      if (score < bestScore) { bestScore = score; chosenIdx = i; }
     }
-    if (inside) {
-      const ang = Math.abs(Math.atan2(curr[1] - my, curr[0] - mx));
-      const dist = Math.hypot(curr[0] - mx, curr[1] - my);
-      if (ang < bestAngle - 1e-9 || (Math.abs(ang - bestAngle) <= 1e-9 && dist < bestDist)) {
-        bestAngle = ang;
-        bestDist = dist;
-        chosenIdx = i;
-      }
+  }
+  if (chosenIdx === -1) {
+    let minD = Infinity;
+    chosenIdx = 0;
+    for (let i = 0; i < n; i++) {
+      const d = Math.hypot(outer[i][0] - mx, outer[i][1] - my);
+      if (d < minD) { minD = d; chosenIdx = i; }
     }
   }
   return spliceRings(outer, chosenIdx, hole, hIdx);
@@ -881,10 +936,14 @@ export class MeshBuilder {
 // Pitch 8 mm, stud r 2.4 mm, h 1.7 mm (absolutní mm — nezávislé na mmPerM, aby na ně šli
 // navléknout skuteční LEGO minifigci). Studs se "vaří" (weld) do horní čelo podlahové desky:
 // top face dostane otvor po obvodu studu (hole ring) a stud = boční stěny + čepice bez dna.
-export const LEGO_PITCH = 8;    // rozteč výstupků [mm]
-export const LEGO_R     = 2.4;  // poloměr studu [mm]
-export const LEGO_H     = 1.7;  // výška studu [mm]
-export const LEGO_MARGIN = 4.0; // minimální vzdálenost osy studu od stěny/otvoru [mm]
+export const LEGO_PITCH          = 8;    // rozteč výstupků [mm]
+export const LEGO_R              = 2.4;  // poloměr studu [mm] (Ø 4,8 mm)
+export const LEGO_H              = 1.7;  // výška studu [mm]
+export const LEGO_MARGIN         = 4.0;  // minimální vzdálenost osy podlahového studu od stěny/otvoru [mm]
+export const LEGO_SOCKET_CLEAR_R = 0.16; // radiální tisková vůle pro zásuvku LEGO (Ø 5,12 mm) [mm]
+export const LEGO_SOCKET_CLEAR_H = 0.25; // výšková vůle pro zásuvku LEGO (hloubka 1,95 mm) [mm]
+export const LEGO_RIM_MARGIN     = 2.95; // min. vzdálenost osy studu/zásuvky od hrany koruny zdi/stropu [mm]
+export const LEGO_PLATE_MIN_H    = 3.2;  // standardní tloušťka LEGO plate (zásuvka 1,95 + strop 1,25 mm) [mm]
 
 function _segDist2(px, py, ax, ay, bx, by) {
   const dx = bx - ax, dy = by - ay;
@@ -922,28 +981,50 @@ export function mbAddStud(mb, ringCCW, zBase, h = LEGO_H / 11.49) {
 }
 
 /**
- * Horní čelo podlahové desky, volitelně s LEGO studs (lego=true), jinak klasická cap.
- * studs se vynechávají u stěn a otvorů (LEGO_MARGIN), stud dno = welded na otvor v capě.
+ * Spočítá body 8mm LEGO mřížky přísně uvnitř polygonu `outerCCW` a mimo všechny `holeCWs`,
+ * `excludeCircles` (periskopy, zvony, věž) i volitelný predikát `excludePredicate(x, y)`.
  */
-export function addLegoFloorTop(mb, outerCCW, holeCWs = [], z, lego = false, mmPerM = 1) {
-  if (!lego) { mb.addHorizontalCap(outerCCW, holeCWs, z, true); return; }
-  // Konstanty LEGO jsou v milimetrech FINÁLNÍHO STL (reálné LEGO); mesh pracuje v metrech → převod přes mmPerM
-  const pitch = LEGO_PITCH / mmPerM, r = LEGO_R / mmPerM, h = LEGO_H / mmPerM, margin = LEGO_MARGIN / mmPerM;
+export function computeLegoGridPoints(outerCCW, holeCWs = [], mmPerM = 1, opts = {}) {
+  const pitch = LEGO_PITCH / mmPerM;
+  const marginMm = opts.marginMm != null ? opts.marginMm : LEGO_MARGIN;
+  const margin = marginMm / mmPerM;
+  const margin2 = margin * margin;
+  const phaseX = ((opts.phaseXMm || 0) / mmPerM);
+  const phaseY = ((opts.phaseYMm || 0) / mmPerM);
+  const sockR = (LEGO_R + LEGO_SOCKET_CLEAR_R) / mmPerM;
+  const circPad = sockR + 0.55 / mmPerM;
+  const excludeCircles = Array.isArray(opts.excludeCircles) ? opts.excludeCircles : [];
+  const excludePredicate = typeof opts.excludePredicate === 'function' ? opts.excludePredicate : null;
+  const extraOuterCCWs = Array.isArray(opts.extraOuterCCWs) ? opts.extraOuterCCWs : [];
+
   let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
   for (const [x, y] of outerCCW) {
     if (x < minX) minX = x; if (x > maxX) maxX = x;
     if (y < minY) minY = y; if (y > maxY) maxY = y;
   }
-  const margin2 = margin * margin;
-  const ringsHoleCW = [], ringsSideCCW = [];
-  const x0 = Math.ceil((minX + margin) / pitch) * pitch;
-  const y0 = Math.ceil((minY + margin) / pitch) * pitch;
-  for (let x = x0; x <= maxX - margin; x += pitch) {
-    for (let y = y0; y <= maxY - margin; y += pitch) {
+  const pts = [];
+  const kMinX = Math.ceil((minX + margin - phaseX) / pitch);
+  const kMaxX = Math.floor((maxX - margin - phaseX) / pitch);
+  const kMinY = Math.ceil((minY + margin - phaseY) / pitch);
+  const kMaxY = Math.floor((maxY - margin - phaseY) / pitch);
+
+  for (let kx = kMinX; kx <= kMaxX; kx++) {
+    const x = kx * pitch + phaseX;
+    for (let ky = kMinY; ky <= kMaxY; ky++) {
+      const y = ky * pitch + phaseY;
+      if (excludePredicate && excludePredicate(x, y)) continue;
       if (!_pointInRing(x, y, outerCCW)) continue;
       let ok = true;
       for (let i = 0, j = outerCCW.length - 1; i < outerCCW.length; j = i++) {
         if (_segDist2(x, y, outerCCW[i][0], outerCCW[i][1], outerCCW[j][0], outerCCW[j][1]) < margin2) { ok = false; break; }
+      }
+      if (!ok) continue;
+      for (const eo of extraOuterCCWs) {
+        if (!_pointInRing(x, y, eo)) { ok = false; break; }
+        for (let i = 0, j = eo.length - 1; i < eo.length; j = i++) {
+          if (_segDist2(x, y, eo[i][0], eo[i][1], eo[j][0], eo[j][1]) < margin2) { ok = false; break; }
+        }
+        if (!ok) break;
       }
       if (!ok) continue;
       for (const h of holeCWs) {
@@ -954,11 +1035,98 @@ export function addLegoFloorTop(mb, outerCCW, holeCWs = [], z, lego = false, mmP
         if (!ok) break;
       }
       if (!ok) continue;
-      const ring = legoStudRing(x, y, 12, r);
-      ringsSideCCW.push(ring);
-      ringsHoleCW.push([...ring].reverse());
+      for (const c of excludeCircles) {
+        const minD = (c.r || 0) + circPad;
+        const dx = x - c.x, dy = y - c.y;
+        if (dx * dx + dy * dy < minD * minD) { ok = false; break; }
+      }
+      if (!ok) continue;
+      pts.push([x, y]);
     }
+  }
+  return pts;
+}
+
+/**
+ * Spočítá body LEGO spojů (korpus ↔ střecha / spodní ↔ horní patro) na koruně zdi.
+ * Primárně používá globální 8mm mřížku (0, 0); pokud úzká zeď chytí < 2 body, zkusí
+ * půlkrokové fáze (4 mm) a vybere tu s nejvíce body (stále přesný 8mm rozestup!).
+ */
+export function computeLegoRimPoints(outerCCW, holeCWs = [], mmPerM = 1, opts = {}) {
+  const baseOpts = { marginMm: LEGO_RIM_MARGIN, ...opts };
+  let best = computeLegoGridPoints(outerCCW, holeCWs, mmPerM, baseOpts);
+  if (best.length >= 2) return best;
+  for (const [px, py] of [[LEGO_PITCH / 2, 0], [0, LEGO_PITCH / 2], [LEGO_PITCH / 2, LEGO_PITCH / 2]]) {
+    const cand = computeLegoGridPoints(outerCCW, holeCWs, mmPerM, { ...baseOpts, phaseXMm: px, phaseYMm: py });
+    if (cand.length > best.length) best = cand;
+  }
+  return best;
+}
+
+/**
+ * Bezpečné výšky LEGO studu a zásuvky podle tloušťky stropnice (`hRoofM`),
+ * aby zásuvka nikdy neprotrhla tenký strop (např. LO vz. 37 typ C v malém měřítku).
+ */
+export function computeLegoRimDepths(hRoofM, mmPerM) {
+  const roofMm = hRoofM * mmPerM;
+  const maxSockMm = Math.max(0.65, roofMm - 0.55);
+  const sockHMm = Math.min(LEGO_H + LEGO_SOCKET_CLEAR_H, maxSockMm);
+  const studHMm = Math.max(0.40, Math.min(LEGO_H, sockHMm - LEGO_SOCKET_CLEAR_H));
+  return { studHMm, sockHMm };
+}
+
+/**
+ * Vodotěsná horní vodorovná plocha (nahoru +Z) s přivařenými samčími LEGO výstupky (studs).
+ */
+export function addLegoStudCap(mb, outerCCW, holeCWs = [], z, studPts = [], mmPerM = 1, studHMm = LEGO_H) {
+  if (!studPts || studPts.length === 0) {
+    mb.addHorizontalCap(outerCCW, holeCWs, z, true);
+    return;
+  }
+  const r = LEGO_R / mmPerM;
+  const h = (studHMm != null ? studHMm : LEGO_H) / mmPerM;
+  const ringsHoleCW = [];
+  const ringsSideCCW = [];
+  for (const [x, y] of studPts) {
+    const ring = legoStudRing(x, y, 12, r);
+    ringsSideCCW.push(ring);
+    ringsHoleCW.push([...ring].reverse());
   }
   mb.addHorizontalCap(outerCCW, [...(holeCWs || []), ...ringsHoleCW], z, true);
   for (const ring of ringsSideCCW) mbAddStud(mb, ring, z, h);
+}
+
+/**
+ * Vodotěsná spodní vodorovná plocha (dolů -Z) se zapuštěnými samičími LEGO zásuvkami (sockets),
+ * které přesně zapadnou na samčí LEGO výstupky spodního dílu (tisková vůle +0,16 mm radiálně, +0,25 mm výškově).
+ */
+export function addLegoSocketCap(mb, outerCCW, holeCWs = [], z, socketPts = [], mmPerM = 1, sockHMm = LEGO_H + LEGO_SOCKET_CLEAR_H) {
+  if (!socketPts || socketPts.length === 0) {
+    mb.addHorizontalCap(outerCCW, holeCWs, z, false);
+    return;
+  }
+  const rSock = (LEGO_R + LEGO_SOCKET_CLEAR_R) / mmPerM;
+  const depth = (sockHMm != null ? sockHMm : (LEGO_H + LEGO_SOCKET_CLEAR_H)) / mmPerM;
+  const zTop = z + depth;
+  const sockHoleCWs = [];
+  for (const [x, y] of socketPts) {
+    const rc = legoStudRing(x, y, 12, rSock); // CCW
+    const rcw = ensureCW(rc);
+    sockHoleCWs.push(rcw);
+    for (let k = 0; k < rcw.length; k++) {
+      mb.addVerticalWall(rcw[k], rcw[(k + 1) % rcw.length], z, zTop);
+    }
+    mb.addHorizontalCap(rc, [], zTop, false);
+  }
+  mb.addHorizontalCap(outerCCW, [...(holeCWs || []), ...sockHoleCWs], z, false);
+}
+
+/**
+ * Horní čelo podlahové desky, volitelně s LEGO studs (lego=true), jinak klasická cap.
+ * studs se vynechávají u stěn a otvorů (LEGO_MARGIN), stud dno = welded na otvor v capě.
+ */
+export function addLegoFloorTop(mb, outerCCW, holeCWs = [], z, lego = false, mmPerM = 1) {
+  if (!lego) { mb.addHorizontalCap(outerCCW, holeCWs, z, true); return; }
+  const pts = computeLegoGridPoints(outerCCW, holeCWs, mmPerM, { marginMm: LEGO_MARGIN });
+  addLegoStudCap(mb, outerCCW, holeCWs, z, pts, mmPerM, LEGO_H);
 }

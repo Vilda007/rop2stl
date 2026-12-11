@@ -2,7 +2,11 @@
 // Reuses polygon-ops.js & bottom-stamp.js so every bunker type shares identical visual quality,
 // material colors, 100% manifold guarantees, and crisp CAD styling with A-180.
 
-import { MeshBuilder, ensureCCW, ensureCW } from '../geometry/polygon-ops.js?v=202612111520';
+import {
+  MeshBuilder, ensureCCW, ensureCW,
+  LEGO_PLATE_MIN_H, LEGO_RIM_MARGIN,
+  computeLegoRimPoints, computeLegoRimDepths, addLegoStudCap, addLegoSocketCap,
+} from '../geometry/polygon-ops.js?v=202612111800';
 import { addBottomCapWithStamp } from '../geometry/bottom-stamp.js';
 
 export const MATERIAL_COLORS = {
@@ -225,10 +229,74 @@ export function buildInsetRoundedRing(rawPolyCCW, cornerRadii, ins = 0, arcSegs 
 }
 
 /**
- * Add rounded quarter-circle concrete roof loft on top of any unrounded CCW polygon `rawPoly`
- * + `cornerRadii` from `zWallTop` up to `zTop`.
+ * Compute LEGO grid stud/socket centers on the flat roof/grass plateau (strictly inside grass top ring
+ * and strictly clear of periscope/bell/turret/vent cutouts).
  */
-export function addRoundedRoofLoft(concreteMb, rawPoly, cornerRadii, zWallTop, zTop, rRoof, steps = 8, arcSegs = 4) {
+export function computeRoofLegoStuds(rawPoly, cornerRadii, rRoof, extraInset = 0.08, arcSegs = 4, mmPerM = 11.49, cutouts = [], opts = {}) {
+  const topRing = buildInsetRoundedRing(rawPoly, cornerRadii, rRoof + extraInset + 0.22, arcSegs);
+  return computeLegoRimPoints(topRing, [], mmPerM, { marginMm: LEGO_RIM_MARGIN, excludeCircles: cutouts, ...opts });
+}
+
+/**
+ * Add korpus top rim cap (hKorpus) with EITHER welded LEGO studs (when lego=true and rim studs fit)
+ * OR traditional 4 alignment frustum pins (details.roofPins). Returns the exact LEGO stud points used.
+ */
+export function addKorpusTopRimWithJoints(korpC, outerCCW, holeCWs, hKorpus, hRoof, spec, pins = spec.pins, rimOpts = {}) {
+  const { lego, details } = spec.opts;
+  const mmPerM = spec.mmPerM;
+  const rimPts = lego ? computeLegoRimPoints(outerCCW, holeCWs, mmPerM, rimOpts) : [];
+  if (rimPts.length > 0) {
+    const { studHMm } = computeLegoRimDepths(hRoof, mmPerM);
+    addLegoStudCap(korpC, outerCCW, holeCWs, hKorpus, rimPts, mmPerM, studHMm);
+    return rimPts;
+  }
+  korpC.addHorizontalCap(outerCCW, holeCWs, hKorpus, true);
+  if (details.roofPins && pins && pins.list) {
+    for (const p of pins.list) {
+      korpC.addFrustum(p.x, p.y, pins.r, pins.r * 0.84, hKorpus - 0.02, hKorpus + pins.h, 12);
+    }
+  }
+  return [];
+}
+
+/**
+ * Add roof underside cap (hKorpus) with EITHER matching recessed female LEGO sockets (when lego=true & rimPts non-empty)
+ * OR traditional 4 female pin sockets (details.roofPins).
+ */
+export function addRoofBottomWithJoints(roofC, outerCCW, hKorpus, hRoof, spec, rimPts = [], pins = spec.pins) {
+  const { lego, details } = spec.opts;
+  const mmPerM = spec.mmPerM;
+  if (lego && rimPts && rimPts.length > 0) {
+    const { sockHMm } = computeLegoRimDepths(hRoof, mmPerM);
+    addLegoSocketCap(roofC, outerCCW, [], hKorpus, rimPts, mmPerM, sockHMm);
+    return;
+  }
+  if (details.roofPins && pins && pins.list) {
+    const holeRingsCW = [];
+    const rHole = pins.r + pins.clearR;
+    const zSock = hKorpus + pins.h + pins.clearH;
+    for (const p of pins.list) {
+      const rc = [];
+      for (let k = 0; k < 12; k++) {
+        const a = (2 * Math.PI * k) / 12;
+        rc.push([p.x + rHole * Math.cos(a), p.y + rHole * Math.sin(a)]);
+      }
+      const rcw = ensureCW(rc);
+      holeRingsCW.push(rcw);
+      for (let k = 0; k < 12; k++) roofC.addVerticalWall(rcw[k], rcw[(k + 1) % 12], hKorpus, zSock);
+      roofC.addHorizontalCap(rc, [], zSock, false);
+    }
+    roofC.addHorizontalCap(outerCCW, holeRingsCW, hKorpus, false);
+  } else {
+    roofC.addHorizontalCap(outerCCW, [], hKorpus, false);
+  }
+}
+
+/**
+ * Add rounded quarter-circle concrete roof loft on top of any unrounded CCW polygon `rawPoly`
+ * + `cornerRadii` from `zWallTop` up to `zTop`. Optional `legoOpts = { lego, mmPerM, studPts }` welds LEGO studs on top!
+ */
+export function addRoundedRoofLoft(concreteMb, rawPoly, cornerRadii, zWallTop, zTop, rRoof, steps = 8, arcSegs = 4, legoOpts = null) {
   const rings = [];
   for (let i = 0; i <= steps; i++) {
     const th = (Math.PI / 2) * (i / steps);
@@ -239,8 +307,14 @@ export function addRoundedRoofLoft(concreteMb, rawPoly, cornerRadii, zWallTop, z
   if (Math.abs(rings[rings.length - 1].z - zTop) > 1e-4) {
     rings[rings.length - 1].z = zTop;
   }
-  concreteMb.addLoft(rings, false, true);
-  return rings[rings.length - 1].pts;
+  const topPts = ensureCCW(rings[rings.length - 1].pts);
+  if (legoOpts && legoOpts.lego && legoOpts.studPts && legoOpts.studPts.length > 0) {
+    concreteMb.addLoft(rings, false, false);
+    addLegoStudCap(concreteMb, topPts, [], zTop, legoOpts.studPts, legoOpts.mmPerM);
+  } else {
+    concreteMb.addLoft(rings, false, true);
+  }
+  return topPts;
 }
 
 function pointInPoly2D(px, py, poly) {
@@ -277,29 +351,31 @@ export function periscopeCutouts(periscopes, mmPerM, enabled = true) {
 }
 
 /**
- * Build a watertight lofted slab (`rings[0] .. rings[last]`) WITH vertical circular through-holes (`cutouts`)
- * so separate printable grass/turf caps slide cleanly over roof periscopes, bells & vents!
+ * Build a watertight lofted slab (`rings[0] .. rings[last]`) WITH optional vertical circular through-holes (`cutouts`)
+ * and optional LEGO female underside sockets + male top studs (`legoOpts = { lego, mmPerM, socketPts, studPts }`).
  */
-export function addLoftedCapWithHoles(mb, rings, cutouts = [], holeSegs = 16) {
-  if (!Array.isArray(cutouts) || cutouts.length === 0) {
-    mb.addLoft(rings, true, true);
-    return;
-  }
+export function addLoftedCapWithHoles(mb, rings, cutouts = [], holeSegs = 16, legoOpts = null) {
   const botRing = ensureCCW(rings[0].pts);
   const topRing = ensureCCW(rings[rings.length - 1].pts);
   const zBot = rings[0].z;
   const zTop = rings[rings.length - 1].z;
 
   const accepted = [];
-  for (const c of cutouts) {
-    if (!c || !(c.r > 0.01)) continue;
-    // Hole must lie strictly inside the smallest (top) plateau ring with safe margin & not overlap prior holes
-    if (!pointInPoly2D(c.x, c.y, topRing)) continue;
-    if (minDistToPolyEdges(c.x, c.y, topRing) <= c.r + 0.025) continue;
-    if (accepted.some(o => Math.hypot(c.x - o.x, c.y - o.y) <= c.r + o.r + 0.025)) continue;
-    accepted.push(c);
+  if (Array.isArray(cutouts)) {
+    for (const c of cutouts) {
+      if (!c || !(c.r > 0.01)) continue;
+      // Hole must lie strictly inside the smallest (top) plateau ring with safe margin & not overlap prior holes
+      if (!pointInPoly2D(c.x, c.y, topRing)) continue;
+      if (minDistToPolyEdges(c.x, c.y, topRing) <= c.r + 0.025) continue;
+      if (accepted.some(o => Math.hypot(c.x - o.x, c.y - o.y) <= c.r + o.r + 0.025)) continue;
+      accepted.push(c);
+    }
   }
-  if (accepted.length === 0) {
+  const hasLego = Boolean(
+    legoOpts && legoOpts.lego &&
+    ((legoOpts.socketPts && legoOpts.socketPts.length > 0) || (legoOpts.studPts && legoOpts.studPts.length > 0))
+  );
+  if (accepted.length === 0 && !hasLego) {
     mb.addLoft(rings, true, true);
     return;
   }
@@ -315,9 +391,18 @@ export function addLoftedCapWithHoles(mb, rings, cutouts = [], holeSegs = 16) {
 
   // Outer beveled side walls only (no solid bottom/top caps yet)
   mb.addLoft(rings, false, false);
-  // Perforated bottom & top horizontal caps
-  mb.addHorizontalCap(botRing, holeRingsCW, zBot, false);
-  mb.addHorizontalCap(topRing, holeRingsCW, zTop, true);
+  // Perforated bottom cap (with optional recessed female LEGO sockets)
+  if (hasLego && legoOpts.socketPts && legoOpts.socketPts.length > 0) {
+    addLegoSocketCap(mb, botRing, holeRingsCW, zBot, legoOpts.socketPts, legoOpts.mmPerM);
+  } else {
+    mb.addHorizontalCap(botRing, holeRingsCW, zBot, false);
+  }
+  // Perforated top cap (with optional welded male LEGO studs)
+  if (hasLego && legoOpts.studPts && legoOpts.studPts.length > 0) {
+    addLegoStudCap(mb, topRing, holeRingsCW, zTop, legoOpts.studPts, legoOpts.mmPerM);
+  } else {
+    mb.addHorizontalCap(topRing, holeRingsCW, zTop, true);
+  }
   // Watertight inner cylinder walls connecting bottom & top hole rings (CW hole -> outward normals into hole!)
   for (const rcw of holeRingsCW) {
     for (let k = 0; k < rcw.length; k++) {
@@ -329,24 +414,41 @@ export function addLoftedCapWithHoles(mb, rings, cutouts = [], holeSegs = 16) {
 /**
  * Add smooth grass turf cap resting on top of the rounded concrete roof!
  * Optional `cutouts` (`[{ x, y, r }, ...]`) carves watertight through-holes for periscopes/bells/vents.
+ * Optional `legoOpts = { lego, mmPerM, studPts }` turns the grass cap into a 3.2mm-min LEGO plate with
+ * underside sockets (snapping onto roof LEGO studs) and top LEGO studs!
  */
-export function addRoofGrassCap(grassMb, rawPoly, cornerRadii, zTop, rRoof, extraInset = 0.08, rise = 0.14, arcSegs = 4, cutouts = []) {
+export function addRoofGrassCap(grassMb, rawPoly, cornerRadii, zTop, rRoof, extraInset = 0.08, rise = 0.14, arcSegs = 4, cutouts = [], legoOpts = null) {
+  const isLego = Boolean(legoOpts && legoOpts.lego);
+  const mmPerM = (legoOpts && legoOpts.mmPerM) || 11.49;
+  const zBot = isLego ? zTop : (zTop - 0.01);
+  const effRise = isLego ? Math.max(rise, LEGO_PLATE_MIN_H / mmPerM) : (rise + 0.01);
   const rings = [];
   const layers = 5;
   for (let i = 0; i <= layers; i++) {
     const t = i / layers;
     const ins = rRoof + extraInset + 0.22 * t;
-    const z = (zTop - 0.01) + (rise + 0.01) * Math.sin(t * Math.PI * 0.5);
+    const z = zBot + effRise * Math.sin(t * Math.PI * 0.5);
     rings.push({ z, pts: buildInsetRoundedRing(rawPoly, cornerRadii, ins, arcSegs) });
   }
-  addLoftedCapWithHoles(grassMb, rings, cutouts, 16);
+  let passLego = null;
+  if (isLego) {
+    const pts = legoOpts.studPts != null
+      ? legoOpts.studPts
+      : computeRoofLegoStuds(rawPoly, cornerRadii, rRoof, extraInset, arcSegs, mmPerM, cutouts);
+    passLego = { lego: true, mmPerM, socketPts: pts, studPts: pts };
+  }
+  addLoftedCapWithHoles(grassMb, rings, cutouts, 16, passLego);
 }
 
 /**
  * Add periscope steel tubes R246 with hemispherical mushroom domes.
+ * When `legoOpts = { lego: true, mmPerM }` and `hasGrass`, raises domes above the 3.2mm LEGO grass plate!
  */
-export function addPeriscopesGeneric(metalMb, periscopes, zRoofTop, hasGrass = false) {
-  const topRise = hasGrass ? 0.32 : 0.22;
+export function addPeriscopesGeneric(metalMb, periscopes, zRoofTop, hasGrass = false, legoOpts = null) {
+  let topRise = hasGrass ? 0.32 : 0.22;
+  if (hasGrass && legoOpts && legoOpts.lego && legoOpts.mmPerM) {
+    topRise = Math.max(topRise, (LEGO_PLATE_MIN_H + 1.1) / legoOpts.mmPerM);
+  }
   for (const p of periscopes) {
     const zDomeBase = zRoofTop + topRise;
     metalMb.addCylinder(p.x, p.y, p.r, zRoofTop - 0.10, zDomeBase + 0.01, 16);
