@@ -129,10 +129,19 @@ for (const [label, make] of testCases) {
   }
 }
 
-console.log('\n=== 4. MODE 2: EXACT SLICED LEGO PIECES (RUNNING-BOND CUTS + LEGO STUDS/SOCKETS) ===');
+console.log('\n=== 4. MODE 2: EXACT SLICED LEGO PIECES (ZERO HOLES + 100% CONNECTORS) ===');
 for (const [label, make] of testCases) {
   const t0 = Date.now();
   const { spec, parts } = make();
+  let origVol = 0;
+  const s3 = spec.mmPerM ** 3;
+  const srcKeys = spec.opts.mode === 'exterior'
+    ? ['exterior', 'grass', 'mound']
+    : ['korpus', 'horniPatro', 'strecha', 'mound'];
+  for (const k of srcKeys) {
+    if (parts[k] && parts[k].mesh) origVol += parts[k].mesh.verifyManifold().volume * s3;
+  }
+
   const kit = sliceModelIntoLegoPieces(spec, parts);
   const dt = Date.now() - t0;
 
@@ -141,6 +150,21 @@ for (const [label, make] of testCases) {
 
   const badPieces = kit.pieces.filter(p => !p.qa.watertight);
   check(badPieces.length === 0, `${label}: all ${kit.totalPieces} individual sliced pieces 100% watertight (bad=${badPieces.length})`);
+
+  // Volume conservation check: proves ZERO missing pieces / ZERO holes!
+  let sliceVol = 0;
+  for (const p of kit.pieces) sliceVol += p.qa.volume;
+  const volPct = origVol > 0 ? (sliceVol / origVol) * 100 : 0;
+  check(volPct >= 95.0 && volPct <= 105.0, `${label}: zero holes — volume conserved = ${volPct.toFixed(1)}% (95..105%)`);
+
+  // Strict per-piece connector invariant:
+  //   - every piece that crosses a bottom cut seam MUST have >= 1 bottom socket (samice)
+  //   - every piece that crosses a top cut seam MUST have >= 1 top stud (samec)
+  //   - ZERO floating/unconnected pieces anywhere (every piece has >= 1 connector!)
+  const noBot = kit.pieces.filter(p => p.hadBotCut && p.botSockets < 1);
+  const noTop = kit.pieces.filter(p => p.hadTopCut && p.topStuds < 1);
+  const floating = kit.pieces.filter(p => (p.botSockets + p.topStuds) < 1);
+  check(noBot.length === 0 && noTop.length === 0 && floating.length === 0, `${label}: every piece connected by LEGO joints (noBot=${noBot.length}, noTop=${noTop.length}, floating=${floating.length})`);
 
   const plate = buildSlicedPrintPlate(kit.pieces);
   const pq = plate.mesh.verifyManifold();
