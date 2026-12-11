@@ -876,3 +876,87 @@ export class MeshBuilder {
     };
   }
 }
+
+// ==== LEGO studs — volitelná LEGO podlaha (studs pro minifigky, LEPSO standardní rozměry v mm) ====
+// Pitch 8 mm, stud r 2.4 mm, h 1.7 mm (absolutní mm — nezávislé na mmPerM, aby na ně šli
+// navléknout skuteční LEGO minifigci). Studs se "vaří" (weld) do horní čelo podlahové desky:
+// top face dostane otvor po obvodu studu (hole ring) a stud = boční stěny + čepice bez dna.
+export const LEGO_PITCH = 8;    // rozteč výstupků [mm]
+export const LEGO_R     = 2.4;  // poloměr studu [mm]
+export const LEGO_H     = 1.7;  // výška studu [mm]
+export const LEGO_MARGIN = 4.0; // minimální vzdálenost osy studu od stěny/otvoru [mm]
+
+function _segDist2(px, py, ax, ay, bx, by) {
+  const dx = bx - ax, dy = by - ay;
+  const L2 = dx * dx + dy * dy;
+  let t = L2 > 1e-12 ? ((px - ax) * dx + (py - ay) * dy) / L2 : 0;
+  t = Math.max(0, Math.min(1, t));
+  const qx = ax + t * dx - px, qy = ay + t * dy - py;
+  return qx * qx + qy * qy;
+}
+
+function _pointInRing(px, py, ring) {
+  let inside = false;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const xi = ring[i][0], yi = ring[i][1], xj = ring[j][0], yj = ring[j][1];
+    if (((yi > py) !== (yj > py)) && (px < ((xj - xi) * (py - yi)) / (yj - yi) + xi)) inside = !inside;
+  }
+  return inside;
+}
+
+/** CCW 12gon kruh studu na [x, y]. */
+export function legoStudRing(x, y, segs = 12) {
+  const pts = [];
+  for (let k = 0; k < segs; k++) {
+    const a = (2 * Math.PI * k) / segs;
+    pts.push([x + LEGO_R * Math.cos(a), y + LEGO_R * Math.sin(a)]);
+  }
+  return pts;
+}
+
+/** Přidá jeden stud (bez dna — dno je welded na otvor v top face podlahy). */
+export function mbAddStud(mb, ringCCW, zBase, h = LEGO_H) {
+  for (let i = 0; i < ringCCW.length; i++)
+    mb.addVerticalWall(ringCCW[i], ringCCW[(i + 1) % ringCCW.length], zBase, zBase + h);
+  mb.addHorizontalCap(ringCCW, [], zBase + h, true);
+}
+
+/**
+ * Horní čelo podlahové desky, volitelně s LEGO studs (lego=true), jinak klasická cap.
+ * studs se vynechávají u stěn a otvorů (LEGO_MARGIN), stud dno = welded na otvor v capě.
+ */
+export function addLegoFloorTop(mb, outerCCW, holeCWs = [], z, lego = false) {
+  if (!lego) { mb.addHorizontalCap(outerCCW, holeCWs, z, true); return; }
+  let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+  for (const [x, y] of outerCCW) {
+    if (x < minX) minX = x; if (x > maxX) maxX = x;
+    if (y < minY) minY = y; if (y > maxY) maxY = y;
+  }
+  const margin2 = LEGO_MARGIN * LEGO_MARGIN;
+  const ringsHoleCW = [], ringsSideCCW = [];
+  const x0 = Math.ceil((minX + LEGO_MARGIN) / LEGO_PITCH) * LEGO_PITCH;
+  const y0 = Math.ceil((minY + LEGO_MARGIN) / LEGO_PITCH) * LEGO_PITCH;
+  for (let x = x0; x <= maxX - LEGO_MARGIN; x += LEGO_PITCH) {
+    for (let y = y0; y <= maxY - LEGO_MARGIN; y += LEGO_PITCH) {
+      if (!_pointInRing(x, y, outerCCW)) continue;
+      let ok = true;
+      for (let i = 0, j = outerCCW.length - 1; i < outerCCW.length; j = i++) {
+        if (_segDist2(x, y, outerCCW[i][0], outerCCW[i][1], outerCCW[j][0], outerCCW[j][1]) < margin2) { ok = false; break; }
+      }
+      if (!ok) continue;
+      for (const h of holeCWs) {
+        if (_pointInRing(x, y, h)) { ok = false; break; }
+        for (let i = 0, j = h.length - 1; i < h.length; j = i++) {
+          if (_segDist2(x, y, h[i][0], h[i][1], h[j][0], h[j][1]) < margin2) { ok = false; break; }
+        }
+        if (!ok) break;
+      }
+      if (!ok) continue;
+      const ring = legoStudRing(x, y);
+      ringsSideCCW.push(ring);
+      ringsHoleCW.push([...ring].reverse());
+    }
+  }
+  mb.addHorizontalCap(outerCCW, [...(holeCWs || []), ...ringsHoleCW], z, true);
+  for (const r of ringsSideCCW) mbAddStud(mb, r, z);
+}

@@ -257,6 +257,7 @@ $jUrl   = rop_json_str($ogUrl);
           <label class="check-item"><input type="checkbox" id="det-curb" checked> Zapuštěná obruba záhozu stropu (otevřená vpředu)</label>
           <label class="check-item interior-only"><input type="checkbox" id="det-pins" checked> 4 čepy stropnice (samec/samice)</label>
           <label class="check-item interior-only" id="det-doors-wrap"><input type="checkbox" id="det-doors"> Otočná mříž R238 + dveře R239 (od 1:100 výše)</label>
+          <label class="check-item interior-only" id="lego-studs-wrap"><input type="checkbox" id="lego-studs"> 🧱 LEGO podlahy — výstupky pro mini figurky (vybavení na podlaze se vypne)</label>
           <label class="check-item"><input type="checkbox" id="det-grass"> Zához (tráva) na stropu — v obou režimech; s náspem na něj vpředu navazuje</label>
           <label class="check-item"><input type="checkbox" id="det-mound"> Oblý oválný násep před čelem — samostatný díl pro tisk, v obou režimech</label>
           <label class="check-item"><input type="checkbox" id="det-minwall" checked> Ochrana min. tloušťky (N/TT)</label>
