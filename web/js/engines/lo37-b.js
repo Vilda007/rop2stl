@@ -4,13 +4,13 @@
 //   - B2 = flanking embrasure & ear on LEFT (-X), direct frontal embrasure on RIGHT (+X).
 //   - B1 = exact X-mirror: flanking embrasure & ear on RIGHT (+X), direct frontal embrasure on LEFT (-X).
 
-import { MeshBuilder, ensureCCW, ensureCW, addLegoFloorTop } from '../geometry/polygon-ops.js?v=202612111322';
+import { MeshBuilder, ensureCCW, ensureCW, addLegoFloorTop } from '../geometry/polygon-ops.js?v=202612111520';
 import {
   MATERIAL_COLORS, mergeAll, findSegmentContaining, openingRingOnSegment, centeredRectRing,
   roundPolygonCorners, addSteppedEmbrasureInsert, addRoundedRoofLoft, addRoofGrassCap,
   addPeriscopesGeneric, addGunTableAndMG, addSoldier1938, addGenericBottomStamp,
   fmtM, fmtDual, ptsToPath, svgDefs, dimLineH, dimLineV,
-} from '../mesh/lo-shared.js?v=202612111322';
+} from '../mesh/lo-shared.js?v=202612111520';
 
 export const LO37_B_SWITCHERS = [
   {
@@ -452,8 +452,8 @@ export function buildLO37BModel(spec) {
     }
 
     if (!mirrored) addGenericBottomStamp(korpC, outer, stampLabel, mmPerM, { centerX: 0.45, centerY: -1.65, maxWidthM: 3.4, maxHeightM: 1.25 });
-    addLegoFloorTop(korpC, ensureCCW(spec.roomPolyB2), [], hFloor, spec.opts.lego);
-    addLegoFloorTop(korpC, ensureCCW(spec.vestPolyB2), [], hFloor, spec.opts.lego);
+    addLegoFloorTop(korpC, ensureCCW(spec.roomPolyB2), [], hFloor, spec.opts.lego, spec.mmPerM);
+    addLegoFloorTop(korpC, ensureCCW(spec.vestPolyB2), [], hFloor, spec.opts.lego, spec.mmPerM);
     korpC.addHorizontalCap(outer, [holeRoom, holeVest], hKorpus, true);
     for (let i = 0; i < outer.length; i++) korpC.addVerticalWallWithOpenings(outer[i], outer[(i + 1) % outer.length], 0, hKorpus, outerOps.get(i));
     for (let i = 0; i < holeRoom.length; i++) korpC.addVerticalWallWithOpenings(holeRoom[i], holeRoom[(i + 1) % holeRoom.length], hFloor, hKorpus, roomOps.get(i));

@@ -6,13 +6,13 @@
 //   4. vchodovy  — Vchodový objekt dělostřelecké tvrze (typ Bouda K-S 22a Krok, vjezd 3,7 m + překladiště)
 // Primary sources: data/to-dims.json, data/to-prehled.json, data/sources/plany/srub-bouda-krok.jpg
 
-import { MeshBuilder, ensureCCW, ensureCW, addLegoFloorTop } from '../geometry/polygon-ops.js?v=202612111322';
+import { MeshBuilder, ensureCCW, ensureCW, addLegoFloorTop } from '../geometry/polygon-ops.js?v=202612111520';
 import {
   MATERIAL_COLORS, mergeAll, findSegmentContaining, openingRingOnSegment, centeredRectRing,
   roundPolygonCorners, addSteppedEmbrasureInsert, addRoundedRoofLoft,
   addRoofGrassCap, addSoldier1938, addGenericBottomStamp,
   fmtM, fmtDual, ptsToPath, svgDefs, dimLineH, dimLineV,
-} from '../mesh/lo-shared.js?v=202612111322';
+} from '../mesh/lo-shared.js?v=202612111520';
 import { addArmoredBellOrCupola, addWallWithMultiOpenings } from './to-srub.js?v=202612111030';
 
 export const TO_TVRZ_SWITCHERS = [
@@ -705,7 +705,7 @@ function buildVezROModel(spec) {
     addGenericBottomStamp(korpC, outer, `TO Vez RO IV`, mmPerM, {
       centerX: 0, centerY: wellY, maxWidthM: 6.5, maxHeightM: 2.2,
     });
-    addLegoFloorTop(korpC, ensureCCW(spec.roomPolyCCW), [], hFloor, spec.opts.lego);
+    addLegoFloorTop(korpC, ensureCCW(spec.roomPolyCCW), [], hFloor, spec.opts.lego, spec.mmPerM);
     korpC.addHorizontalCap(outer, [holeRoom], hKorpus, true);
     for (let i = 0; i < outer.length; i++) korpC.addVerticalWall(outer[i], outer[(i + 1) % outer.length], 0, hKorpus);
     for (let i = 0; i < holeRoom.length; i++) korpC.addVerticalWall(holeRoom[i], holeRoom[(i + 1) % holeRoom.length], hFloor, hKorpus);
@@ -902,7 +902,7 @@ function buildDelSrubModel(spec) {
     addGenericBottomStamp(korpC, outer, `TO Del. srub IV`, mmPerM, {
       centerX: 0, centerY: -6.60, maxWidthM: 12.0, maxHeightM: 2.5,
     });
-    addLegoFloorTop(korpC, ensureCCW(spec.roomPolyCCW), [], hFloor, spec.opts.lego);
+    addLegoFloorTop(korpC, ensureCCW(spec.roomPolyCCW), [], hFloor, spec.opts.lego, spec.mmPerM);
     korpC.addHorizontalCap(outer, [holeRoom], hKorpus, true);
     for (let i = 0; i < outer.length; i++) addWallWithMultiOpenings(korpC, outer[i], outer[(i + 1) % outer.length], 0, hKorpus, outerOps.get(i));
     for (let i = 0; i < holeRoom.length; i++) addWallWithMultiOpenings(korpC, holeRoom[i], holeRoom[(i + 1) % holeRoom.length], hFloor, hKorpus, roomOps.get(i));
@@ -1127,7 +1127,7 @@ function buildVchodovyModel(spec) {
     addGenericBottomStamp(korpC, outer, `TO Vchodovy IV`, mmPerM, {
       centerX: 0, centerY: -6.80, maxWidthM: 9.0, maxHeightM: 2.2,
     });
-    addLegoFloorTop(korpC, ensureCCW(spec.roomPolyCCW), [], hFloor, spec.opts.lego);
+    addLegoFloorTop(korpC, ensureCCW(spec.roomPolyCCW), [], hFloor, spec.opts.lego, spec.mmPerM);
     korpC.addHorizontalCap(outer, [holeRoom], hKorpus, true);
     for (let i = 0; i < outer.length; i++) addWallWithMultiOpenings(korpC, outer[i], outer[(i + 1) % outer.length], 0, hKorpus, outerOps.get(i));
     for (let i = 0; i < holeRoom.length; i++) addWallWithMultiOpenings(korpC, holeRoom[i], holeRoom[(i + 1) % holeRoom.length], hFloor, hKorpus, roomOps.get(i));

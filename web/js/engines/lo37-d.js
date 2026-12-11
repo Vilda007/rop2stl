@@ -5,13 +5,13 @@
 //     full baffled entrance vestibule (0.65 m R238 + R241A + R239), R244 ventilator, R246 periscope.
 //   - D1 (shield bevel left) / D2 (exact X-mirror, shield bevel right) × N / Z.
 
-import { MeshBuilder, ensureCCW, ensureCW, addLegoFloorTop } from '../geometry/polygon-ops.js?v=202612111322';
+import { MeshBuilder, ensureCCW, ensureCW, addLegoFloorTop } from '../geometry/polygon-ops.js?v=202612111520';
 import {
   MATERIAL_COLORS, mergeAll, findSegmentContaining, openingRingOnSegment, centeredRectRing,
   roundPolygonCorners, addSteppedEmbrasureInsert, addRoundedRoofLoft, addRoofGrassCap,
   addPeriscopesGeneric, addGunTableAndMG, addSoldier1938, addGenericBottomStamp,
   fmtM, fmtDual, ptsToPath, svgDefs, dimLineH, dimLineV,
-} from '../mesh/lo-shared.js?v=202612111322';
+} from '../mesh/lo-shared.js?v=202612111520';
 
 export const LO37_D_SWITCHERS = [
   {
@@ -376,8 +376,8 @@ export function buildLO37DModel(spec) {
     }
 
     if (!mirrored) addGenericBottomStamp(korpC, outer, stampLabel, mmPerM, { centerX: 0.25, centerY: -2.0, maxWidthM: 3.1, maxHeightM: 1.2 });
-    addLegoFloorTop(korpC, ensureCCW(spec.roomPolyD1), [], hFloor, spec.opts.lego);
-    addLegoFloorTop(korpC, ensureCCW(spec.vestPolyD1), [], hFloor, spec.opts.lego);
+    addLegoFloorTop(korpC, ensureCCW(spec.roomPolyD1), [], hFloor, spec.opts.lego, spec.mmPerM);
+    addLegoFloorTop(korpC, ensureCCW(spec.vestPolyD1), [], hFloor, spec.opts.lego, spec.mmPerM);
     korpC.addHorizontalCap(outer, [holeRoom, holeVest], hKorpus, true);
     for (let i = 0; i < outer.length; i++) korpC.addVerticalWallWithOpenings(outer[i], outer[(i + 1) % outer.length], 0, hKorpus, outerOps.get(i));
     for (let i = 0; i < holeRoom.length; i++) korpC.addVerticalWallWithOpenings(holeRoom[i], holeRoom[(i + 1) % holeRoom.length], hFloor, hKorpus, roomOps.get(i));
