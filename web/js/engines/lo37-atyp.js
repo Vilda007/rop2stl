@@ -5,16 +5,16 @@
 //   - [ROPIKY.NET / ZVV Brno] Dvoupatrový (podsklepený) atyp A-180 do strmých svahů (horní bojové patro + suterén se vstupem)
 //   - [KST / ROPIKY.NET] Atypická velitelská pozorovatelna LO (pětiboký objekt se 3 pozorovacími průzory 180° + 2× R246)
 
-import { MeshBuilder, ensureCCW, ensureCW, addLegoFloorTop } from '../geometry/polygon-ops.js?v=202612111322';
+import { MeshBuilder, ensureCCW, ensureCW, addLegoFloorTop } from '../geometry/polygon-ops.js?v=202612111520';
 import { computeA180Spec } from '../geometry/lo37-a.js?v=202612110020';
-import { buildA180Model } from '../mesh/a180-builder.js?v=202612111322';
+import { buildA180Model } from '../mesh/a180-builder.js?v=202612111520';
 import { renderPlanSVG as renderA180PlanSVG, renderSection1SVG as renderA180Sec1SVG, renderSection2SVG as renderA180Sec2SVG } from '../drawings/svg-a180.js?v=202612110020';
 import {
   MATERIAL_COLORS, mergeAll, findSegmentContaining, openingRingOnSegment, centeredRectRing,
   insetPolygonCCW, roundPolygonCorners, addSteppedEmbrasureInsert, addRoundedRoofLoft,
   addRoofGrassCap, addPeriscopesGeneric, addGunTableAndMG, addSoldier1938, addGenericBottomStamp,
   fmtM, fmtDual, ptsToPath, svgDefs, dimLineH, dimLineV,
-} from '../mesh/lo-shared.js?v=202612111322';
+} from '../mesh/lo-shared.js?v=202612111520';
 
 export const LO37_ATYP_SWITCHERS = [
   {
@@ -100,7 +100,7 @@ export function computeLO37AtypSpec(userOpts = {}) {
   if (atypType === 'A-sikmy') {
     const baseSpec = computeA180Spec({
       angleDeg: 180, provedeni, mode, scaleDenom, slopeMode: 'rovny',
-      details, equipment,
+      details, equipment, lego: !!userOpts.lego,
     });
     const slopeRatio = 0.10; // přesně max. 10 % dle výnosu čj. 30.984/1937!
     const slopeRiseM = +(baseSpec.dimsM.wEars * slopeRatio).toFixed(2);
@@ -126,7 +126,7 @@ export function computeLO37AtypSpec(userOpts = {}) {
     const baseSpec = computeA180Spec({
       angleDeg: 180, provedeni, mode, scaleDenom, slopeMode: 'rovny',
       details: { ...details, doorsGrille: false },
-      equipment,
+      equipment, lego: !!userOpts.lego,
     });
     const basementH = 2.20; // spodní suterénní patro (sklad munice + dolní vchod + schodiště)
     const hTotal2 = +(baseSpec.dimsM.hTotal + basementH).toFixed(2);
@@ -557,7 +557,7 @@ function buildCompactAtypModel(spec) {
     addGenericBottomStamp(korpC, outer, `LO vz. 37 — ${atypType}`, mmPerM, {
       centerX: 0, centerY: atypType === 'C-180' ? -1.85 : -1.65, maxWidthM: 2.60, maxHeightM: 1.05,
     });
-    addLegoFloorTop(korpC, ensureCCW(spec.roomPolyCCW), [], hFloor, spec.opts.lego);
+    addLegoFloorTop(korpC, ensureCCW(spec.roomPolyCCW), [], hFloor, spec.opts.lego, spec.mmPerM);
     korpC.addHorizontalCap(outer, [holeRoom], hKorpus, true);
     for (let i = 0; i < outer.length; i++) korpC.addVerticalWallWithOpenings(outer[i], outer[(i + 1) % outer.length], 0, hKorpus, outerOps.get(i));
     for (let i = 0; i < holeRoom.length; i++) korpC.addVerticalWallWithOpenings(holeRoom[i], holeRoom[(i + 1) % holeRoom.length], hFloor, hKorpus, roomOps.get(i));
@@ -595,7 +595,7 @@ function buildCompactAtypModel(spec) {
       eqWood.addBox(+0.44, yRearIn + 0.08, hFloor - 0.005, +0.88, yRearIn + 0.38, hFloor + 0.34);
     }
     if (equipment.crew) {
-      for (const p of spec.crew.positions) addSoldier1938(eqCrew, p.x, p.y, p.facing, hFloor, p.pose);
+      if (!spec.opts.lego) for (const p of spec.crew.positions) addSoldier1938(eqCrew, p.x, p.y, p.facing, hFloor, p.pose);
     }
 
     // Removable roof

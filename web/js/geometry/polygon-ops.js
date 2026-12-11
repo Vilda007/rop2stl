@@ -905,17 +905,17 @@ function _pointInRing(px, py, ring) {
 }
 
 /** CCW 12gon kruh studu na [x, y]. */
-export function legoStudRing(x, y, segs = 12) {
+export function legoStudRing(x, y, segs = 12, r = LEGO_R / 11.49) {
   const pts = [];
   for (let k = 0; k < segs; k++) {
     const a = (2 * Math.PI * k) / segs;
-    pts.push([x + LEGO_R * Math.cos(a), y + LEGO_R * Math.sin(a)]);
+    pts.push([x + r * Math.cos(a), y + r * Math.sin(a)]);
   }
   return pts;
 }
 
 /** Přidá jeden stud (bez dna — dno je welded na otvor v top face podlahy). */
-export function mbAddStud(mb, ringCCW, zBase, h = LEGO_H) {
+export function mbAddStud(mb, ringCCW, zBase, h = LEGO_H / 11.49) {
   for (let i = 0; i < ringCCW.length; i++)
     mb.addVerticalWall(ringCCW[i], ringCCW[(i + 1) % ringCCW.length], zBase, zBase + h);
   mb.addHorizontalCap(ringCCW, [], zBase + h, true);
@@ -925,19 +925,21 @@ export function mbAddStud(mb, ringCCW, zBase, h = LEGO_H) {
  * Horní čelo podlahové desky, volitelně s LEGO studs (lego=true), jinak klasická cap.
  * studs se vynechávají u stěn a otvorů (LEGO_MARGIN), stud dno = welded na otvor v capě.
  */
-export function addLegoFloorTop(mb, outerCCW, holeCWs = [], z, lego = false) {
+export function addLegoFloorTop(mb, outerCCW, holeCWs = [], z, lego = false, mmPerM = 1) {
   if (!lego) { mb.addHorizontalCap(outerCCW, holeCWs, z, true); return; }
+  // Konstanty LEGO jsou v milimetrech FINÁLNÍHO STL (reálné LEGO); mesh pracuje v metrech → převod přes mmPerM
+  const pitch = LEGO_PITCH / mmPerM, r = LEGO_R / mmPerM, h = LEGO_H / mmPerM, margin = LEGO_MARGIN / mmPerM;
   let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
   for (const [x, y] of outerCCW) {
     if (x < minX) minX = x; if (x > maxX) maxX = x;
     if (y < minY) minY = y; if (y > maxY) maxY = y;
   }
-  const margin2 = LEGO_MARGIN * LEGO_MARGIN;
+  const margin2 = margin * margin;
   const ringsHoleCW = [], ringsSideCCW = [];
-  const x0 = Math.ceil((minX + LEGO_MARGIN) / LEGO_PITCH) * LEGO_PITCH;
-  const y0 = Math.ceil((minY + LEGO_MARGIN) / LEGO_PITCH) * LEGO_PITCH;
-  for (let x = x0; x <= maxX - LEGO_MARGIN; x += LEGO_PITCH) {
-    for (let y = y0; y <= maxY - LEGO_MARGIN; y += LEGO_PITCH) {
+  const x0 = Math.ceil((minX + margin) / pitch) * pitch;
+  const y0 = Math.ceil((minY + margin) / pitch) * pitch;
+  for (let x = x0; x <= maxX - margin; x += pitch) {
+    for (let y = y0; y <= maxY - margin; y += pitch) {
       if (!_pointInRing(x, y, outerCCW)) continue;
       let ok = true;
       for (let i = 0, j = outerCCW.length - 1; i < outerCCW.length; j = i++) {
@@ -952,11 +954,11 @@ export function addLegoFloorTop(mb, outerCCW, holeCWs = [], z, lego = false) {
         if (!ok) break;
       }
       if (!ok) continue;
-      const ring = legoStudRing(x, y);
+      const ring = legoStudRing(x, y, 12, r);
       ringsSideCCW.push(ring);
       ringsHoleCW.push([...ring].reverse());
     }
   }
   mb.addHorizontalCap(outerCCW, [...(holeCWs || []), ...ringsHoleCW], z, true);
-  for (const r of ringsSideCCW) mbAddStud(mb, r, z);
+  for (const ring of ringsSideCCW) mbAddStud(mb, ring, z, h);
 }
