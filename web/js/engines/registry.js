@@ -31,7 +31,7 @@ import {
 import {
   LO37_ATYP_SWITCHERS, computeLO37AtypSpec, buildLO37AtypModel,
   renderLO37AtypPlanSVG, renderLO37AtypSection1SVG, renderLO37AtypSection2SVG,
-} from './lo37-atyp.js?v=202612112000';
+} from './lo37-atyp.js?v=202612112200';
 
 import {
   TO_SRUB_SWITCHERS, computeTOSrubSpec, buildTOSrubModel,
