@@ -243,10 +243,94 @@ export function addRoundedRoofLoft(concreteMb, rawPoly, cornerRadii, zWallTop, z
   return rings[rings.length - 1].pts;
 }
 
+function pointInPoly2D(px, py, poly) {
+  let inside = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const xi = poly[i][0], yi = poly[i][1], xj = poly[j][0], yj = poly[j][1];
+    if (((yi > py) !== (yj > py)) && (px < ((xj - xi) * (py - yi)) / (yj - yi + 1e-15) + xi)) {
+      inside = !inside;
+    }
+  }
+  return inside;
+}
+
+function minDistToPolyEdges(px, py, poly) {
+  let best = Infinity;
+  for (let i = 0; i < poly.length; i++) {
+    const a = poly[i], b = poly[(i + 1) % poly.length];
+    const dx = b[0] - a[0], dy = b[1] - a[1];
+    const l2 = dx * dx + dy * dy;
+    const t = l2 > 1e-12 ? Math.max(0, Math.min(1, ((px - a[0]) * dx + (py - a[1]) * dy) / l2)) : 0;
+    const d = Math.hypot(px - (a[0] + t * dx), py - (a[1] + t * dy));
+    if (d < best) best = d;
+  }
+  return best;
+}
+
+/**
+ * Compute printable through-hole cutouts for R246 periscopes (clears mushroom cap r*1.38 + 0.28 mm radial print tolerance).
+ */
+export function periscopeCutouts(periscopes, mmPerM, enabled = true) {
+  if (!enabled || !Array.isArray(periscopes) || !periscopes.length) return [];
+  const clearM = 0.28 / Math.max(1, mmPerM || 11.5);
+  return periscopes.map(p => ({ x: p.x, y: p.y, r: p.r * 1.38 + clearM }));
+}
+
+/**
+ * Build a watertight lofted slab (`rings[0] .. rings[last]`) WITH vertical circular through-holes (`cutouts`)
+ * so separate printable grass/turf caps slide cleanly over roof periscopes, bells & vents!
+ */
+export function addLoftedCapWithHoles(mb, rings, cutouts = [], holeSegs = 16) {
+  if (!Array.isArray(cutouts) || cutouts.length === 0) {
+    mb.addLoft(rings, true, true);
+    return;
+  }
+  const botRing = ensureCCW(rings[0].pts);
+  const topRing = ensureCCW(rings[rings.length - 1].pts);
+  const zBot = rings[0].z;
+  const zTop = rings[rings.length - 1].z;
+
+  const accepted = [];
+  for (const c of cutouts) {
+    if (!c || !(c.r > 0.01)) continue;
+    // Hole must lie strictly inside the smallest (top) plateau ring with safe margin & not overlap prior holes
+    if (!pointInPoly2D(c.x, c.y, topRing)) continue;
+    if (minDistToPolyEdges(c.x, c.y, topRing) <= c.r + 0.025) continue;
+    if (accepted.some(o => Math.hypot(c.x - o.x, c.y - o.y) <= c.r + o.r + 0.025)) continue;
+    accepted.push(c);
+  }
+  if (accepted.length === 0) {
+    mb.addLoft(rings, true, true);
+    return;
+  }
+
+  const holeRingsCW = accepted.map(c => {
+    const pts = [];
+    for (let k = 0; k < holeSegs; k++) {
+      const a = (2 * Math.PI * k) / holeSegs;
+      pts.push([c.x + c.r * Math.cos(a), c.y + c.r * Math.sin(a)]);
+    }
+    return ensureCW(pts);
+  });
+
+  // Outer beveled side walls only (no solid bottom/top caps yet)
+  mb.addLoft(rings, false, false);
+  // Perforated bottom & top horizontal caps
+  mb.addHorizontalCap(botRing, holeRingsCW, zBot, false);
+  mb.addHorizontalCap(topRing, holeRingsCW, zTop, true);
+  // Watertight inner cylinder walls connecting bottom & top hole rings (CW hole -> outward normals into hole!)
+  for (const rcw of holeRingsCW) {
+    for (let k = 0; k < rcw.length; k++) {
+      mb.addVerticalWall(rcw[k], rcw[(k + 1) % rcw.length], zBot, zTop);
+    }
+  }
+}
+
 /**
  * Add smooth grass turf cap resting on top of the rounded concrete roof!
+ * Optional `cutouts` (`[{ x, y, r }, ...]`) carves watertight through-holes for periscopes/bells/vents.
  */
-export function addRoofGrassCap(grassMb, rawPoly, cornerRadii, zTop, rRoof, extraInset = 0.08, rise = 0.14, arcSegs = 4) {
+export function addRoofGrassCap(grassMb, rawPoly, cornerRadii, zTop, rRoof, extraInset = 0.08, rise = 0.14, arcSegs = 4, cutouts = []) {
   const rings = [];
   const layers = 5;
   for (let i = 0; i <= layers; i++) {
@@ -255,7 +339,7 @@ export function addRoofGrassCap(grassMb, rawPoly, cornerRadii, zTop, rRoof, extr
     const z = (zTop - 0.01) + (rise + 0.01) * Math.sin(t * Math.PI * 0.5);
     rings.push({ z, pts: buildInsetRoundedRing(rawPoly, cornerRadii, ins, arcSegs) });
   }
-  grassMb.addLoft(rings, true, true);
+  addLoftedCapWithHoles(grassMb, rings, cutouts, 16);
 }
 
 /**

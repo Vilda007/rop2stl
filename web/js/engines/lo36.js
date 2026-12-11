@@ -11,7 +11,7 @@ import {
   insetPolygonCCW, roundPolygonCorners, addSteppedEmbrasureInsert, addRoofGrassCap,
   addGunTableAndMG, addSoldier1938, addGenericBottomStamp,
   fmtM, fmtDual, ptsToPath, svgDefs, dimLineH, dimLineV,
-} from '../mesh/lo-shared.js?v=202612111520';
+} from '../mesh/lo-shared.js?v=202612111730';
 
 export const LO36_SWITCHERS = [
   {

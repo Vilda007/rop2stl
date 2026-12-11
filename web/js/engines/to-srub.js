@@ -12,7 +12,7 @@ import {
   insetPolygonCCW, roundPolygonCorners, addSteppedEmbrasureInsert, addRoundedRoofLoft,
   addRoofGrassCap, addSoldier1938, addGenericBottomStamp,
   fmtM, fmtDual, ptsToPath, svgDefs, dimLineH, dimLineV,
-} from '../mesh/lo-shared.js?v=202612111520';
+} from '../mesh/lo-shared.js?v=202612111730';
 
 export const TO_SRUB_SWITCHERS = [
   {
@@ -657,6 +657,16 @@ export function buildTOSrubModel(spec) {
     }
   };
 
+  const roofGrassCutouts = () => {
+    const clearM = 0.25 / Math.max(1, mmPerM);
+    const cuts = bells.map(b => ({ x: b.x, y: b.y, r: b.rOuter + 0.44 + clearM }));
+    if (details.periscopes) {
+      const ventX = hasLeft && hasRight ? [-2.40, +2.40] : [doorX];
+      for (const vx of ventX) cuts.push({ x: vx, y: yRearIn + 0.95, r: 0.30 + clearM });
+    }
+    return cuts;
+  };
+
   const addOverhangs = (concreteMb) => {
     if (hasLeft)  addKrakorecOverhang(concreteMb, xLeftFlank,  -1, yEarBack - 0.08, yFlankRear + 0.08, hKorpus, hTotal, overhangW);
     if (hasRight) addKrakorecOverhang(concreteMb, xRightFlank, +1, yEarBack - 0.08, yFlankRear + 0.08, hKorpus, hTotal, overhangW);
@@ -974,6 +984,7 @@ export function buildTOSrubModel(spec) {
         ...(korpM.faces.length ? [{ key: 'metal', color: MATERIAL_COLORS.metal, positionsMm: korpM.toPositionArray(mmPerM) }] : []),
       ];
       const out = {
+        spec,
         parts: {
           korpus: { label: 'Bojové patro (sazebníky dole, se stropem spodního patra)', mesh: korpBare2, combinedMesh: korpusFull2, qa: korpBare2.verifyManifold(), combinedQa: korpusFull2.verifyManifold(), submeshes: subsKorpus2 },
           strecha: { label: 'Stropnice se zvony (oddělávací)', mesh: roofFull2, qa: roofFull2.verifyManifold(), submeshes: [
@@ -989,7 +1000,7 @@ export function buildTOSrubModel(spec) {
       if (eqSubs2.length) out.parts.equipment = { label: 'Výzbroj bojového patra', mesh: eqOnly2, qa: eqOnly2.verifyManifold(), submeshes: eqSubs2 };
       if (details.grassMound) {
         const grass = new MeshBuilder(1e-5);
-        addRoofGrassCap(grass, spec.rawOuter, spec.cornerRadii, hTotal, rRoof, 0.14, 0.24, 2);
+        addRoofGrassCap(grass, spec.rawOuter, spec.cornerRadii, hTotal, rRoof, 0.14, 0.24, 2, roofGrassCutouts());
         out.parts.grass = { label: 'Terénní zához na stropnici (tráva)', mesh: grass, qa: grass.verifyManifold(), submeshes: [{ key: 'grass', color: MATERIAL_COLORS.grass, positionsMm: grass.toPositionArray(mmPerM) }] };
       }
       return out;
@@ -1008,7 +1019,7 @@ export function buildTOSrubModel(spec) {
     if (eqMetal.faces.length) eqSubs3.push({ key: 'metal', color: MATERIAL_COLORS.metal, positionsMm: eqMetal.toPositionArray(mmPerM) });
     if (eqCrew.faces.length)  eqSubs3.push({ key: 'crew', color: MATERIAL_COLORS.crew, positionsMm: eqCrew.toPositionArray(mmPerM) });
     if (eqSubs3.length) parts3.equipment = { label: 'Technika dolního patra (strojovna, filtrovna, proviant)', mesh: eqOnly3, qa: eqOnly3.verifyManifold(), submeshes: eqSubs3 };
-    return { parts: parts3 };
+    return { spec, parts: parts3 };
   };
 
   if (spec.opts.mode === 'interior' && podlazi !== 'vse') return buildFloorPiece(podlazi);
@@ -1078,7 +1089,7 @@ export function buildTOSrubModel(spec) {
 
     if (details.grassMound) {
       const grass = new MeshBuilder(1e-5);
-      addRoofGrassCap(grass, spec.rawOuter, spec.cornerRadii, hTotal, rRoof, 0.14, 0.24, 2);
+      addRoofGrassCap(grass, spec.rawOuter, spec.cornerRadii, hTotal, rRoof, 0.14, 0.24, 2, roofGrassCutouts());
       parts.grass = {
         label: 'Terénní zához na stropnici (tráva)',
         mesh: grass, qa: grass.verifyManifold(),
@@ -1249,7 +1260,7 @@ export function buildTOSrubModel(spec) {
     let roofGrass = null;
     if (details.grassMound) {
       roofGrass = new MeshBuilder(1e-5);
-      addRoofGrassCap(roofGrass, spec.rawOuter, spec.cornerRadii, hTotal, rRoof, 0.14, 0.24, 2);
+      addRoofGrassCap(roofGrass, spec.rawOuter, spec.cornerRadii, hTotal, rRoof, 0.14, 0.24, 2, roofGrassCutouts());
     }
 
     const korpusBare = mergeAll([korpC, korpM]);

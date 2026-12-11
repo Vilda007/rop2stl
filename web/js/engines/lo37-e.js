@@ -8,9 +8,9 @@ import { MeshBuilder, ensureCCW, ensureCW, addLegoFloorTop } from '../geometry/p
 import {
   MATERIAL_COLORS, mergeAll, findSegmentContaining, openingRingOnSegment, centeredRectRing,
   roundPolygonCorners, addSteppedEmbrasureInsert, addRoundedRoofLoft, addRoofGrassCap,
-  addPeriscopesGeneric, addGunTableAndMG, addSoldier1938, addGenericBottomStamp,
+  periscopeCutouts, addPeriscopesGeneric, addGunTableAndMG, addSoldier1938, addGenericBottomStamp,
   fmtM, fmtDual, ptsToPath, svgDefs, dimLineH, dimLineV,
-} from '../mesh/lo-shared.js?v=202612111520';
+} from '../mesh/lo-shared.js?v=202612111730';
 
 export const LO37_E_SWITCHERS = [
   {
@@ -284,7 +284,7 @@ export function buildLO37EModel(spec) {
     };
     if (details.grassMound) {
       const grass = new MeshBuilder(1e-5);
-      addRoofGrassCap(grass, spec.rawOuter, spec.outerRadii, hTotal, rRoof, 0.08, 0.14, 4);
+      addRoofGrassCap(grass, spec.rawOuter, spec.outerRadii, hTotal, rRoof, 0.08, 0.14, 4, periscopeCutouts(spec.periscopes, mmPerM, details.periscopes));
       parts.grass = { label: 'Terénní zához (tráva)', mesh: grass, qa: grass.verifyManifold(), submeshes: [{ key: 'grass', color: MATERIAL_COLORS.grass, positionsMm: grass.toPositionArray(mmPerM) }] };
     }
     if (details.earthMound) {
@@ -382,7 +382,7 @@ export function buildLO37EModel(spec) {
     if (details.periscopes) addPeriscopesGeneric(roofM, spec.periscopes, hTotal, details.grassMound);
 
     let roofGrass = null;
-    if (details.grassMound) { roofGrass = new MeshBuilder(1e-5); addRoofGrassCap(roofGrass, spec.rawOuter, spec.outerRadii, hTotal, rRoof, 0.08, 0.14, 4); }
+    if (details.grassMound) { roofGrass = new MeshBuilder(1e-5); addRoofGrassCap(roofGrass, spec.rawOuter, spec.outerRadii, hTotal, rRoof, 0.08, 0.14, 4, periscopeCutouts(spec.periscopes, mmPerM, details.periscopes)); }
     let mound = null;
     if (details.earthMound) { mound = new MeshBuilder(1e-5); addTypeESideMounds(mound, spec); }
 

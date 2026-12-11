@@ -12,8 +12,8 @@ import {
   roundPolygonCorners, addSteppedEmbrasureInsert, addRoundedRoofLoft,
   addRoofGrassCap, addSoldier1938, addGenericBottomStamp,
   fmtM, fmtDual, ptsToPath, svgDefs, dimLineH, dimLineV,
-} from '../mesh/lo-shared.js?v=202612111520';
-import { addArmoredBellOrCupola, addWallWithMultiOpenings } from './to-srub.js?v=202612111700';
+} from '../mesh/lo-shared.js?v=202612111730';
+import { addArmoredBellOrCupola, addWallWithMultiOpenings } from './to-srub.js?v=202612111730';
 
 export const TO_TVRZ_SWITCHERS = [
   {
@@ -725,8 +725,14 @@ function buildVezROModel(spec) {
       ],
     };
     if (details.grassMound) {
+      const clearM = 0.25 / Math.max(1, mmPerM);
+      const cuts = [
+        { x: 0, y: wellY, r: 4.12 + clearM },
+        { x: bellPos.x, y: bellPos.y, r: 1.06 + 0.44 + clearM },
+        ...(details.periscopes ? [{ x: -4.80, y: -12.20, r: 0.38 + clearM }] : []),
+      ];
       const grass = new MeshBuilder(1e-5);
-      addRoofGrassCap(grass, spec.rawOuter, spec.cornerRadii, hTotal, rRoof, 0.16, 0.26, 2);
+      addRoofGrassCap(grass, spec.rawOuter, spec.cornerRadii, hTotal, rRoof, 0.16, 0.26, 2, cuts);
       parts.grass = { label: 'Trávník na stropnici', mesh: grass, qa: grass.verifyManifold(), submeshes: [{ key: 'grass', color: MATERIAL_COLORS.grass, positionsMm: grass.toPositionArray(mmPerM) }] };
     }
   } else {
@@ -790,11 +796,21 @@ function buildVezROModel(spec) {
     }
     addArtilleryTurretRO(roofM, roofC, 0, wellY, hTotal, isRaised);
     addArmoredBellOrCupola(roofM, roofC, bellPos.x, bellPos.y, hTotal, { isCupola: false, rOuter: 1.06, hExposed: 1.02 });
+    if (details.periscopes) {
+      roofM.addCylinder(-4.80, -12.20, 0.22, hTotal - 0.10, hTotal + 0.42, 12);
+      roofM.addFrustum(-4.80, -12.20, 0.36, 0.12, hTotal + 0.38, hTotal + 0.56, 12);
+    }
 
     let roofGrass = null;
     if (details.grassMound) {
+      const clearM = 0.25 / Math.max(1, mmPerM);
+      const cuts = [
+        { x: 0, y: wellY, r: 4.12 + clearM },
+        { x: bellPos.x, y: bellPos.y, r: 1.06 + 0.44 + clearM },
+        ...(details.periscopes ? [{ x: -4.80, y: -12.20, r: 0.38 + clearM }] : []),
+      ];
       roofGrass = new MeshBuilder(1e-5);
-      addRoofGrassCap(roofGrass, spec.rawOuter, spec.cornerRadii, hTotal, rRoof, 0.16, 0.26, 2);
+      addRoofGrassCap(roofGrass, spec.rawOuter, spec.cornerRadii, hTotal, rRoof, 0.16, 0.26, 2, cuts);
     }
 
     const equipOnly  = mergeAll([eqM, eqW, eqCrew]);
@@ -902,8 +918,13 @@ function buildDelSrubModel(spec) {
       ],
     };
     if (details.grassMound) {
+      const clearM = 0.25 / Math.max(1, mmPerM);
+      const cuts = [
+        ...bells.map(b => ({ x: b.x, y: b.y, r: b.rOuter + 0.44 + clearM })),
+        ...(details.periscopes ? [-4.0, +4.0].map(vx => ({ x: vx, y: -10.50, r: 0.37 + clearM })) : []),
+      ];
       const grass = new MeshBuilder(1e-5);
-      addRoofGrassCap(grass, spec.rawOuter, spec.cornerRadii, hTotal, rRoof, 0.16, 0.26, 2);
+      addRoofGrassCap(grass, spec.rawOuter, spec.cornerRadii, hTotal, rRoof, 0.16, 0.26, 2, cuts);
       parts.grass = { label: 'Trávník na stropnici', mesh: grass, qa: grass.verifyManifold(), submeshes: [{ key: 'grass', color: MATERIAL_COLORS.grass, positionsMm: grass.toPositionArray(mmPerM) }] };
     }
   } else {
@@ -992,8 +1013,13 @@ function buildDelSrubModel(spec) {
 
     let roofGrass = null;
     if (details.grassMound) {
+      const clearM = 0.25 / Math.max(1, mmPerM);
+      const cuts = [
+        ...bells.map(b => ({ x: b.x, y: b.y, r: b.rOuter + 0.44 + clearM })),
+        ...(details.periscopes ? [-4.0, +4.0].map(vx => ({ x: vx, y: -10.50, r: 0.37 + clearM })) : []),
+      ];
       roofGrass = new MeshBuilder(1e-5);
-      addRoofGrassCap(roofGrass, spec.rawOuter, spec.cornerRadii, hTotal, rRoof, 0.16, 0.26, 2);
+      addRoofGrassCap(roofGrass, spec.rawOuter, spec.cornerRadii, hTotal, rRoof, 0.16, 0.26, 2, cuts);
     }
 
     const korpusBare = mergeAll([korpC, korpM]);
@@ -1116,8 +1142,10 @@ function buildVchodovyModel(spec) {
       ],
     };
     if (details.grassMound) {
+      const clearM = 0.25 / Math.max(1, mmPerM);
+      const cuts = bells.map(b => ({ x: b.x, y: b.y, r: b.rOuter + 0.44 + clearM }));
       const grass = new MeshBuilder(1e-5);
-      addRoofGrassCap(grass, spec.rawOuter, spec.cornerRadii, hTotal, rRoof, 0.16, 0.26, 2);
+      addRoofGrassCap(grass, spec.rawOuter, spec.cornerRadii, hTotal, rRoof, 0.16, 0.26, 2, cuts);
       parts.grass = { label: 'Trávník na stropnici', mesh: grass, qa: grass.verifyManifold(), submeshes: [{ key: 'grass', color: MATERIAL_COLORS.grass, positionsMm: grass.toPositionArray(mmPerM) }] };
     }
   } else {
@@ -1224,8 +1252,10 @@ function buildVchodovyModel(spec) {
 
     let roofGrass = null;
     if (details.grassMound) {
+      const clearM = 0.25 / Math.max(1, mmPerM);
+      const cuts = bells.map(b => ({ x: b.x, y: b.y, r: b.rOuter + 0.44 + clearM }));
       roofGrass = new MeshBuilder(1e-5);
-      addRoofGrassCap(roofGrass, spec.rawOuter, spec.cornerRadii, hTotal, rRoof, 0.16, 0.26, 2);
+      addRoofGrassCap(roofGrass, spec.rawOuter, spec.cornerRadii, hTotal, rRoof, 0.16, 0.26, 2, cuts);
     }
 
     const korpusBare = mergeAll([korpC, korpM]);

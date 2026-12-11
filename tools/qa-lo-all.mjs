@@ -164,5 +164,51 @@ for (const [label, spec] of barrelSpecs) {
   }
 }
 
-console.log(fails === 0 ? `ALL ${total} CONFIGURATIONS (LO vz. 37 C/B/D/E/Atypy + vz. 36 + TO Srub/Tvrze, vč. os hlavně) PASS ✓` : `FAILED: ${fails}/${total}`);
+// 8. Průchozí otvory v dílu trávy/záhozu pro zapnuté periskopy, zvony a věž RO (jinak díl nejde nasadit!)
+function countVerticalHits(mesh, px, py) {
+  let hits = 0;
+  for (const [ia, ib, ic] of mesh.faces) {
+    const a = mesh.verts[ia], b = mesh.verts[ib], c = mesh.verts[ic];
+    const v0x = b[0] - a[0], v0y = b[1] - a[1];
+    const v1x = c[0] - a[0], v1y = c[1] - a[1];
+    const det = v0x * v1y - v0y * v1x;
+    if (Math.abs(det) < 1e-12) continue;
+    const dx = px - a[0], dy = py - a[1];
+    const u = (dx * v1y - dy * v1x) / det;
+    const v = (v0x * dy - v0y * dx) / det;
+    if (u >= -1e-9 && v >= -1e-9 && u + v <= 1 + 1e-9) hits++;
+  }
+  return hits;
+}
+{
+  const holeCases = [
+    ['LO37-B1', () => { const s = computeLO37BSpec({ side: 'B1', bAngle: 90, provedeni: 'N', mode: 'exterior', details: { grassMound: true, periscopes: true } }); const r = buildLO37BModel(s); return { grass: r.parts.grass, pts: s.periscopes.map(p => [-p.x, p.y]) }; }],
+    ['LO37-B2', () => { const s = computeLO37BSpec({ side: 'B2', bAngle: 90, provedeni: 'N', mode: 'exterior', details: { grassMound: true, periscopes: true } }); const r = buildLO37BModel(s); return { grass: r.parts.grass, pts: s.periscopes.map(p => [p.x, p.y]) }; }],
+    ['LO37-C-beton', () => { const s = computeLO37CSpec({ subVariant: 'C1', roofType: 'beton', mode: 'exterior', details: { grassMound: true, periscopes: true } }); const r = buildLO37CModel(s); return { grass: r.parts.grass, pts: s.periscopes.map(p => [p.x, p.y]) }; }],
+    ['LO37-D1', () => { const s = computeLO37DSpec({ side: 'D1', provedeni: 'N', mode: 'exterior', details: { grassMound: true, periscopes: true } }); const r = buildLO37DModel(s); return { grass: r.parts.grass, pts: s.periscopes.map(p => [p.x, p.y]) }; }],
+    ['LO37-D2', () => { const s = computeLO37DSpec({ side: 'D2', provedeni: 'N', mode: 'exterior', details: { grassMound: true, periscopes: true } }); const r = buildLO37DModel(s); return { grass: r.parts.grass, pts: s.periscopes.map(p => [-p.x, p.y]) }; }],
+    ['LO37-E', () => { const s = computeLO37ESpec({ provedeni: 'N', mode: 'exterior', details: { grassMound: true, periscopes: true } }); const r = buildLO37EModel(s); return { grass: r.parts.grass, pts: s.periscopes.map(p => [p.x, p.y]) }; }],
+    ['ATYP-A-sikmy', () => { const s = computeLO37AtypSpec({ atypType: 'A-sikmy', provedeni: 'N', mode: 'exterior', details: { grassMound: true, periscopes: true } }); const r = buildLO37AtypModel(s); return { grass: r.parts.grass, pts: s.periscopes.map(p => [p.x, p.y]) }; }],
+    ['ATYP-C-180', () => { const s = computeLO37AtypSpec({ atypType: 'C-180', mode: 'exterior', details: { grassMound: true, periscopes: true } }); const r = buildLO37AtypModel(s); return { grass: r.parts.grass, pts: s.periscopes.map(p => [p.x, p.y]) }; }],
+    ['ATYP-K-poz', () => { const s = computeLO37AtypSpec({ atypType: 'K-pozorovatelna', mode: 'exterior', details: { grassMound: true, periscopes: true } }); const r = buildLO37AtypModel(s); return { grass: r.parts.grass, pts: s.periscopes.map(p => [p.x, p.y]) }; }],
+    ['TO-SRUB', () => { const s = computeTOSrubSpec({ layout: 'oboustranny', odolnost: 'II', zvony: '2z1k', mode: 'exterior', details: { grassMound: true, periscopes: true } }); const r = buildTOSrubModel(s); return { grass: r.parts.grass, pts: [...s.bells.map(b => [b.x, b.y]), [-2.40, s.coords.yRearIn + 0.95], [2.40, s.coords.yRearIn + 0.95]] }; }],
+    ['TO-TVRZ-vez-ro', () => { const s = computeTOTvrzSpec({ tvrzObject: 'vez-ro', mode: 'exterior', details: { grassMound: true, periscopes: true } }); const r = buildTOTvrzModel(s); return { grass: r.parts.grass, pts: [[0, s.coords.wellY], [s.coords.bellPos.x, s.coords.bellPos.y], [-4.80, -12.20]] }; }],
+    ['TO-TVRZ-del-srub', () => { const s = computeTOTvrzSpec({ tvrzObject: 'del-srub', mode: 'exterior', details: { grassMound: true, periscopes: true } }); const r = buildTOTvrzModel(s); return { grass: r.parts.grass, pts: [...s.bells.map(b => [b.x, b.y]), [-4.0, -10.50], [4.0, -10.50]] }; }],
+    ['TO-TVRZ-vchodovy', () => { const s = computeTOTvrzSpec({ tvrzObject: 'vchodovy', mode: 'exterior', details: { grassMound: true, periscopes: true } }); const r = buildTOTvrzModel(s); return { grass: r.parts.grass, pts: s.bells.map(b => [b.x, b.y]) }; }],
+  ];
+  for (const [label, fn] of holeCases) {
+    total++;
+    const { grass, pts } = fn();
+    const qa = grass.qa;
+    const bad = pts.filter(([x, y]) => countVerticalHits(grass.mesh, x, y) !== 0);
+    if (qa.watertight && bad.length === 0 && pts.length > 0) {
+      console.log(`  ✓ ${label} tráva s otvory: vodotěsná, všech ${pts.length} otvorů průchozích`);
+    } else {
+      fails++;
+      console.log(`FAIL ${label} tráva s otvory: wt=${qa.watertight} (bnd=${qa.boundaryEdges}, nm=${qa.nonManifoldEdges}), uzavřených=${bad.length}/${pts.length}`);
+    }
+  }
+}
+
+console.log(fails === 0 ? `ALL ${total} CONFIGURATIONS (LO vz. 37 C/B/D/E/Atypy + vz. 36 + TO Srub/Tvrze, vč. os hlavně a otvorů v trávě) PASS ✓` : `FAILED: ${fails}/${total}`);
 process.exit(fails === 0 ? 0 : 1);

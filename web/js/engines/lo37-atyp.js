@@ -7,14 +7,14 @@
 
 import { MeshBuilder, ensureCCW, ensureCW, addLegoFloorTop } from '../geometry/polygon-ops.js?v=202612111520';
 import { computeA180Spec } from '../geometry/lo37-a.js?v=202612110020';
-import { buildA180Model } from '../mesh/a180-builder.js?v=202612111520';
+import { buildA180Model } from '../mesh/a180-builder.js?v=202612111730';
 import { renderPlanSVG as renderA180PlanSVG, renderSection1SVG as renderA180Sec1SVG, renderSection2SVG as renderA180Sec2SVG } from '../drawings/svg-a180.js?v=202612110020';
 import {
   MATERIAL_COLORS, mergeAll, findSegmentContaining, openingRingOnSegment, centeredRectRing,
   insetPolygonCCW, roundPolygonCorners, addSteppedEmbrasureInsert, addRoundedRoofLoft,
-  addRoofGrassCap, addPeriscopesGeneric, addGunTableAndMG, addSoldier1938, addGenericBottomStamp,
+  addRoofGrassCap, periscopeCutouts, addPeriscopesGeneric, addGunTableAndMG, addSoldier1938, addGenericBottomStamp,
   fmtM, fmtDual, ptsToPath, svgDefs, dimLineH, dimLineV,
-} from '../mesh/lo-shared.js?v=202612111520';
+} from '../mesh/lo-shared.js?v=202612111730';
 
 export const LO37_ATYP_SWITCHERS = [
   {
@@ -523,7 +523,7 @@ function buildCompactAtypModel(spec) {
 
     if (details.grassMound) {
       const grass = new MeshBuilder(1e-5);
-      addRoofGrassCap(grass, spec.rawBodyOuter, spec.bodyCornerRadii, hTotal, rRoof, 0.06, 0.14, 3);
+      addRoofGrassCap(grass, spec.rawBodyOuter, spec.bodyCornerRadii, hTotal, rRoof, 0.06, 0.14, 3, periscopeCutouts(spec.periscopes, mmPerM, details.periscopes));
       parts.grass = {
         label: 'Terénní zához (tráva)',
         mesh: grass, qa: grass.verifyManifold(),
@@ -641,7 +641,7 @@ function buildCompactAtypModel(spec) {
     let roofGrass = null;
     if (details.grassMound) {
       roofGrass = new MeshBuilder(1e-5);
-      addRoofGrassCap(roofGrass, spec.rawBodyOuter, spec.bodyCornerRadii, hTotal, rRoof, 0.06, 0.14, 3);
+      addRoofGrassCap(roofGrass, spec.rawBodyOuter, spec.bodyCornerRadii, hTotal, rRoof, 0.06, 0.14, 3, periscopeCutouts(spec.periscopes, mmPerM, details.periscopes));
     }
 
     const korpusBare = mergeAll([korpC, korpM]);
