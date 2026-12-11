@@ -181,11 +181,12 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
         title = spec.name;
         const gi = spec.gradeInfo;
         subtitle = `Těžké opevnění ČSR · ${spec.layoutLabel} · odolnost ${gi.label} (proti ${gi.against}) · ${spec.bellLabel}`;
-        desc = `Samostatný železobetonový pěchotní srub (${spec.layoutLabel}) v ${gi.label} odolnosti ŘOP (čelo ${fmtM(m.tFront)} m, boky ${fmtM(m.tSide)} m, stropnice ${fmtM(m.hRoof)} m, pancíře ${gi.armorMm}, cca ${gi.concreteM3} m³ betonu). Aktivní křídla nesou 4cm protitankový kanón vz. 36 (L1) a dvojče těžkých kulometů TK vz. 37 chráněné bočními uchy, železobetonovým krakorcem (+${fmtM(m.overhangW)} m) a diamantovým příkopem (${fmtM(m.ditchW)} m); stropnici doplňuje sestava ${spec.bellLabel}.`;
+        desc = `Dvoupatrový samostatný železobetonový pěchotní srub (${spec.layoutLabel}) v ${gi.label} odolnosti ŘOP: bojové patro (čelo ${fmtM(m.tFront)} m, stropnice ${fmtM(m.hRoof)} m, pancíře ${gi.armorMm}, cca ${gi.concreteM3} m³ betonu) se střeleckými místnostmi pro 4cm protitankový kanón vz. 36 (L1) a dvojčate těžkých kulometů TK vz. 37, kryté bočními uchy, železobetonovým krakorcem (+${fmtM(m.overhangW)} m) a diamantovým příkopem (${fmtM(m.ditchW)} m); pod terénem dolní patro — ubikace, strojovna, filtrovna a studna — přístup do vchodu a šachtu ke zvonům. Stropnici doplňuje sestava ${spec.bellLabel}.`;
         tags = ['TO', `Odolnost ${spec.odolnost}`, spec.layoutLabel, spec.bellLabel, 'L1 + TK vz. 37'];
         specs = [
           { k: 'Odolnost ŘOP', v: `${gi.label} (proti ${gi.against} · pancíř ${gi.armorMm})` },
-          { k: 'Rozměry (š × h × v)', v: `${fmtM(m.wEars)} × ${fmtM(m.dTotal)} × ${fmtM(m.hTotal)} m (+ zvony)` },
+          { k: 'Rozměry (nad terénem)', v: `${fmtM(m.wEars)} × ${fmtM(m.dTotal)} × ${fmtM(m.hTotal)} m (+ zvony 1,02 m)` },
+          { k: 'Dvě podlaží', v: `bojové ${fmtM(m.hInt)} m · dolní ${fmtM(m.hLower)} m pod terénem (strop ${fmtM(m.tSlabLow)} m, základová deska 0,50 m)` },
           { k: 'Stěny / stropnice', v: `čelo ${fmtM(m.tFront)} · boky ${fmtM(m.tSide)} · týl ${fmtM(m.tRear)} · strop ${fmtM(m.hRoof)} m` },
           { k: 'Pancéřové prvky', v: `${spec.bellLabel} · krakorec +${fmtM(m.overhangW)} m · příkop ${fmtM(m.ditchW)} m` },
         ];
