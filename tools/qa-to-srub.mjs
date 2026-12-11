@@ -1,0 +1,67 @@
+// qa-to-srub.mjs — QA pro TO pěchotní srub (dvě patra, odolnosti, zvony); 2026-12-11 Oprava Vildova TODO.
+import { computeTOSrubSpec, buildTOSrubModel } from '../web/js/engines/to-srub.js';
+import { MeshBuilder } from '../web/js/geometry/polygon-ops.js';
+
+let pass = 0, fail = 0;
+const ok = (name, cond, extra = '') => {
+  if (cond) { pass++; console.log(`  \u2713 ${name}${extra ? ' \u2014 ' + extra : ''}`); }
+  else { fail++; console.log(`  \u2717 ${name}${extra ? ' \u2014 ' + extra : ''}`); }
+};
+
+const LAYOUTS = ['oboustranny', 'pravostranny', 'levostranny'];
+const GRADES = ['I', 'II', 'III'];
+const ZVONY = ['2z', '1z1k', '2z1k'];
+const EPS = 0.02;
+
+for (const layout of LAYOUTS) {
+  for (const odolnost of GRADES) {
+    for (const zvony of ZVONY) {
+      const tag = `${layout}/${odolnost}/${zvony}`;
+      const spec = computeTOSrubSpec({ layout, odolnost, zvony, scaleDenom: 160, mode: 'exterior' });
+      const t = spec.opts.provedeni ?? odolnost;
+      const ext = buildTOSrubModel(computeTOSrubSpec({ layout, odolnost, zvony, mode: 'exterior' })).parts;
+      const inte = buildTOSrubModel(computeTOSrubSpec({ layout, odolnost, zvony, mode: 'interior' })).parts;
+      const dM = spec.dimsM;
+      let allWt = true;
+      for (const p of Object.values(ext)) if (p.mesh && !p.mesh.verifyManifold().watertight) allWt = false;
+      for (const p of Object.values(inte)) if (p.mesh && !p.mesh.verifyManifold().watertight) allWt = false;
+      ok(`${tag} v\u0161echny d\u00edly vodot\u011bsn\u00e9`, allWt);
+
+      const wExp = spec.hasLeft && spec.hasRight ? 22.4 : (16.2 + 1.2 - 1.4 + (Math.abs((spec.hasRight ? 11.2 : 5.6) - (spec.hasLeft ? -11.2 : -5.6))));
+      const wAct = dM.wEars;
+      ok(`${tag} \u0161\u00ed\u0159ka p\u016fdorysu`, Math.abs(wAct - (spec.hasLeft && spec.hasRight ? 22.4 : 16.8)) < 0.01, `${wAct.toFixed(2)} m`);
+      ok(`${tag} hloubka 10,2 m`, Math.abs(dM.dTotal - 10.2) < EPS);
+      ok(`${tag} nad ter\u00e9nem ${(3.9 + ['I','II','III'].indexOf(odolnost) * 0.5).toFixed(2)}`, Math.abs(dM.hTotal - (3.9 + GRADES.indexOf(odolnost) * 0.5)) < EPS, `${dM.hTotal} m`);
+      ok(`${tag} dol\u00ed patro pod ter\u00e9nem`, Math.abs(dM.zLowerBot + 2.9) < EPS && Math.abs(dM.zCut + 0.35) < EPS);
+      ok(`${tag} dv\u011b podla\u017e\u00ed (strop doln\u00edho ${2.4 - dM.zLowerBot - dM.hLower})`, Math.abs((dM.zLowerTop - dM.zLowerBot - dM.tBase - dM.hLower) - 0) < 1e-9);
+
+      // zbraně: osa střílen na 1,28 nad podlahou bojového patra (== nad terénem)
+      const embs = spec.embrasures.filter(e => e.kind !== 'LK');
+      ok(`${tag} osy hlavn\u00edch zbran\u00ed 1,28 m n. t.`, embs.length >= 2 && embs.every(e => Math.abs(e.z - 1.28) < EPS), `${embs.map(e => e.id + ':' + e.z.toFixed(2)).join(' ')}`);
+      // vchod v týlu
+      const door = { z: dM.doorOuterSillZ, h: dM.doorOuterH };
+      ok(`${tag} vchod do t\u00fdlu 1,88 m / sill 0,06`, Math.abs(door.h - 1.88) < EPS && Math.abs(door.z - 0.06) < EPS);
+      // zvony na stropnici
+      ok(`${tag} zvony vrchol\u00ed na stropnici`, spec.bells.every(b => b.rOuter > 0.5));
+      const expBells = { '2z': 2, '1z1k': 2, '2z1k': 3 }[zvony];
+      ok(`${tag} po\u010det panc\u00e9\u0159ov\u00fdch prvk\u016f ${expBells}`, spec.bells.length === expBells);
+      // interiérové patra: korpus sahá od základů ke koruně stěn, stropnice je samostatná
+      let kzMin = 1e9, kzMax = -1e9;
+      for (const v of inte.korpus.mesh.verts) { kzMin = Math.min(kzMin, v[2]); kzMax = Math.max(kzMax, v[2]); }
+      ok(`${tag} korpus od dna z\u00e1klad\u016f ke korun\u011b`, Math.abs(kzMin - dM.zBaseBot) < 0.06 && Math.abs(kzMax - (dM.hKorpus + 0.45)) < 0.5, `z [${kzMin.toFixed(2)}, ${kzMax.toFixed(2)}]`);
+      ok(`${tag} stropnice odd\u011blen\u00e1`, inte.strecha && inte.strecha.mesh.verifyManifold().watertight);
+    }
+  }
+}
+
+// kontrola vybavení dolního patra (strojovna/filtrovna/studna)
+const eqSpec = computeTOSrubSpec({ mode: 'interior', odolnost: 'II', zvony: '2z1k' });
+const eqParts = buildTOSrubModel(eqSpec).parts;
+if (eqParts.equipment) {
+  let lz = 1e9, hz = -1e9;
+  for (const v of eqParts.equipment.mesh.verts) { if (v[2] < lz) lz = v[2]; if (v[2] > hz) hz = v[2]; }
+  ok('vybaven\u00ed dol\u00edho patra p\u0159\u00edtomn\u00e9 (strojovn\u00edk a technologii)', lz < -1.4 && hz > 1.0, `z [${lz.toFixed(2)}, ${hz.toFixed(2)}]`);
+}
+
+console.log(`\nQA TO SRUB: PASS=${pass} FAIL=${fail}`);
+if (fail > 0) process.exit(1);

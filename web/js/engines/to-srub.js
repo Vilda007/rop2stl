@@ -28,7 +28,7 @@ export const TO_SRUB_SWITCHERS = [
     key: 'odolnost',
     label: 'Stupeň odolnosti ŘOP',
     options: [
-      { value: 'I',   label: 'I. stupeň (čelo 1,50 · strop 1,50 m)' },
+      { value: 'I',   label: 'I. stupeň (čelo 1,75 · strop 1,50 m)' },
       { value: 'II',  label: 'II. stupeň (čelo 2,25 · strop 2,00 m)' },
       { value: 'III', label: 'III. stupeň (čelo 2,75 · strop 2,50 m)' },
     ],
@@ -45,9 +45,9 @@ export const TO_SRUB_SWITCHERS = [
 ];
 
 const GRADE_PARAMS = {
-  I:   { label: 'I. stupeň',   against: '210 mm', tFront: 1.50, tFlank: 1.00, tRear: 1.00, hRoof: 1.50, armorMm: '120–150 mm', bellR: 0.96, concreteM3: 950 },
-  II:  { label: 'II. stupeň',  against: '240 mm', tFront: 2.25, tFlank: 1.25, tRear: 1.25, hRoof: 2.00, armorMm: '200 mm',     bellR: 1.03, concreteM3: 1450 },
-  III: { label: 'III. stupeň', against: '300 mm', tFront: 2.75, tFlank: 1.50, tRear: 1.30, hRoof: 2.50, armorMm: '300 mm',     bellR: 1.08, concreteM3: 2050 },
+  I:   { label: 'I. stupeň',   against: '210 mm', tFront: 1.75, tFlank: 1.00, tRear: 1.00, hRoof: 1.50, tLower: 1.25, ditchW: 1.50, rovnanina: 3.00, armorMm: '120–150 mm', bellR: 0.96, concreteM3: 950 },
+  II:  { label: 'II. stupeň',  against: '240 mm', tFront: 2.25, tFlank: 1.00, tRear: 1.00, hRoof: 2.00, tLower: 1.50, ditchW: 1.50, rovnanina: 4.00, armorMm: '200 mm',     bellR: 1.03, concreteM3: 1450 },
+  III: { label: 'III. stupeň', against: '300 mm', tFront: 2.75, tFlank: 1.25, tRear: 1.25, hRoof: 2.50, tLower: 1.75, ditchW: 1.75, rovnanina: 4.00, armorMm: '300 mm',     bellR: 1.08, concreteM3: 2050 },
 };
 
 /**
@@ -224,14 +224,24 @@ export function computeTOSrubSpec(rawOpts = {}) {
   const hasLeft  = (layout === 'oboustranny' || layout === 'levostranny');
   const hasRight = (layout === 'oboustranny' || layout === 'pravostranny');
 
-  const { tFront, tFlank, tRear, hRoof } = g;
-  const hFloor   = 1.60; // Foundation / diamond ditch plinth -> combat floor level
-  const hInt     = 2.40; // Combat floor clear ceiling height (Denkschrift 2,40 m)
-  const hKorpus  = hFloor + hInt; // 4.00 m
-  const hTotal   = hKorpus + hRoof; // 5.50 / 6.00 / 6.50 m
+  const { tFront, tFlank, tRear, hRoof, tLower, ditchW, rovnanina } = g;
+  // Dvoupatrová konstrukce (tabulka odolností bunkry.cz [R-ODOL]: světlé výšky 240/240 cm,
+  // strop dolního patra 50 cm, základová deska 50 cm; stropnice 150/200/250 cm)
+  const tBase    = 0.50;  // základová deska
+  const hLower   = 2.40;  // světlá výška DOLNÍHO patra (ubikace, strojovna, filtrovna, studna)
+  const tSlabLow = 0.50;  // strop dolního patra = podlaha horního (bojového) patra
+  const hInt     = 2.40;  // světlá výška HORNÍHO (bojového) patra
+  const zBaseBot = -(tBase + hLower + tSlabLow); // dno základové desky (-3,40 m; příkop končí na její horní ploše)
+  const zLowerBot = zBaseBot + tBase;            // podlaha dolního patra (-2,90 m)
+  const zLowerTop = 0.00;                        // strop dolního patra / podlaha bojového patra
+  const zCut     = -0.35; // úroveň terénu (charakteristické zalomení stěny těsně nad terénem)
+  const hFloor   = 0.00;  // podlaha bojového patra
+  const hKorpus  = hInt;  // korunní hrana stěn bojového patra
+  const hTotal   = hKorpus + hRoof; // stropnice nad terénem 3,90 / 4,40 / 4,90 m (+1,02 zvon)
   const rRoof    = 0.34;
   const overhangW = 1.25; // Cantilevered krakorec above active firing walls
-  const ditchW    = 1.65; // Diamond ditch width outside active firing walls
+  const ditchRim  = 0.10;  // horní okraj stěny ochranného (diamantového) příkopu
+  const ditchDepth = 3.00; // hloubka od okraje (tabulka: šířka/hloubka 150/310 cm)
 
   // Horizontal coordinates (Y = 0 front wall, -Y rear)
   const xFlankActive = 9.40;
@@ -426,7 +436,8 @@ export function computeTOSrubSpec(rawOpts = {}) {
     dimsM: {
       wEars, wBody, wInt, dTotal, dInt,
       tFront, tSide: tFlank, tRear, hFloor, hInt, hRoof, hKorpus, hTotal, rRoof,
-      doorOuterW, doorOuterH, doorOuterSillZ, overhangW, ditchW,
+      zBaseBot, zLowerBot, zLowerTop, zCut, tBase, tLower, tSlabLow, hLower,
+      doorOuterW, doorOuterH, doorOuterSillZ, overhangW, ditchW, ditchRim, ditchDepth, rovnanina,
     },
     dimsMm: {
       wEars: +(wEars * mmPerM).toFixed(1), wBody: +(wBody * mmPerM).toFixed(1), wInt: +(wInt * mmPerM).toFixed(1),
@@ -434,6 +445,8 @@ export function computeTOSrubSpec(rawOpts = {}) {
       tFront: +(tFront * mmPerM).toFixed(1), tSide: +(tFlank * mmPerM).toFixed(1), tRear: +(tRear * mmPerM).toFixed(1),
       hFloor: +(hFloor * mmPerM).toFixed(1), hInt: +(hInt * mmPerM).toFixed(1), hRoof: +(hRoof * mmPerM).toFixed(1),
       hKorpus: +(hKorpus * mmPerM).toFixed(1), hTotal: +(hTotal * mmPerM).toFixed(1),
+      zBaseBot: +(zBaseBot * mmPerM).toFixed(1), zLowerBot: +(zLowerBot * mmPerM).toFixed(1),
+      zLowerTop: +(zLowerTop * mmPerM).toFixed(1), zCut: +(zCut * mmPerM).toFixed(1),
       doorOuterW: +(doorOuterW * mmPerM).toFixed(1), doorOuterH: +(doorOuterH * mmPerM).toFixed(1),
     },
     coords: {
@@ -499,23 +512,21 @@ function addKrakorecOverhang(concreteMb, xWall, sideSign, y1, y2, zKorpus, zTop,
 /**
  * Watertight recessed concrete diamond ditch (diamantový příkop) directly under an active flank firing wall.
  */
-function addDiamondDitch(concreteMb, xWall, sideSign, y1, y2, hFloor, ditchW) {
+function addDiamondDitch(concreteMb, xWall, sideSign, y1, y2, zFloor, zRim, ditchW) {
   const yMin = Math.min(y1, y2), yMax = Math.max(y1, y2);
   const x0 = Math.min(xWall - sideSign * 0.08, xWall + sideSign * ditchW);
   const x1 = Math.max(xWall - sideSign * 0.08, xWall + sideSign * ditchW);
   const lipT = 0.34;
-  const hLip = hFloor - 0.14;
-  // Solid floor slab at Z = 0 .. 0.32
-  concreteMb.addBox(x0, yMin, 0, x1, yMax, 0.32);
-  // Outer retaining lip wall (slightly inset in Y so corners never weld non-manifold edges with cheek walls)
+  // Dénko příkopu (0,10 m deska) — v interiéru na horní ploše základové desky, v exteriéru u terénu
+  concreteMb.addBox(x0, yMin, zFloor, x1, yMax, zFloor + 0.10);
+  // Obvodová litinová stěna příkopu (1,00 m - tabulka odolností)
   if (sideSign > 0) {
-    concreteMb.addBox(x1 - lipT, yMin + 0.008, 0.28, x1 - 0.004, yMax - 0.008, hLip);
+    concreteMb.addBox(x1 - lipT, yMin + 0.008, zFloor + 0.09, x1 - 0.004, yMax - 0.008, zRim);
   } else {
-    concreteMb.addBox(x0 + 0.004, yMin + 0.008, 0.28, x0 + lipT, yMax - 0.008, hLip);
+    concreteMb.addBox(x0 + 0.004, yMin + 0.008, zFloor + 0.09, x0 + lipT, yMax - 0.008, zRim);
   }
-  // Front and rear cheek walls (inset in X by 0.012 m so zero coincident box edges)
-  concreteMb.addBox(x0 + 0.012, yMax - lipT, 0.28, x1 - 0.012, yMax - 0.004, hLip - 0.006);
-  concreteMb.addBox(x0 + 0.012, yMin + 0.004, 0.28, x1 - 0.012, yMin + lipT, hLip - 0.006);
+  concreteMb.addBox(x0 + 0.012, yMax - lipT, zFloor + 0.08, x1 - 0.012, yMax - 0.004, zRim - 0.006);
+  concreteMb.addBox(x0 + 0.012, yMin + 0.004, zFloor + 0.08, x1 - 0.012, yMin + lipT, zRim - 0.006);
 }
 
 /**
@@ -591,7 +602,8 @@ export function addWallWithMultiOpenings(mb, a, b, zBot, zTop, ops) {
 
 export function buildTOSrubModel(spec) {
   const { mmPerM, hasLeft, hasRight, embrasures, bells, pins, crew } = spec;
-  const { hFloor, hKorpus, hTotal, rRoof, tRear, doorOuterW, doorOuterH, doorOuterSillZ, overhangW, ditchW } = spec.dimsM;
+  const { hFloor, hKorpus, hTotal, rRoof, tRear, doorOuterW, doorOuterH, doorOuterSillZ, overhangW, ditchW,
+          zBaseBot, zLowerBot, zLowerTop, zCut, hLower, tSlabLow } = spec.dimsM;
   const { xLeftFlank, xRightFlank, xInLeft, xInRight, yFrontIn, yRearOut, yRearIn, yEarBack, yFlankRear, doorX } = spec.coords;
   const { details, equipment } = spec.opts;
 
@@ -599,12 +611,13 @@ export function buildTOSrubModel(spec) {
   const parts = {};
 
   const addEntranceApron = (concreteMb, metalMb) => {
-    // Concrete rear entrance steps & protective wing baffle (each tier slightly inset to prevent coincident edges)
-    concreteMb.addBox(doorX - 1.15, yRearOut - 1.35, 0, doorX + 1.15, yRearOut + 0.06, 0.55);
-    concreteMb.addBox(doorX - 1.05, yRearOut - 0.95, 0.50, doorX + 1.05, yRearOut + 0.05, 1.08);
-    concreteMb.addBox(doorX - 0.95, yRearOut - 0.55, 1.02, doorX + 0.95, yRearOut + 0.04, hFloor);
-    // Low protective flank balustrade beside rear steps
-    concreteMb.addBox(doorX + 1.08, yRearOut - 1.33, 0, doorX + 1.45, yRearOut + 0.08, hFloor + 1.15);
+    // Vchodové podestí v týlu: stupně od terénu (zCut) ke křídlu vchodu
+    const { zCut } = spec.dimsM;
+    concreteMb.addBox(doorX - 1.15, yRearOut - 1.35, zCut, doorX + 1.15, yRearOut + 0.06, zCut + 0.20);
+    concreteMb.addBox(doorX - 1.05, yRearOut - 0.95, zCut + 0.19, doorX + 1.05, yRearOut + 0.05, zCut + 0.38);
+    concreteMb.addBox(doorX - 0.95, yRearOut - 0.55, zCut + 0.37, doorX + 0.95, yRearOut + 0.04, doorOuterSillZ + 0.02);
+    // Nízká chránící zídka vedle schodiště
+    concreteMb.addBox(doorX + 1.08, yRearOut - 1.33, zCut, doorX + 1.45, yRearOut + 0.08, doorOuterSillZ + 1.15);
     // Roof exhaust vents & rear gutter detail on concrete/metal
     if (details.periscopes && metalMb) {
       metalMb.addCylinder(doorX - 1.50, yRearOut - 0.04, 0.14, hKorpus - 0.45, hKorpus - 0.15, 10);
@@ -636,8 +649,9 @@ export function buildTOSrubModel(spec) {
   };
 
   const addDitches = (concreteMb) => {
-    if (hasLeft)  addDiamondDitch(concreteMb, xLeftFlank,  -1, yEarBack - 0.10, yFlankRear + 0.10, hFloor, ditchW);
-    if (hasRight) addDiamondDitch(concreteMb, xRightFlank, +1, yEarBack - 0.10, yFlankRear + 0.10, hFloor, ditchW);
+    const zFloor = spec.opts.mode === 'exterior' ? spec.dimsM.zCut - 0.12 : spec.dimsM.zLowerBot;
+    if (hasLeft)  addDiamondDitch(concreteMb, xLeftFlank,  -1, yEarBack - 0.10, yFlankRear + 0.10, zFloor, spec.dimsM.ditchRim, ditchW);
+    if (hasRight) addDiamondDitch(concreteMb, xRightFlank, +1, yEarBack - 0.10, yFlankRear + 0.10, zFloor, spec.dimsM.ditchRim, ditchW);
   };
 
   if (spec.opts.mode === 'exterior') {
@@ -678,11 +692,12 @@ export function buildTOSrubModel(spec) {
       metal.addBox(doorX - doorOuterW / 2 + 0.04, yRearOut + 0.35, doorOuterSillZ + 0.03, doorX + doorOuterW / 2 - 0.04, yRearOut + 0.55, doorOuterSillZ + doorOuterH - 0.03);
     }
 
+    // spodní kapka + razítko (zBase = úroveň terénu — zároveň uzavírá model)
     addGenericBottomStamp(concrete, outer, `TO Srub ${spec.odolnost}`, mmPerM, {
-      centerX: (xLeftFlank + xRightFlank) / 2, centerY: -5.20, maxWidthM: Math.min(8.5, spec.dimsM.wBody * 0.55), maxHeightM: 2.20,
+      centerX: (xLeftFlank + xRightFlank) / 2, centerY: -5.20, maxWidthM: Math.min(8.5, spec.dimsM.wBody * 0.55), maxHeightM: 2.20, zBase: zCut,
     });
     for (let i = 0; i < outer.length; i++) {
-      addWallWithMultiOpenings(concrete, outer[i], outer[(i + 1) % outer.length], 0, zWallTop, ops.get(i));
+      addWallWithMultiOpenings(concrete, outer[i], outer[(i + 1) % outer.length], spec.dimsM.zCut, zWallTop, ops.get(i));
     }
     addRoundedRoofLoft(concrete, spec.rawOuter, spec.cornerRadii, zWallTop, hTotal, rRoof, 6, 2);
     addOverhangs(concrete);
@@ -692,7 +707,7 @@ export function buildTOSrubModel(spec) {
 
     const printable = mergeAll([concrete, metal]);
     parts.exterior = {
-      label: 'Exteriér (1 díl)',
+      label: 'Exteriér (1 díl, od terénu)',
       mesh: printable,
       qa: printable.verifyManifold(),
       submeshes: [
@@ -758,13 +773,27 @@ export function buildTOSrubModel(spec) {
       korpC.addSteppedTunnel([rOut, rIn], false);
     }
 
+    // spodní kapka + razítko (rozvaděč = základová deska)
     addGenericBottomStamp(korpC, outer, `TO Srub ${spec.odolnost}`, mmPerM, {
-      centerX: (xLeftFlank + xRightFlank) / 2, centerY: -5.20, maxWidthM: Math.min(8.5, spec.dimsM.wBody * 0.55), maxHeightM: 2.20,
+      centerX: (xLeftFlank + xRightFlank) / 2, centerY: -5.20, maxWidthM: Math.min(8.5, spec.dimsM.wBody * 0.55), maxHeightM: 2.20, zBase: zBaseBot,
     });
-    korpC.addHorizontalCap(ensureCCW(spec.roomPolyCCW), [], hFloor, true);
+    // ---- VRSTVENÁ DVĚ PATRA: základ → dolní patro → stropní deska → bojové patro ----
+    // Spodní kapka (dno) = razítko. Hranice vrstev se v kápaní vzájemně krytými hranami zruší.
+    // podlaha dolního patra (horní plocha základové desky)
+    korpC.addHorizontalCap(ensureCCW(spec.roomPolyCCW), [], zLowerBot, true);
+    // Obvodove stěny s otvory bojové úrovně
+    for (let i = 0; i < outer.length; i++) addWallWithMultiOpenings(korpC, outer[i], outer[(i + 1) % outer.length], zBaseBot, hKorpus, outerOps.get(i));
+    // vnitřní tvář stěn: dolní pásmo (do stropu dolního patra) a bojové pásmo (nad stropní deskou)
+    for (let i = 0; i < holeRoom.length; i++) addWallWithMultiOpenings(korpC, holeRoom[i], holeRoom[(i + 1) % holeRoom.length], zLowerBot, zLowerTop - tSlabLow, []);
+    for (let i = 0; i < holeRoom.length; i++) addWallWithMultiOpenings(korpC, holeRoom[i], holeRoom[(i + 1) % holeRoom.length], zLowerTop, hKorpus, roomOps.get(i));
+    // Strop dolního patra (0,50 m) uvnitř stěn — otvor šachty schodiště
+    const stX = doorX;
+    const stairHoleCW = ensureCW([[stX - 0.95, -5.95], [stX + 0.95, -5.95], [stX + 0.95, -3.05], [stX - 0.95, -3.05]]);
+    korpC.addHorizontalCap(ensureCCW(spec.roomPolyCCW), [stairHoleCW], zLowerTop - tSlabLow, false);
+    korpC.addHorizontalCap(ensureCCW(spec.roomPolyCCW), [stairHoleCW], zLowerTop, true);
+    for (let k = 0; k < stairHoleCW.length; k++) korpC.addVerticalWall(stairHoleCW[k], stairHoleCW[(k + 1) % stairHoleCW.length], zLowerTop - tSlabLow, zLowerTop);
+    // korunní hrana stěn bojového patra
     korpC.addHorizontalCap(outer, [holeRoom], hKorpus, true);
-    for (let i = 0; i < outer.length; i++) addWallWithMultiOpenings(korpC, outer[i], outer[(i + 1) % outer.length], 0, hKorpus, outerOps.get(i));
-    for (let i = 0; i < holeRoom.length; i++) addWallWithMultiOpenings(korpC, holeRoom[i], holeRoom[(i + 1) % holeRoom.length], hFloor, hKorpus, roomOps.get(i));
 
     // Internal combat-floor concrete partition walls separating firing chambers K & central corridor/stairwell!
     const partT = 0.40;
@@ -780,13 +809,29 @@ export function buildTOSrubModel(spec) {
     if (hasLeft)  addPartitionWithDoor(xInLeft + 4.00);
     if (hasRight) addPartitionWithDoor(xInRight - 4.00);
 
-    // Central stairwell parapet & descending steps to underground floor
-    const stX = doorX;
-    korpC.addBox(stX - 1.15, -4.60, hFloor - 0.02, stX + 1.15, -4.32, hFloor + 0.95);
-    korpC.addBox(stX - 1.14, -4.36, hFloor - 0.015, stX - 0.90, -3.10, hFloor + 0.94);
-    for (let s = 0; s < 4; s++) {
-      korpC.addBox(stX - 0.86, -4.28 + s * 0.29, hFloor - 0.012, stX + 0.95, -4.02 + s * 0.29, hFloor + 0.14 - s * 0.025);
+    // Schodiště z bojového patra dol do spodního patra (11 výšek po 0,29 m; stupňové desky 4 cm)
+    for (let s = 0; s < 10; s++) {
+      const zT = -(s + 1) * 0.29;
+      korpC.addBox(stX - 0.88, -3.10 - s * 0.264, zT - 0.04, stX + 0.92, -3.10 - (s + 1) * 0.264, zT);
     }
+    // Zábradlí šachty (boční stěnky usazené na stropní desce)
+    korpC.addBox(stX - 1.05, -5.95, hFloor - 0.02, stX - 0.97, -3.05, hFloor + 0.95);
+    korpC.addBox(stX + 0.97, -5.95, hFloor - 0.02, stX + 1.05, -3.05, hFloor + 0.95);
+
+    // ==== SPODNÍ PATRO: příčky a místnosti (ubikace, proviant, filtrovna, strojovna, sklad paliva) ====
+    const zL0 = zLowerBot + 0.02, zL1 = zLowerBot + hLower - 0.01;
+    korpC.addBox(-1.55, -9.16, zL0, -1.15, -6.10, zL1);
+    korpC.addBox(-1.55, -5.20, zL0, -1.15, -2.30, zL1);
+    korpC.addBox(-1.53, -6.14, zL0 + 1.90, -1.17, -5.16, zL1 - 0.005);
+    korpC.addBox(1.15, -9.16, zL0, 1.55, -6.10, zL1);
+    korpC.addBox(1.15, -5.20, zL0, 1.55, -2.30, zL1);
+    korpC.addBox(1.17, -6.14, zL0 + 1.90, 1.53, -5.16, zL1 - 0.005);
+    korpC.addBox(-5.40, -9.16, zL0, -5.00, -5.20, zL1);
+    korpC.addBox(-5.40, -4.30, zL0, -5.00, -2.30, zL1);
+    korpC.addBox(-5.38, -5.24, zL0 + 1.90, -5.02, -4.26, zL1 - 0.005);
+    korpC.addBox(5.00, -9.16, zL0, 5.40, -5.20, zL1);
+    korpC.addBox(5.00, -4.30, zL0, 5.40, -2.30, zL1);
+    korpC.addBox(5.02, -5.24, zL0 + 1.90, 5.38, -4.26, zL1 - 0.005);
 
     addDitches(korpC);
     addEntranceApron(korpC, korpM);
@@ -821,6 +866,46 @@ export function buildTOSrubModel(spec) {
     }
     if (equipment.crew) {
       for (const p of crew.positions) addSoldier1938(eqCrew, p.x, p.y, p.facing, hFloor, p.pose);
+    }
+
+    // ==== SPODNÍ PATRO - technika a provoz osádky (strojovna, filtrovna, paliva, ubikace, studna) ====
+    const zF = zLowerBot + 0.02;
+    if (equipment.tables) {
+      // Strojovna (zadní část pravého křídla): dieselelektrický agregát + denní nádrž
+      eqMetal.addBox(2.30, -7.10, zF, 4.30, -6.10, zF + 1.05);
+      eqMetal.addCylinder(2.95, -6.60, 0.34, zF + 1.05, zF + 1.60, 12);
+      eqMetal.addCylinder(4.05, -6.90, 0.06, zF + 0.40, zF + 1.75, 8);
+      eqMetal.addBox(4.45, -5.90, zF + 1.05, 4.78, -5.20, zF + 1.85);
+      // Filtrovna: dvojice kolektivních filtrů
+      eqMetal.addCylinder(2.20, -3.60, 0.34, zF, zF + 1.35, 14);
+      eqMetal.addCylinder(3.05, -3.60, 0.34, zF, zF + 1.35, 14);
+    }
+    if (equipment.crates) {
+      // Sklad pohonných hmot (4 × sud 200 l)
+      eqMetal.addCylinder(2.10, -8.70, 0.29, zF, zF + 0.88, 14);
+      eqMetal.addCylinder(2.90, -8.70, 0.29, zF, zF + 0.88, 14);
+      eqMetal.addCylinder(2.10, -7.92, 0.29, zF, zF + 0.88, 14);
+      eqMetal.addCylinder(2.90, -7.92, 0.29, zF, zF + 0.88, 14);
+      // Sklad ručních granátů a světlic (bedny)
+      eqWood.addBox(4.20, -8.80, zF, 4.95, -8.05, zF + 0.42);
+      // Ubikace (levé křídlo): palandy ve 3 úrovních + skříň
+      for (let l = 0; l < 3; l++) {
+        eqWood.addBox(-7.90, -5.00, zF + 0.55 * l, -5.70, -4.60, zF + 0.16 + 0.55 * l);
+        eqWood.addBox(-7.90, -4.55, zF + 0.55 * l, -5.70, -4.15, zF + 0.16 + 0.55 * l);
+      }
+      eqWood.addBox(-7.95, -2.70, zF, -6.40, -2.34, zF + 1.80);
+      // Sklad proviantu (bedny) + stolek umývárny
+      eqWood.addBox(-7.60, -8.60, zF, -6.30, -7.60, zF + 0.45);
+      eqWood.addBox(-6.20, -8.60, zF, -5.30, -7.90, zF + 0.45);
+      eqWood.addBox(-7.55, -6.55, zF, -6.25, -6.15, zF + 0.80);
+    }
+    if (equipment.ventilator) {
+      // Studna s čerpadlem (hala u vchodu)
+      eqMetal.addCylinder(-0.35, -6.70, 0.42, zF - 0.05, zF + 0.75, 14);
+      eqMetal.addBox(0.25, -7.05, zF, 0.75, -6.55, zF + 1.00);
+    }
+    if (equipment.crew) {
+      addSoldier1938(eqCrew, 2.95, -5.55, Math.PI / 2, zLowerBot, 'gunner'); // strojník u agregátu
     }
 
     // Removable roof slab with bells, cupolas & krakorce overhangs!
@@ -860,7 +945,7 @@ export function buildTOSrubModel(spec) {
     const roofFull   = mergeAll([roofC, roofM]);
 
     parts.korpus = {
-      label: 'Korpus (bojové patro)',
+      label: 'Korpus (dva podlaží — bojové + spodní)',
       mesh: korpusBare, combinedMesh: korpusFull,
       qa: korpusBare.verifyManifold(), combinedQa: korpusFull.verifyManifold(),
       submeshes: [
@@ -926,6 +1011,9 @@ export function renderTOSrubPlanSVG(spec) {
       <text x="${bx.toFixed(1)}" y="${(by + 3).toFixed(1)}" text-anchor="middle" font-size="8.5" font-weight="700" fill="#e6ecf2">${b.kind}</text>`;
   }).join('');
 
+  const stairSvg = `
+    <rect x="${(cx + (doorX - 0.95) * s).toFixed(1)}" y="${(cyFront + 5.95 * s).toFixed(1)}" width="${(1.90 * s).toFixed(1)}" height="${((5.95 - 3.05) * s).toFixed(1)}" fill="none" stroke="#d9a441" stroke-width="1.4" stroke-dasharray="5,3"/>
+    <text x="${(cx + doorX * s).toFixed(1)}" y="${(cyFront + 4.7 * s).toFixed(1)}" text-anchor="middle" font-size="8.5" font-weight="700" fill="#d9a441">schodiště dolů</text>`;
   const [dx0, dy0] = map(doorX - 0.48, yRearOut);
   const [dx1, dy1] = map(doorX + 0.48, yRearIn);
 
@@ -933,14 +1021,16 @@ export function renderTOSrubPlanSVG(spec) {
     ${svgDefs('tosrub-p')}
     <rect width="${W}" height="${H}" fill="#13171d"/>
     <rect width="${W}" height="${H}" fill="url(#grid-tosrub-p)"/>
-    <text x="16" y="24" font-size="13.5" font-weight="700" fill="#e6ecf2">PŮDORYS BOJOVÉHO PATRA — ${spec.name}</text>
+    <text x="16" y="24" font-size="13.5" font-weight="700" fill="#e6ecf2">PŮDORYS HORNÍHO (BOJOVÉHO) PATRA — ${spec.name}</text>
     <text x="16" y="40" font-size="10.5" fill="#92a0b0">Měřítko 1:${spec.scaleDenom} · Odolnost ${spec.gradeInfo.label} (proti ${spec.gradeInfo.against}) · Pancíř ${spec.gradeInfo.armorMm} · ${spec.bellLabel}</text>
+    <text x="16" y="54" font-size="10" fill="#d9a441">Spodní patro (ubikace · strojovna · filtrovna · studna) leží přímo pod tímto plánem — hloubené pod terénem</text>
     ${ditchesSvg}
     <path d="${outerPath} ${roomPath}" fill="url(#hatch-tosrub-p)" fill-rule="evenodd" stroke="#c5d0dc" stroke-width="1.6"/>
     <path d="${roomPath}" fill="#181e27" stroke="#9aa8b8" stroke-width="1.2"/>
     <rect x="${dx0.toFixed(1)}" y="${dy1.toFixed(1)}" width="${(dx1 - dx0).toFixed(1)}" height="${(dy0 - dy1).toFixed(1)}" fill="#181e27" stroke="#c5d0dc" stroke-width="1.1"/>
     ${spec.hasLeft  ? `<line x1="${(cx + (xInLeft + 4.0) * s).toFixed(1)}" y1="${(cyFront - yFrontIn * s).toFixed(1)}" x2="${(cx + (xInLeft + 4.0) * s).toFixed(1)}" y2="${(cyFront - yRearIn * s).toFixed(1)}" stroke="#8ea0b5" stroke-width="2" stroke-dasharray="16,12"/>` : ''}
     ${spec.hasRight ? `<line x1="${(cx + (xInRight - 4.0) * s).toFixed(1)}" y1="${(cyFront - yFrontIn * s).toFixed(1)}" x2="${(cx + (xInRight - 4.0) * s).toFixed(1)}" y2="${(cyFront - yRearIn * s).toFixed(1)}" stroke="#8ea0b5" stroke-width="2" stroke-dasharray="16,12"/>` : ''}
+    ${stairSvg}
     ${bellsSvg}
     ${embrSvg}
     ${dimLineH(cx + xLeftEar * s, cx + xRightEar * s, 68, `celková šířka ${fmtDual(wEars, spec)}`, cyFront, '#d9a441')}
@@ -951,70 +1041,97 @@ export function renderTOSrubPlanSVG(spec) {
 }
 
 export function renderTOSrubSection1SVG(spec) {
-  const W = 780, H = 370;
-  const s = Math.min(24, 520 / (spec.dimsM.wEars + 4));
+  const W = 780, H = 430;
+  const s = Math.min(24, 530 / (spec.dimsM.wEars + 4));
   const cx = W / 2 - ((spec.coords.xLeftEar + spec.coords.xRightEar) / 2) * s;
-  const z0 = 285;
+  const z0 = 330;
   const sx = x => cx + x * s;
   const sz = z => z0 - z * s;
   const { xLeftFlank, xRightFlank, xInLeft, xInRight } = spec.coords;
-  const { hFloor, hInt, hRoof, hKorpus, hTotal, overhangW, ditchW } = spec.dimsM;
+  const { hRoof, hKorpus, hTotal, overhangW, zBaseBot, zLowerBot, zLowerTop, zCut, hLower, tSlabLow, ditchRim, ditchW } = spec.dimsM;
+  const zSlabBot = zLowerTop - tSlabLow;
 
   const bellsSvg = spec.bells.map(b => {
     const bx = sx(b.x), r = b.rOuter * s, h = b.hExposed * s;
     return `
       <rect x="${(bx - (b.rOuter + 0.35) * s).toFixed(1)}" y="${sz(hTotal + 0.24).toFixed(1)}" width="${((b.rOuter + 0.35) * 2 * s).toFixed(1)}" height="${(0.26 * s).toFixed(1)}" fill="url(#hatch-tosrub-s1)" stroke="#c5d0dc" stroke-width="1"/>
       <path d="M ${(bx - r).toFixed(1)},${sz(hTotal + 0.14).toFixed(1)} L ${(bx - r).toFixed(1)},${sz(hTotal + b.hExposed * 0.55).toFixed(1)} A ${r.toFixed(1)},${(h * 0.45).toFixed(1)} 0 0 1 ${(bx + r).toFixed(1)},${sz(hTotal + b.hExposed * 0.55).toFixed(1)} L ${(bx + r).toFixed(1)},${sz(hTotal + 0.14).toFixed(1)} Z" fill="#4f5c6b" stroke="#dbe4ee" stroke-width="1.5"/>
-      <text x="${bx.toFixed(1)}" y="${(sz(hTotal + b.hExposed) - 8).toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#e6ecf2">${b.kind}</text>`;
+      <text x="${bx.toFixed(1)}" y="${(sz(hTotal + b.hExposed) - 6).toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#e6ecf2">${b.kind}</text>`;
   }).join('');
+
+  const band = (x0, x1, zA, zB, fill, stroke) =>
+    `<rect x="${sx(x0).toFixed(1)}" y="${sz(zB).toFixed(1)}" width="${((x1 - x0) * s).toFixed(1)}" height="${((zB - zA) * s).toFixed(1)}" fill="${fill}" stroke="${stroke}" stroke-width="1.4"/>`;
+  const label = (x0, x1, zA, zB, txt) =>
+    `<text x="${((sx(x0) + sx(x1)) / 2).toFixed(1)}" y="${((sz(zA) + sz(zB)) / 2 + 3).toFixed(1)}" text-anchor="middle" font-size="9" fill="#8fa1b5">${txt}</text>`;
+
+  const krakorecSvg = (has, flank, sign) => has ? `
+    <polygon points="${sx(flank).toFixed(1)},${sz(hKorpus).toFixed(1)} ${sx(flank + sign * overhangW).toFixed(1)},${sz(hKorpus + 0.85).toFixed(1)} ${sx(flank + sign * overhangW).toFixed(1)},${sz(hTotal).toFixed(1)} ${sx(flank).toFixed(1)},${sz(hTotal).toFixed(1)}" fill="url(#hatch-tosrub-s1)" stroke="#c5d0dc" stroke-width="1.3"/>` : '';
+  const ditchSvg = (has, flank, sign) => has ? `
+    <rect x="${(sx(flank) + (sign > 0 ? 0 : -ditchW * s)).toFixed(1)}" y="${sz(ditchRim).toFixed(1)}" width="${(ditchW * s).toFixed(1)}" height="${((ditchRim - zLowerBot) * s).toFixed(1)}" fill="#1d2836" stroke="#6b9ac4" stroke-width="1.1"/>` : '';
 
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" class="cad-svg">
     ${svgDefs('tosrub-s1')}
     <rect width="${W}" height="${H}" fill="#13171d"/>
     <rect width="${W}" height="${H}" fill="url(#grid-tosrub-s1)"/>
-    <text x="16" y="24" font-size="13.5" font-weight="700" fill="#e6ecf2">PODÉLNÝ ŘEZ I–I' — ${spec.name}</text>
-    <text x="16" y="40" font-size="10.5" fill="#92a0b0">Stropnice ${fmtM(hRoof)} m · Bojové patro ${fmtM(hInt)} m · Krakorce +${fmtM(overhangW)} m · Diamantové příkopy ${fmtM(ditchW)} m</text>
-    <line x1="20" y1="${z0}" x2="${W - 20}" y2="${z0}" stroke="#6ea354" stroke-width="1.4"/>
-    <rect x="${sx(xLeftFlank).toFixed(1)}" y="${sz(hTotal).toFixed(1)}" width="${((xRightFlank - xLeftFlank) * s).toFixed(1)}" height="${(hTotal * s).toFixed(1)}" fill="url(#hatch-tosrub-s1)" stroke="#c5d0dc" stroke-width="1.6"/>
-    ${spec.hasLeft ? `
-      <polygon points="${sx(xLeftFlank).toFixed(1)},${sz(hKorpus).toFixed(1)} ${sx(xLeftFlank - overhangW).toFixed(1)},${sz(hKorpus + 0.85).toFixed(1)} ${sx(xLeftFlank - overhangW).toFixed(1)},${sz(hTotal).toFixed(1)} ${sx(xLeftFlank).toFixed(1)},${sz(hTotal).toFixed(1)}" fill="url(#hatch-tosrub-s1)" stroke="#c5d0dc" stroke-width="1.4"/>
-      <rect x="${sx(xLeftFlank - ditchW).toFixed(1)}" y="${sz(hFloor - 0.14).toFixed(1)}" width="${(ditchW * s).toFixed(1)}" height="${((hFloor - 0.14) * s).toFixed(1)}" fill="#1d2836" stroke="#6b9ac4" stroke-width="1.2"/>
-    ` : ''}
-    ${spec.hasRight ? `
-      <polygon points="${sx(xRightFlank).toFixed(1)},${sz(hKorpus).toFixed(1)} ${sx(xRightFlank + overhangW).toFixed(1)},${sz(hKorpus + 0.85).toFixed(1)} ${sx(xRightFlank + overhangW).toFixed(1)},${sz(hTotal).toFixed(1)} ${sx(xRightFlank).toFixed(1)},${sz(hTotal).toFixed(1)}" fill="url(#hatch-tosrub-s1)" stroke="#c5d0dc" stroke-width="1.4"/>
-      <rect x="${sx(xRightFlank).toFixed(1)}" y="${sz(hFloor - 0.14).toFixed(1)}" width="${(ditchW * s).toFixed(1)}" height="${((hFloor - 0.14) * s).toFixed(1)}" fill="#1d2836" stroke="#6b9ac4" stroke-width="1.2"/>
-    ` : ''}
-    <rect x="${sx(xInLeft).toFixed(1)}" y="${sz(hKorpus).toFixed(1)}" width="${((xInRight - xInLeft) * s).toFixed(1)}" height="${(hInt * s).toFixed(1)}" fill="#181e27" stroke="#9aa8b8" stroke-width="1.2"/>
+    <text x="16" y="24" font-size="13.5" font-weight="700" fill="#e6ecf2">PODÉLNÝ ŘEZ I–I' (DVĚ PATRA) — ${spec.name}</text>
+    <text x="16" y="40" font-size="10.5" fill="#92a0b0">Bojové patro ${fmtM(hLower)} m · stropnice ${fmtM(hRoof)} m · dolní patro ${fmtM(hLower)} m (strop ${fmtM(tSlabLow)} m) · základová deska 0,50 m · krakorce +${fmtM(overhangW)} m</text>
+    <line x1="20" y1="${sz(zCut).toFixed(1)}" x2="${W - 20}" y2="${sz(zCut).toFixed(1)}" stroke="#6ea354" stroke-width="1.2" stroke-dasharray="5,3"/>
+    <text x="${W - 96}" y="${(sz(zCut) - 5).toFixed(1)}" font-size="9" fill="#6ea354">terén (dolní patro pod ním)</text>
+    ${band(xLeftFlank, xRightFlank, zBaseBot, hTotal, 'url(#hatch-tosrub-s1)', '#c5d0dc')}
+    ${krakorecSvg(spec.hasLeft, xLeftFlank, -1)}
+    ${krakorecSvg(spec.hasRight, xRightFlank, +1)}
+    <text x="${((sx(xInLeft) + sx(xInRight)) / 2).toFixed(1)}" y="${((sz(zLowerBot) + sz(zBaseBot)) / 2 + 3).toFixed(1)}" text-anchor="middle" font-size="9" fill="#8fa1b5">ZÁKLADOVÁ DESKA 0,50 m</text>
+    <rect x="${sx(xInLeft).toFixed(1)}" y="${sz(zLowerTop - tSlabLow).toFixed(1)}" width="${((xInRight - xInLeft) * s).toFixed(1)}" height="${((hLower) * s).toFixed(1)}" fill="#181e27" stroke="#9aa8b8" stroke-width="1.1"/>
+    <rect x="${sx(xInLeft).toFixed(1)}" y="${sz(zLowerTop).toFixed(1)}" width="${((xInRight - xInLeft) * s).toFixed(1)}" height="${(tSlabLow * s).toFixed(1)}" fill="url(#hatch-tosrub-s1)" stroke="#d9a441" stroke-width="1.1"/>
+    <rect x="${sx(xInLeft).toFixed(1)}" y="${sz(hKorpus).toFixed(1)}" width="${((xInRight - xInLeft) * s).toFixed(1)}" height="${(hLower * s).toFixed(1)}" fill="#181e27" stroke="#9aa8b8" stroke-width="1.1"/>
+    ${label(xInLeft, xInRight, zLowerBot, zLowerTop - tSlabLow, 'DOLNÍ PATRO — ubikace · strojovna · filtrovna · studna')}
+    ${label(xInLeft, xInRight, zLowerTop - tSlabLow, zLowerTop, '')}
+    ${label(xInLeft, xInRight, zLowerTop, hKorpus, 'BOJOVÉ PATRO — střelecké místnosti L / P · velitel')}
+    ${ditchSvg(spec.hasLeft, xLeftFlank, -1)}
+    ${ditchSvg(spec.hasRight, xRightFlank, +1)}
     ${bellsSvg}
-    ${dimLineV(W - 56, sz(hTotal), z0, `výška ${fmtDual(hTotal, spec)}`, sx(xRightFlank), '#6b9ac4')}
-    ${dimLineV(42, sz(hTotal), sz(hKorpus), `strop ${fmtM(hRoof)} m`, sx(xLeftFlank), '#d9a441')}
-    ${dimLineV(42, sz(hKorpus), sz(hFloor), `patro ${fmtM(hInt)} m`, sx(xLeftFlank), '#d9a441')}
+    ${dimLineV(W - 52, sz(hTotal), z0, `nad terénem ${fmtDual(hTotal - zCut, spec)}`, sx(xRightFlank), '#6b9ac4')}
+    ${dimLineV(40, sz(hTotal), sz(zCut), `stropnice ${fmtM(hRoof)} m`, sx(xLeftFlank), '#d9a441')}
+    ${dimLineV(40, sz(hKorpus), sz(0), `bojové patro ${fmtM(hLower)} m`, sx(xLeftFlank), '#d9a441')}
+    ${dimLineV(40, sz(zLowerTop - tSlabLow), 0, `dolní patro ${fmtM(hLower)} m`, sx(xLeftFlank), '#d9a441')}
+    <text x="${W / 2}" y="${H - 12}" text-anchor="middle" font-size="10" fill="#92a0b0">Celá konstrukce od dna základů ${fmtDual(hTotal - zBaseBot, spec)} · diamantové příkopy ${fmtM(ditchW)} m, hloubka ~3 m (vrub ${fmtM(ditchRim)} nad patou dolního patra)</text>
   </svg>`;
 }
 
 export function renderTOSrubSection2SVG(spec) {
-  const W = 780, H = 370;
-  const s = 30;
-  const cyFront = 230, z0 = 290;
-  const sy = y => cyFront - y * s;
+  const W = 780, H = 430;
+  const s = Math.min(30, 430 / (spec.dimsM.dTotal + 9));
+  const cyFront = 60;
+  const sy = y => (cyFront - y * s);
+  const z0 = 330;
   const sz = z => z0 - z * s;
-  const { yFrontOut, yFrontIn, yRearIn, yRearOut } = spec.coords;
-  const { hFloor, hInt, hRoof, hKorpus, hTotal, tFront, tRear, dTotal } = spec.dimsM;
+  const { yFrontOut, yFrontIn, yRearIn, yRearOut, doorX } = spec.coords;
+  const { hRoof, hKorpus, hTotal, tFront, tRear, dTotal, zBaseBot, zLowerBot, zLowerTop, zCut, hLower, tSlabLow, doorOuterW, doorOuterH, doorOuterSillZ, rovnanina } = spec.dimsM;
+  const xF = sy(yFrontOut), xFi = sy(yFrontIn), xRi = sy(yRearIn), xR = sy(yRearOut);
+
+  const band = (xa, xb, zA, zB, fill, stroke, dash) =>
+    `<rect x="${Math.min(xa, xb).toFixed(1)}" y="${sz(zB).toFixed(1)}" width="${Math.abs(xb - xa).toFixed(1)}" height="${((zB - zA) * s).toFixed(1)}" fill="${fill}" stroke="${stroke}" stroke-width="1.4"${dash ? ' stroke-dasharray="4,2"' : ''}/>`;
 
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" class="cad-svg">
     ${svgDefs('tosrub-s2')}
     <rect width="${W}" height="${H}" fill="#13171d"/>
     <rect width="${W}" height="${H}" fill="url(#grid-tosrub-s2)"/>
-    <text x="16" y="24" font-size="13.5" font-weight="700" fill="#e6ecf2">PŘÍČNÝ ŘEZ II–II' (ČELO → TÝL) — ${spec.name}</text>
-    <text x="16" y="40" font-size="10.5" fill="#92a0b0">Čelní stěna ${fmtM(tFront)} m · Strop ${fmtM(hRoof)} m · Týlní stěna ${fmtM(tRear)} m · Zvon AJ/N (+1,02 m)</text>
-    <line x1="30" y1="${z0}" x2="${W - 30}" y2="${z0}" stroke="#6ea354" stroke-width="1.4"/>
-    <polygon points="${(sy(yFrontOut) - 95).toFixed(1)},${z0} ${sy(yFrontOut).toFixed(1)},${sz(hTotal - 0.35).toFixed(1)} ${sy(yFrontOut).toFixed(1)},${z0}" fill="#263824" stroke="#6ea354" stroke-dasharray="4,2" stroke-width="1.2"/>
-    <rect x="${sy(yFrontOut).toFixed(1)}" y="${sz(hTotal).toFixed(1)}" width="${(dTotal * s).toFixed(1)}" height="${(hTotal * s).toFixed(1)}" fill="url(#hatch-tosrub-s2)" stroke="#c5d0dc" stroke-width="1.6"/>
-    <rect x="${sy(yFrontIn).toFixed(1)}" y="${sz(hKorpus).toFixed(1)}" width="${((yFrontIn - yRearIn) * s).toFixed(1)}" height="${(hInt * s).toFixed(1)}" fill="#181e27" stroke="#9aa8b8" stroke-width="1.2"/>
-    <rect x="${sy(yRearIn).toFixed(1)}" y="${sz(hFloor + 1.94).toFixed(1)}" width="${(tRear * s).toFixed(1)}" height="${(1.88 * s).toFixed(1)}" fill="#232a34" stroke="#c5d0dc" stroke-width="1.1"/>
+    <text x="16" y="24" font-size="13.5" font-weight="700" fill="#e6ecf2">PŘÍČNÝ ŘEZ II–II' (ČELO → TÝL, DVA PATRA) — ${spec.name}</text>
+    <text x="16" y="40" font-size="10.5" fill="#92a0b0">Čelo ${fmtM(tFront)} m · zához (rovnanina) ${fmtM(rovnanina)} m · vchod v týlu (${fmtM(doorOuterH)} m, sill +${fmtM(doorOuterSillZ)} m) · stropnice ${fmtM(hRoof)} m</text>
+    <line x1="30" y1="${sz(zCut).toFixed(1)}" x2="${W - 30}" y2="${sz(zCut).toFixed(1)}" stroke="#6ea354" stroke-width="1.2" stroke-dasharray="5,3"/>
+    <polygon points="${(xF - rovnanina * s).toFixed(1)},${z0} ${xF.toFixed(1)},${sz(hTotal - 0.5).toFixed(1)} ${xF.toFixed(1)},${z0}" fill="#263824" stroke="#6ea354" stroke-dasharray="4,2" stroke-width="1.2"/>
+    ${band(xF, xR, zBaseBot, hTotal, 'url(#hatch-tosrub-s2)', '#c5d0dc')}
+    <rect x="${(xFi - 0.4).toFixed(1)}" y="${sz(zLowerBot).toFixed(1)}" width="${Math.abs(xFi - xRi).toFixed(1)}" height="${((zLowerBot - zBaseBot) * s).toFixed(1)}" fill="#181e27" stroke="#9aa8b8" stroke-width="1.1"/>
+    <rect x="${(xFi - 0.4).toFixed(1)}" y="${sz(zLowerTop - tSlabLow).toFixed(1)}" width="${Math.abs(xFi - xRi).toFixed(1)}" height="${(hLower * s).toFixed(1)}" fill="#181e27" stroke="#9aa8b8" stroke-width="1.1"/>
+    <rect x="${(xFi - 0.4).toFixed(1)}" y="${sz(zLowerTop).toFixed(1)}" width="${Math.abs(xFi - xRi).toFixed(1)}" height="${(tSlabLow * s).toFixed(1)}" fill="url(#hatch-tosrub-s2)" stroke="#d9a441" stroke-width="1.1"/>
+    <rect x="${(xFi - 0.4).toFixed(1)}" y="${sz(hKorpus).toFixed(1)}" width="${Math.abs(xFi - xRi).toFixed(1)}" height="${(hLower * s).toFixed(1)}" fill="#181e27" stroke="#9aa8b8" stroke-width="1.1"/>
+    <rect x="${(xR - tRear * s).toFixed(1)}" y="${sz(doorOuterSillZ + doorOuterH).toFixed(1)}" width="${(tRear * s).toFixed(1)}" height="${(doorOuterH * s).toFixed(1)}" fill="#232a34" stroke="#c5d0dc" stroke-width="1.1"/>
+    <text x="${((xFi - 0.4 + (xFi - xRi) * s / 2)).toFixed(1)}" y="${sz((zLowerBot + zLowerTop - tSlabLow) / 2).toFixed(1)}" text-anchor="middle" font-size="9" fill="#8fa1b5">ubikace · strojovna · filtrovna</text>
+    <text x="${((xFi - 0.4 + (xFi - xRi) * s / 2)).toFixed(1)}" y="${sz((zLowerTop + hKorpus) / 2).toFixed(1)}" text-anchor="middle" font-size="9" fill="#8fa1b5">střelecké místnosti · schodiště</text>
     <path d="M ${(sy(-4.2) - 1.03 * s).toFixed(1)},${sz(hTotal).toFixed(1)} L ${(sy(-4.2) - 1.03 * s).toFixed(1)},${sz(hTotal + 0.56).toFixed(1)} A ${(1.03 * s).toFixed(1)},${(0.46 * s).toFixed(1)} 0 0 1 ${(sy(-4.2) + 1.03 * s).toFixed(1)},${sz(hTotal + 0.56).toFixed(1)} L ${(sy(-4.2) + 1.03 * s).toFixed(1)},${sz(hTotal).toFixed(1)} Z" fill="#4f5c6b" stroke="#dbe4ee" stroke-width="1.5"/>
-    ${dimLineH(sy(yFrontOut), sy(yRearOut), 322, `hloubka ${fmtDual(dTotal, spec)}`, z0, '#d9a441')}
-    ${dimLineH(sy(yFrontOut), sy(yFrontIn), 68, `čelo ${fmtM(tFront)} m`, sz(hTotal), '#d9a441')}
-    ${dimLineV(W - 64, sz(hTotal), z0, `výška ${fmtDual(hTotal, spec)}`, sy(yRearOut), '#6b9ac4')}
+    <text x="${sy(-4.2).toFixed(1)}" y="${(sz(hTotal + 1.02) - 6).toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#e6ecf2">AJ/N</text>
+    ${dimLineH(Math.min(xF, xR), Math.max(xF, xR), z0 + 26, `hloubka ${fmtDual(dTotal, spec)}`, z0, '#d9a441')}
+    ${dimLineV(W - 60, sz(hTotal), z0, `nad terénem ${fmtDual(hTotal - zCut, spec)}`, xR, '#6b9ac4')}
+    <text x="${W / 2}" y="${H - 12}" text-anchor="middle" font-size="10" fill="#92a0b0">Vchod z týlu (schodiště dol na dolní patro) · terén dol pod úrovní bojového patra (zalomení stěny)</text>
   </svg>`;
 }
