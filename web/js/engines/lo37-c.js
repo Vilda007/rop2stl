@@ -12,14 +12,14 @@
 //     and 4 descending concrete steps leading straight into the firing room (NO armored door, NO roof over stairwell!):
 //       C1 = left entrance stairwell (under bevel), C2 = right entrance stairwell.
 
-import { MeshBuilder, ensureCCW, ensureCW, addLegoFloorTop, LEGO_H, LEGO_SOCKET_CLEAR_H } from '../geometry/polygon-ops.js?v=202612111800';
+import { MeshBuilder, ensureCCW, ensureCW, addLegoFloorTop, LEGO_H, LEGO_SOCKET_CLEAR_H } from '../geometry/polygon-ops.js?v=202612112345';
 import {
   MATERIAL_COLORS, mergeAll, findSegmentContaining, openingRingOnSegment, centeredRectRing,
   insetPolygonCCW, roundPolygonCorners, addSteppedEmbrasureInsert, addRoundedRoofLoft,
   addRoofGrassCap, periscopeCutouts, computeRoofLegoStuds, addKorpusTopRimWithJoints, addRoofBottomWithJoints,
   addPeriscopesGeneric, addGunTableAndMG, addSoldier1938, addGenericBottomStamp,
   fmtM, fmtDual, ptsToPath, svgDefs, dimLineH, dimLineV,
-} from '../mesh/lo-shared.js?v=202612111800';
+} from '../mesh/lo-shared.js?v=202612112345';
 
 export const LO37_C_SWITCHERS = [
   {

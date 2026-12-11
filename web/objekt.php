@@ -1,5 +1,7 @@
 <?php
 header("X-Powered-By:");
+header("Cache-Control: no-cache, must-revalidate");
+header("Pragma: no-cache");
 function rop_json_str($s) {
   $s = str_replace("\\", "\\\\", $s);
   $s = str_replace("\"", "\\\"", $s);
@@ -391,8 +393,16 @@ openscad -o a180-h0.stl -D 'scale_denom=87' -D 'provedeni="N"' -D 'part="korpus"
 </footer>
 
 <script type="module">
-  import { initObjectPage } from './js/app-object.js?v=202612112300';
-  initObjectPage();
+  import('./js/app-object.js?v=202612112345')
+    .then(m => m.initObjectPage())
+    .catch(err => {
+      console.error('ŘOP2STL 3D init error:', err);
+      const box = document.getElementById('scene-3d');
+      if (box) {
+        const msg = String((err && err.message) || err).replace(/</g, '&lt;');
+        box.innerHTML = '<div style="padding:24px;color:#f4a261;font-family:monospace;font-size:.88rem;line-height:1.5">Nepodařilo se spustit 3D prohlížeč:<br><strong>' + msg + '</strong><br><button type="button" onclick="location.reload()" style="margin-top:12px;padding:7px 14px;cursor:pointer">↻ Obnovit stránku</button></div>';
+      }
+    });
 </script>
 </body>
 </html>

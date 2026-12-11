@@ -6,8 +6,8 @@ import {
   MeshBuilder, ensureCCW, ensureCW,
   LEGO_PLATE_MIN_H, LEGO_RIM_MARGIN,
   computeLegoRimPoints, computeLegoRimDepths, addLegoStudCap, addLegoSocketCap,
-} from '../geometry/polygon-ops.js?v=202612111800';
-import { addBottomCapWithStamp } from '../geometry/bottom-stamp.js';
+} from '../geometry/polygon-ops.js?v=202612112345';
+import { addBottomCapWithStamp } from '../geometry/bottom-stamp.js?v=202612112345';
 
 export const MATERIAL_COLORS = {
   concrete:      0x8e969f,
