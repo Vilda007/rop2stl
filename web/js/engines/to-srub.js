@@ -764,7 +764,8 @@ export function buildTOSrubModel(spec) {
     }
 
     if (which === 'horni') {
-      // ---- HORNÍ (BOJOVÉ) PATRO: stěny nad stropní deskou, sazebníky (otvory) pro čepy dolního dílu ----
+      // ---- HORNÍ (BOJOVÉ) PATRO: stěny nad korunami dolních stěn, sazebníky (otvory) pro čepy dolního dílu,
+      //      + strop dolního patra jako vlastní uzavřená deska (zvedá se s bojovým patrem — Vilda 11.12.) ----
       const zSock = zLowerTop + pins.h + pins.clearH;
       const socketRingsCW = [];
       for (const pp of pins.list) {
@@ -772,21 +773,22 @@ export function buildTOSrubModel(spec) {
         for (let k = 0; k < 12; k++) { const an = (2 * Math.PI * k) / 12; rc.push([pp.x + (pins.r + pins.clearR) * Math.cos(an), pp.y + (pins.r + pins.clearR) * Math.sin(an)]); }
         socketRingsCW.push(ensureCW(rc));
       }
-      korpC.addHorizontalCap(outer, [holeRoom, ...socketRingsCW], zLowerTop - tSlabLow, false);  // dno bojového patra = spodek stropu (zvedá se s ním)
-      for (const pp of pins.list) korpC.addFrustum(pp.x, pp.y, pins.r, pins.r * 0.84, zLowerTop - tSlabLow, zLowerTop + pins.h, 12);
+      korpC.addHorizontalCap(outer, [holeRoom, ...socketRingsCW], zLowerTop, false);  // dno bojového patra (sedí na korunách)
       for (const ring of socketRingsCW) {
-        for (let k = 0; k < ring.length; k++) korpC.addVerticalWall(ring[k], ring[(k + 1) % ring.length], zLowerTop - tSlabLow, zSock);
+        for (let k = 0; k < ring.length; k++) korpC.addVerticalWall(ring[k], ring[(k + 1) % ring.length], zLowerTop, zSock);
         korpC.addHorizontalCap(ring, [], zSock, false);
       }
       for (let i = 0; i < outer.length; i++) addWallWithMultiOpenings(korpC, outer[i], outer[(i + 1) % outer.length], zLowerTop, hKorpus, outerOps.get(i) || []);
       for (let i = 0; i < holeRoom.length; i++) addWallWithMultiOpenings(korpC, holeRoom[i], holeRoom[(i + 1) % holeRoom.length], zLowerTop, hKorpus, roomOps.get(i) || []);
       korpC.addHorizontalCap(outer, [holeRoom], hKorpus, true);
-      // Strop dolního patra je součástí bojového patra (zvedá se s ním — Vilda 11.12.)
+      // STROP dolního patra: deska v interiéru (top = podlaha bojového patra), oddělená skořepina v jednom STL
       const slabStairHole = ensureCW([[doorX - 0.95, -5.95], [doorX + 0.95, -5.95], [doorX + 0.95, -3.05], [doorX - 0.95, -3.05]]);
-      addLegoFloorTop(korpC, ensureCCW(spec.roomPolyCCW), [slabStairHole], zLowerTop, spec.opts.lego);
-      const slabRingH = ensureCCW(spec.roomPolyCCW);
-      for (let k = 0; k < slabRingH.length; k++) korpC.addVerticalWall(slabRingH[k], slabRingH[(k + 1) % slabRingH.length], zLowerTop - tSlabLow, zLowerTop);
+      const slabRing = ensureCCW(insetPolygonCCW(spec.roomPolyCCW, 0.0003));  // deska o 0,3·mm/model méně — přiléhá na stěny s mezou (vyhýbá se sdíleným hranám se shell stěn)
+      for (let k = 0; k < slabRing.length; k++) korpC.addVerticalWall(slabRing[k], slabRing[(k + 1) % slabRing.length], zLowerTop - tSlabLow, zLowerTop);
+      korpC.addHorizontalCap(slabRing, [slabStairHole], zLowerTop - tSlabLow, false);  // strop dolního patra (spodek desky)
+      addLegoFloorTop(korpC, slabRing, [slabStairHole], zLowerTop, spec.opts.lego);    // podlaha bojového patra (vršek desky)
       for (let k = 0; k < slabStairHole.length; k++) korpC.addVerticalWall(slabStairHole[k], slabStairHole[(k + 1) % slabStairHole.length], zLowerTop - tSlabLow, zLowerTop);
+      for (const pp of pins.list) korpC.addFrustum(pp.x, pp.y, pins.r, pins.r * 0.84, zLowerTop - 0.02, zLowerTop + pins.h, 12);  // čepy desky (interlock se sazebníky)
     } else {
       // ---- DOLNÍ PATRO: dno s razítkem, ubikace/strojovna/filtrovna/studna, zakončení čepy ----
       addGenericBottomStamp(korpC, outer, `TO Srub ${spec.odolnost}`, mmPerM, {
@@ -796,7 +798,6 @@ export function buildTOSrubModel(spec) {
       for (let i = 0; i < outer.length; i++) addWallWithMultiOpenings(korpC, outer[i], outer[(i + 1) % outer.length], zBaseBot, zLowerTop, []);
       for (let i = 0; i < holeRoom.length; i++) addWallWithMultiOpenings(korpC, holeRoom[i], holeRoom[(i + 1) % holeRoom.length], zLowerBot, zLowerTop, []);  // stěny do plné výšky (strop = součást bojového patra)
       const stX = doorX;
-      for (const pp of pins.list) korpC.addFrustum(pp.x, pp.y, pins.r, pins.r * 0.84, zLowerTop - 0.02, zLowerTop + pins.h, 12);  // čepy na korunách stěn (strop = součást bojového patra)
       korpC.addHorizontalCap(outer, [holeRoom], zLowerTop, true);
       // příčky a schodiště dolního patra
       const zL0 = zLowerBot + 0.02, zL1 = zLowerBot + hLower - 0.01;
