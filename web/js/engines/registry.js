@@ -36,7 +36,7 @@ import {
 import {
   TO_SRUB_SWITCHERS, computeTOSrubSpec, buildTOSrubModel,
   renderTOSrubPlanSVG, renderTOSrubPlanLowerSVG, renderTOSrubSection1SVG, renderTOSrubSection2SVG,
-} from './to-srub.js?v=202612111520';
+} from './to-srub.js?v=202612111545';
 
 import {
   TO_TVRZ_SWITCHERS, computeTOTvrzSpec, buildTOTvrzModel,
