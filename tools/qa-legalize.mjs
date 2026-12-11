@@ -92,6 +92,22 @@ const testCases = [
     const s = computeLO37AtypSpec({ atypType: 'A-dvoupatrovy', provedeni: 'Z', scaleDenom: 48, mode: 'interior' });
     return buildLO37AtypModel(s);
   }],
+  ['ATYP-C-180 1:48 interior', () => {
+    const s = computeLO37AtypSpec({ atypType: 'C-180', scaleDenom: 48, mode: 'interior' });
+    return buildLO37AtypModel(s);
+  }],
+  ['ATYP-C-180 1:35 interior', () => {
+    const s = computeLO37AtypSpec({ atypType: 'C-180', scaleDenom: 35, mode: 'interior' });
+    return buildLO37AtypModel(s);
+  }],
+  ['ATYP-C-180 1:35 exterior', () => {
+    const s = computeLO37AtypSpec({ atypType: 'C-180', scaleDenom: 35, mode: 'exterior' });
+    return buildLO37AtypModel(s);
+  }],
+  ['ATYP-C-180 1:24 exterior', () => {
+    const s = computeLO37AtypSpec({ atypType: 'C-180', scaleDenom: 24, mode: 'exterior' });
+    return buildLO37AtypModel(s);
+  }],
   ['TO-Srub I 1:48 exterior', () => {
     const s = computeTOSrubSpec({ layout: 'oboustranny', odolnost: 'I', scaleDenom: 48, mode: 'exterior' });
     return buildTOSrubModel(s);
@@ -157,14 +173,20 @@ for (const [label, make] of testCases) {
   const volPct = origVol > 0 ? (sliceVol / origVol) * 100 : 0;
   check(volPct >= 95.0 && volPct <= 105.0, `${label}: zero holes — volume conserved = ${volPct.toFixed(1)}% (95..105%)`);
 
-  // Strict per-piece connector invariant:
-  //   - every piece that crosses a bottom cut seam MUST have >= 1 bottom socket (samice)
+  // Strict per-piece & per-component physical support and connector invariant:
+  //   - every piece above layer 0 MUST be physically supported from below (botSockets >= 1, NO floating overhangs!)
+  //   - every rigid-body connected component of every piece above layer 0 MUST have >= 1 bottom socket!
   //   - every piece that crosses a top cut seam MUST have >= 1 top stud (samec)
   //   - ZERO floating/unconnected pieces anywhere (every piece has >= 1 connector!)
   const noBot = kit.pieces.filter(p => p.hadBotCut && p.botSockets < 1);
   const noTop = kit.pieces.filter(p => p.hadTopCut && p.topStuds < 1);
   const floating = kit.pieces.filter(p => (p.botSockets + p.topStuds) < 1);
-  check(noBot.length === 0 && noTop.length === 0 && floating.length === 0, `${label}: every piece connected by LEGO joints (noBot=${noBot.length}, noTop=${noTop.length}, floating=${floating.length})`);
+  const unsupported = kit.pieces.filter(p => p.iz > 0 && p.botSockets < 1);
+  const unsupportedComp = kit.pieces.filter(p => p.iz > 0 && p.components && p.components.some(c => c.botSockets < 1));
+  check(
+    noBot.length === 0 && noTop.length === 0 && floating.length === 0 && unsupported.length === 0 && unsupportedComp.length === 0,
+    `${label}: every piece & component supported and connected (noBot=${noBot.length}, noTop=${noTop.length}, floating=${floating.length}, unsup=${unsupported.length}, unsupComp=${unsupportedComp.length})`
+  );
 
   const plate = buildSlicedPrintPlate(kit.pieces);
   const pq = plate.mesh.verifyManifold();

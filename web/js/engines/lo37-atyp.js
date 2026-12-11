@@ -1415,7 +1415,7 @@ function buildC180Model(spec) {
   // Cantilevered semicircular concrete shooting table (800 mm radial depth, tapered underside haunch!)
   const addC180ConcreteTable = (mb) => {
     const r0 = rWell;
-    const r1 = rIn - 0.005; // 5 mm clear of inner wall -> zero shared edges!
+    const r1 = rIn + 0.04; // embedded 40 mm into concrete parapet wall (physically fused, zero shared edges!)
     const zTop = zTableConc;
     const zBotIn = zTableBot + 0.04;  // 1.07 m inner lip
     const zBotOut = zTableBot - 0.06; // 0.97 m haunched wall root

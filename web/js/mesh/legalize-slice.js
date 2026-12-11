@@ -608,6 +608,7 @@ export function clipMeshByPlane(mb, axis, rawVal, keepPositive, zJointOpts = nul
   }
 
   let studCount = 0;
+  const placedJoints = [];
   if (cutSegIds.length >= 3) {
     const loops = stitchDirectedLoopsById(cutSegIds, out.verts, axis);
     const groups = buildPolygonHierarchy(loops, keepPositive);
@@ -651,6 +652,7 @@ export function clipMeshByPlane(mb, axis, rawVal, keepPositive, zJointOpts = nul
           const r = circleRing(gx, gy, LEGO_STUD_R, LEGO_STUD_SEGS);
           studRingsCCW.push(ensureCCW(r));
           studHolesCW.push(ensureCW(r));
+          placedJoints.push([gx, gy, val]);
         }
         emitCap(g.outerCCW, [...g.holesCW, ...studHolesCW]);
         for (const stCCW of studRingsCCW) {
@@ -667,6 +669,7 @@ export function clipMeshByPlane(mb, axis, rawVal, keepPositive, zJointOpts = nul
           const r = circleRing(gx, gy, LEGO_SOCK_R, LEGO_STUD_SEGS);
           sockRingsCCW.push(ensureCCW(r));
           sockHolesCW.push(ensureCW(r));
+          placedJoints.push([gx, gy, val]);
         }
         emitCap(g.outerCCW, [...g.holesCW, ...sockHolesCW]);
         for (let s = 0; s < sockHolesCW.length; s++) {
@@ -683,7 +686,98 @@ export function clipMeshByPlane(mb, axis, rawVal, keepPositive, zJointOpts = nul
     }
   }
 
-  return { mesh: out, studCount };
+  return { mesh: out, studCount, jointPts: placedJoints };
+}
+
+/**
+ * Carve blind LEGO sockets directly into downward-facing (-Z) faces coplanar with `zPlane`,
+ * preserving any hanging skirt/visor/drip-lip geometry extending below `zPlane` 100% intact & watertight!
+ */
+function carveSocketsIntoCoplanarBottom(mb, zPlane, candidatePts) {
+  if (!mb || !mb.faces.length || !candidatePts || !candidatePts.length) {
+    return { mesh: mb, studCount: 0, jointPts: [] };
+  }
+  const verts = mb.verts;
+  const coplanar = [];
+  const other = [];
+  for (let i = 0; i < mb.faces.length; i++) {
+    const f = mb.faces[i];
+    const a = verts[f[0]], b = verts[f[1]], c = verts[f[2]];
+    if (Math.abs(a[2] - zPlane) < 0.08 && Math.abs(b[2] - zPlane) < 0.08 && Math.abs(c[2] - zPlane) < 0.08) {
+      const area2 = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+      if (area2 < -1e-6) {
+        coplanar.push(f);
+        continue;
+      }
+    }
+    other.push(f);
+  }
+  if (!coplanar.length) return { mesh: mb, studCount: 0, jointPts: [] };
+
+  const segIds = [];
+  for (let i = 0; i < coplanar.length; i++) {
+    const [ia, ib, ic] = coplanar[i];
+    segIds.push([ia, ib], [ib, ic], [ic, ia]);
+  }
+  const loops = stitchDirectedLoopsById(segIds, verts, 2);
+  if (!loops.length) return { mesh: mb, studCount: 0, jointPts: [] };
+  const groups = buildPolygonHierarchy(loops, true);
+
+  const margin = LEGO_SOCK_R + 0.44;
+  const groupJoints = [];
+  let totalValid = 0;
+  for (const g of groups) {
+    const pts = [];
+    for (const [gx, gy] of candidatePts) {
+      if (!pointInPoly2D(gx, gy, g.outerCCW)) continue;
+      if (distToPolyEdges2D(gx, gy, g.outerCCW) < margin) continue;
+      let ok = true;
+      for (const h of g.holesCW) {
+        if (pointInPoly2D(gx, gy, h) || distToPolyEdges2D(gx, gy, h) < margin) {
+          ok = false;
+          break;
+        }
+      }
+      if (ok) pts.push([gx, gy]);
+    }
+    groupJoints.push(pts);
+    totalValid += pts.length;
+  }
+  if (!totalValid) return { mesh: mb, studCount: 0, jointPts: [] };
+
+  const out = new MeshBuilder(1e-4);
+  for (let i = 0; i < verts.length; i++) out.verts.push([verts[i][0], verts[i][1], verts[i][2]]);
+  for (let i = 0; i < other.length; i++) out.faces.push([other[i][0], other[i][1], other[i][2]]);
+
+  const placedJoints = [];
+  for (let gi = 0; gi < groups.length; gi++) {
+    const g = groups[gi];
+    const jointPts = groupJoints[gi];
+    const sockRingsCCW = [];
+    const sockHolesCW = [];
+    for (const [gx, gy] of jointPts) {
+      const r = circleRing(gx, gy, LEGO_SOCK_R, LEGO_STUD_SEGS);
+      sockRingsCCW.push(ensureCCW(r));
+      sockHolesCW.push(ensureCW(r));
+      placedJoints.push([gx, gy, zPlane]);
+    }
+    const { points, triangles } = triangulateCapWatertight(g.outerCCW, [...g.holesCW, ...sockHolesCW]);
+    const vIdx = points.map((pt) => {
+      if (pt[2] !== undefined) return pt[2];
+      return out.addVertex(pt[0], pt[1], zPlane);
+    });
+    for (const [t0, t1, t2] of triangles) {
+      out.faces.push([vIdx[t0], vIdx[t2], vIdx[t1]]);
+    }
+    for (let s = 0; s < sockHolesCW.length; s++) {
+      const skCW = sockHolesCW[s], skCCW = sockRingsCCW[s];
+      for (let k = 0; k < skCW.length; k++) {
+        out.addVerticalWall(skCW[k], skCW[(k + 1) % skCW.length], zPlane, zPlane + LEGO_SOCK_H);
+      }
+      out.addHorizontalCap(skCCW, [], zPlane + LEGO_SOCK_H, false);
+    }
+  }
+  return { mesh: out, studCount: placedJoints.length, jointPts: placedJoints };
 }
 
 // ============================================================================
@@ -766,6 +860,341 @@ function findMainRoofTopZ(ray, bb) {
   return Math.max(mainTop, bb.minZ + spanZ * 0.55);
 }
 
+/**
+ * Find the true horizontal mating plane between lower shell `loSh` and upper shell `hiSh`.
+ * Handles shells with hanging visors/skirts/drip-lips extending below their wall-seating plane (e.g. C-180 strecha!).
+ */
+function findShellContactZ(loSh, hiSh) {
+  const zLowBound = Math.max(loSh.bb.minZ, hiSh.bb.minZ) - 0.5;
+  const zHighBound = Math.min(loSh.bb.maxZ, hiSh.bb.maxZ) + 0.5;
+  const x0 = Math.max(loSh.bb.minX, hiSh.bb.minX);
+  const x1 = Math.min(loSh.bb.maxX, hiSh.bb.maxX);
+  const y0 = Math.max(loSh.bb.minY, hiSh.bb.minY);
+  const y1 = Math.min(loSh.bb.maxY, hiSh.bb.maxY);
+  if (x1 <= x0 || y1 <= y0) return hiSh.bb.minZ;
+
+  const candMap = new Map();
+  const addCand = (z) => {
+    if (z < zLowBound || z > zHighBound) return;
+    const key = Math.round(z * 20);
+    if (!candMap.has(key)) candMap.set(key, z);
+  };
+  addCand(hiSh.bb.minZ);
+  addCand(loSh.bb.maxZ);
+
+  const collectHorizZ = (mb, wantUp) => {
+    const verts = mb.verts;
+    for (let i = 0; i < mb.faces.length; i++) {
+      const [ia, ib, ic] = mb.faces[i];
+      const a = verts[ia], b = verts[ib], c = verts[ic];
+      const zAvg = (a[2] + b[2] + c[2]) / 3;
+      if (zAvg < zLowBound || zAvg > zHighBound) continue;
+      if (Math.abs(a[2] - b[2]) > 0.04 || Math.abs(a[2] - c[2]) > 0.04) continue;
+      const area2 = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+      if (wantUp ? area2 > 1e-3 : area2 < -1e-3) addCand(zAvg);
+    }
+  };
+  collectHorizZ(loSh.mb, true);
+  collectHorizZ(hiSh.mb, false);
+
+  const nx = 18, ny = 14;
+  const cols = [];
+  for (let iy = 0; iy < ny; iy++) {
+    const py = y0 + ((iy + 0.5) / ny) * (y1 - y0);
+    for (let ix = 0; ix < nx; ix++) {
+      const px = x0 + ((ix + 0.5) / nx) * (x1 - x0);
+      cols.push([px, py]);
+    }
+  }
+
+  let bestZ = hiSh.bb.minZ;
+  let bestScore = -1;
+  for (const z of candMap.values()) {
+    let score = 0;
+    for (let i = 0; i < cols.length; i++) {
+      const [px, py] = cols[i];
+      if (isContinuouslySolidZ(loSh.ray, px, py, z - 1.2, z - 0.12) &&
+          isContinuouslySolidZ(hiSh.ray, px, py, z + 0.12, z + 1.2)) {
+        score++;
+      }
+    }
+    if (score > bestScore || (score === bestScore && Math.abs(z - hiSh.bb.minZ) < Math.abs(bestZ - hiSh.bb.minZ))) {
+      bestScore = score;
+      bestZ = z;
+    }
+  }
+  return bestZ;
+}
+
+/**
+ * Prevent an internal horizontal Z-cut inside a shell from slicing a paper-thin (< 5.0 mm) floating lip
+ * off the bottom of a cantilevered visor/lintel/ceiling overhang!
+ * Inspects actual downward-facing triangles (including narrow sloped visor soffits like C-180).
+ */
+function adjustInternalZCutForOverhangs(sh, zCut, zLoLimit, zHiLimit) {
+  const verts = sh.mb.verts;
+  const faces = sh.mb.faces;
+  let minHang = Infinity;
+  let hangArea = 0;
+
+  for (let i = 0; i < faces.length; i++) {
+    const [ia, ib, ic] = faces[i];
+    const a = verts[ia], b = verts[ib], c = verts[ic];
+    const zMinT = Math.min(a[2], b[2], c[2]);
+    if (zMinT <= sh.bb.minZ + 4.0) continue; // ground floor, not an overhang
+    if (zMinT >= zCut - 0.05 || zCut - zMinT > 5.0) continue;
+    // Outward normal Z component
+    const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2];
+    const vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
+    const nx = uy * vz - uz * vy;
+    const ny = uz * vx - ux * vz;
+    const nz = ux * vy - uy * vx;
+    const len = Math.hypot(nx, ny, nz);
+    if (len < 1e-6 || nz / len > -0.15) continue; // must face downward (soffit / lintel / visor underside)
+    const cx = (a[0] + b[0] + c[0]) / 3;
+    const cy = (a[1] + b[1] + c[1]) / 3;
+    // Confirm open air immediately beneath this downward face (not an embedded interior sub-shell)
+    if (isContinuouslySolidZ(sh.ray, cx, cy, zMinT - 1.5, zMinT - 0.15)) continue;
+    hangArea += 0.5 * len;
+    if (zMinT < minHang) minHang = zMinT;
+  }
+
+  if (hangArea > 2.0 && Number.isFinite(minHang)) {
+    const nudged = minHang - 0.9;
+    if (nudged >= zLoLimit + 8.0 && nudged <= zHiLimit - 8.0) {
+      return nudged;
+    }
+  }
+  return zCut;
+}
+
+/**
+ * Test if point (px, py, pz) lies strictly inside a closed triangle subset `triList` using +Z vertical ray parity.
+ */
+function isPointInsideFaceSubset(px, py, pz, verts, triList) {
+  const qx = px + 1.37e-4, qy = py + 2.11e-4;
+  let crossings = 0;
+  for (let i = 0; i < triList.length; i++) {
+    const [ia, ib, ic] = triList[i];
+    const a = verts[ia], b = verts[ib], c = verts[ic];
+    if (Math.max(a[0], b[0], c[0]) < qx || Math.min(a[0], b[0], c[0]) > qx) continue;
+    if (Math.max(a[1], b[1], c[1]) < qy || Math.min(a[1], b[1], c[1]) > qy) continue;
+    const area2 = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+    if (Math.abs(area2) < 1e-8) continue;
+    const invA = 1 / area2;
+    const u = ((b[1] - c[1]) * (qx - c[0]) + (c[0] - b[0]) * (qy - c[1])) * invA;
+    if (u < 0 || u > 1) continue;
+    const v = ((c[1] - a[1]) * (qx - c[0]) + (a[0] - c[0]) * (qy - c[1])) * invA;
+    if (v < 0 || u + v > 1) continue;
+    const zHit = u * a[2] + v * b[2] + (1 - u - v) * c[2];
+    if (zHit > pz) crossings++;
+  }
+  return (crossings & 1) === 1;
+}
+
+/**
+ * Analyze physical rigid-body components of a block mesh and assign each placed bottom socket & top stud
+ * to its exact rigid-body component.
+ * Automatically fuses overlapping/embedded closed sub-shells (e.g. concrete shooting table embedded 15 mm
+ * into the curved parapet wall, embedded embrasure frames, alignment pin roots) while keeping genuinely
+ * disconnected floating islands (e.g. an overhanging visor over open air) strictly separate!
+ */
+export function analyzeMeshComponentsWithJoints(mb, botJointPts = [], topJointPts = []) {
+  const nV = mb.verts.length;
+  const parent = new Int32Array(nV);
+  for (let i = 0; i < nV; i++) parent[i] = i;
+  const find = (x) => {
+    while (parent[x] !== x) { parent[x] = parent[parent[x]]; x = parent[x]; }
+    return x;
+  };
+  const unite = (a, b) => {
+    const ra = find(a), rb = find(b);
+    if (ra !== rb) parent[ra] = rb;
+  };
+  for (let i = 0; i < mb.faces.length; i++) {
+    const [a, b, c] = mb.faces[i];
+    unite(a, b);
+    unite(b, c);
+  }
+
+  const used = new Uint8Array(nV);
+  for (let i = 0; i < mb.faces.length; i++) {
+    const [a, b, c] = mb.faces[i];
+    used[a] = 1; used[b] = 1; used[c] = 1;
+  }
+
+  const compMap = new Map();
+  for (let i = 0; i < nV; i++) {
+    if (!used[i]) continue;
+    const r = find(i);
+    let c = compMap.get(r);
+    if (!c) {
+      c = {
+        root: r,
+        minX: Infinity, maxX: -Infinity,
+        minY: Infinity, maxY: -Infinity,
+        minZ: Infinity, maxZ: -Infinity,
+        botSockets: 0, topStuds: 0,
+        vertIds: [], faces: [],
+      };
+      compMap.set(r, c);
+    }
+    c.vertIds.push(i);
+    const v = mb.verts[i];
+    if (v[0] < c.minX) c.minX = v[0]; if (v[0] > c.maxX) c.maxX = v[0];
+    if (v[1] < c.minY) c.minY = v[1]; if (v[1] > c.maxY) c.maxY = v[1];
+    if (v[2] < c.minZ) c.minZ = v[2]; if (v[2] > c.maxZ) c.maxZ = v[2];
+  }
+
+  const assignJoint = (gx, gy, gz, field) => {
+    const maxR2 = (LEGO_SOCK_R + 0.55) * (LEGO_SOCK_R + 0.55);
+    let bestRoot = -1;
+    let bestD2 = Infinity;
+    for (let i = 0; i < nV; i++) {
+      if (!used[i]) continue;
+      const v = mb.verts[i];
+      const dz = Math.abs(v[2] - gz);
+      if (dz > 0.45) continue;
+      const dx = v[0] - gx, dy = v[1] - gy;
+      const d2 = dx * dx + dy * dy;
+      if (d2 <= maxR2 && d2 < bestD2) {
+        bestD2 = d2;
+        bestRoot = find(i);
+      }
+    }
+    if (bestRoot !== -1) {
+      const c = compMap.get(bestRoot);
+      if (c) c[field]++;
+    }
+  };
+
+  for (let i = 0; i < botJointPts.length; i++) {
+    assignJoint(botJointPts[i][0], botJointPts[i][1], botJointPts[i][2], 'botSockets');
+  }
+  for (let i = 0; i < topJointPts.length; i++) {
+    assignJoint(topJointPts[i][0], topJointPts[i][1], topJointPts[i][2], 'topStuds');
+  }
+
+  const rawComps = [...compMap.values()];
+  if (rawComps.length <= 1) {
+    return rawComps.map(c => ({
+      minX: c.minX, maxX: c.maxX, minY: c.minY, maxY: c.maxY, minZ: c.minZ, maxZ: c.maxZ,
+      botSockets: c.botSockets, topStuds: c.topStuds,
+    }));
+  }
+
+  const m = rawComps.length;
+  const cPar = new Int32Array(m);
+  for (let i = 0; i < m; i++) cPar[i] = i;
+  const cFind = (x) => { while (cPar[x] !== x) { cPar[x] = cPar[cPar[x]]; x = cPar[x]; } return x; };
+
+  const compDims = rawComps.map(c => {
+    const dx = c.maxX - c.minX, dy = c.maxY - c.minY, dz = c.maxZ - c.minZ;
+    return { dx, dy, dz, minD: Math.min(dx, dy, dz), vol: dx * dy * dz };
+  });
+  const isTinyAttachedDetail = (idx) => compDims[idx].minD < 2.6 || compDims[idx].vol < 180;
+
+  const boxNear = (a, b, tol) =>
+    a.minX <= b.maxX + tol && a.maxX >= b.minX - tol &&
+    a.minY <= b.maxY + tol && a.maxY >= b.minY - tol &&
+    a.minZ <= b.maxZ + tol && a.maxZ >= b.minZ - tol;
+  const boxInside = (inner, outer, tol) =>
+    inner.minX >= outer.minX - tol && inner.maxX <= outer.maxX + tol &&
+    inner.minY >= outer.minY - tol && inner.maxY <= outer.maxY + tol &&
+    inner.minZ >= outer.minZ - tol && inner.maxZ <= outer.maxZ + tol;
+  // Thin door/shutter/plate sub-shell (< 5.6 mm, physically thinner than a Ø 5.12 mm LEGO socket)
+  // recessed strictly inside a structural wall opening (e.g. TO-Srub closed armored rear door R239).
+  const isThinRecessedPanel = (idx) => Math.min(compDims[idx].dx, compDims[idx].dy) < 5.6;
+
+  // Fast pass 1: Transitively fuse tiny wall/roof-mounted decorative sub-shells (ventilator louvers,
+  // embrasure trim bars, alignment pin roots, ladder rails, periscope tubes + mushroom caps) touching/embedded
+  // in any neighboring component, AND thin recessed door/shutter panels strictly inside a host wall AABB!
+  for (let i = 0; i < m; i++) {
+    for (let j = i + 1; j < m; j++) {
+      if (cFind(i) === cFind(j)) continue;
+      if ((isTinyAttachedDetail(i) || isTinyAttachedDetail(j)) && boxNear(rawComps[i], rawComps[j], 1.5)) {
+        cPar[cFind(j)] = cFind(i);
+      } else if (isThinRecessedPanel(i) && !isThinRecessedPanel(j) && boxInside(rawComps[i], rawComps[j], 1.5)) {
+        cPar[cFind(i)] = cFind(j);
+      } else if (isThinRecessedPanel(j) && !isThinRecessedPanel(i) && boxInside(rawComps[j], rawComps[i], 1.5)) {
+        cPar[cFind(j)] = cFind(i);
+      }
+    }
+  }
+
+  // Pass 2: For remaining structural components whose 3D AABBs overlap (e.g. C-180 cantilevered concrete
+  // shooting table embedded 40 mm into the curved parapet wall), test genuine 3D solid penetration!
+  const structuralIds = [];
+  for (let i = 0; i < m; i++) {
+    if (!isTinyAttachedDetail(i)) structuralIds.push(i);
+  }
+  if (structuralIds.length > 1) {
+    let facesPopulated = false;
+    const ensureFaces = () => {
+      if (facesPopulated) return;
+      facesPopulated = true;
+      for (let i = 0; i < mb.faces.length; i++) {
+        const f = mb.faces[i];
+        const c = compMap.get(find(f[0]));
+        if (c) c.faces.push(f);
+      }
+    };
+    const penetrates = (src, host) => {
+      ensureFaces();
+      const verts = mb.verts;
+      const step = Math.max(1, Math.floor(src.vertIds.length / 24));
+      for (let k = 0; k < src.vertIds.length; k += step) {
+        const v = verts[src.vertIds[k]];
+        if (v[0] < host.minX || v[0] > host.maxX || v[1] < host.minY || v[1] > host.maxY || v[2] < host.minZ || v[2] > host.maxZ) continue;
+        if (isPointInsideFaceSubset(v[0], v[1], v[2], verts, host.faces)) return true;
+      }
+      const fStep = Math.max(1, Math.floor(src.faces.length / 18));
+      for (let k = 0; k < src.faces.length; k += fStep) {
+        const [ia, ib, ic] = src.faces[k];
+        const a = verts[ia], b = verts[ib], c = verts[ic];
+        const px = (a[0] + b[0] + c[0]) / 3;
+        const py = (a[1] + b[1] + c[1]) / 3;
+        const pz = (a[2] + b[2] + c[2]) / 3;
+        if (px < host.minX || px > host.maxX || py < host.minY || py > host.maxY || pz < host.minZ || pz > host.maxZ) continue;
+        if (isPointInsideFaceSubset(px, py, pz, verts, host.faces)) return true;
+      }
+      return false;
+    };
+
+    for (let si = 0; si < structuralIds.length; si++) {
+      for (let sj = si + 1; sj < structuralIds.length; sj++) {
+        const i = structuralIds[si], j = structuralIds[sj];
+        if (cFind(i) === cFind(j)) continue;
+        if (!boxNear(rawComps[i], rawComps[j], 0.05)) continue;
+        if (penetrates(rawComps[i], rawComps[j]) || penetrates(rawComps[j], rawComps[i])) {
+          cPar[cFind(j)] = cFind(i);
+        }
+      }
+    }
+  }
+
+  const merged = new Map();
+  for (let i = 0; i < m; i++) {
+    const r = cFind(i);
+    const src = rawComps[i];
+    let dst = merged.get(r);
+    if (!dst) {
+      dst = {
+        minX: src.minX, maxX: src.maxX, minY: src.minY, maxY: src.maxY, minZ: src.minZ, maxZ: src.maxZ,
+        botSockets: src.botSockets, topStuds: src.topStuds,
+      };
+      merged.set(r, dst);
+    } else {
+      if (src.minX < dst.minX) dst.minX = src.minX; if (src.maxX > dst.maxX) dst.maxX = src.maxX;
+      if (src.minY < dst.minY) dst.minY = src.minY; if (src.maxY > dst.maxY) dst.maxY = src.maxY;
+      if (src.minZ < dst.minZ) dst.minZ = src.minZ; if (src.maxZ > dst.maxZ) dst.maxZ = src.maxZ;
+      dst.botSockets += src.botSockets;
+      dst.topStuds += src.topStuds;
+    }
+  }
+  return [...merged.values()];
+}
+
 function buildGridCuts(minV, maxV, origin, stepMm, shiftMm, minEdgeMarginMm = 20) {
   const cuts = [];
   const start = origin + Math.floor((minV - origin) / stepMm) * stepMm + shiftMm;
@@ -804,8 +1233,10 @@ function thinSeamPointsUniform(pts, maxTotal = 260) {
 
 /**
  * Clip a horizontal band into XY range [xMin..xMax] × [yMin..yMax] and apply exact Z-bottom sockets & Z-top studs.
+ * When `preserveHangingBot = true`, carves sockets directly into the coplanar `zBotCut` bottom face without
+ * truncating hanging skirts/visors/drip-lips below `zBotCut` (e.g. C-180 cantilevered 180° visor).
  */
-function clipBlockWithJoints(bandMb, xMin, xMax, yMin, yMax, zBotCut, zTopCut, botPts, topPts) {
+function clipBlockWithJoints(bandMb, xMin, xMax, yMin, yMax, zBotCut, zTopCut, botPts, topPts, preserveHangingBot = false) {
   let mb = bandMb;
   if (Number.isFinite(xMin)) mb = clipMeshByPlane(mb, 0, xMin, true).mesh;
   if (!mb.faces.length) return null;
@@ -819,16 +1250,21 @@ function clipBlockWithJoints(bandMb, xMin, xMax, yMin, yMax, zBotCut, zTopCut, b
   const b0 = meshBBox(mb);
   let botSockets = 0;
   let topStuds = 0;
-  const hadBotCut = zBotCut !== null && b0.minZ < zBotCut - 0.02;
+  let botJointPts = [];
+  let topJointPts = [];
+  const hadBotCut = zBotCut !== null && (preserveHangingBot ? (b0.minZ <= zBotCut + 0.08 && b0.maxZ > zBotCut + 0.5) : (b0.minZ < zBotCut - 0.02));
   const hadTopCut = zTopCut !== null && b0.maxZ > zTopCut + 0.02;
 
   if (hadBotCut) {
     const subBot = botPts.filter(([gx, gy]) =>
       gx > b0.minX + 2.5 && gx < b0.maxX - 2.5 && gy > b0.minY + 2.5 && gy < b0.maxY - 2.5
     );
-    const resB = clipMeshByPlane(mb, 2, zBotCut, true, { mode: 'sockets', candidatePts: subBot });
+    const resB = preserveHangingBot
+      ? carveSocketsIntoCoplanarBottom(mb, zBotCut, subBot)
+      : clipMeshByPlane(mb, 2, zBotCut, true, { mode: 'sockets', candidatePts: subBot });
     mb = resB.mesh;
     botSockets = resB.studCount;
+    botJointPts = resB.jointPts || [];
   }
   if (!mb.faces.length) return null;
 
@@ -839,22 +1275,24 @@ function clipBlockWithJoints(bandMb, xMin, xMax, yMin, yMax, zBotCut, zTopCut, b
     const resT = clipMeshByPlane(mb, 2, zTopCut, false, { mode: 'studs', candidatePts: subTop });
     mb = resT.mesh;
     topStuds = resT.studCount;
+    topJointPts = resT.jointPts || [];
   }
   if (!mb.faces.length) return null;
 
   const bb = meshBBox(mb);
   const qa = mb.verifyManifold();
-  return { mb, bb, qa, botSockets, topStuds, hadBotCut, hadTopCut };
+  const components = analyzeMeshComponentsWithJoints(mb, botJointPts, topJointPts);
+  return { mb, bb, qa, botSockets, topStuds, hadBotCut, hadTopCut, components };
 }
 
 /**
  * Slice a single horizontal band `bandMb` into staggered XY blocks, automatically merging any narrow
- * sliver block that lacks a required bottom socket or top stud back into its touching neighbor!
- * Uses interval memoization so merging 1 sliver never re-clips unchanged sibling blocks.
+ * sliver or cantilevered overhang block that lacks required bottom support or top studs back into its
+ * anchored neighbor! Enforces per-connected-component support so ZERO floating islands can ever exist.
  */
 function sliceBandGuaranteedConnected(
   bandMb, xCuts, yCuts, zBotCut, zTopCut, botPts, topPts,
-  requireBot, requireTop
+  requireBot, requireTop, preserveHangingBot = false
 ) {
   const xEdges = [-Infinity, ...xCuts, +Infinity];
   const yEdges = [-Infinity, ...yCuts, +Infinity];
@@ -862,11 +1300,19 @@ function sliceBandGuaranteedConnected(
   const isValidBlock = (res) => {
     if (!res) return true;
     if (!res.qa.watertight) return false;
-    // Only require a bottom socket if this piece actually crosses zBotCut; only require a top stud if it crosses zTopCut!
-    if (requireBot && res.hadBotCut && res.botSockets < 1) return false;
-    if (requireTop && res.hadTopCut && res.topStuds < 1) return false;
-    // Every piece in the model MUST have at least 1 connector (top OR bottom)!
-    if ((requireBot || requireTop) && (res.botSockets + res.topStuds) < 1) return false;
+    if (!res.components.length) return false;
+    for (let ci = 0; ci < res.components.length; ci++) {
+      const comp = res.components[ci];
+      // 1. GRAVITY / CANTILEVER SUPPORT INVARIANT:
+      //    Every rigid-body component above layer 0 MUST be supported from below by >= 1 LEGO socket!
+      //    (No overhanging visor/lintel floating in mid-air with botSockets === 0!)
+      if (requireBot && comp.botSockets < 1) return false;
+      // 2. UPPER INTERLOCK INVARIANT:
+      //    Every component reaching the top horizontal cut MUST have >= 1 top LEGO stud!
+      if (requireTop && zTopCut !== null && comp.maxZ > zTopCut - 0.15 && comp.topStuds < 1) return false;
+      // 3. NO UNATTACHED ISLANDS ANYWHERE (even on layer 0):
+      if ((requireBot || requireTop) && (comp.botSockets + comp.topStuds) < 1) return false;
+    }
     return true;
   };
 
@@ -898,7 +1344,7 @@ function sliceBandGuaranteedConnected(
     const getYBlock = (y0, y1) => {
       const yk = `${y0}|${y1}`;
       if (yCache.has(yk)) return yCache.get(yk);
-      const res = clipBlockWithJoints(stripMb, -Infinity, +Infinity, y0, y1, zBotCut, zTopCut, botPts, topPts);
+      const res = clipBlockWithJoints(stripMb, -Infinity, +Infinity, y0, y1, zBotCut, zTopCut, botPts, topPts, preserveHangingBot);
       yCache.set(yk, res);
       return res;
     };
@@ -1024,18 +1470,28 @@ export function sliceModelIntoLegoPieces(spec, parts) {
   const staggerYMm = Math.max(16, Math.round((targetBlockMm * 0.4) / LEGO_BRICK_PITCH) * LEGO_BRICK_PITCH);
   const targetDz = (gMaxZ - gMinZ) > 220 ? 32.0 : (spec.scaleDenom <= 35 ? 19.2 : 16.0);
 
+  // Precompute true horizontal contact plane between adjacent shells (handles hanging visors/skirts like C-180!)
+  const shellContacts = [];
+  for (let si = 0; si < concreteShells.length - 1; si++) {
+    shellContacts.push(findShellContactZ(concreteShells[si], concreteShells[si + 1]));
+  }
+
   // Build ordered list of horizontal layer specs across the unified concrete stack!
-  // Each layer entry: { sh, zBotCut, zTopCut, botRay, botZLow, botZSeam, topRay, topZSeam, topZHigh }
   const layers = [];
 
   for (let si = 0; si < concreteShells.length; si++) {
     const sh = concreteShells[si];
     const prevSh = si > 0 ? concreteShells[si - 1] : null;
     const nextSh = si < concreteShells.length - 1 ? concreteShells[si + 1] : null;
+    const prevContactZ = prevSh ? shellContacts[si - 1] : null;
+    const nextContactZ = nextSh ? shellContacts[si] : null;
+    const hasHangingBot = prevSh !== null && sh.bb.minZ < prevContactZ - 0.15;
 
-    // Effective structural Z range of this shell (shaving 0.08 mm off story seams to replace alignment pins cleanly!)
-    const zStart = prevSh ? (sh.bb.minZ + 0.08) : sh.bb.minZ;
-    const zEnd = nextSh ? (nextSh.bb.minZ - 0.08) : findMainRoofTopZ(sh.ray, sh.bb);
+    // Effective structural Z range of this shell:
+    // - Standard flat bottom: shave 0.08 mm off story seams to replace alignment pins cleanly.
+    // - Hanging visor/skirt below contact plane (C-180 strecha): keep zContact exact & carve sockets coplanarly!
+    const zStart = prevSh ? (hasHangingBot ? prevContactZ : (prevContactZ + 0.08)) : sh.bb.minZ;
+    const zEnd = nextSh ? (nextContactZ - 0.08) : findMainRoofTopZ(sh.ray, sh.bb);
     const shSpan = Math.max(1, zEnd - zStart);
 
     // Choose course count inside this shell (never create paper-thin < 10 mm courses!)
@@ -1043,21 +1499,30 @@ export function sliceModelIntoLegoPieces(spec, parts) {
     const nCourses = Math.max(1, Math.min(maxCourses, Math.min(6, Math.round(shSpan / targetDz))));
     const dzLocal = shSpan / nCourses;
 
+    // Build internal Z cuts and nudge away from shallow overhang undersides (prevents paper-thin floating lips!)
+    const internalCuts = [];
+    for (let ci = 1; ci < nCourses; ci++) {
+      const rawZ = zStart + ci * dzLocal;
+      const prevLim = ci === 1 ? zStart : internalCuts[ci - 2];
+      const nextLim = ci === nCourses - 1 ? zEnd : (zStart + (ci + 1) * dzLocal);
+      internalCuts.push(adjustInternalZCutForOverhangs(sh, rawZ, prevLim, nextLim));
+    }
+
     for (let ci = 0; ci < nCourses; ci++) {
       const isFirstInShell = ci === 0;
       const isLastInShell = ci === nCourses - 1;
-      const zBotCut = isFirstInShell ? (prevSh ? zStart : null) : (zStart + ci * dzLocal);
-      const zTopCut = isLastInShell ? (nextSh ? zEnd : null) : (zStart + (ci + 1) * dzLocal);
+      const zBotCut = isFirstInShell ? (prevSh ? zStart : null) : internalCuts[ci - 1];
+      const zTopCut = isLastInShell ? (nextSh ? zEnd : null) : internalCuts[ci];
 
       layers.push({
         sh,
         zBotCut,
         zTopCut,
-        // Exact lower/upper mating shell references for bottom seam and top seam
+        preserveHangingBot: isFirstInShell && hasHangingBot,
         botMateSh: isFirstInShell ? prevSh : sh,
         topMateSh: isLastInShell ? nextSh : sh,
-        botSeamZ: isFirstInShell && prevSh ? (sh.bb.minZ - 0.08) : zBotCut,
-        topSeamZ: isLastInShell && nextSh ? (nextSh.bb.minZ + 0.08) : zTopCut,
+        botSeamZ: isFirstInShell && prevSh ? (prevContactZ - 0.08) : zBotCut,
+        topSeamZ: isLastInShell && nextSh ? (nextContactZ + 0.08) : zTopCut,
       });
     }
   }
@@ -1081,9 +1546,10 @@ export function sliceModelIntoLegoPieces(spec, parts) {
     const zTopSeam = hi.zBotCut;   // exact bottom cut of layer k+1 (same Z for internal cut, +0.16 mm for story seam)
     const avoidX = [...layerXCuts[k], ...layerXCuts[k + 1]];
     const avoidY = [...layerYCuts[k], ...layerYCuts[k + 1]];
+    const zTopProbe = hi.preserveHangingBot ? (zTopSeam + 0.08) : zTopSeam;
     const rawPts = validateSeamJointPoints(
       lo.sh.ray, zBotSeam - 1.5, zBotSeam,
-      hi.sh.ray, zTopSeam, zTopSeam + LEGO_SOCK_H + 0.9,
+      hi.sh.ray, zTopProbe, zTopProbe + LEGO_SOCK_H + 0.9,
       {
         minX: Math.max(lo.sh.bb.minX, hi.sh.bb.minX),
         maxX: Math.min(lo.sh.bb.maxX, hi.sh.bb.maxX),
@@ -1120,7 +1586,7 @@ export function sliceModelIntoLegoPieces(spec, parts) {
   for (let iz = 0; iz < layers.length; iz++) {
     const L = layers[iz];
     let bandMb = L.sh.mb;
-    if (L.zBotCut !== null && L.sh.bb.minZ < L.zBotCut - 0.6) {
+    if (L.zBotCut !== null && !L.preserveHangingBot && L.sh.bb.minZ < L.zBotCut - 0.6) {
       bandMb = clipMeshByPlane(bandMb, 2, L.zBotCut - 0.5, true).mesh;
     }
     if (!bandMb.faces.length) continue;
@@ -1137,7 +1603,7 @@ export function sliceModelIntoLegoPieces(spec, parts) {
     const blocks = sliceBandGuaranteedConnected(
       bandMb, layerXCuts[iz], layerYCuts[iz],
       L.zBotCut, L.zTopCut, botPts, topPts,
-      requireBot, requireTop
+      requireBot, requireTop, L.preserveHangingBot
     );
 
     for (const blk of blocks) {
@@ -1154,6 +1620,7 @@ export function sliceModelIntoLegoPieces(spec, parts) {
         topStuds: blk.topStuds,
         hadBotCut: blk.hadBotCut,
         hadTopCut: blk.hadTopCut,
+        components: blk.components,
         wMm: +(blk.bb.maxX - blk.bb.minX).toFixed(1),
         dMm: +(blk.bb.maxY - blk.bb.minY).toFixed(1),
         hMm: +(blk.bb.maxZ - blk.bb.minZ).toFixed(1),
@@ -1204,6 +1671,7 @@ export function sliceModelIntoLegoPieces(spec, parts) {
         topStuds: 0,
         hadBotCut: blk.hadBotCut,
         hadTopCut: false,
+        components: blk.components,
         wMm: +(blk.bb.maxX - blk.bb.minX).toFixed(1),
         dMm: +(blk.bb.maxY - blk.bb.minY).toFixed(1),
         hMm: +(blk.bb.maxZ - blk.bb.minZ).toFixed(1),
