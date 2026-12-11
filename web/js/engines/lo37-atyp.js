@@ -44,7 +44,9 @@ function shearMeshSlopeX(mb, slopeRatio, xMinRef, keepBottomFlat = false) {
   const out = new MeshBuilder(mb.eps || 1e-5);
   const mapV = ([x, y, z]) => {
     const dz = Math.max(0, (x - xMinRef) * slopeRatio);
-    if (keepBottomFlat && z <= 0.42) return [x, y, z];
+    // Keep ONLY the flat printing base (Z=0 + bottom stamp <= 0.12 m) flat on the bed;
+    // the interior floor (hFloor = 0.40 m) slopes smoothly at 10% WITH walls, tables & crew!
+    if (keepBottomFlat && z <= 0.12) return [x, y, z];
     return [x, y, z + dz];
   };
   for (const [a, b, c] of mb.faces) {
@@ -154,9 +156,9 @@ export function computeLO37AtypSpec(userOpts = {}) {
     const yCenter = -rOut;  // -2.20 (front apex at y = 0.00!)
     const yRearIn = yCenter - 0.55; // -2.75
     const yRearBodyOut = yRearIn - tRear; // -3.25
-    const yRearExtOut = yRearBodyOut - 0.85; // -4.10 (with rear baffled entrance shield!)
+    const yRearExtOut = yRearBodyOut - 1.05; // -4.30 (0,70 m průchozí zalomený vchod + 0,35 m krycí zeď)
     const dBody = -yRearBodyOut; // 3.25 m
-    const dTotal = -yRearExtOut; // 4.10 m
+    const dTotal = -yRearExtOut; // 4.30 m
     const dInt = rIn + 0.55;     // 2.05 m
     const hFloor = 0.45, hInt = 2.00, hRoof = 0.55, rRoof = 0.34;
     const hKorpus = hFloor + hInt; // 2.45 m
@@ -292,7 +294,7 @@ export function computeLO37AtypSpec(userOpts = {}) {
   const ySideBend = -1.10;
   const yRearIn = -2.45;
   const yRearBodyOut = yRearIn - tRear; // -2.95
-  const yRearExtOut = yRearBodyOut - 0.75; // -3.70
+  const yRearExtOut = yRearBodyOut - 1.02; // -3.97 (0,70 m průchozí zalomený vchod + 0,32 m krycí zeď)
   const dBody = -yRearBodyOut;
   const dTotal = -yRearExtOut;
   const dInt = yFrontIn - yRearIn; // 1.65 m
@@ -407,8 +409,9 @@ export function computeLO37AtypSpec(userOpts = {}) {
 function buildBasementPedestal(baseSpec, basementH, mmPerM) {
   const ped = new MeshBuilder(1e-5);
   const outer = ensureCCW(baseSpec.outerRing);
-  const { yRearOut, tRear } = { yRearOut: baseSpec.coords.yRearOut, tRear: baseSpec.dimsM.tRear };
-  const doorW = 0.65, doorH = 1.62, sillZ = 0.22;
+  const { yRearOut } = baseSpec.coords;
+  const { tRear, doorOuterW, doorOuterH } = baseSpec.dimsM;
+  const doorW = doorOuterW || 0.65, doorH = 1.62, sillZ = 0.22;
 
   const ops = new Map();
   const segRear = findSegmentContaining(outer, 0, yRearOut, 0.08);
@@ -431,6 +434,14 @@ function buildBasementPedestal(baseSpec, basementH, mmPerM) {
     ped.addVerticalWallWithOpenings(outer[i], outer[(i + 1) % outer.length], 0, basementH + 0.02, ops.get(i));
   }
   ped.addHorizontalCap(outer, [], basementH + 0.02, true);
+  // Ochranná vstupní zídka u dolního suterénního vchodu + vstupní práh
+  ped.addBox(-0.88, yRearOut - 0.82, 0, +0.72, yRearOut - 0.02, sillZ);
+  ped.addBox(-0.88, yRearOut - 0.82, sillZ - 0.01, -0.54, yRearOut - 0.03, basementH - 0.12);
+  ped.addBox(-0.86, yRearOut - 0.82, sillZ - 0.01, +0.62, yRearOut - 0.52, basementH - 0.14);
+  // Uzavření horního (bývalého) vchodu v 1. patře — u dvoupatrového atypu vede vchod jen do spodního suterénu!
+  const upSill = basementH + (baseSpec.dimsM.doorOuterSillZ || 0.55);
+  const upH    = doorOuterH || 1.60;
+  ped.addBox(-(doorW / 2) + 0.008, yRearOut + 0.04, upSill + 0.008, +(doorW / 2) - 0.008, yRearOut + tRear - 0.03, upSill + upH - 0.008);
   return ped;
 }
 
@@ -443,10 +454,12 @@ function buildCompactAtypModel(spec) {
   const parts = {};
 
   const addRearEntranceShield = (concreteMb) => {
-    const shield = insetPolygonCCW(spec.entrShieldCCW, 0.003);
-    concreteMb.addExtrudedPoly(shield, [], 0.002, hKorpus - 0.10);
-    // Floor apron between rear wall and shield
-    concreteMb.addBox(-0.82, yRearExtOut + 0.04, 0.002, +0.82, yRearBodyOut + 0.04, hFloor);
+    const shield = insetPolygonCCW(spec.entrShieldCCW, 0.005);
+    concreteMb.addExtrudedPoly(shield, [], 0.0, hKorpus - 0.06);
+    // Práh/podlaha vchodové chodbičky usazená na Z = 0 (bez mezery pod podstavou!)
+    concreteMb.addBox(-0.80, yRearExtOut + 0.04, 0.0, +0.80, yRearBodyOut - 0.006, hFloor);
+    // Horní betonový překlad kryjící zalomenou vstupní chodbičku
+    concreteMb.addBox(-0.82, yRearExtOut + 0.02, hKorpus - 0.28, +0.82, yRearBodyOut - 0.008, hKorpus - 0.06);
   };
 
   if (spec.opts.mode === 'exterior') {
@@ -483,6 +496,8 @@ function buildCompactAtypModel(spec) {
       const cXY = [segRear.a[0] + segRear.u * dx, segRear.a[1] + segRear.u * dy];
       const r1 = centeredRectRing(cXY, dirU, normalIn, tRear * 0.78, doorOuterW, (op.z0 + op.z1) / 2, doorOuterH);
       concrete.addSteppedTunnel([r0, r1], true);
+      // Zapuštěné pancéřové dveře R239 ve vstupním otvoru
+      metal.addBox(-doorOuterW / 2 + 0.04, yRearBodyOut + 0.22, doorOuterSillZ + 0.03, +doorOuterW / 2 - 0.04, yRearBodyOut + 0.34, doorOuterSillZ + doorOuterH - 0.03);
     }
 
     addGenericBottomStamp(concrete, outer, `LO vz. 37 — ${atypType}`, mmPerM, {
@@ -575,11 +590,12 @@ function buildCompactAtypModel(spec) {
         // Semicircular firing table + TK vz. 24 aimed along central 0° embrasure axis!
         const cEm = embrasures[1];
         addGunTableAndMG(eqMetal, eqWood, cEm.inXY, cEm.fireDir, hFloor, mmPerM, true, cEm.z);
-        // Side curved bench/table shelves for flanking -60° and +60° positions
+        // Side curved bench/table shelves + brass MG pivot mounts for flanking -60° and +60° positions
         for (const em of [embrasures[0], embrasures[2]]) {
           const ux = em.fireDir[0], uy = em.fireDir[1];
           const cx = em.inXY[0] - ux * 0.30, cy = em.inXY[1] - uy * 0.30;
           eqWood.addRotatedBox(cx, cy, 0.45, 0.72, Math.atan2(-uy, -ux), hFloor + 0.84, hFloor + 0.90);
+          eqMetal.addCylinder(cx + ux * 0.08, cy + uy * 0.08, 0.055, hFloor + 0.90, hFloor + 1.10, 10);
         }
       } else {
         // Command observation map table + binoculars stand!
@@ -673,7 +689,7 @@ export function buildLO37AtypModel(spec) {
       const newSubs = (part.submeshes || []).map(sm => {
         const arr = new Float32Array(sm.positionsMm.length);
         const xMinMm = xMinRef * mmPerM;
-        const zCutMm = 0.42 * mmPerM;
+        const zCutMm = 0.12 * mmPerM;
         const keepSub = keepBot && (sm.key === 'concrete' || sm.key === 'grass' || sm.key === 'mound' || sm.key === 'earth');
         for (let i = 0; i < sm.positionsMm.length; i += 3) {
           const x = sm.positionsMm[i], y = sm.positionsMm[i + 1], z = sm.positionsMm[i + 2];

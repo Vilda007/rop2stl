@@ -84,8 +84,19 @@ for (const layout of LAYOUTS) {
         ok(`${tag} sahá od dna, otevřený s čepy nahoře`, Math.abs(zmin - dM.zBaseBot) < 0.05 && zmax > 0.25 && zmax < 1.5, `z [${zmin.toFixed(2)}, ${zmax.toFixed(2)}]`); // korek do úrovně korek oblého příkopu (~1,21)
         ok(`${tag} nemá stropnici (strop = součást bojového patra)`, !parts.strecha);
       } else {
-        ok(`${tag} začíná spodní stranou stropu dolního patra`, Math.abs(zmin - (0 - 0.5)) < 0.03 && Math.abs(zmax - dM.hKorpus) < 0.02, `z [${zmin.toFixed(2)}, ${zmax.toFixed(2)}]`);
+        ok(`${tag} začíná spodní stranou stropu dolního patra (s čepy pro stropnici)`, Math.abs(zmin - (0 - 0.5)) < 0.03 && zmax >= dM.hKorpus - 0.02 && zmax <= dM.hKorpus + 0.48, `z [${zmin.toFixed(2)}, ${zmax.toFixed(2)}]`);
         ok(`${tag} má stropnici (oddělávací)`, Boolean(parts.strecha));
+      }
+      if (parts.equipment) {
+        const { xInLeft, xInRight, yFrontIn, yRearIn } = spec.coords;
+        let exMin = 1e9, exMax = -1e9, eyMin = 1e9, eyMax = -1e9;
+        for (const v of parts.equipment.mesh.verts) {
+          if (v[0] < exMin) exMin = v[0]; if (v[0] > exMax) exMax = v[0];
+          if (v[1] < eyMin) eyMin = v[1]; if (v[1] > eyMax) eyMax = v[1];
+        }
+        const allowL = (which === 'horni' && spec.hasLeft) ? 1.25 : 0.06;
+        const allowR = (which === 'horni' && spec.hasRight) ? 1.25 : 0.06;
+        ok(`${tag} vybavení uvnitř stěn`, exMin >= xInLeft - allowL && exMax <= xInRight + allowR && eyMin >= yRearIn - 0.06 && eyMax <= yFrontIn + 0.06, `x[${exMin.toFixed(2)},${exMax.toFixed(2)}] y[${eyMin.toFixed(2)},${eyMax.toFixed(2)}]`);
       }
     }
   }
