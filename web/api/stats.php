@@ -11,7 +11,7 @@ header('Content-Type: application/json; charset=utf-8');
 // data dir: repo: <root>/rop-stats · live: /<site-root>/rop-stats (sibling of deployed rop/)
 // env override possible: putenv('ROP_STATS_DIR=...') → getenv('ROP_STATS_DIR')
 $dataDir = getenv('ROP_STATS_DIR');
-if ($dataDir === false || $dataDir === '') $dataDir = dirname(__FILE__) . '/../rop-stats';
+if ($dataDir === false || $dataDir === '') $dataDir = dirname(__FILE__) . '/../../rop-stats';
 $DATA_PATH = $dataDir . '/.ht-stats.pstore';
 $VIEW_WINDOW = 30;      // s — opakované zobrazení stejné IP se nepočítá
 $DL_WINDOW = 10;        // s — opakované stažení stejné konfigurace se nepočítá
