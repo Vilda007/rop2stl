@@ -1,11 +1,15 @@
 // lo37-d.js — Parametric SSOT + Watertight 3D Builder + CAD SVG Blueprints for LO vz. 37 typ D (D1 / D2 · N / Z).
-// Primary source: Denkschrift OKH 1941 (data/sources/plany/lo37-typ-c-d.jpg, bottom drawing).
-//   - Single-embrasure flanking pillbox for guarding fortress entrances & heavy casemate intervals (~4.6 % of LO vz. 37).
-//   - Exact Denkschrift N dims: 4.75 × 3.85 m, interior depth 2.75 m, walls 0.60 (embrasure) / 0.80 (sides+bevel) / 0.50 (rear),
-//     full baffled entrance vestibule (0.65 m R238 + R241A + R239), R244 ventilator, R246 periscope.
-//   - D1 (shield bevel left) / D2 (exact X-mirror, shield bevel right) × N / Z.
+// Primary sources: ŘOP typové výkresy LO vz. 37 typ D1N / D2N / D1Z / D2Z (ropiky.net — měřítkové plány 0–5 m).
+//   - Single-embrasure flanking pillbox ("half of Type A", ~4.6 % of LO vz. 37) for guarding flanks, road/rail embankments & TO intervals.
+//   - Characteristic protruding protective concrete EAR ("ucho") on the firing side shielding the 60° R245 flanking embrasure:
+//       * D1 (base): flanking embrasure R245 + protective ear on RIGHT (+X), thick blind wall + baffled entrance on LEFT (-X).
+//       * D2 (exact X-mirror): flanking embrasure R245 + protective ear on LEFT (-X), thick blind wall + baffled entrance on RIGHT (+X).
+//   - Exact ŘOP dimensions (measured from primary scale plans):
+//       * N: wEars 5.80 m (body 4.40 + ear 1.40), depth 3.45 m, height 3.10 m, walls 80 (front/blind) / 60 (embrasure) / 50 (rear), roof 60 cm.
+//       * Z: wEars 6.35 m (body 5.00 + ear 1.35), depth 4.15 m, height 3.50 m, walls 120 (front/blind) / 80 (embrasure/rear), roof 100 cm.
+//       * Interior: 3.00 × 2.15 × 2.00 m, baffled vestibule (R238 + R241A + R239), R244 ventilator, R246 periscope, grenade chute C.
 
-import { MeshBuilder, ensureCCW, ensureCW, addLegoFloorTop } from '../geometry/polygon-ops.js?v=202612112345';
+import { MeshBuilder, ensureCCW, ensureCW, addLegoFloorTop } from '../geometry/polygon-ops.js?v=202612120001';
 import {
   MATERIAL_COLORS, mergeAll, findSegmentContaining, openingRingOnSegment, centeredRectRing,
   roundPolygonCorners, addSteppedEmbrasureInsert, addRoundedRoofLoft, addRoofGrassCap,
@@ -13,15 +17,15 @@ import {
   computeDoorHingeMetrics, addRobustDoorHingeMount, buildGenericArticulatedDoors,
   addPeriscopesGeneric, addGunTableAndMG, addSoldier1938, addGenericBottomStamp,
   fmtM, fmtDual, ptsToPath, svgDefs, dimLineH, dimLineV,
-} from '../mesh/lo-shared.js?v=202612112345';
+} from '../mesh/lo-shared.js?v=202612120001';
 
 export const LO37_D_SWITCHERS = [
   {
     key: 'side',
     label: 'Orientace objektu (D1 / D2)',
     options: [
-      { value: 'D1', label: 'D1 (zkosené krytí vlevo)' },
-      { value: 'D2', label: 'D2 (zkosené krytí vpravo)' },
+      { value: 'D1', label: 'D1 (střílna a ucho vpravo)' },
+      { value: 'D2', label: 'D2 (střílna a ucho vlevo)' },
     ],
   },
   {
@@ -47,13 +51,14 @@ function mirrorMeshX(mb) {
 
 export function computeLO37DSpec(userOpts = {}) {
   const side = userOpts.side === 'D2' ? 'D2' : 'D1';
-  const mirrored = side === 'D2';
+  const mirrored = side === 'D2'; // Base geometry = D1 (flanking embrasure + ear on RIGHT +X), mirrored for D2!
   const isZ = userOpts.provedeni === 'Z';
   const scaleDenom = Math.max(5, Math.min(1000, Number(userOpts.scaleDenom) || 87));
   const mmPerM = 1000 / scaleDenom;
   const mode = userOpts.mode === 'exterior' ? 'exterior' : 'interior';
   const details = {
     embrasureSteps: true,
+    grenadeChute: true,
     periscopes: true,
     roofCurb: true,
     roofPins: true,
@@ -71,58 +76,86 @@ export function computeLO37DSpec(userOpts = {}) {
   };
   if (userOpts.lego) for (const k of Object.keys(equipment)) equipment[k] = false; // LEGO studs: vybavení na podlaze kolizní
 
-  // Exact Denkschrift 1941 dimensions (lo37-typ-c-d.jpg bottom drawing)
-  const tFront = isZ ? 0.80 : 0.60;   // wall with 60° R245 embrasure
-  const tSideL = isZ ? 1.10 : 0.80;   // thick shield wall & bevel on left
-  const tSideR = isZ ? 1.00 : 0.80;   // right wall
-  const tRear  = isZ ? 0.80 : 0.50;
-  const wInt = 3.15;
-  const dInt = 2.75;                  // exact 2.75 m on Denkschrift!
-  const wBody = wInt + tSideL + tSideR; // 4.75 m (N) / 5.25 m (Z)
-  const dTotal = tFront + dInt + tRear; // 3.85 m (N) / 4.35 m (Z)
+  // Exact ŘOP LO vz. 37 typ D dimensions (verified against D1N / D1Z measured scale plans)
+  const tFront     = isZ ? 1.20 : 0.80; // solid front wall facing enemy & ear thickness
+  const tSideBlind = isZ ? 1.20 : 0.80; // thick blind side wall (left in D1) wrapped by embankment
+  const tSideEmbr  = isZ ? 0.80 : 0.60; // flanking embrasure side wall (right in D1)
+  const tRear      = isZ ? 0.80 : 0.50; // rear entrance wall
+  const wInt = 3.00;
+  const dInt = 2.15;
+  const wBody = tSideBlind + wInt + tSideEmbr; // 4.40 m (N) / 5.00 m (Z)
+  const earProj = isZ ? 1.35 : 1.40;           // protective concrete ear projecting past embrasure wall!
+  const wEars = wBody + earProj;               // 5.80 m (N) / 6.35 m (Z)
+  const dTotal = tFront + dInt + tRear;        // 3.45 m (N) / 4.15 m (Z)
   const hFloor = 0.50, hInt = 2.00, hRoof = isZ ? 1.00 : 0.60;
-  const hKorpus = hFloor + hInt;
-  const hTotal = hKorpus + hRoof;
+  const hKorpus = hFloor + hInt;               // 2.50 m
+  const hTotal = hKorpus + hRoof;              // 3.10 m (N) / 3.50 m (Z)
   const rRoof = isZ ? 0.50 : 0.36;
 
-  const halfW = wBody / 2;
-  const xIntL = -halfW + tSideL;
-  const xIntR = +halfW - tSideR;
-  const yFrontOut = 0.00;
-  const yFrontIn = -tFront;
-  const yRearIn = yFrontIn - dInt;
-  const yRearOut = yRearIn - tRear;
+  // Center whole bunker (including ear) symmetrically around X = 0 for build plate
+  const xMid = wEars / 2;
+  const sx = (u) => u - xMid;
 
-  // Pronounced 45° front-left protective bevel (exact silhouette of Denkschrift D!)
+  const xBlindOut = 0.00;
+  const xIntL     = tSideBlind;                // 0.80 N / 1.20 Z
+  const xIntR     = xIntL + wInt;              // 3.80 N / 4.20 Z
+  const xEmbrOut  = xIntR + tSideEmbr;         // 4.40 N / 5.00 Z
+  const xEarTip   = xEmbrOut + earProj;        // 5.80 N / 6.35 Z
+
+  const yFrontOut = 0.00;
+  const yFrontIn  = -tFront;                   // -0.80 N / -1.20 Z
+  const earBackY  = yFrontIn - 0.08;           // -0.88 N / -1.28 Z (clean 8 cm roof fillet margin on ear!)
+  const yRearIn   = yFrontIn - dInt;           // -2.95 N / -3.35 Z
+  const yRearOut  = yRearIn - tRear;           // -3.45 N / -4.15 Z
+
+  const rearSlopeRise = 0.42;                  // characteristic angled rear wall beneath flanking embrasure
+  const xRearLeftTap  = isZ ? 0.65 : 0.48;
+  const xRearFlatEnd  = isZ ? 2.85 : 2.40;
+  const yBlindTapStart = yFrontIn - (isZ ? 1.45 : 1.35);
+
+  // Outer perimeter polygon (base D1: blind rounded corner on LEFT -X, protruding semicircular EAR on RIGHT +X!)
   const rawOuterD1 = ensureCCW([
-    [-halfW, yRearOut],
-    [+halfW, yRearOut],
-    [+halfW, yFrontOut],
-    [-halfW + 1.45, yFrontOut],
-    [-halfW, -1.65],
+    [sx(xRearLeftTap), yRearOut],
+    [sx(xRearFlatEnd), yRearOut],
+    [sx(xEmbrOut), yRearOut + rearSlopeRise],
+    [sx(xEmbrOut), earBackY],
+    [sx(xEarTip), earBackY],
+    [sx(xEarTip), yFrontOut],
+    [sx(xBlindOut), yFrontOut],
+    [sx(xBlindOut), yBlindTapStart],
   ]);
-  const outerRadii = [0.22, 0.22, 0.28, 0.24, 0.24];
+  const earTipR = isZ ? 0.56 : 0.38;
+  const outerRadii = [0.24, 0.20, 0.30, 0.06, earTipR, earTipR, isZ ? 0.62 : 0.46, 0.24];
   const outerRingD1 = roundPolygonCorners(rawOuterD1, outerRadii, 4);
 
-  // Vestibule + inner baffle in lower-center/left (matching Denkschrift D exactly!)
-  const xVestL = -0.78, xVestR = +0.02;
-  const yVestFront = yRearIn + 0.95;
-  const yBaffleFront = yVestFront + 0.45;
-  const xPierL = xVestL - 0.32; // thin R239 wall on left of vestibule (door swings LEFT into beveled room!)
-  const xPierR = xVestR + 0.42;
+  // Main body roof polygon (excluding exposed concrete ear — roof grass & LEGO roof studs sit on main body!)
+  const rawBodyGrassD1 = ensureCCW([
+    [sx(xRearLeftTap), yRearOut],
+    [sx(xRearFlatEnd), yRearOut],
+    [sx(xEmbrOut), yRearOut + rearSlopeRise],
+    [sx(xEmbrOut), yFrontOut],
+    [sx(xBlindOut), yFrontOut],
+    [sx(xBlindOut), yBlindTapStart],
+  ]);
+  const bodyGrassRadii = [0.24, 0.20, 0.30, 0.28, isZ ? 0.62 : 0.46, 0.24];
+
+  // Baffled rear-left entrance vestibule + inner armored door R239 opening RIGHT (+X) into firing chamber
+  const xVestL = sx(xIntL + 0.14);
+  const xVestR = sx(xIntL + 0.92);             // vestibule width = 0.78 m
+  const yVestFront = yRearIn + 0.85;           // vestibule depth = 0.85 m
+  const yBaffleFront = yVestFront + 0.40;      // 40 cm concrete baffle wall carrying R241A + ventilator intake
+  const xPierR = sx(xIntL + 1.24);             // 32 cm R239 doorway wall on RIGHT side of vestibule
+  const xBaffleR = sx(xIntL + 1.54);           // protective concrete baffle cheek in front of R239
 
   const roomPolyD1 = ensureCCW([
-    [xIntL, yRearIn],
-    [xPierL, yRearIn],
-    [xPierL, yVestFront + 0.04],
-    [xPierL - 0.10, yVestFront + 0.04],
-    [xPierL - 0.10, yBaffleFront],
-    [xPierR, yBaffleFront],
     [xPierR, yRearIn],
-    [xIntR, yRearIn],
-    [xIntR, yFrontIn],
-    [xIntL + 1.08, yFrontIn],
-    [xIntL, yFrontIn - 1.25],
+    [sx(xIntR), yRearIn + 0.34],
+    [sx(xIntR), yFrontIn],
+    [sx(xIntL), yFrontIn],
+    [sx(xIntL), yBaffleFront],
+    [xBaffleR, yBaffleFront],
+    [xBaffleR, yVestFront + 0.06],
+    [xPierR, yVestFront + 0.06],
   ]);
 
   const vestPolyD1 = ensureCCW([
@@ -132,13 +165,14 @@ export function computeLO37DSpec(userOpts = {}) {
     [xVestL, yVestFront],
   ]);
 
-  const xEmbr = +0.35;
+  // Main flanking 60° embrasure R245 in RIGHT (+X) wall, protected by the concrete ear!
   const zEmbrAxis = hFloor + 1.30;
+  const yEmbr = yFrontIn - 1.00;               // -1.80 N / -2.20 Z (well clear of ear notch & rear corner)
   const embrasure = {
-    outXY: [xEmbr, yFrontOut],
-    inXY:  [xEmbr, yFrontIn],
-    fireDir: [0, 1],
-    wallT: tFront,
+    outXY: [sx(xEmbrOut), yEmbr],
+    inXY:  [sx(xIntR), yEmbr],
+    fireDir: [1, 0],                           // flanking fire RIGHT (+X) in D1 (LEFT -X in D2)
+    wallT: tSideEmbr,
     z: zEmbrAxis,
     concreteOuterW: 0.74, concreteOuterH: 0.58, innerW: 0.52, innerH: 0.44,
     steps: [
@@ -150,37 +184,63 @@ export function computeLO37DSpec(userOpts = {}) {
     ],
   };
 
+  // Entrance loophole R241A directly opposite entrance through baffle wall (vestibule <-> room)
+  const xR241 = xVestR - 0.22;
+  const entrEmbr = {
+    xVest: xR241,
+    xRoom: xR241,
+    z: hFloor + 1.28,
+    outerW: 0.26, outerH: 0.24,
+    innerW: 0.24, innerH: 0.22,
+    steps: [
+      { d: 0.00, w: 0.22, h: 0.20 },
+      { d: 0.20, w: 0.14, h: 0.14 },
+      { d: 0.40, w: 0.10, h: 0.10 },
+    ],
+  };
+
   const doorOuterW = 0.65, doorOuterH = 1.56, doorOuterSillZ = hFloor + 0.18;
   const doorInnerW = 0.60, doorInnerH = 1.50, doorInnerSillZ = hFloor + 0.14;
   const xEntrCenter = (xVestL + xVestR) / 2;
 
+  // Periscope R246 near front wall of main chamber (matches crosshair on ropiky.net plan)
   const periscopes = [
-    { x: xEmbr + 0.72, y: yFrontIn - 0.48, r: Math.max(0.075, 0.65 / mmPerM) },
+    { x: sx(xIntL + 1.65), y: yFrontIn - 0.42, r: Math.max(0.075, 0.65 / mmPerM) },
   ];
+
+  // Grenade chute C on angled rear-right wall beneath the embrasure
+  const chutePos = {
+    x: sx(xIntR - 0.18),
+    yOut: yRearOut + rearSlopeRise * ((xIntR - 0.18 - xRearFlatEnd) / (xEmbrOut - xRearFlatEnd)),
+    z: hFloor + 0.62,
+  };
 
   const pins = {
     r: Math.min(0.12, Math.max(0.09, 1.0 / mmPerM)),
     h: Math.min(0.24, Math.max(0.15, 2.2 / mmPerM)),
     clearR: 0.26 / mmPerM, clearH: 0.32 / mmPerM,
     list: [
-      { x: +halfW - tSideR * 0.48, y: -0.55 },
-      { x: +halfW - tSideR * 0.48, y: yRearOut + 0.45 },
-      { x: -halfW + tSideL * 0.48, y: yRearOut + 0.45 },
-      { x: -halfW + tSideL * 0.48, y: -1.85 },
+      { x: sx(xIntL * 0.48), y: -tFront * 0.48 },
+      { x: sx(xEmbrOut - tSideEmbr * 0.48), y: -tFront * 0.48 },
+      { x: sx(xEmbrOut - tSideEmbr * 0.48), y: yRearOut + rearSlopeRise + 0.32 },
+      { x: sx(xBlindOut + tSideBlind * 0.48), y: yRearIn + 0.72 },
     ],
   };
 
   const crew = {
-    count: 3,
+    count: 4,
     positions: [
-      { role: 'střelec R245', pose: 'gunner', x: xEmbr, y: yFrontIn - 0.88, facing: Math.PI / 2 },
-      { role: 'velitel / pozorovatel', pose: 'commander', x: xEmbr + 0.72, y: yFrontIn - 1.05, facing: Math.PI / 2 },
-      { role: 'obsluha ventilátoru', pose: 'loader', x: -0.35, y: yBaffleFront + 0.48, facing: -Math.PI / 2 },
+      { role: 'střelec R245', pose: 'gunner', x: sx(xIntR - 0.78), y: yEmbr, facing: 0 },
+      { role: 'velitel / pozorovatel R246', pose: 'commander', x: sx(xIntL + 1.65), y: yFrontIn - 0.78, facing: Math.PI / 2 },
+      { role: 'nabíječ', pose: 'loader', x: sx(xIntR - 1.15), y: yEmbr - 0.45, facing: 0.25 },
+      { role: 'obsluha ventilátoru R244', pose: 'loader', x: sx(xIntL + 0.65), y: yBaffleFront + 0.45, facing: Math.PI },
     ],
   };
 
   const warnings = [];
   if (tRear * mmPerM < 2.0) warnings.push(`Tenká týlní stěna (${(tRear * mmPerM).toFixed(2)} mm v 1:${scaleDenom}) — doporučeno SLA nebo Exteriér.`);
+
+  const yDoorMid = (yRearIn + yVestFront) / 2;
 
   return {
     id: `lo37-${side.toLowerCase()}`,
@@ -194,19 +254,19 @@ export function computeLO37DSpec(userOpts = {}) {
       doorOpenDeg: Number(userOpts.doorOpenDeg) || 0,
     },
     dimsM: {
-      wEars: wBody, wBody, wInt, dTotal, dInt,
-      tFront, tSide: tSideL, tSideR, tRear,
+      wEars, wBody, earProj, wInt, dTotal, dInt,
+      tFront, tSide: tSideEmbr, tSideBlind, tSideEmbr, tRear,
       hFloor, hInt, hRoof, hKorpus, hTotal, rRoof,
       doorOuterW, doorOuterH, doorOuterSillZ, doorInnerW, doorInnerH, doorInnerSillZ,
     },
     dimsMm: {
-      wEars: +(wBody * mmPerM).toFixed(1),
+      wEars: +(wEars * mmPerM).toFixed(1),
       wBody: +(wBody * mmPerM).toFixed(1),
       wInt:  +(wInt * mmPerM).toFixed(1),
       dTotal: +(dTotal * mmPerM).toFixed(1),
       dInt:   +(dInt * mmPerM).toFixed(1),
       tFront: +(tFront * mmPerM).toFixed(1),
-      tSide:  +(tSideL * mmPerM).toFixed(1),
+      tSide:  +(tSideEmbr * mmPerM).toFixed(1),
       tRear:  +(tRear * mmPerM).toFixed(1),
       hFloor: +(hFloor * mmPerM).toFixed(1),
       hInt:   +(hInt * mmPerM).toFixed(1),
@@ -217,11 +277,15 @@ export function computeLO37DSpec(userOpts = {}) {
       doorOuterH: +(doorOuterH * mmPerM).toFixed(1),
     },
     coords: {
-      halfW, xIntL, xIntR, yFrontOut, yFrontIn, yRearIn, yRearOut,
-      xVestL, xVestR, yVestFront, yBaffleFront, xPierL, xPierR, xEntrCenter,
+      xMid, xBlindOut: sx(xBlindOut), xIntL: sx(xIntL), xIntR: sx(xIntR),
+      xEmbrOut: sx(xEmbrOut), xEarTip: sx(xEarTip),
+      yFrontOut, yFrontIn, earBackY, yRearIn, yRearOut, rearSlopeRise,
+      xVestL, xVestR, yVestFront, yBaffleFront, xPierR, xBaffleR, xEntrCenter,
+      yDoorMid, yEmbr,
     },
-    rawOuterD1, outerRadii, outerRingD1, roomPolyD1, vestPolyD1,
-    embrasure, periscopes, pins, crew, warnings,
+    rawOuterD1, outerRadii, outerRingD1, rawBodyGrassD1, bodyGrassRadii,
+    roomPolyD1, vestPolyD1,
+    embrasure, entrEmbr, chutePos, periscopes, pins, crew, warnings,
     doorsRecommended: scaleDenom <= 100,
     doors: (() => {
       const m = computeDoorHingeMetrics(mmPerM);
@@ -229,26 +293,28 @@ export function computeLO37DSpec(userOpts = {}) {
       return {
         metrics: m,
         pivotR: m.pivotR, socketClearR: m.socketClearR, barR: m.barR,
+        // R238 entrance grille: hinged on LEFT (-X) jamb in D1, swings inward (+Y) into vestibule
         r238Pivot: {
-          x: xEntrCenter + doorOuterW / 2 + 0.015,
+          x: xEntrCenter - doorOuterW / 2 - 0.015,
           y: yRearIn + wallClr,
           zBot: doorOuterSillZ + 0.015,
           zTop: doorOuterSillZ + doorOuterH - 0.015,
           anchorDir: [0, -1],
           anchorReach: wallClr + 0.08,
-          closedAngle: Math.PI,
-          swingSign: -1,
+          closedAngle: 0,
+          swingSign: +1,
         },
+        // R239 inner armored door: on RIGHT (+X) vestibule wall, hinged on rear (-Y) jamb, swings inward (+X) into chamber
         r239Pivot: {
-          x: xPierL - wallClr,
-          y: yVestFront - 0.056,
+          x: xPierR + wallClr,
+          y: yDoorMid - doorInnerW / 2 - 0.015,
           zBot: doorInnerSillZ + 0.015,
           zTop: doorInnerSillZ + doorInnerH - 0.015,
-          anchorDir: [+1, 0],
+          anchorDir: [-1, 0],
           anchorReach: wallClr + 0.08,
-          closedAngle: -Math.PI / 2,
+          closedAngle: +Math.PI / 2,
           swingSign: -1,
-          handleSide: -1,
+          handleSide: +1,
         },
       };
     })(),
@@ -256,32 +322,39 @@ export function computeLO37DSpec(userOpts = {}) {
   };
 }
 
-function addTypeDBevelMound(moundMb, spec) {
-  // Protective earth mound hugging the thick left shield wall & 45° bevel (leaving embrasure +Y & rear entrance open!)
+function addTypeDMound(moundMb, spec) {
+  // Authentic L-shaped earth mound wrapping BOTH front wall (+Y up to ear tip) AND blind side wall (-X in D1),
+  // leaving the flanking embrasure (+X) and rear entrance (-Y) completely clear (matches ropiky.net plans!).
   const { hTotal, rRoof } = spec.dimsM;
-  const { halfW, yRearOut } = spec.coords;
-  const zMax = hTotal - rRoof;
+  const { xBlindOut, xEarTip, yRearOut } = spec.coords;
+  const zMax = spec.opts.details.grassMound ? (hTotal + 0.06) : (hTotal - rRoof);
   const run = zMax * 1.45;
   const layers = 12;
   const rings = [];
+  const xLWall = xBlindOut - 0.02;
+  const xRTop  = xEarTip - 0.25;
+  const yFWall = 0.02;
+  const yBlindBack = yRearOut + 0.55;
   for (let i = 0; i <= layers; i++) {
     const t = i / layers;
     const z = zMax * Math.sin(t * Math.PI * 0.5);
-    const sp = run * Math.pow(1 - t, 1.2);
-    const xOut = -halfW - 0.02 - sp;
-    const xIn = -halfW - 0.015;
-    const yRear = yRearOut + 0.25 + 0.35 * t;
-    const xBev = -halfW + 1.25 - sp * 0.45;
-    const yBev = -0.15 - 0.25 * t;
+    const sp = Math.max(0.22, run * Math.pow(1 - t, 1.18));
+    const yBack = yBlindBack + 0.35 * t;
+    const xR = xRTop - 0.22 * t;
+    const yOutF = yFWall + sp;
+    const xOutL = xLWall - sp;
     rings.push({
       z,
       pts: ensureCCW([
-        [xOut, yRear],
-        [xIn, yRear],
-        [xIn, -1.65],
-        [-halfW + 1.30, yBev],
-        [xBev, yBev],
-        [xOut, -1.55],
+        [xOutL, yBack],
+        [xLWall, yBack],
+        [xLWall, yFWall],
+        [xR, yFWall],
+        [xR + 0.12 * (1 - t), yFWall + sp * 0.55],
+        [xR - 0.55, yOutF],
+        [xLWall + 0.25, yOutF],
+        [xOutL + 0.22 * sp, yOutF - 0.22 * sp],
+        [xOutL, yFWall - 0.30],
       ]),
     });
   }
@@ -290,13 +363,18 @@ function addTypeDBevelMound(moundMb, spec) {
 
 export function buildLO37DModel(spec) {
   const { mmPerM, mirrored } = spec;
-  const { hFloor, hKorpus, hTotal, rRoof, tFront, tRear, doorOuterW, doorOuterH, doorOuterSillZ, doorInnerW, doorInnerH, doorInnerSillZ } = spec.dimsM;
-  const { xEntrCenter, yRearOut, yRearIn, yVestFront, xVestL, xPierL } = spec.coords;
-  const { embrasure, details, equipment } = { embrasure: spec.embrasure, details: spec.opts.details, equipment: spec.opts.equipment };
+  const { hFloor, hKorpus, hTotal, rRoof, tSideEmbr, tRear, doorOuterW, doorOuterH, doorOuterSillZ, doorInnerW, doorInnerH, doorInnerSillZ } = spec.dimsM;
+  const { xEntrCenter, yRearOut, yRearIn, yVestFront, yBaffleFront, xVestR, xPierR, yDoorMid, xIntL } = spec.coords;
+  const { embrasure, entrEmbr, details, equipment } = {
+    embrasure: spec.embrasure, entrEmbr: spec.entrEmbr,
+    details: spec.opts.details, equipment: spec.opts.equipment,
+  };
   const outer = ensureCCW(spec.outerRingD1);
   const maybeMirror = (mb) => (mirrored && mb ? mirrorMeshX(mb) : mb);
   const parts = {};
   const stampLabel = `LO vz. 37 — ${spec.side} - ${spec.isZ ? 'Z' : 'N'}`;
+  const stampCx = (spec.coords.xBlindOut + spec.coords.xEmbrOut) / 2;
+  const stampCy = (spec.coords.yFrontOut + spec.coords.yRearOut) / 2;
 
   if (spec.opts.mode === 'exterior') {
     const concrete = new MeshBuilder(1e-5);
@@ -305,21 +383,23 @@ export function buildLO37DModel(spec) {
     const ops = new Map();
     const pushOp = (seg, op) => { if (!seg) return; if (!ops.has(seg.idx)) ops.set(seg.idx, []); ops.get(seg.idx).push(op); };
 
-    const segFront = findSegmentContaining(outer, embrasure.outXY[0], embrasure.outXY[1], 0.08);
-    if (segFront) {
-      const du = (embrasure.concreteOuterW / 2) / segFront.len;
-      const op = { u0: segFront.u - du, u1: segFront.u + du, z0: embrasure.z - embrasure.concreteOuterH / 2, z1: embrasure.z + embrasure.concreteOuterH / 2 };
-      pushOp(segFront, op);
-      const r0 = openingRingOnSegment(segFront.a, segFront.b, op.u0, op.u1, op.z0, op.z1);
-      const dx = segFront.b[0] - segFront.a[0], dy = segFront.b[1] - segFront.a[1];
-      const dirU = [dx / segFront.len, dy / segFront.len], normalIn = [-dy / segFront.len, dx / segFront.len];
-      const cXY = [segFront.a[0] + segFront.u * dx, segFront.a[1] + segFront.u * dy];
-      const r1 = centeredRectRing(cXY, dirU, normalIn, tFront * 0.85, embrasure.concreteOuterW - 0.02, embrasure.z, embrasure.concreteOuterH - 0.02);
+    // Main flanking embrasure R245 in right (+X) wall
+    const segEmbr = findSegmentContaining(outer, embrasure.outXY[0], embrasure.outXY[1], 0.08);
+    if (segEmbr) {
+      const du = (embrasure.concreteOuterW / 2) / segEmbr.len;
+      const op = { u0: segEmbr.u - du, u1: segEmbr.u + du, z0: embrasure.z - embrasure.concreteOuterH / 2, z1: embrasure.z + embrasure.concreteOuterH / 2 };
+      pushOp(segEmbr, op);
+      const r0 = openingRingOnSegment(segEmbr.a, segEmbr.b, op.u0, op.u1, op.z0, op.z1);
+      const dx = segEmbr.b[0] - segEmbr.a[0], dy = segEmbr.b[1] - segEmbr.a[1];
+      const dirU = [dx / segEmbr.len, dy / segEmbr.len], normalIn = [-dy / segEmbr.len, dx / segEmbr.len];
+      const cXY = [segEmbr.a[0] + segEmbr.u * dx, segEmbr.a[1] + segEmbr.u * dy];
+      const r1 = centeredRectRing(cXY, dirU, normalIn, tSideEmbr * 0.85, embrasure.concreteOuterW - 0.02, embrasure.z, embrasure.concreteOuterH - 0.02);
       concrete.addSteppedTunnel([r0, r1], true);
       const steps = details.embrasureSteps ? embrasure.steps : [embrasure.steps[0], embrasure.steps[embrasure.steps.length - 1]];
-      addSteppedEmbrasureInsert(metal, cXY, dirU, normalIn, embrasure.z, tFront, steps, embrasure.concreteOuterW - 0.01, embrasure.concreteOuterH - 0.01, true);
+      addSteppedEmbrasureInsert(metal, cXY, dirU, normalIn, embrasure.z, tSideEmbr, steps, embrasure.concreteOuterW - 0.01, embrasure.concreteOuterH - 0.01, true);
     }
 
+    // Rear entrance recess R238
     const segRear = findSegmentContaining(outer, xEntrCenter, yRearOut, 0.08);
     if (segRear) {
       const du = (doorOuterW / 2) / segRear.len;
@@ -333,16 +413,22 @@ export function buildLO37DModel(spec) {
       concrete.addSteppedTunnel([r0, r1], true);
     }
 
+    // Grenade chute C exterior aperture on rear sloped wall
+    if (details.grenadeChute) {
+      const cp = spec.chutePos;
+      metal.addBox(cp.x - 0.07, cp.yOut - 0.03, cp.z - 0.07, cp.x + 0.07, cp.yOut + 0.06, cp.z + 0.07);
+    }
+
     const pCuts = periscopeCutouts(spec.periscopes, mmPerM, details.periscopes);
-    const roofLegoPts = spec.opts.lego ? computeRoofLegoStuds(spec.rawOuterD1, spec.outerRadii, rRoof, 0.08, 4, mmPerM, pCuts) : [];
+    const roofLegoPts = spec.opts.lego ? computeRoofLegoStuds(spec.rawBodyGrassD1, spec.bodyGrassRadii, rRoof, 0.08, 4, mmPerM, pCuts) : [];
     const roofLegoOpts = spec.opts.lego ? { lego: true, mmPerM, studPts: roofLegoPts } : null;
-    if (!mirrored) addGenericBottomStamp(concrete, outer, stampLabel, mmPerM, { centerX: 0.25, centerY: -2.0, maxWidthM: 3.1, maxHeightM: 1.2 });
+    if (!mirrored) addGenericBottomStamp(concrete, outer, stampLabel, mmPerM, { centerX: stampCx, centerY: stampCy, maxWidthM: 3.1, maxHeightM: 1.15 });
     for (let i = 0; i < outer.length; i++) concrete.addVerticalWallWithOpenings(outer[i], outer[(i + 1) % outer.length], 0, zWallTop, ops.get(i));
     addRoundedRoofLoft(concrete, spec.rawOuterD1, spec.outerRadii, zWallTop, hTotal, rRoof, 8, 4, roofLegoOpts);
     if (details.periscopes) addPeriscopesGeneric(metal, spec.periscopes, hTotal, details.grassMound, roofLegoOpts);
 
     const fC = maybeMirror(concrete);
-    if (mirrored) addGenericBottomStamp(fC, mirrorRingX(outer), stampLabel, mmPerM, { centerX: -0.25, centerY: -2.0, maxWidthM: 3.1, maxHeightM: 1.2 });
+    if (mirrored) addGenericBottomStamp(fC, mirrorRingX(outer), stampLabel, mmPerM, { centerX: -stampCx, centerY: stampCy, maxWidthM: 3.1, maxHeightM: 1.15 });
     const fM = maybeMirror(metal);
     const printable = mergeAll([fC, fM]);
     parts.exterior = {
@@ -354,15 +440,15 @@ export function buildLO37DModel(spec) {
     };
     if (details.grassMound) {
       const grass = new MeshBuilder(1e-5);
-      addRoofGrassCap(grass, spec.rawOuterD1, spec.outerRadii, hTotal, rRoof, 0.08, 0.14, 4, pCuts, roofLegoOpts);
+      addRoofGrassCap(grass, spec.rawBodyGrassD1, spec.bodyGrassRadii, hTotal, rRoof, 0.08, 0.14, 4, pCuts, roofLegoOpts);
       const fg = maybeMirror(grass);
       parts.grass = { label: 'Terénní zához (tráva)', mesh: fg, qa: fg.verifyManifold(), submeshes: [{ key: 'grass', color: MATERIAL_COLORS.grass, positionsMm: fg.toPositionArray(mmPerM) }] };
     }
     if (details.earthMound) {
       const mound = new MeshBuilder(1e-5);
-      addTypeDBevelMound(mound, spec);
+      addTypeDMound(mound, spec);
       const fm = maybeMirror(mound);
-      parts.mound = { label: 'Boční zához zkosení (samostatný díl)', mesh: fm, qa: fm.verifyManifold(), submeshes: [{ key: 'grass', color: MATERIAL_COLORS.grass, positionsMm: fm.toPositionArray(mmPerM) }] };
+      parts.mound = { label: 'Čelní a boční zához (samostatný díl)', mesh: fm, qa: fm.verifyManifold(), submeshes: [{ key: 'grass', color: MATERIAL_COLORS.grass, positionsMm: fm.toPositionArray(mmPerM) }] };
     }
   } else {
     const korpC = new MeshBuilder(1e-5);
@@ -372,7 +458,7 @@ export function buildLO37DModel(spec) {
     const outerOps = new Map(), roomOps = new Map(), vestOps = new Map();
     const pushOp = (m, seg, op) => { if (!seg) return; if (!m.has(seg.idx)) m.set(seg.idx, []); m.get(seg.idx).push(op); };
 
-    // Main embrasure pass-through
+    // 1. Main flanking embrasure R245 pass-through (RIGHT wall in D1)
     const sOut = findSegmentContaining(outer, embrasure.outXY[0], embrasure.outXY[1], 0.08);
     const sIn  = findSegmentContaining(holeRoom, embrasure.inXY[0], embrasure.inXY[1], 0.08);
     if (sOut && sIn) {
@@ -386,10 +472,10 @@ export function buildLO37DModel(spec) {
       const dirU = [dx / sOut.len, dy / sOut.len], normalIn = [-dy / sOut.len, dx / sOut.len];
       const cXY = [sOut.a[0] + sOut.u * dx, sOut.a[1] + sOut.u * dy];
       const steps = details.embrasureSteps ? embrasure.steps : [embrasure.steps[0], embrasure.steps[embrasure.steps.length - 1]];
-      addSteppedEmbrasureInsert(korpM, cXY, dirU, normalIn, embrasure.z, tFront, steps, embrasure.concreteOuterW - 0.01, embrasure.concreteOuterH - 0.01, false);
+      addSteppedEmbrasureInsert(korpM, cXY, dirU, normalIn, embrasure.z, tSideEmbr, steps, embrasure.concreteOuterW - 0.01, embrasure.concreteOuterH - 0.01, false);
     }
 
-    // Outer entrance R238
+    // 2. Outer entrance doorway R238 (rear wall -> vestibule)
     const dOut = findSegmentContaining(outer, xEntrCenter, yRearOut, 0.08);
     const dVest = findSegmentContaining(holeVest, xEntrCenter, yRearIn, 0.08);
     if (dOut && dVest) {
@@ -401,10 +487,9 @@ export function buildLO37DModel(spec) {
       korpC.addSteppedTunnel([rOut, [rInRaw[1], rInRaw[0], rInRaw[3], rInRaw[2]]], false);
     }
 
-    // Inner doorway R239 (vestibule LEFT wall -> room!)
-    const yDoorMid = (yRearIn + yVestFront) / 2;
-    const iVest = findSegmentContaining(holeVest, xVestL, yDoorMid, 0.08);
-    const iRoom = findSegmentContaining(holeRoom, xPierL, yDoorMid, 0.08);
+    // 3. Inner doorway R239 (vestibule RIGHT wall -> firing chamber!)
+    const iVest = findSegmentContaining(holeVest, xVestR, yDoorMid, 0.08);
+    const iRoom = findSegmentContaining(holeRoom, xPierR, yDoorMid, 0.08);
     if (iVest && iRoom) {
       const opV = { u0: iVest.u - (doorInnerW / 2) / iVest.len, u1: iVest.u + (doorInnerW / 2) / iVest.len, z0: doorInnerSillZ, z1: doorInnerSillZ + doorInnerH };
       const opR = { u0: iRoom.u - (doorInnerW / 2) / iRoom.len, u1: iRoom.u + (doorInnerW / 2) / iRoom.len, z0: doorInnerSillZ, z1: doorInnerSillZ + doorInnerH };
@@ -414,7 +499,26 @@ export function buildLO37DModel(spec) {
       korpC.addSteppedTunnel([rV, [rRRaw[1], rRRaw[0], rRRaw[3], rRRaw[2]]], false);
     }
 
-    if (!mirrored) addGenericBottomStamp(korpC, outer, stampLabel, mmPerM, { centerX: 0.25, centerY: -2.0, maxWidthM: 3.1, maxHeightM: 1.2 });
+    // 4. Entrance loophole R241A directly opposite entrance through baffle wall
+    const eVest = findSegmentContaining(holeVest, entrEmbr.xVest, yVestFront, 0.08);
+    const eRoom = findSegmentContaining(holeRoom, entrEmbr.xRoom, yBaffleFront, 0.08);
+    if (eVest && eRoom) {
+      const opV = { u0: eVest.u - (entrEmbr.outerW / 2) / eVest.len, u1: eVest.u + (entrEmbr.outerW / 2) / eVest.len, z0: entrEmbr.z - entrEmbr.outerH / 2, z1: entrEmbr.z + entrEmbr.outerH / 2 };
+      const opR = { u0: eRoom.u - (entrEmbr.innerW / 2) / eRoom.len, u1: eRoom.u + (entrEmbr.innerW / 2) / eRoom.len, z0: entrEmbr.z - entrEmbr.innerH / 2, z1: entrEmbr.z + entrEmbr.innerH / 2 };
+      pushOp(vestOps, eVest, opV); pushOp(roomOps, eRoom, opR);
+      const rV = openingRingOnSegment(eVest.a, eVest.b, opV.u0, opV.u1, opV.z0, opV.z1);
+      const rRRaw = openingRingOnSegment(eRoom.a, eRoom.b, opR.u0, opR.u1, opR.z0, opR.z1);
+      korpC.addSteppedTunnel([rV, [rRRaw[1], rRRaw[0], rRRaw[3], rRRaw[2]]], false);
+      const steps241 = details.embrasureSteps ? entrEmbr.steps : [entrEmbr.steps[0], entrEmbr.steps[entrEmbr.steps.length - 1]];
+      addSteppedEmbrasureInsert(korpM, [entrEmbr.xVest, yVestFront], [1, 0], [0, 1], entrEmbr.z, yBaffleFront - yVestFront, steps241, entrEmbr.outerW - 0.01, entrEmbr.outerH - 0.01, false);
+    }
+
+    if (details.grenadeChute) {
+      const cp = spec.chutePos;
+      korpM.addBox(cp.x - 0.07, cp.yOut - 0.03, cp.z - 0.07, cp.x + 0.07, cp.yOut + 0.06, cp.z + 0.07);
+    }
+
+    if (!mirrored) addGenericBottomStamp(korpC, outer, stampLabel, mmPerM, { centerX: stampCx, centerY: stampCy, maxWidthM: 3.1, maxHeightM: 1.15 });
     addLegoFloorTop(korpC, ensureCCW(spec.roomPolyD1), [], hFloor, spec.opts.lego, spec.mmPerM);
     addLegoFloorTop(korpC, ensureCCW(spec.vestPolyD1), [], hFloor, spec.opts.lego, spec.mmPerM);
     const rimLegoPts = addKorpusTopRimWithJoints(korpC, outer, [holeRoom, holeVest], hKorpus, spec.dimsM.hRoof, spec);
@@ -425,23 +529,23 @@ export function buildLO37DModel(spec) {
     const eqMetal = new MeshBuilder(1e-5), eqWood = new MeshBuilder(1e-5), eqLining = new MeshBuilder(1e-5), eqCrew = new MeshBuilder(1e-5);
     if (equipment.tables) addGunTableAndMG(eqMetal, eqWood, embrasure.inXY, embrasure.fireDir, hFloor, mmPerM, true, embrasure.z);
     if (equipment.ventilator) {
-      const yb = spec.coords.yBaffleFront;
-      eqMetal.addBox(-0.48, yb + 0.02, hFloor + 0.85, -0.22, yb + 0.24, hFloor + 1.15);
-      eqMetal.addCylinder(-0.35, yb + 0.14, 0.09, hFloor + 1.14, hKorpus - 0.06, 12);
+      // Hand ventilator R244 mounted on left corner in front of vestibule baffle (exact blueprint location!)
+      eqMetal.addBox(xIntL + 0.08, yBaffleFront + 0.04, hFloor + 0.85, xIntL + 0.38, yBaffleFront + 0.28, hFloor + 1.16);
+      eqMetal.addCylinder(xIntL + 0.23, yBaffleFront + 0.16, 0.085, hFloor + 1.15, hKorpus - 0.06, 12);
     }
     if (equipment.crates) {
-      eqWood.addBox(spec.coords.xIntR - 0.48, yRearIn + 0.12, hFloor - 0.005, spec.coords.xIntR - 0.08, yRearIn + 0.44, hFloor + 0.34);
+      eqWood.addBox(xIntL + 0.12, spec.coords.yFrontIn - 0.42, hFloor - 0.005, xIntL + 0.62, spec.coords.yFrontIn - 0.08, hFloor + 0.34);
     }
     if (equipment.lining) {
       const plankT = Math.max(0.036, 0.5 / mmPerM);
       for (let z = hFloor + 0.05; z + 0.10 <= hKorpus - 0.04; z += 0.24) {
-        eqLining.addBox(spec.coords.xIntR - plankT, yRearIn + 0.08, z, spec.coords.xIntR - 0.005, spec.coords.yFrontIn - 0.06, Math.min(z + 0.21, hKorpus - 0.04));
+        eqLining.addBox(xIntL + 0.05, spec.coords.yFrontIn - plankT, z, spec.coords.xIntR - 0.05, spec.coords.yFrontIn - 0.005, Math.min(z + 0.21, hKorpus - 0.04));
       }
     }
     if (equipment.crew) for (const p of spec.crew.positions) addSoldier1938(eqCrew, p.x, p.y, p.facing, hFloor, p.pose);
 
     const pCuts = periscopeCutouts(spec.periscopes, mmPerM, details.periscopes);
-    const roofLegoPts = spec.opts.lego ? computeRoofLegoStuds(spec.rawOuterD1, spec.outerRadii, rRoof, 0.08, 4, mmPerM, pCuts) : [];
+    const roofLegoPts = spec.opts.lego ? computeRoofLegoStuds(spec.rawBodyGrassD1, spec.bodyGrassRadii, rRoof, 0.08, 4, mmPerM, pCuts) : [];
     const roofLegoOpts = spec.opts.lego ? { lego: true, mmPerM, studPts: roofLegoPts } : null;
     const roofC = new MeshBuilder(1e-5), roofM = new MeshBuilder(1e-5);
     const zFil = hTotal - rRoof;
@@ -451,9 +555,9 @@ export function buildLO37DModel(spec) {
     if (details.periscopes) addPeriscopesGeneric(roofM, spec.periscopes, hTotal, details.grassMound, roofLegoOpts);
 
     let roofGrass = null;
-    if (details.grassMound) { roofGrass = new MeshBuilder(1e-5); addRoofGrassCap(roofGrass, spec.rawOuterD1, spec.outerRadii, hTotal, rRoof, 0.08, 0.14, 4, pCuts, roofLegoOpts); }
+    if (details.grassMound) { roofGrass = new MeshBuilder(1e-5); addRoofGrassCap(roofGrass, spec.rawBodyGrassD1, spec.bodyGrassRadii, hTotal, rRoof, 0.08, 0.14, 4, pCuts, roofLegoOpts); }
     let mound = null;
-    if (details.earthMound) { mound = new MeshBuilder(1e-5); addTypeDBevelMound(mound, spec); }
+    if (details.earthMound) { mound = new MeshBuilder(1e-5); addTypeDMound(mound, spec); }
 
     if (details.doorsGrille && spec.doorsRecommended && spec.doors) {
       addRobustDoorHingeMount(korpC, spec.doors.r238Pivot, spec.doors.metrics, hFloor, hKorpus);
@@ -461,7 +565,7 @@ export function buildLO37DModel(spec) {
     }
 
     const fKorpC = maybeMirror(korpC);
-    if (mirrored) addGenericBottomStamp(fKorpC, mirrorRingX(outer), stampLabel, mmPerM, { centerX: -0.25, centerY: -2.0, maxWidthM: 3.1, maxHeightM: 1.2 });
+    if (mirrored) addGenericBottomStamp(fKorpC, mirrorRingX(outer), stampLabel, mmPerM, { centerX: -stampCx, centerY: stampCy, maxWidthM: 3.1, maxHeightM: 1.15 });
     const fKorpM = maybeMirror(korpM), fEqM = maybeMirror(eqMetal), fEqW = maybeMirror(eqWood), fEqL = maybeMirror(eqLining), fEqCr = maybeMirror(eqCrew);
     const fRoofC = maybeMirror(roofC), fRoofM = maybeMirror(roofM), fGrass = maybeMirror(roofGrass), fMound = maybeMirror(mound);
     let doorsObj = null;
@@ -495,7 +599,7 @@ export function buildLO37DModel(spec) {
     if (fGrass) roofSubs.push({ key: 'grass', color: MATERIAL_COLORS.grass, positionsMm: fGrass.toPositionArray(mmPerM) });
     parts.strecha = { label: 'Střecha (oddělávací)', mesh: roofFull, qa: roofFull.verifyManifold(), submeshes: roofSubs };
     if (fGrass) parts.grass = { label: 'Trávník na stropnici', mesh: fGrass, qa: fGrass.verifyManifold(), attachedToRoof: true, submeshes: [{ key: 'grass', color: MATERIAL_COLORS.grass, positionsMm: fGrass.toPositionArray(mmPerM) }] };
-    if (fMound) parts.mound = { label: 'Boční zához zkosení (samostatný díl)', mesh: fMound, qa: fMound.verifyManifold(), submeshes: [{ key: 'grass', color: MATERIAL_COLORS.grass, positionsMm: fMound.toPositionArray(mmPerM) }] };
+    if (fMound) parts.mound = { label: 'Čelní a boční zához (samostatný díl)', mesh: fMound, qa: fMound.verifyManifold(), submeshes: [{ key: 'grass', color: MATERIAL_COLORS.grass, positionsMm: fMound.toPositionArray(mmPerM) }] };
     if (doorsObj) {
       parts.doorsGrille = {
         label: 'Funkční mříž R238 + dveře R239 (vkládací čepy)',
@@ -510,43 +614,74 @@ export function buildLO37DModel(spec) {
 }
 
 export function renderLO37DPlanSVG(spec) {
-  const W = 760, H = 470, s = 68, cx = W / 2 - 15, cyFront = 128;
+  const W = 760, H = 470, s = 66, cx = W / 2, cyFront = 124;
   const mxSign = spec.mirrored ? -1 : 1;
   const map = (x, y) => [cx + (mxSign * x) * s, cyFront - y * s];
-  const { wBody, dTotal, tFront, tSide, tRear } = spec.dimsM;
-  const { halfW, yFrontOut, yRearOut } = spec.coords;
+  const { wEars, wBody, earProj, dTotal, tFront, tSideBlind, tSideEmbr, tRear } = spec.dimsM;
+  const { xBlindOut, xEmbrOut, xEarTip, yFrontOut, yRearOut } = spec.coords;
   const el = [];
   el.push(`<rect width="${W}" height="${H}" fill="#12161c"/>`, `<rect width="${W}" height="${H}" fill="url(#grid-plan)"/>`);
   el.push(`<text x="18" y="24" fill="#e8e6e3" font-size="13" font-weight="600" font-family="Inter, sans-serif">PŮDORYS — ${spec.name}</text>`);
-  el.push(`<text x="18" y="40" fill="#8f9aa8" font-size="10" font-family="JetBrains Mono, monospace">Měřítko 1:${spec.scaleDenom} · Jednostranný boční řopík (60°) · [Denkschrift 1941 — typ D]</text>`);
-  el.push(`<text x="${cx}" y="62" text-anchor="middle" fill="#d97762" font-size="10.5" font-weight="600">▲ SMĚR PALBY STŘÍLNY R245 (60°) ▲</text>`);
+  el.push(`<text x="18" y="40" fill="#8f9aa8" font-size="10" font-family="JetBrains Mono, monospace">Měřítko 1:${spec.scaleDenom} · Jednostranný boční řopík s ochranným uchem (${spec.side === 'D1' ? 'vpravo' : 'vlevo'}) · [ŘOP / ropiky.net]</text>`);
+  el.push(`<text x="${cx}" y="66" text-anchor="middle" fill="#d97762" font-size="10.5" font-weight="600">▲ ČELO K NEPŘÍTELI (ZÁHOZ + KAMENNÁ ROVNANINA) ▲</text>`);
   el.push(`<path d="${ptsToPath(spec.outerRingD1, map)} ${ptsToPath(spec.roomPolyD1, map)} ${ptsToPath(spec.vestPolyD1, map)}" fill="url(#hatch-plan)" fill-rule="evenodd" stroke="#d9a441" stroke-width="1.8"/>`);
   el.push(`<path d="${ptsToPath(spec.roomPolyD1, map)}" fill="#171c24" fill-opacity="0.78" stroke="#8a95a5" stroke-width="1.1"/>`);
   el.push(`<path d="${ptsToPath(spec.vestPolyD1, map)}" fill="#171c24" fill-opacity="0.78" stroke="#8a95a5" stroke-width="1.1"/>`);
+
+  // Flanking 60° firing cone (+X in D1, -X in D2)
   const [ex, ey] = map(spec.embrasure.outXY[0], spec.embrasure.outXY[1]);
-  const cL = 1.25 * s;
-  el.push(`<path d="M ${ex.toFixed(1)},${ey.toFixed(1)} L ${(ex - cL * 0.5).toFixed(1)},${(ey - cL * 0.866).toFixed(1)} A ${cL.toFixed(1)},${cL.toFixed(1)} 0 0,1 ${(ex + cL * 0.5).toFixed(1)},${(ey - cL * 0.866).toFixed(1)} Z" fill="rgba(107,154,196,0.10)" stroke="#6b9ac4" stroke-width="1" stroke-dasharray="4,3"/>`);
-  const [lRaw, yTop] = map(-halfW, yFrontOut), [rRaw, yBot] = map(+halfW, yRearOut);
-  const xL = Math.min(lRaw, rRaw), xR = Math.max(lRaw, rRaw);
-  el.push(dimLineH(xL, xR, yBot + 28, `šířka ${fmtDual(wBody, spec)}`, yBot));
-  el.push(dimLineV(xR + 28, yTop, yBot, fmtDual(dTotal, spec), xR, '#d9a441'));
-  el.push(`<text x="18" y="${H - 14}" fill="#8f9aa8" font-size="9.5" font-family="Inter, sans-serif">Stěny: střílnová ${fmtM(tFront)} · boční/zkosení ${fmtM(tSide)} · týl ${fmtM(tRear)} m · vchod 0,65 m se zálomem</text>`);
+  const cL = 1.45 * s;
+  const fx = mxSign; // +1 right for D1, -1 left for D2
+  const x1 = ex + fx * cL * 0.866, y1 = ey - cL * 0.5;
+  const x2 = ex + fx * cL * 0.866, y2 = ey + cL * 0.5;
+  const sweep = fx > 0 ? 1 : 0;
+  el.push(`<path d="M ${ex.toFixed(1)},${ey.toFixed(1)} L ${x1.toFixed(1)},${y1.toFixed(1)} A ${cL.toFixed(1)},${cL.toFixed(1)} 0 0,${sweep} ${x2.toFixed(1)},${y2.toFixed(1)} Z" fill="rgba(107,154,196,0.12)" stroke="#6b9ac4" stroke-width="1.1" stroke-dasharray="4,3"/>`);
+  el.push(`<text x="${(ex + fx * cL * 0.62).toFixed(1)}" y="${(ey + 3).toFixed(1)}" text-anchor="middle" fill="#6b9ac4" font-size="9.5" font-weight="600">R245 (60°)</text>`);
+
+  // Ear label
+  const [eux, euy] = map((xEmbrOut + xEarTip) / 2, -tFront / 2);
+  el.push(`<text x="${eux.toFixed(1)}" y="${(euy + 3).toFixed(1)}" text-anchor="middle" fill="#d9a441" font-size="9" font-weight="600">UCHO</text>`);
+
+  // Periscope crosshair
+  for (const p of spec.periscopes) {
+    const [px, py] = map(p.x, p.y);
+    el.push(`<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="4.5" fill="none" stroke="#6b9ac4" stroke-width="1.2"/>`);
+    el.push(`<line x1="${(px - 8).toFixed(1)}" y1="${py.toFixed(1)}" x2="${(px + 8).toFixed(1)}" y2="${py.toFixed(1)}" stroke="#6b9ac4" stroke-width="0.9"/>`);
+    el.push(`<line x1="${px.toFixed(1)}" y1="${(py - 8).toFixed(1)}" x2="${px.toFixed(1)}" y2="${(py + 8).toFixed(1)}" stroke="#6b9ac4" stroke-width="0.9"/>`);
+  }
+
+  const [bRaw, yTop] = map(xBlindOut, yFrontOut);
+  const [eRaw, yBot] = map(xEarTip, yRearOut);
+  const [mRaw] = map(xEmbrOut, yRearOut);
+  const xL = Math.min(bRaw, eRaw), xR = Math.max(bRaw, eRaw);
+  const xBL = Math.min(bRaw, mRaw), xBR = Math.max(bRaw, mRaw);
+  el.push(dimLineH(xBL, xBR, yBot + 24, `tělo ${fmtDual(wBody, spec)}`, yBot));
+  el.push(dimLineH(xL, xR, yBot + 48, `celková šířka vč. ucha ${fmtDual(wEars, spec)} (ucho ${fmtM(earProj)} m)`, yBot));
+  el.push(dimLineV(xL - 30, yTop, yBot, fmtDual(dTotal, spec), xL, '#d9a441'));
+  el.push(`<text x="18" y="${H - 12}" fill="#8f9aa8" font-size="9.5" font-family="Inter, sans-serif">Stěny: čelo/slepý bok ${fmtM(tFront)}/${fmtM(tSideBlind)} · střílnová ${fmtM(tSideEmbr)} · týl ${fmtM(tRear)} m · vchod 0,65 m (R238 + R241A + R239)</text>`);
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Půdorys ${spec.name}">${svgDefs('plan')}${el.join('\n')}</svg>`;
 }
 
 export function renderLO37DSection1SVG(spec) {
-  const W = 760, H = 390, s = 62, cx = W / 2 - 15, yGround = 304;
-  const map = (x, z) => [cx + x * s, yGround - z * s];
-  const { wBody, wInt, hFloor, hInt, hRoof, hKorpus, hTotal, rRoof } = spec.dimsM;
+  const W = 760, H = 390, s = 58, cx = W / 2, yGround = 304;
+  const mxSign = spec.mirrored ? -1 : 1;
+  const map = (x, z) => [cx + (mxSign * x) * s, yGround - z * s];
+  const { wEars, hFloor, hKorpus, hTotal, rRoof } = spec.dimsM;
+  const { xBlindOut, xIntL, xIntR, xEmbrOut, xEarTip } = spec.coords;
   const el = [];
   el.push(`<rect width="${W}" height="${H}" fill="#12161c"/>`, `<rect width="${W}" height="${H}" fill="url(#grid-sec1)"/>`);
   el.push(`<text x="18" y="24" fill="#e8e6e3" font-size="13" font-weight="600" font-family="Inter, sans-serif">PODÉLNÝ ŘEZ I–I' — ${spec.name}</text>`);
   el.push(`<line x1="20" y1="${yGround}" x2="${W - 20}" y2="${yGround}" stroke="#4e5968" stroke-width="1" stroke-dasharray="6,3"/>`);
-  const [bL, yTop] = map(-wBody / 2, hTotal), [bR] = map(+wBody / 2, 0), [iL, yCeil] = map(-wInt / 2, hKorpus), [iR, yFl] = map(+wInt / 2, hFloor);
+  const [bL0, yTop] = map(xBlindOut, hTotal), [bR0] = map(xEarTip, 0);
+  const bL = Math.min(bL0, bR0), bR = Math.max(bL0, bR0);
+  const [iL0, yCeil] = map(xIntL, hKorpus), [iR0, yFl] = map(xIntR, hFloor);
+  const iL = Math.min(iL0, iR0), iR = Math.max(iL0, iR0);
+  const [eLine] = map(xEmbrOut, 0);
   el.push(`<rect x="${bL.toFixed(1)}" y="${yTop.toFixed(1)}" width="${(bR - bL).toFixed(1)}" height="${(yGround - yTop).toFixed(1)}" rx="${(rRoof * s * 0.7).toFixed(1)}" fill="url(#hatch-sec1)" stroke="#d9a441" stroke-width="1.8"/>`);
+  el.push(`<line x1="${eLine.toFixed(1)}" y1="${yTop.toFixed(1)}" x2="${eLine.toFixed(1)}" y2="${yGround}" stroke="#d9a441" stroke-width="1" stroke-dasharray="4,3"/>`);
   el.push(`<rect x="${iL.toFixed(1)}" y="${yCeil.toFixed(1)}" width="${(iR - iL).toFixed(1)}" height="${(yFl - yCeil).toFixed(1)}" fill="#141920" stroke="#8a95a5" stroke-width="1.1"/>`);
   el.push(dimLineV(bR + 28, yTop, yGround, fmtDual(hTotal, spec), bR, '#d9a441'));
-  el.push(dimLineH(bL, bR, yGround + 28, `šířka ${fmtDual(wBody, spec)}`, yGround));
+  el.push(dimLineH(bL, bR, yGround + 28, `celková šířka vč. ucha ${fmtDual(wEars, spec)}`, yGround));
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Řez I-I' ${spec.name}">${svgDefs('sec1')}${el.join('\n')}</svg>`;
 }
 

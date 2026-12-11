@@ -4,24 +4,25 @@
   "category": "lo-vz-37",
   "badge": "D1 / D2",
   "title": "LO vz. 37 — typ D (D1 / D2)",
-  "subtitle": "Jednostranný boční řopík · 1× R245 (60°) · N / Z",
-  "desc": "Jednostranný objekt lehkého opevnění vz. 37 (~4,6 % vybudovaných LO) určený ke krytí hluchých prostorů, vchodů dělostřeleckých tvrzí a okolí těžkých pěchotních srubů. Má jedinou hlavní střílnu R245, masivní zkosenou ochrannou stěnu (80 cm N / 110 cm Z), plnohodnotnou zalomenou vstupní chodbičku s mříží a pancéřovými dveřmi, ventilátor R244 a periskop R246.",
-  "provenance": "Primární rozměry převzaty přímo z půdorysu v Denkschrift über die tschecho-slowakische Landesbefestigung (OKH, 1941, lo37-typ-c-d.jpg): šířka 4,75 m, hloubka 3,85 m, vnitřní hloubka 2,75 m, střílnová stěna 0,60 m, boční a zkosená stěna 0,80 m, týl 0,50 m, vchod 0,65 m.",
+  "subtitle": "Jednostranný boční řopík s ochranným uchem · 1× R245 (60°) · N / Z",
+  "desc": "Jednostranný objekt lehkého opevnění vz. 37 („polovina typu A“, ~4,6 % vybudovaných LO) určený k boční palbě jednoho kulometu na koncích linií, u silničních/železničních náspů nebo v prudkých svazích. Hlavní boční střílnu R245 (60°) kryje charakteristické masivní ochranné křídlo („ucho“ +1,40 m N / +1,35 m Z), čelo i slepý bok chrání kamenná rovnanina se zemním záhozem; uvnitř je zalomená vstupní chodbička s mříží R238, střílnou R241A a pancéřovými dveřmi R239, ruční ventilátor R244, granátový skluz a periskop R246.",
+  "provenance": "Primární rozměry převzaty přímo z typových měřítkových plánů ŘOP D1N / D2N / D1Z / D2Z (ropiky.net): celková šířka vč. ucha 5,80 m (N) / 6,35 m (Z), hlavní tělo 4,40 / 5,00 m, ucho 1,40 / 1,35 m, hloubka 3,45 / 4,15 m, interiér 3,00 × 2,15 × 2,00 m, stěny 80/60/50 cm (N) a 120/80/80 cm (Z), strop 60 / 100 cm.",
   "status": "ready",
   "engine": "lo37-d",
-  "tags": ["LO vz. 37", "Typ D (D1 / D2)", "1× R245 (60°)", "N / Z"],
+  "tags": ["LO vz. 37", "Typ D (D1 / D2)", "Ochranné ucho", "1× R245 (60°)", "N / Z"],
   "specs": [
-    { "k": "Rozměry (N / Z)", "v": "4,75 × 3,85 × 3,10 m (N) / 5,25 × 4,35 × 3,50 m (Z)" },
-    { "k": "Interiér", "v": "3,15 × 2,75 × 2,00 m" },
-    { "k": "Stěny (N)", "v": "střílnová 60 · boční/zkosení 80 · týl 50 · strop 60 cm" },
-    { "k": "Výzbroj & posádka", "v": "1× TK vz. 37 / LK vz. 26 (60°) · 4 muži" }
+    { "k": "Rozměry vč. ucha (N / Z)", "v": "5,80 × 3,45 × 3,10 m (N) / 6,35 × 4,15 × 3,50 m (Z)" },
+    { "k": "Hlavní tělo + ucho", "v": "tělo 4,40 + ucho 1,40 m (N) / tělo 5,00 + ucho 1,35 m (Z)" },
+    { "k": "Interiér", "v": "3,00 × 2,15 × 2,00 m" },
+    { "k": "Stěny (N / Z)", "v": "čelo a slepý bok 80/120 · střílnová 60/80 · týl 50/80 · strop 60/100 cm" },
+    { "k": "Výzbroj & posádka", "v": "1× TK vz. 37 / LK vz. 26 (60°) · R241A · 4 muži" }
   ],
   "variants": [
-    { "code": "D1", "wN": "4,75 × 3,85 m", "note": "Zkosené ochranné krytí vlevo, vchodové dveře vlevo do místnosti", "active": true },
-    { "code": "D2", "wN": "4,75 × 3,85 m", "note": "Zrcadlová varianta se zkoseným ochranným krytím vpravo" }
+    { "code": "D1", "wN": "5,80 × 3,45 m", "note": "Pravostranné provedení — hlavní boční střílna a ochranné ucho vpravo (při pohledu od týlu k nepříteli)", "active": true },
+    { "code": "D2", "wN": "5,80 × 3,45 m", "note": "Levostranné provedení — zrcadlová varianta se střílnou a ochranným uchem vlevo" }
   ],
   "links": [
-    { "label": "Ropiky.cz — typologie LO vz. 37 (typ D)", "url": "https://www.ropiky.cz/typologie/lo-vz-37/", "desc": "Popis jednostranného objektu D1/D2 a půdorys z Denkschriftu 1941." },
-    { "label": "Ropiky.net — databáze LO vz. 37", "url": "https://www.ropiky.net/", "desc": "Katalog objektů D1 a D2." }
+    { "label": "Ropiky.net — Objekt vz. 37 D (D1N, D2N, D1Z, D2Z)", "url": "https://www.ropiky.net/clanky_item.php?id=1083678752", "desc": "Typové plány D1/D2 v normálním i zesíleném provedení včetně ochranného ucha a záhozu." },
+    { "label": "Ropiky.cz — typologie LO vz. 37 (typ D)", "url": "https://www.ropiky.cz/typologie/lo-vz-37/", "desc": "Přehled typologie lehkého opevnění vz. 37." }
   ]
 }
