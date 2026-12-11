@@ -7,6 +7,16 @@ Otevřená databáze pevnostních objektů meziválečného československého o
   - Pilotní karta **LO vz. 37 — typ A-180**: `https://klepeto.kuzelovi.cz/rop/objekt.php?id=a-180`
   - Celoobrazovkový 3D prohlížeč: `https://klepeto.kuzelovi.cz/rop/preview-a180.html`
 - **Rodina A-XXX (v20, 8.12.2026):** SSOT `web/js/geometry/lo37-a.js` je parametrizovaný — `angleDeg` (120–220°), `faceWidthM`, `depthM`; designace A-XXX = úhel rozevření os protilehlých střílen (A-180 = naproti sobě). **Lom čela v půdorysu implementován dle [KST]** (`frontWingTilt = (R−180)/2°` zrcadlově, override A-160=20° — docs/ANALYZA-A-typu.md); A-180 bit-identická (QA 38/38, baseline hash). Tabulka variant `VARIANTY_A` v SSOT; generování ostatních variant: `tools/render-a-variants.mjs`.
+- **LEGO varianta (11.12.2026):** u každého objektu checkbox „🧱 LEGO podlahy“ — podlaha dostane mřížku
+ výstupků (střed 8 mm, stud ⌀4,8×1,7 mm, odstup 4 mm od stěn a otvorů) pro mini figurky; vybavení na
+ podlaze (stoly, bedny, posádka, výdřeva) se v LEGO režimu automaticky vypne (kolizní). Implementace:
+ `web/js/geometry/polygon-ops.js` (`addLegoFloorTop`) pro všechny motory — QA `tools/qa-lego.mjs` 70/70
+ watertight PASS (interior i exterior); regresní norma bez LEGO: `tools/qa-lo-all.mjs` 151/151 PASS.
+- **Statistiky (11.12.2026):** počítadlo zobrazení karty + stažení STL/SVG variant a konfigurací
+ (`web/api/stats.php?act=v|d|s|t` — anonymní hash IP+UA s proxy-aware reálnou IP, dedup zobrazení 30 s /
+ stažení 10 s, file-backed uložiště mimo nasazený podstrom `../rop-stats/`, celé PHP 4.3.8 kompatibilní:
+ hand-built JSON jt_json, flock + atomický rename). Stránka `web/statistiky.php` (souhrn + TOP karty /
+ díly / konfigurace s CSS bary), odkaz v patičce katalogu.
 - **Aktuální stav:** pilotní objekt **LO vz. 37 — typ A-180 (v18)** — ověřeno **38/38** vodotěsných STL konfigurací (`bnd=0, nm=0`), **12/12** QA testů (včetně 10 ray-castů a kontroly spodního 0,50 mm razítka), **3/3** živé CAD SVG výkresy.
 - **Dokumentace a pravidla:**
   - [CONTRIBUTING.md](CONTRIBUTING.md) — jak hlásit chyby (povinná hlavička Issue), navrhovat nové objekty a přispívat

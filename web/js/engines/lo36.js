@@ -5,13 +5,13 @@
 //   - Typ A: 2 angled frontal embrasures (±28°), Typ B: 3 embrasures (1 frontal + 2 angled ±42°), Typ C: 1 frontal embrasure.
 //   - Stupeň I (walls 50/40 cm, roof 60 cm) | Stupeň II (walls 60/50 cm, roof 80 cm).
 
-import { MeshBuilder, ensureCCW, ensureCW, addLegoFloorTop } from '../geometry/polygon-ops.js';
+import { MeshBuilder, ensureCCW, ensureCW, addLegoFloorTop } from '../geometry/polygon-ops.js?v=202612111322';
 import {
   MATERIAL_COLORS, mergeAll, findSegmentContaining, openingRingOnSegment, centeredRectRing,
   insetPolygonCCW, roundPolygonCorners, addSteppedEmbrasureInsert, addRoofGrassCap,
   addGunTableAndMG, addSoldier1938, addGenericBottomStamp,
   fmtM, fmtDual, ptsToPath, svgDefs, dimLineH, dimLineV,
-} from '../mesh/lo-shared.js?v=202612110800';
+} from '../mesh/lo-shared.js?v=202612111322';
 
 export const LO36_SWITCHERS = [
   {

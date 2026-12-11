@@ -4,13 +4,13 @@
 //     full baffled rear entrance vestibule R238 + R241A + R239, R244 hand ventilator, 1x R246 periscope).
 //   - Dimensions: N = 3.80 × 3.45 × 3.10 m (walls 80/60/50, roof 60) | Z = 4.20 × 4.15 × 3.50 m (walls 120/80/80, roof 100).
 
-import { MeshBuilder, ensureCCW, ensureCW, addLegoFloorTop } from '../geometry/polygon-ops.js';
+import { MeshBuilder, ensureCCW, ensureCW, addLegoFloorTop } from '../geometry/polygon-ops.js?v=202612111322';
 import {
   MATERIAL_COLORS, mergeAll, findSegmentContaining, openingRingOnSegment, centeredRectRing,
   roundPolygonCorners, addSteppedEmbrasureInsert, addRoundedRoofLoft, addRoofGrassCap,
   addPeriscopesGeneric, addGunTableAndMG, addSoldier1938, addGenericBottomStamp,
   fmtM, fmtDual, ptsToPath, svgDefs, dimLineH, dimLineV,
-} from '../mesh/lo-shared.js?v=202612110800';
+} from '../mesh/lo-shared.js?v=202612111322';
 
 export const LO37_E_SWITCHERS = [
   {
