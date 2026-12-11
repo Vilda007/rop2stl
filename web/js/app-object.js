@@ -159,7 +159,13 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
       }
     }
 
-    document.title = `${title} — ŘOP2STL`;
+    document.title = `${title} — 3D STL model a výkresy | ŘOP2STL`;
+    const metaDesc = document.querySelector('meta[name="description"]');
+    if (metaDesc && desc) metaDesc.setAttribute('content', desc.length > 180 ? `${desc.slice(0, 177).trim()}…` : desc);
+    if (engine && engine.id === 'lo37-a' && spec && spec.variant && spec.variant.angleDeg) {
+      const canon = document.querySelector('link[rel="canonical"]');
+      if (canon) canon.setAttribute('href', `https://klepeto.kuzelovi.cz/rop/objekt.php?id=a-${spec.variant.angleDeg}`);
+    }
     setText('obj-title', title);
     setText('obj-subtitle', subtitle);
     setText('obj-crumb', title);

@@ -1,28 +1,62 @@
 <?php
 header("X-Powered-By:");
+function rop_json_str($s) {
+  $s = str_replace("\\", "\\\\", $s);
+  $s = str_replace("\"", "\\\"", $s);
+  $s = str_replace("</", "<\\/", $s);
+  $s = str_replace(array("\r", "\n", "\t"), array(" ", " ", " "), $s);
+  return $s;
+}
+function rop_trim_desc($s, $maxLen) {
+  $s = trim(preg_replace('/\s+/', ' ', $s));
+  if (strlen($s) <= $maxLen) return $s;
+  $cut = substr($s, 0, $maxLen);
+  $sp = strrpos($cut, ' ');
+  if ($sp !== false && $sp > 80) $cut = substr($cut, 0, $sp);
+  return rtrim($cut, '.,;: ') . '…';
+}
 $rawId = isset($_GET['id']) ? $_GET['id'] : 'a-180';
 $objId = preg_replace('/[^a-z0-9_-]/i', '', $rawId);
 if ($objId === '' || $objId === 'lo37-a' || $objId === 'a-variants') {
   $objId = 'a-180';
 }
+$baseTitle = 'Karta objektu';
 $ogTitle = 'Karta objektu — ŘOP2STL';
 $ogDesc  = 'Karta pevnostního objektu s technickými výkresy SVG, rozměry z primárních pramenů a online generátorem 3D STL modelů v libovolném měřítku.';
+$kwList  = array('ŘOP', 'řopík', 'československé opevnění', '3D tisk', 'STL model', 'H0 1:87', 'TT 1:120', 'N 1:160', '1:72', '1:35', 'technické výkresy SVG');
+$objExists = false;
 $objFile = dirname(__FILE__) . '/data/objects/' . $objId . '.json';
 if (is_file($objFile)) {
+  $objExists = true;
   $rawJson = @file_get_contents($objFile);
   if ($rawJson !== false) {
     if (preg_match('/"title"\s*:\s*"([^"]+)"/', $rawJson, $mTitle)) {
-      $ogTitle = $mTitle[1] . ' — ŘOP2STL';
+      $baseTitle = $mTitle[1];
+      $ogTitle = $baseTitle . ' — 3D STL model a výkresy | ŘOP2STL';
+      array_unshift($kwList, $baseTitle);
     }
     if (preg_match('/"desc"\s*:\s*"([^"]+)"/', $rawJson, $mDesc)) {
-      $ogDesc = $mDesc[1];
+      $ogDesc = rop_trim_desc($mDesc[1], 185);
+    }
+    if (preg_match('/"tags"\s*:\s*\[([^\]]+)\]/', $rawJson, $mTags)) {
+      if (preg_match_all('/"([^"]+)"/', $mTags[1], $mTagItems)) {
+        for ($ti = 0; $ti < count($mTagItems[1]); $ti++) {
+          $kwList[] = $mTagItems[1][$ti];
+        }
+      }
     }
   }
 }
+$ogKeywords = implode(', ', array_unique($kwList));
+$ogRobots = $objExists ? 'index, follow, max-image-preview:large, max-snippet:-1' : 'noindex, follow';
 $ogUrl  = 'https://klepeto.kuzelovi.cz/rop/objekt.php?id=' . rawurlencode($objId);
 $eTitle = htmlspecialchars($ogTitle, ENT_QUOTES);
 $eDesc  = htmlspecialchars($ogDesc, ENT_QUOTES);
+$eKw    = htmlspecialchars($ogKeywords, ENT_QUOTES);
 $eUrl   = htmlspecialchars($ogUrl, ENT_QUOTES);
+$jTitle = rop_json_str($baseTitle);
+$jDesc  = rop_json_str($ogDesc);
+$jUrl   = rop_json_str($ogUrl);
 ?>
 <!DOCTYPE html>
 <html lang="cs">
@@ -31,6 +65,12 @@ $eUrl   = htmlspecialchars($ogUrl, ENT_QUOTES);
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title><?php echo $eTitle; ?></title>
 <meta name="description" content="<?php echo $eDesc; ?>">
+<meta name="keywords" content="<?php echo $eKw; ?>">
+<meta name="robots" content="<?php echo $ogRobots; ?>">
+<meta name="author" content="ŘOP2STL · Klepeto">
+<meta name="language" content="cs">
+<link rel="canonical" href="<?php echo $eUrl; ?>">
+<link rel="sitemap" type="application/xml" title="Sitemap" href="https://klepeto.kuzelovi.cz/rop/sitemap.xml">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="cs_CZ">
 <meta property="og:site_name" content="ŘOP2STL">
@@ -40,17 +80,40 @@ $eUrl   = htmlspecialchars($ogUrl, ENT_QUOTES);
 <meta property="og:image" content="https://klepeto.kuzelovi.cz/rop/og-preview.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="ŘOP2STL — 3D model lehkého objektu LO vz. 37 s oddělávací střechou a interiérem">
+<meta property="og:image:alt" content="<?php echo htmlspecialchars($baseTitle . ' — 3D STL model a technické výkresy ŘOP2STL', ENT_QUOTES); ?>">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="<?php echo $eTitle; ?>">
 <meta name="twitter:description" content="<?php echo $eDesc; ?>">
 <meta name="twitter:image" content="https://klepeto.kuzelovi.cz/rop/og-preview.png">
+<meta name="twitter:image:alt" content="<?php echo htmlspecialchars($baseTitle . ' — 3D STL model a technické výkresy ŘOP2STL', ENT_QUOTES); ?>">
 <meta name="theme-color" content="#11151b">
 <link rel="stylesheet" href="style.css?v=202612102330">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" href="favicon-32x32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="apple-touch-icon.png" sizes="180x180">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Databáze objektů ŘOP2STL", "item": "https://klepeto.kuzelovi.cz/rop/" },
+        { "@type": "ListItem", "position": 2, "name": "<?php echo $jTitle; ?>", "item": "<?php echo $jUrl; ?>" }
+      ]
+    },
+    {
+      "@type": "WebPage",
+      "name": "<?php echo $jTitle; ?>",
+      "url": "<?php echo $jUrl; ?>",
+      "inLanguage": "cs",
+      "description": "<?php echo $jDesc; ?>",
+      "primaryImageOfPage": "https://klepeto.kuzelovi.cz/rop/og-preview.png"
+    }
+  ]
+}
+</script>
 <script type="importmap">
 {
   "imports": {
@@ -298,7 +361,7 @@ openscad -o a180-h0.stl -D 'scale_denom=87' -D 'provedeni="N"' -D 'part="korpus"
 </footer>
 
 <script type="module">
-  import { initObjectPage } from './js/app-object.js?v=202612110800';
+  import { initObjectPage } from './js/app-object.js?v=202612110855';
   initObjectPage();
 </script>
 </body>

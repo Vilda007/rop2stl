@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://klepeto.kuzelovi.cz/rop/sitemap.xml
