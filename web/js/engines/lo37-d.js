@@ -11,7 +11,7 @@ import {
   roundPolygonCorners, addSteppedEmbrasureInsert, addRoundedRoofLoft, addRoofGrassCap,
   addPeriscopesGeneric, addGunTableAndMG, addSoldier1938, addGenericBottomStamp,
   fmtM, fmtDual, ptsToPath, svgDefs, dimLineH, dimLineV,
-} from '../mesh/lo-shared.js';
+} from '../mesh/lo-shared.js?v=202612110800';
 
 export const LO37_D_SWITCHERS = [
   {
@@ -386,7 +386,7 @@ export function buildLO37DModel(spec) {
     }
 
     const eqMetal = new MeshBuilder(1e-5), eqWood = new MeshBuilder(1e-5), eqLining = new MeshBuilder(1e-5), eqCrew = new MeshBuilder(1e-5);
-    if (equipment.tables) addGunTableAndMG(eqMetal, eqWood, embrasure.inXY, embrasure.fireDir, hFloor, mmPerM, true);
+    if (equipment.tables) addGunTableAndMG(eqMetal, eqWood, embrasure.inXY, embrasure.fireDir, hFloor, mmPerM, true, embrasure.z);
     if (equipment.ventilator) {
       const yb = spec.coords.yBaffleFront;
       eqMetal.addBox(-0.48, yb + 0.02, hFloor + 0.85, -0.22, yb + 0.24, hFloor + 1.15);

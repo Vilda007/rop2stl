@@ -11,7 +11,7 @@ import {
   insetPolygonCCW, roundPolygonCorners, addSteppedEmbrasureInsert, addRoofGrassCap,
   addGunTableAndMG, addSoldier1938, addGenericBottomStamp,
   fmtM, fmtDual, ptsToPath, svgDefs, dimLineH, dimLineV,
-} from '../mesh/lo-shared.js';
+} from '../mesh/lo-shared.js?v=202612110800';
 
 export const LO36_SWITCHERS = [
   {
@@ -371,7 +371,7 @@ export function buildLO36Model(spec) {
 
     const eqMetal = new MeshBuilder(1e-5), eqWood = new MeshBuilder(1e-5), eqCrew = new MeshBuilder(1e-5);
     if (equipment.tables) {
-      for (const em of embrasures) addGunTableAndMG(eqMetal, eqWood, em.inXY, em.fireDir, hFloor, mmPerM, false);
+      for (const em of embrasures) addGunTableAndMG(eqMetal, eqWood, em.inXY, em.fireDir, hFloor, mmPerM, false, em.z); // hlaveň středem otvoru (Vilda 11.12.2026)
     }
     if (equipment.crates) {
       eqWood.addBox(-spec.coords.halfWInt + 0.08, yRearIn + 0.08, hFloor - 0.005, -spec.coords.halfWInt + 0.48, yRearIn + 0.36, hFloor + 0.30);

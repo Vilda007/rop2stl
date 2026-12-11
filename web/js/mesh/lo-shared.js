@@ -275,12 +275,14 @@ export function addPeriscopesGeneric(metalMb, periscopes, zRoofTop, hasGrass = f
  * Add wooden gunner table + LK vz. 26 / TK vz. 37 machine gun aimed along unit firing direction `fireDir = [ux, uy]`
  * from inner embrasure point `embrInXY = [ox, oy]`.
  */
-export function addGunTableAndMG(metalMb, woodMb, embrInXY, fireDir, hFloor, mmPerM, isHeavy = false) {
+/** Vilda 11.12.2026: hlaveň má procházet STŘEDEM otvoru střílny → `zAxisM` je osa otvoru střílny nad podlahou;
+ *  výchozí 1,30 m zůstává pro zpětnou kompatibilitu. Vrací { zAxis } pro QA. */
+export function addGunTableAndMG(metalMb, woodMb, embrInXY, fireDir, hFloor, mmPerM, isHeavy = false, zAxisM = null) {
   const ux = fireDir[0], uy = fireDir[1]; // outward firing direction
   const fx = -uy, fy = ux;                 // tangent perpendicular to firing axis
   const ang = Math.atan2(-uy, -ux);        // inward axis (-u)
   const zTable = hFloor + 0.90;
-  const zAxis  = hFloor + 1.30;
+  const zAxis  = zAxisM == null ? hFloor + 1.30 : zAxisM;
   const tTop = Math.max(0.05, 0.65 / mmPerM);
   const legW = Math.max(0.06, 0.65 / mmPerM);
 
@@ -306,8 +308,8 @@ export function addGunTableAndMG(metalMb, woodMb, embrInXY, fireDir, hFloor, mmP
   metalMb.addLimb(pBase, pCradle, 0.045, 0.036, 10);
   // Receiver body
   box(metalMb, 0.06, isHeavy ? 0.52 : 0.46, -0.055, +0.055, zAxis - 0.055, zAxis + 0.055);
-  // Barrel pointing out through embrasure
-  metalMb.addLimb(pt(0.08, 0, zAxis + 0.01), pt(-0.34, 0, zAxis + 0.01), isHeavy ? 0.030 : 0.022, isHeavy ? 0.024 : 0.018, 10);
+  // Barrel pointing out through embrasure — středem otvoru střílny (Vilda 11.12.2026)
+  metalMb.addLimb(pt(0.08, 0, zAxis), pt(-0.34, 0, zAxis), isHeavy ? 0.030 : 0.022, isHeavy ? 0.024 : 0.018, 10);
   // Top magazine (LK vz. 26) or twin spade grips (TK vz. 37)
   if (!isHeavy) {
     box(metalMb, 0.18, 0.28, -0.022, +0.022, zAxis + 0.05, zAxis + 0.26);
@@ -317,6 +319,7 @@ export function addGunTableAndMG(metalMb, woodMb, embrInXY, fireDir, hFloor, mmP
     box(metalMb, 0.50, 0.62, -0.09, -0.04, zAxis - 0.06, zAxis + 0.05);
     box(metalMb, 0.50, 0.62, +0.04, +0.09, zAxis - 0.06, zAxis + 0.05);
   }
+  return { zAxis };
 }
 
 /**
