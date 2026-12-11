@@ -564,8 +564,10 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
       meshGroup.add(makeThreeGroup(parts.exterior.submeshes, centerXY));
     } else {
       meshGroup.add(makeThreeGroup(parts.korpus.submeshes, centerXY));
-      strechaObj = makeThreeGroup(parts.strecha.submeshes, centerXY);
-      meshGroup.add(strechaObj);
+      if (parts.strecha) {
+        strechaObj = makeThreeGroup(parts.strecha.submeshes, centerXY);
+        meshGroup.add(strechaObj);
+      }
       if (parts.equipment) {
         meshGroup.add(makeThreeGroup(parts.equipment.submeshes, centerXY));
       }
@@ -722,9 +724,14 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
         };
       } else {
         const hasEquip = Boolean(parts.equipment);
+        const hasStrechaP = Boolean(parts.strecha);
+        const podlazi = spec.opts.podlazi || 'vse';
+        const podKorpusLabel = podlazi === 'dolni' ? '⬇ Stáhnout Dolní patro STL (čepy nahoře)'
+          : podlazi === 'horni' ? '⬇ Stáhnout Bojové patro STL (sazebníky dole)'
+          : `⬇ Stáhnout Korpus STL${hasEquip && mergeEquipmentInKorpus ? ' (+ vybavení)' : ''}`;
         dlEl.innerHTML = `
-          <button class="btn-primary" id="dl-korpus">⬇ Stáhnout Korpus STL${hasEquip && mergeEquipmentInKorpus ? ' (+ vybavení)' : ''}</button>
-          <button class="btn-primary btn-amber" id="dl-strecha">⬇ Stáhnout Střecha STL${flipRoofForPrint ? ' (vzhůru nohama)' : ''}</button>
+          <button class="btn-primary" id="dl-korpus">${podKorpusLabel}</button>
+          ${hasStrechaP ? `<button class="btn-primary btn-amber" id="dl-strecha">⬇ Stáhnout Střecha STL${flipRoofForPrint ? ' (vzhůru nohama)' : ''}</button>` : ''}
           ${hasDoors ? `<button class="btn-secondary" id="dl-doors">⬇ Otočná mříž R238 + dveře R239 STL (na plocho)</button>` : ''}
           ${hasEquip ? `<button class="btn-secondary" id="dl-equip">⬇ Vybavení zvlášť STL</button>` : ''}
           ${hasGrass ? `<button class="btn-secondary" id="dl-grass">⬇ Zához / tráva STL</button>` : ''}
@@ -732,12 +739,13 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
         `;
         document.getElementById('dl-korpus').onclick = () => {
           const srcMesh = (hasEquip && mergeEquipmentInKorpus) ? parts.korpus.combinedMesh : parts.korpus.mesh;
+          const podTag = podlazi === 'vse' ? '' : `-${podlazi}-patro`;
           const stl = meshToBinarySTL(srcMesh, spec.mmPerM, {
-            headerText: `rop2stl ${varId} ${spec.opts.provedeni} korpus 1:${spec.scaleDenom}`,
+            headerText: `rop2stl ${varId} ${spec.opts.provedeni} korpus${podTag} 1:${spec.scaleDenom}`,
           });
-          triggerDownload(stl, `${tag}-korpus.stl`);
+          triggerDownload(stl, `${tag}${podTag}-korpus.stl`);
         };
-        document.getElementById('dl-strecha').onclick = () => {
+        if (hasStrechaP) document.getElementById('dl-strecha').onclick = () => {
           const stl = meshToBinarySTL(parts.strecha.mesh, spec.mmPerM, {
             headerText: `rop2stl ${varId} ${spec.opts.provedeni} strecha 1:${spec.scaleDenom}`,
             flipUpsideDown: flipRoofForPrint,
