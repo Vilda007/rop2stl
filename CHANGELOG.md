@@ -4,6 +4,14 @@ Formát: každá tvarová i architektonická iterace modelu a generátoru = jede
 [docs/LEGALIZUJ.md](docs/LEGALIZUJ.md), [docs/PIPELINE-A-KVALITA.md](docs/PIPELINE-A-KVALITA.md),
 [docs/HISTORIE-MODELU-A-180.md](docs/HISTORIE-MODELU-A-180.md) a [specs/a-180-v16/spec.md](specs/a-180-v16/spec.md).
 
+## 12. 12. 2026 — Atyp C-180 (Vranov) kompletně přepracován dle výkresů a fotek: plynulá 180° půlkruhová štěrbinová střílna
+- **Podklady (`docs/zdroje/c180-tk-vz724/c180-tk-01..07.png` — zaměření V. Pažourek 2007, 5/1201 Oslnovice & Brno/5/1214 Bítov):**
+  - Půdorys D-tvar (`3,50 × 3,00 × 2,80 m`, půlkruh `R = 1,75 m`, stěny `0,40 m`, interiér `R = 1,35 m`), přímý zadní vchod `0,70 × 1,42 m` bez krycí zídky a bez dalších otvorů či periskopů.
+  - **Plynulá nepřerušovaná 180° půlkruhová štěrbinová střílna** bez sloupků (vnitřní výška `310 mm`, spádované nadpraží s okapní hranou venku `290 mm`, parapet s ozubem `+340 mm` nad prkny).
+  - **Vykonzolovaná půlkruhová střelecká rampa (`800 mm`)** se zkoseným spodním náběhem, **18 segmentovými prkny (`50 mm`)** a **TK vz. 7/24 (Schwarzlose)** na polní trojnožce ve střední palebné výšce `450 mm` (`z = 1,70 m`).
+  - **2dílný interiér:** `korpus` (`0..1,90 m`) + oddělávací stropnice s vykonzolovaným 180° nadpražím a obrubou střechy (`strecha`, `1,84/1,90..2,80 m`); synchronizované CAD SVG výkresy (*Půdorys*, *Řez I–I'*, *Řez II–II'*).
+  - **QA (`tools/qa-lo-all.mjs`):** přidán 5-úhlový 3D ray-cast (`-75°..+75°`) ověřující volnou průstřelnost celé 180° štěrbiny (0 zásahů) + plné nadpraží a parapet.
+
 ## 12. 12. 2026 — „🧱 Legalizuj!“ v2: 2 režimy (vícedílné LEGO + přesný LEGO řezač bez děr), měřítka ≤ 1:48
 - **Povoleno pro všechna měřítka `1:48` a větší (`scaleDenom <= 48`):** včetně ručně zadaných velkých měřítek (`1:32`, `1:24`, `1:16`…) přes `isLegalizeScaleAllowed()`.
 - **Režim 1 — Pravé LEGO dílky (`web/js/mesh/legalize.js`):** přechod na **3× jemnější destičkovou mřížku (`8,0 × 8,0 × 3,2 mm`)** s kompletní sadou autentických 100 % vodotěsných LEGO dílků:

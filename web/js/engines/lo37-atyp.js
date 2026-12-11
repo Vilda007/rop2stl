@@ -1,7 +1,11 @@
 // lo37-atyp.js — Parametric SSOT + Watertight 3D Builder + CAD SVG Blueprints for LO vz. 37 Atypy.
 // Primary sources:
 //   - [KST 30.984/1937] data/kst/37-30984.pdf: A-180 šikmý (max. 10% sklon stropu a podlahy + prodloužená základová zeď)
-//   - [ROPIKY.NET] Stavební úsek 5 Vranov nad Dyjí (5/1201/C-180 Oslnovice aj.): půlkruhový atyp C-180 (3 střílny 180°, TK vz. 24)
+//   - [ROPIKY.NET / V. PAŽOUREK 2007] docs/zdroje/c180-tk-vz724/: C-180 (5/1201 Oslnovice, Brno/5/1214 Bítov, úsek 5 Vranov):
+//     půlkruhový (D-tvar) objekt 3,50 × 3,00 × 2,80 m s plynulou 180° půlkruhovou štěrbinovou střílnou ("funkcionalistický okenní pás"),
+//     spádovaným nadpražím (okapní hrana, vnit. výška štěrbiny 310 mm / vněj. 290 mm), parapetem s ozubem (+340 mm nad stolkem),
+//     vykonzolovanou půlkruhovou střeleckou rampou hloubky 800 mm se segmentovými prkny (50 mm), TK vz. 7/24 (pal. výška 450 mm)
+//     a přímým zadním vchodem bez dalších otvorů ve stěnách.
 //   - [ROPIKY.NET / VII/LI/27] LI/27/A-140Z (přechody řeky Moravy, žel. most Devínská Nová Ves – Marchegg, 3. 8. 1938):
 //     docs/plany/li-27-a140z/plan-ropiky.jpg (zaměřil T. Svoboda 04/1992) — 2 bojová patra (4× střílna K: -80 a +130 cm),
 //     čelo 520 cm bez uší, stěny 80 cm, dolní patro 185 cm bez vchodu, mezipatrová deska 25 cm s průlezem 65×80 cm a žebříkem
@@ -32,7 +36,7 @@ export const LO37_ATYP_SWITCHERS = [
     label: 'Typ atypického objektu LO vz. 37',
     options: [
       { value: 'A-sikmy',        label: 'A-180 šikmý (10 % · výnos 30.984/37)' },
-      { value: 'C-180',          label: 'C-180 půlkruhový (Vranov · 3 střílny)' },
+      { value: 'C-180',          label: 'C-180 půlkruhový (Vranov · 180° štěrbinová střílna)' },
       { value: 'A-dvoupatrovy',  label: 'LI/27/A-140Z dvoupatrový (inundační · 4 střílny)' },
       { value: 'K-pozorovatelna', label: 'Pozorovatelna LO (3 průzory · 180°)' },
     ],
@@ -387,115 +391,100 @@ export function computeLO37AtypSpec(userOpts = {}) {
     };
   }
 
-  // --- Branch 3: C-180 půlkruhový (Vranovská přehrada / III. sbor — 3 střílny 180°, TK vz. 24) ---
+  // --- Branch 3: C-180 půlkruhový (Vranovská přehrada / III. sbor — 180° půlkruhová štěrbinová střílna, TK vz. 7/24) ---
+  // Přesné rozměry dle zaměření V. Pažourka (5/1201 Oslnovice, docs/zdroje/c180-tk-vz724/c180-tk-01..07.png):
+  //   - Půdorys D-tvar (půlkruh R=1,75 m + obdélníkový týl 1,25 m): 3,50 × 3,00 m, stěny 0,40 m (interiér R=1,35 m / 2,70 × 2,20 m)
+  //   - Plynulá nepřerušovaná 180° půlkruhová štěrbinová střílna (vnitřní výška 310 mm, nadpraží ve spádu s okapní hranou venku 290 mm)
+  //   - Parapet s ozubem (+340 mm nad prkny stolku), vykonzolovaný půlkruhový střelecký stůl hloubky 800 mm (rWell=0,55..rIn=1,35 m)
+  //     pokrytý segmentovými prkny (50 mm), TK vz. 7/24 na polní lafetě ve střední poloze (pal. výška 450 mm -> osa 1,70 m)
+  //   - Přímý zadní vchod (0,70 × 1,42 m), bez periskopů a bez dalších otvorů ve stěnách!
   if (atypType === 'C-180') {
-    const tFront = 0.70, tSide = 0.65, tRear = 0.50;
-    const rOut = 2.20, rIn = rOut - tFront; // 2.20 m / 1.50 m
-    const wBody = 2 * rOut; // 4.40 m
-    const wInt = 2 * rIn;   // 3.00 m
-    const yCenter = -rOut;  // -2.20 (front apex at y = 0.00!)
-    const yRearIn = yCenter - 0.55; // -2.75
-    const yRearBodyOut = yRearIn - tRear; // -3.25
-    const yRearExtOut = yRearBodyOut - 1.05; // -4.30 (0,70 m průchozí zalomený vchod + 0,35 m krycí zeď)
-    const dBody = -yRearBodyOut; // 3.25 m
-    const dTotal = -yRearExtOut; // 4.30 m
-    const dInt = rIn + 0.55;     // 2.05 m
-    const hFloor = 0.45, hInt = 2.00, hRoof = 0.55, rRoof = 0.34;
-    const hKorpus = hFloor + hInt; // 2.45 m
-    const hTotal = hKorpus + hRoof; // 3.00 m
+    const N_ARC = 24;
+    const tWall = 0.40;
+    const tFront = tWall, tSide = tWall, tRear = tWall;
+    const rOut = 1.75, rIn = rOut - tWall; // 1.75 m / 1.35 m
+    const rMid = (rIn + rOut) / 2;         // 1.55 m (parapet ozub step line)
+    const rWell = 0.55;                    // 0.80 m radial shooting table depth (rIn - rWell = 0.80 m!)
+    const wBody = 2 * rOut;                // 3.50 m
+    const wInt = 2 * rIn;                  // 2.70 m
+    const yCenter = -rOut;                 // -1.75 m (front apex at y = 0.00!)
+    const dRear = 1.25;
+    const yRearBodyOut = yCenter - dRear;  // -3.00 m
+    const yRearIn = yRearBodyOut + tRear;  // -2.60 m
+    const yRearExtOut = yRearBodyOut;      // -3.00 m (přímý zadní vchod bez krycí zídky dle c180-tk-03/04/06!)
+    const dBody = -yRearBodyOut;           // 3.00 m
+    const dTotal = dBody;                  // 3.00 m
+    const dInt = rIn + (dRear - tRear);    // 2.20 m
 
-    // 7-facet semicircular front body (flat facets strictly perpendicular to -60°, 0°, +60° firing axes!)
-    // Tangent lines at angles a ∈ {-60°, 0°, +60°} from +Y (i.e. polar θ = 90° - a) at distance rOut from (0, yCenter)
-    const ptArc = (rad, degFromY) => {
-      const th = ((90 - degFromY) * Math.PI) / 180;
-      return [rad * Math.cos(th), yCenter + rad * Math.sin(th)];
-    };
-    const intersectTan = (rad, a1Deg, a2Deg) => {
-      const t1 = ((90 - a1Deg) * Math.PI) / 180, t2 = ((90 - a2Deg) * Math.PI) / 180;
-      const n1x = Math.cos(t1), n1y = Math.sin(t1), n2x = Math.cos(t2), n2y = Math.sin(t2);
-      const det = n1x * n2y - n1y * n2x;
-      const x = (rad * n2y - n1y * rad) / det;
-      const y = (n1x * rad - rad * n2x) / det;
-      return [x, yCenter + y];
-    };
-    const pFL = intersectTan(rOut, -60, 0);
-    const pFR = intersectTan(rOut, 0, +60);
-    const pSL = intersectTan(rOut, -90, -60);
-    const pSR = intersectTan(rOut, +60, +90);
-    const rawBodyOuter = ensureCCW([
-      [-rOut, yRearBodyOut],
-      [+rOut, yRearBodyOut],
-      pSR, pFR, pFL, pSL,
-    ]);
-    const bodyCornerRadii = [0.22, 0.22, 0.20, 0.20, 0.20, 0.20];
-    const bodyOuterRing = roundPolygonCorners(rawBodyOuter, bodyCornerRadii, 3);
+    const hFloor = 0.35;
+    const zTableBot = hFloor + 0.68;       // 1.03 m (cantilevered table underside)
+    const zTableConc = hFloor + 0.85;      // 1.20 m (concrete table top)
+    const zTableTop = hFloor + 0.90;       // 1.25 m (+50 mm segmental wooden planking!)
+    const zSill = zTableTop + 0.34;        // 1.59 m (+340 mm exact parapet height above table!)
+    const zSillOut = zSill - 0.04;         // 1.55 m (40 mm parapet ozub step on outer half)
+    const zFireAxis = zTableTop + 0.45;    // 1.70 m (+450 mm exact TK vz. 7/24 medium firing height!)
+    const zSlitTopIn = zSill + 0.31;       // 1.90 m (+310 mm exact inner slit height!)
+    const zSlitTopOut = zSlitTopIn - 0.06; // 1.84 m (sloped lintel soffit -> outer drip lip / okapní hrana!)
+    const hKorpus = zSlitTopIn;            // 1.90 m (split between korpus & cantilevered visor roof!)
+    const zCeil = hFloor + 1.95;           // 2.30 m (0.40 m concrete visor above slit inside)
+    const hInt = zCeil - hFloor;           // 1.95 m
+    const hRoof = 0.50;                    // 2.30 -> 2.80 m roof slab
+    const rRoof = 0.24;
+    const hTotal = +(zCeil + hRoof).toFixed(2); // 2.80 m
 
-    const pFLi = intersectTan(rIn, -60, 0);
-    const pFRi = intersectTan(rIn, 0, +60);
-    const pSLi = intersectTan(rIn, -90, -60);
-    const pSRi = intersectTan(rIn, +60, +90);
-    const roomPolyCCW = ensureCCW([
-      [-rIn, yRearIn],
-      [+rIn, yRearIn],
-      pSRi, pFRi, pFLi, pSLi,
-    ]);
+    const outArc = [], midArc = [], inArc = [], wellArc = [];
+    for (let k = 0; k <= N_ARC; k++) {
+      const th = (Math.PI * k) / N_ARC; // 0 (+X) -> pi/2 (+Y front apex) -> pi (-X)
+      const c = Math.cos(th), s = Math.sin(th);
+      outArc.push([+(rOut * c).toFixed(4), +(yCenter + rOut * s).toFixed(4)]);
+      midArc.push([+(rMid * c).toFixed(4), +(yCenter + rMid * s).toFixed(4)]);
+      inArc.push([+(rIn * c).toFixed(4), +(yCenter + rIn * s).toFixed(4)]);
+      wellArc.push([+(rWell * c).toFixed(4), +(yCenter + rWell * s).toFixed(4)]);
+    }
+    const oRL = [-rOut, yRearBodyOut], oRR = [+rOut, yRearBodyOut];
+    const iRL = [-rIn, yRearIn],       iRR = [+rIn, yRearIn];
 
-    const zEmbr = hFloor + 1.25;
-    const mkEmbr = (degFromY) => {
-      const th = ((90 - degFromY) * Math.PI) / 180;
-      const ux = Math.cos(th), uy = Math.sin(th);
-      return {
-        degFromY,
-        outXY: ptArc(rOut, degFromY),
-        inXY:  ptArc(rIn, degFromY),
-        fireDir: [ux, uy],
-        z: zEmbr,
-        wallT: tFront,
-        concreteOuterW: 0.78,
-        concreteOuterH: 0.56,
-        innerW: 0.54,
-        innerH: 0.42,
-        steps: [
-          { d: 0.00, w: 0.70, h: 0.48 },
-          { d: 0.24, w: 0.52, h: 0.36 },
-          { d: 0.48, w: 0.34, h: 0.25 },
-          { d: 0.72, w: 0.18, h: 0.15 },
-        ],
-      };
-    };
-    const embrasures = [mkEmbr(-60), mkEmbr(0), mkEmbr(+60)];
+    const bodyOuterRing = ensureCCW([oRL, oRR, ...outArc]);
+    const roomPolyCCW   = ensureCCW([iRL, iRR, ...inArc]);
+    const rearUCCW      = ensureCCW([oRL, oRR, outArc[0], midArc[0], inArc[0], iRR, iRL, inArc[N_ARC], midArc[N_ARC], outArc[N_ARC]]);
+    const rawBodyOuter  = bodyOuterRing;
+    const bodyCornerRadii = bodyOuterRing.map(() => 0);
 
-    const doorOuterW = 0.65, doorOuterH = 1.60, doorOuterSillZ = hFloor + 0.12;
-    const entrShieldCCW = ensureCCW([
-      [-0.85, yRearExtOut],
-      [+0.85, yRearExtOut],
-      [+0.85, yRearExtOut + 0.35],
-      [-0.50, yRearExtOut + 0.35],
-      [-0.50, yRearBodyOut + 0.02],
-      [-0.85, yRearBodyOut + 0.02],
-    ]);
+    // Representative central firing axis for barrel-alignment QA & SVG reference (panoramic 180° slit!)
+    const embrasures = [{
+      id: 'slit-180',
+      degFromY: 0,
+      outXY: [0, 0],
+      inXY: [0, -tWall],
+      fireDir: [0, 1],
+      z: zFireAxis,
+      wallT: tWall,
+      concreteOuterW: wBody,
+      concreteOuterH: +(zSlitTopOut - zSillOut).toFixed(2),
+      innerW: wInt,
+      innerH: +(zSlitTopIn - zSill).toFixed(2),
+      isPanoramicSlit: true,
+    }];
 
-    const periscopes = [
-      { x: 0.0, y: yCenter - 0.10, r: Math.max(0.075, 0.65 / mmPerM) },
-    ];
+    const doorOuterW = 0.70, doorOuterH = 1.42, doorOuterSillZ = hFloor + 0.05; // 0.40 .. 1.82 m (pod hKorpus 1.90 m!)
+    const periscopes = []; // Dle c180-tk-03.png: "Ve stěnách nejsou žádné další otvory, není instalováno žádné zařízení."
     const pins = {
-      r: Math.min(0.11, Math.max(0.08, 0.9 / mmPerM)),
-      h: Math.min(0.22, Math.max(0.14, 2.0 / mmPerM)),
+      r: Math.min(0.085, Math.max(0.065, 0.85 / mmPerM)),
+      h: Math.min(0.20, Math.max(0.13, 1.9 / mmPerM)),
       clearR: 0.25 / mmPerM,
       clearH: 0.30 / mmPerM,
       list: [
-        { x: -1.35, y: yCenter - 0.65 },
-        { x: +1.35, y: yCenter - 0.65 },
-        { x: -1.10, y: yCenter + 1.55 },
-        { x: +1.10, y: yCenter + 1.55 },
+        { x: -1.55, y: yCenter - 0.25 },
+        { x: +1.55, y: yCenter - 0.25 },
+        { x: -1.15, y: yRearBodyOut + tRear * 0.5 },
+        { x: +1.15, y: yRearBodyOut + tRear * 0.5 },
       ],
     };
     const crew = {
-      count: 3,
+      count: 2,
       positions: [
-        { role: 'střelec TK vz. 24', pose: 'gunner', x: 0.0, y: yCenter + 0.62, facing: Math.PI / 2 },
-        { role: 'nabíječ vlevo', pose: 'loader', x: -0.78, y: yCenter + 0.20, facing: Math.PI / 2 - 0.5 },
-        { role: 'velitel objektu', pose: 'commander', x: +0.78, y: yCenter + 0.05, facing: Math.PI / 2 + 0.4 },
+        { role: 'střelec TK vz. 7/24', pose: 'gunner', x: 0.0, y: yCenter - 0.10, facing: Math.PI / 2 },
+        { role: 'pomocník / nabíječ',  pose: 'loader', x: +0.76, y: yCenter - 0.42, facing: Math.PI / 2 + 0.55 },
       ],
     };
 
@@ -503,12 +492,13 @@ export function computeLO37AtypSpec(userOpts = {}) {
       id: 'lo37-atypy',
       engine: 'lo37-atyp',
       atypType,
-      name: 'LO vz. 37 — půlkruhový atyp C-180 (Vranov)',
+      name: 'LO vz. 37 — půlkruhový atyp C-180 (180° štěrbinová střílna)',
       scaleDenom, mmPerM,
       opts: { mode, scaleDenom, provedeni: 'N', atypType, details, equipment, lego: !!userOpts.lego },
       dimsM: {
         wEars: wBody, wBody, wInt, dTotal, dBody, dInt,
         tFront, tSide, tRear, hFloor, hInt, hRoof, hKorpus, hTotal, rRoof,
+        zTableBot, zTableConc, zTableTop, zSill, zSillOut, zFireAxis, zSlitTopIn, zSlitTopOut, zCeil,
         doorOuterW, doorOuterH, doorOuterSillZ,
       },
       dimsMm: {
@@ -519,8 +509,9 @@ export function computeLO37AtypSpec(userOpts = {}) {
         hKorpus: +(hKorpus * mmPerM).toFixed(1), hTotal: +(hTotal * mmPerM).toFixed(1),
         doorOuterW: +(doorOuterW * mmPerM).toFixed(1), doorOuterH: +(doorOuterH * mmPerM).toFixed(1),
       },
-      coords: { rOut, rIn, yCenter, yRearIn, yRearBodyOut, yRearExtOut, yFrontOut: 0, yFrontIn: -tFront },
-      rawBodyOuter, bodyCornerRadii, bodyOuterRing, roomPolyCCW, entrShieldCCW,
+      coords: { rOut, rIn, rMid, rWell, N_ARC, yCenter, yRearIn, yRearBodyOut, yRearExtOut, yFrontOut: 0, yFrontIn: -tFront },
+      c180Arcs: { outArc, midArc, inArc, wellArc, oRL, oRR, iRL, iRR, rearUCCW },
+      rawBodyOuter, bodyCornerRadii, bodyOuterRing, roomPolyCCW,
       embrasures, periscopes, pins, crew, warnings: [], doorsRecommended: false, frontHeroCamera: true,
       variant: { id: 'C-180', angleDeg: 180 },
     };
@@ -1301,6 +1292,413 @@ function buildCompactAtypModel(spec) {
   return { spec, parts };
 }
 
+/**
+ * Authentic C-180 (Vranov — 5/1201 Oslnovice / Brno 5/1214 Bítov) builder:
+ *   - True D-shaped apse plan (180° front semicircle R=1.75 m + rectangular rear box 3.50 × 1.25 m, walls 0.40 m)
+ *   - Continuous uninterrupted 180° panoramic semicircular slit embrasure (310 mm inside, sloped drip soffit 290 mm outside)
+ *   - Stepped parapet ozub (+340 mm above wooden planks), cantilevered semicircular shooting table (800 mm deep)
+ *     with radial segmental wooden planks (50 mm), TK vz. 7/24 on field tripod (medium firing height 450 mm -> z=1.70 m)
+ *   - Straight centered rear entrance doorway (0.70 × 1.42 m), zero periscopes / zero side holes.
+ */
+function buildC180Model(spec) {
+  const { mmPerM } = spec;
+  const {
+    hFloor, hKorpus, hTotal, rRoof,
+    zTableBot, zTableConc, zTableTop, zSill, zSillOut, zFireAxis, zSlitTopIn, zSlitTopOut, zCeil,
+    doorOuterW, doorOuterH, doorOuterSillZ,
+  } = spec.dimsM;
+  const { rOut, rIn, rWell, N_ARC, yCenter, yRearIn, yRearBodyOut } = spec.coords;
+  const { outArc, midArc, inArc, oRL, oRR, iRL, iRR, rearUCCW } = spec.c180Arcs;
+  const { details, equipment } = spec.opts;
+  const outer = ensureCCW(spec.bodyOuterRing);
+  const holeRoom = ensureCW(spec.roomPolyCCW);
+  const parts = {};
+
+  const tri = (mb, a, b, c) => mb.addTri(
+    mb.addVertex(a[0], a[1], a[2]),
+    mb.addVertex(b[0], b[1], b[2]),
+    mb.addVertex(c[0], c[1], c[2])
+  );
+
+  // Build D-shaped polygon shrunk inward by `d` (preserving exact 27-vertex topology for smooth loft!)
+  const dRingAtInset = (d) => {
+    const r = Math.max(0.25, rOut - d);
+    const yR = yRearBodyOut + d;
+    const pts = [[-r, yR], [+r, yR]];
+    for (let k = 0; k <= N_ARC; k++) {
+      const th = (Math.PI * k) / N_ARC;
+      pts.push([r * Math.cos(th), yCenter + r * Math.sin(th)]);
+    }
+    return ensureCCW(pts);
+  };
+
+  // Add smooth rounded D-roof top (zFillet .. hTotal) + optional raised perimeter curb (obruba) or LEGO studs!
+  const addC180RoofTop = (mb, roofLegoPts) => {
+    const zFillet = hTotal - rRoof;
+    const rings = [];
+    const steps = 8;
+    for (let s = 0; s <= steps; s++) {
+      const a = (Math.PI / 2) * (s / steps);
+      const inset = rRoof * (1 - Math.cos(a));
+      const z = zFillet + rRoof * Math.sin(a);
+      rings.push({ pts: dRingAtInset(inset), z });
+    }
+    // Note: ring[0] matches outer exactly at zFillet
+    rings[0].pts = outer;
+    for (let s = 0; s < steps; s++) {
+      const A = rings[s], B = rings[s + 1];
+      const n = A.pts.length;
+      for (let i = 0; i < n; i++) {
+        const j = (i + 1) % n;
+        const p0 = [A.pts[i][0], A.pts[i][1], A.z];
+        const p1 = [A.pts[j][0], A.pts[j][1], A.z];
+        const p2 = [B.pts[j][0], B.pts[j][1], B.z];
+        const p3 = [B.pts[i][0], B.pts[i][1], B.z];
+        tri(mb, p0, p1, p2);
+        tri(mb, p0, p2, p3);
+      }
+    }
+    const topRing = rings[steps].pts;
+    if (spec.opts.lego && roofLegoPts.length) {
+      addLegoStudCap(mb, topRing, [], hTotal, roofLegoPts, mmPerM);
+    } else if (details.roofCurb) {
+      // Authentic raised concrete roof curb (obruba) surrounding 10 cm recessed flat basin (c180-tk-01/06!)
+      const curbIn = dRingAtInset(rRoof + 0.14);
+      const basinFloor = dRingAtInset(rRoof + 0.22);
+      const zBasin = hTotal - 0.10;
+      const n = topRing.length;
+      for (let i = 0; i < n; i++) {
+        const j = (i + 1) % n;
+        // Flat curb top (+Z)
+        tri(mb, [topRing[i][0], topRing[i][1], hTotal], [topRing[j][0], topRing[j][1], hTotal], [curbIn[j][0], curbIn[j][1], hTotal]);
+        tri(mb, [topRing[i][0], topRing[i][1], hTotal], [curbIn[j][0], curbIn[j][1], hTotal], [curbIn[i][0], curbIn[i][1], hTotal]);
+        // Inner sloped curb wall down to recessed basin
+        tri(mb, [curbIn[i][0], curbIn[i][1], hTotal], [curbIn[j][0], curbIn[j][1], hTotal], [basinFloor[j][0], basinFloor[j][1], zBasin]);
+        tri(mb, [curbIn[i][0], curbIn[i][1], hTotal], [basinFloor[j][0], basinFloor[j][1], zBasin], [basinFloor[i][0], basinFloor[i][1], zBasin]);
+      }
+      mb.addHorizontalCap(basinFloor, [], zBasin, true);
+    } else {
+      mb.addHorizontalCap(topRing, [], hTotal, true);
+    }
+  };
+
+  // Build watertight D-shaped grass cap sitting cleanly on top of C-180 roof
+  const addC180GrassCap = (mb, roofLegoPts) => {
+    const zBot = (spec.opts.lego || !details.roofCurb) ? hTotal : (hTotal - 0.08);
+    const minH = spec.opts.lego ? Math.max(0.14, 3.2 / mmPerM) : 0.14;
+    const zTop = zBot + minH;
+    const botRing = spec.opts.lego
+      ? dRingAtInset(rRoof)
+      : dRingAtInset(rRoof + (details.roofCurb ? 0.20 : 0.06));
+    const topRing = spec.opts.lego
+      ? dRingAtInset(rRoof + 0.04)
+      : dRingAtInset(rRoof + (details.roofCurb ? 0.28 : 0.14));
+    if (spec.opts.lego && roofLegoPts.length) {
+      addLegoSocketCap(mb, botRing, [], zBot, roofLegoPts, mmPerM);
+    } else {
+      mb.addHorizontalCap(botRing, [], zBot, false);
+    }
+    const n = botRing.length;
+    for (let i = 0; i < n; i++) {
+      const j = (i + 1) % n;
+      tri(mb, [botRing[i][0], botRing[i][1], zBot], [botRing[j][0], botRing[j][1], zBot], [topRing[j][0], topRing[j][1], zTop]);
+      tri(mb, [botRing[i][0], botRing[i][1], zBot], [topRing[j][0], topRing[j][1], zTop], [topRing[i][0], topRing[i][1], zTop]);
+    }
+    if (spec.opts.lego) {
+      const topPts = computeLegoRimPoints(topRing, [], mmPerM, 4.2);
+      addLegoStudCap(mb, topRing, [], zTop, topPts, mmPerM);
+    } else {
+      mb.addHorizontalCap(topRing, [], zTop, true);
+    }
+  };
+
+  // Cantilevered semicircular concrete shooting table (800 mm radial depth, tapered underside haunch!)
+  const addC180ConcreteTable = (mb) => {
+    const r0 = rWell;
+    const r1 = rIn - 0.005; // 5 mm clear of inner wall -> zero shared edges!
+    const zTop = zTableConc;
+    const zBotIn = zTableBot + 0.04;  // 1.07 m inner lip
+    const zBotOut = zTableBot - 0.06; // 0.97 m haunched wall root
+    const pIn = [], pOut = [];
+    for (let k = 0; k <= N_ARC; k++) {
+      const th = (Math.PI * k) / N_ARC;
+      pIn.push([r0 * Math.cos(th), yCenter + r0 * Math.sin(th)]);
+      pOut.push([r1 * Math.cos(th), yCenter + r1 * Math.sin(th)]);
+    }
+    for (let k = 0; k < N_ARC; k++) {
+      // Top flat deck (+Z)
+      tri(mb, [pIn[k][0], pIn[k][1], zTop], [pOut[k][0], pOut[k][1], zTop], [pOut[k + 1][0], pOut[k + 1][1], zTop]);
+      tri(mb, [pIn[k][0], pIn[k][1], zTop], [pOut[k + 1][0], pOut[k + 1][1], zTop], [pIn[k + 1][0], pIn[k + 1][1], zTop]);
+      // Tapered underside (-Z)
+      tri(mb, [pIn[k][0], pIn[k][1], zBotIn], [pIn[k + 1][0], pIn[k + 1][1], zBotIn], [pOut[k + 1][0], pOut[k + 1][1], zBotOut]);
+      tri(mb, [pIn[k][0], pIn[k][1], zBotIn], [pOut[k + 1][0], pOut[k + 1][1], zBotOut], [pOut[k][0], pOut[k][1], zBotOut]);
+      // Inner vertical fascia facing shooter well (-r)
+      mb.addVerticalWall(pIn[k + 1], pIn[k], zBotIn, zTop);
+      // Outer vertical back facing bunker wall (+r)
+      mb.addVerticalWall(pOut[k], pOut[k + 1], zBotOut, zTop);
+    }
+    // Right end cap at θ=0 (+X, y=yCenter, normal -Y)
+    tri(mb, [pIn[0][0], pIn[0][1], zBotIn], [pOut[0][0], pOut[0][1], zBotOut], [pOut[0][0], pOut[0][1], zTop]);
+    tri(mb, [pIn[0][0], pIn[0][1], zBotIn], [pOut[0][0], pOut[0][1], zTop], [pIn[0][0], pIn[0][1], zTop]);
+    // Left end cap at θ=π (-X, y=yCenter, normal -Y)
+    tri(mb, [pOut[N_ARC][0], pOut[N_ARC][1], zBotOut], [pIn[N_ARC][0], pIn[N_ARC][1], zBotIn], [pIn[N_ARC][0], pIn[N_ARC][1], zTop]);
+    tri(mb, [pOut[N_ARC][0], pOut[N_ARC][1], zBotOut], [pIn[N_ARC][0], pIn[N_ARC][1], zTop], [pOut[N_ARC][0], pOut[N_ARC][1], zTop]);
+  };
+
+  // Add lower walls + stepped parapet + slit jambs + rear doorway (z = 0 .. hKorpus) into `mb`.
+  // When `closeKorpusTop = true` (interior mode), caps rearUCCW at hKorpus with pins/LEGO studs!
+  const addLowerC180Shell = (mb, closeKorpusTop) => {
+    addGenericBottomStamp(mb, outer, 'LO vz. 37 — C-180', mmPerM, {
+      centerX: 0, centerY: yCenter - 0.15, maxWidthM: 2.30, maxHeightM: 0.95,
+    });
+    addLegoFloorTop(mb, ensureCCW(spec.roomPolyCCW), [], hFloor, spec.opts.lego, mmPerM);
+
+    // Rear wall (with straight centered doorway 0.70 × 1.42 m!)
+    const rearLen = 2 * rOut;
+    const dOutOp = [{ u0: 0.5 - (doorOuterW / 2) / rearLen, u1: 0.5 + (doorOuterW / 2) / rearLen, z0: doorOuterSillZ, z1: doorOuterSillZ + doorOuterH }];
+    const rearInLen = 2 * rIn;
+    const dInOp = [{ u0: 0.5 - (doorOuterW / 2) / rearInLen, u1: 0.5 + (doorOuterW / 2) / rearInLen, z0: doorOuterSillZ, z1: doorOuterSillZ + doorOuterH }];
+    mb.addVerticalWallWithOpenings(oRL, oRR, 0, hKorpus, dOutOp);
+    mb.addVerticalWallWithOpenings(iRR, iRL, hFloor, hKorpus, dInOp);
+    const rOutD = openingRingOnSegment(oRL, oRR, dOutOp[0].u0, dOutOp[0].u1, dOutOp[0].z0, dOutOp[0].z1);
+    const rInDRaw = openingRingOnSegment(iRR, iRL, dInOp[0].u0, dInOp[0].u1, dInOp[0].z0, dInOp[0].z1);
+    mb.addSteppedTunnel([rOutD, [rInDRaw[1], rInDRaw[0], rInDRaw[3], rInDRaw[2]]], false);
+
+    // Straight side walls fanned so rear corner edges stay single (0..hKorpus) matching rear wall,
+    // while front slit-jamb edges split cleanly at zSillOut & zSill (ZERO T-junctions!)
+    // Right outer wall (oRR -> outArc[0], outward normal +X)
+    tri(mb, [oRR[0], oRR[1], 0], [outArc[0][0], outArc[0][1], 0],        [outArc[0][0], outArc[0][1], zSillOut]);
+    tri(mb, [oRR[0], oRR[1], 0], [outArc[0][0], outArc[0][1], zSillOut], [outArc[0][0], outArc[0][1], zSill]);
+    tri(mb, [oRR[0], oRR[1], 0], [outArc[0][0], outArc[0][1], zSill],    [outArc[0][0], outArc[0][1], hKorpus]);
+    tri(mb, [oRR[0], oRR[1], 0], [outArc[0][0], outArc[0][1], hKorpus],  [oRR[0], oRR[1], hKorpus]);
+    // Left outer wall (outArc[N_ARC] -> oRL, outward normal -X)
+    tri(mb, [oRL[0], oRL[1], 0], [oRL[0], oRL[1], hKorpus],                       [outArc[N_ARC][0], outArc[N_ARC][1], hKorpus]);
+    tri(mb, [oRL[0], oRL[1], 0], [outArc[N_ARC][0], outArc[N_ARC][1], hKorpus],   [outArc[N_ARC][0], outArc[N_ARC][1], zSill]);
+    tri(mb, [oRL[0], oRL[1], 0], [outArc[N_ARC][0], outArc[N_ARC][1], zSill],     [outArc[N_ARC][0], outArc[N_ARC][1], zSillOut]);
+    tri(mb, [oRL[0], oRL[1], 0], [outArc[N_ARC][0], outArc[N_ARC][1], zSillOut],  [outArc[N_ARC][0], outArc[N_ARC][1], 0]);
+    // Right inner wall (inArc[0] -> iRR, inward normal -X)
+    tri(mb, [iRR[0], iRR[1], hFloor], [iRR[0], iRR[1], hKorpus],                [inArc[0][0], inArc[0][1], hKorpus]);
+    tri(mb, [iRR[0], iRR[1], hFloor], [inArc[0][0], inArc[0][1], hKorpus],      [inArc[0][0], inArc[0][1], zSill]);
+    tri(mb, [iRR[0], iRR[1], hFloor], [inArc[0][0], inArc[0][1], zSill],        [inArc[0][0], inArc[0][1], hFloor]);
+    // Left inner wall (iRL -> inArc[N_ARC], inward normal +X)
+    tri(mb, [iRL[0], iRL[1], hFloor], [inArc[N_ARC][0], inArc[N_ARC][1], hFloor], [inArc[N_ARC][0], inArc[N_ARC][1], zSill]);
+    tri(mb, [iRL[0], iRL[1], hFloor], [inArc[N_ARC][0], inArc[N_ARC][1], zSill],  [inArc[N_ARC][0], inArc[N_ARC][1], hKorpus]);
+    tri(mb, [iRL[0], iRL[1], hFloor], [inArc[N_ARC][0], inArc[N_ARC][1], hKorpus], [iRL[0], iRL[1], hKorpus]);
+
+    // Front 180° semicircular parapet walls + stepped ozub top (zSill = 1.59 m inner, zSillOut = 1.55 m outer)
+    for (let k = 0; k < N_ARC; k++) {
+      mb.addVerticalWall(outArc[k], outArc[k + 1], 0, zSillOut);
+      mb.addVerticalWall(inArc[k + 1], inArc[k], hFloor, zSill);
+      // Inner parapet shelf (+Z at zSill)
+      tri(mb, [inArc[k][0], inArc[k][1], zSill], [midArc[k][0], midArc[k][1], zSill], [midArc[k + 1][0], midArc[k + 1][1], zSill]);
+      tri(mb, [inArc[k][0], inArc[k][1], zSill], [midArc[k + 1][0], midArc[k + 1][1], zSill], [inArc[k + 1][0], inArc[k + 1][1], zSill]);
+      // Ozub vertical step riser (+r from zSillOut to zSill)
+      mb.addVerticalWall(midArc[k], midArc[k + 1], zSillOut, zSill);
+      // Outer parapet shelf (+Z at zSillOut)
+      tri(mb, [midArc[k][0], midArc[k][1], zSillOut], [outArc[k][0], outArc[k][1], zSillOut], [outArc[k + 1][0], outArc[k + 1][1], zSillOut]);
+      tri(mb, [midArc[k][0], midArc[k][1], zSillOut], [outArc[k + 1][0], outArc[k + 1][1], zSillOut], [midArc[k + 1][0], midArc[k + 1][1], zSillOut]);
+    }
+
+    // Left & right vertical slit-end jamb walls at y = yCenter (normal +Y facing forward into the 180° slit!)
+    mb.addVerticalWall(outArc[0], midArc[0], zSillOut, zSill);
+    mb.addVerticalWall(outArc[0], midArc[0], zSill, hKorpus);
+    mb.addVerticalWall(midArc[0], inArc[0], zSill, hKorpus);
+    mb.addVerticalWall(midArc[N_ARC], outArc[N_ARC], zSillOut, zSill);
+    mb.addVerticalWall(midArc[N_ARC], outArc[N_ARC], zSill, hKorpus);
+    mb.addVerticalWall(inArc[N_ARC], midArc[N_ARC], zSill, hKorpus);
+
+    // Cantilevered semicircular concrete shooting table
+    addC180ConcreteTable(mb);
+
+    if (closeKorpusTop) {
+      return addKorpusTopRimWithJoints(mb, rearUCCW, [], hKorpus, spec.dimsM.hRoof, spec);
+    }
+    return [];
+  };
+
+  // Add upper cantilevered semicircular visor + sloped drip soffit + ceiling + rounded roof (z = 1.84/1.90 .. 2.80 m)
+  const addUpperC180Shell = (mb, closeRoofBottom, rimLegoPts, roofLegoPts) => {
+    const zFillet = hTotal - rRoof;
+
+    if (closeRoofBottom) {
+      addRoofBottomWithJoints(mb, rearUCCW, hKorpus, spec.dimsM.hRoof, spec, rimLegoPts);
+    }
+
+    // Sloped front semicircular visor soffit (nadpraží ve spádu: zSlitTopIn = 1.90 inside -> zSlitTopOut = 1.84 outside!)
+    for (let k = 0; k < N_ARC; k++) {
+      // Downward-facing ruled soffit (-Z / -r)
+      tri(mb, [inArc[k][0], inArc[k][1], zSlitTopIn], [inArc[k + 1][0], inArc[k + 1][1], zSlitTopIn], [outArc[k + 1][0], outArc[k + 1][1], zSlitTopOut]);
+      tri(mb, [inArc[k][0], inArc[k][1], zSlitTopIn], [outArc[k + 1][0], outArc[k + 1][1], zSlitTopOut], [outArc[k][0], outArc[k][1], zSlitTopOut]);
+      // 6 cm vertical outer drip lip skirt (zSlitTopOut -> hKorpus)
+      mb.addVerticalWall(outArc[k], outArc[k + 1], zSlitTopOut, hKorpus);
+    }
+    // Two triangular end cheeks closing the 6 cm drip drop at y = yCenter (normal -Y, matching rearUCCW midArc vertices!)
+    tri(mb, [outArc[0][0], outArc[0][1], zSlitTopOut], [outArc[0][0], outArc[0][1], hKorpus], [midArc[0][0], midArc[0][1], hKorpus]);
+    tri(mb, [outArc[0][0], outArc[0][1], zSlitTopOut], [midArc[0][0], midArc[0][1], hKorpus], [inArc[0][0], inArc[0][1], hKorpus]);
+    tri(mb, [outArc[N_ARC][0], outArc[N_ARC][1], zSlitTopOut], [inArc[N_ARC][0], inArc[N_ARC][1], hKorpus], [midArc[N_ARC][0], midArc[N_ARC][1], hKorpus]);
+    tri(mb, [outArc[N_ARC][0], outArc[N_ARC][1], zSlitTopOut], [midArc[N_ARC][0], midArc[N_ARC][1], hKorpus], [outArc[N_ARC][0], outArc[N_ARC][1], hKorpus]);
+
+    // Continuous outer D-wall from hKorpus (1.90 m) up to zFillet (2.56 m)
+    for (let i = 0; i < outer.length; i++) {
+      mb.addVerticalWall(outer[i], outer[(i + 1) % outer.length], hKorpus, zFillet);
+    }
+    // Continuous inner room visor wall from hKorpus (1.90 m) up to zCeil (2.30 m) + flat interior ceiling cap
+    for (let i = 0; i < holeRoom.length; i++) {
+      mb.addVerticalWall(holeRoom[i], holeRoom[(i + 1) % holeRoom.length], hKorpus, zCeil);
+    }
+    mb.addHorizontalCap(ensureCCW(spec.roomPolyCCW), [], zCeil, false);
+
+    // Rounded roof loft + curb / LEGO studs
+    addC180RoofTop(mb, roofLegoPts);
+  };
+
+  // Compute LEGO stud grid on top roof (when opts.lego === true)
+  const topRoofRing = dRingAtInset(rRoof);
+  const roofLegoPts = spec.opts.lego ? computeLegoRimPoints(topRoofRing, [], mmPerM, 4.2) : [];
+
+  if (spec.opts.mode === 'exterior') {
+    const extC = new MeshBuilder(1e-5);
+    addLowerC180Shell(extC, false);
+    addUpperC180Shell(extC, false, [], roofLegoPts);
+
+    let extGrass = null;
+    if (details.grassMound) {
+      extGrass = new MeshBuilder(1e-5);
+      addC180GrassCap(extGrass, roofLegoPts);
+    }
+    const submeshes = [{ key: 'concrete', color: MATERIAL_COLORS.concrete, positionsMm: extC.toPositionArray(mmPerM) }];
+    parts.exterior = { label: 'Exteriér (1 kus)', mesh: extC, qa: extC.verifyManifold(), submeshes };
+    if (extGrass) {
+      parts.grass = {
+        label: 'Trávník na stropnici', mesh: extGrass, qa: extGrass.verifyManifold(), attachedToRoof: false,
+        submeshes: [{ key: 'grass', color: MATERIAL_COLORS.grass, positionsMm: extGrass.toPositionArray(mmPerM) }],
+      };
+    }
+    return { spec, parts };
+  }
+
+  // Interior 2-part mode: korpus (0..1.90 m) + removable cantilevered visor roof strecha (1.84/1.90..2.80 m)
+  const korpC = new MeshBuilder(1e-5);
+  const rimLegoPts = addLowerC180Shell(korpC, true);
+
+  const eqWood = new MeshBuilder(1e-5);
+  const eqMetal = new MeshBuilder(1e-5);
+  const eqCrew = new MeshBuilder(1e-5);
+
+  if (equipment.tables) {
+    // 1. Segmental wooden planks (50 mm thick, 18 fan boards sweeping 180° — "segmentová prkna po celé ploše rampy"!)
+    const nBoards = 18;
+    const zB0 = zTableConc + 0.004;
+    const zB1 = zTableTop;
+    const rB0 = rWell + 0.008;
+    const rB1 = rIn - 0.015;
+    for (let b = 0; b < nBoards; b++) {
+      const a0 = (Math.PI * (b + 0.04)) / nBoards;
+      const a1 = (Math.PI * (b + 0.96)) / nBoards;
+      const poly = ensureCCW([
+        [rB0 * Math.cos(a0), yCenter + rB0 * Math.sin(a0)],
+        [rB1 * Math.cos(a0), yCenter + rB1 * Math.sin(a0)],
+        [rB1 * Math.cos(a1), yCenter + rB1 * Math.sin(a1)],
+        [rB0 * Math.cos(a1), yCenter + rB0 * Math.sin(a1)],
+      ]);
+      eqWood.addExtrudedPoly(poly, [], zB0, zB1);
+    }
+
+    // Helper: watertight horizontal cylinder along +Y (water-cooled Schwarzlose TK vz. 7/24 barrel jacket & flash hider!)
+    const addHorizCylY = (mb, cx, cz, r, y0, y1, segs = 12) => {
+      const r0 = [], r1 = [];
+      for (let k = 0; k < segs; k++) {
+        const a = (2 * Math.PI * k) / segs;
+        const x = cx + r * Math.cos(a), z = cz + r * Math.sin(a);
+        r0.push(mb.addVertex(x, y0, z));
+        r1.push(mb.addVertex(x, y1, z));
+      }
+      const c0 = mb.addVertex(cx, y0, cz);
+      const c1 = mb.addVertex(cx, y1, cz);
+      for (let k = 0; k < segs; k++) {
+        const kn = (k + 1) % segs;
+        // Outward side wall: (r0[k] -> r1[k] -> r1[kn] -> r0[kn]) -> check: (+Y) x (-sin,0,cos) = (+cos,0,+sin) = outward!
+        mb.addTri(r0[k], r1[k], r1[kn]);
+        mb.addTri(r0[k], r1[kn], r0[kn]);
+        // Back cap at y0 (normal -Y) and front cap at y1 (normal +Y)
+        mb.addTri(c0, r0[k], r0[kn]);
+        mb.addTri(c1, r1[kn], r1[k]);
+      }
+    };
+
+    // 2. TK vz. 7/24 (Schwarzlose) Heavy Machine Gun on field tripod in MEDIUM position (450 mm -> zFireAxis = 1.70 m!)
+    const gx = 0.0;
+    const gyPivot = yCenter + 0.88; // centered on 800 mm shooting table
+    const zTripodTop = zFireAxis - 0.13; // 1.57 m cradle pivot below barrel axis
+    // Tripod 3 legs resting on wooden planks (zTableTop = 1.25 m) + pivot hub
+    const feet = [
+      [gx,        gyPivot + 0.24],
+      [gx - 0.24, gyPivot - 0.18],
+      [gx + 0.24, gyPivot - 0.18],
+    ];
+    for (const [fx, fy] of feet) {
+      eqMetal.addBox(fx - 0.04, fy - 0.04, zTableTop + 0.003, fx + 0.04, fy + 0.04, zTableTop + 0.032);
+      const dx = gx - fx, dy = gyPivot - fy;
+      const midX = (fx + gx) / 2, midY = (fy + gyPivot) / 2;
+      const ang = Math.atan2(dy, dx);
+      eqMetal.addRotatedBox(fx + dx * 0.28, fy + dy * 0.28, 0.14, 0.038, ang, zTableTop + 0.025, zTableTop + 0.18);
+      eqMetal.addRotatedBox(midX + dx * 0.22, midY + dy * 0.22, 0.14, 0.038, ang, zTableTop + 0.16, zTripodTop);
+    }
+    eqMetal.addCylinder(gx, gyPivot, 0.045, zTripodTop - 0.03, zFireAxis - 0.03, 10);
+    // Receiver box + spade grips (držátka)
+    eqMetal.addBox(gx - 0.06, gyPivot - 0.24, zFireAxis - 0.06, gx + 0.06, gyPivot + 0.14, zFireAxis + 0.06);
+    eqMetal.addBox(gx - 0.09, gyPivot - 0.30, zFireAxis - 0.04, gx + 0.09, gyPivot - 0.23, zFireAxis + 0.05);
+    // Water-cooled Schwarzlose barrel jacket (Ø 11 cm) + flash hider extending straight through 180° slit along +Y!
+    addHorizCylY(eqMetal, gx, zFireAxis, 0.054, gyPivot + 0.13, gyPivot + 0.72, 12);
+    addHorizCylY(eqMetal, gx, zFireAxis, 0.024, gyPivot + 0.70, gyPivot + 0.90, 10);
+    // Ammo box (schránka s nábojovým pásem) beside tripod on right side
+    eqWood.addBox(gx + 0.22, gyPivot - 0.06, zTableTop + 0.004, gx + 0.44, gyPivot + 0.14, zTableTop + 0.22);
+  }
+  if (equipment.crates) {
+    eqWood.addBox(-1.12, yRearIn + 0.06, hFloor + 0.003, -0.58, yRearIn + 0.42, hFloor + 0.36);
+    eqWood.addBox(+0.58, yRearIn + 0.06, hFloor + 0.003, +1.12, yRearIn + 0.42, hFloor + 0.36);
+  }
+  if (equipment.crew && !spec.opts.lego) {
+    for (const p of spec.crew.positions) addSoldier1938(eqCrew, p.x, p.y, p.facing, hFloor, p.pose);
+  }
+
+  const roofC = new MeshBuilder(1e-5);
+  addUpperC180Shell(roofC, true, rimLegoPts, roofLegoPts);
+
+  let roofGrass = null;
+  if (details.grassMound) {
+    roofGrass = new MeshBuilder(1e-5);
+    addC180GrassCap(roofGrass, roofLegoPts);
+  }
+
+  const equipOnly  = mergeAll([eqMetal, eqWood, eqCrew]);
+  const korpusFull = mergeAll([korpC, eqMetal, eqWood, eqCrew]);
+
+  parts.korpus = {
+    label: 'Korpus (půlkruhový parapet + střelecká rampa)',
+    mesh: korpC, combinedMesh: korpusFull,
+    qa: korpC.verifyManifold(), combinedQa: korpusFull.verifyManifold(),
+    submeshes: [{ key: 'concrete', color: MATERIAL_COLORS.concrete, positionsMm: korpC.toPositionArray(mmPerM) }],
+  };
+  const eqSubs = [];
+  if (eqWood.faces.length)  eqSubs.push({ key: 'woodFurniture', color: MATERIAL_COLORS.woodFurniture, positionsMm: eqWood.toPositionArray(mmPerM) });
+  if (eqMetal.faces.length) eqSubs.push({ key: 'metal', color: MATERIAL_COLORS.metal, positionsMm: eqMetal.toPositionArray(mmPerM) });
+  if (eqCrew.faces.length)  eqSubs.push({ key: 'crew', color: MATERIAL_COLORS.crew, positionsMm: eqCrew.toPositionArray(mmPerM) });
+  if (eqSubs.length) parts.equipment = { label: 'Vnitřní vybavení (prkna + TK vz. 7/24)', mesh: equipOnly, qa: equipOnly.verifyManifold(), submeshes: eqSubs };
+
+  const roofSubs = [{ key: 'concreteRoof', color: MATERIAL_COLORS.concreteRoof, positionsMm: roofC.toPositionArray(mmPerM) }];
+  if (roofGrass) roofSubs.push({ key: 'grass', color: MATERIAL_COLORS.grass, positionsMm: roofGrass.toPositionArray(mmPerM) });
+  parts.strecha = { label: 'Střecha s vykonzolovaným 180° nadpražím', mesh: roofC, qa: roofC.verifyManifold(), submeshes: roofSubs };
+  if (roofGrass) {
+    parts.grass = {
+      label: 'Trávník na stropnici', mesh: roofGrass, qa: roofGrass.verifyManifold(), attachedToRoof: true,
+      submeshes: [{ key: 'grass', color: MATERIAL_COLORS.grass, positionsMm: roofGrass.toPositionArray(mmPerM) }],
+    };
+  }
+
+  return { spec, parts };
+}
+
 export function buildLO37AtypModel(spec) {
   const { atypType, mmPerM } = spec;
 
@@ -1338,6 +1736,10 @@ export function buildLO37AtypModel(spec) {
 
   if (atypType === 'A-dvoupatrovy') {
     return buildLI27TwoStoryModel(spec);
+  }
+
+  if (atypType === 'C-180') {
+    return buildC180Model(spec);
   }
 
   return buildCompactAtypModel(spec);
@@ -1426,6 +1828,55 @@ export function renderLO37AtypPlanSVG(spec) {
     drawFloor(215, 'DOLNÍ PATRO (2× střílna K · -80 cm)', false);
     drawFloor(605, 'HORNÍ PATRO (2× střílna K · +130 cm · vstup šachtou)', true);
     el.push(`<text x="${W / 2}" y="${H - 14}" text-anchor="middle" fill="#8f9aa8" font-size="9.5" font-family="Inter, sans-serif">LI/27/A-140Z (řeka Morava, žel. most) · Celkem 4× střílna K (140°) · Průlez vlevo · Šířka ${fmtDual(wBody, spec)} · Hloubka ${fmtDual(dTotal, spec)}</text>`);
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Půdorys ${spec.name}">${svgDefs('plan')}${el.join('\n')}</svg>`;
+  }
+  if (spec.atypType === 'C-180') {
+    // Authentic D-plan matching docs/zdroje/c180-tk-vz724/c180-tk-03.png & c180-tk-04.png!
+    const W = 760, H = 480, s = 82, cx = W / 2 - 12, cyFront = 112;
+    const map = (x, y) => [cx + x * s, cyFront - y * s];
+    const { wBody, wInt, dTotal, tFront, doorOuterW } = spec.dimsM;
+    const { rOut, rIn, rWell, yCenter, yRearIn, yRearBodyOut } = spec.coords;
+    const { rearUCCW } = spec.c180Arcs;
+    const [oCx, oCy] = map(0, yCenter);
+    const el = [
+      `<rect width="${W}" height="${H}" fill="#12161c"/>`,
+      `<rect width="${W}" height="${H}" fill="url(#grid-plan)"/>`,
+      `<text x="18" y="24" fill="#e8e6e3" font-size="13" font-weight="600" font-family="Inter, sans-serif">PŮDORYS — ${spec.name}</text>`,
+      `<text x="18" y="40" fill="#8f9aa8" font-size="10" font-family="JetBrains Mono, monospace">Měřítko 1:${spec.scaleDenom} · D-tvar 3,50 × 3,00 m · stěny 0,40 m · plynulá 180° půlkruhová štěrbinová střílna · TK vz. 7/24</text>`,
+      `<text x="${cx}" y="62" text-anchor="middle" fill="#d97762" font-size="10.5" font-weight="600">▲ 180° PANORAMATICKÁ PŮLKRUHOVÁ ŠTĚRBINOVÁ STŘÍLNA ▲</text>`,
+    ];
+    // 180° panoramic firing arc (dashed blue, matching c180-tk-04.png!)
+    const rCone = (rOut + 0.62) * s;
+    el.push(`<path d="M ${(oCx - rCone).toFixed(1)},${oCy.toFixed(1)} A ${rCone.toFixed(1)},${rCone.toFixed(1)} 0 0,1 ${(oCx + rCone).toFixed(1)},${oCy.toFixed(1)}" fill="rgba(107,154,196,0.08)" stroke="#6b9ac4" stroke-width="1.1" stroke-dasharray="5,3"/>`);
+    el.push(`<line x1="${(oCx - rCone - 12).toFixed(1)}" y1="${oCy.toFixed(1)}" x2="${(oCx + rCone + 12).toFixed(1)}" y2="${oCy.toFixed(1)}" stroke="#6b9ac4" stroke-width="0.9" stroke-dasharray="4,3"/>`);
+
+    // Full D-outline parapet wall (lighter fill under slit) + solid hatched rear U-wall supporting the cantilevered roof!
+    el.push(`<path d="${ptsToPath(spec.bodyOuterRing, map)} ${ptsToPath(spec.roomPolyCCW, map)}" fill="#26313e" fill-rule="evenodd" stroke="#d9a441" stroke-width="1.8"/>`);
+    el.push(`<path d="${ptsToPath(rearUCCW, map)}" fill="url(#hatch-plan)" stroke="#d9a441" stroke-width="1.8"/>`);
+    el.push(`<path d="${ptsToPath(spec.roomPolyCCW, map)}" fill="#171c24" stroke="#8a95a5" stroke-width="1.1"/>`);
+
+    // Semicircular shooting table (rWell=0.55..rIn=1.35 m) with 18 radial segmental planks (c180-tk-03.png!)
+    const rT0 = rWell * s, rT1 = rIn * s;
+    el.push(`<path d="M ${(oCx + rT1).toFixed(1)},${oCy.toFixed(1)} A ${rT1.toFixed(1)},${rT1.toFixed(1)} 0 0,0 ${(oCx - rT1).toFixed(1)},${oCy.toFixed(1)} L ${(oCx - rT0).toFixed(1)},${oCy.toFixed(1)} A ${rT0.toFixed(1)},${rT0.toFixed(1)} 0 0,1 ${(oCx + rT0).toFixed(1)},${oCy.toFixed(1)} Z" fill="rgba(201,150,76,0.22)" stroke="#c9964c" stroke-width="1.2"/>`);
+    for (let b = 1; b < 18; b++) {
+      const a = (Math.PI * b) / 18;
+      const x0 = oCx + rT0 * Math.cos(a), y0 = oCy - rT0 * Math.sin(a);
+      const x1 = oCx + rT1 * Math.cos(a), y1 = oCy - rT1 * Math.sin(a);
+      el.push(`<line x1="${x0.toFixed(1)}" y1="${y0.toFixed(1)}" x2="${x1.toFixed(1)}" y2="${y1.toFixed(1)}" stroke="#c9964c" stroke-width="0.65" stroke-opacity="0.7"/>`);
+    }
+    el.push(`<text x="${oCx.toFixed(1)}" y="${(oCy - (rT0 + rT1) / 2 + 3).toFixed(1)}" text-anchor="middle" fill="#e6c387" font-size="8.2" font-family="JetBrains Mono, monospace">střelecká rampa 800 mm (segmentová prkna)</text>`);
+
+    // Straight centered rear entrance doorway (0.70 m, no rear shield!)
+    const [dLx, dTopY] = map(-doorOuterW / 2, yRearIn);
+    const [dRx, dBotY] = map(+doorOuterW / 2, yRearBodyOut);
+    el.push(`<rect x="${dLx.toFixed(1)}" y="${dTopY.toFixed(1)}" width="${(dRx - dLx).toFixed(1)}" height="${(dBotY - dTopY).toFixed(1)}" fill="#171c24" stroke="#e6a84c" stroke-width="1.3"/>`);
+    el.push(`<text x="${cx}" y="${(dBotY + 12).toFixed(1)}" text-anchor="middle" fill="#e6a84c" font-size="8.2" font-family="JetBrains Mono, monospace">VCHOD 0,70 m</text>`);
+
+    const [bL, yTop] = map(-wBody / 2, 0);
+    const [bR, yBot] = map(+wBody / 2, yRearBodyOut);
+    el.push(dimLineH(bL, bR, yBot + 32, `šířka ${fmtDual(wBody, spec)} (interiér ${fmtM(wInt)} m)`, yBot));
+    el.push(dimLineV(bR + 34, yTop, yBot, `hloubka ${fmtDual(dTotal, spec)}`, bR, '#d9a441'));
+    el.push(`<text x="18" y="${H - 14}" fill="#8f9aa8" font-size="9.5" font-family="Inter, sans-serif">5/1201 Oslnovice · Brno/5/1214 Bítov (Vranov) · Stěny ${fmtM(tFront)} m · Bez dalších otvorů a bez periskopů [V. Pažourek 2007]</text>`);
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Půdorys ${spec.name}">${svgDefs('plan')}${el.join('\n')}</svg>`;
   }
   const W = 760, H = 470, s = 68, cx = W / 2 - 15, cyFront = 110;
@@ -1555,6 +2006,44 @@ export function renderLO37AtypSection1SVG(spec) {
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Řez A-A' ${spec.name}">${svgDefs('sec1')}${el.join('\n')}</svg>`;
   }
 
+  if (spec.atypType === 'C-180') {
+    // Longitudinal front section / elevation I-I' showing the full uninterrupted 180° panoramic slit!
+    const W = 760, H = 400, s = 74, cx = W / 2 - 16, yGround = 318;
+    const map = (x, z) => [cx + x * s, yGround - z * s];
+    const { wBody, wInt, hFloor, hKorpus, hTotal, rRoof, zTableBot, zTableConc, zTableTop, zSill, zSillOut, zFireAxis, zSlitTopIn, zSlitTopOut, zCeil } = spec.dimsM;
+    const { rWell } = spec.coords;
+    const el = [
+      `<rect width="${W}" height="${H}" fill="#12161c"/>`,
+      `<rect width="${W}" height="${H}" fill="url(#grid-sec1)"/>`,
+      `<text x="18" y="24" fill="#e8e6e3" font-size="13" font-weight="600" font-family="Inter, sans-serif">PODÉLNÝ ŘEZ I–I' — ${spec.name}</text>`,
+      `<text x="18" y="40" fill="#8f9aa8" font-size="10" font-family="JetBrains Mono, monospace">Plynulá 180° štěrbinová střílna (310 mm uvnitř / 290 mm okap) · Vykonzolované nadpraží a střecha · Střelecká rampa 800 mm</text>`,
+      `<line x1="20" y1="${yGround}" x2="${W - 20}" y2="${yGround}" stroke="#4e5968" stroke-width="1" stroke-dasharray="6,3"/>`,
+    ];
+    const [bL, yTop] = map(-wBody / 2, hTotal), [bR, yBot] = map(+wBody / 2, 0), [, yFil] = map(0, hTotal - rRoof);
+    const [iL, yCe] = map(-wInt / 2, zCeil), [iR, yFl] = map(+wInt / 2, hFloor);
+    const [, ySil] = map(0, zSill), [, ySilO] = map(0, zSillOut), [, ySlT] = map(0, zSlitTopIn), [, ySlTO] = map(0, zSlitTopOut);
+    const [, yTB] = map(0, zTableBot), [, yTC] = map(0, zTableConc), [, yTT] = map(0, zTableTop), [, yFA] = map(0, zFireAxis);
+    const [wL] = map(-rWell, 0), [wR] = map(+rWell, 0);
+    const rPx = rRoof * s;
+    el.push(`<path d="M ${bL.toFixed(1)},${yBot.toFixed(1)} L ${bL.toFixed(1)},${yFil.toFixed(1)} A ${rPx.toFixed(1)},${rPx.toFixed(1)} 0 0,1 ${(bL + rPx).toFixed(1)},${yTop.toFixed(1)} L ${(bR - rPx).toFixed(1)},${yTop.toFixed(1)} A ${rPx.toFixed(1)},${rPx.toFixed(1)} 0 0,1 ${bR.toFixed(1)},${yFil.toFixed(1)} L ${bR.toFixed(1)},${yBot.toFixed(1)} Z" fill="url(#hatch-sec1)" stroke="#d9a441" stroke-width="1.8"/>`);
+    el.push(`<rect x="${iL.toFixed(1)}" y="${yCe.toFixed(1)}" width="${(iR - iL).toFixed(1)}" height="${(yFl - yCe).toFixed(1)}" fill="#141920" stroke="#8a95a5" stroke-width="1.1"/>`);
+    // Full-width panoramic horizontal slit cut through both left and right walls!
+    el.push(`<rect x="${(bL - 1).toFixed(1)}" y="${ySlTO.toFixed(1)}" width="${(bR - bL + 2).toFixed(1)}" height="${(ySilO - ySlTO).toFixed(1)}" fill="#12161c" stroke="#6b9ac4" stroke-width="1.3"/>`);
+    el.push(`<line x1="${bL.toFixed(1)}" y1="${ySlT.toFixed(1)}" x2="${bR.toFixed(1)}" y2="${ySlT.toFixed(1)}" stroke="#8a95a5" stroke-width="0.9" stroke-dasharray="4,2"/>`);
+    el.push(`<line x1="${bL.toFixed(1)}" y1="${ySil.toFixed(1)}" x2="${bR.toFixed(1)}" y2="${ySil.toFixed(1)}" stroke="#8a95a5" stroke-width="0.9" stroke-dasharray="4,2"/>`);
+    // Cantilevered shooting table (left & right wings around open shooter well)
+    el.push(`<rect x="${iL.toFixed(1)}" y="${yTC.toFixed(1)}" width="${(wL - iL).toFixed(1)}" height="${(yTB - yTC).toFixed(1)}" fill="url(#hatch-sec1)" stroke="#c5d0dc" stroke-width="1.1"/>`);
+    el.push(`<rect x="${wR.toFixed(1)}" y="${yTC.toFixed(1)}" width="${(iR - wR).toFixed(1)}" height="${(yTB - yTC).toFixed(1)}" fill="url(#hatch-sec1)" stroke="#c5d0dc" stroke-width="1.1"/>`);
+    el.push(`<rect x="${iL.toFixed(1)}" y="${yTT.toFixed(1)}" width="${(wL - iL).toFixed(1)}" height="${(yTC - yTT).toFixed(1)}" fill="#c9964c"/>`);
+    el.push(`<rect x="${wR.toFixed(1)}" y="${yTT.toFixed(1)}" width="${(iR - wR).toFixed(1)}" height="${(yTC - yTT).toFixed(1)}" fill="#c9964c"/>`);
+    el.push(`<line x1="${(bL - 22).toFixed(1)}" y1="${yFA.toFixed(1)}" x2="${(bR + 22).toFixed(1)}" y2="${yFA.toFixed(1)}" stroke="#d97762" stroke-width="1.1" stroke-dasharray="5,3"/>`);
+    el.push(dimLineV(bR + 24, ySil, yTT, '0,34', bR, '#6b9ac4'));
+    el.push(dimLineV(bR + 24, ySlT, ySil, '0,31', bR, '#6b9ac4'));
+    el.push(dimLineV(bR + 62, yTop, yBot, fmtDual(hTotal, spec), bR, '#d9a441'));
+    el.push(dimLineH(bL, bR, yGround + 30, `šířka ${fmtDual(wBody, spec)} (střílna 180° bez sloupků)`, yGround));
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Řez I-I' ${spec.name}">${svgDefs('sec1')}${el.join('\n')}</svg>`;
+  }
+
   const W = 760, H = 390, s = 62, cx = W / 2 - 15, yGround = 304;
   const map = (x, z) => [cx + x * s, yGround - z * s];
   const { wBody, wInt, hFloor, hInt, hRoof, hKorpus, hTotal, rRoof } = spec.dimsM;
@@ -1607,6 +2096,52 @@ export function renderLO37AtypSection2SVG(spec) {
     el.push(dimLineH(xFront, xRearB, yGround + 24, `tělo ${fmtM(dBody)} m`, yGround, '#6b9ac4'));
     el.push(dimLineH(xFront, xRearE, yGround + 50, `vč. šachty ${fmtDual(dTotal, spec)}`, yGround, '#d9a441'));
     el.push(dimLineV(xRearE + 26, yTop, yGround, fmtDual(hTotal, spec), xRearB, '#d9a441'));
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Řez II-II' ${spec.name}">${svgDefs('sec2')}${el.join('\n')}</svg>`;
+  }
+  if (spec.atypType === 'C-180') {
+    // Authentic cross-section II-II' matching Vít Pažourek's measured section (docs/zdroje/c180-tk-vz724/c180-tk-01.png & c180-tk-03.png)!
+    const W = 760, H = 410, s = 76, xFront = 215, yGround = 328;
+    const map = (yM, z) => [xFront + (-yM) * s, yGround - z * s];
+    const { dTotal, hFloor, hTotal, rRoof, zTableBot, zTableConc, zTableTop, zSill, zSillOut, zFireAxis, zSlitTopIn, zSlitTopOut, zCeil, doorOuterH, doorOuterSillZ } = spec.dimsM;
+    const { yFrontIn, yRearIn, yRearBodyOut, yCenter, rWell } = spec.coords;
+    const el = [
+      `<rect width="${W}" height="${H}" fill="#12161c"/>`,
+      `<rect width="${W}" height="${H}" fill="url(#grid-sec2)"/>`,
+      `<text x="18" y="24" fill="#e8e6e3" font-size="13" font-weight="600" font-family="Inter, sans-serif">PŘÍČNÝ ŘEZ II–II' — ${spec.name}</text>`,
+      `<text x="18" y="40" fill="#8f9aa8" font-size="10" font-family="JetBrains Mono, monospace">Zaměření V. Pažourek 2007 (5/1201 Oslnovice): stůl 800 mm + 50 mm prkna · parapet 340 mm · štěrbina 310 mm · TK vz. 7/24 pal. výška 450 mm</text>`,
+      `<line x1="20" y1="${yGround}" x2="${W - 20}" y2="${yGround}" stroke="#4e5968" stroke-width="1" stroke-dasharray="6,3"/>`,
+    ];
+    const [xRearB, yTop] = map(yRearBodyOut, hTotal), [, yFil] = map(0, hTotal - rRoof);
+    const [xFIn, yCe] = map(yFrontIn, zCeil), [xRIn, yFl] = map(yRearIn, hFloor);
+    const [xWell] = map(yCenter + rWell, 0);
+    const [, ySil] = map(0, zSill), [, ySilO] = map(0, zSillOut);
+    const [, ySlT] = map(0, zSlitTopIn), [, ySlTO] = map(0, zSlitTopOut);
+    const [, yTB] = map(0, zTableBot), [, yTC] = map(0, zTableConc), [, yTT] = map(0, zTableTop);
+    const [, yFA] = map(0, zFireAxis);
+    const [, yD0] = map(0, doorOuterSillZ), [, yD1] = map(0, doorOuterSillZ + doorOuterH);
+    const rPx = rRoof * s;
+
+    // Outer concrete silhouette
+    el.push(`<path d="M ${xFront.toFixed(1)},${yGround.toFixed(1)} L ${xFront.toFixed(1)},${yFil.toFixed(1)} A ${rPx.toFixed(1)},${rPx.toFixed(1)} 0 0,1 ${(xFront + rPx).toFixed(1)},${yTop.toFixed(1)} L ${(xRearB - rPx).toFixed(1)},${yTop.toFixed(1)} A ${rPx.toFixed(1)},${rPx.toFixed(1)} 0 0,1 ${xRearB.toFixed(1)},${yFil.toFixed(1)} L ${xRearB.toFixed(1)},${yGround.toFixed(1)} Z" fill="url(#hatch-sec2)" stroke="#d9a441" stroke-width="1.8"/>`);
+    // Interior room cavity
+    el.push(`<rect x="${xFIn.toFixed(1)}" y="${yCe.toFixed(1)}" width="${(xRIn - xFIn).toFixed(1)}" height="${(yFl - yCe).toFixed(1)}" fill="#141920" stroke="#8a95a5" stroke-width="1.1"/>`);
+    // Front slit with sloped lintel soffit (drip edge) & parapet ozub step!
+    const xMid = (xFront + xFIn) / 2;
+    el.push(`<polygon points="${(xFront - 1).toFixed(1)},${ySlTO.toFixed(1)} ${(xFIn + 1).toFixed(1)},${ySlT.toFixed(1)} ${(xFIn + 1).toFixed(1)},${ySil.toFixed(1)} ${xMid.toFixed(1)},${ySil.toFixed(1)} ${xMid.toFixed(1)},${ySilO.toFixed(1)} ${(xFront - 1).toFixed(1)},${ySilO.toFixed(1)}" fill="#12161c" stroke="#6b9ac4" stroke-width="1.3"/>`);
+    // Cantilevered shooting table (800 mm concrete with tapered haunch + 50 mm wooden planks)
+    el.push(`<polygon points="${xFIn.toFixed(1)},${yTC.toFixed(1)} ${xWell.toFixed(1)},${yTC.toFixed(1)} ${xWell.toFixed(1)},${(yTB - 4).toFixed(1)} ${xFIn.toFixed(1)},${(yTB + 5).toFixed(1)}" fill="url(#hatch-sec2)" stroke="#c5d0dc" stroke-width="1.2"/>`);
+    el.push(`<rect x="${xFIn.toFixed(1)}" y="${yTT.toFixed(1)}" width="${(xWell - xFIn).toFixed(1)}" height="${(yTC - yTT).toFixed(1)}" fill="#c9964c"/>`);
+    // Rear straight doorway
+    el.push(`<rect x="${xRIn.toFixed(1)}" y="${yD1.toFixed(1)}" width="${(xRearB - xRIn + 1).toFixed(1)}" height="${(yD0 - yD1).toFixed(1)}" fill="#12161c" stroke="#e6a84c" stroke-width="1.2"/>`);
+    // TK vz. 7/24 firing axis (+450 mm above wooden planks!)
+    el.push(`<line x1="${(xFront - 52).toFixed(1)}" y1="${yFA.toFixed(1)}" x2="${(xWell + 8).toFixed(1)}" y2="${yFA.toFixed(1)}" stroke="#d97762" stroke-width="1.4" stroke-dasharray="6,3"/>`);
+    el.push(`<text x="${(xFront - 56).toFixed(1)}" y="${(yFA + 3).toFixed(1)}" text-anchor="end" fill="#d97762" font-size="8.8" font-family="JetBrains Mono, monospace">TK vz. 7/24 (450 mm)</text>`);
+    // Measured callouts from c180-tk-01.png!
+    el.push(dimLineV(xFront - 26, ySlT, ySil, '310 mm', xFront, '#6b9ac4'));
+    el.push(dimLineV(xFront - 26, ySil, yTT, '340 mm', xFront, '#6b9ac4'));
+    el.push(dimLineH(xFIn, xWell, yTB + 18, 'stůl 800 mm', yTB, '#c9964c'));
+    el.push(dimLineH(xFront, xRearB, yGround + 32, `celková hloubka ${fmtDual(dTotal, spec)}`, yGround, '#d9a441'));
+    el.push(dimLineV(xRearB + 28, yTop, yGround, fmtDual(hTotal, spec), xRearB, '#d9a441'));
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Řez II-II' ${spec.name}">${svgDefs('sec2')}${el.join('\n')}</svg>`;
   }
   const W = 760, H = 390, s = 62, xFront = 200, yGround = 304;
