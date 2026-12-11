@@ -25,3 +25,7 @@ Thumbs.db
 data/vua/**/*.pdf
 data/vua/**/*.PDF
 data/vua/.dl-log
+
+# Runtime data počítadla/statistik (NIKDY necommitovat, live dir sousedí s web/)
+rop-stats/
+web/api/*.lock
