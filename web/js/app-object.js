@@ -85,7 +85,10 @@ function esc(s) {
     .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
-function fmtM(v) { return v.toFixed(2).replace('.', ','); }
+function fmtM(v) {
+  const n = Number(v);
+  return Number.isFinite(n) ? n.toFixed(2).replace('.', ',') : '—';
+}
 
 async function loadObjectData(id) {
   try {
@@ -242,9 +245,9 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
           desc = 'Unikátní půlkruhový objekt budovaný ve stavebním úseku 5 (Vranov nad Dyjí / ZVV Brno) pro pokrytí širokých údolí a přehradní hráze. Tři čelně-šikmé střílny (−60°, 0°, +60°) tvoří souvislý 180° palebný vějíř z jediné střelecké místnosti s týlovým zalomeným krytím vchodu.';
           tags = ['LO vz. 37', 'Atyp C-180 (Vranov)', '3 střílny (180°)', 'TK vz. 24'];
         } else if (spec.atypType === 'A-dvoupatrovy') {
-          subtitle = `Dvoupatrový (podsklepený) řopík do strmých svahů · horní bojové patro + suterén (+${fmtM(spec.basementH)} m) · ${provLabel}`;
-          desc = `Zvláštní dvoupatrové provedení objektu A-180 pro strmé skalnaté svahy a prudké břehy řek. Horní bojové patro odpovídá standardnímu A-180, zatímco pod ním je vybetonován masivní suterénní podstavec se spodním vchodem a vnitřním schodištěm/žebříkem.`;
-          tags = ['LO vz. 37', 'A-180 dvoupatrový', provLabel, 'Suterén +2,00 m'];
+          subtitle = `Konkrétní dvoupatrový inundační atyp LI/27/A-140Z (most přes Moravu · Devínská Nová Ves) · 4× střílna K · 3 díly (dolní + horní patro + stropnice) · ${provLabel}`;
+          desc = `Jedinečný dvoupatrový objekt LO vz. 37 bez uší z inundačního území pod železničním mostem přes Moravu (zaměření T. Svoboda 1992). Vstup je výhradně v horním patře přes vysunutou inundační šachtu (130×135 cm): za mříží R238 (panty vlevo) leží vstupní chodbička s vchodovou střílnou R241A a nasáváním ventilátoru R244 naproti vchodu a pancéřovými dveřmi R239 vpravo (panty vpravo). Do dolního bojového patra (2× střílna K, bez vchodu) vede podlahový průlez 65×80 cm s ocelovým žebříkem v levé střelecké místnosti. Model se vertikálně dělí na 3 samostatné tiskové díly (1. dolní patro, 2. horní patro vč. mezipatrové desky, 3. stropnice).`;
+          tags = ['LO vz. 37', 'LI/27/A-140Z (2 patra)', provLabel, '4× střílna K · 3 díly'];
         } else {
           subtitle = 'Atypická velitelská pozorovatelna LO · 3 široké pozorovací průzory (180°) · 2× periskop R246';
           desc = 'Pětiboký lehký objekt určený pro velitele úseku nebo dělostřeleckého pozorovatele v linii LO vz. 37. Místo kulometných střílen nese 3 široké stupňovité pozorovací průzory pokrývající 180° horizontu, dva stropní periskopy R246 a vnitřní mapový a pozorovací stolek.';
@@ -657,6 +660,9 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
 
     const grassGrp = meshGroup.getObjectByName('grassMound');
     if (grassGrp) grassGrp.visible = (!upperHidden && roofViewMode === 'assembled');
+
+    const expBtn = document.getElementById('btn-explode-3');
+    if (expBtn) expBtn.classList.toggle('active', hasUpper && upperViewMode === 'open' && roofViewMode === 'open');
   }
 
   function applyDimsVisibility() {
