@@ -91,6 +91,7 @@ DEFAULT_WEB_FILES = [
     'js/mesh/a180-builder.js',
     'js/mesh/lo-shared.js',
     'js/mesh/stl-exporter.js',
+    'js/mesh/legalize.js',
     'js/drawings/svg-a180.js',
     'js/engines/registry.js',
     'js/engines/lo37-b.js',

@@ -93,7 +93,7 @@ $jUrl   = rop_json_str($ogUrl);
 <meta name="twitter:image" content="https://klepeto.kuzelovi.cz/rop/og-preview.png">
 <meta name="twitter:image:alt" content="<?php echo htmlspecialchars($baseTitle . ' — 3D STL model a technické výkresy ŘOP2STL', ENT_QUOTES); ?>">
 <meta name="theme-color" content="#11151b">
-<link rel="stylesheet" href="style.css?v=202612111830">
+<link rel="stylesheet" href="style.css?v=202612120002">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" href="favicon-32x32.png" type="image/png" sizes="32x32">
@@ -239,9 +239,41 @@ $jUrl   = rop_json_str($ogUrl);
         <button type="button" data-cam="rear">Z týlu</button>
         <button type="button" data-cam="side">Z boku</button>
         <button type="button" id="cam-dims">Kóty</button>
+        <span class="sep"></span>
+        <button type="button" id="btn-legalize" class="btn-legalize" disabled title="Dostupné pouze pro měřítka 1:48 a 1:35">🧱 Legalizuj!</button>
       </div>
 
       <div id="scene-3d"></div>
+      <div id="legalize-panel" class="legalize-panel" style="display:none">
+        <div class="legalize-head">
+          <div>
+            <strong>🧱 Legalizuj! — LEGO stavebnice (8 × 8 × 9,6 mm)</strong>
+            <div id="legalize-stats" class="legalize-stats"></div>
+          </div>
+          <button type="button" id="btn-legalize-exit" class="btn-secondary" style="padding:5px 10px;font-size:.8rem">✕ Zpět na klasický model</button>
+        </div>
+        <div class="legalize-controls">
+          <div class="legalize-row">
+            <span style="min-width:118px;font-weight:600">Návod po vrstvách:</span>
+            <button type="button" id="leg-layer-prev" style="padding:3px 9px">◀</button>
+            <input type="range" id="leg-layer-slider" min="1" max="1" step="1" value="1">
+            <button type="button" id="leg-layer-next" style="padding:3px 9px">▶</button>
+            <strong id="leg-layer-val" style="min-width:84px;text-align:right;font-family:var(--mono)">1 / 1</strong>
+          </div>
+          <div id="leg-layer-info" class="legalize-layer-info"></div>
+          <div class="legalize-row">
+            <span style="min-width:118px;font-weight:600">Rozstřel dílků:</span>
+            <input type="range" id="leg-explode-slider" min="0" max="100" step="2" value="0">
+            <strong id="leg-explode-val" style="min-width:44px;text-align:right;font-family:var(--mono)">0 %</strong>
+            <button type="button" id="leg-explode-toggle" style="padding:4px 10px;font-size:.8rem">💥 Rozstřel</button>
+            <label style="display:inline-flex;align-items:center;gap:5px;font-size:.8rem;color:var(--text-dim);cursor:pointer;margin-left:auto">
+              <input type="checkbox" id="leg-distinct-colors" checked> Odlišit sousední kostky
+            </label>
+          </div>
+        </div>
+        <div id="legalize-bom" class="legalize-bom"></div>
+        <div id="legalize-downloads" class="dl-actions"></div>
+      </div>
       <div class="qa-bar" id="qa-summary"></div>
       <div class="qa-bar" style="margin-top:6px;gap:8px;font-size:.74rem;color:var(--text-dim)">
         <span><i style="display:inline-block;width:10px;height:10px;border-radius:2px;background:#8e969f;vertical-align:middle;margin-right:4px"></i>Beton</span>
@@ -393,7 +425,7 @@ openscad -o a180-h0.stl -D 'scale_denom=87' -D 'provedeni="N"' -D 'part="korpus"
 </footer>
 
 <script type="module">
-  import('./js/app-object.js?v=202612120001')
+  import('./js/app-object.js?v=202612120002')
     .then(m => m.initObjectPage())
     .catch(err => {
       console.error('ŘOP2STL 3D init error:', err);
