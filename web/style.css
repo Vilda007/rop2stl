@@ -406,6 +406,99 @@ table.variants tr.hl td:first-child { border-left: 3px solid var(--accent); font
   font-size: .85rem;
 }
 
+/* ---------- Legalizuj! (LEGO Brickifier 1:48 & 1:35) ---------- */
+.btn-legalize {
+  background: rgba(217, 164, 65, 0.16) !important;
+  border-color: rgba(217, 164, 65, 0.65) !important;
+  color: #f6ce74 !important;
+  font-weight: 700 !important;
+}
+.btn-legalize:hover:not(:disabled) {
+  background: rgba(217, 164, 65, 0.28) !important;
+}
+.btn-legalize.active {
+  background: var(--accent) !important;
+  color: #11151b !important;
+  border-color: var(--accent) !important;
+}
+.btn-legalize:disabled {
+  opacity: .42 !important;
+  cursor: not-allowed !important;
+  filter: grayscale(.55);
+}
+.legalize-panel {
+  margin-top: 12px;
+  padding: 14px 16px;
+  border-radius: 11px;
+  background: var(--bg-inset);
+  border: 1px solid rgba(217, 164, 65, 0.48);
+  border-left: 4px solid var(--accent);
+}
+.legalize-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.legalize-head strong { color: #f6ce74; font-size: .96rem; }
+.legalize-stats { font-size: .8rem; color: var(--text-dim); font-family: var(--mono); }
+.legalize-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.legalize-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: .84rem;
+}
+.legalize-row input[type="range"] { flex: 1; min-width: 120px; accent-color: var(--accent); }
+.legalize-layer-info {
+  font-size: .79rem;
+  color: #b7d2eb;
+  font-family: var(--mono);
+  background: rgba(107, 154, 196, 0.10);
+  border: 1px solid rgba(107, 154, 196, 0.28);
+  border-radius: 7px;
+  padding: 5px 9px;
+}
+.legalize-bom {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 12px;
+  font-size: .8rem;
+}
+.legalize-bom-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+}
+.legalize-bom-mat {
+  font-weight: 600;
+  color: var(--text);
+  margin-right: 4px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.legalize-bom-chip {
+  font-family: var(--mono);
+  font-size: .75rem;
+  padding: 2px 7px;
+  border-radius: 5px;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid var(--line);
+  color: var(--text-dim);
+}
+.legalize-bom-chip strong { color: var(--text); }
+
 /* ---------- footer ---------- */
 .site-footer {
   border-top: 1px solid var(--line);
