@@ -68,9 +68,11 @@ for (const layout of LAYOUTS) {
   for (const odolnost of GRADES) {
     for (const which of ['dolni', 'horni']) {
       const tag = `PIECE ${layout}/${odolnost}/${which}`;
-      const spec = computeTOSrubSpec({ layout, odolnost, zvony: '2z', scaleDenom: 160, mode: 'interior', podlazi: which });
+      const spec = computeTOSrubSpec({ layout, odolnost, zvony: '2z', scaleDenom: 160, mode: 'interior', podlazi: which, details: { grassMound: true, periscopes: true } });
       const dM = spec.dimsM;
-      const { parts } = buildTOSrubModel(spec);
+      const res = buildTOSrubModel(spec);
+      const { parts } = res;
+      ok(`${tag} vrací spec (dimsMm pro app-object.js)`, Boolean(res.spec && res.spec.dimsMm));
       let allWt = true, cnt = 0;
       for (const pa of Object.values(parts)) {
         cnt++;
