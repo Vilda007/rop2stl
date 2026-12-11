@@ -25,7 +25,7 @@ import {
   addKrakorecOverhang, addDiamondDitch,
   addInteriorWallWithDoors, addTwoFlightStaircase, addFortressShaftVy, renderInteriorWallsSVG,
 } from './to-srub.js?v=202612112000';
-import { addHowitzer10cm, addFrontKrakorecY } from './to-tvrz.js?v=202612112000';
+import { addHowitzer10cm, addFrontKrakorecY } from './to-tvrz.js?v=202612112230';
 
 export const TO_KONKRETNI_SWITCHERS = [
   {
@@ -391,11 +391,26 @@ export function computeTOKonkretniSpec(rawOpts = {}) {
       { code: 'SV', x: +5.1, y: -6.1 },
       { code: 'Upd2/Udd', x: +8.2, y: -6.1, size: 7.0 },
     ];
+    const tBase = 0.50, hLower = 2.40, tSlabLow = 0.50;
+    const zLowerBot = hFloor - tSlabLow - hLower;
+    const zBaseBot = zLowerBot - tBase;
+    const lowerWalls = [
+      { x0: -4.20, y0: -10.98, x1: -4.20, y1: -4.82, t: 1.00, kind: 'load', doors: [{ s: 4.40, w: 0.90, h: 2.00 }] },
+      { x0: -8.98, y0: -7.50, x1: -4.70, y1: -7.50, t: 1.00, kind: 'load', doors: [{ s: 3.10, w: 0.85, h: 2.00 }] },
+      { x0: +3.10, y0: -11.20, x1: +3.10, y1: -5.22, t: 1.00, kind: 'load', doors: [{ s: 3.90, w: 0.90, h: 2.00 }] },
+      { x0: +3.60, y0: -8.55, x1: +9.85, y1: -8.55, t: 1.00, kind: 'load', doors: [{ s: 1.35, w: 0.85, h: 2.00 }] },
+      { x0: -3.70, y0: -6.75, x1: +2.60, y1: -6.75, t: 0.45, kind: 'secondary', doors: [{ s: 3.15, w: 0.95, h: 2.00, armored: true }] },
+    ];
     cfg = {
       id: 'to-ts-73', code: 'T-S 73', shortStamp: 'T-S 73 Polom IV',
-      name: 'TO — T-S 73 „Polom“ (Tvrz Stachelberg · odolnost IV)',
+      name: 'TO — T-S 73 „Polom“ (Tvrz Stachelberg · 2 patra · odolnost IV)',
       odolnost: 'IV', tFront: 3.50, tSide: 1.40, tRear: 1.40,
       hFloor, hInt, hKorpus, hRoof, hTotal, rRoof,
+      twoStory: {
+        kind: 'vy', tBase, hLower, tSlabLow, zBaseBot, zLowerBot,
+        opening: { x0: -1.80, y0: -10.15, x1: +0.70, y1: -7.75 },
+        lowerRoomPolyCCW: roomPolyCCW, lowerWalls,
+      },
       rawOuter, cornerRadii, roomPolyCCW, embrasures,
       interiorWalls, interiorRooms,
       vyShaft: { cx: -0.55, cy: -8.95, wX: 3.40, dY: 3.30, doorSide: 'N', dualLift: false },
@@ -460,11 +475,25 @@ export function computeTOKonkretniSpec(rawOpts = {}) {
       { code: 'T·N2', x: +2.9, y: -8.8 },
       { code: 'Mk·Zp', x: +2.9, y: -6.8 },
     ];
+    const tBase = 0.50, hLower = 2.40, tSlabLow = 0.50;
+    const zLowerBot = hFloor - tSlabLow - hLower;
+    const zBaseBot = zLowerBot - tBase;
+    const lowerWalls = [
+      { x0: -3.70, y0: -14.78, x1: -3.70, y1: -5.82, t: 1.00, kind: 'load', doors: [{ s: 2.30, w: 0.90, h: 2.00 }, { s: 6.40, w: 0.85, h: 2.00 }] },
+      { x0: +0.55, y0: -14.78, x1: +0.55, y1: -5.82, t: 1.00, kind: 'load', doors: [{ s: 2.60, w: 0.85, h: 2.00 }, { s: 6.60, w: 0.85, h: 2.00 }] },
+      { x0: +1.05, y0: -9.85, x1: +4.78, y1: -9.85, t: 1.00, kind: 'load', doors: [{ s: 1.20, w: 0.85, h: 2.00 }] },
+      { x0: -7.98, y0: -11.80, x1: -4.20, y1: -11.80, t: 0.45, kind: 'secondary', doors: [{ s: 2.20, w: 0.80, h: 1.95 }] },
+    ];
     cfg = {
       id: 'to-ts-72', code: 'T-S 72', shortStamp: 'T-S 72 Chlum IV',
-      name: `TO — T-S 72 „Chlum“ (věž OR ${isRaised ? 'vysunutá' : 'zasunutá'} · odolnost IV)`,
+      name: `TO — T-S 72 „Chlum“ (věž OR ${isRaised ? 'vysunutá' : 'zasunutá'} · 2 patra · odolnost IV)`,
       odolnost: 'IV', tFront: 3.50, tSide: 1.40, tRear: 1.40,
       hFloor, hInt, hKorpus, hRoof, hTotal, rRoof,
+      twoStory: {
+        kind: 'vy', tBase, hLower, tSlabLow, zBaseBot, zLowerBot,
+        opening: { x0: -2.65, y0: -11.00, x1: -0.45, y1: -8.50 },
+        lowerRoomPolyCCW: roomPolyCCW, lowerWalls,
+      },
       rawOuter, cornerRadii, roomPolyCCW, embrasures,
       interiorWalls, interiorRooms,
       vyShaft: { cx: -1.55, cy: -9.75, wX: 3.10, dY: 3.40, doorSide: 'S', dualLift: false },
@@ -514,11 +543,24 @@ export function computeTOKonkretniSpec(rawOpts = {}) {
       { code: 'SVd·Zp', sub: 'pozor.', x: -2.2, y: -4.9 },
       { code: 'T·Ra', sub: 'Zlk ↑', x: +2.4, y: -4.9 },
     ];
+    const tBase = 0.50, hLower = 2.40, tSlabLow = 0.50;
+    const zLowerBot = hFloor - tSlabLow - hLower;
+    const zBaseBot = zLowerBot - tBase;
+    const lowerWalls = [
+      { x0: -4.58, y0: -7.10, x1: +4.58, y1: -7.10, t: 1.00, kind: 'load', doors: [{ s: 4.30, w: 0.85, h: 2.00 }] },
+      { x0: +0.20, y0: -11.18, x1: +0.20, y1: -7.60, t: 0.30, kind: 'secondary', doors: [{ s: 1.80, w: 0.75, h: 1.90 }] },
+      { x0: +0.20, y0: -6.60, x1: +0.20, y1: -3.22, t: 0.20, kind: 'partition', doors: [{ s: 1.15, w: 0.70, h: 1.90 }] },
+    ];
     cfg = {
       id: 'to-ts-76a', code: 'T-S 76a', shortStamp: 'T-S 76a Baba III',
-      name: 'TO — T-S 76a Samostatná dělostřelecká pozorovatelna (kóta 673 Baba · III)',
+      name: 'TO — T-S 76a Samostatná dělostřelecká pozorovatelna (kóta 673 Baba · 2 patra · III)',
       odolnost: 'III', tFront: 2.75, tSide: 2.00, tRear: 1.40,
       hFloor, hInt, hKorpus, hRoof, hTotal, rRoof,
+      twoStory: {
+        kind: 'stairs', tBase, hLower, tSlabLow, zBaseBot, zLowerBot,
+        opening: { x0: +1.10, y0: -6.20, x1: +3.20, y1: -3.60 },
+        lowerRoomPolyCCW: roomPolyCCW, lowerWalls,
+      },
       rawOuter, cornerRadii, roomPolyCCW, embrasures,
       interiorWalls, interiorRooms,
       door: { outXY: [-2.0, -12.6], inXY: [-2.0, -11.2], w: 0.96, h: 1.90, sillZ: hFloor + 0.06, dir: [0, -1] },
@@ -558,11 +600,23 @@ export function computeTOKonkretniSpec(rawOpts = {}) {
       { code: 'Vý', sub: 'šachta', x: +3.75, y: -8.6, color: '#d9a441', size: 9.0 },
       { code: 'SAS·Md12', sub: 'Zlk', x: +3.75, y: -5.0, color: '#e6b85c' },
     ];
+    const tBase = 0.50, hLower = 2.40, tSlabLow = 0.50;
+    const zLowerBot = hFloor - tSlabLow - hLower;
+    const zBaseBot = zLowerBot - tBase;
+    const lowerWalls = [
+      { x0: +0.65, y0: -10.78, x1: +0.65, y1: -3.62, t: 1.00, kind: 'load', doors: [{ s: 4.90, w: 0.95, h: 2.00, armored: true }] },
+      { x0: +1.15, y0: -6.45, x1: +6.38, y1: -6.45, t: 0.45, kind: 'secondary', doors: [{ s: 2.35, w: 0.90, h: 2.00 }] },
+    ];
     cfg = {
       id: 'to-ts-80', code: 'T-S 80', shortStamp: 'T-S 80 G/JA IV',
-      name: 'TO — T-S 80 Minometná kopule G/JA (2× 120mm B-12 · odolnost IV)',
+      name: 'TO — T-S 80 Minometná kopule G/JA (2× 120mm B-12 · 2 patra · odolnost IV)',
       odolnost: 'IV', tFront: 3.50, tSide: 3.50, tRear: 3.50,
       hFloor, hInt, hKorpus, hRoof, hTotal, rRoof,
+      twoStory: {
+        kind: 'vy', tBase, hLower, tSlabLow, zBaseBot, zLowerBot,
+        opening: { x0: +2.60, y0: -9.75, x1: +4.90, y1: -7.55 },
+        lowerRoomPolyCCW: roomPolyCCW, lowerWalls,
+      },
       rawOuter, cornerRadii, roomPolyCCW, embrasures: [],
       interiorWalls, interiorRooms,
       vyShaft: { cx: +3.75, cy: -8.65, wX: 3.20, dY: 3.10, doorSide: 'N', dualLift: false },
@@ -636,11 +690,31 @@ export function computeTOKonkretniSpec(rawOpts = {}) {
       { code: 'T·Kanc.', x: +0.4, y: -9.2 },
       { code: 'Md10 · Zlk', x: +6.8, y: -9.2 },
     ];
+    const tBase = 0.50, hLower = 2.40, tSlabLow = 0.50;
+    const zLowerBot = hFloor - tSlabLow - hLower;
+    const zBaseBot = zLowerBot - tBase;
+    const lowerWalls = [
+      { x0: -10.98, y0: -7.55, x1: +11.38, y1: -7.55, t: 1.00, kind: 'load', doors: [
+        { s: 5.30, w: 0.95, h: 2.05 },
+        { s: 10.70, w: 0.95, h: 2.05 },
+        { s: 16.20, w: 0.95, h: 2.05 },
+      ] },
+      { x0: -8.00, y0: -7.05, x1: -8.00, y1: -4.02, t: 1.00, kind: 'load', doors: [{ s: 1.50, w: 0.85, h: 2.00 }] },
+      { x0: -2.95, y0: -7.05, x1: -2.95, y1: -4.02, t: 0.65, kind: 'secondary', doors: [{ s: 1.50, w: 0.85, h: 2.00 }] },
+      { x0: +2.45, y0: -7.05, x1: +2.45, y1: -4.02, t: 0.65, kind: 'secondary', doors: [{ s: 1.50, w: 0.85, h: 2.00 }] },
+      { x0: -4.80, y0: -10.38, x1: -4.80, y1: -8.05, t: 0.50, kind: 'secondary', doors: [{ s: 1.15, w: 0.85, h: 2.00 }] },
+      { x0: +2.20, y0: -10.38, x1: +2.20, y1: -8.05, t: 0.50, kind: 'secondary', doors: [{ s: 1.15, w: 0.85, h: 2.00 }] },
+    ];
     cfg = {
       id: 'to-mjs-13a', code: 'MJ-S 13a', shortStamp: 'MJ-S 13a Hradek III',
-      name: 'TO — MJ-S 13a „Hrádek“ (Izolovaný dělostřelecký srub · Šatov · III)',
+      name: 'TO — MJ-S 13a „Hrádek“ (Izolovaný dělostřelecký srub · 2 patra · Šatov · III)',
       odolnost: 'III', tFront: 2.75, tSide: 1.50, tRear: 1.50,
       hFloor, hInt, hKorpus, hRoof, hTotal, rRoof,
+      twoStory: {
+        kind: 'stairs', tBase, hLower, tSlabLow, zBaseBot, zLowerBot,
+        opening: { x0: -7.15, y0: -10.15, x1: -5.25, y1: -8.25 },
+        lowerRoomPolyCCW: roomPolyCCW, lowerWalls,
+      },
       rawOuter, cornerRadii, roomPolyCCW, embrasures,
       interiorWalls, interiorRooms,
       stair: { x0: -7.25, y0: -10.25, x1: -5.15, y1: -8.15 },
@@ -892,11 +966,11 @@ export function buildTOKonkretniModel(spec) {
     }
     if (cfg.frontDitchY) {
       const fd = cfg.frontDitchY;
-      const lipT = 0.42, hLip = hFloor - 0.10;
-      concreteMb.addBox(fd.x0, fd.y0, 0, fd.x1, fd.y1, 0.30);
-      concreteMb.addBox(fd.x0 + 0.01, fd.y1 - lipT, 0.26, fd.x1 - 0.01, fd.y1 - 0.005, hLip);
-      concreteMb.addBox(fd.x0 + 0.005, fd.y0 + 0.01, 0.26, fd.x0 + lipT, fd.y1 - 0.012, hLip - 0.006);
-      concreteMb.addBox(fd.x1 - lipT, fd.y0 + 0.01, 0.26, fd.x1 - 0.005, fd.y1 - 0.012, hLip - 0.006);
+      const lipT = 0.42;
+      concreteMb.addBox(fd.x0, fd.y0, zDitchBot, fd.x1, fd.y1, zDitchBot + 0.32);
+      concreteMb.addBox(fd.x0 + 0.01, fd.y1 - lipT, zDitchBot + 0.28, fd.x1 - 0.01, fd.y1 - 0.005, zRim);
+      concreteMb.addBox(fd.x0 + 0.005, fd.y0 + 0.01, zDitchBot + 0.28, fd.x0 + lipT, fd.y1 - 0.012, zRim - 0.006);
+      concreteMb.addBox(fd.x1 - lipT, fd.y0 + 0.01, zDitchBot + 0.28, fd.x1 - 0.005, fd.y1 - 0.012, zRim - 0.006);
     }
   };
 
@@ -912,7 +986,7 @@ export function buildTOKonkretniModel(spec) {
     const concrete = new MeshBuilder(1e-5);
     const metal = new MeshBuilder(1e-5);
     const pancirM = removableArmor ? new MeshBuilder(1e-5) : null;
-    const zExtBot = twoS ? -0.35 : 0;
+    const zExtBot = (twoS && hFloor === 0) ? -0.35 : 0;
     const zWallTop = hTotal - rRoof;
     const ops = new Map();
     const pushOp = (seg, op) => { if (!seg) return; if (!ops.has(seg.idx)) ops.set(seg.idx, []); ops.get(seg.idx).push(op); };
@@ -1047,11 +1121,11 @@ export function buildTOKonkretniModel(spec) {
 
     let rimLegoPts = [];
     if (twoS) {
-      // TRUE 3-PART VERTICAL SPLIT FOR 2-STORY CONCRETE TO OBJECTS (T-S 20 & StM-S 33)!
+      // TRUE 3-PART VERTICAL SPLIT FOR ALL 7 TWO-STORY CONCRETE HISTORICAL TO OBJECTS!
       //   1. parts.korpus      = 1. Dolní patro (zBaseBot .. zSplit)
       //   2. parts.horniPatro  = 2. Horní bojové patro vč. stropu dolního patra (zSplit .. hKorpus)
       //   3. parts.strecha     = 3. Stropnice (hKorpus .. hTotal)
-      const zSplit = -twoS.tSlabLow;
+      const zSplit = hFloor - twoS.tSlabLow;
       const lowRoomCCW = ensureCCW(twoS.lowerRoomPolyCCW || spec.roomPolyCCW);
       const lowHoleRoom = ensureCW(lowRoomCCW);
       const op = twoS.opening;
@@ -1076,9 +1150,13 @@ export function buildTOKonkretniModel(spec) {
         }
       }
       for (const w of twoS.lowerWalls || []) addInteriorWallWithDoors(lowC, lowM, w, twoS.zLowerBot, zSplit, mmPerM);
+      if (cfg.vyShaft) {
+        const v = cfg.vyShaft;
+        addFortressShaftVy(lowC, lowM, v.cx, v.cy, v.wX, v.dY, twoS.zLowerBot, zSplit, { doorSide: v.doorSide, dualLift: v.dualLift, mmPerM });
+      }
       if (twoS.kind === 'stairs') {
         addTwoFlightStaircase(lowC, lowM, op.x0, op.y0, op.x1, op.y1, twoS.zLowerBot, zSplit - 0.02, { stepsPerFlight: 6 });
-      } else {
+      } else if (twoS.kind === 'ladder') {
         // Vertical steel wall ladder in lower floor up to zSplit (StM-S 33!)
         const lx0 = (op.x0 + op.x1) / 2 - 0.22, lx1 = (op.x0 + op.x1) / 2 + 0.22, ly = op.y1 - 0.08;
         lowM.addBox(lx0 - 0.03, ly - 0.03, twoS.zLowerBot, lx0 + 0.03, ly + 0.03, zSplit - 0.02);
@@ -1088,11 +1166,22 @@ export function buildTOKonkretniModel(spec) {
           if (rz < zSplit - 0.08) lowM.addBox(lx0 + 0.032, ly - 0.02, rz - 0.02, lx1 - 0.032, ly + 0.02, rz + 0.02);
         }
       }
+      if (cfg.turretOR) {
+        // Lower turret hydraulic drive column & recoil pit base directly under OR!
+        lowM.addCylinder(cfg.turretOR.x, cfg.turretOR.y, 1.15, twoS.zLowerBot - 0.01, zSplit - 0.06, 18);
+      }
+      if (cfg.mortarGJA) {
+        // Lower 120mm mortar turntable pedestal & ammo hoist under G/JA!
+        lowM.addCylinder(cfg.mortarGJA.x, cfg.mortarGJA.y, 1.35, twoS.zLowerBot - 0.01, zSplit - 0.06, 18);
+      }
       addDitches(lowC, twoS.zLowerBot, zSplit);
 
+      const lowKindLbl = twoS.kind === 'stairs' ? 'schodiště + zázemí'
+        : twoS.kind === 'vy' ? 'šachta Vý + muniční sklady / zázemí'
+        : 'ocelový žebřík + zázemí';
       const lowBare = mergeAll([lowC, lowM]);
       parts.korpus = {
-        label: `1. Dolní patro (${cfg.code} · ${twoS.kind === 'stairs' ? 'schodiště + zázemí' : 'ocelový žebřík + zázemí'})`,
+        label: `1. Dolní patro (${cfg.code} · ${lowKindLbl})`,
         mesh: lowBare, combinedMesh: lowBare,
         qa: lowBare.verifyManifold(), combinedQa: lowBare.verifyManifold(),
         submeshes: [
@@ -1132,6 +1221,10 @@ export function buildTOKonkretniModel(spec) {
       rimLegoPts = addKorpusTopRimWithJoints(upC, outer, [holeRoom], hKorpus, spec.dimsM.hRoof, spec);
 
       for (const w of cfg.interiorWalls || []) addInteriorWallWithDoors(upC, upM, w, hFloor, hKorpus, mmPerM);
+      if (cfg.vyShaft) {
+        const v = cfg.vyShaft;
+        addFortressShaftVy(upC, upM, v.cx, v.cy, v.wX, v.dY, hFloor, hKorpus, { doorSide: v.doorSide, dualLift: v.dualLift, mmPerM });
+      }
       if (twoS.kind === 'ladder') {
         const lx0 = (op.x0 + op.x1) / 2 - 0.22, lx1 = (op.x0 + op.x1) / 2 + 0.22, ly = op.y1 - 0.08;
         upM.addBox(lx0 - 0.03, ly - 0.03, zSplit + 0.02, lx0 + 0.03, ly + 0.03, 0.55);
