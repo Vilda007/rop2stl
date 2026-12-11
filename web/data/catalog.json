@@ -122,13 +122,13 @@
    "category": "lo-vz-37",
    "badge": "D1 / D2",
    "title": "LO vz. 37 — typ D",
-   "subtitle": "D1 (levý) · D2 (pravý) — jednostranný boční · N / Z",
-   "desc": "Jednostranný objekt s jednou střílnou R245 a masivním zkoseným krytím (80/110 cm), určený k obraně hluchých prostorů, vchodů tvrzí a okolí těžkých srubů.",
+   "subtitle": "D1 (vpravo) · D2 (vlevo) — jednostranný boční s uchem · N / Z",
+   "desc": "Jednostranný boční řopík („polovina typu A“) s jednou boční střílnou R245 krytou masivním ochranným uchem (+1,40 m) a zalomenou vstupní chodbičkou.",
    "status": "ready",
    "engine": "lo37-d",
    "dataFile": "data/objects/lo37-d.json",
    "meta": [
-    "N: 4,75 × 3,85 × 3,10 m",
+    "N: 5,80 × 3,45 × 3,10 m",
     "D1 / D2 × N / Z",
     "Exteriér + interiér + SVG"
    ],

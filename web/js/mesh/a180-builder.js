@@ -16,11 +16,11 @@ import {
   MeshBuilder, ensureCCW, ensureCW, addLegoFloorTop,
   LEGO_R, LEGO_SOCKET_CLEAR_R, LEGO_RIM_MARGIN, LEGO_PLATE_MIN_H,
   computeLegoRimPoints, computeLegoRimDepths, addLegoStudCap, addLegoSocketCap,
-} from '../geometry/polygon-ops.js?v=202612112345';
-import { addBottomCapWithStamp } from '../geometry/bottom-stamp.js?v=202612112345';
+} from '../geometry/polygon-ops.js?v=202612120001';
+import { addBottomCapWithStamp, STAMP_URL } from '../geometry/bottom-stamp.js?v=202612120001';
 import {
   computeDoorHingeMetrics, addRobustDoorHingeMount, buildGenericArticulatedDoors,
-} from './lo-shared.js?v=202612112345';
+} from './lo-shared.js?v=202612120001';
 
 function lomenyExcludePred(spec) {
   const sl = spec.variant && spec.variant.slope;
@@ -73,14 +73,14 @@ function addA180BottomStamp(concrete, outer, spec) {
   const cY = isChevron ? (spec.isZ ? -2.05 : -1.72) : (spec.isZ ? -1.80 : -1.48);
   const maxH = isChevron ? (spec.isZ ? 1.25 : 1.15) : (spec.isZ ? 1.50 : 1.35);
   addBottomCapWithStamp(concrete, outer, {
-    lines: ['KLEPETO', objectLabel],
+    lines: ['KLEPETO', objectLabel, STAMP_URL],
     depthM,
     centerX: 0,
     centerY: cY,
     maxWidthM: maxW,
     maxHeightM: maxH,
-    lineWeights: [1.0, 0.48],
-    lineGapRatio: 0.34,
+    lineWeights: [1.0, 0.48, 0.34],
+    lineGapRatio: 0.32,
     tracking: 0.045,
     marginM: 0.25,
   });

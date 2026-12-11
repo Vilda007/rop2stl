@@ -1,5 +1,7 @@
 # ŘOP2STL — Databáze opevnění a parametrický generátor 3D STL modelů
 
+![ŘOP2STL — Databáze opevnění a parametrický generátor 3D STL modelů](web/og-preview.png)
+
 Otevřená databáze pevnostních objektů meziválečného československého opevnění (LO vz. 36, LO vz. 37 typy A–E, těžké opevnění TO, atypy — s rozšiřitelnou architekturou i pro poválečné a zahraniční pevnostní linie) spojená s **online parametrickým generátorem vodotěsných 3D STL modelů a technických CAD výkresů (SVG)** přímo v prohlížeči.
 
 - **Živá webová aplikace:** https://klepeto.kuzelovi.cz/rop/
@@ -42,7 +44,7 @@ Otevřená databáze pevnostních objektů meziválečného československého o
   - oddělávací stropnice s hladkým podhledem (nebo stropní výdřevou) a **4 protikusy** (*samice*), bez dorazového límce, s možností exportu **vzhůru nohama** pro tisk bez podpor,
   - možnost exportovat vnitřní vybavení sloučené do korpusu nebo jako samostatný STL soubor.
 - **Spodní identifikační razítko na každém modelu (`Z = 0`):**
-  - negativní propad **přesně 0,50 mm** (ve finálním měřítku tisku) pravým vektorovým fontem **Arial Black**, čitelný zleva doprava při pohledu zespodu: 1. řádek `KLEPETO`, 2. řádek typ objektu (např. `LO vz. 37 — A-180 - N` / `Z`).
+  - negativní propad **přesně 0,50 mm** (ve finálním měřítku tisku) pravým vektorovým fontem **Arial Black**, čitelný zleva doprava při pohledu zespodu: 1. řádek `KLEPETO`, 2. řádek typ objektu (např. `LO vz. 37 — A-180 - N` / `Z`), 3. řádek `https://klepeto.kuzelovi.cz/rop/`.
 
 ### 3. Historicky věrné detaily pilotního objektu A-180
 - **Zapuštěná vana (obruba) stropu:** čtvrtkruhové zaoblení stropu `r=40/60 cm` plynule dobíhá do `hTotal` (z týlu ani boků nic nevystupuje), uvnitř je `10 cm` zapuštěná vana se sklonem `1:3` po bocích a týlu, **vpředu otevřená k nepříteli** pro odtok vody.
