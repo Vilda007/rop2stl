@@ -12,7 +12,7 @@
 //   - Timber lining (výdřeva) on ALL interior walls + ceiling underside
 //   - Detailed TK vz. 37 on lafeta vz. 37 + finely sculpted, collision-free 1938 ČS soldiers (přilba vz. 32)
 
-import { MeshBuilder, ensureCCW, ensureCW, addLegoFloorTop } from '../geometry/polygon-ops.js?v=202612111322';
+import { MeshBuilder, ensureCCW, ensureCW, addLegoFloorTop } from '../geometry/polygon-ops.js?v=202612111520';
 import { addBottomCapWithStamp } from '../geometry/bottom-stamp.js';
 
 function addA180BottomStamp(concrete, outer, spec) {
@@ -1103,10 +1103,10 @@ export function buildInteriorEquipmentGroups(spec) {
   const z0Upper = hFloorUpper - 0.005;
 
   // Always include protruding circular grenade chute C pipe + poklop when chute enabled (always in LOWER chamber!)
-  addInteriorChutePipe(metal, spec);
+  if (!eq || eq.tables || eq.crates || eq.crew) addInteriorChutePipe(metal, spec); // LEGO: vypnuto se zbytkem vybavení (studs kolizní)
 
   // Vestibule ventilator intake grille (always visible inside upper entrance!)
-  addVestibuleIntakeGrille(metal, spec, dzUpper);
+  if (!eq || eq.tables || eq.crates || eq.crew) addVestibuleIntakeGrille(metal, spec, dzUpper); // LEGO: vypnuto se zbytkem
 
   // 1. Stolky + žlábky chlazení + detailní TK vz. 37 na lafetě vz. 37
   if (eq.tables) {
@@ -1630,8 +1630,8 @@ export function buildKorpusGroups(spec) {
 
   // Main concrete shell (bottom cap at z = 0 with 0.5 mm Arial Black negative deboss stamp)
   addA180BottomStamp(concrete, outer, spec);
-  addLegoFloorTop(concrete, ensureCCW(spec.roomPolyCCW), [], hFloor, spec.opts.lego);
-  addLegoFloorTop(concrete, ensureCCW(spec.vestibulePolyCCW), [], hFloor, spec.opts.lego);
+  addLegoFloorTop(concrete, ensureCCW(spec.roomPolyCCW), [], hFloor, spec.opts.lego, spec.mmPerM);
+  addLegoFloorTop(concrete, ensureCCW(spec.vestibulePolyCCW), [], hFloor, spec.opts.lego, spec.mmPerM);
   concrete.addHorizontalCap(outer, [holeRoom, holeVest], hKorpus, true);
 
   let chuteRingOut = null, chuteRingIn = null;

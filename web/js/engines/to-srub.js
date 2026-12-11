@@ -6,13 +6,13 @@
 //   - [MO-S 19] zvon-srub-mo-s-19.jpg (armored bells AJ/N, JA/M cupola, overhang krakorec, frontal earth glacis)
 //   - [TO-DIMS] data/to-dims.json & data/to-prehled.json (ŘOP resistance grades I, II, III)
 
-import { MeshBuilder, ensureCCW, ensureCW, triangulatePolygon, addLegoFloorTop } from '../geometry/polygon-ops.js?v=202612111322';
+import { MeshBuilder, ensureCCW, ensureCW, triangulatePolygon, addLegoFloorTop } from '../geometry/polygon-ops.js?v=202612111520';
 import {
   MATERIAL_COLORS, mergeAll, findSegmentContaining, openingRingOnSegment, centeredRectRing,
   insetPolygonCCW, roundPolygonCorners, addSteppedEmbrasureInsert, addRoundedRoofLoft,
   addRoofGrassCap, addSoldier1938, addGenericBottomStamp,
   fmtM, fmtDual, ptsToPath, svgDefs, dimLineH, dimLineV,
-} from '../mesh/lo-shared.js?v=202612111322';
+} from '../mesh/lo-shared.js?v=202612111520';
 
 export const TO_SRUB_SWITCHERS = [
   {
@@ -616,8 +616,8 @@ export function buildTOSrubModel(spec) {
   const { hFloor, hKorpus, hTotal, rRoof, tRear, doorOuterW, doorOuterH, doorOuterSillZ, overhangW, ditchW,
           zBaseBot, zLowerBot, zLowerTop, zCut, hLower, tSlabLow } = spec.dimsM;
   const { xLeftFlank, xRightFlank, xInLeft, xInRight, yFrontIn, yRearOut, yRearIn, yEarBack, yFlankRear, doorX } = spec.coords;
-  const { details, equipment } = spec.opts;
-  const eqOn = spec.opts.lego ? {} : equipment; // LEGO studs: vybavení na podlaze kolizní
+  const { details } = spec.opts;
+  const equipment = spec.opts.lego ? {} : spec.opts.equipment; // LEGO studs: vybavení na podlaze kolizní
   const podlazi = spec.opts.podlazi || 'vse'; // 'vse' | 'dolni' | 'horni' — tisk/prohlížení pater po jednom (čepy jako u střechy)
 
   const outer = ensureCCW(spec.outerRing);
@@ -786,7 +786,7 @@ export function buildTOSrubModel(spec) {
       const slabRing = ensureCCW(insetPolygonCCW(spec.roomPolyCCW, 0.0003));  // deska o 0,3·mm/model méně — přiléhá na stěny s mezou (vyhýbá se sdíleným hranám se shell stěn)
       for (let k = 0; k < slabRing.length; k++) korpC.addVerticalWall(slabRing[k], slabRing[(k + 1) % slabRing.length], zLowerTop - tSlabLow, zLowerTop);
       korpC.addHorizontalCap(slabRing, [slabStairHole], zLowerTop - tSlabLow, false);  // strop dolního patra (spodek desky)
-      addLegoFloorTop(korpC, slabRing, [slabStairHole], zLowerTop, spec.opts.lego);    // podlaha bojového patra (vršek desky)
+      addLegoFloorTop(korpC, slabRing, [slabStairHole], zLowerTop, spec.opts.lego, spec.mmPerM);    // podlaha bojového patra (vršek desky)
       for (let k = 0; k < slabStairHole.length; k++) korpC.addVerticalWall(slabStairHole[k], slabStairHole[(k + 1) % slabStairHole.length], zLowerTop - tSlabLow, zLowerTop);
       for (const pp of pins.list) korpC.addFrustum(pp.x, pp.y, pins.r, pins.r * 0.84, zLowerTop - 0.02, zLowerTop + pins.h, 12);  // čepy desky (interlock se sazebníky)
     } else {
@@ -794,7 +794,7 @@ export function buildTOSrubModel(spec) {
       addGenericBottomStamp(korpC, outer, `TO Srub ${spec.odolnost}`, mmPerM, {
         centerX: (xLeftFlank + xRightFlank) / 2, centerY: -5.20, maxWidthM: Math.min(8.5, spec.dimsM.wBody * 0.55), maxHeightM: 2.20, zBase: zBaseBot,
       });
-      addLegoFloorTop(korpC, ensureCCW(spec.roomPolyCCW), [], zLowerBot, spec.opts.lego);
+      addLegoFloorTop(korpC, ensureCCW(spec.roomPolyCCW), [], zLowerBot, spec.opts.lego, spec.mmPerM);
       for (let i = 0; i < outer.length; i++) addWallWithMultiOpenings(korpC, outer[i], outer[(i + 1) % outer.length], zBaseBot, zLowerTop, []);
       for (let i = 0; i < holeRoom.length; i++) addWallWithMultiOpenings(korpC, holeRoom[i], holeRoom[(i + 1) % holeRoom.length], zLowerBot, zLowerTop, []);  // stěny do plné výšky (strop = součást bojového patra)
       const stX = doorX;
@@ -824,8 +824,8 @@ export function buildTOSrubModel(spec) {
     const eqCrew  = new MeshBuilder(1e-5);
     if (which === 'horni') {
       addSasWalls(eqMetal, eqWood);
-      addUpperCommand(eqMetal, eqWood);
-      addUpperStores(eqMetal, eqWood);
+      if (equipment.tables) addUpperCommand(eqMetal, eqWood);
+      if (equipment.crates) addUpperStores(eqMetal, eqWood);
       if (equipment.tables) {
         for (const em of embrasures) {
           if (em.kind === 'L1') addCannonL1(eqMetal, eqWood, em.inXY, em.fireDir, hFloor, em.z);
@@ -1078,7 +1078,7 @@ export function buildTOSrubModel(spec) {
     // ---- VRSTVENÁ DVĚ PATRA: základ → dolní patro → stropní deska → bojové patro ----
     // Spodní kapka (dno) = razítko. Hranice vrstev se v kápaní vzájemně krytými hranami zruší.
     // podlaha dolního patra (horní plocha základové desky)
-    addLegoFloorTop(korpC, ensureCCW(spec.roomPolyCCW), [], zLowerBot, spec.opts.lego);
+    addLegoFloorTop(korpC, ensureCCW(spec.roomPolyCCW), [], zLowerBot, spec.opts.lego, spec.mmPerM);
     // Obvodove stěny s otvory bojové úrovně
     for (let i = 0; i < outer.length; i++) addWallWithMultiOpenings(korpC, outer[i], outer[(i + 1) % outer.length], zBaseBot, hKorpus, outerOps.get(i));
     // vnitřní tvář stěn: dolní pásmo (do stropu dolního patra) a bojové pásmo (nad stropní deskou)
@@ -1088,7 +1088,7 @@ export function buildTOSrubModel(spec) {
     const stX = doorX;
     const stairHoleCW = ensureCW([[stX - 0.95, -5.95], [stX + 0.95, -5.95], [stX + 0.95, -3.05], [stX - 0.95, -3.05]]);
     korpC.addHorizontalCap(ensureCCW(spec.roomPolyCCW), [stairHoleCW], zLowerTop - tSlabLow, false);
-    addLegoFloorTop(korpC, ensureCCW(spec.roomPolyCCW), [stairHoleCW], zLowerTop, spec.opts.lego);
+    addLegoFloorTop(korpC, ensureCCW(spec.roomPolyCCW), [stairHoleCW], zLowerTop, spec.opts.lego, spec.mmPerM);
     for (let k = 0; k < stairHoleCW.length; k++) korpC.addVerticalWall(stairHoleCW[k], stairHoleCW[(k + 1) % stairHoleCW.length], zLowerTop - tSlabLow, zLowerTop);
     // korunní hrana stěn bojového patra
     korpC.addHorizontalCap(outer, [holeRoom], hKorpus, true);
@@ -1143,8 +1143,8 @@ export function buildTOSrubModel(spec) {
     const eqWood  = new MeshBuilder(1e-5);
     const eqCrew  = new MeshBuilder(1e-5);
     addSasWalls(eqMetal, eqWood);
-    addUpperCommand(eqMetal, eqWood);
-    addUpperStores(eqMetal, eqWood);
+    if (equipment.tables) addUpperCommand(eqMetal, eqWood);
+    if (equipment.crates) addUpperStores(eqMetal, eqWood);
     if (equipment.tables) {
       for (const em of embrasures) {
         if (em.kind === 'L1') addCannonL1(eqMetal, eqWood, em.inXY, em.fireDir, hFloor, em.z);
