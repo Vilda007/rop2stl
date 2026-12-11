@@ -629,7 +629,7 @@ export function computeDoorHingeMetrics(mmPerM) {
  * anchored solidly into the concrete doorway jamb wall along `pivot.anchorDir = [ax, ay]`.
  */
 export function addRobustDoorHingeMount(mb, pivot, metrics, hFloor, hKorpus) {
-  const { rIn, rOut, lowerDepth, upperH } = metrics;
+  const { rIn, rOut, wallT, lowerDepth, upperH } = metrics;
   const px = pivot.x, py = pivot.y;
   const [ax, ay] = pivot.anchorDir || [0, -1];
   const anchorAng = Math.atan2(ay, ax);
@@ -664,9 +664,37 @@ export function addRobustDoorHingeMount(mb, pivot, metrics, hFloor, hKorpus) {
   mb.addRotatedBox(webCx, webCy, webLen, webW, anchorAng, zPedBot + 0.004, zLowerTop - 0.004);
 
   // 2. UPPER ROOF-LOCKED THROUGH-SLEEVE (open at top up to hKorpus so long top pin inserts cleanly with roof off!)
+  //    Outer underside flares 45° outward from zUpperBot so FDM prints 100% support-free while keeping full lift headroom!
   const zUpperTop = hKorpus - 0.008;
   const zUpperBot = Math.max(zLowerTop + 0.80, Math.min(zUpperTop - upperH, pivot.zTop));
-  mb.addExtrudedPoly(outCCW, [inCW], zUpperBot, zUpperTop);
+  const chamf = Math.min(wallT * 0.50, (zUpperTop - zUpperBot) * 0.35);
+  const rMidBot = rOut - chamf;
+  const botOutPts = [];
+  for (let k = 0; k < segs; k++) {
+    const a = (2 * Math.PI * k) / segs;
+    botOutPts.push([px + rMidBot * Math.cos(a), py + rMidBot * Math.sin(a)]);
+  }
+  const botOutCCW = ensureCCW(botOutPts);
+  const zChamfTop = zUpperBot + chamf;
+  // Bottom annular ring at zUpperBot (facing down)
+  mb.addHorizontalCap(botOutCCW, [inCW], zUpperBot, false);
+  // 45° outward bevel from botOutCCW (zUpperBot) -> outCCW (zChamfTop)
+  for (let k = 0; k < segs; k++) {
+    const kn = (k + 1) % segs;
+    mb.addQuadPts(
+      [botOutCCW[k][0],  botOutCCW[k][1],  zUpperBot],
+      [botOutCCW[kn][0], botOutCCW[kn][1], zUpperBot],
+      [outCCW[kn][0],    outCCW[kn][1],    zChamfTop],
+      [outCCW[k][0],     outCCW[k][1],     zChamfTop]
+    );
+  }
+  // Vertical outer sleeve wall (zChamfTop .. zUpperTop), inner bore (zUpperBot .. zUpperTop), top annular cap
+  for (let k = 0; k < segs; k++) {
+    const kn = (k + 1) % segs;
+    mb.addVerticalWall(outCCW[k], outCCW[kn], zChamfTop, zUpperTop);
+    mb.addVerticalWall(inCW[k], inCW[kn], zUpperBot, zUpperTop);
+  }
+  mb.addHorizontalCap(outCCW, [inCW], zUpperTop, true);
 
   // Wall tie-in block + 45° sloped underside corbel (100% support-free FDM printing!)
   mb.addRotatedBox(webCx, webCy, webLen, webW, anchorAng, zUpperBot + 0.004, zUpperTop - 0.004);
