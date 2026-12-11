@@ -6,25 +6,25 @@
   "defaults": { "toObject": "stm-s33", "scaleDenom": 160 },
   "hideSwitchers": ["toObject", "turretPos"],
   "title": "TO — StM-S 33 „Lesík“ (Staré Město · odolnost arab 2)",
-  "subtitle": "Kompaktní jednopatrový pěchotní srub pod Králickým Sněžníkem · 490 m³ betonu · 14,8 × 8,2 m · 2× M + Zlk",
+  "subtitle": "Kompaktní dvoupatrový pěchotní srub s ocelovým žebříkem pod Králickým Sněžníkem · 490 m³ betonu · 14,8 × 8,2 m · 2× M + Zlk",
   "status": "ready",
-  "provenance": "Rozměry, kubatura 490 m³, odolnost „arab 2“ (čelo 1,25 m, stropnice 1,00 m) a výzbroj 2× dvojče TK (M) + 1× Zlk vychází z docs/plany/stm-s-33/README.md a přehledu úseku Staré Město.",
-  "desc": "Kompaktní jednopatrový oboustranný pěchotní srub StM-S 33 „Lesík“ v horském úseku Staré Město pod Sněžníkem (ŽSV IV Staré Město). Stavěn v odlehčené horské odolnosti „arab 2“ (čelo 1,25 m, stropnice 1,00 m, kubatura pouhých 490 m³ betonu — třetina oproti běžným srubům II. st.) bez dolního podlaží; obě křídla nesou dvojčata těžkých kulometů TK vz. 37 (zbraň M) pod krakorci nad diamantovými příkopy a na středu stropnice je osazen jeden zvon Zlk.",
+  "provenance": "Rozměry, kubatura 490 m³, odolnost „arab 2“ (čelo 1,50 m, stropnice 1,25 m), dvoupatrová konstrukce propojená ocelovým žebříkem a výzbroj 2× dvojče TK (M) + 1× Zlk vychází z opevneni-stm.cz, NPÚ a docs/ANALYZA-TO-INTERIERU.md.",
+  "desc": "Kompaktní dvoupatrový oboustranný pěchotní srub StM-S 33 „Lesík“ v horském úseku Staré Město pod Sněžníkem (ŽSV IV Staré Město). Stavěn v odlehčené horské odolnosti „arab 2“ (kubatura pouhých 490 m³ betonu) se zjednodušenou dispozicí bez samostatných podélných chodeb a s 0,80 m nosnými stěnami; obě patra propojuje namísto schodiště pouze svislý ocelový žebřík připevněný ke stěně. Obě křídla nesou dvojčata těžkých kulometů TK vz. 37 (zbraň M) pod krakorci nad diamantovými příkopy a na středu stropnice je osazen jeden zvon Zlk.",
   "tags": [
     "TO",
     "StM-S 33 Lesík",
     "Odolnost arab 2",
-    "Jednopatrový · 490 m³",
+    "Dvoupatrový s žebříkem · 490 m³",
     "2× M (TK vz. 37) + Zlk"
   ],
   "specs": [
     { "k": "Stavební úsek", "v": "ŽSV IV Staré Město pod Sněžníkem (horský úsek)" },
-    { "k": "Odolnost ŘOP", "v": "„arab 2“ (čelo 1,25 m · stropnice 1,00 m · 490 m³ betonu)" },
-    { "k": "Půdorys (reál)", "v": "14,80 × 8,20 m · 4,00 m nad terénem (jednopatrový)" },
+    { "k": "Odolnost ŘOP", "v": "„arab 2“ (čelo 1,50 m · stropnice 1,25 m · 490 m³ betonu)" },
+    { "k": "Půdorys (reál)", "v": "14,80 × 8,20 m · 2 patra propojená ocelovým žebříkem (bez chodeb)" },
     { "k": "Výzbroj & pancíře", "v": "2× dvojče TK vz. 37 (M) · 1× pozorovací/kulometný zvon Zlk" }
   ],
   "variants": [
-    { "code": "StM-S 33", "wN": "14,8 × 8,2 × 4,0 m", "note": "Kompaktní jednopatrový srub „arab 2“ (490 m³) — 2× M + 1× Zlk", "active": true }
+    { "code": "StM-S 33", "wN": "14,8 × 8,2 m (2 patra)", "note": "Kompaktní dvoupatrový srub „arab 2“ s ocelovým žebříkem (490 m³) — 2× M + 1× Zlk", "active": true }
   ],
   "links": [
     { "label": "Opevnění.cz — Staré Město (StM-S)", "url": "https://www.opevneni.cz/", "desc": "Horské objekty řady StM-S v odolnosti arab 1–3" }

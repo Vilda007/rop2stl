@@ -1,0 +1,392 @@
+{
+  "meta": {
+    "nazev": "Čs. těžké opevnění (TO) 1935–1938 — ověřené parametry rozdělení interiéru a vnitřních konstrukcí",
+    "verze": "1.0",
+    "datum": "2026-12-11",
+    "ucel": "Jediný zdroj pravdy (SSOT) pro přestavbu vnitřních dispozic 3D modelů a CAD výkresů TO (to-srub.js, to-tvrz.js, to-konkretni.js). Veškeré rozměry jsou kótovány v metrech (m), pokud není uvedeno jinak.",
+    "provenience": {
+      "VUA-BS8": "VHA Praha, fond ŘOP (NAD 960), karton 583, poř. č. 03 — B-S 8 (19. 5. 1936, M 1:100): výkres č. 6 horní patro (0222/0223), č. 7 dolní patro (0225), č. 8 řezy I-I' a II-II' (0228)",
+      "VUA-BS7": "VHA Praha, fond ŘOP (NAD 960), karton 583, poř. č. 02 — B-S 7 (1934/1937, Petržalka jednopatrový): 0217–0220",
+      "DENKSCHRIFT": "Denkschrift über die tschecho-slowakische Landesbefestigung (OKH Berlin 1941): data/sources/plany/pechotni-srub-oboustr.jpg & pechotni-srub-dvoupatr.jpg (kótované půdorysy a řezy v cm)",
+      "TS20": "docs/plany/t-s-20/{horni-patro.png, dolni-patro.png, rezy.png} — T-S 20 Pláň (Zbečník, 1938, grafické měřítko 0–4 m, 20,0 px/m horní, 26,57 px/m dolní)",
+      "STACHELBERG": "docs/zdroje/stachelberg/imgy/t-s-{70,71,72,73,74,75,76a,77,80,80a,81a,81b,82}-pudorys.jpg (stachelberg.cz, 81a/81b/82 s grafickým měřítkem 0–4 m = 21,14 px/m)",
+      "PRAZSKACARA": "docs/plany/mj-s-13a/horni-patro-prazskacara.jpg — MJ-S 13a Hrádek (Šatov, izolovaný dělostřelecký srub III. st.)",
+      "STM": "opevneni-stm.cz & npu.cz & docs/plany/stm-s-{30,31a,31b,32,33,34}/README.md",
+      "ROP-SMERNICE": "Technické směrnice ŘOP, data/to-dims.json, data/sources/typologie/*.html, bunkry.cz, core.ac.uk (disertační analýza konstrukcí TO)"
+    }
+  },
+  "obecne_konstrukcni_normy_rop": {
+    "pravidlo_maximalniho_rozponu_stropu_m": {
+      "hodnota": 4.00,
+      "tolerance_max_m": 4.20,
+      "popis": "Žádná místnost v objektu TO nesměla mít světlý rozpon stropu přes ~4,00 m bez podpory nosnou železobetonovou stěnou (v B-S 8 jsou kasematy 4,05 m, v Denkschriftu Ma 4,20 m, K 3,64/3,48 m). Proto nosné 1,00m příčné i podélné stěny procházejí skrz OBĚ patra od základové desky až pod stropnici!",
+      "zdroj": ["ROP-SMERNICE", "VUA-BS8", "DENKSCHRIFT"]
+    },
+    "tloustky_vnitrnich_sten_m": {
+      "nosna_zb_riman_I_IV": {
+        "hodnota": 1.00,
+        "popis": "Hlavní příčné nosné železobetonové stěny mezi sekcemi (kasemata / chodba / schodiště / SV / T) i podélná nosná stěna oddělující kasematy S od střední chodby. Procházejí svisle oběma patry!",
+        "zdroj": ["VUA-BS8", "DENKSCHRIFT"]
+      },
+      "nosna_zb_arab_1_2": {
+        "hodnota": 0.80,
+        "popis": "Vnitřní nosné ŽB stěny u lehkých srubů odolnosti 1 a 2 (arabská).",
+        "zdroj": ["ROP-SMERNICE"]
+      },
+      "sekundarni_zb_stena_chodba_kasemata_a_sas": {
+        "hodnota": 0.50,
+        "popis": "Podélná ŽB stěna u kasemat (Denkschrift: 50 cm), přepážka mezi vstupní předsíní E a protiplynovou předsíní SAS (B-S 8: 50 cm nahoře i dole mezi Mk a P).",
+        "zdroj": ["VUA-BS8", "DENKSCHRIFT"]
+      },
+      "stredni_pricka_zb_cihla": {
+        "hodnota": 0.30,
+        "popis": "Vnitřní stěna mezi chodbou a čelními místnostmi (Denkschrift: 30 cm), zeď u schodiště a ventilační příčka (B-S 7: 30 cm).",
+        "zdroj": ["DENKSCHRIFT", "VUA-BS7"]
+      },
+      "tenka_nenosna_pricka_cihla": {
+        "hodnota": 0.15,
+        "popis": "Nenosné dělicí cihlové/tenké příčky uvnitř sekcí: čelní stěna chodby před SV/T/L/WC (B-S 8: 15 cm), příčky mezi SV/T, F/T, WC/WC/L/N, schodištěm a předsíní (B-S 8 i Denkschrift shodně 15 cm!). V mnoha nedokončených srubech z roku 1938 nebyly do září 1938 vyzděny.",
+        "zdroj": ["VUA-BS8", "DENKSCHRIFT", "STM"]
+      }
+    },
+    "svisle_rozmery_a_desky_m": {
+      "riman_II_1936_bs8": {
+        "stropnice_zb": 2.00,
+        "svetla_vyska_horni_patro": 2.40,
+        "mezipatrova_deska_zb": 0.40,
+        "svetla_vyska_dolni_patro": 2.10,
+        "zakladova_deska_zb": 0.50,
+        "podkladni_beton": 0.15,
+        "vyskovy_rozdil_podlah": 2.50,
+        "zahoz_nad_stropem": 0.80,
+        "kamenna_rovnanina_pred_celem": 4.00,
+        "celkova_vyska_betonu": 7.40,
+        "zdroj": ["VUA-BS8"]
+      },
+      "riman_II_III_1937_38_denkschrift": {
+        "stropnice_zb_II": 2.00,
+        "stropnice_zb_III": 2.55,
+        "izolace_a_drn_nad_stropem": 0.20,
+        "svetla_vyska_horni_kasemata_K": 2.25,
+        "svetla_vyska_horni_celni_mistnosti": 2.40,
+        "mezipatrova_deska_zb": 0.50,
+        "svetla_vyska_dolni_celni": 2.40,
+        "svetla_vyska_dolni_strojovna_filtrovna": 2.55,
+        "sokl_filtrovny_strojovny": 0.58,
+        "zakladova_deska_zb": 0.50,
+        "podkladni_beton": 0.20,
+        "vyskovy_rozdil_podlah": 2.90,
+        "celkova_vyska_betonu_III": 8.55,
+        "zdroj": ["DENKSCHRIFT"]
+      },
+      "riman_IV_tvrzovy_pechotni": {
+        "stropnice_zb": 3.50,
+        "celni_stena_zb": 3.50,
+        "bocni_a_tylova_stena_zb": 1.25,
+        "svetla_vyska_horni_patro": 2.40,
+        "mezipatrova_deska_zb": 0.50,
+        "svetla_vyska_dolni_patro": 2.40,
+        "zdroj": ["ROP-SMERNICE", "STACHELBERG"]
+      },
+      "riman_IV_delostrelecky_srub": {
+        "stropnice_zb": 3.50,
+        "celni_stena_zb": 3.50,
+        "strelna_stena_zb": 2.20,
+        "svetla_vyska_bojova_hala": 2.75,
+        "mezipatrova_deska_zb": 0.60,
+        "svetla_vyska_dolni_municni": 2.60,
+        "zdroj": ["ROP-SMERNICE", "STACHELBERG", "PRAZSKACARA"]
+      },
+      "arab_2_lehky_srub": {
+        "stropnice_zb": 1.25,
+        "celni_stena_zb": 1.50,
+        "strelna_stena_zb": 0.80,
+        "tylova_stena_zb": 0.80,
+        "svetla_vyska_horni_patro": 2.20,
+        "mezipatrova_deska_zb": 0.40,
+        "svetla_vyska_dolni_patro": 2.10,
+        "propojeni_pater": "ocelový žebřík u stěny (bez schodiště)",
+        "zdroj": ["ROP-SMERNICE", "STM"]
+      }
+    },
+    "chodby_dvere_schodiste_sachty_m": {
+      "hlavni_podelna_chodba_sirka": {
+        "standard_izolovany": 0.90,
+        "tvrzovy_rozsah": [1.00, 1.20],
+        "zdroj": ["VUA-BS8", "DENKSCHRIFT", "STACHELBERG"]
+      },
+      "vstupni_chodba_E": {
+        "sirka_vnejsi_usek": 1.00,
+        "sirka_zalomeny_usek": 0.90,
+        "zalomeni_st": 90,
+        "obrana_vchodu": "střílna lk-10/20 nebo pistolová střílna v čele osy chodby + mřížové dveře",
+        "zdroj": ["VUA-BS8", "DENKSCHRIFT", "TS20"]
+      },
+      "protiplynova_predsin_SAS": {
+        "sirka": 0.90,
+        "delka_min": 1.80,
+        "delka_bs8": 2.00,
+        "dvere": "2× pancéřové/plynotěsné dveře za sebou (vstupní 30 mm ocel ~600 kg + plynotěsné 15 mm ~450 kg)",
+        "zdroj": ["VUA-BS8", "DENKSCHRIFT", "ROP-SMERNICE"]
+      },
+      "dvere_svetle_rozmery_sirka_x_vyska": {
+        "vstup_E_a_SAS_a_kasematy_S": { "w": 0.85, "h": 2.00, "prah": 0.15, "zdroj": "VUA-BS8" },
+        "velitel_SV": { "w": 0.85, "h": 1.95, "zdroj": "VUA-BS8" },
+        "strojovna_A_a_filtrovna_F_a_velke_ubikace": { "w": 0.85, "h": 2.00, "zdroj": "VUA-BS8" },
+        "telefonista_T": { "w": 0.65, "h": 1.95, "zdroj": "VUA-BS8" },
+        "munice_M47_WC_sklady_zvony": { "w": 0.65, "h": 1.78, "zdroj": "VUA-BS8" },
+        "dolni_ubikace_Um4_Up2_Mk_P_B": { "w": 0.65, "h": 2.00, "zdroj": "VUA-BS8" },
+        "denkschrift_vnitrni_svetla_vyska": { "h": 1.87, "prah": 0.15, "zdroj": "DENKSCHRIFT" },
+        "pancerove_dvere_lehci_typ_R239": { "w": 0.60, "h": 1.50, "zdroj": "ROP-SMERNICE" }
+      },
+      "schodiste_dvouramenne": {
+        "sachta_sirka_denkschrift": 1.70,
+        "sachta_sirka_bs8": 2.15,
+        "svetla_sirka_bs8": 2.04,
+        "rameno_sirka": 0.80,
+        "vyska_stupne": 0.17,
+        "typ": "dvouramenné se střední podestou (180° obrat), NE přímý jednoramenný pás!",
+        "zdroj": ["VUA-BS8", "DENKSCHRIFT", "TS20"]
+      },
+      "tvrzova_vytahova_a_schodistova_sachta_Vy": {
+        "Vy_II_rozmer": [3.20, 4.10],
+        "Vy_III_rozmer": [3.65, 4.55],
+        "Vy_IV_rozmer": [4.60, 5.20],
+        "rameno_schodiste_kolem_vytahu": 0.80,
+        "popis": "Obdélníková šachta propojená s podzemím tvrze (1–2 munice/osobní výtahy uprostřed obklopené obvodovým schodištěm a přetlakovou SAS).",
+        "zdroj": ["ROP-SMERNICE", "STACHELBERG"]
+      },
+      "sachta_panceroveho_zvonu": {
+        "vnitrni_prumer_bs8": 1.42,
+        "vnitrni_prumer_denkschrift": 1.46,
+        "tloustka_oceli": 0.30,
+        "vnejsi_prumer": 2.06,
+        "sirka_pristupove_sachty_zebriku_bs8": 0.80,
+        "vyska_vycnivajici_kopule": 0.96,
+        "vyska_betonoveho_limce": 0.29,
+        "zdroj": ["VUA-BS8", "DENKSCHRIFT"]
+      },
+      "diamantovy_prikop_O": {
+        "sirka_bs8_II": 1.50,
+        "sirka_denkschrift_III": 1.70,
+        "hloubka_od_strelny": [2.52, 3.20],
+        "tloustka_vnejsi_steny_prikopu": 1.00,
+        "tloustka_steny_do_dolniho_patra": 1.25,
+        "zdroj": ["VUA-BS8", "DENKSCHRIFT"]
+      }
+    }
+  },
+  "slovnik_kodu_mistnosti_rop": {
+    "S": "Střelecká místnost / kasemata hlavních zbraní (v Denkschriftu K = Kasematte)",
+    "SV": "Stanoviště a kancelář velitele objektu (v Denkschriftu F = Führerraum)",
+    "SVd": "Stanoviště velitele dělostřeleckého pozorování / dělostřeleckého důstojníka",
+    "T": "Telefonní ústředna / místnost telefonistů",
+    "Tz": "Místnost zemní telegrafie (často společně Tz+R)",
+    "R": "Radiostanice (též Ra)",
+    "E": "Vchod do objektu / vstupní chodbička (Eingang)",
+    "SAS": "Protiplynová přetlaková předsíň (uzavíratelná 2 pancéřovými/plynotěsnými dveřmi)",
+    "Md4": "Skladiště střeliva pro 4cm kanón vz. 36 (ráže 47 mm; v B-S 8 značeno M47)",
+    "Md10": "Pohotovostní skladiště střeliva pro 10cm houfnice vz. 38 (v dělostřeleckých srubech)",
+    "Mk": "Skladiště střeliva pro kulomety a ruční zbraně (často u šachet zvonů)",
+    "Gr": "Skladiště ručních granátů (v B-S 8 značeno G)",
+    "N": "Nádrže na vodu / zásobníky (též N2, N3, N4, N6 = nádrže / komory podle objemu či kódu)",
+    "A": "Strojovna (dieselelektrický agregát, rozvodna, palivová nádržka)",
+    "F": "Filtrovna (kolektivní filtračně-ventilační zařízení; v Denkschriftu Lü = Lüftungsraum)",
+    "Um": "Ubikace mužstva (číslo = počet lůžek, např. Um4, Um8, Um14; v Denkschriftu Ma = Mannschaftsraum)",
+    "Up": "Ubikace poddůstojníků (např. Up2, Up6)",
+    "Upd": "Ubikace poddůstojníků dělostřelectva",
+    "Udd": "Ubikace důstojníka dělostřelectva",
+    "L": "Umývárna (Lavabo)",
+    "WC": "Záchod (obvykle 1–2 kabinky v bloku vedle L)",
+    "B": "Sklad pohonných hmot (PHM — nafta, oleje pro dieselagregát)",
+    "C": "Studna (často vyvrtaná v dolním patře u strojovny A nebo filtrovny F)",
+    "P": "Sklad potravin (proviantu)",
+    "Y": "Sklad ženijního nářadí / schodišťový prostor (v T-S 20 dolní patro = schodiště/nářadí; ve StM-S = nářadí)",
+    "O": "Diamantový (ochranný) příkop / odpadní komora pro nábojnice a granáty pod střílnami",
+    "Vy": "Výtahová a schodišťová šachta do podzemí dělostřelecké tvrze (Vý II, Vý III, Vý IV)",
+    "Sk": "Pohotovostní sklad střeliva pod kulometnou věží OR (T-S 72)",
+    "DK": "Dekontaminační / dozorčí komora (vchodový objekt T-S 80a)",
+    "Kanc.d.": "Dělostřelecká kancelář (tvrzové a pozorovatelské sruby)",
+    "r": "Větrací / nasávací průduch nebo odvod splodin",
+    "va": "Výfuk / vyhazovač nábojnic do diamantového příkopu",
+    "z": "Svislý žebřík do šachty pancéřového zvonu (na výkresu B-S 8 značeno 'ž')",
+    "Zlk": "Pancéřový zvon pro lehký kulomet vz. 26 (AJ/N)",
+    "Zk": "Pancéřový zvon pro těžký kulomet vz. 37",
+    "Zp": "Dělostřelecký pozorovací zvon (3–6 průzorů, bez výzbroje)",
+    "Zm": "Pancéřový zvon (v B-S 8 1936: pozorovací/kulometný zvon v uších)",
+    "K2k": "Pancéřová kopule pro dvojče TK vz. 37 (JA/M)",
+    "OR": "Otočná a výsuvná pancéřová věž pro dvojče TK vz. 37",
+    "RO": "Otočná a výsuvná dělostřelecká věž pro dvojče 10cm houfnic vz. 38",
+    "G/JA": "Otočná pancéřová kopule pro 2× 120mm pevnostní minomet B-12"
+  },
+  "archetypy_a_konkretni_objekty": {
+    "bs_8_hrbitov_1936_II": {
+      "nazev": "B-S 8 „Hřbitov“ (Bratislava-Petržalka, 1936, II. st. — kompletní archivní výkresy ŘOP č. 6, 7, 8)",
+      "zdroj": ["VUA-BS8"],
+      "vnejsi_rozmery_m": { "delka_celkem": 26.48, "hloubka_celkem": 11.45, "celni_stena": 2.25, "bocni_strelna": 1.00, "tylova_stena": 1.00, "stropnice": 2.00 },
+      "patra": 2,
+      "horni_patro": {
+        "usporadani": "Podélná chodba 0,90 m dělí půdorys na ČELNÍ ŘADU (Zm+Mk | M47 | Schodiště 2,15 | 1,00 zeď | SV 2,40 | 1,00 zeď | T 1,25 | L | 3×N | 2×WC | Mk+Zm) a ZADNÍ ŘADU (Levá S 4,05×4,60 | 1,00 zeď | Vstup E 1,00 + SAS 0,90×2,00 | 1,00 zeď | Pravá S 4,05×4,60).",
+        "mistnosti": [
+          { "kod": "S-L", "rozmer_m": [4.05, 4.60], "zbrane": ["47k", "2k", "lk-10/20"], "dvere_cm": "85/200" },
+          { "kod": "S-P", "rozmer_m": [4.05, 4.60], "zbrane": ["47k", "2k", "lk-10/20"], "dvere_cm": "85/200", "poznamka": "v zadním rohu studna C" },
+          { "kod": "E", "sirka_m": 1.00, "zalomeni_m": 0.90, "dvere_cm": "85/200", "obrana": "2× lk-10/20 v týlu" },
+          { "kod": "SAS", "rozmer_m": [0.90, 2.00], "dvere_cm": "85/200", "stena_od_E_m": 0.50 },
+          { "kod": "Schodiste", "rozmer_m": [2.15, 3.10], "svetla_sirka_m": 2.04, "typ": "dvouramenné" },
+          { "kod": "SV", "rozmer_m": [2.40, 1.85], "dvere_cm": "85/195", "pricka_k_chodbe_m": 0.15 },
+          { "kod": "T", "rozmer_m": [1.25, 1.85], "dvere_cm": "65/195", "pricka_k_chodbe_m": 0.15 },
+          { "kod": "L+3N+2WC", "blok_vpravo_celni": true, "dvere_cm": "65/178", "pricky_m": 0.15 },
+          { "kod": "M47", "hloubka_m": 1.65, "delka_m": 3.80, "dvere_cm": "65/178", "poloha": "čelo vlevo" },
+          { "kod": "Mk+Zm (2x)", "sachta_zvonu_prumer_m": 1.42, "sachta_zebriku_m": 0.80, "dvere_cm": "65/178" }
+        ]
+      },
+      "dolni_patro": {
+        "usporadani": "Všechny nosné 1,00m stěny přesně pod horními! Podélná chodba 0,90 m dělí ČELNÍ ŘADU (G | Um4 | Schodiště 2,15 | 1,00 | Up2 2,40 | 1,00 | Strojovna A hl. 2,90 | PHM B) a ZADNÍ ŘADU (Diamantovka O 1,50 | 1,25 zeď | Um8 4,05×4,60 | 1,00 | Mk + P | 1,00 | Filtrovna F 4,05×4,60 | 1,25 | Diamantovka O 1,50).",
+        "mistnosti": [
+          { "kod": "Um8", "rozmer_m": [4.05, 4.60], "pod_mistnosti": "S-L", "dvere_cm": "85/200" },
+          { "kod": "F", "rozmer_m": [4.05, 4.60], "pod_mistnosti": "S-P", "dvere_cm": "85/200", "studna": "C" },
+          { "kod": "Mk", "rozmer_m": [0.90, 2.25], "pod_mistnosti": "E", "dvere_cm": "65/200" },
+          { "kod": "P", "rozmer_m": [0.90, 2.60], "pod_mistnosti": "SAS", "dvere_cm": "65/200" },
+          { "kod": "Up2", "rozmer_m": [2.40, 1.85], "pod_mistnosti": "SV", "dvere_cm": "65/200" },
+          { "kod": "A", "hloubka_m": 2.90, "pod_mistnosti": "T+L+WC", "dvere_cm": "85/200", "obsah": "dieselagregát M" },
+          { "kod": "B", "pod_mistnosti": "pravý zvon Zm", "dvere_cm": "65/200", "obsah": "PHM" },
+          { "kod": "Um4", "hloubka_m": 2.20, "pod_mistnosti": "M47", "dvere_cm": "65/200" },
+          { "kod": "G", "pod_mistnosti": "levý zvon Zm", "dvere_cm": "65/178", "obsah": "granáty" },
+          { "kod": "O (2x)", "sirka_m": 1.50, "vnejsi_stena_m": 1.00, "vnitrni_stena_m": 1.25 }
+        ]
+      }
+    },
+    "denkschrift_oboustranny_III": {
+      "nazev": "Typový oboustranný pěchotní srub III. st. (Denkschrift OKH 1941)",
+      "zdroj": ["DENKSCHRIFT"],
+      "vnejsi_rozmery_m": { "delka_celkem": 26.80, "celni_stena": 2.75, "stropnice": 2.55, "celkova_vyska_betonu": 8.55 },
+      "patra": 2,
+      "horni_patro": {
+        "chodba_sirka_m": 0.90,
+        "celni_rada_zleva": ["Zvon Ø1,46 + Mu (1,80 m)", "1,00 zeď", "Ma (4,20×2,85 m)", "1,00 zeď", "Předsíň (1,86 m) + 0,15 + Schodiště (1,70 m)", "1,00 zeď", "F (1,98×2,40 m) + 0,15 + T (1,35×2,40 m)", "1,00 zeď", "Mu (1,32 m) + Zvon Ø1,46"],
+        "zadni_rada_zleva": ["Levá kasemata K (3,64×4,50 m)", "1,00 zeď", "Vstup L-tvar 0,90 m + předsíň 2,05 m + střílna G", "1,00 zeď", "Pravá kasemata K (3,48×4,50 m)"],
+        "podelna_stena_chodby_m": { "k_kasematam": 0.50, "k_celnim_mistnostem": 0.30 }
+      },
+      "dolni_patro": {
+        "celni_rada_zleva": ["Mu", "WC", "Ma", "Schodiště", "Ma", "Mu", "Mu"],
+        "zadni_rada": "Lü (strojovna/filtrovna pod kasematami, světlá výška 2,55 m, sokl 0,58 m)"
+      }
+    },
+    "ts_20_plan_II": {
+      "nazev": "T-S 20 „Pláň“ (Zbečník, 1938, II. st., šípové čelo s výběžkem Zp a 3 zvony)",
+      "zdroj": ["TS20"],
+      "kalibrace_meritka": { "horni_px_m": 20.00, "dolni_px_m": 26.57, "zmerena_sirka_dolni_beton_m": 28.45 },
+      "patra": 2,
+      "horni_patro": {
+        "chodba": "Křížová/T-chodba (~0,95 m): hlavní podélná osa + příčná chodba dozadu k E/SAS a dopředu do čelního výběžku k pozorovacímu zvonu Zp!",
+        "celni_rada_zleva": ["Zk + Mk", "T", "SV", "N4 (schodiště)", "Md4", "chodba k Zp", "Upd2", "SVd", "N3", "Mk + Zlk"],
+        "zadni_rada_zleva": ["Levá S (d4-k + 2k + lk)", "E + r + SAS + Md4", "Pravá S (d4-k + 2k + lk)"]
+      },
+      "dolni_patro": {
+        "celni_rada_zleva": ["Gr (pod levým uchem)", "A (strojovna + studna C)", "Y (schodiště)", "Tz+R (zemní telegrafie + rádio)", "chodba k P (pod Zp)", "Um14 (14 lůžek zasahující do pravého ucha)"],
+        "zadni_rada_zleva": ["O (diamantovka)", "F (filtrovna pod levou S)", "L (umývárna) + 2×WC + B (PHM)", "Up6/pd3/m1 (ubikace pod pravou S)", "O (diamantovka)"]
+      }
+    },
+    "stm_s_33_lesik_arab2": {
+      "nazev": "StM-S 33 „Lesík“ (Staré Město, 1938, odolnost 2 — arabská 2, 490 m³)",
+      "zdroj": ["STM", "ROP-SMERNICE"],
+      "patra": 2,
+      "kriticka_korekce": "OPRAVA oproti dřívějšímu README: objekt je DVOUPATROVÝ (ověřeno opevneni-stm.cz a NPÚ), avšak obě patra propojuje pouze OCELOVÝ ŽEBŘÍK u stěny (bez schodiště)!",
+      "interier_charakteristika": "Zjednodušená dispozice bez samostatných podélných chodeb — průchod přímo skrz střelecké místnosti; minimální počet cihlových příček; kasematy sdílejí prostor s municí/vodou; vchod E krytý střílnou a polokruhovou stěnou Zlk; 1× centrální zvon Zlk."
+    },
+    "ts_73_polom_IV": {
+      "nazev": "T-S 73 „Polom“ (Tvrz Stachelberg, IV. st., 4 pancéřové prvky, bez venkovního vchodu)",
+      "zdroj": ["STACHELBERG"],
+      "vstup": "Výtahová a schodišťová šachta Vý uprostřed srubu z podzemí tvrze + přetlaková SAS",
+      "kriticka_dispozice": "OBOUSTRANNÝ srub se DVĚMA samostatnými kasematami S! Levá kasemata S (d4-k + lk) střílí přímo doleva; druhá kasemata S (d4-k + lk) v pravém týlovém křídle střílí šikmo vpravo-dozadu! Střed: šachta Vý + SAS + T + Mk (pod K2k) + šikmá chodba do čelního laloku Zp + pravé křídlo Udd, Upd2, SV + 2× Zlk.",
+      "pancerove_prvky": ["Zlk (vlevo)", "K2k (kopule TK vpředu-vlevo)", "Zp (pozorovací vpředu-vpravo)", "Zlk (vpravo)"]
+    },
+    "ts_72_chlum_IV": {
+      "nazev": "T-S 72 „Chlum“ (Tvrz Stachelberg, IV. st., otočná kulometná věž OR)",
+      "zdroj": ["STACHELBERG"],
+      "vstup": "Šachta Vý II uprostřed + SAS",
+      "kriticka_dispozice": "Vlevo-vpředu věž OR s pohotovostním skladem munice Sk; uprostřed Vý II + SAS + Md4 + SV + čelní výběžek Zp; VPRAVO střelecká místnost S (d4-k + 2k + lk) střílející VPRAVO směrem k T-S 71! Nad ní T + N2 + Mk + Zlk."
+    },
+    "ts_77_delostrelecky_srub_IV": {
+      "nazev": "T-S 77 (Tvrz Stachelberg, IV. st., dělostřelecký srub 3× 10cm houfnice vz. 38)",
+      "zdroj": ["STACHELBERG", "ROP-SMERNICE"],
+      "vnejsi_rozmery_m": { "delka_priblizne": 47.5, "celni_stena": 3.50, "stropnice": 3.50 },
+      "interier_horni_patro": "Souvislá velká otevřená pilovitá dělostřelecká hala se 3 stupňovitými palebnými poli 1.D, 2.D, 3.D; mezi poli jsou pouze krátké nosné pilíře s nikami pro pohotovostní munici Md10 (NE plné přepážky do týlu!). Vlevo-vzadu mohutná šachta Vý-IV (2 výtahy + schodiště), SAS, N3, 2× Zlk v uších, vpravo-vzadu krycí střílna lk 10/20."
+    },
+    "mjs_13a_hradek_III": {
+      "nazev": "MJ-S 13a „Hrádek“ (Šatov, III. st., izolovaný dělostřelecký srub 3× Y + L1)",
+      "zdroj": ["PRAZSKACARA"],
+      "interier_horni_patro": "Souvislá pilovitá bojová hala pro 3× 10cm houfnice Y oddělená od samostatné levé kasematy L1/LK; za dělovou halou probíhá MASIVNÍ ~1,00 m podélná nosná chodba/zeď se 3 samostatnými dveřními průchody oddělující zadní řadu místností (velitelství, schodiště do dolního patra, munice, šikmý levý zadní vchod se 2 pancéřovými dveřmi, 2× Zlk)."
+    },
+    "ts_80a_vchodovy_IV": {
+      "nazev": "T-S 80a (Tvrz Stachelberg, IV. st., vchodový objekt tvrze)",
+      "zdroj": ["STACHELBERG", "ROP-SMERNICE"],
+      "interier_charakteristika": "Vjezdový tunel zalomený pod úhlem 45° se TŘEMI sekvenčními uzávěry: A (mřížová vrata), B (první pancéřová/padací vrata), C (druhá posuvná pancéřová vrata v ohybu tunelu)! Za nimi hala KOLEJIŠTĚ (úzkorozchodná dráha 600 mm) + PŘEKLADIŠTĚ se 4 nosnými pilíři + VENTILÁTORY. Oddělený zakřivený pěší vchod s vlastní přetlakovou SAS + SV + DK. Dvě oddělené kasematy S (d4-k) a 2× Zlk."
+    }
+  },
+  "audit_soucasnych_modelu_nesrovnalosti": [
+    {
+      "id": "BUG-TO-01",
+      "soubor": "web/js/engines/to-srub.js",
+      "radky": "698-728, 902-941",
+      "zavaznost": "KRITICKA",
+      "popis": "Horní patro má místo skutečné dispozice (podélná chodba 0,90 m + čelní řada SV/T/Schodiště/M47/L/WC + zadní řada 2× kasemata S + lomený vstup E + SAS s 1,00m nosnými zdmi) jen 1 otevřený obdélník se 2 tenkými 0,40m příčkami a rovnou SAS bez 90° zalomení!",
+      "dalsi_chyby": [
+        "Schodiště (ř. 937-940) je přímé jednoramenné uprostřed místo dvouramenného 180° schodiště v samostatné šachtě (1,70–2,15 m) s nosnou stěnou 1,00 m.",
+        "Dolní patro (ř. 710-728) má 4 rovné tenké 0,40m příčky nekopírující nosné 1,00m stěny horního patra a chybí mu podélná 0,90m chodba oddělující čelní (Um4/Up2/A/B) a zadní řadu (Um8/Mk/P/F).",
+        "Chybí 1,00m nosná podélná stěna oddělující střelecké místnosti S od chodby a čelních místností (max rozpon stropu 4,00 m!).",
+        "Chybí přístupy/šachty pod pancéřovými zvony v uších (Mk + žebříková šachta 0,80 m)."
+      ]
+    },
+    {
+      "id": "BUG-TO-02",
+      "soubor": "web/js/engines/to-konkretni.js",
+      "radky": "225-528",
+      "zavaznost": "KRITICKA",
+      "popis": "Všech 7 konkrétních objektů TO má v interiéru jen jednoduchou obdélníkovou dutinu `roomPolyCCW` se 1–3 dekorativními kvádry `partitions` (bez chodeb, bez SAS, bez skutečného členění na místnosti, bez dveřních otvorů a bez druhého patra)."
+    },
+    {
+      "id": "BUG-TO-03",
+      "soubor": "web/js/engines/to-konkretni.js",
+      "radky": "280-323",
+      "zavaznost": "VYSOKA",
+      "popis": "T-S 73 „Polom“ má v modelu pravou střílnu L1-R namířenou přímo dozadu [0, -1] u x=-2,2 a zcela chybí šikmé uspořádání pravé kasematy S, skutečná obvodová šachta Vý s obvodovým schodištěm a šikmá chodba do čelního laloku Zp dle t-s-73-pudorys.jpg."
+    },
+    {
+      "id": "BUG-TO-04",
+      "soubor": "web/js/engines/to-konkretni.js",
+      "radky": "484-528",
+      "zavaznost": "VYSOKA",
+      "popis": "StM-S 33 „Lesík“ (arab 2) je označen a modelován jako jednopatrový — dle opevneni-stm.cz a NPÚ jde o DVOUPATROVÝ objekt (2 patra spojená ocelovým žebříkem bez schodiště) se zjednodušenou dispozicí bez samostatných chodeb."
+    },
+    {
+      "id": "BUG-TO-05",
+      "soubor": "web/js/engines/to-tvrz.js",
+      "radky": "327-461, 962-966",
+      "zavaznost": "VYSOKA",
+      "popis": "Dělostřelecký srub (del-srub / T-S 77) má délku 36 m místo ~47 m, v interiéru chybí mohutná šachta Vý-IV (2 výtahy + schodiště), přetlaková SAS, pohotovostní munice Md10 mezi děly, dolní muniční patro a zadní obslužná chodba."
+    },
+    {
+      "id": "BUG-TO-06",
+      "soubor": "web/js/engines/to-tvrz.js",
+      "radky": "463-564, 1039-1150",
+      "zavaznost": "VYSOKA",
+      "popis": "Vchodový objekt (vchodovy / T-S 80a / K-S 22a) má jen rovnou otevřenou halu bez 45° zalomeného vjezdového tunelu se 3 sekvenčními vraty (A mříž, B pancéř 1, C posuvný pancéř 2), bez 4 pilířů překladiště, bez úzkorozchodné dráhy 600 mm a bez oddělené pěší chodby se SAS a 2 oddělených kasemat S."
+    },
+    {
+      "id": "BUG-TO-07",
+      "soubor": "web/js/engines/to-konkretni.js",
+      "radky": "434-482",
+      "zavaznost": "STREDNI",
+      "popis": "MJ-S 13a „Hrádek“ má jen 2 krátké kolmé přepážky mezi houfnicemi Y, ale podle horni-patro-prazskacara.jpg má být dělová hala 3× Y souvisle propojená a od zadních místností (schodiště, velitelství, sklady, šikmý vchod se 2 dveřmi) oddělena masivní ~1,00 m podélnou zdí se 3 dveřními průchody + samostatně oddělenou levou kasematou L1."
+    }
+  ],
+  "pravidla_pro_3d_tisk_meritko": {
+    "poznamka": "V měřítku 1:160 (6,25 mm/m) odpovídá 1,00m nosná zeď 6,25 mm (perfektně tisknutelná), 0,50m stěna 3,13 mm (dobře tisknutelná), avšak reálná 0,15m cihlová příčka vychází na pouhých 0,94 mm (na hranici 2 perimetrů trysky 0,4 mm).",
+    "doporucena_min_tloustka_pricky_model": {
+      "nosna_stena_m": 1.00,
+      "sekundarni_stena_sas_m": 0.50,
+      "tenka_pricka_m": "max(0.15, 1.2 / mmPerM) — tedy 0,19 m v 1:160 (1,2 mm = 3 perimetry), a skutečných 0,15 m v 1:72 (2,1 mm)!"
+    }
+  }
+}

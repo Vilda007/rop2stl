@@ -20,12 +20,12 @@
   "specs": [
     { "k": "Stavební úsek", "v": "ŽSV Náchod · Běloveský pevnostní skanzen (dobový stav 1938)" },
     { "k": "Odolnost ŘOP", "v": "II. stupeň (čelo 2,25 m · stropnice 2,00 m · 2 podlaží)" },
-    { "k": "Půdorys (reál)", "v": "22,40 × 10,20 m · 4,40 m nad terénem (celkem 7,80 m se spodním patrem)" },
+    { "k": "Půdorys (reál)", "v": "22,40 × 11,20 m · 4,40 m nad terénem (celkem 7,80 m se spodním patrem)" },
     { "k": "Výzbroj & pancíře", "v": "4cm PT kanón L1 · dvojčata TK vz. 37 · 2× pancéřový zvon · diamantové příkopy 3,2 m" }
   ],
   "variants": [
-    { "code": "N-S 82 (obě patra)", "wN": "22,4 × 10,2 × 7,8 m", "note": "Kompletní dvoupatrový srub (bojové + dolní patro)", "active": true },
-    { "code": "N-S 82 (horní patro)", "wN": "22,4 × 10,2 × 4,4 m", "note": "Pouze nadzemní bojové patro (pro dioráma v terénu)" }
+    { "code": "N-S 82 (obě patra)", "wN": "22,4 × 11,2 × 7,8 m", "note": "Kompletní dvoupatrový srub (bojové + dolní patro)", "active": true },
+    { "code": "N-S 82 (horní patro)", "wN": "22,4 × 11,2 × 4,4 m", "note": "Pouze nadzemní bojové patro (pro dioráma v terénu)" }
   ],
   "links": [
     { "label": "Březinka (N-S 82) — oficiální stránky muzea", "url": "https://www.brezinka.cz/", "desc": "Klub vojenské historie Náchod — prohlídky zrekonstruovaného srubu N-S 82" },
