@@ -3,6 +3,26 @@
 Formát: každá tvarová i architektonická iterace modelu A-180 = jeden záznam. Podrobný popis viz
 [docs/HISTORIE-MODELU-A-180.md](docs/HISTORIE-MODELU-A-180.md) a [specs/a-180-v16/spec.md](specs/a-180-v16/spec.md).
 
+## 11. 12. 2026 — LEGO varianta podlah (studs pro mini figurky) + statistiky návštěvnosti/stažení (všechny objekty)
+- `web/js/geometry/polygon-ops.js`: `LEGO_PITCH=8`, `LEGO_R=2.4`, `LEGO_H=1.7`, `LEGO_MARGIN=4.0` a
+  `addLegoFloorTop(mb, outerCCW, holeCWs, z, lego)` — výstupky na 8 mm mřížce, přeskakují se u stěn a otvorů
+  (4 mm), kroužky studů vařené jako otvory do horní stěny podlahy (100% watertight).
+- Motory (lo36, lo37 B/C/D/E/atyp, to-srub, to-tvrz, a180-builder): podlahový horní korek (studená stěna podlahy) volá
+  `addLegoFloorTop(..., spec.opts.lego)`; při `lego=true` se vybavení na podlaze (stoly/bedny/posádka/
+  ventilátor/výdřeva) vypne (kolizní); cache-busting `?v=202612111322` na všech konzumentech.
+- QA: `tools/qa-lego.mjs` (nové) **70/70** watertight PASS (interior i exterior); regresní
+  `tools/qa-lo-all.mjs` **151/151** PASS. UI: checkbox „🧱 LEGO podlahy“ v `objekt.php` (interior-only),
+  query param `lego=1`.
+- Statistiky: `web/api/stats.php` (`act=v|d|s|t`) + `web/statistiky.php` (TOP karty/díly/konfigurace s CSS
+  bary, odkaz v patičce) — počítání anonymní sha1(IP+UA) s proxy-aware reálnou IP (X-Real-IP → XFF →
+  REMOTE_ADDR), dedup zobrazení 30 s / stažení 10 s, uložiště `../rop-stats/.ht-stats.pstore` (mimo
+  nasazený podstrom, `.ht-` prefix = direktní 403), celé PHP 4.3.8 kompatibilní (hand-built JSON
+  jt_json/jt_esc, flock, atomický rename; žádné ??/?:/type hints/json_*/__DIR__ — hosting PHP 4.3.8
+  ověřeno produkčním probe).
+- TO srub: pokračování regroupu „strop spodního patra se zvedá s bojovým patrem" (dno bojového patra =
+  spodek stropu, `slabStairHole`, razítka) — WIP: horní díly zatím NEvodotěsné (QA 370/9), hotová větev
+  nese i LEGO podlahy; `tools/qa-to-srub.mjs` opraven broken řádek (missing comma).
+
 ## 8. 12. 2026 — Lom čela dle rozevření [KST] implementován v SSOT (parametr angleDeg)
 - Sekce „Lom čela / rozevření v plánu [KST]" v docs/ANALYZA-A-typu.md: křídla čela se v půdorysu stáčí o
   `frontWingTilt(R) = (R−180)/2`° zrcadlově (chevron), override `{160: 20}` (měřeno ≈±20°). Ověření: A-200 ±10,4/11,1°,

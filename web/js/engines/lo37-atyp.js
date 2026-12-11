@@ -5,16 +5,16 @@
 //   - [ROPIKY.NET / ZVV Brno] Dvoupatrový (podsklepený) atyp A-180 do strmých svahů (horní bojové patro + suterén se vstupem)
 //   - [KST / ROPIKY.NET] Atypická velitelská pozorovatelna LO (pětiboký objekt se 3 pozorovacími průzory 180° + 2× R246)
 
-import { MeshBuilder, ensureCCW, ensureCW, addLegoFloorTop } from '../geometry/polygon-ops.js';
+import { MeshBuilder, ensureCCW, ensureCW, addLegoFloorTop } from '../geometry/polygon-ops.js?v=202612111322';
 import { computeA180Spec } from '../geometry/lo37-a.js?v=202612110020';
-import { buildA180Model } from '../mesh/a180-builder.js?v=202612110020';
+import { buildA180Model } from '../mesh/a180-builder.js?v=202612111322';
 import { renderPlanSVG as renderA180PlanSVG, renderSection1SVG as renderA180Sec1SVG, renderSection2SVG as renderA180Sec2SVG } from '../drawings/svg-a180.js?v=202612110020';
 import {
   MATERIAL_COLORS, mergeAll, findSegmentContaining, openingRingOnSegment, centeredRectRing,
   insetPolygonCCW, roundPolygonCorners, addSteppedEmbrasureInsert, addRoundedRoofLoft,
   addRoofGrassCap, addPeriscopesGeneric, addGunTableAndMG, addSoldier1938, addGenericBottomStamp,
   fmtM, fmtDual, ptsToPath, svgDefs, dimLineH, dimLineV,
-} from '../mesh/lo-shared.js?v=202612110800';
+} from '../mesh/lo-shared.js?v=202612111322';
 
 export const LO37_ATYP_SWITCHERS = [
   {

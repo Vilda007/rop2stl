@@ -1,18 +1,82 @@
 <?php
-// statistiky.php — stránka „Statistiky“: zobrazení karet + stažení STL (vizualizace).
-// Data z api/stats.php?act=s (file-backed JSON, mimo nasazený podstrom). Klepeto · 2026-12-11
+// statistiky.php — stránka „Statistiky": zobrazení karet + stažení STL (vizualice).
+// PHP 4.3.8 kompatibilní hosting — žádné ??/?:/type hints/json_*/__DIR__.
+// Data čtu přímo z file-backed store (stejné umístění jako api/stats.php) — bez HTTP fetch:
+// live: /<site-root>/rop-stats/.ht-stats.pstore (nad nasazeným podstromem, přežije rsync/FTP deploy).
+// Klepeto · ŘOP2STL · 2026-12-11
 header("X-Powered-By:");
-// Data čtu přímo z file-backed JSON (stejné umístění jako api/stats.php) — bez HTTP fetch:
-// - live: <subdom>/rop-stats/stats-v1.json (nad nasazeným podstromem, přežije rsync/FTP deploy)
-$dataDir = getenv('ROP_STATS_DIR') ?: (dirname(__DIR__, 1) . '/rop-stats');
-$raw = @file_get_contents($dataDir . '/stats-v1.json');
-$st = $raw !== false ? json_decode($raw, true) : null;
-$ok = is_array($st) && isset($st['views']);
-function rop_view_n(array $st, string $k): int { return (int)($st['views'][$k] ?? 0); }
-function cfg_parts(string $k): array {
-  $p = explode('|', $k);
-  return ['obj' => $p[0] ?? '?', 'piece' => $p[1] ?? '?', 'cfg' => implode('|', array_slice($p, 2)) ?: '?'];
+$dataDir = getenv('ROP_STATS_DIR');
+if ($dataDir === false || $dataDir === '') $dataDir = dirname(__FILE__) . '/../rop-stats';
+$DATA_PATH = $dataDir . '/.ht-stats.pstore';
+
+/* ---- store loader (shodný formát jako api/stats.php) ---- */
+function loadStoreS() {
+    global $DATA_PATH;
+    $st = array('views' => array(), 'dls' => array(), 'marks' => array(), 'started' => 0);
+    if (!is_file($DATA_PATH)) return $st;
+    $fh = @fopen($DATA_PATH, 'rb');
+    if (!$fh) return $st;
+    while (($line = fgets($fh)) !== false) {
+        $line = rtrim($line, "\r\n");
+        if ($line === '') continue;
+        $p = explode("\t", $line);
+        if ($p[0] === 'V' && count($p) >= 3) $st['views'][$p[1]] = (int)$p[2];
+        else if ($p[0] === 'D' && count($p) >= 3) $st['dls'][$p[1]] = (int)$p[2];
+        else if ($p[0] === 'M' && count($p) >= 5) { /* dedup značky se na webu nezobrazují */ }
+        else if ($p[0] === 'S' && count($p) >= 2) $st['started'] = (int)$p[1];
+    }
+    fclose($fh);
+    return $st;
 }
+$st = loadStoreS();
+$ok = (count($st['views']) > 0) || (count($st['dls']) > 0);
+function rop_view_n($st, $k) {
+    if (isset($st['views'][$k])) return (int)$st['views'][$k];
+    return 0;
+}
+/* key = obj|piece|cfg → pole(obj, piece, cfg) */
+function cfg_parts($k) {
+    $p = explode('|', $k);
+    $obj = '?'; $piece = '?'; $cfg = '?';
+    if (count($p) >= 1 && $p[0] !== '') $obj = $p[0];
+    if (count($p) >= 2 && $p[1] !== '') $piece = $p[1];
+    if (count($p) >= 3) {
+        $rest = $p;
+        array_shift($rest); array_shift($rest);
+        $cfg = implode('|', $rest);
+    }
+    return array('obj' => $obj, 'piece' => $piece, 'cfg' => $cfg);
+}
+$views = array();
+$dls = array();
+foreach ($st['views'] as $k => $n) $views[strval($k)] = (int)$n;
+foreach ($st['dls'] as $k => $n) $dls[strval($k)] = (int)$n;
+$started = (int)$st['started'];
+$tot = array(
+    'views' => array_sum($views),
+    'dls' => array_sum($dls),
+    'cards' => count($views),
+    'configs' => count($dls),
+);
+arsort($views);
+arsort($dls);
+$maxCfg = 1; $maxPiece = 1;
+$cfgAgg = array();
+$pieceAgg = array();
+foreach ($dls as $k => $n) {
+    $q = cfg_parts(strval($k));
+    if (isset($cfgAgg[$q['cfg']])) $cfgAgg[$q['cfg']] = (int)$cfgAgg[$q['cfg']] + (int)$n; else $cfgAgg[$q['cfg']] = (int)$n;
+    if (isset($pieceAgg[$q['piece']])) $pieceAgg[$q['piece']] = (int)$pieceAgg[$q['piece']] + (int)$n; else $pieceAgg[$q['piece']] = (int)$n;
+}
+arsort($cfgAgg);
+arsort($pieceAgg);
+$keys = array_keys($cfgAgg);
+if (count($keys) && (int)$cfgAgg[$keys[0]] > 0) $maxCfg = (int)$cfgAgg[$keys[0]];
+$keysP = array_keys($pieceAgg);
+if (count($keysP) && (int)$pieceAgg[$keysP[0]] > 0) $maxPiece = (int)$pieceAgg[$keysP[0]];
+$keysV = array_keys($views);
+$maxView = 1;
+if (count($keysV) && (int)$views[$keysV[0]] > 0) $maxView = (int)$views[$keysV[0]];
 ?>
 <!DOCTYPE html>
 <html lang="cs">
@@ -56,45 +120,16 @@ function cfg_parts(string $k): array {
 
 <main class="stats-wrap wrap">
   <h1 style="margin-top:26px">📊 Statistiky</h1>
-  <p class="stats-fine">Zobrazení karet objektů a stažení STL (varianty × konfigurace měřítka/provedení). Soukromí: počítání je anonymní, bez cookies — žádné osobní údaje se neukládají.</p>
-
-  <?php if (!$ok): ?>
+  <p class="stats-fine">Zobrazení karet objektů a stažení STL (varianty × konfigurace měřítka/provedení). Soukromí: počítání je anonymní, bez cookies — žádné osobní údaje se neukládají.</p><?php
+  if (!$ok): ?>
     <div class="err">Statistiky nejsou zatím dostupné (žádná data). Početní záznamy vznikají při návštěvách a staženích.</div>
-  <?php else:
-    $views = (array)($st['views'] ?? []);
-    $dls = (array)($st['dls'] ?? []);
-    $tot = (array)($st['totals'] ?? ['views' => 0, 'dls' => 0, 'cards' => 0, 'configs' => 0]);
-    // views/dls z raw JSON nejsou int (jsou ['n'=>…,'last'=>…]) — přepočítám na n
-    $viewsI = []; foreach ($views as $k => $e) $viewsI[(string)$k] = is_array($e) ? (int)($e['n'] ?? 0) : (int)$e;
-    $views = $viewsI;
-    $dlsI = []; foreach ($dls as $k => $e) $dlsI[(string)$k] = is_array($e) ? (int)($e['n'] ?? 0) : (int)$e;
-    $dls = $dlsI;
-    // totals: raw JSON nemá totals → spočítám z views/dls
-    $tot = [
-      'views' => array_sum($views),
-      'dls' => array_sum($dls),
-      'cards' => count($views),
-      'configs' => count($dls),
-    ];
-    arsort($views); arsort($dls);
-    $maxView = max(1, count($views) ? max($views) : 1);
-    // TOP konfigurace = agregace přes obj*piece
-    $cfgAgg = $pieceAgg = [];
-    foreach ($dls as $k => $n) {
-      $p = cfg_parts((string)$k);
-      $cfgAgg[$p['cfg']] = ($cfgAgg[$p['cfg']] ?? 0) + $n;
-      $pieceAgg[$p['piece']] = ($pieceAgg[$p['piece']] ?? 0) + $n;
-    }
-    arsort($cfgAgg); arsort($pieceAgg);
-    $maxCfg = max(1, $cfgAgg ? max($cfgAgg) : 1);
-    $maxPiece = max(1, $pieceAgg ? max($pieceAgg) : 1);
-  ?>
+<?php else: ?>
   <section>
     <div class="stats-cards">
-      <div class="stats-card"><div class="num"><?= number_format((int)$tot['views'], 0, ',', '&nbsp;') ?></div><div class="lbl">zobrazení karet celkem</div></div>
-      <div class="stats-card"><div class="num"><?= number_format((int)$tot['dls'], 0, ',', '&nbsp;') ?></div><div class="lbl">stažení STL celkem</div></div>
-      <div class="stats-card"><div class="num"><?= number_format((int)$tot['cards'], 0, ',', '&nbsp;') ?></div><div class="lbl">karet objektů</div></div>
-      <div class="stats-card"><div class="num"><?= number_format((int)$tot['configs'], 0, ',', '&nbsp;') ?></div><div class="lbl">unikátních konfigurací</div></div>
+      <div class="stats-card"><div class="num"><?php echo number_format((int)$tot['views'], 0, ',', '&nbsp;'); ?></div><div class="lbl">zobrazení karet celkem</div></div>
+      <div class="stats-card"><div class="num"><?php echo number_format((int)$tot['dls'], 0, ',', '&nbsp;'); ?></div><div class="lbl">stažení STL celkem</div></div>
+      <div class="stats-card"><div class="num"><?php echo number_format((int)$tot['cards'], 0, ',', '&nbsp;'); ?></div><div class="lbl">karet objektů</div></div>
+      <div class="stats-card"><div class="num"><?php echo number_format((int)$tot['configs'], 0, ',', '&nbsp;'); ?></div><div class="lbl">unikátních konfigurací</div></div>
     </div>
   </section>
 
@@ -102,49 +137,49 @@ function cfg_parts(string $k): array {
     <h2>👁 Zobrazení karet — nejnavštěvovanější</h2>
     <table class="stats">
       <tr><th>Objekt</th><th>Zobrazení</th><th class="bar-cell"></th></tr>
-      <?php foreach (array_slice($views, 0, 25, true) as $obj => $n): ?>
+<?php $c = 0; foreach ($views as $obj => $n): if ($c >= 25) break; $c++; ?>
       <tr>
-        <td><a href="objekt.php?id=<?= htmlspecialchars((string)$obj, ENT_QUOTES) ?>"><?= htmlspecialchars((string)$obj, ENT_QUOTES) ?></a></td>
-        <td class="num"><?= number_format((int)$n, 0, ',', '&nbsp;') ?></td>
-        <td class="bar-cell"><div class="bar" style="width:<?= max(1, (int)round(100 * $n / $maxView)) ?>%"></div></td>
+        <td><a href="objekt.php?id=<?php echo htmlspecialchars(strval($obj), ENT_QUOTES); ?>"><?php echo htmlspecialchars(strval($obj), ENT_QUOTES); ?></a></td>
+        <td class="num"><?php echo number_format((int)$n, 0, ',', '&nbsp;'); ?></td>
+        <td class="bar-cell"><div class="bar" style="width:<?php echo (int)round(100 * $n / $maxView); ?>%"></div></td>
       </tr>
-      <?php endforeach; ?>
+<?php endforeach; ?>
     </table>
   </section>
 
   <section class="stats-section">
     <h2>⬇ Stažení STL — podle dílu</h2>
+<?php if (!count($pieceAgg)): ?>
+    <p class="stats-fine">Zatím žádná stažení.</p>
+<?php else: ?>
     <table class="stats">
       <tr><th>Díl</th><th>Stažení</th><th class="bar-cell"></th></tr>
-      <?php foreach (array_slice($pieceAgg, 0, 20, true) as $piece => $n): ?>
+<?php $c = 0; foreach ($pieceAgg as $piece => $n): if ($c >= 20) break; $c++; ?>
       <tr>
-        <td class="piece"><?= htmlspecialchars((string)$piece, ENT_QUOTES) ?></td>
-        <td class="num"><?= number_format((int)$n, 0, ',', '&nbsp;') ?></td>
-        <td class="bar-cell"><div class="bar amber" style="width:<?= max(1, (int)round(100 * $n / $maxPiece)) ?>%"></div></td>
+        <td class="piece"><?php echo htmlspecialchars(strval($piece), ENT_QUOTES); ?></td>
+        <td class="num"><?php echo number_format((int)$n, 0, ',', '&nbsp;'); ?></td>
+        <td class="bar-cell"><div class="bar amber" style="width:<?php echo max(1, (int)round(100 * $n / max($maxPiece, 1))); ?>%"></div></td>
       </tr>
-      <?php endforeach; ?>
+<?php endforeach; ?>
     </table>
   </section>
 
   <section class="stats-section">
     <h2>⬇ Stažení STL — nejčastější konfigurace</h2>
-    <?php if (!$dls): ?>
-      <p class="stats-fine">Zatím žádná stažení.</p>
-    <?php else: ?>
     <table class="stats">
       <tr><th>Konfigurace</th><th>Stažení</th><th class="bar-cell"></th></tr>
-      <?php foreach (array_slice($cfgAgg, 0, 25, true) as $cfg => $n): ?>
+<?php $c = 0; foreach ($cfgAgg as $cfg => $n): if ($c >= 25) break; $c++; ?>
       <tr>
-        <td class="piece"><?= htmlspecialchars((string)$cfg, ENT_QUOTES) ?></td>
-        <td class="num"><?= number_format((int)$n, 0, ',', '&nbsp;') ?></td>
-        <td class="bar-cell"><div class="bar amber" style="width:<?= max(1, (int)round(100 * $n / $maxCfg)) ?>%"></div></td>
+        <td class="piece"><?php echo htmlspecialchars(strval($cfg), ENT_QUOTES); ?></td>
+        <td class="num"><?php echo number_format((int)$n, 0, ',', '&nbsp;'); ?></td>
+        <td class="bar-cell"><div class="bar amber" style="width:<?php echo max(1, (int)round(100 * $n / max($maxCfg, 1))); ?>%"></div></td>
       </tr>
-      <?php endforeach; ?>
+<?php endforeach; ?>
     </table>
     <p class="stats-fine">Konfigurace = provedení | patro | rozvržení | odolnost | zvony | měřítko | režim — čísla spojují dle nastavení na kartě v momentě stažení.</p>
-    <?php endif; ?>
+<?php endif; ?>
   </section>
-  <?php endif; ?>
+<?php endif; ?>
 </main>
 
 <footer class="site-footer">

@@ -1,144 +1,204 @@
 <?php
-// stats.php — počítadlo zobrazení karet + statistiky stažení STL.
-// File-backed JSON, data dir OUTSIDE the deployed subtree (survives rsync/FTP deploys).
+// api/stats.php — počítadlo zobrazení karet + statistiky stažení STL.
+// PHP 4.3.8 kompatibilní hosting (klepeto.kuzelovi.cz) — žádné ??/?:/type hints/json_*.
+// File-backed plain-text store (tab-separated lines), data dir OUTSIDE the deployed
+// subtree (survives rsync/FTP deploys); soubor .ht-* je na Apache nedosažitelný (403).
 // Klepeto · ŘOP2STL · 2026-12-11
-declare(strict_types=1);
 header('Cache-Control: no-store');
 header('X-Content-Type-Options: nosniff');
 header('Content-Type: application/json; charset=utf-8');
 
-// data dir: repo: <root>/rop-stats · live: <subdom>/rop-stats (sibling of deployed rop/)
+// data dir: repo: <root>/rop-stats · live: /<site-root>/rop-stats (sibling of deployed rop/)
 // env override possible: putenv('ROP_STATS_DIR=...') → getenv('ROP_STATS_DIR')
-$dataDir = getenv('ROP_STATS_DIR') ?: (dirname(__DIR__, 2) . '/rop-stats');
-$DATA_PATH = $dataDir . '/stats-v1.json';
+$dataDir = getenv('ROP_STATS_DIR');
+if ($dataDir === false || $dataDir === '') $dataDir = dirname(__FILE__) . '/../rop-stats';
+$DATA_PATH = $dataDir . '/.ht-stats.pstore';
 $VIEW_WINDOW = 30;      // s — opakované zobrazení stejné IP se nepočítá
 $DL_WINDOW = 10;        // s — opakované stažení stejné konfigurace se nepočítá
+$MARK_KEEP = 86400;     // s — dedup značky starší než 24 h se zahazují
 
-if (!is_dir($dataDir)) { @mkdir($dataDir, 0755, true); }
+if (!is_dir($dataDir)) { @mkdir($dataDir, 0777); }
 
-function respond(array $j): void {
-  echo json_encode($j, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
-  exit;
+/* ---- hand-built JSON (PHP4-safe, pattern z heligonka/db.php) ---- */
+function jt_esc($s) {
+    $s = str_replace('\\', '\\\\', $s);
+    $s = str_replace('"', '\\"', $s);
+    $s = str_replace("\r", '\\r', $s);
+    $s = str_replace("\n", '\\n', $s);
+    $s = str_replace('</', '<\\/', $s);
+    $out = ''; $len = strlen($s);
+    for ($i = 0; $i < $len; $i++) {
+        $c = ord($s[$i]);
+        if ($c < 32) $out .= sprintf('\\u%04x', $c); else $out .= $s[$i];
+    }
+    return $out;
 }
-function bad(string $why): void {
-  http_response_code(400);
-  respond(['ok' => 0, 'err' => $why]);
+function jt_json($v) {
+    if (is_null($v)) return 'null';
+    if (is_bool($v)) return $v ? 'true' : 'false';
+    if (is_int($v) || is_float($v)) return strval($v);
+    if (is_string($v)) return '"' . jt_esc($v) . '"';
+    if (is_array($v)) {
+        $isList = true; $i = 0;
+        foreach (array_keys($v) as $k) { if ($k !== $i) { $isList = false; break; } $i++; }
+        $parts = array();
+        if ($isList) {
+            foreach ($v as $item) $parts[] = jt_json($item);
+            return '[' . implode(',', $parts) . ']';
+        }
+        foreach ($v as $k => $item) $parts[] = '"' . jt_esc(strval($k)) . '":' . jt_json($item);
+        return '{' . implode(',', $parts) . '}';
+    }
+    return 'null';
+}
+function jresp($j) { echo jt_json($j); exit; }
+function jbad($why) {
+    header('HTTP/1.0 400 Bad Request');
+    $err = array('ok' => 0, 'err' => $why);
+    echo jt_json($err);
+    exit;
 }
 
-// Anonimní klíč návštěvníka: hash IP + User-Agent — do dat nikdy necpu raw IP/UA.
-$visitKey = hash('sha256', ($_SERVER['REMOTE_ADDR'] ?? '0.0.0.0') . '|' . ($_SERVER['HTTP_USER_AGENT'] ?? ''));
+/* Anonymní klíč návštěvníka: hash reálné IP + User-Agent (proxy-aware: X-Real-IP → XFF → REMOTE_ADDR). */
+function rop_client_ip() {
+    if (!empty($_SERVER['HTTP_X_REAL_IP']) && trim($_SERVER['HTTP_X_REAL_IP']) !== '') return trim($_SERVER['HTTP_X_REAL_IP']);
+    if (!empty($_SERVER['HTTP_X_FORWARDED_FOR'])) {
+        $parts = explode(',', $_SERVER['HTTP_X_FORWARDED_FOR']);
+        $ip = trim($parts[0]);
+        if ($ip !== '') return $ip;
+    }
+    if (isset($_SERVER['REMOTE_ADDR']) && $_SERVER['REMOTE_ADDR'] !== '') return $_SERVER['REMOTE_ADDR'];
+    return '0.0.0.0';
+}
+$ipv = rop_client_ip();
+$ua = isset($_SERVER['HTTP_USER_AGENT']) ? $_SERVER['HTTP_USER_AGENT'] : '';
+$visitKey = sha1($ipv . '|' . $ua);
 
-$act = '';
-foreach (['act', 'a', 'op'] as $k) { $act = (string)($_GET[$k] ?? ''); if ($act !== '') break; }
-switch ($act) {
-  case 'v': case 'view': $act = 'v'; break;
-  case 'd': case 'dl': case 'download': $act = 'd'; break;
-  case 's': case 'summary': case 'stats': $act = 's'; break;
-  case 't': case 'totals': $act = 't'; break;
-  default:
-    bad('act ∈ {v=view, d=download, s=summary, t=totals}');
+$act = isset($_GET['act']) ? strval($_GET['act']) : '';
+if ($act === '' && isset($_GET['a'])) $act = strval($_GET['a']);
+if ($act === '' && isset($_GET['op'])) $act = strval($_GET['op']);
+if ($act === 'v' || $act === 'view') $act = 'v';
+if ($act === 'd' || $act === 'dl' || $act === 'download') $act = 'd';
+if ($act === 's' || $act === 'summary' || $act === 'stats') $act = 's';
+if ($act === 't' || $act === 'totals') $act = 't';
+if ($act !== 'v' && $act !== 'd' && $act !== 's' && $act !== 't')
+    jbad('act in {v=view, d=download, s=summary, t=totals}');
+
+/* klíče objektů: [a-z0-9_-]; piece/cfg: bezpečná podmnožina */
+function clampKey($v, $re, $def) {
+    if (preg_match('/^(' . $re . ')$/', $v)) return $v;
+    if (strlen($v) > 200) return 'x';
+    $s = preg_replace('/[^' . str_replace('/', '', $re) . ']/', '', $v);
+    if (empty($s)) $s = $def;
+    return substr($s, 0, 120);
 }
 
-// klíče objektů: id souboru [a-z0-9_-]; piece, cfg: bezpečná podmnožina
-function clampKey(string $v, string $re, string $def = 'x'): string {
-  if (preg_match('/^(' . $re . ')$/', $v)) return $v;
-  if (strlen($v) > 200) return 'x';
-  $s = preg_replace('/[^' . str_replace('/', '', $re) . ']/', '', $v);
-  return ($s === '') ? $def : substr($s, 0, 120);
+/* ---- store: tab-separated plain text ----
+   V\t<obj>\t<n>                       — zobrazení karty objektu
+   D\t<obj|piece|cfg>\t<n>             — stažení konkrétní konfigurace dílu
+   M\t<v|d>\t<iphash>\t<vkey>\t<ts>    — dedup značka (poslední ping daného návštěvníka)
+   S\t<ts>                             — začátek počítání                       */
+function storeKey($s, $iphash, $vkey) { return $s . "\x01" . $iphash . "\x01" . $vkey; }
+function loadStore() {
+    global $DATA_PATH;
+    $st = array('views' => array(), 'dls' => array(), 'marks' => array(), 'started' => 0);
+    if (!is_file($DATA_PATH)) return $st;
+    $fh = @fopen($DATA_PATH, 'rb');
+    if (!$fh) return $st;
+    while (($line = fgets($fh)) !== false) {
+        $line = rtrim($line, "\r\n");
+        if ($line === '') continue;
+        $p = explode("\t", $line);
+        if ($p[0] === 'V' && count($p) >= 3) $st['views'][$p[1]] = (int)$p[2];
+        else if ($p[0] === 'D' && count($p) >= 3) $st['dls'][$p[1]] = (int)$p[2];
+        else if ($p[0] === 'M' && count($p) >= 5) $st['marks'][storeKey($p[1], $p[2], $p[3])] = (int)$p[4];
+        else if ($p[0] === 'S' && count($p) >= 2) $st['started'] = (int)$p[1];
+    }
+    fclose($fh);
+    return $st;
 }
-
-// load & save (atomicky, flock)
-function loadStats(): array {
-  global $DATA_PATH;
-  $j = ['views' => [], 'dls' => [], 'meta' => ['started' => null]];
-  if (!is_file($DATA_PATH)) return $j;
-  $raw = @file_get_contents($DATA_PATH);
-  if ($raw === false) return $j;
-  $o = json_decode($raw, true);
-  return is_array($o) ? $o : $j;
-}
-function saveStats(array $st): void {
-  global $DATA_PATH;
-  $tmp = $DATA_PATH . '.tmp';
-  $json = json_encode($st, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
-  if ($json === false) return;
-  $fh = fopen($tmp, 'c');
-  if (!$fh) return;
-  flock($fh, LOCK_EX);
-  ftruncate($fh, 0);
-  fwrite($fh, $json);
-  fflush($fh);
-  flock($fh, LOCK_UN);
-  fclose($fh);
-  @rename($tmp, $DATA_PATH);
+function saveStore($st) {
+    global $DATA_PATH;
+    $out = '';
+    foreach ($st['views'] as $k => $n) $out .= 'V' . "\t" . $k . "\t" . (int)$n . "\n";
+    foreach ($st['dls'] as $k => $n) $out .= 'D' . "\t" . $k . "\t" . (int)$n . "\n";
+    foreach ($st['marks'] as $k => $ts) {
+        $m = explode("\x01", $k);
+        if (count($m) !== 3) continue;
+        $out .= 'M' . "\t" . $m[0] . "\t" . $m[1] . "\t" . $m[2] . "\t" . (int)$ts . "\n";
+    }
+    $out .= 'S' . "\t" . (int)$st['started'] . "\n";
+    $tmp = $DATA_PATH . '.tmp';
+    $fh = @fopen($tmp, 'w');
+    if (!$fh) return;
+    @flock($fh, LOCK_EX);
+    @fwrite($fh, $out);
+    @fflush($fh);
+    @flock($fh, LOCK_UN);
+    @fclose($fh);
+    @rename($tmp, $DATA_PATH);
 }
 
 $reObj = '[a-z0-9][a-z0-9_-]{0,47}';
 
 if ($act === 'v' || $act === 'd') {
-  $obj = clampKey((string)($_GET['obj'] ?? 'x'), $reObj);
-  // open file with exclusive lock to avoid lost updates
-  $lockFp = fopen($DATA_PATH . '.lock', 'c');
-  if ($lockFp) flock($lockFp, LOCK_EX);
-  $st = loadStats();
-  $now = time();
-  if ($act === 'v') {
-    if (!isset($st['views'][$obj])) $st['views'][$obj] = ['n' => 0, 'last' => []];
-    $last = (array)($st['views'][$obj]['last'] ?? []);
-    $ts = (int)($last[$visitKey] ?? 0);
-    if ($now - $ts >= $VIEW_WINDOW) {
-      $st['views'][$obj]['n'] = (int)$st['views'][$obj]['n'] + 1;
-      $last[$visitKey] = $now;
-      // purge staré klíče (> 24 h) aby soubor rostl pomalu
-      foreach ($last as $k => $t) if ($now - (int)$t > 86400) unset($last[$k]);
-      $st['views'][$obj]['last'] = $last;
-      if ($st['meta']['started'] === null) $st['meta']['started'] = $now;
+    $obj = clampKey(empty($_GET['obj']) ? 'x' : strval($_GET['obj']), $reObj, 'x');
+    $lockFh = @fopen($DATA_PATH . '.lock', 'w');
+    if ($lockFh) @flock($lockFh, LOCK_EX);
+    $st = loadStore();
+    $now = time();
+    if ($act === 'v') {
+        $mkey = storeKey('v', $visitKey, $obj);
+        $lastTs = isset($st['marks'][$mkey]) ? (int)$st['marks'][$mkey] : 0;
+        if ($now - $lastTs >= $VIEW_WINDOW) {
+            if (!isset($st['views'][$obj])) $st['views'][$obj] = 0;
+            $st['views'][$obj] = (int)$st['views'][$obj] + 1;
+            $st['marks'][$mkey] = $now;
+            if ($st['started'] === 0) $st['started'] = $now;
+        }
+        $n = isset($st['views'][$obj]) ? (int)$st['views'][$obj] : 0;
+    } else {
+        $piece = clampKey(empty($_GET['piece']) ? 'x' : strval($_GET['piece']), '[a-z0-9_-]{1,24}', 'x');
+        $cfg = clampKey(empty($_GET['cfg']) ? 'x' : strval($_GET['cfg']), '[a-z0-9|=\-._:]{0,160}', 'x');
+        $key = $obj . '|' . $piece . '|' . $cfg;
+        if ($key !== 'x|x|x') {
+            $mkey = storeKey('d', $visitKey, $key);
+            $lastTs = isset($st['marks'][$mkey]) ? (int)$st['marks'][$mkey] : 0;
+            if ($now - $lastTs >= $DL_WINDOW) {
+                if (!isset($st['dls'][$key])) $st['dls'][$key] = 0;
+                $st['dls'][$key] = (int)$st['dls'][$key] + 1;
+                $st['marks'][$mkey] = $now;
+                if ($st['started'] === 0) $st['started'] = $now;
+            }
+            $n = isset($st['dls'][$key]) ? (int)$st['dls'][$key] : 0;
+        } else { $n = 0; }
     }
-    $n = (int)$st['views'][$obj]['n'];
-  } else {
-    $piece = clampKey((string)($_GET['piece'] ?? 'x'), '[a-z0-9_-]{1,24}');
-    $cfg = clampKey((string)($_GET['cfg'] ?? 'x'), '[a-z0-9|=\\-._:]{0,160}');
-    $key = $obj . '|' . $piece . '|' . $cfg;
-    if ($key !== 'x|x|x') {
-      if (!isset($st['dls'][$key])) $st['dls'][$key] = ['n' => 0, 'last' => []];
-      $last = (array)($st['dls'][$key]['last'] ?? []);
-      $ts = (int)($last[$visitKey] ?? 0);
-      if ($now - $ts >= $DL_WINDOW) {
-        $st['dls'][$key]['n'] = (int)$st['dls'][$key]['n'] + 1;
-        $last[$visitKey] = $now;
-        foreach ($last as $k => $t) if ($now - (int)$t > 86400) unset($last[$k]);
-        $st['dls'][$key]['last'] = $last;
-        if ($st['meta']['started'] === null) $st['meta']['started'] = $now;
-      }
-      $n = (int)$st['dls'][$key]['n'];
-    } else { $n = 0; }
-  }
-  saveStats($st);
-  if ($lockFp) { flock($lockFp, LOCK_UN); fclose($lockFp); }
-  respond(['ok' => 1, 'n' => $n]);
+    // purge starých dedup značek (> 24 h)
+    $purged = array();
+    foreach ($st['marks'] as $k => $ts) if ($now - (int)$ts <= $MARK_KEEP) $purged[$k] = $ts;
+    $st['marks'] = $purged;
+    saveStore($st);
+    if ($lockFh) { @flock($lockFh, LOCK_UN); @fclose($lockFh); }
+    $r = array('ok' => 1, 'n' => $n);
+    jresp($r);
 }
 
-$st = loadStats();
+$st = loadStore();
 if ($act === 't') {
-  $tv = 0; foreach ($st['views'] as $o) $tv += (int)($o['n'] ?? 0);
-  $td = 0; foreach ($st['dls'] as $e) $td += (int)($e['n'] ?? 0);
-  respond(['ok' => 1, 'views' => $tv, 'dls' => $td, 'started' => $st['meta']['started'] ?? null]);
+    $tv = 0; foreach ($st['views'] as $n) $tv += (int)$n;
+    $td = 0; foreach ($st['dls'] as $n) $td += (int)$n;
+    $r = array('ok' => 1, 'views' => $tv, 'dls' => $td, 'started' => ($st['started'] === 0 ? null : (int)$st['started']));
+    jresp($r);
 }
 
-// act === 's': plný výpis bez IP-hash klíčů 'last'
-$views = [];
-foreach (($st['views'] ?? []) as $obj => $e) $views[(string)$obj] = (int)($e['n'] ?? 0);
-$dls = [];
-foreach (($st['dls'] ?? []) as $key => $e) $dls[(string)$key] = (int)($e['n'] ?? 0);
-respond([
-  'ok' => 1,
-  'started' => $st['meta']['started'] ?? null,
-  'views' => $views,
-  'dls' => $dls,
-  'totals' => [
-    'views' => array_sum($views),
-    'dls' => array_sum($dls),
-    'cards' => count($views),
-    'configs' => count($dls),
-  ],
-]);
+/* act === 's': plný výpis (bez dedup značek) */
+$tv = 0; foreach ($st['views'] as $n) $tv += (int)$n;
+$td = 0; foreach ($st['dls'] as $n) $td += (int)$n;
+$r = array(
+    'ok' => 1,
+    'started' => ($st['started'] === 0 ? null : (int)$st['started']),
+    'views' => $st['views'],
+    'dls' => $st['dls'],
+    'totals' => array('views' => $tv, 'dls' => $td, 'cards' => count($st['views']), 'configs' => count($st['dls'])),
+);
+jresp($r);
