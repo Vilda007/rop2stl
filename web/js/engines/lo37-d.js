@@ -13,7 +13,7 @@ import {
   computeDoorHingeMetrics, addRobustDoorHingeMount, buildGenericArticulatedDoors,
   addPeriscopesGeneric, addGunTableAndMG, addSoldier1938, addGenericBottomStamp,
   fmtM, fmtDual, ptsToPath, svgDefs, dimLineH, dimLineV,
-} from '../mesh/lo-shared.js?v=202612112100';
+} from '../mesh/lo-shared.js?v=202612112300';
 
 export const LO37_D_SWITCHERS = [
   {
@@ -456,8 +456,8 @@ export function buildLO37DModel(spec) {
     if (details.earthMound) { mound = new MeshBuilder(1e-5); addTypeDBevelMound(mound, spec); }
 
     if (details.doorsGrille && spec.doorsRecommended && spec.doors) {
-      addRobustDoorHingeMount(korpM, spec.doors.r238Pivot, spec.doors.metrics, hFloor, hKorpus);
-      addRobustDoorHingeMount(korpM, spec.doors.r239Pivot, spec.doors.metrics, hFloor, hKorpus);
+      addRobustDoorHingeMount(korpC, spec.doors.r238Pivot, spec.doors.metrics, hFloor, hKorpus);
+      addRobustDoorHingeMount(korpC, spec.doors.r239Pivot, spec.doors.metrics, hFloor, hKorpus);
     }
 
     const fKorpC = maybeMirror(korpC);

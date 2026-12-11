@@ -9,7 +9,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
 
 import { SCALE_PRESETS, DEFAULT_OPTIONS } from './geometry/lo37-a.js?v=202612112100';
-import { getEngine } from './engines/registry.js?v=202612112230';
+import { getEngine } from './engines/registry.js?v=202612112300';
 import { meshToBinarySTL, triggerDownload } from './mesh/stl-exporter.js';
 
 const STORAGE_KEY = 'rop2stl_custom_objects_v1';
@@ -898,7 +898,7 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
         const hasStrechaP = Boolean(parts.strecha);
         dlEl.innerHTML = `
           <button class="btn-primary" id="dl-korpus">⬇ Stáhnout 1. DOLNÍ PATRO STL${hasEquipLow && mergeEquipmentInKorpus ? ' (+ vybavení)' : ''}</button>
-          <button class="btn-primary" id="dl-horni">⬇ Stáhnout 2. HORNÍ PATRO STL${hasEquip && mergeEquipmentInKorpus ? ' (+ výzbroj)' : ''}</button>
+          <button class="btn-primary" id="dl-horni">⬇ Stáhnout 2. HORNÍ PATRO STL${hasDoors ? ' (+ panty)' : ''}${hasEquip && mergeEquipmentInKorpus ? ' (+ výzbroj)' : ''}</button>
           ${hasStrechaP ? `<button class="btn-primary btn-amber" id="dl-strecha">⬇ Stáhnout 3. STROPNICI STL${flipRoofForPrint ? ' (vzhůru nohama)' : ''}</button>` : ''}
           ${hasPancir ? `<button class="btn-secondary" id="dl-pancir">⬇ Stáhnout Pancéřové prvky STL (zvony/kopule)</button>` : ''}
           ${hasDoors ? `<button class="btn-secondary" id="dl-doors">⬇ Otočná mříž R238 + dveře R239 STL (na plocho)</button>` : ''}
@@ -951,7 +951,7 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
         const podlazi = spec.opts.podlazi || 'vse';
         const podKorpusLabel = podlazi === 'dolni' ? '⬇ Stáhnout Dolní patro STL (čepy nahoře)'
           : podlazi === 'horni' ? '⬇ Stáhnout Bojové patro STL (sazebníky dole)'
-          : `⬇ Stáhnout Korpus STL${hasEquip && mergeEquipmentInKorpus ? ' (+ vybavení)' : ''}`;
+          : `⬇ Stáhnout Korpus STL${hasDoors ? ' (+ panty)' : ''}${hasEquip && mergeEquipmentInKorpus ? ' (+ vybavení)' : ''}`;
         dlEl.innerHTML = `
           <button class="btn-primary" id="dl-korpus">${podKorpusLabel}</button>
           ${hasStrechaP ? `<button class="btn-primary btn-amber" id="dl-strecha">⬇ Stáhnout Střecha STL${flipRoofForPrint ? ' (vzhůru nohama)' : ''}</button>` : ''}

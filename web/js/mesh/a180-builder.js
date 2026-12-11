@@ -20,7 +20,7 @@ import {
 import { addBottomCapWithStamp } from '../geometry/bottom-stamp.js';
 import {
   computeDoorHingeMetrics, addRobustDoorHingeMount, buildGenericArticulatedDoors,
-} from './lo-shared.js?v=202612112100';
+} from './lo-shared.js?v=202612112300';
 
 function lomenyExcludePred(spec) {
   const sl = spec.variant && spec.variant.slope;
@@ -1805,11 +1805,11 @@ export function buildKorpusGroups(spec) {
   // Flush dark-gray exterior exhaust vents on BOTH rear beveled walls!
   addFlushExteriorExhaustVents(metal, spec);
 
-  // Robust roof-locked lift-and-drop hinge mounts (spodní pouzdro na soklu + horní průchozí objímka s 45° náběhem)!
-  if (details.doorsGrille && spec.doors) {
+  // Robust roof-locked lift-and-drop hinge mounts built directly into the CONCRETE korpus jambs!
+  if (details.doorsGrille && spec.doorsRecommended && spec.doors) {
     const hMetrics = computeDoorHingeMetrics(spec.mmPerM);
-    addRobustDoorHingeMount(metal, spec.doors.r238Pivot, hMetrics, hFloor, hKorpus);
-    addRobustDoorHingeMount(metal, spec.doors.r239Pivot, hMetrics, hFloor, hKorpus);
+    addRobustDoorHingeMount(concrete, spec.doors.r238Pivot, hMetrics, hFloor, hKorpus);
+    addRobustDoorHingeMount(concrete, spec.doors.r239Pivot, hMetrics, hFloor, hKorpus);
   }
 
   return { concrete, metal };
@@ -2097,7 +2097,7 @@ export function buildA180Model(spec) {
       };
     }
 
-    if (spec.opts.details.doorsGrille) {
+    if (spec.opts.details.doorsGrille && spec.doorsRecommended && spec.doors) {
       const d = buildArticulatedDoors(spec);
       if (isLom) {
         d.assembled = transformMeshLomeny(d.assembled, sl, 'full');
