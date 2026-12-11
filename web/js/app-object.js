@@ -731,7 +731,7 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
           : `⬇ Stáhnout Korpus STL${hasEquip && mergeEquipmentInKorpus ? ' (+ vybavení)' : ''}`;
         dlEl.innerHTML = `
           <button class="btn-primary" id="dl-korpus">${podKorpusLabel}</button>
-          ${hasStrechaP ? `<button class="btn-primary btn-amber" id="dl-strecha">⬇ Stáhnout Střecha STL${flipRoofForPrint ? ' (vzhůru nohama)' : ''}</button>` : ''}
+          ${hasStrechaP ? `<button class="btn-primary btn-amber" id="dl-strecha">⬇ Stáhnout ${podlazi === 'dolni' ? 'Stropnice dolního patra (oddělávací)' : 'Střecha'} STL${flipRoofForPrint && podlazi !== 'dolni' ? ' (vzhůru nohama)' : ''}</button>` : ''}
           ${hasDoors ? `<button class="btn-secondary" id="dl-doors">⬇ Otočná mříž R238 + dveře R239 STL (na plocho)</button>` : ''}
           ${hasEquip ? `<button class="btn-secondary" id="dl-equip">⬇ Vybavení zvlášť STL</button>` : ''}
           ${hasGrass ? `<button class="btn-secondary" id="dl-grass">⬇ Zához / tráva STL</button>` : ''}
