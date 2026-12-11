@@ -57,11 +57,14 @@ Měřítko: lišta 0–500–1000 mm.
 4. Široká střílna = „funkcionalistický okenní pás" — dobré pozorování, ale zranitelnost palbou z protějšího břehu; pytlová krytí; **na parapetu střílny je ozub** (stabilizace pytlových zábran).
 5. **Nadpraží střílny je tvarováno ve spádu** → na vnějším líci vzniká okapní hrana (detail k dalším zkoumáním).
 
-## Vazba na model C-180 v katalogu (lo37-c engine)
+## Vazba na model C-180 v katalogu (`lo37-atyp.js` — IMPLEMENTOVÁNO 11.12.2026)
 
-Aktuální generátor (`web/js/mesh/lo-shared.js`, `web/js/engines/lo37-c.js`):
+Model **C-180** v [`web/js/engines/lo37-atyp.js`](../../../web/js/engines/lo37-atyp.js) byl kompletně přestavěn dle všech 7 podkladových výkresů a fotografií (`c180-tk-01..07.png`):
+- **D-půdorys:** půlkruh `R = 1,75 m` (`3,50 × 3,00 × 2,80 m`, stěny `0,40 m`, interiér `R = 1,35 m / 2,70 × 2,20 m`), přímý zadní vchod `0,70 × 1,42 m` bez krycí zídky, bez periskopů a bez dalších otvorů ve stěnách.
+- **Plynulá 180° půlkruhová štěrbinová střílna (bez sloupků):** vnitřní výška `310 mm` (`z = 1,59..1,90 m`), spádované nadpraží s venkovní okapní hranou (`z = 1,84 m`, venkovní štěrbina `290 mm`), parapet s ozubem (`+340 mm` nad prkny, venkovní odskok `40 mm`).
+- **Vykonzolovaná půlkruhová střelecká rampa (`800 mm`, `rWell = 0,55..1,35 m`)** se zkoseným spodním náběhem a **18 segmentovými prkny (`50 mm`, `zTableTop = 1,25 m`)**.
+- **TK vz. 7/24 (Schwarzlose)** na polní trojnožce ve **STŘEDNÍ palebné výšce `450 mm`** (`zFireAxis = 1,70 m`) procházející středem štěrbiny.
+- **2dílný rozstřel (`interior`):** `korpus` (`0..1,90 m`) + oddělávací stropnice s vykonzolovaným 180° nadpražím (`strecha`, `1,84/1,90..2,80 m`) s obrubou střechy (`obruba`), 100 % vodotěsné i v režimech `exterior`, `LEGO`, `tráva` a `Legalizuj!`.
+- **QA ověření (`tools/qa-lo-all.mjs`):** 5-úhlový 3D ray-cast (`-75°`, `-45°`, `0°`, `+45°`, `+75°`) skrz nepřerušovanou 180° štěrbinu + kontrola nadpraží a parapetu.
 
-- stolek `zTable = hFloor + 0.90`; osa kulometu default `hFloor + 1.30` (tj. **+0,40 m nad stolek**), u C se posílá `embrasure.z`.
-- Material říká: TK ve střední = palebná výška **~0,45 m** nad stolek → rozdíl oproti engine ~0,05 m — v rámci [≈] tolerance; **změny geometrie NEHODNOTÍM, čekám na Vildův pokyn** (stojí za zvážení: palebné výšky 3 poloh jako volba na kartě C-180).
-
-Zapsáno 11.12.2026, Klepeto.
+Aktualizováno 11.12.2026.

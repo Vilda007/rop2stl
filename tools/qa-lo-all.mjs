@@ -206,7 +206,6 @@ function countVerticalHits(mesh, px, py) {
     ['LO37-D2', () => { const s = computeLO37DSpec({ side: 'D2', provedeni: 'N', mode: 'exterior', details: { grassMound: true, periscopes: true } }); const r = buildLO37DModel(s); return { grass: r.parts.grass, pts: s.periscopes.map(p => [-p.x, p.y]) }; }],
     ['LO37-E', () => { const s = computeLO37ESpec({ provedeni: 'N', mode: 'exterior', details: { grassMound: true, periscopes: true } }); const r = buildLO37EModel(s); return { grass: r.parts.grass, pts: s.periscopes.map(p => [p.x, p.y]) }; }],
     ['ATYP-A-sikmy', () => { const s = computeLO37AtypSpec({ atypType: 'A-sikmy', provedeni: 'N', mode: 'exterior', details: { grassMound: true, periscopes: true } }); const r = buildLO37AtypModel(s); return { grass: r.parts.grass, pts: s.periscopes.map(p => [p.x, p.y]) }; }],
-    ['ATYP-C-180', () => { const s = computeLO37AtypSpec({ atypType: 'C-180', mode: 'exterior', details: { grassMound: true, periscopes: true } }); const r = buildLO37AtypModel(s); return { grass: r.parts.grass, pts: s.periscopes.map(p => [p.x, p.y]) }; }],
     ['ATYP-K-poz', () => { const s = computeLO37AtypSpec({ atypType: 'K-pozorovatelna', mode: 'exterior', details: { grassMound: true, periscopes: true } }); const r = buildLO37AtypModel(s); return { grass: r.parts.grass, pts: s.periscopes.map(p => [p.x, p.y]) }; }],
     ['TO-SRUB', () => { const s = computeTOSrubSpec({ layout: 'oboustranny', odolnost: 'II', zvony: '2z1k', mode: 'exterior', details: { grassMound: true, periscopes: true } }); const r = buildTOSrubModel(s); return { grass: r.parts.grass, pts: [...s.bells.map(b => [b.x, b.y]), [-2.40, s.coords.yRearIn + 0.95], [2.40, s.coords.yRearIn + 0.95]] }; }],
     ['TO-TVRZ-vez-ro', () => { const s = computeTOTvrzSpec({ tvrzObject: 'vez-ro', mode: 'exterior', details: { grassMound: true, periscopes: true } }); const r = buildTOTvrzModel(s); return { grass: r.parts.grass, pts: [[0, s.coords.wellY], [s.coords.bellPos.x, s.coords.bellPos.y], [-4.80, -12.20]] }; }],
@@ -224,6 +223,57 @@ function countVerticalHits(mesh, px, py) {
       fails++;
       console.log(`FAIL ${label} tráva s otvory: wt=${qa.watertight} (bnd=${qa.boundaryEdges}, nm=${qa.nonManifoldEdges}), uzavřených=${bad.length}/${pts.length}`);
     }
+  }
+}
+
+// 9. C-180: 3D ray-cast nepřerušované 180° půlkruhové štěrbinové střílny (-75°..+75°) + kontrola nadpraží a parapetu
+{
+  const countRayHits = (mesh, orig, dir) => {
+    let hits = 0;
+    const EPS = 1e-9;
+    for (const [ia, ib, ic] of mesh.faces) {
+      const a = mesh.verts[ia], b = mesh.verts[ib], c = mesh.verts[ic];
+      const e1x = b[0] - a[0], e1y = b[1] - a[1], e1z = b[2] - a[2];
+      const e2x = c[0] - a[0], e2y = c[1] - a[1], e2z = c[2] - a[2];
+      const px = dir[1] * e2z - dir[2] * e2y;
+      const py = dir[2] * e2x - dir[0] * e2z;
+      const pz = dir[0] * e2y - dir[1] * e2x;
+      const det = e1x * px + e1y * py + e1z * pz;
+      if (Math.abs(det) < EPS) continue;
+      const inv = 1 / det;
+      const tx = orig[0] - a[0], ty = orig[1] - a[1], tz = orig[2] - a[2];
+      const u = (tx * px + ty * py + tz * pz) * inv;
+      if (u < 0 || u > 1) continue;
+      const qx = ty * e1z - tz * e1y;
+      const qy = tz * e1x - tx * e1z;
+      const qz = tx * e1y - ty * e1x;
+      const v = (dir[0] * qx + dir[1] * qy + dir[2] * qz) * inv;
+      if (v < 0 || u + v > 1) continue;
+      const t = (e2x * qx + e2y * qy + e2z * qz) * inv;
+      if (t > 0.05) hits++;
+    }
+    return hits;
+  };
+  const sC = computeLO37AtypSpec({ atypType: 'C-180', mode: 'exterior', details: { grassMound: true, roofCurb: true } });
+  const rC = buildLO37AtypModel(sC);
+  const yc = sC.coords.yCenter;
+  const zFire = sC.dimsM.zFireAxis; // 1.70 m (střed 180° štěrbiny 1.59..1.84/1.90 m!)
+  const slitAngles = [-75, -45, 0, +45, +75];
+  let slitBad = 0;
+  for (const deg of slitAngles) {
+    const rad = ((90 - deg) * Math.PI) / 180;
+    const dir = [Math.cos(rad), Math.sin(rad), 0];
+    const hOpen = countRayHits(rC.parts.exterior.mesh, [0, yc, zFire], dir);
+    const hVisor = countRayHits(rC.parts.exterior.mesh, [0, yc, 2.10], dir);
+    const hParapet = countRayHits(rC.parts.exterior.mesh, [0, yc, 1.40], dir);
+    if (hOpen !== 0 || hVisor < 2 || hParapet < 2) slitBad++;
+  }
+  total++;
+  if (slitBad === 0 && rC.parts.grass.qa.watertight) {
+    console.log(`  ✓ ATYP-C-180 půlkruhová 180° štěrbinová střílna: všech ${slitAngles.length} azimutů (-75°..+75°) volně průstřelných (0 zásahů), nadpraží i parapet plné, tráva vodotěsná`);
+  } else {
+    fails++;
+    console.log(`FAIL ATYP-C-180 180° štěrbinová střílna: slitBad=${slitBad}/${slitAngles.length}, grassWT=${rC.parts.grass.qa.watertight}`);
   }
 }
 
