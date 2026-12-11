@@ -13,7 +13,7 @@ import {
   addRoofGrassCap, addSoldier1938, addGenericBottomStamp,
   fmtM, fmtDual, ptsToPath, svgDefs, dimLineH, dimLineV,
 } from '../mesh/lo-shared.js?v=202612111520';
-import { addArmoredBellOrCupola, addWallWithMultiOpenings } from './to-srub.js?v=202612111030';
+import { addArmoredBellOrCupola, addWallWithMultiOpenings } from './to-srub.js?v=202612111700';
 
 export const TO_TVRZ_SWITCHERS = [
   {
@@ -323,71 +323,100 @@ export function computeTOTvrzSpec(rawOpts = {}) {
     };
   }
 
-  // --- Branch 3: Tvrzový dělostřelecký srub (3× 10cm houfnice vz. 38 · odolnost IV) ---
+  // --- Branch 3: Tvrzový dělostřelecký srub (3× 10cm houfnice vz. 38 · pilovitá stěna dle T-S 77 / MJ-S 13a · odolnost IV) ---
   if (tvrzObject === 'del-srub') {
-    const tFront = 3.50, tFire = 2.20, tSide = 2.60, tRear = 2.00;
+    const tFront = 3.50, tFire = 2.20, tSide = 2.60, tRear = 2.20;
     const hFloor = 1.65, hInt = 2.75, hRoof = 3.50;
     const hKorpus = hFloor + hInt; // 4.40 m
     const hTotal  = hKorpus + hRoof; // 7.90 m
-    const rRoof   = 0.42;
-    const overhangD = 1.60, ditchD = 2.10;
+    const rRoof   = 0.36;
+    const overhangD = 1.70, ditchD = 2.20;
 
-    // Massive 36.0 m wide fortress artillery casemate firing toward +Y (flanking the fortress front)
-    // with massive angled enemy-facing left flank wall (x = -18.0 .. -14.5) and 3 howitzer bays along y = 0!
+    // Autentický pilovitý (stupňovitý) půdorys dle T-S 77 Stachelberg & MJ-S 13a:
+    //   - Levé čelní ucho (x = -18..-5.5) kryje celý objekt od nepřítele a nese levý zvon Zlk
+    //   - 3 stupňovitě zalomené dělové střílny (1.D, 2.D, 3.D) s úhlem palby +26,6° od +Y (normála [0.447, 0.894])
+    //   - Pravý zvonový bastion (x = +10.5..+18) s druhým zvonem Zlk + krycí střílnou LK do příkopu
     const xLeft = -18.00, xRight = +18.00;
-    const yFire = 0.00, yRear = -13.20;
+    const yFire = 0.40, yRear = -13.20;
     const wBody = xRight - xLeft; // 36.0 m
-    const dTotal = -yRear;        // 13.2 m
+    const dTotal = yFire - yRear; // 13.6 m
 
     const rawOuter = ensureCCW([
-      [xLeft + 1.80,  yRear],
-      [xRight - 1.80, yRear],
-      [xRight,        yRear + 1.80],
-      [xRight,        yFire - 1.80],
-      [xRight - 1.80, yFire],
-      [xLeft + 2.40,  yFire],
-      [xLeft,         yFire - 2.40],
-      [xLeft,         yRear + 1.80],
+      [xLeft + 2.00,  yRear],
+      [xRight - 2.00, yRear],
+      [xRight,        yRear + 2.00],
+      [xRight,        -3.20],
+      [+15.60,        -1.60],
+      [+10.50,        -1.60],  // začátek 3.D pilovité střílny
+      [+6.50,         +0.40],  // konec 3.D (len 4.47 m, normála [+0.447, +0.894])
+      [+4.50,         -1.60],  // odskok 3.D -> 2.D (len 2.83 m)
+      [+0.50,         +0.40],  // konec 2.D (len 4.47 m)
+      [-1.50,         -1.60],  // odskok 2.D -> 1.D (len 2.83 m)
+      [-5.50,         +0.40],  // konec 1.D (len 4.47 m)
+      [-15.50,        +0.40],  // čelní ochranné ucho
+      [xLeft,         -2.10],
+      [xLeft,         yRear + 2.00],
     ]);
-    const cornerRadii = rawOuter.map(() => 0.24);
+    const cornerRadii = rawOuter.map(() => 0.22);
     const outerRing = roundPolygonCorners(rawOuter, cornerRadii, 2);
 
-    const xInL = xLeft + tFront;
-    const xInR = xRight - tSide;
-    const yInF = yFire - tFire;
-    const yInR = yRear + tRear;
+    // Vnitřní půdorys přesně kopíruje pilovité čelo (stěna tFire = 2,20 m kolmo na každou ze 3 dělových střílen!)
+    const nxF = 2.0 / Math.hypot(4.0, 2.0); // 0.4472136
+    const nyF = 4.0 / Math.hypot(4.0, 2.0); // 0.8944272
+    const offIn = (p) => [p[0] - nxF * tFire, p[1] - nyF * tFire];
+    const xInL = xLeft + tFront;  // -14.50
+    const xInR = xRight - tSide;  // +15.40
+    const yInR = yRear + tRear;   // -11.00
+    const yInF = -2.80;
+
+    // 3 dělové střílny (1.D, 2.D, 3.D) přesně uprostřed každé pilovité plochy, kolmo k ploše!
+    const zEmbr = hFloor + 1.48;
+    const baySpecs = [
+      { id: '1.D', a: [-1.50, -1.60], b: [-5.50, +0.40] },
+      { id: '2.D', a: [+4.50, -1.60], b: [+0.50, +0.40] },
+      { id: '3.D', a: [+10.50, -1.60], b: [+6.50, +0.40] },
+    ];
+    // Vnitřní místnost má 3 rovnoběžné vnitřní pilovité stěny přesně o tFire za každou venkovní plochou!
     const roomPolyCCW = ensureCCW([
-      [xInL, yInR],
-      [xInR, yInR],
-      [xInR, yInF],
-      [xInL, yInF],
+      [xInL,  yInR],
+      [xInR,  yInR],
+      [xInR,  -4.60],
+      offIn([+10.50, -1.60]),
+      offIn([+6.50,  +0.40]),
+      offIn([+4.50,  -1.60]),
+      offIn([+0.50,  +0.40]),
+      offIn([-1.50,  -1.60]),
+      offIn([-5.50,  +0.40]),
+      [xInL,  -2.20],
     ]);
 
-    // 3 massive 10cm howitzer embrasures spaced cleanly along the +Y firing wall!
-    const zEmbr = hFloor + 1.48;
-    const bayXs = [-8.50, +0.50, +9.50];
-    const embrasures = bayXs.map((bx, idx) => ({
-      id: `H${idx + 1}`,
-      outXY: [bx, yFire],
-      inXY:  [bx, yInF],
-      fireDir: [0, +1],
-      z: zEmbr,
-      wallT: tFire,
-      concreteOuterW: 2.35,
-      concreteOuterH: 1.48,
-      innerW: 1.80,
-      innerH: 1.18,
-      steps: [
-        { d: 0.00, w: 2.20, h: 1.36 },
-        { d: 0.45, w: 1.75, h: 1.06 },
-        { d: 0.95, w: 1.30, h: 0.78 },
-        { d: 1.50, w: 0.88, h: 0.56 },
-      ],
-    }));
+    const embrasures = baySpecs.map((bs) => {
+      const mx = (bs.a[0] + bs.b[0]) / 2, my = (bs.a[1] + bs.b[1]) / 2;
+      const inPt = offIn([mx, my]);
+      return {
+        id: bs.id,
+        outXY: [mx, my],
+        inXY:  inPt,
+        fireDir: [nxF, nyF],
+        z: zEmbr,
+        wallT: tFire,
+        concreteOuterW: 2.25,
+        concreteOuterH: 1.46,
+        innerW: 1.72,
+        innerH: 1.16,
+        steps: [
+          { d: 0.00, w: 2.12, h: 1.34 },
+          { d: 0.45, w: 1.68, h: 1.04 },
+          { d: 0.95, w: 1.24, h: 0.76 },
+          { d: 1.50, w: 0.84, h: 0.54 },
+        ],
+      };
+    });
+    const bayXs = embrasures.map(e => e.inXY[0]);
 
     const bells = [
-      { kind: 'AJ/N', x: -12.80, y: -6.80, rOuter: 1.08, hExposed: 1.05 },
-      { kind: 'AJ/N', x: +13.20, y: -6.80, rOuter: 1.08, hExposed: 1.05 },
+      { kind: 'Zlk (AJ/N)', x: -13.20, y: -5.40, rOuter: 1.08, hExposed: 1.05 },
+      { kind: 'Zlk (AJ/N)', x: +14.00, y: -6.20, rOuter: 1.08, hExposed: 1.05 },
     ];
 
     const pins = {
@@ -396,10 +425,10 @@ export function computeTOTvrzSpec(rawOpts = {}) {
       clearR: 0.30 / mmPerM,
       clearH: 0.35 / mmPerM,
       list: [
-        { x: -13.0, y: yRear + 1.00 },
-        { x: +13.0, y: yRear + 1.00 },
-        { x: -13.0, y: yFire - 1.10 },
-        { x: +13.0, y: yFire - 1.10 },
+        { x: -13.0, y: yRear + 1.10 },
+        { x: +13.0, y: yRear + 1.10 },
+        { x: -12.0, y: -0.90 },
+        { x: +13.2, y: -3.20 },
       ],
     };
 
@@ -407,7 +436,7 @@ export function computeTOTvrzSpec(rawOpts = {}) {
       id: 'to-tvrze-zvony',
       engine: 'to-tvrz',
       tvrzObject,
-      name: 'TO — Tvrzový dělostřelecký srub (3× 10cm houfnice · odolnost IV)',
+      name: 'TO — Tvrzový dělostřelecký srub (3× 10cm houfnice · T-S 77 · odolnost IV)',
       scaleDenom, mmPerM,
       opts: { mode, scaleDenom, tvrzObject, provedeni: 'IV', details, equipment, lego: !!rawOpts.lego },
       dimsM: {
@@ -430,13 +459,13 @@ export function computeTOTvrzSpec(rawOpts = {}) {
     };
   }
 
-  // --- Branch 4: Vchodový objekt dělostřelecké tvrze (typ Bouda K-S 22a Krok) ---
+  // --- Branch 4: Vchodový objekt dělostřelecké tvrze (typ Bouda K-S 22a Krok / Stachelberg T-S 80a) ---
   const tFront = 2.50, tSide = 2.00, tRear = 2.00;
-  const hFloor = 0.65, hInt = 3.85, hRoof = 2.80; // Tall 3.85 m hall for truck portal (3.70 × 3.55 m!)
+  const hFloor = 0.65, hInt = 3.85, hRoof = 2.80; // Tall 3.85 m hall for truck portal (3.70 × 3.45 m!)
   const hKorpus = hFloor + hInt; // 4.50 m
   const hTotal  = hKorpus + hRoof; // 7.30 m
   const rRoof   = 0.38;
-  const halfW = 10.60, wBody = halfW * 2; // 21.20 m
+  const halfW = 10.80, wBody = halfW * 2; // 21.60 m
   const yPortal = 0.00, yRear = -13.60;
   const dTotal = -yRear; // 13.60 m
 
@@ -464,22 +493,22 @@ export function computeTOTvrzSpec(rawOpts = {}) {
     [xInL, yInF],
   ]);
 
-  // Truck portal centered at x = -1.60 (3.70 m wide × 3.50 m tall per data/to-dims.json!)
+  // Vjezd pro nákladní auta (3,70 × 3,45 m) + vedlejší pěší vchod (0,95 × 2,05 m) + 2 obranné střílny (L1 + LK)
   const portalX = -1.60, portalW = 3.70, portalH = 3.45, portalSillZ = hFloor + 0.04;
-  // Close-defense embrasure (L1/TK covering entrance road) + infantry side doorway on right (+X)
+  const pedX = +2.10, pedW = 0.96, pedH = 2.05, pedSillZ = hFloor + 0.06;
   const embrasures = [
     {
-      id: 'Obrana-1', outXY: [+5.40, yPortal], inXY: [+5.40, yInF], fireDir: [0, +1],
-      z: hFloor + 1.55, wallT: tFront, concreteOuterW: 1.45, concreteOuterH: 1.00, innerW: 1.05, innerH: 0.78,
+      id: 'L1-obrana', outXY: [+6.20, yPortal], inXY: [+6.20, yInF], fireDir: [0, +1],
+      z: hFloor + 1.55, wallT: tFront, concreteOuterW: 1.48, concreteOuterH: 1.04, innerW: 1.08, innerH: 0.80,
       steps: [
-        { d: 0.00, w: 1.35, h: 0.90 },
-        { d: 0.45, w: 1.00, h: 0.68 },
-        { d: 0.95, w: 0.68, h: 0.48 },
-        { d: 1.55, w: 0.40, h: 0.30 },
+        { d: 0.00, w: 1.38, h: 0.94 },
+        { d: 0.45, w: 1.02, h: 0.70 },
+        { d: 0.95, w: 0.70, h: 0.50 },
+        { d: 1.55, w: 0.42, h: 0.32 },
       ],
     },
     {
-      id: 'Obrana-2', outXY: [-6.80, yPortal], inXY: [-6.80, yInF], fireDir: [0, +1],
+      id: 'LK-obrana', outXY: [-6.80, yPortal], inXY: [-6.80, yInF], fireDir: [0, +1],
       z: hFloor + 1.55, wallT: tFront, concreteOuterW: 1.05, concreteOuterH: 0.78, innerW: 0.76, innerH: 0.58,
       steps: [
         { d: 0.00, w: 0.96, h: 0.68 },
@@ -489,8 +518,10 @@ export function computeTOTvrzSpec(rawOpts = {}) {
       ],
     },
   ];
+  // 2 pancéřové zvony Zlk (AJ/N) po stranách vjezdového portálu (dle T-S 80a / Bouda K-S 22a)
   const bells = [
-    { kind: 'AJ/N', x: +5.60, y: -5.80, rOuter: 1.06, hExposed: 1.04 },
+    { kind: 'Zlk (AJ/N)', x: -6.80, y: -4.80, rOuter: 1.06, hExposed: 1.04 },
+    { kind: 'Zlk (AJ/N)', x: +6.80, y: -4.80, rOuter: 1.06, hExposed: 1.04 },
   ];
   const pins = {
     r: Math.min(0.28, Math.max(0.16, 1.4 / mmPerM)),
@@ -509,7 +540,7 @@ export function computeTOTvrzSpec(rawOpts = {}) {
     id: 'to-tvrze-zvony',
     engine: 'to-tvrz',
     tvrzObject,
-    name: 'TO — Vchodový objekt dělostřelecké tvrze (K-S 22a Krok)',
+    name: 'TO — Vchodový objekt dělostřelecké tvrze (K-S 22a Krok / T-S 80a)',
     scaleDenom, mmPerM,
     opts: { mode, scaleDenom, tvrzObject, provedeni: 'IV', details, equipment, lego: !!rawOpts.lego },
     dimsM: {
@@ -525,7 +556,7 @@ export function computeTOTvrzSpec(rawOpts = {}) {
       hKorpus: +(hKorpus * mmPerM).toFixed(1), hTotal: +(hTotal * mmPerM).toFixed(1),
       doorOuterW: +(portalW * mmPerM).toFixed(1), doorOuterH: +(portalH * mmPerM).toFixed(1),
     },
-    coords: { halfW, yPortal, yRear, xInL, xInR, yInF, yInR, portalX, portalW, portalH, portalSillZ },
+    coords: { halfW, yPortal, yRear, xInL, xInR, yInF, yInR, portalX, portalW, portalH, portalSillZ, pedX, pedW, pedH, pedSillZ },
     rawOuter, cornerRadii, outerRing, roomPolyCCW, embrasures, bells, pins,
     warnings: [], doorsRecommended: false, frontHeroCamera: true,
     variant: { id: 'Vchodovy-IV', angleDeg: 180 },
@@ -806,9 +837,10 @@ function buildDelSrubModel(spec) {
   const parts = {};
 
   const addContinuousDiamondDitch = (concreteMb) => {
-    const x0 = xLeft + 2.60, x1 = xRight - 2.00;
-    const y0 = yFire - 0.12, y1 = yFire + ditchD;
-    const lipT = 0.42, hLip = hFloor - 0.16;
+    // Souvislý diamantový příkop přímo pod všemi 3 pilovitými střílnami 1.D–3.D (dle T-S 77)
+    const x0 = -6.20, x1 = +11.60;
+    const y0 = -1.70, y1 = yFire + ditchD;
+    const lipT = 0.44, hLip = hFloor - 0.16;
     concreteMb.addBox(x0, y0, 0, x1, y1, 0.36);
     concreteMb.addBox(x0 + 0.01, y1 - lipT, 0.32, x1 - 0.01, y1 - 0.005, hLip);
     concreteMb.addBox(x0 + 0.005, y0 + 0.01, 0.32, x0 + lipT, y1 - 0.012, hLip - 0.006);
@@ -816,7 +848,8 @@ function buildDelSrubModel(spec) {
   };
 
   const addRoofOverhangAndBells = (concreteMb, metalMb) => {
-    addFrontKrakorecY(concreteMb, xLeft + 2.55, xRight - 1.95, yFire, +1, hKorpus, hTotal, overhangD);
+    // Souvislý mohutný železobetonový krakorec kryjící všechny 3 pilovité střílny shora
+    addFrontKrakorecY(concreteMb, -14.80, +14.80, yFire - 1.55, +1, hKorpus, hTotal, overhangD + 1.55);
     for (const b of bells) {
       addArmoredBellOrCupola(metalMb, concreteMb, b.x, b.y, hTotal, { isCupola: false, rOuter: b.rOuter, hExposed: b.hExposed });
     }
@@ -907,9 +940,9 @@ function buildDelSrubModel(spec) {
     for (let i = 0; i < outer.length; i++) addWallWithMultiOpenings(korpC, outer[i], outer[(i + 1) % outer.length], 0, hKorpus, outerOps.get(i));
     for (let i = 0; i < holeRoom.length; i++) addWallWithMultiOpenings(korpC, holeRoom[i], holeRoom[(i + 1) % holeRoom.length], hFloor, hKorpus, roomOps.get(i));
 
-    // Concrete blast partition walls separating the 3 howitzer bays (with rear corridor access!)
-    for (const px of [-4.00, +5.00]) {
-      korpC.addBox(px - 0.32, yInR + 2.80, hFloor - 0.02, px + 0.32, yInF + 0.04, hKorpus - 0.04);
+    // Concrete blast partition walls separating the 3 sawtooth howitzer bays (1.D | 2.D | 3.D) with rear corridor!
+    for (const px of [-1.20, +4.80]) {
+      korpC.addBox(px - 0.30, yInR + 3.00, hFloor - 0.02, px + 0.30, -3.70, hKorpus - 0.04);
     }
     addContinuousDiamondDitch(korpC);
     if (details.roofPins) {
@@ -1001,7 +1034,7 @@ function buildDelSrubModel(spec) {
 function buildVchodovyModel(spec) {
   const { mmPerM, embrasures, bells, pins } = spec;
   const { hFloor, hKorpus, hTotal, rRoof, tFront } = spec.dimsM;
-  const { halfW, yPortal, yInF, yInR, xInL, xInR, portalX, portalW, portalH, portalSillZ } = spec.coords;
+  const { halfW, yPortal, yInF, yInR, xInL, xInR, portalX, portalW, portalH, portalSillZ, pedX, pedW, pedH, pedSillZ } = spec.coords;
   const { details, equipment } = spec.opts;
   const outer = ensureCCW(spec.outerRing);
   const parts = {};
@@ -1032,19 +1065,22 @@ function buildVchodovyModel(spec) {
     const ops = new Map();
     const pushOp = (seg, op) => { if (!seg) return; if (!ops.has(seg.idx)) ops.set(seg.idx, []); ops.get(seg.idx).push(op); };
 
-    // Truck portal opening
-    const segP = findSegmentContaining(outer, portalX, yPortal, 0.12);
-    if (segP) {
-      const du = (portalW / 2) / segP.len;
-      const op = { u0: segP.u - du, u1: segP.u + du, z0: portalSillZ, z1: portalSillZ + portalH };
+    // Truck portal opening + recessed infantry side entrance (pěší vchod dle K-S 22a Krok / T-S 80a)
+    for (const [ox, ow, oh, osill] of [[portalX, portalW, portalH, portalSillZ], [pedX, pedW, pedH, pedSillZ]]) {
+      const segP = findSegmentContaining(outer, ox, yPortal, 0.12);
+      if (!segP) continue;
+      const du = (ow / 2) / segP.len;
+      const op = { u0: segP.u - du, u1: segP.u + du, z0: osill, z1: osill + oh };
       pushOp(segP, op);
       const r0 = openingRingOnSegment(segP.a, segP.b, op.u0, op.u1, op.z0, op.z1);
       const dx = segP.b[0] - segP.a[0], dy = segP.b[1] - segP.a[1];
       const dirU = [dx / segP.len, dy / segP.len], normalIn = [-dy / segP.len, dx / segP.len];
       const cXY = [segP.a[0] + segP.u * dx, segP.a[1] + segP.u * dy];
-      const r1 = centeredRectRing(cXY, dirU, normalIn, tFront * 0.82, portalW, (op.z0 + op.z1) / 2, portalH);
+      const r1 = centeredRectRing(cXY, dirU, normalIn, tFront * 0.82, ow, (op.z0 + op.z1) / 2, oh);
       concrete.addSteppedTunnel([r0, r1], true);
     }
+    // Armored pedestrian door leaf inside side entrance
+    metal.addBox(pedX - pedW / 2 + 0.05, yPortal - 0.85, pedSillZ + 0.04, pedX + pedW / 2 - 0.05, yPortal - 0.65, pedSillZ + pedH - 0.04);
 
     for (const em of embrasures) {
       const seg = findSegmentContaining(outer, em.outXY[0], em.outXY[1], 0.12);
@@ -1091,12 +1127,13 @@ function buildVchodovyModel(spec) {
     const outerOps = new Map(), roomOps = new Map();
     const pushOp = (m, seg, op) => { if (!seg) return; if (!m.has(seg.idx)) m.set(seg.idx, []); m.get(seg.idx).push(op); };
 
-    // Truck portal through front wall
-    const pOut = findSegmentContaining(outer, portalX, yPortal, 0.12);
-    const pIn  = findSegmentContaining(holeRoom, portalX, yInF, 0.12);
-    if (pOut && pIn) {
-      const opOut = { u0: pOut.u - (portalW / 2) / pOut.len, u1: pOut.u + (portalW / 2) / pOut.len, z0: portalSillZ, z1: portalSillZ + portalH };
-      const opIn  = { u0: pIn.u - (portalW / 2) / pIn.len, u1: pIn.u + (portalW / 2) / pIn.len, z0: portalSillZ, z1: portalSillZ + portalH };
+    // Truck portal + infantry side doorway through front wall
+    for (const [ox, ow, oh, osill] of [[portalX, portalW, portalH, portalSillZ], [pedX, pedW, pedH, pedSillZ]]) {
+      const pOut = findSegmentContaining(outer, ox, yPortal, 0.12);
+      const pIn  = findSegmentContaining(holeRoom, ox, yInF, 0.12);
+      if (!pOut || !pIn) continue;
+      const opOut = { u0: pOut.u - (ow / 2) / pOut.len, u1: pOut.u + (ow / 2) / pOut.len, z0: osill, z1: osill + oh };
+      const opIn  = { u0: pIn.u - (ow / 2) / pIn.len, u1: pIn.u + (ow / 2) / pIn.len, z0: osill, z1: osill + oh };
       pushOp(outerOps, pOut, opOut);
       pushOp(roomOps,  pIn,  opIn);
       const rOut = openingRingOnSegment(pOut.a, pOut.b, opOut.u0, opOut.u1, opOut.z0, opOut.z1);
@@ -1132,8 +1169,9 @@ function buildVchodovyModel(spec) {
     for (let i = 0; i < outer.length; i++) addWallWithMultiOpenings(korpC, outer[i], outer[(i + 1) % outer.length], 0, hKorpus, outerOps.get(i));
     for (let i = 0; i < holeRoom.length; i++) addWallWithMultiOpenings(korpC, holeRoom[i], holeRoom[(i + 1) % holeRoom.length], hFloor, hKorpus, roomOps.get(i));
 
-    // Internal unloading platform (překladiště) & blast wall separating guardroom from truck tunnel!
-    korpC.addBox(+1.40, yInR + 0.04, hFloor - 0.02, +2.05, yInF + 0.04, hKorpus - 0.04);
+    // Internal unloading platform (překladiště) & blast wall separating pedestrian vestibule / guardroom from truck tunnel!
+    korpC.addBox(+0.85, yInR + 0.04, hFloor - 0.02, +1.42, yInF + 0.04, hKorpus - 0.04);
+    korpC.addBox(+2.90, yInR + 2.80, hFloor - 0.02, +3.45, yInF + 0.04, hKorpus - 0.04);
     korpC.addBox(xInL + 0.04, yInR + 0.04, hFloor - 0.02, portalX - portalW / 2 - 0.25, yInF - 2.60, hFloor + 1.05); // concrete loading dock
     addPortalWingsAndApron(korpC, korpM, false);
     if (details.roofPins) {
@@ -1271,21 +1309,36 @@ export function renderTOTvrzPlanSVG(spec) {
   } else if (spec.tvrzObject === 'del-srub') {
     extras = spec.embrasures.map(em => {
       const [ox, oy] = map(em.outXY[0], em.outXY[1]);
-      return `<line x1="${ox.toFixed(1)}" y1="${(oy + 22).toFixed(1)}" x2="${ox.toFixed(1)}" y2="${(oy - 52).toFixed(1)}" stroke="#e06b50" stroke-width="1.6" stroke-dasharray="6,3"/>
+      const [ix, iy] = map(em.inXY[0], em.inXY[1]);
+      const [fx, fy] = map(em.outXY[0] + em.fireDir[0] * 4.5, em.outXY[1] + em.fireDir[1] * 4.5);
+      return `<line x1="${ix.toFixed(1)}" y1="${iy.toFixed(1)}" x2="${fx.toFixed(1)}" y2="${fy.toFixed(1)}" stroke="#e06b50" stroke-width="1.6" stroke-dasharray="6,3"/>
         <circle cx="${ox.toFixed(1)}" cy="${oy.toFixed(1)}" r="4.5" fill="#d9a441"/>
-        <text x="${ox.toFixed(1)}" y="${(oy - 56).toFixed(1)}" text-anchor="middle" font-size="9" font-weight="700" fill="#f09579">${em.id} (10 cm)</text>`;
+        <text x="${(fx + 4).toFixed(1)}" y="${(fy - 4).toFixed(1)}" text-anchor="middle" font-size="9" font-weight="700" fill="#f09579">${em.id} (10 cm)</text>`;
     }).join('') + spec.bells.map(b => {
       const [bx, by] = map(b.x, b.y);
-      return `<circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="${(b.rOuter * s).toFixed(1)}" fill="#4f5c6b" stroke="#dbe4ee" stroke-width="1.4"/>`;
+      return `<circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="${(b.rOuter * s).toFixed(1)}" fill="#4f5c6b" stroke="#dbe4ee" stroke-width="1.4"/>
+        <text x="${bx.toFixed(1)}" y="${(by + 3).toFixed(1)}" text-anchor="middle" font-size="7.5" font-weight="700" fill="#e6ecf2">Zlk</text>`;
     }).join('');
   } else {
     const [px0, py0] = map(spec.coords.portalX - spec.coords.portalW / 2, 0);
     const [px1, py1] = map(spec.coords.portalX + spec.coords.portalW / 2, spec.coords.yInF);
-    const [bx, by] = map(spec.bells[0].x, spec.bells[0].y);
+    const [dx0, dy0] = map(spec.coords.pedX - spec.coords.pedW / 2, 0);
+    const [dx1, dy1] = map(spec.coords.pedX + spec.coords.pedW / 2, spec.coords.yInF);
     extras = `
       <rect x="${px0.toFixed(1)}" y="${py0.toFixed(1)}" width="${(px1 - px0).toFixed(1)}" height="${(py1 - py0).toFixed(1)}" fill="#181e27" stroke="#d9a441" stroke-width="1.4"/>
       <text x="${((px0 + px1) / 2).toFixed(1)}" y="${(py0 - 10).toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#d9a441">VJEZD 3,70 m</text>
-      <circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="${(spec.bells[0].rOuter * s).toFixed(1)}" fill="#4f5c6b" stroke="#dbe4ee" stroke-width="1.4"/>`;
+      <rect x="${dx0.toFixed(1)}" y="${dy0.toFixed(1)}" width="${(dx1 - dx0).toFixed(1)}" height="${(dy1 - dy0).toFixed(1)}" fill="#181e27" stroke="#8fb8d8" stroke-width="1.1"/>
+      <text x="${((dx0 + dx1) / 2).toFixed(1)}" y="${(dy0 - 8).toFixed(1)}" text-anchor="middle" font-size="8" font-weight="700" fill="#8fb8d8">PĚŠÍ</text>` +
+      spec.embrasures.map(em => {
+        const [ox, oy] = map(em.outXY[0], em.outXY[1]);
+        const [fx, fy] = map(em.outXY[0] + em.fireDir[0] * 3.0, em.outXY[1] + em.fireDir[1] * 3.0);
+        return `<line x1="${ox.toFixed(1)}" y1="${oy.toFixed(1)}" x2="${fx.toFixed(1)}" y2="${fy.toFixed(1)}" stroke="#e06b50" stroke-width="1.4" stroke-dasharray="5,3"/>`;
+      }).join('') +
+      spec.bells.map(b => {
+        const [bx, by] = map(b.x, b.y);
+        return `<circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="${(b.rOuter * s).toFixed(1)}" fill="#4f5c6b" stroke="#dbe4ee" stroke-width="1.4"/>
+          <text x="${bx.toFixed(1)}" y="${(by + 3).toFixed(1)}" text-anchor="middle" font-size="7.5" font-weight="700" fill="#e6ecf2">Zlk</text>`;
+      }).join('');
   }
 
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" class="cad-svg">
