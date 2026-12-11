@@ -1,7 +1,7 @@
 # Plán StM-S 33 "Lesík" — původní nákres (dokumentace)
 
 Zdroj: [Opevnění a muzeum na Staroměstsku — StM-S 33](https://www.opevneni-stm.cz/index.php?page=stm-s-33)
-Uloženo 11. 12. 2026, Klepeto. Poslán 1 nákres (celý půdorys; objekt je jednopatrový se zjednodušenou dispozicí).
+Uloženo 11. 12. 2026, Klepeto. Poslán 1 nákres (bojové patro; **oprava 11. 12. 2026 dle opevneni-stm.cz a NPÚ:** objekt je ve skutečnosti **dvoupatrový** se zjednodušenou dispozicí — obě patra spojuje pouze ocelový žebřík připevněný ke stěně, bez schodiště).
 
 ## Parametry objektu (dle zdroje)
 
