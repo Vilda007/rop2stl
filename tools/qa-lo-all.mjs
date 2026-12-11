@@ -1,9 +1,12 @@
-// qa-lo-all.mjs — Watertightness, signed volume & SVG QA across LO vz. 37 C, B, D, E and LO vz. 36.
+// qa-lo-all.mjs — Watertightness, signed volume & SVG QA across LO vz. 37 (C, B, D, E, Atypy), LO vz. 36, and TO (Srub, Tvrze).
 import { computeLO37CSpec, buildLO37CModel, renderLO37CPlanSVG, renderLO37CSection1SVG, renderLO37CSection2SVG } from '../web/js/engines/lo37-c.js';
 import { computeLO37BSpec, buildLO37BModel, renderLO37BPlanSVG, renderLO37BSection1SVG, renderLO37BSection2SVG } from '../web/js/engines/lo37-b.js';
 import { computeLO37DSpec, buildLO37DModel, renderLO37DPlanSVG, renderLO37DSection1SVG, renderLO37DSection2SVG } from '../web/js/engines/lo37-d.js';
 import { computeLO37ESpec, buildLO37EModel, renderLO37EPlanSVG, renderLO37ESection1SVG, renderLO37ESection2SVG } from '../web/js/engines/lo37-e.js';
 import { computeLO36Spec,  buildLO36Model,  renderLO36PlanSVG,  renderLO36Section1SVG,  renderLO36Section2SVG }  from '../web/js/engines/lo36.js';
+import { computeLO37AtypSpec, buildLO37AtypModel, renderLO37AtypPlanSVG, renderLO37AtypSection1SVG, renderLO37AtypSection2SVG } from '../web/js/engines/lo37-atyp.js';
+import { computeTOSrubSpec, buildTOSrubModel, renderTOSrubPlanSVG, renderTOSrubSection1SVG, renderTOSrubSection2SVG } from '../web/js/engines/to-srub.js';
+import { computeTOTvrzSpec, buildTOTvrzModel, renderTOTvrzPlanSVG, renderTOTvrzSection1SVG, renderTOTvrzSection2SVG } from '../web/js/engines/to-tvrz.js';
 import { addGunTableAndMG } from '../web/js/mesh/lo-shared.js';
 import { MeshBuilder } from '../web/js/geometry/polygon-ops.js';
 
@@ -75,6 +78,40 @@ for (const vz36Type of ['A', 'B', 'C']) {
   }
 }
 
+// 5b. LO vz. 37 Atypy (12 configs)
+for (const [atypType, provs] of [['A-sikmy', ['N', 'Z']], ['A-dvoupatrovy', ['N', 'Z']], ['C-180', ['N']], ['K-pozorovatelna', ['N']]]) {
+  for (const provedeni of provs) {
+    for (const mode of ['exterior', 'interior']) {
+      testOne(`LO37-ATYP-${atypType}-${provedeni} ${mode}`, computeLO37AtypSpec({ atypType, provedeni, mode, details: fullDet, equipment: fullEq }), buildLO37AtypModel, [renderLO37AtypPlanSVG, renderLO37AtypSection1SVG, renderLO37AtypSection2SVG]);
+    }
+  }
+}
+
+// 5c. TO — Samostatný pěchotní srub (54 configs)
+for (const layout of ['oboustranny', 'pravostranny', 'levostranny']) {
+  for (const odolnost of ['I', 'II', 'III']) {
+    for (const zvony of ['2z', '1z1k', '2z1k']) {
+      for (const mode of ['exterior', 'interior']) {
+        testOne(`TO-SRUB-${layout}-${odolnost}-${zvony} ${mode}`, computeTOSrubSpec({ layout, odolnost, zvony, mode, scaleDenom: 160, details: fullDet, equipment: fullEq }), buildTOSrubModel, [renderTOSrubPlanSVG, renderTOSrubSection1SVG, renderTOSrubSection2SVG]);
+      }
+    }
+  }
+}
+
+// 5d. TO — Dělostřelecké tvrze, věže a zvony (12 configs)
+for (const cfg of [
+  { tvrzObject: 'vez-ro', turretPos: 'vysunuta' },
+  { tvrzObject: 'vez-ro', turretPos: 'zasunuta' },
+  { tvrzObject: 'del-srub' },
+  { tvrzObject: 'vchodovy' },
+  { tvrzObject: 'zvon', zvonMount: 's-betonem' },
+  { tvrzObject: 'zvon', zvonMount: 'samostatny' },
+]) {
+  for (const mode of ['exterior', 'interior']) {
+    testOne(`TO-TVRZ-${cfg.tvrzObject}-${cfg.turretPos || cfg.zvonMount || 'std'} ${mode}`, computeTOTvrzSpec({ ...cfg, mode, details: fullDet, equipment: fullEq }), buildTOTvrzModel, [renderTOTvrzPlanSVG, renderTOTvrzSection1SVG, renderTOTvrzSection2SVG]);
+  }
+}
+
 // 6. Osy hlavně — Vilda 11.12.2026: „hlaveň by měla procházet středem otvoru střílny“
 const barrelSpecs = [
   ['LO37-C1-beton', computeLO37CSpec({ subVariant: 'C1', roofType: 'beton', mode: 'exterior', details: fullDet, equipment: fullEq })],
@@ -86,6 +123,7 @@ const barrelSpecs = [
   ['LO36-A-I', computeLO36Spec({ vz36Type: 'A', grade: 'I', mode: 'exterior', details: fullDet, equipment: fullEq })],
   ['LO36-B-II', computeLO36Spec({ vz36Type: 'B', grade: 'II', mode: 'exterior', details: fullDet, equipment: fullEq })],
   ['LO36-C-I', computeLO36Spec({ vz36Type: 'C', grade: 'I', mode: 'interior', details: fullDet, equipment: fullEq })],
+  ['LO37-ATYP-C180', computeLO37AtypSpec({ atypType: 'C-180', provedeni: 'N', mode: 'interior', details: fullDet, equipment: fullEq })],
 ];
 for (const [label, spec] of barrelSpecs) {
   const ems = spec.embrasures || (spec.embrasure ? [spec.embrasure] : []);
@@ -108,5 +146,5 @@ for (const [label, spec] of barrelSpecs) {
   }
 }
 
-console.log(fails === 0 ? `ALL ${total} LO CONFIGURATIONS (C + B + D + E + vz. 36, vč. os hlavně) PASS ✓` : `FAILED: ${fails}/${total}`);
+console.log(fails === 0 ? `ALL ${total} CONFIGURATIONS (LO vz. 37 C/B/D/E/Atypy + vz. 36 + TO Srub/Tvrze, vč. os hlavně) PASS ✓` : `FAILED: ${fails}/${total}`);
 process.exit(fails === 0 ? 0 : 1);
