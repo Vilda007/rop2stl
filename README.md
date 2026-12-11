@@ -71,6 +71,10 @@ Otevřená databáze pevnostních objektů meziválečného československého o
 
 ---
 
+## Podpořte vývoj
+
+Projekt je nekomerční, běží na dobrovolnictví. Pokud ti generátor nebo databáze pomáhají, můžeš vývoj podpořit dobrovolným příspěvkem **100 Kč** — QR platbou (`web/podpora-qr.jpg`) nebo převodem na **Air Bank 3301332010/3030** (zpráva pro příjemce `ROP2STL`). Příspěvky pokrývají provoz serveru, pořizování plánových podkladů a další vývoj. Děkuje Vilém Kužel.
+
 ## Architektura a struktura repozitáře
 
 Aplikace běží **100 % na straně klienta (čisté ES6 moduly)** — nevyžaduje OpenSCAD ani Node.js na serveru, takže funguje na běžném sdíleném webhostingu i lokálně.
