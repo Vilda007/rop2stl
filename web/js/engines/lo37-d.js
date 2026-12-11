@@ -5,7 +5,7 @@
 //     full baffled entrance vestibule (0.65 m R238 + R241A + R239), R244 ventilator, R246 periscope.
 //   - D1 (shield bevel left) / D2 (exact X-mirror, shield bevel right) × N / Z.
 
-import { MeshBuilder, ensureCCW, ensureCW, addLegoFloorTop } from '../geometry/polygon-ops.js?v=202612111800';
+import { MeshBuilder, ensureCCW, ensureCW, addLegoFloorTop } from '../geometry/polygon-ops.js?v=202612112345';
 import {
   MATERIAL_COLORS, mergeAll, findSegmentContaining, openingRingOnSegment, centeredRectRing,
   roundPolygonCorners, addSteppedEmbrasureInsert, addRoundedRoofLoft, addRoofGrassCap,
@@ -13,7 +13,7 @@ import {
   computeDoorHingeMetrics, addRobustDoorHingeMount, buildGenericArticulatedDoors,
   addPeriscopesGeneric, addGunTableAndMG, addSoldier1938, addGenericBottomStamp,
   fmtM, fmtDual, ptsToPath, svgDefs, dimLineH, dimLineV,
-} from '../mesh/lo-shared.js?v=202612112300';
+} from '../mesh/lo-shared.js?v=202612112345';
 
 export const LO37_D_SWITCHERS = [
   {
