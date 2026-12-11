@@ -18,7 +18,7 @@ import {
   insetPolygonCCW, roundPolygonCorners, addSteppedEmbrasureInsert, addRoundedRoofLoft,
   addRoofGrassCap, addPeriscopesGeneric, addGunTableAndMG, addSoldier1938, addGenericBottomStamp,
   fmtM, fmtDual, ptsToPath, svgDefs, dimLineH, dimLineV,
-} from '../mesh/lo-shared.js';
+} from '../mesh/lo-shared.js?v=202612110800';
 
 export const LO37_C_SWITCHERS = [
   {
@@ -628,7 +628,7 @@ export function buildLO37CModel(spec) {
     const eqLining = new MeshBuilder(1e-5);
     const eqCrew = new MeshBuilder(1e-5);
     if (equipment.tables) {
-      addGunTableAndMG(eqMetal, eqWood, embrasure.inXY, embrasure.fireDir, hFloor, mmPerM, false);
+      addGunTableAndMG(eqMetal, eqWood, embrasure.inXY, embrasure.fireDir, hFloor, mmPerM, false, embrasure.z);
     }
     if (equipment.crates) {
       const cx = spec.coords.isLeftEntr ? +0.44 : -0.44;
