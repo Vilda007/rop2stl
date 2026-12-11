@@ -13,8 +13,8 @@ import {
   MeshBuilder, ensureCCW, ensureCW, addLegoFloorTop,
   computeLegoRimPoints, addLegoStudCap, addLegoSocketCap,
 } from '../geometry/polygon-ops.js?v=202612111900';
-import { computeA180Spec } from '../geometry/lo37-a.js?v=202612110020';
-import { buildA180Model } from '../mesh/a180-builder.js?v=202612111800';
+import { computeA180Spec } from '../geometry/lo37-a.js?v=202612112100';
+import { buildA180Model } from '../mesh/a180-builder.js?v=202612112300';
 import { renderPlanSVG as renderA180PlanSVG, renderSection1SVG as renderA180Sec1SVG, renderSection2SVG as renderA180Sec2SVG } from '../drawings/svg-a180.js?v=202612110020';
 import {
   MATERIAL_COLORS, mergeAll, findSegmentContaining, openingRingOnSegment, centeredRectRing,
@@ -23,7 +23,7 @@ import {
   addPeriscopesGeneric, addGunTableAndMG, addSoldier1938, addGenericBottomStamp,
   computeDoorHingeMetrics, addRobustDoorHingeMount, buildGenericArticulatedDoors,
   fmtM, fmtDual, ptsToPath, svgDefs, dimLineH, dimLineV,
-} from '../mesh/lo-shared.js?v=202612112000';
+} from '../mesh/lo-shared.js?v=202612112300';
 import { addWallWithMultiOpenings } from './to-srub.js?v=202612112000';
 
 export const LO37_ATYP_SWITCHERS = [
@@ -982,10 +982,10 @@ function buildLI27TwoStoryModel(spec) {
     for (let i = 0; i < holeUpperVest.length; i++) addWallWithMultiOpenings(upC, holeUpperVest[i], holeUpperVest[(i + 1) % holeUpperVest.length], zUpperFloor, hKorpus, upVestOps.get(i));
     const rimLegoPts = addKorpusTopRimWithJoints(upC, outer, [holeUpperRoom, holeUpperVest], hKorpus, spec.dimsM.hRoof, spec);
 
-    // Robust roof-locked lift-and-drop pintle hinge mounts for R238 (left jamb) & R239 (right jamb)
+    // Robust roof-locked lift-and-drop pintle hinge mounts built directly into CONCRETE upper-floor jambs!
     if (details.doorsGrille && spec.doorsRecommended && spec.doors) {
-      addRobustDoorHingeMount(upM, spec.doors.r238Pivot, spec.doors.metrics, zUpperFloor, hKorpus);
-      addRobustDoorHingeMount(upM, spec.doors.r239Pivot, spec.doors.metrics, zUpperFloor, hKorpus);
+      addRobustDoorHingeMount(upC, spec.doors.r238Pivot, spec.doors.metrics, zUpperFloor, hKorpus);
+      addRobustDoorHingeMount(upC, spec.doors.r239Pivot, spec.doors.metrics, zUpperFloor, hKorpus);
     }
 
     // Upper handhold segment of steel ladder rising through LEFT (-X) hatch
