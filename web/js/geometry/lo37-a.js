@@ -706,17 +706,42 @@ export function computeA180Spec(userOpts = {}) {
     pins: { list: roofPins, r: pinR, h: pinH, clearR: pinClearR, clearH: pinClearH },
     doorsRecommended,
     crew,
-    doors: {
-      // Articulated pivot-pin specs (for R238 lattice grille + R239 armored door)
-      pivotR: Math.max(0.022, 0.45 / mmPerM),        // sturdy printable pivot pin radius
-      socketClearR: 0.25 / mmPerM,                   // +0.25 mm radial print clearance
-      pivotLen: Math.max(0.06, 1.2 / mmPerM),        // pin engagement length top & bottom
-      barR: Math.max(0.014, 0.38 / mmPerM),          // lattice grille bar thickness (protected for printability)
-      // R238 outer lattice grille pivot inside LEFT wall recess (výklenek) of entrance vestibule (folds flush into recess at 90°!)
-      r238Pivot: { x: -doorOuterW / 2 - 0.025, y: yRearIn + 0.036, zBot: doorOuterSillZ + 0.015, zTop: doorOuterSillZ + doorOuterH - 0.015 },
-      // R239 inner armored door pivot on UPPER/FRONT jamb at ±r239RoomX, opening INWARD into upper (±0) room!
-      r239Pivot: { x: isLP180 ? (-r239RoomX - 0.036) : (r239RoomX + 0.036), y: yVestFront - 0.056, zBot: doorInnerSillZ + 0.015, zTop: doorInnerSillZ + doorInnerH - 0.015 },
-    },
+    doors: (() => {
+      const s = Math.max(8, mmPerM);
+      const pivotR = Math.max(0.028, 0.70 / s);
+      const socketClearR = Math.max(0.010, 0.25 / s);
+      const rIn = pivotR + socketClearR;
+      const wallClr = Math.max(0.055, rIn + 0.015);
+      return {
+        pivotR,
+        socketClearR,
+        pivotLen: Math.max(0.065, 1.45 / s),
+        barR: Math.max(0.018, 0.42 / s),
+        // R238 outer lattice grille pivot inside LEFT wall recess of vestibule (bore strictly clear of yRearIn!)
+        r238Pivot: {
+          x: -doorOuterW / 2 - 0.02,
+          y: yRearIn + wallClr,
+          zBot: doorOuterSillZ + 0.015,
+          zTop: doorOuterSillZ + doorOuterH - 0.015,
+          anchorDir: [0, -1],
+          anchorReach: wallClr + 0.08,
+          closedAngle: 0,
+          swingSign: +1,
+        },
+        // R239 inner armored door pivot on UPPER/FRONT jamb at ±r239RoomX, opening INWARD into upper (±0) room!
+        r239Pivot: {
+          x: isLP180 ? (-r239RoomX - wallClr) : (r239RoomX + wallClr),
+          y: yVestFront - 0.056,
+          zBot: doorInnerSillZ + 0.015,
+          zTop: doorInnerSillZ + doorInnerH - 0.015,
+          anchorDir: [isLP180 ? +1 : -1, 0],
+          anchorReach: wallClr + 0.08,
+          closedAngle: -Math.PI / 2,
+          swingSign: isLP180 ? -1 : +1,
+          handleSide: isLP180 ? -1 : +1,
+        },
+      };
+    })(),
   };
 }
 
@@ -1441,13 +1466,39 @@ function buildAngledLO37ASpec({
     pins: { list: roofPins, r: pinR, h: pinH, clearR: pinClearR, clearH: pinClearH },
     doorsRecommended,
     crew,
-    doors: {
-      pivotR: Math.max(0.022, 0.45 / mmPerM),
-      socketClearR: 0.25 / mmPerM,
-      pivotLen: Math.max(0.06, 1.2 / mmPerM),
-      barR: Math.max(0.014, 0.38 / mmPerM),
-      r238Pivot: { x: -doorOuterW / 2 - 0.025, y: yRearIn + 0.036, zBot: doorOuterSillZ + 0.015, zTop: doorOuterSillZ + doorOuterH - 0.015 },
-      r239Pivot: { x: isLP ? (-r239RoomX - 0.036) : (r239RoomX + 0.036), y: yVestFront - 0.056, zBot: doorInnerSillZ + 0.015, zTop: doorInnerSillZ + doorInnerH - 0.015 },
-    },
+    doors: (() => {
+      const s = Math.max(8, mmPerM);
+      const pivotR = Math.max(0.028, 0.70 / s);
+      const socketClearR = Math.max(0.010, 0.25 / s);
+      const rIn = pivotR + socketClearR;
+      const wallClr = Math.max(0.055, rIn + 0.015);
+      return {
+        pivotR,
+        socketClearR,
+        pivotLen: Math.max(0.065, 1.45 / s),
+        barR: Math.max(0.018, 0.42 / s),
+        r238Pivot: {
+          x: -doorOuterW / 2 - 0.02,
+          y: yRearIn + wallClr,
+          zBot: doorOuterSillZ + 0.015,
+          zTop: doorOuterSillZ + doorOuterH - 0.015,
+          anchorDir: [0, -1],
+          anchorReach: wallClr + 0.08,
+          closedAngle: 0,
+          swingSign: +1,
+        },
+        r239Pivot: {
+          x: isLP ? (-r239RoomX - wallClr) : (r239RoomX + wallClr),
+          y: yVestFront - 0.056,
+          zBot: doorInnerSillZ + 0.015,
+          zTop: doorInnerSillZ + doorInnerH - 0.015,
+          anchorDir: [isLP ? +1 : -1, 0],
+          anchorReach: wallClr + 0.08,
+          closedAngle: -Math.PI / 2,
+          swingSign: isLP ? -1 : +1,
+          handleSide: isLP ? -1 : +1,
+        },
+      };
+    })(),
   };
 }

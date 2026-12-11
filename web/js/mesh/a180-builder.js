@@ -18,6 +18,9 @@ import {
   computeLegoRimPoints, computeLegoRimDepths, addLegoStudCap, addLegoSocketCap,
 } from '../geometry/polygon-ops.js?v=202612111800';
 import { addBottomCapWithStamp } from '../geometry/bottom-stamp.js';
+import {
+  computeDoorHingeMetrics, addRobustDoorHingeMount, buildGenericArticulatedDoors,
+} from './lo-shared.js?v=202612112100';
 
 function lomenyExcludePred(spec) {
   const sl = spec.variant && spec.variant.slope;
@@ -1802,131 +1805,22 @@ export function buildKorpusGroups(spec) {
   // Flush dark-gray exterior exhaust vents on BOTH rear beveled walls!
   addFlushExteriorExhaustVents(metal, spec);
 
-  // Small top & bottom pivot hinge bearing rings inside doorway threshold & lintel when functional doors enabled!
-  if (details.doorsGrille) {
-    const { pivotR, socketClearR, r238Pivot, r239Pivot } = spec.doors;
-    const rOut = pivotR + socketClearR + 0.018;
-    const rIn  = pivotR + socketClearR;
-    const addBearingCollar = (px, py, z0, z1) => {
-      const segs = 12;
-      const oRing = [], iRing = [];
-      for (let i = 0; i < segs; i++) {
-        const a = (2 * Math.PI * i) / segs;
-        oRing.push([px + rOut * Math.cos(a), py + rOut * Math.sin(a)]);
-        iRing.push([px + rIn  * Math.cos(a), py + rIn  * Math.sin(a)]);
-      }
-      metal.addExtrudedPoly(oRing, [iRing], z0, z1);
-    };
-    // R238 lattice grille lower & upper hinge bearings + wall anchor brackets (anchored into rear wall yRearIn!)
-    addBearingCollar(r238Pivot.x, r238Pivot.y, r238Pivot.zBot - 0.02, r238Pivot.zBot + 0.035);
-    addBearingCollar(r238Pivot.x, r238Pivot.y, r238Pivot.zTop - 0.035, r238Pivot.zTop + 0.02);
-    metal.addBox(r238Pivot.x - 0.015, yRearIn - 0.02, r238Pivot.zBot - 0.015, r238Pivot.x + 0.015, r238Pivot.y - rOut * 0.65, r238Pivot.zBot + 0.03);
-    metal.addBox(r238Pivot.x - 0.015, yRearIn - 0.02, r238Pivot.zTop - 0.03, r238Pivot.x + 0.015, r238Pivot.y - rOut * 0.65, r238Pivot.zTop + 0.015);
-    // R239 armored door lower & upper hinge bearings + wall anchor brackets (anchored into r239WallX doorway wall!)
-    addBearingCollar(r239Pivot.x, r239Pivot.y, r239Pivot.zBot - 0.02, r239Pivot.zBot + 0.035);
-    addBearingCollar(r239Pivot.x, r239Pivot.y, r239Pivot.zTop - 0.035, r239Pivot.zTop + 0.02);
-    const brX0 = isLPKorp ? (r239Pivot.x + rOut * 0.65) : (r239WallX - 0.02);
-    const brX1 = isLPKorp ? (r239WallX + 0.02) : (r239Pivot.x - rOut * 0.65);
-    metal.addBox(brX0, r239Pivot.y - 0.015, r239Pivot.zBot - 0.015, brX1, r239Pivot.y + 0.015, r239Pivot.zBot + 0.03);
-    metal.addBox(brX0, r239Pivot.y - 0.015, r239Pivot.zTop - 0.03, brX1, r239Pivot.y + 0.015, r239Pivot.zTop + 0.015);
+  // Robust roof-locked lift-and-drop hinge mounts (spodní pouzdro na soklu + horní průchozí objímka s 45° náběhem)!
+  if (details.doorsGrille && spec.doors) {
+    const hMetrics = computeDoorHingeMetrics(spec.mmPerM);
+    addRobustDoorHingeMount(metal, spec.doors.r238Pivot, hMetrics, hFloor, hKorpus);
+    addRobustDoorHingeMount(metal, spec.doors.r239Pivot, hMetrics, hFloor, hKorpus);
   }
 
   return { concrete, metal };
 }
 
 /**
- * Build functional (articulated / swinging!) entry lattice grille R238 AND inner armored door R239!
- * Independently pivoted (`spec.opts.grilleOpenDeg` for R238, `spec.opts.doorOpenDeg` for R239, 0°..90°)
- * with ZERO wall collision across the entire 0°–90° swing range!
- * Returns:
- *   - `assembled`: positioned in bunker doorways for live 3D viewer,
- *   - `printPlate`: both doors laid FLAT on Z = 0 side-by-side for support-free 3D printing!
+ * Build functional (articulated / swinging!) entry lattice grille R238 AND inner armored door R239
+ * with asymmetric lift-and-drop vertical pivot pins matching `addRobustDoorHingeMount`!
  */
 export function buildArticulatedDoors(spec) {
-  const assembled = new MeshBuilder(1e-5);
-  const printPlate = new MeshBuilder(1e-5);
-  const { doorOuterW, doorOuterH, doorInnerW, doorInnerH } = spec.dimsM;
-  const { pivotR, pivotLen, barR, r238Pivot, r239Pivot } = spec.doors;
-  const grilleRad = (Math.max(0, Math.min(90, Number(spec.opts.grilleOpenDeg) || 0)) * Math.PI) / 180;
-  const doorRad   = (Math.max(0, Math.min(90, Number(spec.opts.doorOpenDeg)   || 0)) * Math.PI) / 180;
-
-  // Helper: emit a local box (lx in [0..W], ly in [-T/2..+T/2], lz in [0..H]) into BOTH:
-  //   1. `assembled` pivoted around (px, py, zBase) at angle `theta`,
-  //   2. `printPlate` laid flat (lx -> X + plateOffX, lz -> Y, ly -> Z + T/2) on build plate Z = 0!
-  const emitDoorBox = (px, py, zBase, theta, plateOffX, plateT, lx0, lx1, ly0, ly1, lz0, lz1) => {
-    const cxL = (lx0 + lx1) / 2, cyL = (ly0 + ly1) / 2;
-    const c = Math.cos(theta), s = Math.sin(theta);
-    const wx = px + cxL * c - cyL * s;
-    const wy = py + cxL * s + cyL * c;
-    assembled.addRotatedBox(wx, wy, lx1 - lx0, ly1 - ly0, theta, zBase + lz0, zBase + lz1);
-    // Flat on Z = 0 print bed (lx -> X, lz -> Y, ly + plateT/2 -> Z)
-    printPlate.addBox(plateOffX + lx0, lz0, ly0 + plateT / 2, plateOffX + lx1, lz1, ly1 + plateT / 2);
-  };
-
-  // --- 1. Entry Lattice Grille R238 (mřížové dveře: pivots inside LEFT wall recess, folds flush into recess at 90°!) ---
-  const w238 = doorOuterW - 0.03;
-  const h238 = doorOuterH - 0.06;
-  const t238 = Math.max(0.046, barR * 2.4, pivotR * 2.1);
-  const fW   = Math.max(0.044, barR * 2.6);
-  const ang238 = grilleRad;
-  const p238 = r238Pivot;
-  const z238 = p238.zBot + 0.02;
-
-  // Outer perimeter steel frame (4 non-overlapping bars)
-  emitDoorBox(p238.x, p238.y, z238, ang238, 0, t238, 0, fW, -t238 / 2, +t238 / 2, 0, h238);
-  emitDoorBox(p238.x, p238.y, z238, ang238, 0, t238, w238 - fW, w238, -t238 / 2, +t238 / 2, 0, h238);
-  emitDoorBox(p238.x, p238.y, z238, ang238, 0, t238, fW + 0.002, w238 - fW - 0.002, -t238 * 0.46, +t238 * 0.46, 0, fW);
-  emitDoorBox(p238.x, p238.y, z238, ang238, 0, t238, fW + 0.002, w238 - fW - 0.002, -t238 * 0.46, +t238 * 0.46, h238 - fW, h238);
-
-  // Horizontal lattice cross-bars (3 bars)
-  for (const frac of [0.26, 0.52, 0.76]) {
-    const zc = h238 * frac;
-    emitDoorBox(p238.x, p238.y, z238, ang238, 0, t238, fW + 0.002, w238 - fW - 0.002, -barR * 0.85, +barR * 0.85, zc - barR, zc + barR);
-  }
-  // Vertical lattice bars (4 bars, slightly thinner in Y so they never weld coplanarly with cross-bars!)
-  for (let i = 1; i <= 4; i++) {
-    const xc = fW + ((w238 - 2 * fW) * i) / 5;
-    emitDoorBox(p238.x, p238.y, z238, ang238, 0, t238, xc - barR * 0.85, xc + barR * 0.85, -barR * 0.72, +barR * 0.72, fW + 0.002, h238 - fW - 0.002);
-  }
-  // Lock box & handle on right stile
-  emitDoorBox(p238.x, p238.y, z238, ang238, 0, t238, w238 - fW - 0.06, w238 - fW - 0.002, -t238 * 0.44, +t238 * 0.44, h238 * 0.46, h238 * 0.58);
-
-  // Top & bottom cylindrical pivot pins (čepy pantů) for R238
-  assembled.addCylinder(p238.x, p238.y, pivotR, p238.zBot - 0.015, z238 + 0.015, 10);
-  assembled.addCylinder(p238.x, p238.y, pivotR, z238 + h238 - 0.015, p238.zTop + 0.015, 10);
-  // Same pivot pins on flat print plate (protruding along -Y and +Y at x = fW/2!)
-  printPlate.addLimb([fW / 2, -pivotLen * 0.45, t238 / 2], [fW / 2, 0.015, t238 / 2], pivotR, pivotR, 10);
-  printPlate.addLimb([fW / 2, h238 - 0.015, t238 / 2], [fW / 2, h238 + pivotLen * 0.45, t238 / 2], pivotR, pivotR, 10);
-
-  // --- 2. Inner Gas-Tight Armored Door R239 (opens INWARD into upper ±0 room: +X for rovny/ll, -X for lp!) ---
-  const isLP = Boolean(spec.variant && spec.variant.slope && spec.variant.slope.isLP);
-  const w239 = doorInnerW - 0.04;
-  const h239 = doorInnerH - 0.06;
-  const t239 = Math.max(0.048, barR * 2.6, pivotR * 2.1);
-  // Closed R239 hangs along -Y (angle = -PI/2); swings +doorRad into right room (rovny/ll) or -doorRad into left room (lp)!
-  const ang239 = isLP ? (-Math.PI / 2 - doorRad) : (-Math.PI / 2 + doorRad);
-  const p239 = r239Pivot;
-  const z239 = p239.zBot + 0.02;
-  const plateOffX2 = w238 + 0.25; // laid neatly beside R238 on print plate!
-
-  // Solid armored steel door leaf
-  emitDoorBox(p239.x, p239.y, z239, ang239, plateOffX2, t239, 0, w239, -t239 / 2, +t239 / 2, 0, h239);
-  // Two armored locking lever handles (rozvory) on room-facing side (+ly for right room, -ly for left room!)
-  for (const frac of [0.32, 0.68]) {
-    const lz0 = h239 * frac - 0.025, lz1 = h239 * frac + 0.025;
-    const lx0 = w239 - 0.14, lx1 = w239 - 0.04;
-    const cxL = (lx0 + lx1) / 2, cyL = (isLP ? -1 : +1) * (t239 / 2 + 0.013);
-    const cA = Math.cos(ang239), sA = Math.sin(ang239);
-    assembled.addRotatedBox(p239.x + cxL * cA - cyL * sA, p239.y + cxL * sA + cyL * cA, lx1 - lx0, 0.036, ang239, z239 + lz0, z239 + lz1);
-    printPlate.addBox(plateOffX2 + lx0, lz0, t239 - 0.005, plateOffX2 + lx1, lz1, t239 + 0.032);
-  }
-  // Top & bottom pivot pins for R239
-  assembled.addCylinder(p239.x, p239.y, pivotR, p239.zBot - 0.015, z239 + 0.015, 10);
-  assembled.addCylinder(p239.x, p239.y, pivotR, z239 + h239 - 0.015, p239.zTop + 0.015, 10);
-  printPlate.addLimb([plateOffX2 + 0.02, -pivotLen * 0.45, t239 / 2], [plateOffX2 + 0.02, 0.015, t239 / 2], pivotR, pivotR, 10);
-  printPlate.addLimb([plateOffX2 + 0.02, h239 - 0.015, t239 / 2], [plateOffX2 + 0.02, h239 + pivotLen * 0.45, t239 / 2], pivotR, pivotR, 10);
-
-  return { assembled, printPlate };
+  return buildGenericArticulatedDoors(spec);
 }
 
 /**

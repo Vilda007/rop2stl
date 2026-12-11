@@ -45,6 +45,8 @@ DRY = '--dry-run' in sys.argv
 DEFAULT_WEB_FILES = [
     'index.php',
     'objekt.php',
+    'statistiky.php',
+    'api/stats.php',
     'preview-a180.html',
     'robots.txt',
     'sitemap.xml',

@@ -222,6 +222,7 @@ $jUrl   = rop_json_str($ogUrl);
           <button type="button" data-upperview="assembled" class="active">Horní patro na</button>
           <button type="button" data-upperview="open">Zvednuté horní patro</button>
           <button type="button" data-upperview="hidden">Bez horního patra</button>
+          <button type="button" id="btn-explode-3" title="Zvedne najednou horní patro i stropnici (rozstřel všech 3 dílů)">Rozstřel (3 díly)</button>
         </div>
         <div id="armor-view-controls" style="display:none;gap:6px;flex-wrap:wrap">
           <span class="sep"></span>
@@ -281,7 +282,7 @@ $jUrl   = rop_json_str($ogUrl);
           <label class="check-item"><input type="checkbox" id="det-periscopes" checked> Periskopy R246 s polokoulí (hříbek)</label>
           <label class="check-item"><input type="checkbox" id="det-curb" checked> Zapuštěná obruba záhozu stropu (otevřená vpředu)</label>
           <label class="check-item interior-only"><input type="checkbox" id="det-pins" checked> 4 čepy stropnice (samec/samice)</label>
-          <label class="check-item interior-only" id="det-doors-wrap"><input type="checkbox" id="det-doors"> Otočná mříž R238 + dveře R239 (od 1:100 výše)</label>
+          <label class="check-item interior-only" id="det-doors-wrap"><input type="checkbox" id="det-doors"> Otočná mříž R238 + dveře R239 — robustní vkládací panty v korpusu (od 1:100 výše)</label>
           <label class="check-item" id="det-removable-armor-wrap" style="display:none"><input type="checkbox" id="det-removable-armor"> Oddělávací pancéřové prvky (vytahovací zvony / kopule do šachet ve stropnici)</label>
           <label class="check-item" id="lego-studs-wrap"><input type="checkbox" id="lego-studs"> 🧱 LEGO systém — výstupky na podlahách, střeše i trávě + LEGO spoje korpus/střecha/tráva</label>
           <label class="check-item"><input type="checkbox" id="det-grass"> Zához (tráva) na stropu — v obou režimech; s náspem na něj vpředu navazuje</label>
@@ -289,6 +290,7 @@ $jUrl   = rop_json_str($ogUrl);
           <label class="check-item"><input type="checkbox" id="det-minwall" checked> Ochrana min. tloušťky (N/TT)</label>
         </div>
         <div id="door-angle-row" style="display:none;flex-direction:column;gap:6px;margin-top:8px">
+          <div style="font-size:.76rem;color:var(--text-dim);line-height:1.35">💡 Uchycení pantů v korpusu: spodní miska na soklu + horní průchozí objímka (45° náběh). Bez střechy zasuň delší horní čep nahoru do objímky a kratší spodní čep spusť do misky — střecha čep shora zajistí.</div>
           <div class="custom-scale-row">
             <label for="grille-angle-slider" style="min-width:165px">Otevření mříže R238:</label>
             <input type="range" id="grille-angle-slider" min="0" max="90" step="5" value="0" style="flex:1">
@@ -389,7 +391,7 @@ openscad -o a180-h0.stl -D 'scale_denom=87' -D 'provedeni="N"' -D 'part="korpus"
 </footer>
 
 <script type="module">
-  import { initObjectPage } from './js/app-object.js?v=202612112000';
+  import { initObjectPage } from './js/app-object.js?v=202612112100';
   initObjectPage();
 </script>
 </body>
