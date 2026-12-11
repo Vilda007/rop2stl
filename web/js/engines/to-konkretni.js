@@ -8,20 +8,24 @@
 //   6. mjs-13a — MJ-S 13a „Hrádek“ (Šatov · III. st. · otevřená dělová hala 3× Y + 1,0 m podélná zeď se 3 dveřmi + L1 + schodiště)
 //   7. stm-s33 — StM-S 33 „Lesík“ (Staré Město · arab 2 · dvoupatrový s ocelovým žebříkem · 490 m³ · 0,8 m zdi bez chodeb)
 
-import { MeshBuilder, ensureCCW, ensureCW, addLegoFloorTop, LEGO_PLATE_MIN_H } from '../geometry/polygon-ops.js?v=202612111900';
+import {
+  MeshBuilder, ensureCCW, ensureCW, addLegoFloorTop, LEGO_PLATE_MIN_H,
+  computeLegoRimPoints, addLegoStudCap, addLegoSocketCap,
+} from '../geometry/polygon-ops.js?v=202612111900';
 import {
   MATERIAL_COLORS, mergeAll, findSegmentContaining, openingRingOnSegment, centeredRectRing,
   roundPolygonCorners, addSteppedEmbrasureInsert, addRoundedRoofLoft,
   addRoofGrassCap, computeRoofLegoStuds, addKorpusTopRimWithJoints, addRoofBottomWithJoints,
+  buildRoofBellShafts,
   addSoldier1938, addGenericBottomStamp,
   fmtM, fmtDual, ptsToPath, svgDefs, dimLineH, dimLineV,
-} from '../mesh/lo-shared.js?v=202612111900';
+} from '../mesh/lo-shared.js?v=202612112000';
 import {
   addArmoredBellOrCupola, addWallWithMultiOpenings, addCannonL1, addTwinMG,
   addKrakorecOverhang, addDiamondDitch,
   addInteriorWallWithDoors, addTwoFlightStaircase, addFortressShaftVy, renderInteriorWallsSVG,
-} from './to-srub.js?v=202612111900';
-import { addHowitzer10cm, addFrontKrakorecY } from './to-tvrz.js?v=202612111900';
+} from './to-srub.js?v=202612112000';
+import { addHowitzer10cm, addFrontKrakorecY } from './to-tvrz.js?v=202612112000';
 
 export const TO_KONKRETNI_SWITCHERS = [
   {
@@ -201,6 +205,7 @@ export function computeTOKonkretniSpec(rawOpts = {}) {
     roofPins: true,
     grassMound: false,
     earthMound: false,
+    removableArmor: false,
     ...(rawOpts.details || {}),
   };
   const equipment = rawOpts.lego
@@ -217,9 +222,12 @@ export function computeTOKonkretniSpec(rawOpts = {}) {
   let cfg;
 
   if (toObject === 'ts-20') {
-    // T-S 20 „Pláň“ — docs/plany/t-s-20/horni-patro.png (odolnost II, 27.6 × 12.6 m, 3 zvony: Zk + Zp + Zlk)
-    // Authentic cross/T-corridor (longitudinal 0,90 m + rear E/SAS + forward corridor to prow Zp!), 1,00 m load-bearing RC walls!
-    const hFloor = 0.50, hInt = 2.40, hKorpus = 2.90, hRoof = 2.00, hTotal = 4.90, rRoof = 0.36;
+    // T-S 20 „Pláň“ — docs/plany/t-s-20/{horni-patro.png, dolni-patro.png} (odolnost II, 27.6 × 12.6 m, 2 patra, 3 zvony: Zk + Zp + Zlk)
+    // Authentic cross/T-corridor (longitudinal 0,90 m + rear E/SAS + forward corridor to prow Zp + ear access to Zk/Zlk!), 1,00 m load-bearing RC walls!
+    const hFloor = 0.00, hInt = 2.40, hKorpus = 2.40, hRoof = 2.00, hTotal = 4.40, rRoof = 0.36;
+    const tBase = 0.50, hLower = 2.40, tSlabLow = 0.50;
+    const zBaseBot = -(tBase + hLower + tSlabLow); // -3,40 m
+    const zLowerBot = zBaseBot + tBase;            // -2,90 m
     const rawOuter = ensureCCW([
       [-13.8, -3.2], [-13.8, -6.8], [-9.6, -6.8], [-9.6, -11.4],
       [-7.8, -12.6], [+7.8, -12.6], [+9.6, -11.4], [+9.6, -6.8],
@@ -227,8 +235,15 @@ export function computeTOKonkretniSpec(rawOpts = {}) {
       [-2.2, 0.0], [-2.6, -1.0],
     ]);
     const cornerRadii = [1.5, 1.5, 0.25, 0.35, 0.45, 0.45, 0.35, 0.25, 1.5, 1.5, 0.4, 1.2, 1.2, 0.4];
+    // Extended interior cavity includes left Zk ear, front Zp prow chamber, and right Zlk ear — every bell directly reachable!
     const roomPolyCCW = ensureCCW([
-      [-8.4, -4.4], [-8.4, -11.4], [+8.4, -11.4], [+8.4, -4.4],
+      [-8.4, -11.4], [+8.4, -11.4],
+      [+8.4, -5.95], [+12.0, -5.95], [+12.0, -4.35], [+8.4, -4.35],
+      [+1.1, -4.4], [+1.1, -1.9], [-1.1, -1.9], [-1.1, -4.4],
+      [-8.4, -4.35], [-12.0, -4.35], [-12.0, -5.95], [-8.4, -5.95],
+    ]);
+    const lowerRoomPolyCCW = ensureCCW([
+      [-8.4, -11.4], [+8.4, -11.4], [+8.4, -4.4], [-8.4, -4.4],
     ]);
     const embrasures = [
       makeEmbr('L1-L', 'L1', [-9.6, -8.3], [-8.4, -8.3], [-1, 0], hFloor + 1.28, 1.20),
@@ -256,16 +271,27 @@ export function computeTOKonkretniSpec(rawOpts = {}) {
       { x0: +0.25, y0: -11.38, x1: +0.25, y1: -7.45, t: 0.50, kind: 'secondary', doors: [{ s: 2.25, w: 0.85, h: 2.00, armored: true }] },
       { x0: -1.15, y0: -11.38, x1: -1.15, y1: -7.45, t: 0.35, kind: 'secondary', doors: [] },
       { x0: +1.70, y0: -11.38, x1: +1.70, y1: -7.45, t: 0.35, kind: 'secondary', doors: [] },
-      // Front corridor partitions (0,15 m) with T-branch heading north to Zp prow (x = -0.45..+0.45)!
-      { x0: -8.38, y0: -5.98, x1: -4.60, y1: -5.98, t: 0.15, kind: 'partition', doors: [{ s: 1.25, w: 0.65, h: 1.90 }, { s: 2.85, w: 0.80, h: 1.95 }] },
-      { x0: -6.30, y0: -5.98, x1: -6.30, y1: -4.42, t: 0.15, kind: 'partition', doors: [] }, // T | SV
+      // Front corridor partitions (0,15 m) with T-branch heading north to Zp prow (x = -0.45..+0.45) & open access to Zk/Zlk ears!
+      { x0: -8.38, y0: -5.98, x1: -4.60, y1: -5.98, t: 0.15, kind: 'partition', doors: [{ s: 1.25, w: 0.75, h: 1.95 }, { s: 2.85, w: 0.80, h: 1.95 }] },
+      { x0: -6.30, y0: -5.98, x1: -6.30, y1: -4.42, t: 0.15, kind: 'partition', doors: [] }, // T (accesses Zk ear!) | SV
       { x0: -1.80, y0: -5.98, x1: -1.80, y1: -4.42, t: 0.30, kind: 'secondary', doors: [] }, // N4 stair east wall
       { x0: -1.80, y0: -5.98, x1: -0.45, y1: -5.98, t: 0.15, kind: 'partition', doors: [{ s: 0.68, w: 0.65, h: 1.85 }] }, // Md4
       { x0: -0.45, y0: -5.98, x1: -0.45, y1: -4.42, t: 0.25, kind: 'secondary', doors: [] }, // Zp corridor west
       { x0: +0.45, y0: -5.98, x1: +0.45, y1: -4.42, t: 0.25, kind: 'secondary', doors: [] }, // Zp corridor east
       { x0: +0.45, y0: -5.98, x1: +3.60, y1: -5.98, t: 0.15, kind: 'partition', doors: [{ s: 0.80, w: 0.75, h: 1.95 }, { s: 2.35, w: 0.75, h: 1.95 }] }, // Upd2 | SVd
       { x0: +2.05, y0: -5.98, x1: +2.05, y1: -4.42, t: 0.15, kind: 'partition', doors: [] },
-      { x0: +4.60, y0: -5.98, x1: +8.38, y1: -5.98, t: 0.15, kind: 'partition', doors: [{ s: 1.60, w: 0.65, h: 1.85 }] }, // N3 + Mk
+      { x0: +4.60, y0: -5.98, x1: +8.38, y1: -5.98, t: 0.15, kind: 'partition', doors: [{ s: 1.60, w: 0.75, h: 1.95 }] }, // N3 + Mk (accesses Zlk ear!)
+    ];
+    // Authentic lower floor coaxial walls per docs/plany/t-s-20/dolni-patro.png (Gr/A+C | Y | Tz+R | P | Um14 | F | L+2WC+B | Up6)
+    const lowerWalls = [
+      { x0: -4.10, y0: -11.38, x1: -4.10, y1: -4.42, t: 1.00, kind: 'load', doors: [{ s: 4.88, w: 0.90, h: 2.00 }] },
+      { x0: +4.10, y0: -11.38, x1: +4.10, y1: -4.42, t: 1.00, kind: 'load', doors: [{ s: 4.88, w: 0.90, h: 2.00 }] },
+      { x0: -8.38, y0: -7.45, x1: -4.60, y1: -7.45, t: 1.00, kind: 'load', doors: [{ s: 2.85, w: 0.85, h: 2.00 }] },
+      { x0: +4.60, y0: -7.45, x1: +8.38, y1: -7.45, t: 1.00, kind: 'load', doors: [{ s: 0.95, w: 0.85, h: 2.00 }] },
+      { x0: -3.60, y0: -7.20, x1: +3.60, y1: -7.20, t: 0.50, kind: 'secondary', doors: [{ s: 1.80, w: 0.80, h: 1.95 }, { s: 5.40, w: 0.80, h: 1.95 }] },
+      { x0: -1.80, y0: -5.98, x1: -1.80, y1: -4.42, t: 0.30, kind: 'secondary', doors: [] },
+      { x0: -1.80, y0: -5.98, x1: +3.60, y1: -5.98, t: 0.15, kind: 'partition', doors: [{ s: 1.40, w: 0.75, h: 1.95 }, { s: 4.10, w: 0.75, h: 1.95 }] },
+      { x0: +0.00, y0: -11.38, x1: +0.00, y1: -7.45, t: 0.35, kind: 'secondary', doors: [] },
     ];
     const interiorRooms = [
       { code: 'S', sub: 'd4-k+2k', x: -6.5, y: -9.4, size: 9.5 },
@@ -274,27 +300,31 @@ export function computeTOKonkretniSpec(rawOpts = {}) {
       { code: 'SAS', x: +0.98, y: -9.5, color: '#e6b85c' },
       { code: 'Md4', x: -2.4, y: -9.5 },
       { code: 'Md4', x: +2.7, y: -9.5 },
-      { code: 'T', x: -7.35, y: -5.2 },
+      { code: 'T·Zk', x: -7.35, y: -5.2 },
       { code: 'SV', x: -5.45, y: -5.2 },
       { code: 'N4', sub: 'sch.', x: -2.70, y: -5.2, color: '#d9a441' },
       { code: 'Zp↑', x: 0.0, y: -5.2, size: 7.5, color: '#8fb8d8' },
       { code: 'Upd2', x: +1.25, y: -5.2 },
       { code: 'SVd', x: +2.85, y: -5.2 },
-      { code: 'N3·Mk', x: +6.5, y: -5.2 },
+      { code: 'N3·Zlk', x: +6.5, y: -5.2 },
     ];
     cfg = {
       id: 'to-ts-20', code: 'T-S 20', shortStamp: 'T-S 20 Plan II',
-      name: 'TO — T-S 20 „Pláň“ (Zbečník · odolnost II)',
+      name: 'TO — T-S 20 „Pláň“ (Zbečník · 2 patra · odolnost II)',
       odolnost: 'II', tFront: 2.25, tSide: 1.20, tRear: 1.20,
       hFloor, hInt, hKorpus, hRoof, hTotal, rRoof,
+      twoStory: {
+        kind: 'stairs', tBase, hLower, tSlabLow, zBaseBot, zLowerBot,
+        opening: { x0: -3.55, y0: -5.88, x1: -1.96, y1: -4.48 },
+        lowerRoomPolyCCW, lowerWalls,
+      },
       rawOuter, cornerRadii, roomPolyCCW, embrasures,
       interiorWalls, interiorRooms,
-      stair: { x0: -3.55, y0: -5.88, x1: -1.96, y1: -4.48 },
       door: { outXY: [-0.45, -12.6], inXY: [-0.45, -11.4], w: 1.00, h: 1.90, sillZ: hFloor + 0.06, dir: [0, -1] },
       bells: [
-        { kind: 'Zk (AJ/N)', isCupola: false, x: -10.9, y: -5.0, rOuter: 1.05, hExposed: 1.02 },
-        { kind: 'Zp (pozor.)', isCupola: false, x: 0.0, y: -2.4, rOuter: 1.06, hExposed: 1.04 },
-        { kind: 'Zlk (AJ/N)', isCupola: false, x: +10.9, y: -5.0, rOuter: 1.05, hExposed: 1.02 },
+        { kind: 'Zk (AJ/N)', isCupola: false, x: -10.5, y: -5.15, rOuter: 1.05, rInner: 0.68, hExposed: 1.02 },
+        { kind: 'Zp (pozor.)', isCupola: false, x: 0.0, y: -2.85, rOuter: 1.06, rInner: 0.68, hExposed: 1.04 },
+        { kind: 'Zlk (AJ/N)', isCupola: false, x: +10.5, y: -5.15, rOuter: 1.05, rInner: 0.68, hExposed: 1.02 },
       ],
       vents: [{ x: -3.0, y: -10.2 }, { x: +3.0, y: -10.2 }],
       overhangsX: [
@@ -323,9 +353,13 @@ export function computeTOKonkretniSpec(rawOpts = {}) {
       [-0.8, -1.2], [-6.8, -0.8],
     ]);
     const cornerRadii = [2.2, 2.0, 0.25, 0.45, 0.4, 0.35, 1.2, 2.2, 2.0, 0.5, 2.2, 2.2, 0.6, 1.8];
-    // Interior cavity follows both left S and angled right-rear S casemate!
+    // Interior cavity follows left S, angled right-rear S, AND all 4 armored bell/cupola chambers!
     const roomPolyCCW = ensureCCW([
-      [-9.0, -4.8], [-9.0, -11.0], [+2.8, -11.2], [+9.6, -13.0], [+10.0, -5.2],
+      [-9.0, -11.0], [+2.8, -11.2], [+9.6, -13.0],
+      [+13.4, -12.6], [+13.6, -10.2], [+10.0, -8.8],
+      [+10.0, -5.2], [+9.0, -2.5], [+5.4, -2.5], [+4.6, -5.0],
+      [-1.4, -4.8], [-1.4, -2.6], [-5.2, -2.6], [-5.2, -4.8],
+      [-9.0, -4.8], [-9.0, -3.4], [-13.4, -3.4], [-13.4, -5.6], [-9.0, -5.6],
     ]);
     // Right-rear embrasure fires obliquely right-rear perpendicular to [+4.2,-13.6]->[+11.0,-15.4] (dir [-0.256, -0.967] -> outward [+0.256, -0.967])
     const embrasures = [
@@ -367,15 +401,15 @@ export function computeTOKonkretniSpec(rawOpts = {}) {
       vyShaft: { cx: -0.55, cy: -8.95, wX: 3.40, dY: 3.30, doorSide: 'N', dualLift: false },
       door: null,
       bells: [
-        { kind: 'Zlk (vlevo)', isCupola: false, x: -12.4, y: -4.2, rOuter: 1.08, hExposed: 1.04 },
-        { kind: 'K2k (kopule TK)', isCupola: true, x: -3.2, y: -3.6, rOuter: 1.24, hExposed: 0.96, fireAngleRad: Math.PI * 0.62 },
-        { kind: 'Zp (pozor.)', isCupola: false, x: +7.2, y: -3.5, rOuter: 1.08, hExposed: 1.04 },
-        { kind: 'Zlk (vpravo)', isCupola: false, x: +12.6, y: -11.4, rOuter: 1.08, hExposed: 1.04 },
+        { kind: 'Zlk (vlevo)', isCupola: false, x: -11.8, y: -4.5, rOuter: 1.08, rInner: 0.68, hExposed: 1.04 },
+        { kind: 'K2k (kopule TK)', isCupola: true, x: -3.2, y: -3.7, rOuter: 1.24, rInner: 0.74, hExposed: 0.96, fireAngleRad: Math.PI * 0.62 },
+        { kind: 'Zp (pozor.)', isCupola: false, x: +7.2, y: -3.7, rOuter: 1.08, rInner: 0.68, hExposed: 1.04 },
+        { kind: 'Zlk (vpravo)', isCupola: false, x: +11.8, y: -11.2, rOuter: 1.08, rInner: 0.68, hExposed: 1.04 },
       ],
       vents: [{ x: +2.0, y: -9.8 }],
       overhangsX: [{ xWall: -10.4, side: -1, y1: -11.8, y2: -6.8, proj: 1.40 }],
       ditchesX: [{ xWall: -10.4, side: -1, y1: -12.0, y2: -6.7, w: 1.70 }],
-      pinsList: [{ x: -8.2, y: -2.8 }, { x: +2.6, y: -2.8 }, { x: -7.5, y: -11.8 }, { x: +8.2, y: -13.6 }],
+      pinsList: [{ x: -8.2, y: -2.0 }, { x: +2.6, y: -2.2 }, { x: -7.5, y: -11.8 }, { x: +8.2, y: -13.8 }],
       crew: [
         { x: -7.2, y: -8.8, facing: Math.PI, pose: 'gunner' },
         { x: +6.8, y: -10.8, facing: -Math.PI * 0.42, pose: 'gunner' },
@@ -392,8 +426,12 @@ export function computeTOKonkretniSpec(rawOpts = {}) {
       [+6.0, 0.0], [-1.6, 0.0], [-2.4, -3.2],
     ]);
     const cornerRadii = [2.6, 2.6, 1.4, 0.45, 0.25, 2.0, 2.0, 0.35, 2.2, 2.2, 0.5];
+    // Extended cavity covers OR+Sk, Vý II, S, front Zp prow, and right Zlk ear!
     const roomPolyCCW = ensureCCW([
-      [-8.0, -5.8], [-8.0, -14.8], [+4.8, -14.8], [+4.8, -5.8],
+      [-8.0, -14.8], [+4.8, -14.8],
+      [+4.8, -8.4], [+9.6, -8.4], [+9.6, -5.8], [+4.8, -5.8],
+      [+4.2, -5.8], [+4.2, -2.2], [+0.8, -2.2], [+0.8, -5.8],
+      [-8.0, -5.8],
     ]);
     const embrasures = [
       makeEmbr('L1-R', 'L1', [+6.2, -11.5], [+4.8, -11.5], [+1, 0], hFloor + 1.32, 1.40),
@@ -432,14 +470,14 @@ export function computeTOKonkretniSpec(rawOpts = {}) {
       vyShaft: { cx: -1.55, cy: -9.75, wX: 3.10, dY: 3.40, doorSide: 'S', dualLift: false },
       door: null,
       bells: [
-        { kind: 'Zp (pozor.)', isCupola: false, x: +2.2, y: -3.2, rOuter: 1.08, hExposed: 1.04 },
-        { kind: 'Zlk (vpravo)', isCupola: false, x: +8.4, y: -7.0, rOuter: 1.08, hExposed: 1.04 },
+        { kind: 'Zp (pozor.)', isCupola: false, x: +2.5, y: -3.6, rOuter: 1.08, rInner: 0.68, hExposed: 1.04 },
+        { kind: 'Zlk (vpravo)', isCupola: false, x: +7.8, y: -7.0, rOuter: 1.08, rInner: 0.68, hExposed: 1.04 },
       ],
       turretOR: { x: -6.2, y: -8.6, isRaised },
       vents: [{ x: -2.0, y: -15.4 }],
       overhangsX: [{ xWall: +6.2, side: +1, y1: -16.4, y2: -9.8, proj: 1.40 }],
       ditchesX: [{ xWall: +6.2, side: +1, y1: -16.6, y2: -9.7, w: 1.70 }],
-      pinsList: [{ x: -9.4, y: -15.4 }, { x: +4.6, y: -16.0 }, { x: -9.4, y: -5.4 }, { x: +4.2, y: -1.8 }],
+      pinsList: [{ x: -9.4, y: -15.4 }, { x: +4.6, y: -16.0 }, { x: -9.4, y: -5.4 }, { x: +5.0, y: -1.6 }],
       crew: [
         { x: +3.0, y: -11.5, facing: 0, pose: 'gunner' },
         { x: -5.8, y: -13.2, facing: Math.PI / 2, pose: 'commander' },
@@ -486,8 +524,8 @@ export function computeTOKonkretniSpec(rawOpts = {}) {
       door: { outXY: [-2.0, -12.6], inXY: [-2.0, -11.2], w: 0.96, h: 1.90, sillZ: hFloor + 0.06, dir: [0, -1] },
       steppedUpperTier: { x0: -5.6, x1: +5.6, y0: -11.8, y1: -5.8, hAdd: 1.45 },
       bells: [
-        { kind: 'Zp (nižší pozor.)', isCupola: false, x: -2.4, y: -3.2, rOuter: 1.06, hExposed: 1.02 },
-        { kind: 'Zlk (6-střílnový vrchol)', isCupola: false, x: +1.6, y: -8.8, rOuter: 1.08, hExposed: 1.06, zOffset: 1.45 },
+        { kind: 'Zp (nižší pozor.)', isCupola: false, x: -2.4, y: -4.6, rOuter: 1.06, rInner: 0.68, hExposed: 1.02 },
+        { kind: 'Zlk (6-střílnový vrchol)', isCupola: false, x: +2.2, y: -8.8, rOuter: 1.08, rInner: 0.68, hExposed: 1.06, zOffset: 1.45 },
       ],
       vents: [{ x: +3.2, y: -3.4 }],
       overhangsX: [], ditchesX: [],
@@ -530,7 +568,7 @@ export function computeTOKonkretniSpec(rawOpts = {}) {
       vyShaft: { cx: +3.75, cy: -8.65, wX: 3.20, dY: 3.10, doorSide: 'N', dualLift: false },
       door: null,
       bells: [
-        { kind: 'Zlk (AJ/N)', isCupola: false, x: +5.8, y: -6.2, rOuter: 1.08, hExposed: 1.04 },
+        { kind: 'Zlk (AJ/N)', isCupola: false, x: +4.2, y: -5.0, rOuter: 1.08, rInner: 0.68, hExposed: 1.04 },
       ],
       mortarGJA: { x: -3.1, y: -7.2 },
       vents: [{ x: +4.8, y: -11.2 }],
@@ -555,8 +593,12 @@ export function computeTOKonkretniSpec(rawOpts = {}) {
       [-8.0, -0.4], [-11.4, -2.6],
     ]);
     const cornerRadii = [2.2, 2.0, 0.8, 0.8, 2.0, 2.2, 0.4, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.4, 0.4];
+    // Extended cavity opens directly into left & right Zlk wing bell chambers!
     const roomPolyCCW = ensureCCW([
-      [-11.0, -4.0], [-11.0, -10.4], [+11.4, -10.4], [+11.4, -4.0],
+      [-11.0, -10.4], [+11.4, -10.4],
+      [+11.4, -8.2], [+15.6, -8.2], [+15.6, -5.6], [+11.4, -5.6],
+      [+11.4, -4.0], [-11.0, -4.0],
+      [-11.0, -5.2], [-15.6, -5.2], [-15.6, -7.2], [-11.0, -7.2],
     ]);
     const uxS = Math.sin(0.42), uyS = Math.cos(0.42);
     const embrasures = [
@@ -604,8 +646,8 @@ export function computeTOKonkretniSpec(rawOpts = {}) {
       stair: { x0: -7.25, y0: -10.25, x1: -5.15, y1: -8.15 },
       door: { outXY: [-13.5, -11.2], inXY: [-11.0, -8.8], w: 1.20, h: 2.05, sillZ: hFloor + 0.06, dir: [-0.5, -0.86] },
       bells: [
-        { kind: 'Zlk (vlevo)', isCupola: false, x: -14.8, y: -6.8, rOuter: 1.06, hExposed: 1.02 },
-        { kind: 'Zlk (vpravo)', isCupola: false, x: +14.8, y: -6.6, rOuter: 1.06, hExposed: 1.02 },
+        { kind: 'Zlk (vlevo)', isCupola: false, x: -14.0, y: -6.2, rOuter: 1.06, rInner: 0.68, hExposed: 1.02 },
+        { kind: 'Zlk (vpravo)', isCupola: false, x: +14.0, y: -6.8, rOuter: 1.06, rInner: 0.68, hExposed: 1.02 },
       ],
       vents: [{ x: -4.0, y: -11.0 }, { x: +4.0, y: -11.0 }],
       frontOverhangY: { x1: -11.5, x2: +12.5, yWall: -1.6, sideY: +1, proj: 2.8 },
@@ -661,12 +703,18 @@ export function computeTOKonkretniSpec(rawOpts = {}) {
       name: 'TO — StM-S 33 „Lesík“ (dvoupatrový „arab 2“ s žebříkem · 490 m³)',
       odolnost: '2 (arab)', tFront: 1.50, tSide: 0.90, tRear: 1.00,
       hFloor, hInt, hKorpus, hRoof, hTotal, rRoof,
+      twoStory: {
+        kind: 'ladder', tBase, hLower, tSlabLow, zBaseBot, zLowerBot,
+        opening: { x0: -0.95, y0: -3.25, x1: +0.05, y1: -2.25 },
+        lowerRoomPolyCCW: roomPolyCCW,
+        lowerWalls: interiorWalls.filter(x => x.kind === 'load'),
+      },
       twoStoryLadder: { tBase, hLower, tSlabLow, zBaseBot, zLowerBot, hatch: { x0: -0.95, y0: -3.25, x1: +0.05, y1: -2.25 } },
       rawOuter, cornerRadii, roomPolyCCW, embrasures,
       interiorWalls, interiorRooms,
       door: { outXY: [+0.75, -8.2], inXY: [+0.75, -7.2], w: 0.92, h: 1.85, sillZ: hFloor + 0.06, dir: [0, -1] },
       bells: [
-        { kind: 'Zlk (centrální)', isCupola: false, x: 0.0, y: -2.6, rOuter: 0.98, hExposed: 0.96 },
+        { kind: 'Zlk (centrální)', isCupola: false, x: 0.0, y: -2.6, rOuter: 0.98, rInner: 0.64, hExposed: 0.96 },
       ],
       vents: [{ x: +2.6, y: -6.2 }],
       overhangsX: [
@@ -790,7 +838,10 @@ export function buildTOKonkretniModel(spec) {
     return cuts;
   };
 
-  const addRoofSpecialFeatures = (concreteMb, metalMb) => {
+  const removableArmor = Boolean(details.removableArmor);
+  const twoS = cfg.twoStory || null;
+
+  const addRoofSpecialFeatures = (concreteMb, metalMb, pancirMb = null, zLedge = null) => {
     if (cfg.steppedUpperTier) {
       const t = cfg.steppedUpperTier;
       const tierPoly = ensureCCW([[t.x0, t.y1], [t.x0, t.y0], [t.x1, t.y0], [t.x1, t.y1]]);
@@ -810,9 +861,18 @@ export function buildTOKonkretniModel(spec) {
       addFrontKrakorecY(concreteMb, fo.x1, fo.x2, fo.yWall, fo.sideY, hKorpus, hTotal, fo.proj);
     }
     for (const b of bells) {
-      addArmoredBellOrCupola(metalMb, concreteMb, b.x, b.y, hTotal + (b.zOffset || 0), {
-        isCupola: b.isCupola, rOuter: b.rOuter, hExposed: b.hExposed, fireAngleRad: b.fireAngleRad,
-      });
+      if (pancirMb && zLedge != null && !b.zOffset) {
+        addArmoredBellOrCupola(pancirMb, null, b.x, b.y, hTotal, {
+          isCupola: b.isCupola, rOuter: b.rOuter, rInner: b.rInner,
+          hExposed: b.hExposed, fireAngleRad: b.fireAngleRad,
+          buriedSkirtZ: zLedge + 0.015,
+        });
+      } else {
+        addArmoredBellOrCupola(metalMb, concreteMb, b.x, b.y, hTotal + (b.zOffset || 0), {
+          isCupola: b.isCupola, rOuter: b.rOuter, rInner: b.rInner,
+          hExposed: b.hExposed, fireAngleRad: b.fireAngleRad,
+        });
+      }
     }
     if (cfg.turretOR) addMGTurretOR(metalMb, concreteMb, cfg.turretOR.x, cfg.turretOR.y, hTotal, cfg.turretOR.isRaised);
     if (cfg.mortarGJA) addMortarCupolaGJA(metalMb, concreteMb, cfg.mortarGJA.x, cfg.mortarGJA.y, hTotal);
@@ -825,9 +885,10 @@ export function buildTOKonkretniModel(spec) {
     }
   };
 
-  const addDitchesAndApron = (concreteMb, zDitchBot = 0) => {
+  const addDitches = (concreteMb, zDitchBot = 0, zRimOverride = null) => {
+    const zRim = zRimOverride != null ? zRimOverride : Math.max(zDitchBot + 0.35, hFloor - 0.06);
     for (const d of cfg.ditchesX || []) {
-      addDiamondDitch(concreteMb, d.xWall, d.side, d.y1, d.y2, zDitchBot, Math.max(zDitchBot + 0.35, hFloor - 0.06), d.w);
+      addDiamondDitch(concreteMb, d.xWall, d.side, d.y1, d.y2, zDitchBot, zRim, d.w);
     }
     if (cfg.frontDitchY) {
       const fd = cfg.frontDitchY;
@@ -837,18 +898,21 @@ export function buildTOKonkretniModel(spec) {
       concreteMb.addBox(fd.x0 + 0.005, fd.y0 + 0.01, 0.26, fd.x0 + lipT, fd.y1 - 0.012, hLip - 0.006);
       concreteMb.addBox(fd.x1 - lipT, fd.y0 + 0.01, 0.26, fd.x1 - 0.005, fd.y1 - 0.012, hLip - 0.006);
     }
+  };
+
+  const addApron = (concreteMb, zApronBot = 0) => {
     if (cfg.door && cfg.door.dir[1] < -0.5) {
       const dx = cfg.door.outXY[0], dy = cfg.door.outXY[1];
-      const zApron = cfg.twoStoryLadder ? -0.35 : 0;
-      concreteMb.addBox(dx - 1.10, dy - 1.15, zApron, dx + 1.10, dy + 0.05, hFloor + 0.04);
-      concreteMb.addBox(dx + 1.02, dy - 1.12, zApron, dx + 1.38, dy + 0.06, cfg.door.sillZ + 1.15);
+      concreteMb.addBox(dx - 1.10, dy - 1.15, zApronBot, dx + 1.10, dy + 0.04, hFloor + 0.04);
+      concreteMb.addBox(dx + 1.02, dy - 1.12, zApronBot, dx + 1.38, dy + 0.06, cfg.door.sillZ + 1.15);
     }
   };
 
   if (spec.opts.mode === 'exterior') {
     const concrete = new MeshBuilder(1e-5);
     const metal = new MeshBuilder(1e-5);
-    const zExtBot = cfg.twoStoryLadder ? -0.35 : 0;
+    const pancirM = removableArmor ? new MeshBuilder(1e-5) : null;
+    const zExtBot = twoS ? -0.35 : 0;
     const zWallTop = hTotal - rRoof;
     const ops = new Map();
     const pushOp = (seg, op) => { if (!seg) return; if (!ops.has(seg.idx)) ops.set(seg.idx, []); ops.get(seg.idx).push(op); };
@@ -897,9 +961,25 @@ export function buildTOKonkretniModel(spec) {
     for (let i = 0; i < outer.length; i++) {
       addWallWithMultiOpenings(concrete, outer[i], outer[(i + 1) % outer.length], zExtBot, zWallTop, ops.get(i));
     }
-    addRoundedRoofLoft(concrete, spec.rawOuter, spec.cornerRadii, zWallTop, hTotal, rRoof, 6, 2, roofLegoOpts);
-    addDitchesAndApron(concrete, zExtBot);
-    addRoofSpecialFeatures(concrete, metal);
+    let extTopHolesCW = [], extZLedge = null;
+    if (removableArmor) {
+      const clearM = 0.28 / Math.max(1, mmPerM);
+      extZLedge = Math.min(hTotal - 0.35, hKorpus + Math.max(0.32, (hTotal - hKorpus) * 0.24));
+      for (const b of bells) {
+        if (b.zOffset) continue;
+        const rSock = (b.rOuter || 1.03) + clearM;
+        const pts = [];
+        for (let k = 0; k < 24; k++) { const a = (2 * Math.PI * k) / 24; pts.push([b.x + rSock * Math.cos(a), b.y + rSock * Math.sin(a)]); }
+        const rcw = ensureCW(pts);
+        extTopHolesCW.push(rcw);
+        for (let k = 0; k < 24; k++) concrete.addVerticalWall(rcw[k], rcw[(k + 1) % 24], extZLedge, hTotal);
+        concrete.addHorizontalCap(ensureCCW(pts), [], extZLedge, true);
+      }
+    }
+    addRoundedRoofLoft(concrete, spec.rawOuter, spec.cornerRadii, zWallTop, hTotal, rRoof, 6, 2, roofLegoOpts, extTopHolesCW);
+    addDitches(concrete, zExtBot);
+    addApron(concrete, zExtBot);
+    addRoofSpecialFeatures(concrete, metal, pancirM, extZLedge);
 
     const printable = mergeAll([concrete, metal]);
     parts.exterior = {
@@ -910,6 +990,13 @@ export function buildTOKonkretniModel(spec) {
         { key: 'metal',    color: MATERIAL_COLORS.metal,    positionsMm: metal.toPositionArray(mmPerM) },
       ],
     };
+    if (pancirM && pancirM.faces.length) {
+      parts.pancir = {
+        label: 'Pancéřové prvky — zvony / kopule (vytahovací)',
+        mesh: pancirM, qa: pancirM.verifyManifold(), attachedToRoof: true,
+        submeshes: [{ key: 'metal', color: MATERIAL_COLORS.metal, positionsMm: pancirM.toPositionArray(mmPerM) }],
+      };
+    }
 
     if (details.earthMound && !cfg.steppedUpperTier) {
       const grass = new MeshBuilder(1e-5);
@@ -921,131 +1008,245 @@ export function buildTOKonkretniModel(spec) {
       };
     }
   } else {
-    const korpC = new MeshBuilder(1e-5);
-    const korpM = new MeshBuilder(1e-5);
     const holeRoom = ensureCW(spec.roomPolyCCW);
     const outerOps = new Map(), roomOps = new Map();
     const pushOp = (m, seg, op) => { if (!seg) return; if (!m.has(seg.idx)) m.set(seg.idx, []); m.get(seg.idx).push(op); };
 
-    for (const em of embrasures) {
-      const sOut = findSegmentContaining(outer, em.outXY[0], em.outXY[1], 0.22);
-      const sIn  = findSegmentContaining(holeRoom, em.inXY[0], em.inXY[1], 0.30);
-      if (!sOut || !sIn) continue;
-      const opOut = { u0: Math.max(0.03, sOut.u - (em.concreteOuterW / 2) / sOut.len), u1: Math.min(0.97, sOut.u + (em.concreteOuterW / 2) / sOut.len), z0: em.z - em.concreteOuterH / 2, z1: em.z + em.concreteOuterH / 2 };
-      const opIn  = { u0: Math.max(0.03, sIn.u - (em.innerW / 2) / sIn.len), u1: Math.min(0.97, sIn.u + (em.innerW / 2) / sIn.len), z0: em.z - em.innerH / 2, z1: em.z + em.innerH / 2 };
-      pushOp(outerOps, sOut, opOut);
-      pushOp(roomOps,  sIn,  opIn);
-      const rOut = openingRingOnSegment(sOut.a, sOut.b, opOut.u0, opOut.u1, opOut.z0, opOut.z1);
-      const rInRaw = openingRingOnSegment(sIn.a, sIn.b, opIn.u0, opIn.u1, opIn.z0, opIn.z1);
-      korpC.addSteppedTunnel([rOut, [rInRaw[1], rInRaw[0], rInRaw[3], rInRaw[2]]], false);
-      const dx = sOut.b[0] - sOut.a[0], dy = sOut.b[1] - sOut.a[1];
-      const dirU = [dx / sOut.len, dy / sOut.len], normalIn = [-dy / sOut.len, dx / sOut.len];
-      const cXY = [sOut.a[0] + sOut.u * dx, sOut.a[1] + sOut.u * dy];
-      const steps = details.embrasureSteps ? em.steps : [em.steps[0], em.steps[em.steps.length - 1]];
-      addSteppedEmbrasureInsert(korpM, cXY, dirU, normalIn, em.z, em.wallT, steps, em.concreteOuterW - 0.01, em.concreteOuterH - 0.01, false);
-    }
-
-    if (cfg.door) {
-      const dOut = findSegmentContaining(outer, cfg.door.outXY[0], cfg.door.outXY[1], 0.25);
-      const dIn  = findSegmentContaining(holeRoom, cfg.door.inXY[0], cfg.door.inXY[1], 0.35);
-      if (dOut && dIn) {
-        const opOut = { u0: Math.max(0.03, dOut.u - (cfg.door.w / 2) / dOut.len), u1: Math.min(0.97, dOut.u + (cfg.door.w / 2) / dOut.len), z0: cfg.door.sillZ, z1: cfg.door.sillZ + cfg.door.h };
-        const opIn  = { u0: Math.max(0.03, dIn.u - (cfg.door.w / 2) / dIn.len), u1: Math.min(0.97, dIn.u + (cfg.door.w / 2) / dIn.len), z0: cfg.door.sillZ, z1: cfg.door.sillZ + cfg.door.h };
-        pushOp(outerOps, dOut, opOut);
-        pushOp(roomOps,  dIn,  opIn);
-        const rOut = openingRingOnSegment(dOut.a, dOut.b, opOut.u0, opOut.u1, opOut.z0, opOut.z1);
-        const rInRaw = openingRingOnSegment(dIn.a, dIn.b, opIn.u0, opIn.u1, opIn.z0, opIn.z1);
-        korpC.addSteppedTunnel([rOut, [rInRaw[1], rInRaw[0], rInRaw[3], rInRaw[2]]], false);
+    const addEmbrasuresAndDoorTo = (cMb, mMb) => {
+      for (const em of embrasures) {
+        const sOut = findSegmentContaining(outer, em.outXY[0], em.outXY[1], 0.22);
+        const sIn  = findSegmentContaining(holeRoom, em.inXY[0], em.inXY[1], 0.30);
+        if (!sOut || !sIn) continue;
+        const opOut = { u0: Math.max(0.03, sOut.u - (em.concreteOuterW / 2) / sOut.len), u1: Math.min(0.97, sOut.u + (em.concreteOuterW / 2) / sOut.len), z0: em.z - em.concreteOuterH / 2, z1: em.z + em.concreteOuterH / 2 };
+        const opIn  = { u0: Math.max(0.03, sIn.u - (em.innerW / 2) / sIn.len), u1: Math.min(0.97, sIn.u + (em.innerW / 2) / sIn.len), z0: em.z - em.innerH / 2, z1: em.z + em.innerH / 2 };
+        pushOp(outerOps, sOut, opOut);
+        pushOp(roomOps,  sIn,  opIn);
+        const rOut = openingRingOnSegment(sOut.a, sOut.b, opOut.u0, opOut.u1, opOut.z0, opOut.z1);
+        const rInRaw = openingRingOnSegment(sIn.a, sIn.b, opIn.u0, opIn.u1, opIn.z0, opIn.z1);
+        cMb.addSteppedTunnel([rOut, [rInRaw[1], rInRaw[0], rInRaw[3], rInRaw[2]]], false);
+        const dx = sOut.b[0] - sOut.a[0], dy = sOut.b[1] - sOut.a[1];
+        const dirU = [dx / sOut.len, dy / sOut.len], normalIn = [-dy / sOut.len, dx / sOut.len];
+        const cXY = [sOut.a[0] + sOut.u * dx, sOut.a[1] + sOut.u * dy];
+        const steps = details.embrasureSteps ? em.steps : [em.steps[0], em.steps[em.steps.length - 1]];
+        addSteppedEmbrasureInsert(mMb, cXY, dirU, normalIn, em.z, em.wallT, steps, em.concreteOuterW - 0.01, em.concreteOuterH - 0.01, false);
       }
-    }
-
-    const twoL = cfg.twoStoryLadder;
-    const zBase = twoL ? twoL.zBaseBot : 0;
-    addGenericBottomStamp(korpC, outer, cfg.shortStamp, mmPerM, {
-      centerX: cfg.stampCenter[0], centerY: cfg.stampCenter[1], maxWidthM: cfg.stampBox[0], maxHeightM: cfg.stampBox[1], zBase,
-    });
-
-    if (twoL) {
-      // StM-S 33 „Lesík“ (arab 2): TWO floors connected by vertical steel wall ladder through rectangular hatch!
-      const h = twoL.hatch;
-      const hatchCW = ensureCW([[h.x0, h.y0], [h.x1, h.y0], [h.x1, h.y1], [h.x0, h.y1]]);
-      addLegoFloorTop(korpC, ensureCCW(spec.roomPolyCCW), [], twoL.zLowerBot, spec.opts.lego, spec.mmPerM);
-      for (let i = 0; i < outer.length; i++) addWallWithMultiOpenings(korpC, outer[i], outer[(i + 1) % outer.length], zBase, hKorpus, outerOps.get(i));
-      for (let i = 0; i < holeRoom.length; i++) addWallWithMultiOpenings(korpC, holeRoom[i], holeRoom[(i + 1) % holeRoom.length], twoL.zLowerBot, -twoL.tSlabLow, []);
-      for (let i = 0; i < holeRoom.length; i++) addWallWithMultiOpenings(korpC, holeRoom[i], holeRoom[(i + 1) % holeRoom.length], 0, hKorpus, roomOps.get(i));
-      korpC.addHorizontalCap(ensureCCW(spec.roomPolyCCW), [hatchCW], -twoL.tSlabLow, false);
-      addLegoFloorTop(korpC, ensureCCW(spec.roomPolyCCW), [hatchCW], 0, spec.opts.lego, spec.mmPerM);
-      for (let k = 0; k < hatchCW.length; k++) korpC.addVerticalWall(hatchCW[k], hatchCW[(k + 1) % hatchCW.length], -twoL.tSlabLow, 0);
-      // Coaxial 0,80 m load-bearing RC walls on lower floor + vertical steel ladder!
-      for (const w of cfg.interiorWalls.filter(x => x.kind === 'load')) {
-        addInteriorWallWithDoors(korpC, korpM, w, twoL.zLowerBot, -twoL.tSlabLow, mmPerM);
+      if (cfg.door) {
+        const dOut = findSegmentContaining(outer, cfg.door.outXY[0], cfg.door.outXY[1], 0.25);
+        const dIn  = findSegmentContaining(holeRoom, cfg.door.inXY[0], cfg.door.inXY[1], 0.35);
+        if (dOut && dIn) {
+          const opOut = { u0: Math.max(0.03, dOut.u - (cfg.door.w / 2) / dOut.len), u1: Math.min(0.97, dOut.u + (cfg.door.w / 2) / dOut.len), z0: cfg.door.sillZ, z1: cfg.door.sillZ + cfg.door.h };
+          const opIn  = { u0: Math.max(0.03, dIn.u - (cfg.door.w / 2) / dIn.len), u1: Math.min(0.97, dIn.u + (cfg.door.w / 2) / dIn.len), z0: cfg.door.sillZ, z1: cfg.door.sillZ + cfg.door.h };
+          pushOp(outerOps, dOut, opOut);
+          pushOp(roomOps,  dIn,  opIn);
+          const rOut = openingRingOnSegment(dOut.a, dOut.b, opOut.u0, opOut.u1, opOut.z0, opOut.z1);
+          const rInRaw = openingRingOnSegment(dIn.a, dIn.b, opIn.u0, opIn.u1, opIn.z0, opIn.z1);
+          cMb.addSteppedTunnel([rOut, [rInRaw[1], rInRaw[0], rInRaw[3], rInRaw[2]]], false);
+        }
       }
-      // Vertical steel wall ladder along north edge of hatch (zLowerBot -> +0,65 m above upper floor)
-      const lx0 = (h.x0 + h.x1) / 2 - 0.22, lx1 = (h.x0 + h.x1) / 2 + 0.22, ly = h.y1 - 0.08;
-      korpM.addBox(lx0 - 0.03, ly - 0.03, twoL.zLowerBot, lx0 + 0.03, ly + 0.03, 0.55);
-      korpM.addBox(lx1 - 0.03, ly - 0.03, twoL.zLowerBot, lx1 + 0.03, ly + 0.03, 0.55);
-      for (let r = 0; r < 9; r++) {
-        const rz = twoL.zLowerBot + 0.24 + r * 0.30;
-        korpM.addBox(lx0 + 0.032, ly - 0.02, rz - 0.02, lx1 - 0.032, ly + 0.02, rz + 0.02);
+    };
+
+    let rimLegoPts = [];
+    if (twoS) {
+      // TRUE 3-PART VERTICAL SPLIT FOR 2-STORY CONCRETE TO OBJECTS (T-S 20 & StM-S 33)!
+      //   1. parts.korpus      = 1. Dolní patro (zBaseBot .. zSplit)
+      //   2. parts.horniPatro  = 2. Horní bojové patro vč. stropu dolního patra (zSplit .. hKorpus)
+      //   3. parts.strecha     = 3. Stropnice (hKorpus .. hTotal)
+      const zSplit = -twoS.tSlabLow;
+      const lowRoomCCW = ensureCCW(twoS.lowerRoomPolyCCW || spec.roomPolyCCW);
+      const lowHoleRoom = ensureCW(lowRoomCCW);
+      const op = twoS.opening;
+      const openCW = ensureCW([[op.x0, op.y0], [op.x1, op.y0], [op.x1, op.y1], [op.x0, op.y1]]);
+      const lowerRimLegoPts = spec.opts.lego ? computeLegoRimPoints(outer, [lowHoleRoom], mmPerM) : [];
+
+      // --- PART 1: 1. DOLNÍ PATRO ---
+      const lowC = new MeshBuilder(1e-5);
+      const lowM = new MeshBuilder(1e-5);
+      addGenericBottomStamp(lowC, outer, cfg.shortStamp, mmPerM, {
+        centerX: cfg.stampCenter[0], centerY: cfg.stampCenter[1], maxWidthM: cfg.stampBox[0], maxHeightM: cfg.stampBox[1], zBase: twoS.zBaseBot,
+      });
+      addLegoFloorTop(lowC, lowRoomCCW, [], twoS.zLowerBot, spec.opts.lego, spec.mmPerM);
+      for (let i = 0; i < outer.length; i++) lowC.addVerticalWall(outer[i], outer[(i + 1) % outer.length], twoS.zBaseBot, zSplit);
+      for (let i = 0; i < lowHoleRoom.length; i++) lowC.addVerticalWall(lowHoleRoom[i], lowHoleRoom[(i + 1) % lowHoleRoom.length], twoS.zLowerBot, zSplit);
+      if (lowerRimLegoPts.length > 0) {
+        addLegoStudCap(lowC, outer, [lowHoleRoom], zSplit, lowerRimLegoPts, mmPerM);
+      } else {
+        lowC.addHorizontalCap(outer, [lowHoleRoom], zSplit, true);
+        if (details.roofPins && spec.pins && spec.pins.list) {
+          for (const pp of spec.pins.list) lowC.addFrustum(pp.x, pp.y, spec.pins.r, spec.pins.r * 0.84, zSplit - 0.02, zSplit + spec.pins.h, 12);
+        }
       }
+      for (const w of twoS.lowerWalls || []) addInteriorWallWithDoors(lowC, lowM, w, twoS.zLowerBot, zSplit, mmPerM);
+      if (twoS.kind === 'stairs') {
+        addTwoFlightStaircase(lowC, lowM, op.x0, op.y0, op.x1, op.y1, twoS.zLowerBot, zSplit - 0.02, { stepsPerFlight: 6 });
+      } else {
+        // Vertical steel wall ladder in lower floor up to zSplit (StM-S 33!)
+        const lx0 = (op.x0 + op.x1) / 2 - 0.22, lx1 = (op.x0 + op.x1) / 2 + 0.22, ly = op.y1 - 0.08;
+        lowM.addBox(lx0 - 0.03, ly - 0.03, twoS.zLowerBot, lx0 + 0.03, ly + 0.03, zSplit - 0.02);
+        lowM.addBox(lx1 - 0.03, ly - 0.03, twoS.zLowerBot, lx1 + 0.03, ly + 0.03, zSplit - 0.02);
+        for (let r = 0; r < 6; r++) {
+          const rz = twoS.zLowerBot + 0.24 + r * 0.30;
+          if (rz < zSplit - 0.08) lowM.addBox(lx0 + 0.032, ly - 0.02, rz - 0.02, lx1 - 0.032, ly + 0.02, rz + 0.02);
+        }
+      }
+      addDitches(lowC, twoS.zLowerBot, zSplit);
+
+      const lowBare = mergeAll([lowC, lowM]);
+      parts.korpus = {
+        label: `1. Dolní patro (${cfg.code} · ${twoS.kind === 'stairs' ? 'schodiště + zázemí' : 'ocelový žebřík + zázemí'})`,
+        mesh: lowBare, combinedMesh: lowBare,
+        qa: lowBare.verifyManifold(), combinedQa: lowBare.verifyManifold(),
+        submeshes: [
+          { key: 'concrete', color: MATERIAL_COLORS.concrete, positionsMm: lowC.toPositionArray(mmPerM) },
+          ...(lowM.faces.length ? [{ key: 'metal', color: MATERIAL_COLORS.metal, positionsMm: lowM.toPositionArray(mmPerM) }] : []),
+        ],
+      };
+
+      // --- PART 2: 2. HORNÍ PATRO VČ. STROPU DOLNÍHO PATRA (flat base at zSplit!) ---
+      const upC = new MeshBuilder(1e-5);
+      const upM = new MeshBuilder(1e-5);
+      addEmbrasuresAndDoorTo(upC, upM);
+
+      if (lowerRimLegoPts.length > 0) {
+        addLegoSocketCap(upC, outer, [openCW], zSplit, lowerRimLegoPts, mmPerM);
+      } else if (details.roofPins && spec.pins && spec.pins.list) {
+        const zSock = zSplit + spec.pins.h + spec.pins.clearH;
+        const socketRingsCW = [];
+        for (const pp of spec.pins.list) {
+          const rc = [];
+          for (let k = 0; k < 12; k++) { const an = (2 * Math.PI * k) / 12; rc.push([pp.x + (spec.pins.r + spec.pins.clearR) * Math.cos(an), pp.y + (spec.pins.r + spec.pins.clearR) * Math.sin(an)]); }
+          socketRingsCW.push(ensureCW(rc));
+        }
+        upC.addHorizontalCap(outer, [openCW, ...socketRingsCW], zSplit, false);
+        for (const ring of socketRingsCW) {
+          for (let k = 0; k < ring.length; k++) upC.addVerticalWall(ring[k], ring[(k + 1) % ring.length], zSplit, zSock);
+          upC.addHorizontalCap(ring, [], zSock, false);
+        }
+      } else {
+        upC.addHorizontalCap(outer, [openCW], zSplit, false);
+      }
+
+      for (let i = 0; i < outer.length; i++) addWallWithMultiOpenings(upC, outer[i], outer[(i + 1) % outer.length], zSplit, hKorpus, outerOps.get(i));
+      for (let k = 0; k < openCW.length; k++) upC.addVerticalWall(openCW[k], openCW[(k + 1) % openCW.length], zSplit, hFloor);
+      addLegoFloorTop(upC, ensureCCW(spec.roomPolyCCW), [openCW], hFloor, spec.opts.lego, spec.mmPerM);
+      for (let i = 0; i < holeRoom.length; i++) addWallWithMultiOpenings(upC, holeRoom[i], holeRoom[(i + 1) % holeRoom.length], hFloor, hKorpus, roomOps.get(i));
+      rimLegoPts = addKorpusTopRimWithJoints(upC, outer, [holeRoom], hKorpus, spec.dimsM.hRoof, spec);
+
+      for (const w of cfg.interiorWalls || []) addInteriorWallWithDoors(upC, upM, w, hFloor, hKorpus, mmPerM);
+      if (twoS.kind === 'ladder') {
+        const lx0 = (op.x0 + op.x1) / 2 - 0.22, lx1 = (op.x0 + op.x1) / 2 + 0.22, ly = op.y1 - 0.08;
+        upM.addBox(lx0 - 0.03, ly - 0.03, zSplit + 0.02, lx0 + 0.03, ly + 0.03, 0.55);
+        upM.addBox(lx1 - 0.03, ly - 0.03, zSplit + 0.02, lx1 + 0.03, ly + 0.03, 0.55);
+        upM.addBox(lx0 + 0.032, ly - 0.02, 0.14, lx1 - 0.032, ly + 0.02, 0.18);
+      }
+      addApron(upC, zSplit);
+
+      const eqMetal = new MeshBuilder(1e-5), eqWood = new MeshBuilder(1e-5), eqCrew = new MeshBuilder(1e-5);
+      if (equipment.tables) {
+        for (const em of embrasures) {
+          if (em.kind === 'Y') addHowitzer10cm(eqMetal, eqWood, em.inXY, em.fireDir, hFloor, em.z);
+          else if (em.kind === 'L1') addCannonL1(eqMetal, eqWood, em.inXY, em.fireDir, hFloor, em.z);
+          else if (em.kind === 'TK') addTwinMG(eqMetal, eqWood, em.inXY, em.fireDir, hFloor, em.z);
+        }
+      }
+      if (equipment.crew) {
+        for (const p of cfg.crew) addSoldier1938(eqCrew, p.x, p.y, p.facing, hFloor, p.pose);
+      }
+
+      const upBare = mergeAll([upC, upM]);
+      const equipOnly = mergeAll([eqMetal, eqWood, eqCrew]);
+      const upFull = mergeAll([upC, upM, eqMetal, eqWood, eqCrew]);
+      parts.horniPatro = {
+        label: `2. Horní bojové patro (${cfg.code} · vč. stropu dolního patra)`,
+        mesh: upBare, combinedMesh: upFull,
+        qa: upBare.verifyManifold(), combinedQa: upFull.verifyManifold(),
+        submeshes: [
+          { key: 'concrete', color: MATERIAL_COLORS.concrete, positionsMm: upC.toPositionArray(mmPerM) },
+          ...(upM.faces.length ? [{ key: 'metal', color: MATERIAL_COLORS.metal, positionsMm: upM.toPositionArray(mmPerM) }] : []),
+        ],
+      };
+      const eqSubs = [];
+      if (eqWood.faces.length)  eqSubs.push({ key: 'woodFurniture', color: MATERIAL_COLORS.woodFurniture, positionsMm: eqWood.toPositionArray(mmPerM) });
+      if (eqMetal.faces.length) eqSubs.push({ key: 'metal', color: MATERIAL_COLORS.metal, positionsMm: eqMetal.toPositionArray(mmPerM) });
+      if (eqCrew.faces.length)  eqSubs.push({ key: 'crew', color: MATERIAL_COLORS.crew, positionsMm: eqCrew.toPositionArray(mmPerM) });
+      if (eqSubs.length) parts.equipment = { label: 'Výzbroj bojového patra', mesh: equipOnly, qa: equipOnly.verifyManifold(), submeshes: eqSubs };
     } else {
+      // SINGLE-FLOOR FORTRESS BLOCKHOUSE (T-S 73, T-S 72, T-S 76a, T-S 80, MJ-S 13a)
+      const korpC = new MeshBuilder(1e-5);
+      const korpM = new MeshBuilder(1e-5);
+      addEmbrasuresAndDoorTo(korpC, korpM);
+
+      addGenericBottomStamp(korpC, outer, cfg.shortStamp, mmPerM, {
+        centerX: cfg.stampCenter[0], centerY: cfg.stampCenter[1], maxWidthM: cfg.stampBox[0], maxHeightM: cfg.stampBox[1], zBase: 0,
+      });
       addLegoFloorTop(korpC, ensureCCW(spec.roomPolyCCW), [], hFloor, spec.opts.lego, spec.mmPerM);
       for (let i = 0; i < outer.length; i++) addWallWithMultiOpenings(korpC, outer[i], outer[(i + 1) % outer.length], 0, hKorpus, outerOps.get(i));
       for (let i = 0; i < holeRoom.length; i++) addWallWithMultiOpenings(korpC, holeRoom[i], holeRoom[(i + 1) % holeRoom.length], hFloor, hKorpus, roomOps.get(i));
-    }
+      rimLegoPts = addKorpusTopRimWithJoints(korpC, outer, [holeRoom], hKorpus, spec.dimsM.hRoof, spec);
 
-    const rimLegoPts = addKorpusTopRimWithJoints(korpC, outer, [holeRoom], hKorpus, spec.dimsM.hRoof, spec);
-
-    // Build authentic ŘOP interior walls with doorways, lintels & armored steel jambs!
-    for (const w of cfg.interiorWalls || []) {
-      addInteriorWallWithDoors(korpC, korpM, w, hFloor, hKorpus, mmPerM);
-    }
-    if (cfg.vyShaft) {
-      const v = cfg.vyShaft;
-      addFortressShaftVy(korpC, korpM, v.cx, v.cy, v.wX, v.dY, hFloor, hKorpus, { doorSide: v.doorSide, dualLift: v.dualLift, mmPerM });
-    }
-    if (cfg.stair) {
-      const st = cfg.stair;
-      // Show compact descending upper-half of 2-flight 180° stairwell inside single-floor korpus
-      addTwoFlightStaircase(korpC, korpM, st.x0, st.y0, st.x1, st.y1, hFloor, hFloor + 0.72, { stepsPerFlight: 4 });
-    }
-
-    addDitchesAndApron(korpC, twoL ? twoL.zLowerBot : 0);
-
-    const eqMetal = new MeshBuilder(1e-5);
-    const eqWood  = new MeshBuilder(1e-5);
-    const eqCrew  = new MeshBuilder(1e-5);
-    if (equipment.tables) {
-      for (const em of embrasures) {
-        if (em.kind === 'Y') addHowitzer10cm(eqMetal, eqWood, em.inXY, em.fireDir, hFloor, em.z);
-        else if (em.kind === 'L1') addCannonL1(eqMetal, eqWood, em.inXY, em.fireDir, hFloor, em.z);
-        else if (em.kind === 'TK') addTwinMG(eqMetal, eqWood, em.inXY, em.fireDir, hFloor, em.z);
+      for (const w of cfg.interiorWalls || []) addInteriorWallWithDoors(korpC, korpM, w, hFloor, hKorpus, mmPerM);
+      if (cfg.vyShaft) {
+        const v = cfg.vyShaft;
+        addFortressShaftVy(korpC, korpM, v.cx, v.cy, v.wX, v.dY, hFloor, hKorpus, { doorSide: v.doorSide, dualLift: v.dualLift, mmPerM });
       }
-      if (cfg.turretOR) {
-        eqMetal.addCylinder(cfg.turretOR.x, cfg.turretOR.y, 1.05, hFloor - 0.01, hFloor + 1.85, 16);
+      if (cfg.stair) {
+        const st = cfg.stair;
+        addTwoFlightStaircase(korpC, korpM, st.x0, st.y0, st.x1, st.y1, hFloor, hFloor + 0.72, { stepsPerFlight: 4 });
       }
-      if (cfg.mortarGJA) {
-        eqMetal.addCylinder(cfg.mortarGJA.x, cfg.mortarGJA.y, 1.45, hFloor - 0.01, hFloor + 0.65, 18);
-        for (const sx of [-0.32, +0.32]) {
-          eqMetal.addLimb([cfg.mortarGJA.x + sx, cfg.mortarGJA.y - 0.1, hFloor + 0.55], [cfg.mortarGJA.x + sx, cfg.mortarGJA.y + 0.45, hFloor + 1.95], 0.11, 0.11, 12);
+      addDitches(korpC, 0);
+      addApron(korpC, 0);
+
+      const eqMetal = new MeshBuilder(1e-5), eqWood = new MeshBuilder(1e-5), eqCrew = new MeshBuilder(1e-5);
+      if (equipment.tables) {
+        for (const em of embrasures) {
+          if (em.kind === 'Y') addHowitzer10cm(eqMetal, eqWood, em.inXY, em.fireDir, hFloor, em.z);
+          else if (em.kind === 'L1') addCannonL1(eqMetal, eqWood, em.inXY, em.fireDir, hFloor, em.z);
+          else if (em.kind === 'TK') addTwinMG(eqMetal, eqWood, em.inXY, em.fireDir, hFloor, em.z);
+        }
+        if (cfg.turretOR) eqMetal.addCylinder(cfg.turretOR.x, cfg.turretOR.y, 1.05, hFloor - 0.01, hFloor + 1.85, 16);
+        if (cfg.mortarGJA) {
+          eqMetal.addCylinder(cfg.mortarGJA.x, cfg.mortarGJA.y, 1.45, hFloor - 0.01, hFloor + 0.65, 18);
+          for (const sx of [-0.32, +0.32]) {
+            eqMetal.addLimb([cfg.mortarGJA.x + sx, cfg.mortarGJA.y - 0.1, hFloor + 0.55], [cfg.mortarGJA.x + sx, cfg.mortarGJA.y + 0.45, hFloor + 1.95], 0.11, 0.11, 12);
+          }
         }
       }
-    }
-    if (equipment.crew) {
-      for (const p of cfg.crew) addSoldier1938(eqCrew, p.x, p.y, p.facing, hFloor, p.pose);
+      if (equipment.crew) {
+        for (const p of cfg.crew) addSoldier1938(eqCrew, p.x, p.y, p.facing, hFloor, p.pose);
+      }
+
+      const korpusBare = mergeAll([korpC, korpM]);
+      const equipOnly  = mergeAll([eqMetal, eqWood, eqCrew]);
+      const korpusFull = mergeAll([korpC, korpM, eqMetal, eqWood, eqCrew]);
+      parts.korpus = {
+        label: `Korpus (${cfg.code} · skutečná dispozice ŘOP)`,
+        mesh: korpusBare, combinedMesh: korpusFull,
+        qa: korpusBare.verifyManifold(), combinedQa: korpusFull.verifyManifold(),
+        submeshes: [
+          { key: 'concrete', color: MATERIAL_COLORS.concrete, positionsMm: korpC.toPositionArray(mmPerM) },
+          ...(korpM.faces.length ? [{ key: 'metal', color: MATERIAL_COLORS.metal, positionsMm: korpM.toPositionArray(mmPerM) }] : []),
+        ],
+      };
+      const eqSubs = [];
+      if (eqWood.faces.length)  eqSubs.push({ key: 'woodFurniture', color: MATERIAL_COLORS.woodFurniture, positionsMm: eqWood.toPositionArray(mmPerM) });
+      if (eqMetal.faces.length) eqSubs.push({ key: 'metal', color: MATERIAL_COLORS.metal, positionsMm: eqMetal.toPositionArray(mmPerM) });
+      if (eqCrew.faces.length)  eqSubs.push({ key: 'crew', color: MATERIAL_COLORS.crew, positionsMm: eqCrew.toPositionArray(mmPerM) });
+      if (eqSubs.length) parts.equipment = { label: 'Výzbroj a vybavení', mesh: equipOnly, qa: equipOnly.verifyManifold(), submeshes: eqSubs };
     }
 
+    // --- STROPNICE (3. díl u dvoupatrových / 2. díl u jednopatrových) + válcové šachty zvonů + volitelné vytahovací pancíře ---
     const cuts = roofGrassCutouts();
     const roofLegoOpts = spec.opts.lego
       ? { lego: true, mmPerM, studPts: computeRoofLegoStuds(spec.rawOuter, spec.cornerRadii, rRoof, 0.14, 2, mmPerM, cuts) }
       : null;
     const roofC = new MeshBuilder(1e-5);
     const roofM = new MeshBuilder(1e-5);
+    const pancirM = removableArmor ? new MeshBuilder(1e-5) : null;
     const zFillet = hTotal - rRoof;
     for (let i = 0; i < outer.length; i++) roofC.addVerticalWall(outer[i], outer[(i + 1) % outer.length], hKorpus, zFillet);
-    addRoundedRoofLoft(roofC, spec.rawOuter, spec.cornerRadii, zFillet, hTotal, rRoof, 6, 2, roofLegoOpts);
-    addRoofBottomWithJoints(roofC, outer, hKorpus, spec.dimsM.hRoof, spec, rimLegoPts);
-    addRoofSpecialFeatures(roofC, roofM);
+    const { bottomHolesCW, topHolesCW, zLedge } = buildRoofBellShafts(roofC, bells, hKorpus, hTotal, mmPerM, removableArmor);
+    addRoundedRoofLoft(roofC, spec.rawOuter, spec.cornerRadii, zFillet, hTotal, rRoof, 6, 2, roofLegoOpts, topHolesCW);
+    addRoofBottomWithJoints(roofC, outer, hKorpus, spec.dimsM.hRoof, spec, rimLegoPts, spec.pins, bottomHolesCW);
+    addRoofSpecialFeatures(roofC, roofM, pancirM, zLedge);
 
     let roofGrass = null;
     if (details.earthMound && !cfg.steppedUpperTier) {
@@ -1053,32 +1254,23 @@ export function buildTOKonkretniModel(spec) {
       addRoofGrassCap(roofGrass, spec.rawOuter, spec.cornerRadii, hTotal, rRoof, 0.14, 0.24, 2, cuts, roofLegoOpts);
     }
 
-    const korpusBare = mergeAll([korpC, korpM]);
-    const equipOnly  = mergeAll([eqMetal, eqWood, eqCrew]);
-    const korpusFull = mergeAll([korpC, korpM, eqMetal, eqWood, eqCrew]);
-    const roofFull   = mergeAll([roofC, roofM]);
-
-    parts.korpus = {
-      label: `Korpus (${cfg.code} · skutečná dispozice ŘOP)`,
-      mesh: korpusBare, combinedMesh: korpusFull,
-      qa: korpusBare.verifyManifold(), combinedQa: korpusFull.verifyManifold(),
-      submeshes: [
-        { key: 'concrete', color: MATERIAL_COLORS.concrete, positionsMm: korpC.toPositionArray(mmPerM) },
-        ...(korpM.faces.length ? [{ key: 'metal', color: MATERIAL_COLORS.metal, positionsMm: korpM.toPositionArray(mmPerM) }] : []),
-      ],
-    };
-    const eqSubs = [];
-    if (eqWood.faces.length)  eqSubs.push({ key: 'woodFurniture', color: MATERIAL_COLORS.woodFurniture, positionsMm: eqWood.toPositionArray(mmPerM) });
-    if (eqMetal.faces.length) eqSubs.push({ key: 'metal', color: MATERIAL_COLORS.metal, positionsMm: eqMetal.toPositionArray(mmPerM) });
-    if (eqCrew.faces.length)  eqSubs.push({ key: 'crew', color: MATERIAL_COLORS.crew, positionsMm: eqCrew.toPositionArray(mmPerM) });
-    if (eqSubs.length) parts.equipment = { label: 'Výzbroj a vybavení', mesh: equipOnly, qa: equipOnly.verifyManifold(), submeshes: eqSubs };
-
-    const roofSubs = [
-      { key: 'concreteRoof', color: MATERIAL_COLORS.concreteRoof, positionsMm: roofC.toPositionArray(mmPerM) },
-      { key: 'metal', color: MATERIAL_COLORS.metal, positionsMm: roofM.toPositionArray(mmPerM) },
-    ];
+    const roofFull = mergeAll([roofC, roofM]);
+    const roofSubs = [{ key: 'concreteRoof', color: MATERIAL_COLORS.concreteRoof, positionsMm: roofC.toPositionArray(mmPerM) }];
+    if (roofM.faces.length) roofSubs.push({ key: 'metal', color: MATERIAL_COLORS.metal, positionsMm: roofM.toPositionArray(mmPerM) });
     if (roofGrass) roofSubs.push({ key: 'grass', color: MATERIAL_COLORS.grass, positionsMm: roofGrass.toPositionArray(mmPerM) });
-    parts.strecha = { label: 'Stropnice s pancéřovými prvky (oddělávací)', mesh: roofFull, qa: roofFull.verifyManifold(), submeshes: roofSubs };
+    parts.strecha = {
+      label: twoS
+        ? (removableArmor ? '3. Stropnice (s osazovacími šachtami pro pancíře)' : '3. Stropnice se zvony (oddělávací)')
+        : (removableArmor ? 'Stropnice (s osazovacími šachtami pro pancíře)' : 'Stropnice s pancéřovými prvky (oddělávací)'),
+      mesh: roofFull, qa: roofFull.verifyManifold(), submeshes: roofSubs,
+    };
+    if (pancirM && pancirM.faces.length) {
+      parts.pancir = {
+        label: 'Pancéřové prvky — zvony / kopule (vytahovací)',
+        mesh: pancirM, qa: pancirM.verifyManifold(), attachedToRoof: true,
+        submeshes: [{ key: 'metal', color: MATERIAL_COLORS.metal, positionsMm: pancirM.toPositionArray(mmPerM) }],
+      };
+    }
     if (roofGrass) {
       parts.grass = {
         label: 'Trávník na stropnici', mesh: roofGrass, qa: roofGrass.verifyManifold(), attachedToRoof: true,
@@ -1149,7 +1341,7 @@ export function renderTOKonkretniPlanSVG(spec) {
 
 export function renderTOKonkretniSection1SVG(spec) {
   const W = 760, H = 360;
-  const twoL = spec.cfg.twoStoryLadder;
+  const twoL = spec.cfg.twoStory || spec.cfg.twoStoryLadder;
   const wM = spec.dimsM.wBody;
   const hM = spec.dimsM.hTotal + (twoL ? Math.abs(twoL.zBaseBot) : 0) + 1.2;
   const s = Math.min(520 / wM, 195 / hM);
@@ -1178,7 +1370,7 @@ export function renderTOKonkretniSection1SVG(spec) {
 
 export function renderTOKonkretniSection2SVG(spec) {
   const W = 760, H = 360;
-  const twoL = spec.cfg.twoStoryLadder;
+  const twoL = spec.cfg.twoStory || spec.cfg.twoStoryLadder;
   const dM = spec.dimsM.dTotal;
   const hM = spec.dimsM.hTotal + (twoL ? Math.abs(twoL.zBaseBot) : 0) + 1.2;
   const s = Math.min(480 / dM, 195 / hM);

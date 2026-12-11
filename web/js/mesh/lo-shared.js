@@ -263,12 +263,12 @@ export function addKorpusTopRimWithJoints(korpC, outerCCW, holeCWs, hKorpus, hRo
  * Add roof underside cap (hKorpus) with EITHER matching recessed female LEGO sockets (when lego=true & rimPts non-empty)
  * OR traditional 4 female pin sockets (details.roofPins).
  */
-export function addRoofBottomWithJoints(roofC, outerCCW, hKorpus, hRoof, spec, rimPts = [], pins = spec.pins) {
+export function addRoofBottomWithJoints(roofC, outerCCW, hKorpus, hRoof, spec, rimPts = [], pins = spec.pins, extraHolesCW = []) {
   const { lego, details } = spec.opts;
   const mmPerM = spec.mmPerM;
   if (lego && rimPts && rimPts.length > 0) {
     const { sockHMm } = computeLegoRimDepths(hRoof, mmPerM);
-    addLegoSocketCap(roofC, outerCCW, [], hKorpus, rimPts, mmPerM, sockHMm);
+    addLegoSocketCap(roofC, outerCCW, extraHolesCW, hKorpus, rimPts, mmPerM, sockHMm);
     return;
   }
   if (details.roofPins && pins && pins.list) {
@@ -286,17 +286,17 @@ export function addRoofBottomWithJoints(roofC, outerCCW, hKorpus, hRoof, spec, r
       for (let k = 0; k < 12; k++) roofC.addVerticalWall(rcw[k], rcw[(k + 1) % 12], hKorpus, zSock);
       roofC.addHorizontalCap(rc, [], zSock, false);
     }
-    roofC.addHorizontalCap(outerCCW, holeRingsCW, hKorpus, false);
+    roofC.addHorizontalCap(outerCCW, [...holeRingsCW, ...extraHolesCW], hKorpus, false);
   } else {
-    roofC.addHorizontalCap(outerCCW, [], hKorpus, false);
+    roofC.addHorizontalCap(outerCCW, extraHolesCW, hKorpus, false);
   }
 }
 
 /**
  * Add rounded quarter-circle concrete roof loft on top of any unrounded CCW polygon `rawPoly`
- * + `cornerRadii` from `zWallTop` up to `zTop`. Optional `legoOpts = { lego, mmPerM, studPts }` welds LEGO studs on top!
+ * + `cornerRadii` from `zWallTop` up to `zTop`. Optional `legoOpts` welds LEGO studs; `topHolesCW` punches circular sockets!
  */
-export function addRoundedRoofLoft(concreteMb, rawPoly, cornerRadii, zWallTop, zTop, rRoof, steps = 8, arcSegs = 4, legoOpts = null) {
+export function addRoundedRoofLoft(concreteMb, rawPoly, cornerRadii, zWallTop, zTop, rRoof, steps = 8, arcSegs = 4, legoOpts = null, topHolesCW = []) {
   const rings = [];
   for (let i = 0; i <= steps; i++) {
     const th = (Math.PI / 2) * (i / steps);
@@ -310,11 +310,64 @@ export function addRoundedRoofLoft(concreteMb, rawPoly, cornerRadii, zWallTop, z
   const topPts = ensureCCW(rings[rings.length - 1].pts);
   if (legoOpts && legoOpts.lego && legoOpts.studPts && legoOpts.studPts.length > 0) {
     concreteMb.addLoft(rings, false, false);
-    addLegoStudCap(concreteMb, topPts, [], zTop, legoOpts.studPts, legoOpts.mmPerM);
+    addLegoStudCap(concreteMb, topPts, topHolesCW, zTop, legoOpts.studPts, legoOpts.mmPerM);
+  } else if (topHolesCW && topHolesCW.length > 0) {
+    concreteMb.addLoft(rings, false, false);
+    concreteMb.addHorizontalCap(topPts, topHolesCW, zTop, true);
   } else {
     concreteMb.addLoft(rings, false, true);
   }
   return topPts;
+}
+
+/**
+ * Build watertight cylindrical bell/cupola shafts inside a TO concrete roof slab (zBot = hKorpus .. zTop = hTotal).
+ * - Always punches the inner observer shaft (Ø 1,30–1,46 m) up from the ceiling of the upper floor!
+ * - When `removable === true`, punches a through-going stepped cylindrical socket through the roof top so
+ *   separate cast-steel armored bells (`parts.pancir`) drop in cleanly and sit on an internal concrete ledge!
+ * Returns { bottomHolesCW, topHolesCW } to pass to addRoofBottomWithJoints & addRoundedRoofLoft.
+ */
+export function buildRoofBellShafts(roofC, elements, zBot, zTop, mmPerM, removable = false) {
+  const bottomHolesCW = [];
+  const topHolesCW = [];
+  const clearM = 0.28 / Math.max(1, mmPerM);
+  const zLedge = Math.min(zTop - 0.35, zBot + Math.max(0.32, (zTop - zBot) * 0.24));
+  const segs = 24;
+  const circlePts = (cx, cy, r) => {
+    const pts = [];
+    for (let k = 0; k < segs; k++) {
+      const a = (2 * Math.PI * k) / segs;
+      pts.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]);
+    }
+    return pts;
+  };
+  for (const el of elements || []) {
+    if (el.zOffset) continue; // elevated hilltop bell sits above stepped tier
+    const rOut = el.rSocket || el.rOuter || 1.03;
+    const rIn = Math.max(0.48, el.rInner || (rOut - 0.32));
+    const botRingCCW = ensureCCW(circlePts(el.x, el.y, rIn));
+    const botRingCW  = ensureCW(botRingCCW);
+    bottomHolesCW.push(botRingCW);
+
+    if (removable) {
+      const rSock = rOut + clearM;
+      const topRingCCW = ensureCCW(circlePts(el.x, el.y, rSock));
+      const topRingCW  = ensureCW(topRingCCW);
+      topHolesCW.push(topRingCW);
+      // Lower inner bore (zBot -> zLedge) facing inward
+      for (let k = 0; k < segs; k++) roofC.addVerticalWall(botRingCW[k], botRingCW[(k + 1) % segs], zBot, zLedge);
+      // Upward-facing horizontal seating ledge annulus (rIn .. rSock at zLedge)
+      roofC.addHorizontalCap(topRingCCW, [botRingCW], zLedge, true);
+      // Upper socket wall (zLedge -> zTop) facing inward
+      for (let k = 0; k < segs; k++) roofC.addVerticalWall(topRingCW[k], topRingCW[(k + 1) % segs], zLedge, zTop);
+    } else {
+      // Non-removable bell: cylindrical observer shaft rises from zBot up to zShaftTop (just below dome floor)
+      const zShaftTop = zTop - 0.14;
+      for (let k = 0; k < segs; k++) roofC.addVerticalWall(botRingCW[k], botRingCW[(k + 1) % segs], zBot, zShaftTop);
+      roofC.addHorizontalCap(botRingCCW, [], zShaftTop, false);
+    }
+  }
+  return { bottomHolesCW, topHolesCW, zLedge };
 }
 
 function pointInPoly2D(px, py, poly) {

@@ -11,13 +11,14 @@ import {
   MATERIAL_COLORS, mergeAll, findSegmentContaining, openingRingOnSegment, centeredRectRing,
   roundPolygonCorners, addSteppedEmbrasureInsert, addRoundedRoofLoft,
   addRoofGrassCap, computeRoofLegoStuds, addKorpusTopRimWithJoints, addRoofBottomWithJoints,
+  buildRoofBellShafts,
   addSoldier1938, addGenericBottomStamp,
   fmtM, fmtDual, ptsToPath, svgDefs, dimLineH, dimLineV,
-} from '../mesh/lo-shared.js?v=202612111900';
+} from '../mesh/lo-shared.js?v=202612112000';
 import {
   addArmoredBellOrCupola, addWallWithMultiOpenings,
   addInteriorWallWithDoors, addFortressShaftVy, renderInteriorWallsSVG,
-} from './to-srub.js?v=202612111900';
+} from './to-srub.js?v=202612112000';
 
 export const TO_TVRZ_SWITCHERS = [
   {
@@ -205,6 +206,7 @@ export function computeTOTvrzSpec(rawOpts = {}) {
     roofPins: true,
     grassMound: false,
     earthMound: false,
+    removableArmor: false,
     ...(rawOpts.details || {}),
   };
   const equipment = {
@@ -333,7 +335,8 @@ export function computeTOTvrzSpec(rawOpts = {}) {
         hKorpus: +(hKorpus * mmPerM).toFixed(1), hTotal: +(hTotal * mmPerM).toFixed(1),
         doorOuterW: +(1.00 * mmPerM).toFixed(1), doorOuterH: +(1.90 * mmPerM).toFixed(1),
       },
-      coords: { halfW, yFront, yRear, wellY, rWell, bellPos: { x: +4.90, y: -12.10 } },
+      coords: { halfW, yFront, yRear, wellY, rWell, bellPos: { x: +3.65, y: -11.45 } },
+      bells: [{ kind: 'Zlk (AJ/N)', x: +3.65, y: -11.45, rOuter: 1.06, rInner: 0.68, hExposed: 1.02 }],
       interiorWalls, interiorRooms, vyShaft,
       rawOuter, cornerRadii, outerRing, roomPolyCCW, pins,
       warnings: [], doorsRecommended: false, frontHeroCamera: true,
@@ -453,8 +456,8 @@ export function computeTOTvrzSpec(rawOpts = {}) {
     const vyShaft = { cx: -14.80, cy: -8.60, wX: 4.80, dY: 4.60, doorSide: 'E', dualLift: true };
 
     const bells = [
-      { kind: 'Zlk (AJ/N)', x: -16.80, y: -4.20, rOuter: 1.08, hExposed: 1.05 },
-      { kind: 'Zlk (AJ/N)', x: +17.60, y: -6.20, rOuter: 1.08, hExposed: 1.05 },
+      { kind: 'Zlk (AJ/N)', x: -16.80, y: -4.20, rOuter: 1.08, rInner: 0.68, hExposed: 1.05 },
+      { kind: 'Zlk (AJ/N)', x: +17.60, y: -6.20, rOuter: 1.08, rInner: 0.68, hExposed: 1.05 },
     ];
 
     const pins = {
@@ -587,8 +590,8 @@ export function computeTOTvrzSpec(rawOpts = {}) {
     { code: 'DK·STRÁŽ', x: +8.5, y: -12.0 },
   ];
   const bells = [
-    { kind: 'Zlk (AJ/N)', x: -8.60, y: -5.40, rOuter: 1.06, hExposed: 1.04 },
-    { kind: 'Zlk (AJ/N)', x: +8.60, y: -5.40, rOuter: 1.06, hExposed: 1.04 },
+    { kind: 'Zlk (AJ/N)', x: -8.60, y: -5.40, rOuter: 1.06, rInner: 0.68, hExposed: 1.04 },
+    { kind: 'Zlk (AJ/N)', x: +8.60, y: -5.40, rOuter: 1.06, rInner: 0.68, hExposed: 1.04 },
   ];
   const pins = {
     r: Math.min(0.28, Math.max(0.16, 1.4 / mmPerM)),
@@ -858,14 +861,21 @@ function buildVezROModel(spec) {
     const roofLegoOpts = spec.opts.lego
       ? { lego: true, mmPerM, studPts: computeRoofLegoStuds(spec.rawOuter, spec.cornerRadii, rRoof, 0.16, 2, mmPerM, cuts) }
       : null;
+    const removableArmor = Boolean(details.removableArmor);
     const roofC = new MeshBuilder(1e-5);
     const roofM = new MeshBuilder(1e-5);
+    const pancirM = removableArmor ? new MeshBuilder(1e-5) : null;
     const zFillet = hTotal - rRoof;
     for (let i = 0; i < outer.length; i++) roofC.addVerticalWall(outer[i], outer[(i + 1) % outer.length], hKorpus, zFillet);
-    addRoundedRoofLoft(roofC, spec.rawOuter, spec.cornerRadii, zFillet, hTotal, rRoof, 6, 2, roofLegoOpts);
-    addRoofBottomWithJoints(roofC, outer, hKorpus, spec.dimsM.hRoof, spec, rimLegoPts);
+    const { bottomHolesCW, topHolesCW, zLedge } = buildRoofBellShafts(roofC, spec.bells, hKorpus, hTotal, mmPerM, removableArmor);
+    addRoundedRoofLoft(roofC, spec.rawOuter, spec.cornerRadii, zFillet, hTotal, rRoof, 6, 2, roofLegoOpts, topHolesCW);
+    addRoofBottomWithJoints(roofC, outer, hKorpus, spec.dimsM.hRoof, spec, rimLegoPts, spec.pins, bottomHolesCW);
     addArtilleryTurretRO(roofM, roofC, 0, wellY, hTotal, isRaised);
-    addArmoredBellOrCupola(roofM, roofC, bellPos.x, bellPos.y, hTotal, { isCupola: false, rOuter: 1.06, hExposed: 1.02 });
+    if (pancirM) {
+      addArmoredBellOrCupola(pancirM, null, bellPos.x, bellPos.y, hTotal, { isCupola: false, rOuter: 1.06, rInner: 0.68, hExposed: 1.02, buriedSkirtZ: zLedge + 0.015 });
+    } else {
+      addArmoredBellOrCupola(roofM, roofC, bellPos.x, bellPos.y, hTotal, { isCupola: false, rOuter: 1.06, rInner: 0.68, hExposed: 1.02 });
+    }
     if (details.periscopes) {
       const vh = (spec.opts.lego && details.grassMound) ? Math.max(0.42, (LEGO_PLATE_MIN_H + 1.0) / mmPerM) : 0.42;
       roofM.addCylinder(-4.80, -12.20, 0.22, hTotal - 0.10, hTotal + vh, 12);
@@ -904,6 +914,7 @@ function buildVezROModel(spec) {
     ];
     if (roofGrass) roofSubs.push({ key: 'grass', color: MATERIAL_COLORS.grass, positionsMm: roofGrass.toPositionArray(mmPerM) });
     parts.strecha = { label: 'Stropnice s věží RO (oddělávací)', mesh: roofFull, qa: roofFull.verifyManifold(), submeshes: roofSubs };
+    if (pancirM && pancirM.faces.length) parts.pancir = { label: 'Pancéřový zvon Zlk (vytahovací)', mesh: pancirM, qa: pancirM.verifyManifold(), attachedToRoof: true, submeshes: [{ key: 'metal', color: MATERIAL_COLORS.metal, positionsMm: pancirM.toPositionArray(mmPerM) }] };
     if (roofGrass) parts.grass = { label: 'Trávník na stropnici', mesh: roofGrass, qa: roofGrass.verifyManifold(), attachedToRoof: true, submeshes: [{ key: 'grass', color: MATERIAL_COLORS.grass, positionsMm: roofGrass.toPositionArray(mmPerM) }] };
   }
 
@@ -932,11 +943,15 @@ function buildDelSrubModel(spec) {
     concreteMb.addBox(x1 - lipT, y0 + 0.01, 0.32, x1 - 0.005, y1 - 0.012, hLip - 0.006);
   };
 
-  const addRoofOverhangAndBells = (concreteMb, metalMb) => {
+  const addRoofOverhangAndBells = (concreteMb, metalMb, pancirMb = null, zLedge = null) => {
     // Souvislý mohutný železobetonový krakorec kryjící všechny 3 pilovité střílny shora
     addFrontKrakorecY(concreteMb, -18.80, +18.80, yFire - 1.55, +1, hKorpus, hTotal, overhangD + 1.55);
     for (const b of bells) {
-      addArmoredBellOrCupola(metalMb, concreteMb, b.x, b.y, hTotal, { isCupola: false, rOuter: b.rOuter, hExposed: b.hExposed });
+      if (pancirMb && zLedge != null) {
+        addArmoredBellOrCupola(pancirMb, null, b.x, b.y, hTotal, { isCupola: false, rOuter: b.rOuter, rInner: b.rInner, hExposed: b.hExposed, buriedSkirtZ: zLedge + 0.015 });
+      } else {
+        addArmoredBellOrCupola(metalMb, concreteMb, b.x, b.y, hTotal, { isCupola: false, rOuter: b.rOuter, rInner: b.rInner, hExposed: b.hExposed });
+      }
     }
     if (details.periscopes) {
       const vh = (spec.opts.lego && details.grassMound) ? Math.max(0.40, (LEGO_PLATE_MIN_H + 1.0) / mmPerM) : 0.40;
@@ -1067,13 +1082,16 @@ function buildDelSrubModel(spec) {
     const roofLegoOpts = spec.opts.lego
       ? { lego: true, mmPerM, studPts: computeRoofLegoStuds(spec.rawOuter, spec.cornerRadii, rRoof, 0.16, 2, mmPerM, cuts) }
       : null;
+    const removableArmor = Boolean(details.removableArmor);
     const roofC = new MeshBuilder(1e-5);
     const roofM = new MeshBuilder(1e-5);
+    const pancirM = removableArmor ? new MeshBuilder(1e-5) : null;
     const zFillet = hTotal - rRoof;
     for (let i = 0; i < outer.length; i++) roofC.addVerticalWall(outer[i], outer[(i + 1) % outer.length], hKorpus, zFillet);
-    addRoundedRoofLoft(roofC, spec.rawOuter, spec.cornerRadii, zFillet, hTotal, rRoof, 6, 2, roofLegoOpts);
-    addRoofBottomWithJoints(roofC, outer, hKorpus, spec.dimsM.hRoof, spec, rimLegoPts);
-    addRoofOverhangAndBells(roofC, roofM);
+    const { bottomHolesCW, topHolesCW, zLedge } = buildRoofBellShafts(roofC, bells, hKorpus, hTotal, mmPerM, removableArmor);
+    addRoundedRoofLoft(roofC, spec.rawOuter, spec.cornerRadii, zFillet, hTotal, rRoof, 6, 2, roofLegoOpts, topHolesCW);
+    addRoofBottomWithJoints(roofC, outer, hKorpus, spec.dimsM.hRoof, spec, rimLegoPts, spec.pins, bottomHolesCW);
+    addRoofOverhangAndBells(roofC, roofM, pancirM, zLedge);
 
     let roofGrass = null;
     if (details.grassMound) {
@@ -1101,12 +1119,11 @@ function buildDelSrubModel(spec) {
     if (eqCrew.faces.length) eqSubs.push({ key: 'crew', color: MATERIAL_COLORS.crew, positionsMm: eqCrew.toPositionArray(mmPerM) });
     if (eqSubs.length) parts.equipment = { label: '3× 10cm houfnice vz. 38 + obsluha', mesh: equipOnly, qa: equipOnly.verifyManifold(), submeshes: eqSubs };
 
-    const roofSubs = [
-      { key: 'concreteRoof', color: MATERIAL_COLORS.concreteRoof, positionsMm: roofC.toPositionArray(mmPerM) },
-      { key: 'metal', color: MATERIAL_COLORS.metal, positionsMm: roofM.toPositionArray(mmPerM) },
-    ];
+    const roofSubs = [{ key: 'concreteRoof', color: MATERIAL_COLORS.concreteRoof, positionsMm: roofC.toPositionArray(mmPerM) }];
+    if (roofM.faces.length) roofSubs.push({ key: 'metal', color: MATERIAL_COLORS.metal, positionsMm: roofM.toPositionArray(mmPerM) });
     if (roofGrass) roofSubs.push({ key: 'grass', color: MATERIAL_COLORS.grass, positionsMm: roofGrass.toPositionArray(mmPerM) });
     parts.strecha = { label: 'Stropnice s krakorcem a zvony (oddělávací)', mesh: roofFull, qa: roofFull.verifyManifold(), submeshes: roofSubs };
+    if (pancirM && pancirM.faces.length) parts.pancir = { label: 'Pancéřové zvony Zlk (vytahovací)', mesh: pancirM, qa: pancirM.verifyManifold(), attachedToRoof: true, submeshes: [{ key: 'metal', color: MATERIAL_COLORS.metal, positionsMm: pancirM.toPositionArray(mmPerM) }] };
     if (roofGrass) parts.grass = { label: 'Trávník na stropnici', mesh: roofGrass, qa: roofGrass.verifyManifold(), attachedToRoof: true, submeshes: [{ key: 'grass', color: MATERIAL_COLORS.grass, positionsMm: roofGrass.toPositionArray(mmPerM) }] };
   }
 
@@ -1301,13 +1318,19 @@ function buildVchodovyModel(spec) {
     const roofLegoOpts = spec.opts.lego
       ? { lego: true, mmPerM, studPts: computeRoofLegoStuds(spec.rawOuter, spec.cornerRadii, rRoof, 0.16, 2, mmPerM, cuts) }
       : null;
+    const removableArmor = Boolean(details.removableArmor);
     const roofC = new MeshBuilder(1e-5);
     const roofM = new MeshBuilder(1e-5);
+    const pancirM = removableArmor ? new MeshBuilder(1e-5) : null;
     const zFillet = hTotal - rRoof;
     for (let i = 0; i < outer.length; i++) roofC.addVerticalWall(outer[i], outer[(i + 1) % outer.length], hKorpus, zFillet);
-    addRoundedRoofLoft(roofC, spec.rawOuter, spec.cornerRadii, zFillet, hTotal, rRoof, 6, 2, roofLegoOpts);
-    addRoofBottomWithJoints(roofC, outer, hKorpus, spec.dimsM.hRoof, spec, rimLegoPts);
-    for (const b of bells) addArmoredBellOrCupola(roofM, roofC, b.x, b.y, hTotal, { isCupola: false, rOuter: b.rOuter, hExposed: b.hExposed });
+    const { bottomHolesCW, topHolesCW, zLedge } = buildRoofBellShafts(roofC, bells, hKorpus, hTotal, mmPerM, removableArmor);
+    addRoundedRoofLoft(roofC, spec.rawOuter, spec.cornerRadii, zFillet, hTotal, rRoof, 6, 2, roofLegoOpts, topHolesCW);
+    addRoofBottomWithJoints(roofC, outer, hKorpus, spec.dimsM.hRoof, spec, rimLegoPts, spec.pins, bottomHolesCW);
+    for (const b of bells) {
+      if (pancirM) addArmoredBellOrCupola(pancirM, null, b.x, b.y, hTotal, { isCupola: false, rOuter: b.rOuter, rInner: b.rInner, hExposed: b.hExposed, buriedSkirtZ: zLedge + 0.015 });
+      else addArmoredBellOrCupola(roofM, roofC, b.x, b.y, hTotal, { isCupola: false, rOuter: b.rOuter, rInner: b.rInner, hExposed: b.hExposed });
+    }
 
     let roofGrass = null;
     if (details.grassMound) {
@@ -1335,12 +1358,11 @@ function buildVchodovyModel(spec) {
     if (eqCrew.faces.length) eqSubs.push({ key: 'crew', color: MATERIAL_COLORS.crew, positionsMm: eqCrew.toPositionArray(mmPerM) });
     if (eqSubs.length) parts.equipment = { label: 'Kolejiště 600 mm, náklad a stráž', mesh: equipOnly, qa: equipOnly.verifyManifold(), submeshes: eqSubs };
 
-    const roofSubs = [
-      { key: 'concreteRoof', color: MATERIAL_COLORS.concreteRoof, positionsMm: roofC.toPositionArray(mmPerM) },
-      { key: 'metal', color: MATERIAL_COLORS.metal, positionsMm: roofM.toPositionArray(mmPerM) },
-    ];
+    const roofSubs = [{ key: 'concreteRoof', color: MATERIAL_COLORS.concreteRoof, positionsMm: roofC.toPositionArray(mmPerM) }];
+    if (roofM.faces.length) roofSubs.push({ key: 'metal', color: MATERIAL_COLORS.metal, positionsMm: roofM.toPositionArray(mmPerM) });
     if (roofGrass) roofSubs.push({ key: 'grass', color: MATERIAL_COLORS.grass, positionsMm: roofGrass.toPositionArray(mmPerM) });
     parts.strecha = { label: 'Stropnice se zvonem AJ/N (oddělávací)', mesh: roofFull, qa: roofFull.verifyManifold(), submeshes: roofSubs };
+    if (pancirM && pancirM.faces.length) parts.pancir = { label: 'Pancéřové zvony Zlk (vytahovací)', mesh: pancirM, qa: pancirM.verifyManifold(), attachedToRoof: true, submeshes: [{ key: 'metal', color: MATERIAL_COLORS.metal, positionsMm: pancirM.toPositionArray(mmPerM) }] };
     if (roofGrass) parts.grass = { label: 'Trávník na stropnici', mesh: roofGrass, qa: roofGrass.verifyManifold(), attachedToRoof: true, submeshes: [{ key: 'grass', color: MATERIAL_COLORS.grass, positionsMm: roofGrass.toPositionArray(mmPerM) }] };
   }
 

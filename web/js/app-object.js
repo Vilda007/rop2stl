@@ -9,7 +9,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
 
 import { SCALE_PRESETS, DEFAULT_OPTIONS } from './geometry/lo37-a.js?v=202612110020';
-import { getEngine } from './engines/registry.js?v=202612111930';
+import { getEngine } from './engines/registry.js?v=202612112000';
 import { meshToBinarySTL, triggerDownload } from './mesh/stl-exporter.js';
 
 const STORAGE_KEY = 'rop2stl_custom_objects_v1';
@@ -336,6 +336,7 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
   const hiddenSwitchers = new Set(Array.isArray(objData && objData.hideSwitchers) ? objData.hideSwitchers : []);
   const visibleSwitchers = (engine.switchers || []).filter(sw => !hiddenSwitchers.has(sw.key));
   state.details.earthMound = false;
+  state.details.removableArmor = qp.get('pancir') === '1';
   state.angleDeg = 180;
   if (objData && objData.generator) {
     const g = objData.generator;
@@ -410,6 +411,8 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
   }
 
   let roofViewMode = qp.get('viewroof') || 'assembled'; // 'assembled' | 'open' | 'hidden'
+  let upperViewMode = qp.get('viewupper') || 'assembled'; // 'assembled' | 'open' | 'hidden'
+  let armorViewMode = qp.get('viewarmor') || 'assembled'; // 'assembled' | 'open' | 'hidden'
   let show3DDims = qp.get('koty') === '1';
   let activeDrawingTab = 'plan'; // 'plan' | 'sec1' | 'sec2' | 'all'
   let mergeEquipmentInKorpus = true;
@@ -511,6 +514,9 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
   root.add(meshGroup, dimsGroup);
 
   let strechaObj = null;
+  let horniPatroObj = null;
+  let equipUpperObj = null;
+  let pancirObj = null;
   let cameraInitialized = false;
 
   function makeThreeGroup(submeshes, offsetXY) {
@@ -579,12 +585,39 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
   }
 
   function applyRoofMode() {
-    if (!strechaObj || !currentBuild) return;
-    const liftMm = currentBuild.spec.dimsMm.hKorpus * 0.85;
-    strechaObj.visible = roofViewMode !== 'hidden';
-    strechaObj.position.z = roofViewMode === 'open' ? liftMm : 0;
+    if (!currentBuild) return;
+    const s = currentBuild.spec;
+    const hasUpper = Boolean(horniPatroObj);
+    const liftStep = Math.max(22, Math.min(s.dimsMm.hKorpus * 0.78, 60));
+
+    const upperHidden = hasUpper && upperViewMode === 'hidden';
+    const upperLift = (hasUpper && upperViewMode === 'open') ? liftStep : 0;
+
+    if (horniPatroObj) {
+      horniPatroObj.visible = !upperHidden;
+      horniPatroObj.position.z = upperLift;
+    }
+    if (equipUpperObj) {
+      equipUpperObj.visible = !upperHidden;
+      equipUpperObj.position.z = upperLift;
+    }
+
+    const roofHidden = upperHidden || roofViewMode === 'hidden';
+    const roofLift = upperLift + (roofViewMode === 'open' ? liftStep : 0);
+    if (strechaObj) {
+      strechaObj.visible = !roofHidden;
+      strechaObj.position.z = roofLift;
+    }
+
+    if (pancirObj) {
+      const armorHidden = (s.opts.mode === 'interior' && roofHidden) || armorViewMode === 'hidden';
+      const baseZ = (s.opts.mode === 'interior' && strechaObj) ? strechaObj.position.z : 0;
+      pancirObj.visible = !armorHidden;
+      pancirObj.position.z = baseZ + (armorViewMode === 'open' ? liftStep * 0.80 : 0);
+    }
+
     const grassGrp = meshGroup.getObjectByName('grassMound');
-    if (grassGrp) grassGrp.visible = (roofViewMode === 'assembled');
+    if (grassGrp) grassGrp.visible = (!upperHidden && roofViewMode === 'assembled');
   }
 
   function applyDimsVisibility() {
@@ -605,20 +638,44 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
     clearGroup(meshGroup);
     clearGroup(dimsGroup);
     strechaObj = null;
+    horniPatroObj = null;
+    equipUpperObj = null;
+    pancirObj = null;
 
     // Center X=0, Y=-dTotal/2 so model sits centered on build plate
     const centerXY = [0, -spec.dimsMm.dTotal / 2];
 
     if (spec.opts.mode === 'exterior') {
       meshGroup.add(makeThreeGroup(parts.exterior.submeshes, centerXY));
+      if (parts.pancir) {
+        pancirObj = makeThreeGroup(parts.pancir.submeshes, centerXY);
+        meshGroup.add(pancirObj);
+      }
+      applyRoofMode();
     } else {
       meshGroup.add(makeThreeGroup(parts.korpus.submeshes, centerXY));
+      if (parts.equipmentLower) {
+        meshGroup.add(makeThreeGroup(parts.equipmentLower.submeshes, centerXY));
+      }
+      if (parts.horniPatro) {
+        horniPatroObj = makeThreeGroup(parts.horniPatro.submeshes, centerXY);
+        meshGroup.add(horniPatroObj);
+      }
+      if (parts.equipment) {
+        if (parts.horniPatro) {
+          equipUpperObj = makeThreeGroup(parts.equipment.submeshes, centerXY);
+          meshGroup.add(equipUpperObj);
+        } else {
+          meshGroup.add(makeThreeGroup(parts.equipment.submeshes, centerXY));
+        }
+      }
       if (parts.strecha) {
         strechaObj = makeThreeGroup(parts.strecha.submeshes, centerXY);
         meshGroup.add(strechaObj);
       }
-      if (parts.equipment) {
-        meshGroup.add(makeThreeGroup(parts.equipment.submeshes, centerXY));
+      if (parts.pancir) {
+        pancirObj = makeThreeGroup(parts.pancir.submeshes, centerXY);
+        meshGroup.add(pancirObj);
       }
       if (parts.doorsGrille) {
         meshGroup.add(makeThreeGroup(parts.doorsGrille.submeshes, centerXY));
@@ -683,11 +740,26 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
 
     // 4. Enable/disable interior-only UI sections & scale-gated articulated doors cleanly
     const isInt = spec.opts.mode === 'interior';
+    const hasUpperFloor = isInt && Boolean(parts.horniPatro);
+    const hasPancir = Boolean(parts.pancir);
+    const isTOEngine = ['to-srub', 'to-konkretni', 'to-tvrz'].includes(engine.id) && spec.tvrzObject !== 'zvon';
     document.querySelectorAll('.interior-only').forEach(el => {
       el.classList.toggle('disabled-group', !isInt);
     });
     const roofBtns = document.getElementById('roof-view-controls');
-    if (roofBtns) roofBtns.style.display = isInt ? 'flex' : 'none';
+    if (roofBtns) roofBtns.style.display = (isInt && Boolean(parts.strecha)) ? 'flex' : 'none';
+    const upperBtns = document.getElementById('upper-floor-controls');
+    if (upperBtns) upperBtns.style.display = hasUpperFloor ? 'flex' : 'none';
+    const armorBtns = document.getElementById('armor-view-controls');
+    if (armorBtns) armorBtns.style.display = hasPancir ? 'flex' : 'none';
+    const remArmorWrap = document.getElementById('det-removable-armor-wrap');
+    if (remArmorWrap) remArmorWrap.style.display = isTOEngine ? '' : 'none';
+    const intModeBtn = document.querySelector('[data-mode="interior"]');
+    if (intModeBtn) {
+      intModeBtn.textContent = hasUpperFloor
+        ? 'Oddělávací patra + střecha (3 díly)'
+        : 'Oddělávací střecha + interiér (2 díly)';
+    }
 
     const doorsAllowed = isInt && spec.doorsRecommended;
     const doorsChk = document.getElementById('det-doors');
@@ -759,9 +831,13 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
       const hasGrass = Boolean(parts.grass);
       const hasMound = Boolean(parts.mound);
       const hasDoors = Boolean(parts.doorsGrille);
+      const hasPancir = Boolean(parts.pancir);
+      const hasUpper = Boolean(parts.horniPatro);
+      const hasEquipLow = Boolean(parts.equipmentLower);
       if (spec.opts.mode === 'exterior') {
         dlEl.innerHTML = `
           <button class="btn-primary" id="dl-exterior">⬇ Stáhnout Exteriér STL (1 díl · ${spec.dimsMm.wEars}×${spec.dimsMm.dTotal} mm)</button>
+          ${hasPancir ? `<button class="btn-primary btn-amber" id="dl-pancir">⬇ Stáhnout Pancéřové prvky STL (zvony/kopule)</button>` : ''}
           ${hasGrass ? `<button class="btn-secondary" id="dl-grass">⬇ Stáhnout Zához / tráva STL</button>` : ''}
           ${hasMound ? `<button class="btn-secondary" id="dl-mound">⬇ Stáhnout Násep STL (oblý, samostatný díl)</button>` : ''}
         `;
@@ -771,6 +847,57 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
           });
           triggerDownload(stl, `${tag}-exterier.stl`);
           trackDl(spec, 'exterier');
+        };
+      } else if (hasUpper) {
+        const hasEquip = Boolean(parts.equipment);
+        const hasStrechaP = Boolean(parts.strecha);
+        dlEl.innerHTML = `
+          <button class="btn-primary" id="dl-korpus">⬇ Stáhnout 1. DOLNÍ PATRO STL${hasEquipLow && mergeEquipmentInKorpus ? ' (+ vybavení)' : ''}</button>
+          <button class="btn-primary" id="dl-horni">⬇ Stáhnout 2. HORNÍ PATRO STL${hasEquip && mergeEquipmentInKorpus ? ' (+ výzbroj)' : ''}</button>
+          ${hasStrechaP ? `<button class="btn-primary btn-amber" id="dl-strecha">⬇ Stáhnout 3. STROPNICI STL${flipRoofForPrint ? ' (vzhůru nohama)' : ''}</button>` : ''}
+          ${hasPancir ? `<button class="btn-secondary" id="dl-pancir">⬇ Stáhnout Pancéřové prvky STL (zvony/kopule)</button>` : ''}
+          ${hasEquipLow ? `<button class="btn-secondary" id="dl-equip-low">⬇ Vybavení dolního patra zvlášť STL</button>` : ''}
+          ${hasEquip ? `<button class="btn-secondary" id="dl-equip">⬇ Výzbroj horního patra zvlášť STL</button>` : ''}
+          ${hasGrass ? `<button class="btn-secondary" id="dl-grass">⬇ Zához / tráva STL</button>` : ''}
+          ${hasMound ? `<button class="btn-secondary" id="dl-mound">⬇ Stáhnout Násep STL (oblý, samostatný díl)</button>` : ''}
+        `;
+        document.getElementById('dl-korpus').onclick = () => {
+          const srcMesh = (hasEquipLow && mergeEquipmentInKorpus && parts.korpus.combinedMesh) ? parts.korpus.combinedMesh : parts.korpus.mesh;
+          const stl = meshToBinarySTL(srcMesh, spec.mmPerM, {
+            headerText: `rop2stl ${varId} ${spec.opts.provedeni} 1-dolni-patro 1:${spec.scaleDenom}`,
+          });
+          triggerDownload(stl, `${tag}-1-dolni-patro.stl`);
+          trackDl(spec, 'dolni-patro');
+        };
+        document.getElementById('dl-horni').onclick = () => {
+          const srcMesh = (hasEquip && mergeEquipmentInKorpus && parts.horniPatro.combinedMesh) ? parts.horniPatro.combinedMesh : parts.horniPatro.mesh;
+          const stl = meshToBinarySTL(srcMesh, spec.mmPerM, {
+            headerText: `rop2stl ${varId} ${spec.opts.provedeni} 2-horni-patro 1:${spec.scaleDenom}`,
+          });
+          triggerDownload(stl, `${tag}-2-horni-patro.stl`);
+          trackDl(spec, 'horni-patro');
+        };
+        if (hasStrechaP) document.getElementById('dl-strecha').onclick = () => {
+          const stl = meshToBinarySTL(parts.strecha.mesh, spec.mmPerM, {
+            headerText: `rop2stl ${varId} ${spec.opts.provedeni} 3-stropnice 1:${spec.scaleDenom}`,
+            flipUpsideDown: flipRoofForPrint,
+          });
+          triggerDownload(stl, `${tag}-3-stropnice.stl`);
+          trackDl(spec, 'strecha');
+        };
+        if (hasEquipLow) document.getElementById('dl-equip-low').onclick = () => {
+          const stl = meshToBinarySTL(parts.equipmentLower.mesh, spec.mmPerM, {
+            headerText: `rop2stl ${varId} ${spec.opts.provedeni} vybaveni-dolni 1:${spec.scaleDenom}`,
+          });
+          triggerDownload(stl, `${tag}-vybaveni-dolni.stl`);
+          trackDl(spec, 'vybaveni-dolni');
+        };
+        if (hasEquip) document.getElementById('dl-equip').onclick = () => {
+          const stl = meshToBinarySTL(parts.equipment.mesh, spec.mmPerM, {
+            headerText: `rop2stl ${varId} ${spec.opts.provedeni} vybaveni-horni 1:${spec.scaleDenom}`,
+          });
+          triggerDownload(stl, `${tag}-vybaveni-horni.stl`);
+          trackDl(spec, 'vybaveni');
         };
       } else {
         const hasEquip = Boolean(parts.equipment);
@@ -782,6 +909,7 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
         dlEl.innerHTML = `
           <button class="btn-primary" id="dl-korpus">${podKorpusLabel}</button>
           ${hasStrechaP ? `<button class="btn-primary btn-amber" id="dl-strecha">⬇ Stáhnout Střecha STL${flipRoofForPrint ? ' (vzhůru nohama)' : ''}</button>` : ''}
+          ${hasPancir ? `<button class="btn-secondary" id="dl-pancir">⬇ Stáhnout Pancéřové prvky STL (zvony/kopule)</button>` : ''}
           ${hasDoors ? `<button class="btn-secondary" id="dl-doors">⬇ Otočná mříž R238 + dveře R239 STL (na plocho)</button>` : ''}
           ${hasEquip ? `<button class="btn-secondary" id="dl-equip">⬇ Vybavení zvlášť STL</button>` : ''}
           ${hasGrass ? `<button class="btn-secondary" id="dl-grass">⬇ Zához / tráva STL</button>` : ''}
@@ -820,6 +948,18 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
             });
             triggerDownload(stl, `${tag}-vybaveni.stl`);
             trackDl(spec, 'vybaveni');
+          };
+        }
+      }
+      if (hasPancir) {
+        const pBtn = document.getElementById('dl-pancir');
+        if (pBtn) {
+          pBtn.onclick = () => {
+            const stl = meshToBinarySTL(parts.pancir.mesh, spec.mmPerM, {
+              headerText: `rop2stl ${varId} ${spec.opts.provedeni} pancire 1:${spec.scaleDenom}`,
+            });
+            triggerDownload(stl, `${tag}-pancire.stl`);
+            trackDl(spec, 'pancire');
           };
         }
       }
@@ -1013,12 +1153,28 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
     };
   });
 
-  // Roof preview position
+  // Roof, upper-floor & removable-armor preview positions
   document.querySelectorAll('[data-roofview]').forEach(btn => {
     btn.classList.toggle('active', btn.dataset.roofview === roofViewMode);
     btn.onclick = () => {
       roofViewMode = btn.dataset.roofview;
       document.querySelectorAll('[data-roofview]').forEach(b => b.classList.toggle('active', b === btn));
+      applyRoofMode();
+    };
+  });
+  document.querySelectorAll('[data-upperview]').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.upperview === upperViewMode);
+    btn.onclick = () => {
+      upperViewMode = btn.dataset.upperview;
+      document.querySelectorAll('[data-upperview]').forEach(b => b.classList.toggle('active', b === btn));
+      applyRoofMode();
+    };
+  });
+  document.querySelectorAll('[data-armorview]').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.armorview === armorViewMode);
+    btn.onclick = () => {
+      armorViewMode = btn.dataset.armorview;
+      document.querySelectorAll('[data-armorview]').forEach(b => b.classList.toggle('active', b === btn));
       applyRoofMode();
     };
   });
@@ -1087,6 +1243,7 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
   }
   bindCheck('det-grass',     () => state.details.grassMound,     v => { state.details.grassMound = v; });
   bindCheck('det-mound',     () => state.details.earthMound,      v => { state.details.earthMound = v; });   // issue #1
+  bindCheck('det-removable-armor', () => state.details.removableArmor, v => { state.details.removableArmor = v; });
   bindCheck('lego-studs', () => state.lego, v => { state.lego = v; });
     bindCheck('det-minwall',   () => state.minWallProtect,         v => { state.minWallProtect = v; });
 
