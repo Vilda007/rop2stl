@@ -146,5 +146,23 @@ for (const [label, spec] of barrelSpecs) {
   }
 }
 
+// 7. A-sikmy: kontrola návaznosti šikmé podlahy (10 %) na nábytek/osádku v pravé místnosti (0 levitujících prvků)
+{
+  total++;
+  const sik = computeLO37AtypSpec({ atypType: 'A-sikmy', provedeni: 'N', mode: 'interior', details: fullDet, equipment: fullEq });
+  const { parts } = buildLO37AtypModel(sik);
+  let eqZMinR = 1e9, flZMinR = 1e9;
+  for (const v of parts.equipment.mesh.verts) if (v[0] > 1.5 && v[2] < eqZMinR) eqZMinR = v[2];
+  // Pravá vnitřní stěna/podlaha A-180 leží kolem x ≈ 2,325 m (hFloor 0,50 + (2,325 - (-4,35))*0,10 ≈ 1,17 m)
+  for (const v of parts.korpus.mesh.verts) if (v[0] > 2.1 && v[0] < 2.5 && v[1] < -0.7 && v[1] > -3.0 && v[2] > 0.5 && v[2] < 1.5 && v[2] < flZMinR) flZMinR = v[2];
+  const gap = Math.abs(eqZMinR - flZMinR);
+  if (gap < 0.20) {
+    console.log(`  ✓ LO37-ATYP-A-sikmy šikmá podlaha v pravé místnosti sedí pod vybavením (podlaha ${flZMinR.toFixed(2)} m, výbava ${eqZMinR.toFixed(2)} m)`);
+  } else {
+    fails++;
+    console.log(`FAIL LO37-ATYP-A-sikmy: mezera pod vybavením ${gap.toFixed(3)} m (podlaha ${flZMinR.toFixed(2)}, výbava ${eqZMinR.toFixed(2)})`);
+  }
+}
+
 console.log(fails === 0 ? `ALL ${total} CONFIGURATIONS (LO vz. 37 C/B/D/E/Atypy + vz. 36 + TO Srub/Tvrze, vč. os hlavně) PASS ✓` : `FAILED: ${fails}/${total}`);
 process.exit(fails === 0 ? 0 : 1);

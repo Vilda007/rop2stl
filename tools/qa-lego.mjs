@@ -73,15 +73,15 @@ for (const provedeni of ['N', 'Z']) for (const mode of ['interior', 'exterior'])
 // LO vz. 36
 for (const vz36Type of ['I', 'II']) for (const mode of ['interior', 'exterior'])
   checkLego(`LO36-${vz36Type}-${mode} lego`, { vz36Type, mode, ...DET_EQ }, computeLO36Spec, buildLO36Model);
-// Atypy
-for (const atypType of ['A-120', 'A-220', 'C180', 'C180Z']) for (const mode of ['interior', 'exterior'])
-  { try { checkLego(`ATYP-${atypType}-${mode} lego`, { atypType, mode, ...DET_EQ }, computeLO37AtypSpec, buildLO37AtypModel); } catch { /* some atypType unknown */ } }
-// TO Srub (layout/odolnost)
-for (const layout of ['levostranny', 'pravostranny']) for (const odolnost of ['I', 'II']) for (const mode of ['interior', 'exterior'])
-  { try { checkLego(`TO-${layout}-${odolnost}-${mode} lego`, { layout, odolnost, mode, ...DET_EQ }, computeTOSrubSpec, buildTOSrubModel); } catch { /* optional layouts */ } }
-// TO Tvrz
-for (const tvrzObject of ['rohova-vyhybka', 'strelecky-blok']) for (const mode of ['interior', 'exterior'])
-  { try { checkLego(`TO-TVRZ-${tvrzObject}-${mode} lego`, { tvrzObject, mode, ...DET_EQ }, computeTOTvrzSpec, buildTOTvrzModel); } catch { /* optional */ } }
+// Atypy (všechny 4 reálné varianty!)
+for (const atypType of ['A-sikmy', 'A-dvoupatrovy', 'C-180', 'K-pozorovatelna']) for (const mode of ['interior', 'exterior'])
+  checkLego(`ATYP-${atypType}-${mode} lego`, { atypType, mode, ...DET_EQ }, computeLO37AtypSpec, buildLO37AtypModel);
+// TO Srub (všechny 3 layouty × odolnosti I/II)
+for (const layout of ['oboustranny', 'levostranny', 'pravostranny']) for (const odolnost of ['I', 'II']) for (const mode of ['interior', 'exterior'])
+  checkLego(`TO-${layout}-${odolnost}-${mode} lego`, { layout, odolnost, mode, ...DET_EQ }, computeTOSrubSpec, buildTOSrubModel);
+// TO Tvrz (všechny 4 reálné tvrzové objekty — u zvonu malá šachta bez LEGO podlahy)
+for (const tvrzObject of ['vez-ro', 'del-srub', 'vchodovy']) for (const mode of ['interior', 'exterior'])
+  checkLego(`TO-TVRZ-${tvrzObject}-${mode} lego`, { tvrzObject, mode, ...DET_EQ }, computeTOTvrzSpec, buildTOTvrzModel);
 
 console.log(`\nQA LEGO: PASS=${passAll} FAIL=${failAll}`);
 process.exit(failAll > 0 ? 1 : 0);
