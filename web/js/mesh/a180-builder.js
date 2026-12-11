@@ -12,7 +12,7 @@
 //   - Timber lining (výdřeva) on ALL interior walls + ceiling underside
 //   - Detailed TK vz. 37 on lafeta vz. 37 + finely sculpted, collision-free 1938 ČS soldiers (přilba vz. 32)
 
-import { MeshBuilder, ensureCCW, ensureCW, addLegoFloorTop } from '../geometry/polygon-ops.js';
+import { MeshBuilder, ensureCCW, ensureCW, addLegoFloorTop } from '../geometry/polygon-ops.js?v=202612111322';
 import { addBottomCapWithStamp } from '../geometry/bottom-stamp.js';
 
 function addA180BottomStamp(concrete, outer, spec) {

@@ -2,7 +2,7 @@
 // Reuses polygon-ops.js & bottom-stamp.js so every bunker type shares identical visual quality,
 // material colors, 100% manifold guarantees, and crisp CAD styling with A-180.
 
-import { MeshBuilder, ensureCCW, ensureCW } from '../geometry/polygon-ops.js';
+import { MeshBuilder, ensureCCW, ensureCW } from '../geometry/polygon-ops.js?v=202612111322';
 import { addBottomCapWithStamp } from '../geometry/bottom-stamp.js';
 
 export const MATERIAL_COLORS = {
