@@ -728,6 +728,7 @@ export function buildTOSrubModel(spec) {
       if (!m.has(seg.idx)) m.set(seg.idx, []);
       m.get(seg.idx).push(op);
     };
+    let slabC = null;
     if (which === 'horni') {
       for (const em of embrasures) {
         const sOut = findSegmentContaining(outer, em.outXY[0], em.outXY[1], 0.12);
@@ -786,14 +787,17 @@ export function buildTOSrubModel(spec) {
       });
       korpC.addHorizontalCap(ensureCCW(spec.roomPolyCCW), [], zLowerBot, true);
       for (let i = 0; i < outer.length; i++) addWallWithMultiOpenings(korpC, outer[i], outer[(i + 1) % outer.length], zBaseBot, zLowerTop, []);
-      for (let i = 0; i < holeRoom.length; i++) addWallWithMultiOpenings(korpC, holeRoom[i], holeRoom[(i + 1) % holeRoom.length], zLowerBot, zLowerTop - tSlabLow, []);
+      for (let i = 0; i < holeRoom.length; i++) addWallWithMultiOpenings(korpC, holeRoom[i], holeRoom[(i + 1) % holeRoom.length], zLowerBot, zLowerTop, []);  // stěny do plné výšky (stropnice = oddělávací díl)
       const stX = doorX;
       const stairHoleCW = ensureCW([[stX - 0.95, -5.95], [stX + 0.95, -5.95], [stX + 0.95, -3.05], [stX - 0.95, -3.05]]);
-      korpC.addHorizontalCap(ensureCCW(spec.roomPolyCCW), [stairHoleCW], zLowerTop - tSlabLow, false);
-      korpC.addHorizontalCap(ensureCCW(spec.roomPolyCCW), [stairHoleCW], zLowerTop, true);
-      for (let k = 0; k < stairHoleCW.length; k++) korpC.addVerticalWall(stairHoleCW[k], stairHoleCW[(k + 1) % stairHoleCW.length], zLowerTop - tSlabLow, zLowerTop);
+      slabC = new MeshBuilder(1e-5);   // stropnice dolního patra = oddělávací díl (jako zvedací střecha)
+      const slabRing = ensureCCW(spec.roomPolyCCW);
+      for (let k = 0; k < slabRing.length; k++) slabC.addVerticalWall(slabRing[k], slabRing[(k + 1) % slabRing.length], zLowerTop - tSlabLow, zLowerTop);
+      slabC.addHorizontalCap(ensureCCW(spec.roomPolyCCW), [stairHoleCW], zLowerTop - tSlabLow, false);
+      slabC.addHorizontalCap(ensureCCW(spec.roomPolyCCW), [stairHoleCW], zLowerTop, true);
+      for (let k = 0; k < stairHoleCW.length; k++) slabC.addVerticalWall(stairHoleCW[k], stairHoleCW[(k + 1) % stairHoleCW.length], zLowerTop - tSlabLow, zLowerTop);
+      for (const pp of pins.list) slabC.addFrustum(pp.x, pp.y, pins.r, pins.r * 0.84, zLowerTop - 0.02, zLowerTop + pins.h, 12);
       korpC.addHorizontalCap(outer, [holeRoom], zLowerTop, true);
-      for (const pp of pins.list) korpC.addFrustum(pp.x, pp.y, pins.r, pins.r * 0.84, zLowerTop - 0.02, zLowerTop + pins.h, 12);
       // příčky a schodiště dolního patra
       const zL0 = zLowerBot + 0.02, zL1 = zLowerBot + hLower - 0.01;
       korpC.addBox(-1.55, -9.16, zL0, -1.15, -6.10, zL1);
@@ -930,10 +934,14 @@ export function buildTOSrubModel(spec) {
     const korpBare3 = mergeAll([korpC, korpM]);
     const korpusFull3 = mergeAll([korpC, korpM, eqMetal, eqWood, eqCrew]);
     const eqOnly3 = mergeAll([eqMetal, eqWood, eqCrew]);
+    const slabFull3 = mergeAll([slabC]);
     const parts3 = {
-      korpus: { label: 'Dolní patro (čepy nahoře pro usazení bojového)', mesh: korpBare3, combinedMesh: korpusFull3, qa: korpBare3.verifyManifold(), combinedQa: korpusFull3.verifyManifold(), submeshes: [
+      korpus: { label: 'Dolní patro (otevřené — dispozice viditelná, sazební obvod nahoře)', mesh: korpBare3, combinedMesh: korpusFull3, qa: korpBare3.verifyManifold(), combinedQa: korpusFull3.verifyManifold(), submeshes: [
         { key: 'concrete', color: MATERIAL_COLORS.concrete, positionsMm: korpC.toPositionArray(mmPerM) },
         ...(korpM.faces.length ? [{ key: 'metal', color: MATERIAL_COLORS.metal, positionsMm: korpM.toPositionArray(mmPerM) }] : []),
+      ] },
+      strecha: { label: 'Stropnice dolního patra (oddělávací, čepy nahoře)', mesh: slabFull3, qa: slabFull3.verifyManifold(), submeshes: [
+        { key: 'concrete', color: MATERIAL_COLORS.concrete, positionsMm: slabC.toPositionArray(mmPerM) },
       ] },
     };
     const eqSubs3 = [];
