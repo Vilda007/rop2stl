@@ -1,0 +1,32 @@
+{
+  "id": "to-ts-20",
+  "category": "to",
+  "engine": "to-konkretni",
+  "preserveMetadata": true,
+  "defaults": { "toObject": "ts-20", "scaleDenom": 160 },
+  "hideSwitchers": ["toObject", "turretPos"],
+  "title": "TO — T-S 20 „Pláň“ (Zbečník)",
+  "subtitle": "Samostatný oboustranný pěchotní srub · II. stupeň odolnosti · 27,6 × 12,6 m · 3 pancéřové zvony (Zk, Zp, Zlk)",
+  "status": "ready",
+  "provenance": "Geometrie půdorysu, křídlových uší, čelního výběžku pro dělostřelecký pozorovací zvon Zp a rozmístění 6 střílen + 3 zvonů vychází přímo z archivních plánů v docs/plany/t-s-20/ (horni-patro.png, dolni-patro.png, rezy.png).",
+  "desc": "Samostatný oboustranný dvoukřídlý pěchotní srub T-S 20 „Pláň“ na hřebeni nad Zbečníkem (ŽSV Trutnov, úsek T-S). Charakterizuje jej šípovitě zalomené čelo s výrazným centrálním čelním výběžkem nesoucím dělostřelecký pozorovací zvon Zp (čelo 2,25 m, stropnice 2,00 m) a dvojice hlubokých uší se zvony Zk a Zlk. V obou střeleckých místnostech vedou boční palbu kombinované zbraně L1 + dvojče TK vz. 37 kryté krakorci nad diamantovými příkopy.",
+  "tags": [
+    "TO",
+    "T-S 20 Pláň",
+    "Odolnost II",
+    "3 zvony (Zk · Zp · Zlk)",
+    "L1 + 2× TK vz. 37"
+  ],
+  "specs": [
+    { "k": "Stavební úsek", "v": "ŽSV Trutnov · Zbečník (samostatný srub TO)" },
+    { "k": "Odolnost ŘOP", "v": "II. stupeň (čelo 2,25 m · stropnice 2,00 m · ~1 750 m³)" },
+    { "k": "Půdorys (reál)", "v": "27,60 × 12,60 m · 4,90 m nad terénem (+ zvony)" },
+    { "k": "Výzbroj & pancíře", "v": "L1 + 2× TK vz. 37 · zvony Zk (levé ucho), Zp (čelo), Zlk (pravé ucho)" }
+  ],
+  "variants": [
+    { "code": "T-S 20", "wN": "27,6 × 12,6 × 4,9 m", "note": "Oboustranný pěchotní srub II. st. se šípovým čelem, výběžkem Zp a 3 zvony", "active": true }
+  ],
+  "links": [
+    { "label": "Opevnění.cz — databáze T-S 20 Pláň", "url": "https://www.opevneni.cz/", "desc": "Technické údaje a fotodokumentace objektu T-S 20 v úseku Trutnov" }
+  ]
+}

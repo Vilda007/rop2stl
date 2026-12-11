@@ -7,6 +7,7 @@ import { computeLO36Spec,  buildLO36Model,  renderLO36PlanSVG,  renderLO36Sectio
 import { computeLO37AtypSpec, buildLO37AtypModel, renderLO37AtypPlanSVG, renderLO37AtypSection1SVG, renderLO37AtypSection2SVG } from '../web/js/engines/lo37-atyp.js';
 import { computeTOSrubSpec, buildTOSrubModel, renderTOSrubPlanSVG, renderTOSrubSection1SVG, renderTOSrubSection2SVG } from '../web/js/engines/to-srub.js';
 import { computeTOTvrzSpec, buildTOTvrzModel, renderTOTvrzPlanSVG, renderTOTvrzSection1SVG, renderTOTvrzSection2SVG } from '../web/js/engines/to-tvrz.js';
+import { computeTOKonkretniSpec, buildTOKonkretniModel, renderTOKonkretniPlanSVG, renderTOKonkretniSection1SVG, renderTOKonkretniSection2SVG } from '../web/js/engines/to-konkretni.js';
 import { addGunTableAndMG } from '../web/js/mesh/lo-shared.js';
 import { MeshBuilder } from '../web/js/geometry/polygon-ops.js';
 
@@ -109,6 +110,22 @@ for (const cfg of [
 ]) {
   for (const mode of ['exterior', 'interior']) {
     testOne(`TO-TVRZ-${cfg.tvrzObject}-${cfg.turretPos || cfg.zvonMount || 'std'} ${mode}`, computeTOTvrzSpec({ ...cfg, mode, details: fullDet, equipment: fullEq }), buildTOTvrzModel, [renderTOTvrzPlanSVG, renderTOTvrzSection1SVG, renderTOTvrzSection2SVG]);
+  }
+}
+
+// 5e. TO — Konkrétní historické objekty dle archivních plánů (16 configs)
+for (const cfg of [
+  { toObject: 'ts-20' },
+  { toObject: 'ts-73' },
+  { toObject: 'ts-72', turretPos: 'vysunuta' },
+  { toObject: 'ts-72', turretPos: 'zasunuta' },
+  { toObject: 'ts-76a' },
+  { toObject: 'ts-80' },
+  { toObject: 'mjs-13a' },
+  { toObject: 'stm-s33' },
+]) {
+  for (const mode of ['exterior', 'interior']) {
+    testOne(`TO-KONKRETNI-${cfg.toObject}-${cfg.turretPos || 'std'} ${mode}`, computeTOKonkretniSpec({ ...cfg, mode, scaleDenom: 160, details: { ...fullDet, earthMound: true }, equipment: fullEq }), buildTOKonkretniModel, [renderTOKonkretniPlanSVG, renderTOKonkretniSection1SVG, renderTOKonkretniSection2SVG]);
   }
 }
 

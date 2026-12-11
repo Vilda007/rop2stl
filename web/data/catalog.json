@@ -263,6 +263,259 @@
    ]
   },
   {
+   "id": "to-ts-20",
+   "region": "cs-1935-1938",
+   "category": "to",
+   "badge": "T-S 20",
+   "title": "T-S 20 „Pláň“ (Zbečník)",
+   "subtitle": "Oboustranný pěchotní srub II. st. · šípové čelo + výběžek Zp · 3 zvony (Zk, Zp, Zlk)",
+   "desc": "Konkrétní historický srub z úseku Trutnov (dle archivních plánů horního a dolního patra): šípovitě zalomené čelo s výběžkem pro dělostřelecký zvon Zp, hluboké křídlové uši se zvony Zk a Zlk, kombinovaná výzbroj L1 + 2× TK vz. 37.",
+   "status": "ready",
+   "engine": "to-konkretni",
+   "dataFile": "data/objects/to-ts-20.json",
+   "meta": [
+    "27,6 × 12,6 × 4,9 m · odolnost II",
+    "3 zvony (Zk · Zp · Zlk) · 6 střílen",
+    "Archivní plány T-S 20 · STL + SVG"
+   ],
+   "links": [
+    {
+     "label": "Opevnění.cz — T-S 20 Pláň",
+     "url": "https://www.opevneni.cz/"
+    }
+   ]
+  },
+  {
+   "id": "to-ts-73",
+   "region": "cs-1935-1938",
+   "category": "to",
+   "badge": "T-S 73",
+   "title": "T-S 73 „Polom“ (Tvrz Stachelberg)",
+   "subtitle": "Největší pěchotní srub ČSR · IV. st. (3 167 m³) · 4-lalokový půdorys · Zlk + K2k + Zp + Zlk",
+   "desc": "Jediný vybetonovaný objekt tvrze Stachelberg a největší pěchotní srub v ČSR (31,0 × 15,3 m, čelo a strop 3,50 m). Typická čtyřlaloková silueta nese kulometnou kopuli K2k, dělostřelecký zvon Zp a dva zvony Zlk, s hlavní palbou L1 vpravo.",
+   "status": "ready",
+   "engine": "to-konkretni",
+   "dataFile": "data/objects/to-ts-73.json",
+   "meta": [
+    "31,0 × 15,3 × 6,4 m · 3 167 m³ (IV. st.)",
+    "4 pancíře: Zlk + K2k + Zp + Zlk",
+    "Stachelberg · STL + SVG"
+   ],
+   "links": [
+    {
+     "label": "Tvrz Stachelberg",
+     "url": "https://www.stachelberg.cz/"
+    }
+   ]
+  },
+  {
+   "id": "to-ts-72",
+   "region": "cs-1935-1938",
+   "category": "to",
+   "badge": "T-S 72",
+   "title": "T-S 72 „Chlum“ (Tvrz Stachelberg)",
+   "subtitle": "Tvrzový pěchotní srub IV. st. · otočná kulometná věž OR (360°) · Zp + Zlk + L1",
+   "desc": "Tvrzový pěchotní srub tvrze Stachelberg s otočnou a výsuvnou pancéřovou kulometnou věží OR (přepínatelná vysunutá / zasunutá poloha), doplněnou o zvony Zp a Zlk a levostrannou palbu L1.",
+   "status": "ready",
+   "engine": "to-konkretni",
+   "dataFile": "data/objects/to-ts-72.json",
+   "meta": [
+    "22,6 × 18,0 × 6,4 m · odolnost IV",
+    "Otočná věž OR (vysunutá/zasunutá)",
+    "Stachelberg · STL + SVG"
+   ],
+   "links": [
+    {
+     "label": "Tvrz Stachelberg",
+     "url": "https://www.stachelberg.cz/"
+    }
+   ]
+  },
+  {
+   "id": "to-ts-77",
+   "region": "cs-1935-1938",
+   "category": "to",
+   "badge": "T-S 77",
+   "title": "T-S 77 (Tvrz Stachelberg · dělostřelecký srub)",
+   "subtitle": "Tvrzový dělostřelecký srub IV. st. · 3× 10cm houfnice vz. 38 · 2× zvon AJ/N",
+   "desc": "Hlavní dělostřelecký srub tvrze Stachelberg v odolnosti IV (36,0 × 13,2 m, stěny a strop 3,50 m) pro boční přehradnou palbu třemi 10cm houfnicemi vz. 38 pod souvislým krakorcem nad diamantovým příkopem.",
+   "status": "ready",
+   "engine": "to-tvrz",
+   "dataFile": "data/objects/to-ts-77.json",
+   "meta": [
+    "36,0 × 13,2 × 7,9 m · odolnost IV",
+    "3× 10cm houfnice vz. 38 · 2× zvon",
+    "Stachelberg · STL + SVG"
+   ],
+   "links": [
+    {
+     "label": "Tvrz Stachelberg",
+     "url": "https://www.stachelberg.cz/"
+    }
+   ]
+  },
+  {
+   "id": "to-ts-75",
+   "region": "cs-1935-1938",
+   "category": "to",
+   "badge": "T-S 75",
+   "title": "T-S 75 (Tvrz Stachelberg · dělostřelecká věž RO)",
+   "subtitle": "Otočná výsuvná dělostřelecká věž RO (2× 10cm houfnice) · IV. st. · 360°",
+   "desc": "Vrcholový objekt dělostřelecké tvrze Stachelberg pro 440tunovou otočnou a výsuvnou dělostřeleckou věž RO (dvojče 10cm houfnic vz. 38) v předpancíři Ø 6,4 m, s přepínačem vysunuté a zasunuté polohy.",
+   "status": "ready",
+   "engine": "to-tvrz",
+   "dataFile": "data/objects/to-ts-75.json",
+   "meta": [
+    "16,8 × 15,6 × 7,5 m · odolnost IV",
+    "Věž RO (vysunutá / zasunutá) · Zvon",
+    "Stachelberg · STL + SVG"
+   ],
+   "links": [
+    {
+     "label": "Tvrz Stachelberg",
+     "url": "https://www.stachelberg.cz/"
+    }
+   ]
+  },
+  {
+   "id": "to-ts-80a",
+   "region": "cs-1935-1938",
+   "category": "to",
+   "badge": "T-S 80a",
+   "title": "T-S 80a (Tvrz Stachelberg · vchodový objekt)",
+   "subtitle": "Tvrzový vchodový objekt IV. st. · vjezd 3,70 m · křídlové zdi · zvon AJ/N",
+   "desc": "Zásobovací brána dělostřelecké tvrze Stachelberg na týlovém svahu: automobilový vjezd šířky 3,70 m, dvojice obranných střílen, opěrné křídlové zdi a překladiště 600mm pevnostní dráhy.",
+   "status": "ready",
+   "engine": "to-tvrz",
+   "dataFile": "data/objects/to-ts-80a.json",
+   "meta": [
+    "21,2 × 13,6 × 7,3 m · odolnost IV",
+    "Vjezd 3,70 m · křídlové zdi · zvon",
+    "Stachelberg · STL + SVG"
+   ],
+   "links": [
+    {
+     "label": "Tvrz Stachelberg",
+     "url": "https://www.stachelberg.cz/"
+    }
+   ]
+  },
+  {
+   "id": "to-ts-76a",
+   "region": "cs-1935-1938",
+   "category": "to",
+   "badge": "T-S 76a",
+   "title": "T-S 76a (Dělostřelecká pozorovatelna · Baba)",
+   "subtitle": "Dvoustupňová vrcholová pozorovatelna (kóta 673 Baba) · III. st. · Zp + Zlk",
+   "desc": "Izolovaná dělostřelecká pozorovatelna tvrze Stachelberg v odolnosti III s charakteristickou dvoustupňovou stropnicí kopírující vrchol kóty Baba, osazená dělostřeleckým zvonem Zp a horním šestistřílnovým zvonem Zlk.",
+   "status": "ready",
+   "engine": "to-konkretni",
+   "dataFile": "data/objects/to-ts-76a.json",
+   "meta": [
+    "14,4 × 12,6 × 6,9 m · odolnost III",
+    "Dvoustupňová stropnice · Zp + Zlk",
+    "Stachelberg (kóta 673) · STL + SVG"
+   ],
+   "links": [
+    {
+     "label": "Tvrz Stachelberg",
+     "url": "https://www.stachelberg.cz/"
+    }
+   ]
+  },
+  {
+   "id": "to-ts-80",
+   "region": "cs-1935-1938",
+   "category": "to",
+   "badge": "T-S 80",
+   "title": "T-S 80 (Tvrz Stachelberg · minometná kopule G/JA)",
+   "subtitle": "Unikátní minometný objekt IV. st. · otočná kopule G/JA (2× 120 mm B-12) + Zlk",
+   "desc": "Unikátní objekt tvrze Stachelberg vyzbrojený 154,5tunovou otočnou pancéřovou kopulí G/JA (předpancíř 470 mm) pro dvojče 120mm pevnostních minometů vz. 38 (B-12) a zadním zvonem Zlk.",
+   "status": "ready",
+   "engine": "to-konkretni",
+   "dataFile": "data/objects/to-ts-80.json",
+   "meta": [
+    "20,4 × 14,4 × 6,4 m · odolnost IV",
+    "Kopule G/JA (470 mm) · 2× 120 mm",
+    "Stachelberg · STL + SVG"
+   ],
+   "links": [
+    {
+     "label": "Tvrz Stachelberg",
+     "url": "https://www.stachelberg.cz/"
+    }
+   ]
+  },
+  {
+   "id": "to-mjs-13a",
+   "region": "cs-1935-1938",
+   "category": "to",
+   "badge": "MJ-S 13a",
+   "title": "MJ-S 13a „Hrádek“ (Šatov · izolovaný děl. srub)",
+   "subtitle": "Izolovaný dělostřelecký srub III. st. · 3× 10cm houfnice Y (pilovitě) + L1 + 2× Zlk",
+   "desc": "Samostatný dělostřelecký srub jižní Moravy (podúsek Šatov / Znojmo, 35,6 × 12,5 m) s pilovitě odstupňovanou palebnou stěnou pro 3× 10cm houfnice vz. 38 (Y), kanón L1 u vchodu a dvojici zvonů Zlk.",
+   "status": "ready",
+   "engine": "to-konkretni",
+   "dataFile": "data/objects/to-mjs-13a.json",
+   "meta": [
+    "35,6 × 12,5 × 5,9 m · odolnost III",
+    "3× Y (pilovitě) + L1 + 2× Zlk",
+    "Archivní plán Šatov · STL + SVG"
+   ],
+   "links": [
+    {
+     "label": "Opevnění.cz — MJ-S (Šatov)",
+     "url": "https://www.opevneni.cz/"
+    }
+   ]
+  },
+  {
+   "id": "to-stm-s33",
+   "region": "cs-1935-1938",
+   "category": "to",
+   "badge": "StM-S 33",
+   "title": "StM-S 33 „Lesík“ (Staré Město · arab 2)",
+   "subtitle": "Kompaktní jednopatrový horský srub · 490 m³ betonu · 2× dvojče TK (M) + Zlk",
+   "desc": "Odlehčený jednopatrový pěchotní srub z horského úseku pod Králickým Sněžníkem (odolnost „arab 2“ — čelo 1,25 m, strop 1,00 m, kubatura pouhých 490 m³), vyzbrojený dvěma dvojčaty TK vz. 37 a jedním zvonem Zlk.",
+   "status": "ready",
+   "engine": "to-konkretni",
+   "dataFile": "data/objects/to-stm-s33.json",
+   "meta": [
+    "14,8 × 8,2 × 4,0 m · 490 m³ (arab 2)",
+    "Jednopatrový · 2× M + 1× Zlk",
+    "Staré Město · STL + SVG"
+   ],
+   "links": [
+    {
+     "label": "Opevnění.cz — Staré Město",
+     "url": "https://www.opevneni.cz/"
+    }
+   ]
+  },
+  {
+   "id": "to-ns-82",
+   "region": "cs-1935-1938",
+   "category": "to",
+   "badge": "N-S 82",
+   "title": "N-S 82 „Březinka“ (Běloves / Náchod)",
+   "subtitle": "Oboustranný dvoupatrový pěchotní srub II. st. · 2× zvon · L1 + TK · muzeum",
+   "desc": "Nejkompletněji zrekonstruovaný pěchotní srub východních Čech v Běloveském pevnostním skanzenu (1937, II. stupeň odolnosti, 2 podlaží, 2 pancéřové zvony, oboustranné diamantové příkopy 3,2 m).",
+   "status": "ready",
+   "engine": "to-srub",
+   "dataFile": "data/objects/to-ns-82.json",
+   "meta": [
+    "22,4 × 10,2 × 7,8 m (2 patra · II. st.)",
+    "2× zvon (TK + LK) · L1 + TK",
+    "Běloves / Dobrošov · STL + SVG"
+   ],
+   "links": [
+    {
+     "label": "Březinka (N-S 82) — muzeum",
+     "url": "https://www.brezinka.cz/"
+    }
+   ]
+  },
+  {
    "id": "cs-uz6",
    "region": "cs-povalecne",
    "category": "jine",

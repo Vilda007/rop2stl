@@ -69,6 +69,17 @@ DEFAULT_WEB_FILES = [
     'data/objects/lo-vz-36.json',
     'data/objects/to-pechotni-srub.json',
     'data/objects/to-tvrze-zvony.json',
+    'data/objects/to-ts-20.json',
+    'data/objects/to-ts-73.json',
+    'data/objects/to-ts-72.json',
+    'data/objects/to-ts-77.json',
+    'data/objects/to-ts-75.json',
+    'data/objects/to-ts-80a.json',
+    'data/objects/to-ts-76a.json',
+    'data/objects/to-ts-80.json',
+    'data/objects/to-mjs-13a.json',
+    'data/objects/to-stm-s33.json',
+    'data/objects/to-ns-82.json',
     'js/app-catalog.js',
     'js/app-object.js',
     'js/geometry/polygon-ops.js',
@@ -88,6 +99,7 @@ DEFAULT_WEB_FILES = [
     'js/engines/lo36.js',
     'js/engines/to-srub.js',
     'js/engines/to-tvrz.js',
+    'js/engines/to-konkretni.js',
 ]
 
 FILES = [

@@ -9,7 +9,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
 
 import { SCALE_PRESETS, DEFAULT_OPTIONS } from './geometry/lo37-a.js?v=202612110020';
-import { getEngine } from './engines/registry.js?v=202612111800';
+import { getEngine } from './engines/registry.js?v=202612111830';
 import { meshToBinarySTL, triggerDownload } from './mesh/stl-exporter.js';
 
 const STORAGE_KEY = 'rop2stl_custom_objects_v1';
@@ -125,7 +125,18 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
     let tags = Array.isArray(data.tags) ? data.tags.slice() : [];
     let specs = Array.isArray(data.specs) ? data.specs.slice() : [];
 
-    if (spec) {
+    const toAlert = document.getElementById('to-wip-alert');
+    if (toAlert) toAlert.style.display = (data.category === 'to') ? '' : 'none';
+
+    if (spec && data.preserveMetadata) {
+      const m = spec.dimsM;
+      const scaleRow = {
+        k: `Model (1:${spec.scaleDenom})`,
+        v: `${spec.dimsMm.wEars} × ${spec.dimsMm.dTotal} × ${spec.dimsMm.hTotal} mm (reál ${fmtM(m.wEars)} × ${fmtM(m.dTotal)} × ${fmtM(m.hTotal)} m)`,
+      };
+      const idx = specs.findIndex(s => String(s.k).startsWith('Model (1:'));
+      if (idx >= 0) specs[idx] = scaleRow; else specs.push(scaleRow);
+    } else if (spec) {
       const m = spec.dimsM;
       if (engine && engine.id === 'lo37-a') {
         const ang = (spec.variant && spec.variant.angleDeg) || 180;
@@ -321,6 +332,9 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
   // =====================================================================
   const state = structuredClone(DEFAULT_OPTIONS);
   if (engine.defaults) Object.assign(state, structuredClone(engine.defaults));
+  if (objData && objData.defaults) Object.assign(state, structuredClone(objData.defaults));
+  const hiddenSwitchers = new Set(Array.isArray(objData && objData.hideSwitchers) ? objData.hideSwitchers : []);
+  const visibleSwitchers = (engine.switchers || []).filter(sw => !hiddenSwitchers.has(sw.key));
   state.details.earthMound = false;
   state.angleDeg = 180;
   if (objData && objData.generator) {
@@ -338,8 +352,8 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
     : ((slopeParam === 'lp' || slopeParam === 'lomeny_pravy') ? 'lomeny_pravy' : 'rovny');
   state.baseMode = (qp.get('base') || '').toLowerCase() === 'stepped' ? 'stepped' : 'flat';
   // Parse generic engine switcher params from URL (e.g. ?subVariant=C2, ?side=B2, ?grade=II)
-  if (engine.switchers) {
-    for (const sw of engine.switchers) {
+  if (visibleSwitchers.length) {
+    for (const sw of visibleSwitchers) {
       const v = qp.get(sw.key);
       if (v && sw.options.some(o => String(o.value) === v)) {
         state[sw.key] = isNaN(Number(v)) || sw.stringValues ? v : Number(v);
@@ -358,8 +372,8 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
         else next.delete('slope');
         if (state.slopeMode !== 'rovny' && state.baseMode === 'stepped') next.set('base', 'stepped');
         else next.delete('base');
-      } else if (engine.switchers) {
-        for (const sw of engine.switchers) {
+      } else if (visibleSwitchers.length) {
+        for (const sw of visibleSwitchers) {
           if (state[sw.key] != null) next.set(sw.key, String(state[sw.key]));
         }
       }
@@ -368,11 +382,11 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
     } catch { /* ignore history restrictions */ }
   }
 
-  // Render dynamic variant switcher panel for non-A engines (C, B, D, E, vz. 36)
+  // Render dynamic variant switcher panel for non-A engines (C, B, D, E, vz. 36, TO)
   if (!isEngineA) {
     const swPanel = document.getElementById('variant-switcher-panel');
-    if (swPanel && engine.switchers && engine.switchers.length) {
-      swPanel.innerHTML = `<div class="variant-switcher-grid">${engine.switchers.map(sw => `
+    if (swPanel && visibleSwitchers.length) {
+      swPanel.innerHTML = `<div class="variant-switcher-grid">${visibleSwitchers.map(sw => `
         <div class="vs-group${sw.conditional ? ' vs-group-base' : ''}" data-sw-group="${esc(sw.key)}">
           <span class="cfg-label">${esc(sw.label)}</span>
           <div class="btn-row">${sw.options.map(o =>
@@ -383,7 +397,7 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
         btn.onclick = () => {
           const k = btn.dataset.swKey;
           const raw = btn.dataset.swVal;
-          const swDef = engine.switchers.find(s => s.key === k);
+          const swDef = visibleSwitchers.find(s => s.key === k);
           state[k] = (swDef && swDef.numeric) ? Number(raw) : raw;
           swPanel.querySelectorAll(`[data-sw-key="${k}"]`).forEach(b => b.classList.toggle('active', b === btn));
           syncUrlParams();
