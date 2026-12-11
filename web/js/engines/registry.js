@@ -41,12 +41,12 @@ import {
 import {
   TO_TVRZ_SWITCHERS, computeTOTvrzSpec, buildTOTvrzModel,
   renderTOTvrzPlanSVG, renderTOTvrzSection1SVG, renderTOTvrzSection2SVG,
-} from './to-tvrz.js?v=202612112000';
+} from './to-tvrz.js?v=202612112230';
 
 import {
   TO_KONKRETNI_SWITCHERS, computeTOKonkretniSpec, buildTOKonkretniModel,
   renderTOKonkretniPlanSVG, renderTOKonkretniSection1SVG, renderTOKonkretniSection2SVG,
-} from './to-konkretni.js?v=202612112000';
+} from './to-konkretni.js?v=202612112230';
 
 export const ENGINE_REGISTRY = {
   'lo37-a': {

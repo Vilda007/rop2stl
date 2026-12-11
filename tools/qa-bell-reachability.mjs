@@ -193,8 +193,18 @@ for (const tvrzObject of ['vez-ro', 'del-srub', 'vchodovy']) {
 console.log('\n=== 4. OVĚŘENÍ 3DÍLNÉHO SPLITu VŠECH DVOUPATROVÝCH OBJEKTŮ (korpus + horniPatro + strecha) ===');
 const twoStoryCases = [
   ['TO-Srub oboustr./II', () => buildTOSrubModel(computeTOSrubSpec({ mode: 'interior', odolnost: 'II', details: { removableArmor: true } }))],
+  ['TO-Srub pravostr./I', () => buildTOSrubModel(computeTOSrubSpec({ mode: 'interior', layout: 'pravostranny', odolnost: 'I', details: { removableArmor: true } }))],
+  ['TO-Srub levostr./III',() => buildTOSrubModel(computeTOSrubSpec({ mode: 'interior', layout: 'levostranny', odolnost: 'III', details: { removableArmor: true } }))],
   ['TO T-S 20 Pláň',      () => buildTOKonkretniModel(computeTOKonkretniSpec({ toObject: 'ts-20', mode: 'interior', details: { removableArmor: true } }))],
+  ['TO T-S 73 Polom',     () => buildTOKonkretniModel(computeTOKonkretniSpec({ toObject: 'ts-73', mode: 'interior', details: { removableArmor: true } }))],
+  ['TO T-S 72 Chlum',     () => buildTOKonkretniModel(computeTOKonkretniSpec({ toObject: 'ts-72', mode: 'interior', details: { removableArmor: true } }))],
+  ['TO T-S 76a Baba',     () => buildTOKonkretniModel(computeTOKonkretniSpec({ toObject: 'ts-76a', mode: 'interior', details: { removableArmor: true } }))],
+  ['TO T-S 80 G/JA',      () => buildTOKonkretniModel(computeTOKonkretniSpec({ toObject: 'ts-80', mode: 'interior', details: { removableArmor: true } }))],
+  ['TO MJ-S 13a Hrádek',  () => buildTOKonkretniModel(computeTOKonkretniSpec({ toObject: 'mjs-13a', mode: 'interior', details: { removableArmor: true } }))],
   ['TO StM-S 33 Lesík',   () => buildTOKonkretniModel(computeTOKonkretniSpec({ toObject: 'stm-s33', mode: 'interior', details: { removableArmor: true } }))],
+  ['TO-Tvrz Věž RO',      () => buildTOTvrzModel(computeTOTvrzSpec({ tvrzObject: 'vez-ro', mode: 'interior', details: { removableArmor: true } }))],
+  ['TO-Tvrz Děl. srub',   () => buildTOTvrzModel(computeTOTvrzSpec({ tvrzObject: 'del-srub', mode: 'interior', details: { removableArmor: true } }))],
+  ['TO-Tvrz Vchodový',    () => buildTOTvrzModel(computeTOTvrzSpec({ tvrzObject: 'vchodovy', mode: 'interior', details: { removableArmor: true } }))],
   ['LO LI/27/A-140Z',     () => buildLO37AtypModel(computeLO37AtypSpec({ atypType: 'A-dvoupatrovy', mode: 'interior' }))],
   ['LO LI/27/A-140Z LEGO',() => buildLO37AtypModel(computeLO37AtypSpec({ atypType: 'A-dvoupatrovy', mode: 'interior', lego: true, details: { grassMound: true } }))],
 ];
