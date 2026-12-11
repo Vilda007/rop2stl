@@ -4,6 +4,12 @@ Formát: každá tvarová i architektonická iterace modelu a generátoru = jede
 [docs/LEGALIZUJ.md](docs/LEGALIZUJ.md), [docs/PIPELINE-A-KVALITA.md](docs/PIPELINE-A-KVALITA.md),
 [docs/HISTORIE-MODELU-A-180.md](docs/HISTORIE-MODELU-A-180.md) a [specs/a-180-v16/spec.md](specs/a-180-v16/spec.md).
 
+## 12. 12. 2026 — Legalizuj! Režim 2: nulová tolerance převisů ve vzduchu (C-180 & všechny objekty)
+- **Skutečná styčná rovina pater (`findShellContactZ`) + vykrajování samic bez ořezu převislého kšiltu (`carveSocketsIntoCoplanarBottom`) v `web/js/mesh/legalize-slice.js`:** správně detekuje kontaktní rovinu `korpus ↔ strecha` i u objektů, jejichž stropnice převisá okapní hranou pod úložnou rovinu stěn (C-180 `1,84 m` vs. `1,90 m`).
+- **Invariant fyzické opory každé komponenty (`analyzeMeshComponentsWithJoints` + `adjustInternalZCutForOverhangs`):** každý dílek i každá jeho konstrukční komponenta nad vrstvou 1 musí mít zespodu alespoň 1 LEGO samici (žádné plovoucí dílky nad 180° štěrbinovou střílnou — vykonzolované nadpraží se automaticky sloučí do nosných bloků zakotvených na zadní/bočních stěnách); vnitřní horizontální řezy se vyhýbají odřezávání tenkých převislých okrajů.
+- **C-180 betonová střelecká rampa (`web/js/engines/lo37-atyp.js`):** vetknuta `40 mm` do obvodového parapetu (`rIn + 0.04`) namísto 5 mm mezery, takže je s korpusem jednolitě spojena.
+- **QA (`tools/qa-legalize.mjs`):** doplněny testy C-180 (`1:48`, `1:35`, `1:24`, interiér i exteriér) a přísný invariant `unsup=0, unsupComp=0` (**188 / 188 PASS**).
+
 ## 12. 12. 2026 — Atyp C-180 (Vranov) kompletně přepracován dle výkresů a fotek: plynulá 180° půlkruhová štěrbinová střílna
 - **Podklady (`docs/zdroje/c180-tk-vz724/c180-tk-01..07.png` — zaměření V. Pažourek 2007, 5/1201 Oslnovice & Brno/5/1214 Bítov):**
   - Půdorys D-tvar (`3,50 × 3,00 × 2,80 m`, půlkruh `R = 1,75 m`, stěny `0,40 m`, interiér `R = 1,35 m`), přímý zadní vchod `0,70 × 1,42 m` bez krycí zídky a bez dalších otvorů či periskopů.
