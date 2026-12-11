@@ -8,7 +8,6 @@ Tvrz Dobrošov = tvrzový zářez u Náchoda; objekty řady N-S. Texty přepsán
 | `navrh-tvrze.md` | Přehled objektů tvrze | Seznam 6 objektů + souvislosti |
 | `n-s-71-v-sedle.md` | Oboustranný srub N-S 71 "V sedle" | 2 zvonové AJ, 1895 m³, 35 mužů; muzeum; protiatomový přestaveb Kahan III (FMV, kód Kahan III, 1986–91) |
 | `n-s-72-mustek.md` | Oboustr. srub N-S 72 "Můstek" | — |
-| `n-s-73-jerab.md` | Oboustr. srub N-S 73 "Jeřáb" | — |
 | `n-s-73-jerab.md` | Oboustr. srub N-S 73 "Jeřáb" | Zvon palby řídil děl. baterii v N-S 75 |
 | `n-s-75-zeleny.md` | Samostatný srub N-S 75 "Zelený" | Střílny pro 100mm houfnice |
 | `n-s-78-polsko.md` | Samostatný srub N-S 78 "Polsko" | — |
