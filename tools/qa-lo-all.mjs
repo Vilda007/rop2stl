@@ -4,6 +4,8 @@ import { computeLO37BSpec, buildLO37BModel, renderLO37BPlanSVG, renderLO37BSecti
 import { computeLO37DSpec, buildLO37DModel, renderLO37DPlanSVG, renderLO37DSection1SVG, renderLO37DSection2SVG } from '../web/js/engines/lo37-d.js';
 import { computeLO37ESpec, buildLO37EModel, renderLO37EPlanSVG, renderLO37ESection1SVG, renderLO37ESection2SVG } from '../web/js/engines/lo37-e.js';
 import { computeLO36Spec,  buildLO36Model,  renderLO36PlanSVG,  renderLO36Section1SVG,  renderLO36Section2SVG }  from '../web/js/engines/lo36.js';
+import { addGunTableAndMG } from '../web/js/mesh/lo-shared.js';
+import { MeshBuilder } from '../web/js/geometry/polygon-ops.js';
 
 let total = 0, fails = 0;
 
@@ -73,5 +75,38 @@ for (const vz36Type of ['A', 'B', 'C']) {
   }
 }
 
-console.log(fails === 0 ? `ALL ${total} LO CONFIGURATIONS (C + B + D + E + vz. 36) PASS ✓` : `FAILED: ${fails}/${total}`);
+// 6. Osy hlavně — Vilda 11.12.2026: „hlaveň by měla procházet středem otvoru střílny“
+const barrelSpecs = [
+  ['LO37-C1-beton', computeLO37CSpec({ subVariant: 'C1', roofType: 'beton', mode: 'exterior', details: fullDet, equipment: fullEq })],
+  ['LO37-C2-plech', computeLO37CSpec({ subVariant: 'C2', roofType: 'plech', mode: 'interior', details: fullDet, equipment: fullEq })],
+  ['LO37-B1-90-N', computeLO37BSpec({ side: 'B1', bAngle: 90, provedeni: 'N', mode: 'exterior', details: fullDet, equipment: fullEq })],
+  ['LO37-B2-100-Z', computeLO37BSpec({ side: 'B2', bAngle: 100, provedeni: 'Z', mode: 'interior', details: fullDet, equipment: fullEq })],
+  ['LO37-D1-N', computeLO37DSpec({ side: 'D1', provedeni: 'N', mode: 'exterior', details: fullDet, equipment: fullEq })],
+  ['LO37-E-Z', computeLO37ESpec({ provedeni: 'Z', mode: 'interior', details: fullDet, equipment: fullEq })],
+  ['LO36-A-I', computeLO36Spec({ vz36Type: 'A', grade: 'I', mode: 'exterior', details: fullDet, equipment: fullEq })],
+  ['LO36-B-II', computeLO36Spec({ vz36Type: 'B', grade: 'II', mode: 'exterior', details: fullDet, equipment: fullEq })],
+  ['LO36-C-I', computeLO36Spec({ vz36Type: 'C', grade: 'I', mode: 'interior', details: fullDet, equipment: fullEq })],
+];
+for (const [label, spec] of barrelSpecs) {
+  const ems = spec.embrasures || (spec.embrasure ? [spec.embrasure] : []);
+  const hF = (spec.dimsM && spec.dimsM.hFloor != null) ? spec.dimsM.hFloor : 0.40;
+  for (const em of ems) {
+    total++;
+    const metal = new MeshBuilder(1e-5), wood = new MeshBuilder(1e-5);
+    const { zAxis } = addGunTableAndMG(metal, wood, em.inXY, em.fireDir, hF, spec.mmPerM, false, em.z);
+    const rTube = 0.024;                 // hlaveň nejtěsněji: r koncový 0,018 (těžká 0,024) + rezerva 0,03
+    const steps = em.steps || [];
+    const hMin = Math.min(...(steps.length ? steps.map(x => x.h) : []), em.innerH ?? Infinity);
+    const centered = Math.abs(zAxis - em.z) < 1e-9;
+    const fits = rTube + 0.03 <= (Number.isFinite(hMin) ? hMin / 2 : 1e9);
+    if (centered && fits) {
+      console.log(`  ✓ ${label} střílna [${em.inXY[0].toFixed(2)}, ${em.inXY[1].toFixed(2)}]: hlaveň na ose otvoru (z ${zAxis.toFixed(3)}; nejužší krok ${(hMin).toFixed(2)} m)`);
+    } else {
+      fails++;
+      console.log(`FAIL ${label} střílna [${em.inXY[0].toFixed(2)}, ${em.inXY[1].toFixed(2)}]: zAxis ${zAxis.toFixed(3)} vs osa otvoru ${em.z.toFixed(3)} (st ${steps.map(x => x.d).join('/')})`);
+    }
+  }
+}
+
+console.log(fails === 0 ? `ALL ${total} LO CONFIGURATIONS (C + B + D + E + vz. 36, vč. os hlavně) PASS ✓` : `FAILED: ${fails}/${total}`);
 process.exit(fails === 0 ? 0 : 1);
