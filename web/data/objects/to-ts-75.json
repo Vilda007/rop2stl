@@ -1,0 +1,33 @@
+{
+  "id": "to-ts-75",
+  "category": "to",
+  "engine": "to-tvrz",
+  "preserveMetadata": true,
+  "defaults": { "tvrzObject": "vez-ro", "turretPos": "vysunuta", "scaleDenom": 160 },
+  "hideSwitchers": ["tvrzObject", "zvonMount"],
+  "title": "TO — T-S 75 (Tvrz Stachelberg · dělostřelecká věž RO)",
+  "subtitle": "Tvrzový objekt pro otočnou a výsuvnou dělostřeleckou věž RO (2× 10cm houfnice) · IV. stupeň odolnosti",
+  "status": "ready",
+  "provenance": "Geometrie a rozměry objektu T-S 75 pro otočnou dělostřeleckou věž RO vycházejí z docs/zdroje/stachelberg/t-s-75.md, půdorysu imgy/t-s-75-pudorys.jpg a tabulek pancířů IV. st. odolnosti.",
+  "desc": "Projektovaný vrcholový tvrzový objekt T-S 75 dělostřelecké tvrze Stachelberg v nejvyšší IV. třídě odolnosti (stěny a stropnice 3,50 m). V ocelovém předpancíři o vnějším průměru 6,4 m byla navržena 440tunová otočná a výsuvná pancéřová věž RO s dvojčetem 10cm houfnic vz. 38 pro kruhovou 360° palbu do okruhu 12 km. Přepínač umožňuje modelovat věž ve vysunuté palebné i zasunuté kryté poloze.",
+  "tags": [
+    "TO Tvrz",
+    "T-S 75",
+    "Otočná věž RO (360°)",
+    "2× 10cm houfnice vz. 38",
+    "Stachelberg · IV. st."
+  ],
+  "specs": [
+    { "k": "Zařazení", "v": "Dělostřelecká tvrz Stachelberg (věžový dělostřelecký objekt)" },
+    { "k": "Odolnost ŘOP", "v": "IV. stupeň (proti 420 mm · stěny a strop 3,50 m)" },
+    { "k": "Půdorys (reál)", "v": "16,80 × 15,60 m · 7,50 m · předpancíř Ø 6,4 m" },
+    { "k": "Výzbroj & pancíře", "v": "Otočná výsuvná věž RO (2× 10cm houfnice) · zvon AJ/N" }
+  ],
+  "variants": [
+    { "code": "T-S 75 (vysunutá)", "wN": "16,8 × 15,6 × 7,5 m", "note": "Věž RO ve vysunuté palebné poloze + zvon AJ/N", "active": true },
+    { "code": "T-S 75 (zasunutá)", "wN": "16,8 × 15,6 × 7,5 m", "note": "Věž RO zasunutá v ocelovém předpancíři" }
+  ],
+  "links": [
+    { "label": "Tvrz Stachelberg — T-S 75", "url": "https://www.stachelberg.cz/", "desc": "Podrobnosti o dělostřelecké otočné věži T-S 75" }
+  ]
+}
