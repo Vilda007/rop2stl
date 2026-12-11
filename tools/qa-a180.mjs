@@ -153,6 +153,21 @@ for (const prov of ['N', 'Z']) {
   });
   const recessOk = recessVerts.length > 200 && recessVerts.every(([, , z]) => Math.abs(z * specInt.mmPerM - 0.5) < 0.002);
   assert(recessOk, `${prov} R6 SPODNÍ RAZÍTKO KLEPETO: ${recessVerts.length} vrcholů v přesné hloubce 0,50 mm`);
+
+  // R7: Roof grass cap through-holes for periscopes (open when periscopes=true, solid when periscopes=false!)
+  for (const scale of [87, 160]) {
+    const spOn = computeA180Spec({ provedeni: prov, mode: 'exterior', scaleDenom: scale, details: { grassMound: true, periscopes: true } });
+    const gOn = buildA180Model(spOn).parts.grass;
+    assert(gOn && gOn.qa.watertight, `${prov} 1:${scale} R7 TRÁVA+PERISKOPY: vodotěsná (bnd=${gOn?.qa.boundaryEdges}, nm=${gOn?.qa.nonManifoldEdges})`);
+    for (const p of spOn.periscopes) {
+      const hits = raycastMesh(gOn.mesh, [p.x, p.y, 10], [0, 0, -1]);
+      assert(hits.length === 0, `${prov} 1:${scale} R7 OTVOR PERISKOPU (${p.x.toFixed(2)},${p.y.toFixed(2)}): průchozí (0 zásahů, zjištěno ${hits.length})`);
+    }
+    const spOff = computeA180Spec({ provedeni: prov, mode: 'exterior', scaleDenom: scale, details: { grassMound: true, periscopes: false } });
+    const gOff = buildA180Model(spOff).parts.grass;
+    const hitsOff = raycastMesh(gOff.mesh, [spOff.periscopes[0].x, spOff.periscopes[0].y, 10], [0, 0, -1]);
+    assert(gOff.qa.watertight && hitsOff.length === 2, `${prov} 1:${scale} R7 TRÁVA BEZ PERISKOPŮ: plná bez otvorů (${hitsOff.length} zásahy)`);
+  }
 }
 
 // Osádka: historický počet (spec.crew.count) + kolizní kontrola figur vs. vybavení/stěny/dveře.

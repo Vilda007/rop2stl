@@ -16,9 +16,9 @@ import { MeshBuilder, ensureCCW, ensureCW, addLegoFloorTop } from '../geometry/p
 import {
   MATERIAL_COLORS, mergeAll, findSegmentContaining, openingRingOnSegment, centeredRectRing,
   insetPolygonCCW, roundPolygonCorners, addSteppedEmbrasureInsert, addRoundedRoofLoft,
-  addRoofGrassCap, addPeriscopesGeneric, addGunTableAndMG, addSoldier1938, addGenericBottomStamp,
+  addRoofGrassCap, periscopeCutouts, addPeriscopesGeneric, addGunTableAndMG, addSoldier1938, addGenericBottomStamp,
   fmtM, fmtDual, ptsToPath, svgDefs, dimLineH, dimLineV,
-} from '../mesh/lo-shared.js?v=202612111520';
+} from '../mesh/lo-shared.js?v=202612111730';
 
 export const LO37_C_SWITCHERS = [
   {
@@ -549,7 +549,7 @@ export function buildLO37CModel(spec) {
       if (isCorrugated) {
         addArchedTurfCap(grass, spec, hKorpus);
       } else {
-        addRoofGrassCap(grass, spec.rawBodyOuter, spec.bodyCornerRadii, hTotal, rRoof, 0.04, 0.14, 4);
+        addRoofGrassCap(grass, spec.rawBodyOuter, spec.bodyCornerRadii, hTotal, rRoof, 0.04, 0.14, 4, periscopeCutouts(spec.periscopes, mmPerM, details.periscopes));
       }
       parts.grass = {
         label: 'Terénní zához (tráva)',
@@ -700,7 +700,7 @@ export function buildLO37CModel(spec) {
       if (isCorrugated) {
         addArchedTurfCap(roofGrass, spec, hKorpus + 0.03);
       } else {
-        addRoofGrassCap(roofGrass, spec.rawBodyOuter, spec.bodyCornerRadii, hTotal, rRoof, 0.04, 0.14, 4);
+        addRoofGrassCap(roofGrass, spec.rawBodyOuter, spec.bodyCornerRadii, hTotal, rRoof, 0.04, 0.14, 4, periscopeCutouts(spec.periscopes, mmPerM, details.periscopes));
       }
     }
     let mound = null;
