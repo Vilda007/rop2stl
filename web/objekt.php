@@ -357,7 +357,7 @@ $jUrl   = rop_json_str($ogUrl);
         <span class="cfg-label">5. Stažení vodotěsných STL (připraveno na Z=0 podložku)</span>
         <div class="dl-actions" id="stl-downloads"></div>
         <div class="podpora">
-          <img src="podpora-qr.jpg" alt="QR platba — podpora vývoje ŘOP2STL" width="150" height="150" loading="lazy">
+          <img src="podpora-qr.jpg" alt="QR platba — podpora vývoje ŘOP2STL (100 Kč, Air Bank)" width="150" height="177" loading="lazy">
           <div>
             <strong>Líbí se ti generátor? Podpoř jeho vývoj.</strong>
             <p>Dobrovolný příspěvek 100 Kč na vývoj ŘOP2STL stačí naskenovat QR kódem, nebo poslat ručně:</p>
