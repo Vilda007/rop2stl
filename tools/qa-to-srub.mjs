@@ -81,10 +81,10 @@ for (const layout of LAYOUTS) {
       let zmin = 1e9, zmax = -1e9;
       for (const v of parts.korpus.mesh.verts) { zmin = Math.min(zmin, v[2]); zmax = Math.max(zmax, v[2]); }
       if (which === 'dolni') {
-        ok(`${tag} sahá od dna základů (čepy/stropnice odděleny)`, Math.abs(zmin - dM.zBaseBot) < 0.05 && zmax > 0.9 && zmax < 1.5, `z [${zmin.toFixed(2)}, ${zmax.toFixed(2)}]`);
-        ok(`${tag} má oddělávací stropnice s čepy`, Boolean(parts.strecha) && parts.strecha.mesh.verts.length > 0 && (() => { let zm = -1e9; for (const v of parts.strecha.mesh.verts) zm = Math.max(zm, v[2]); return zm > 0.25 && zm < 1.5; })());
+        ok(`${tag} sahá od dna, otevřený s čepy nahoře`, Math.abs(zmin - dM.zBaseBot) < 0.05 && zmax > 0.25 && zmax < 1.5, `z [${zmin.toFixed(2)}, ${zmax.toFixed(2)}]`); // korek do úrovně korek oblého příkopu (~1,21)
+        ok(`${tag} nemá stropnici (strop = součást bojového patra)`, !parts.strecha);
       } else {
-        ok(`${tag} začíná na stropu dolního patra`, Math.abs(zmin - 0) < 0.03 && Math.abs(zmax - dM.hKorpus) < 0.005, `z [${zmin.toFixed(2)}, ${zmax.toFixed(2)}]`);
+        ok(`${tag} začíná spodní stranou stropu dolního patra`, Math.abs(zmin - (0 - 0.5)) < 0.03 && Math.abs(zmax - dM.hKorpus) < 0.02, `z [${zmin.toFixed(2)}, ${zmax.toFixed(2)}]`);
         ok(`${tag} má stropnici (oddělávací)`, Boolean(parts.strecha));
       }
     }

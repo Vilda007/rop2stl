@@ -6,13 +6,13 @@
 //   - [MO-S 19] zvon-srub-mo-s-19.jpg (armored bells AJ/N, JA/M cupola, overhang krakorec, frontal earth glacis)
 //   - [TO-DIMS] data/to-dims.json & data/to-prehled.json (ŘOP resistance grades I, II, III)
 
-import { MeshBuilder, ensureCCW, ensureCW, triangulatePolygon } from '../geometry/polygon-ops.js';
+import { MeshBuilder, ensureCCW, ensureCW, triangulatePolygon, addLegoFloorTop } from '../geometry/polygon-ops.js?v=202612111322';
 import {
   MATERIAL_COLORS, mergeAll, findSegmentContaining, openingRingOnSegment, centeredRectRing,
   insetPolygonCCW, roundPolygonCorners, addSteppedEmbrasureInsert, addRoundedRoofLoft,
   addRoofGrassCap, addSoldier1938, addGenericBottomStamp,
   fmtM, fmtDual, ptsToPath, svgDefs, dimLineH, dimLineV,
-} from '../mesh/lo-shared.js?v=202612110800';
+} from '../mesh/lo-shared.js?v=202612111322';
 
 export const TO_SRUB_SWITCHERS = [
   {
@@ -443,7 +443,7 @@ export function computeTOSrubSpec(rawOpts = {}) {
     engine: 'to-srub',
     layout, odolnost, zvony, hasLeft, hasRight, gradeInfo: g, bellLabel, layoutLabel,
     name, scaleDenom, mmPerM,
-    opts: { mode, scaleDenom, layout, odolnost, zvony, provedeni: odolnost, podlazi: podlazi, details, equipment },
+    opts: { mode, scaleDenom, layout, odolnost, zvony, provedeni: odolnost, podlazi: podlazi, details, equipment, lego: !!rawOpts.lego },
     dimsM: {
       wEars, wBody, wInt, dTotal, dInt,
       tFront, tSide: tFlank, tRear, hFloor, hInt, hRoof, hKorpus, hTotal, rRoof,
@@ -617,6 +617,7 @@ export function buildTOSrubModel(spec) {
           zBaseBot, zLowerBot, zLowerTop, zCut, hLower, tSlabLow } = spec.dimsM;
   const { xLeftFlank, xRightFlank, xInLeft, xInRight, yFrontIn, yRearOut, yRearIn, yEarBack, yFlankRear, doorX } = spec.coords;
   const { details, equipment } = spec.opts;
+  const eqOn = spec.opts.lego ? {} : equipment; // LEGO studs: vybavení na podlaze kolizní
   const podlazi = spec.opts.podlazi || 'vse'; // 'vse' | 'dolni' | 'horni' — tisk/prohlížení pater po jednom (čepy jako u střechy)
 
   const outer = ensureCCW(spec.outerRing);
@@ -728,7 +729,6 @@ export function buildTOSrubModel(spec) {
       if (!m.has(seg.idx)) m.set(seg.idx, []);
       m.get(seg.idx).push(op);
     };
-    let slabC = null;
     if (which === 'horni') {
       for (const em of embrasures) {
         const sOut = findSegmentContaining(outer, em.outXY[0], em.outXY[1], 0.12);
@@ -772,31 +772,31 @@ export function buildTOSrubModel(spec) {
         for (let k = 0; k < 12; k++) { const an = (2 * Math.PI * k) / 12; rc.push([pp.x + (pins.r + pins.clearR) * Math.cos(an), pp.y + (pins.r + pins.clearR) * Math.sin(an)]); }
         socketRingsCW.push(ensureCW(rc));
       }
-      korpC.addHorizontalCap(outer, [holeRoom, ...socketRingsCW], zLowerTop, false);
+      korpC.addHorizontalCap(outer, [holeRoom, ...socketRingsCW], zLowerTop - tSlabLow, false);  // dno bojového patra = spodek stropu (zvedá se s ním)
+      for (const pp of pins.list) korpC.addFrustum(pp.x, pp.y, pins.r, pins.r * 0.84, zLowerTop - tSlabLow, zLowerTop + pins.h, 12);
       for (const ring of socketRingsCW) {
-        for (let k = 0; k < ring.length; k++) korpC.addVerticalWall(ring[k], ring[(k + 1) % ring.length], zLowerTop, zSock);
+        for (let k = 0; k < ring.length; k++) korpC.addVerticalWall(ring[k], ring[(k + 1) % ring.length], zLowerTop - tSlabLow, zSock);
         korpC.addHorizontalCap(ring, [], zSock, false);
       }
       for (let i = 0; i < outer.length; i++) addWallWithMultiOpenings(korpC, outer[i], outer[(i + 1) % outer.length], zLowerTop, hKorpus, outerOps.get(i) || []);
       for (let i = 0; i < holeRoom.length; i++) addWallWithMultiOpenings(korpC, holeRoom[i], holeRoom[(i + 1) % holeRoom.length], zLowerTop, hKorpus, roomOps.get(i) || []);
       korpC.addHorizontalCap(outer, [holeRoom], hKorpus, true);
+      // Strop dolního patra je součástí bojového patra (zvedá se s ním — Vilda 11.12.)
+      const slabStairHole = ensureCW([[doorX - 0.95, -5.95], [doorX + 0.95, -5.95], [doorX + 0.95, -3.05], [doorX - 0.95, -3.05]]);
+      addLegoFloorTop(korpC, ensureCCW(spec.roomPolyCCW), [slabStairHole], zLowerTop, spec.opts.lego);
+      const slabRingH = ensureCCW(spec.roomPolyCCW);
+      for (let k = 0; k < slabRingH.length; k++) korpC.addVerticalWall(slabRingH[k], slabRingH[(k + 1) % slabRingH.length], zLowerTop - tSlabLow, zLowerTop);
+      for (let k = 0; k < slabStairHole.length; k++) korpC.addVerticalWall(slabStairHole[k], slabStairHole[(k + 1) % slabStairHole.length], zLowerTop - tSlabLow, zLowerTop);
     } else {
       // ---- DOLNÍ PATRO: dno s razítkem, ubikace/strojovna/filtrovna/studna, zakončení čepy ----
       addGenericBottomStamp(korpC, outer, `TO Srub ${spec.odolnost}`, mmPerM, {
         centerX: (xLeftFlank + xRightFlank) / 2, centerY: -5.20, maxWidthM: Math.min(8.5, spec.dimsM.wBody * 0.55), maxHeightM: 2.20, zBase: zBaseBot,
       });
-      korpC.addHorizontalCap(ensureCCW(spec.roomPolyCCW), [], zLowerBot, true);
+      addLegoFloorTop(korpC, ensureCCW(spec.roomPolyCCW), [], zLowerBot, spec.opts.lego);
       for (let i = 0; i < outer.length; i++) addWallWithMultiOpenings(korpC, outer[i], outer[(i + 1) % outer.length], zBaseBot, zLowerTop, []);
-      for (let i = 0; i < holeRoom.length; i++) addWallWithMultiOpenings(korpC, holeRoom[i], holeRoom[(i + 1) % holeRoom.length], zLowerBot, zLowerTop, []);  // stěny do plné výšky (stropnice = oddělávací díl)
+      for (let i = 0; i < holeRoom.length; i++) addWallWithMultiOpenings(korpC, holeRoom[i], holeRoom[(i + 1) % holeRoom.length], zLowerBot, zLowerTop, []);  // stěny do plné výšky (strop = součást bojového patra)
       const stX = doorX;
-      const stairHoleCW = ensureCW([[stX - 0.95, -5.95], [stX + 0.95, -5.95], [stX + 0.95, -3.05], [stX - 0.95, -3.05]]);
-      slabC = new MeshBuilder(1e-5);   // stropnice dolního patra = oddělávací díl (jako zvedací střecha)
-      const slabRing = ensureCCW(spec.roomPolyCCW);
-      for (let k = 0; k < slabRing.length; k++) slabC.addVerticalWall(slabRing[k], slabRing[(k + 1) % slabRing.length], zLowerTop - tSlabLow, zLowerTop);
-      slabC.addHorizontalCap(ensureCCW(spec.roomPolyCCW), [stairHoleCW], zLowerTop - tSlabLow, false);
-      slabC.addHorizontalCap(ensureCCW(spec.roomPolyCCW), [stairHoleCW], zLowerTop, true);
-      for (let k = 0; k < stairHoleCW.length; k++) slabC.addVerticalWall(stairHoleCW[k], stairHoleCW[(k + 1) % stairHoleCW.length], zLowerTop - tSlabLow, zLowerTop);
-      for (const pp of pins.list) slabC.addFrustum(pp.x, pp.y, pins.r, pins.r * 0.84, zLowerTop - 0.02, zLowerTop + pins.h, 12);
+      for (const pp of pins.list) korpC.addFrustum(pp.x, pp.y, pins.r, pins.r * 0.84, zLowerTop - 0.02, zLowerTop + pins.h, 12);  // čepy na korunách stěn (strop = součást bojového patra)
       korpC.addHorizontalCap(outer, [holeRoom], zLowerTop, true);
       // příčky a schodiště dolního patra
       const zL0 = zLowerBot + 0.02, zL1 = zLowerBot + hLower - 0.01;
@@ -912,7 +912,7 @@ export function buildTOSrubModel(spec) {
       ];
       const out = {
         parts: {
-          korpus: { label: 'Bojové patro (čepy dole pro usazení spodního)', mesh: korpBare2, combinedMesh: korpusFull2, qa: korpBare2.verifyManifold(), combinedQa: korpusFull2.verifyManifold(), submeshes: subsKorpus2 },
+          korpus: { label: 'Bojové patro (sazebníky dole, se stropem spodního patra)', mesh: korpBare2, combinedMesh: korpusFull2, qa: korpBare2.verifyManifold(), combinedQa: korpusFull2.verifyManifold(), submeshes: subsKorpus2 },
           strecha: { label: 'Stropnice se zvony (oddělávací)', mesh: roofFull2, qa: roofFull2.verifyManifold(), submeshes: [
             { key: 'concrete', color: MATERIAL_COLORS.concrete, positionsMm: roofC.toPositionArray(mmPerM) },
             ...(roofM.faces.length ? [{ key: 'metal', color: MATERIAL_COLORS.metal, positionsMm: roofM.toPositionArray(mmPerM) }] : []),
@@ -934,14 +934,10 @@ export function buildTOSrubModel(spec) {
     const korpBare3 = mergeAll([korpC, korpM]);
     const korpusFull3 = mergeAll([korpC, korpM, eqMetal, eqWood, eqCrew]);
     const eqOnly3 = mergeAll([eqMetal, eqWood, eqCrew]);
-    const slabFull3 = mergeAll([slabC]);
     const parts3 = {
-      korpus: { label: 'Dolní patro (otevřené — dispozice viditelná, sazební obvod nahoře)', mesh: korpBare3, combinedMesh: korpusFull3, qa: korpBare3.verifyManifold(), combinedQa: korpusFull3.verifyManifold(), submeshes: [
+      korpus: { label: 'Dolní patro (otevřené — dispozice viditelná, čepy nahoře)', mesh: korpBare3, combinedMesh: korpusFull3, qa: korpBare3.verifyManifold(), combinedQa: korpusFull3.verifyManifold(), submeshes: [
         { key: 'concrete', color: MATERIAL_COLORS.concrete, positionsMm: korpC.toPositionArray(mmPerM) },
         ...(korpM.faces.length ? [{ key: 'metal', color: MATERIAL_COLORS.metal, positionsMm: korpM.toPositionArray(mmPerM) }] : []),
-      ] },
-      strecha: { label: 'Stropnice dolního patra (oddělávací, čepy nahoře)', mesh: slabFull3, qa: slabFull3.verifyManifold(), submeshes: [
-        { key: 'concrete', color: MATERIAL_COLORS.concrete, positionsMm: slabC.toPositionArray(mmPerM) },
       ] },
     };
     const eqSubs3 = [];
@@ -1081,7 +1077,7 @@ export function buildTOSrubModel(spec) {
     // ---- VRSTVENÁ DVĚ PATRA: základ → dolní patro → stropní deska → bojové patro ----
     // Spodní kapka (dno) = razítko. Hranice vrstev se v kápaní vzájemně krytými hranami zruší.
     // podlaha dolního patra (horní plocha základové desky)
-    korpC.addHorizontalCap(ensureCCW(spec.roomPolyCCW), [], zLowerBot, true);
+    addLegoFloorTop(korpC, ensureCCW(spec.roomPolyCCW), [], zLowerBot, spec.opts.lego);
     // Obvodove stěny s otvory bojové úrovně
     for (let i = 0; i < outer.length; i++) addWallWithMultiOpenings(korpC, outer[i], outer[(i + 1) % outer.length], zBaseBot, hKorpus, outerOps.get(i));
     // vnitřní tvář stěn: dolní pásmo (do stropu dolního patra) a bojové pásmo (nad stropní deskou)
@@ -1091,7 +1087,7 @@ export function buildTOSrubModel(spec) {
     const stX = doorX;
     const stairHoleCW = ensureCW([[stX - 0.95, -5.95], [stX + 0.95, -5.95], [stX + 0.95, -3.05], [stX - 0.95, -3.05]]);
     korpC.addHorizontalCap(ensureCCW(spec.roomPolyCCW), [stairHoleCW], zLowerTop - tSlabLow, false);
-    korpC.addHorizontalCap(ensureCCW(spec.roomPolyCCW), [stairHoleCW], zLowerTop, true);
+    addLegoFloorTop(korpC, ensureCCW(spec.roomPolyCCW), [stairHoleCW], zLowerTop, spec.opts.lego);
     for (let k = 0; k < stairHoleCW.length; k++) korpC.addVerticalWall(stairHoleCW[k], stairHoleCW[(k + 1) % stairHoleCW.length], zLowerTop - tSlabLow, zLowerTop);
     // korunní hrana stěn bojového patra
     korpC.addHorizontalCap(outer, [holeRoom], hKorpus, true);
