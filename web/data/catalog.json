@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "title": "ŘOP2STL — Katalog a 3D generátor pevnostních objektů",
-  "updated": "2026-12-08",
+  "updated": "2026-12-11",
   "regions": [
     {
       "id": "cs-1935-1938",
@@ -166,19 +166,21 @@
       "id": "lo37-atypy",
       "region": "cs-1935-1938",
       "category": "atypy",
-      "badge": "",
-      "title": "Atypy LO vz. 37 (lomené, šikmé, dvoupatrové…)",
-      "subtitle": "Šikmé typy · ZVV Brno · Bratislava · pozorovatelny",
-      "desc": "Objekty upravené pro svažitý terén (sklon do 10 % dle výnosu čj. 30.984/1937), objekty se zvýšenou podlahou, zrcadlové a zesílené atypy.",
-      "status": "planned",
-      "engine": null,
+      "badge": "Atypy LO",
+      "title": "Atypy LO vz. 37 (šikmý 10 %, C-180, dvoupatrový, pozorovatelna)",
+      "subtitle": "A-180 šikmý (výnos 30.984/37) · C-180 Vranov · A-180 dvoupatrový · pozorovatelna LO",
+      "desc": "Speciální a atypické objekty lehkého opevnění vz. 37 pro náročný terén a velitelská stanoviště: A-180 šikmý se sklonem stropu a dna 10 % dle výnosu čj. 30.984/1937, půlkruhový 3-střílnový C-180 (Vranov nad Dyjí, 180°), dvoupatrový podsklepený A-180 do strmých svahů a 3-průzorová pozorovatelna LO.",
+      "status": "ready",
+      "engine": "lo37-atyp",
+      "dataFile": "data/objects/lo37-atypy.json",
       "meta": [
-        "Výnos 30.984/37 v data/kst/",
-        "Databáze 9 632 objektů"
+        "A-180 šikmý 10 % (N/Z) · dvoupatrový",
+        "C-180 Vranov (3 střílny) · Pozorovatelna",
+        "Exteriér + interiér + SVG"
       ],
       "links": [
         {
-          "label": "Ropiky.net — databáze",
+          "label": "Ropiky.net — databáze atypů LO",
           "url": "https://www.ropiky.net/"
         }
       ]
@@ -210,15 +212,17 @@
       "id": "to-pechotni-srub",
       "region": "cs-1935-1938",
       "category": "to",
-      "badge": "",
+      "badge": "TO Srub",
       "title": "TO — Samostatný pěchotní srub",
-      "subtitle": "Oboustranný i jednostranný · 6 stupňů odolnosti",
-      "desc": "Dvoupatrové železobetonové pěchotní sruby s pancéřovými zvony, kopulemi, protitankovými kanóny L1 a dvojčaty těžkých kulometů.",
-      "status": "planned",
-      "engine": null,
+      "subtitle": "Oboustranný i jednostranný · odolnost I / II / III · zvony AJ/N & kopule JA/M",
+      "desc": "Páteř těžkého opevnění ČSR: železobetonové pěchotní sruby (oboustranný, pravostranný i levostranný) ve stupních odolnosti I–III s krakorci, diamantovými příkopy, 4cm protitankovými kanóny L1, dvojčaty TK vz. 37 a volitelným osazením zvonů AJ/N a kopule JA/M.",
+      "status": "ready",
+      "engine": "to-srub",
+      "dataFile": "data/objects/to-pechotni-srub.json",
       "meta": [
-        "E-databáze opevneni.cz v data/",
-        "Denkschrift scany staženy"
+        "22,4 × 10,2 × 6,0 m (II. st. · 1:160 = 140 mm)",
+        "Oboustr. / Pravostr. / Levostr. × I / II / III",
+        "2× zvon · zvon + kopule · L1 + TK · SVG"
       ],
       "links": [
         {
@@ -226,8 +230,8 @@
           "url": "https://www.opevneni.cz/"
         },
         {
-          "label": "Bunkry.cz",
-          "url": "https://www.bunkry.cz/"
+          "label": "Březinka (N-S 82)",
+          "url": "https://www.brezinka.cz/"
         }
       ]
     },
@@ -235,19 +239,26 @@
       "id": "to-tvrze-zvony",
       "region": "cs-1935-1938",
       "category": "to",
-      "badge": "",
+      "badge": "TO Tvrz",
       "title": "TO — Dělostřelecké tvrze, věže a zvony",
-      "subtitle": "Dělostřelecké sruby · vchodové objekty · zvony AJ/N",
-      "desc": "Tvrzové objekty (Hanička, Bouda, Stachelberg, Dobrošov, Smolkov…) a samostatné pancéřové prvky (pozorovací zvony, kopule, věže OR/RO).",
-      "status": "planned",
-      "engine": null,
+      "subtitle": "Otočná věž RO (IV) · Dělostřelecký srub (3× 10cm) · Vchodový objekt (K-S 22a) · Zvon AJ/N",
+      "desc": "Nejtěžší objekty čs. opevnění (odolnost IV · stěny a strop 3,50 m): otočná a výsuvná dělostřelecká věž RO (vysunutá i zasunutá), tvrzový dělostřelecký srub se 3× 10cm houfnicí vz. 38, vchodový objekt tvrze (Bouda K-S 22a Krok) a detailní model pancéřového zvonu AJ/N.",
+      "status": "ready",
+      "engine": "to-tvrz",
+      "dataFile": "data/objects/to-tvrze-zvony.json",
       "meta": [
-        "Prameny v data/sources/plany/"
+        "Věž RO (vysunutá/zasunutá) · Děl. srub 36 m",
+        "Vchodový objekt (vjezd 3,7 m) · Zvon AJ/N",
+        "Exteriér + interiér + SVG"
       ],
       "links": [
         {
-          "label": "Opevneni.cz",
-          "url": "https://www.opevneni.cz/"
+          "label": "Tvrz Bouda (K-S 22a Krok)",
+          "url": "https://www.boudamuseum.com/"
+        },
+        {
+          "label": "Tvrz Hanička",
+          "url": "https://www.hanicka.cz/"
         }
       ]
     },

@@ -1,4 +1,4 @@
-// registry.js — Unified parametric engine registry for ŘOP2STL (LO vz. 37 A/B/C/D/E + LO vz. 36).
+// registry.js — Unified parametric engine registry for ŘOP2STL (LO vz. 37 A/B/C/D/E + Atypy + LO vz. 36 + TO Srub & Tvrze).
 import { computeA180Spec } from '../geometry/lo37-a.js?v=202612110020';
 import { buildA180Model } from '../mesh/a180-builder.js?v=202612110020';
 import { renderPlanSVG, renderSection1SVG, renderSection2SVG } from '../drawings/svg-a180.js?v=202612110020';
@@ -27,6 +27,21 @@ import {
   LO36_SWITCHERS, computeLO36Spec, buildLO36Model,
   renderLO36PlanSVG, renderLO36Section1SVG, renderLO36Section2SVG,
 } from './lo36.js?v=202612110800';
+
+import {
+  LO37_ATYP_SWITCHERS, computeLO37AtypSpec, buildLO37AtypModel,
+  renderLO37AtypPlanSVG, renderLO37AtypSection1SVG, renderLO37AtypSection2SVG,
+} from './lo37-atyp.js?v=202612111000';
+
+import {
+  TO_SRUB_SWITCHERS, computeTOSrubSpec, buildTOSrubModel,
+  renderTOSrubPlanSVG, renderTOSrubSection1SVG, renderTOSrubSection2SVG,
+} from './to-srub.js?v=202612111000';
+
+import {
+  TO_TVRZ_SWITCHERS, computeTOTvrzSpec, buildTOTvrzModel,
+  renderTOTvrzPlanSVG, renderTOTvrzSection1SVG, renderTOTvrzSection2SVG,
+} from './to-tvrz.js?v=202612111000';
 
 export const ENGINE_REGISTRY = {
   'lo37-a': {
@@ -87,6 +102,36 @@ export const ENGINE_REGISTRY = {
     renderSec2: renderLO36Section2SVG,
     switchers: LO36_SWITCHERS,
     defaults: { vz36Type: 'A', grade: 'I' },
+  },
+  'lo37-atyp': {
+    id: 'lo37-atyp',
+    computeSpec: computeLO37AtypSpec,
+    buildModel: buildLO37AtypModel,
+    renderPlan: renderLO37AtypPlanSVG,
+    renderSec1: renderLO37AtypSection1SVG,
+    renderSec2: renderLO37AtypSection2SVG,
+    switchers: LO37_ATYP_SWITCHERS,
+    defaults: { atypType: 'A-sikmy', provedeni: 'N' },
+  },
+  'to-srub': {
+    id: 'to-srub',
+    computeSpec: computeTOSrubSpec,
+    buildModel: buildTOSrubModel,
+    renderPlan: renderTOSrubPlanSVG,
+    renderSec1: renderTOSrubSection1SVG,
+    renderSec2: renderTOSrubSection2SVG,
+    switchers: TO_SRUB_SWITCHERS,
+    defaults: { layout: 'oboustranny', odolnost: 'II', zvony: '2z', scaleDenom: 160 },
+  },
+  'to-tvrz': {
+    id: 'to-tvrz',
+    computeSpec: computeTOTvrzSpec,
+    buildModel: buildTOTvrzModel,
+    renderPlan: renderTOTvrzPlanSVG,
+    renderSec1: renderTOTvrzSection1SVG,
+    renderSec2: renderTOTvrzSection2SVG,
+    switchers: TO_TVRZ_SWITCHERS,
+    defaults: { tvrzObject: 'vez-ro', turretPos: 'vysunuta', zvonMount: 's-betonem', scaleDenom: 160 },
   },
 };
 

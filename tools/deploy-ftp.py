@@ -65,7 +65,10 @@ DEFAULT_WEB_FILES = [
     'data/objects/lo37-c.json',
     'data/objects/lo37-d.json',
     'data/objects/lo37-e.json',
+    'data/objects/lo37-atypy.json',
     'data/objects/lo-vz-36.json',
+    'data/objects/to-pechotni-srub.json',
+    'data/objects/to-tvrze-zvony.json',
     'js/app-catalog.js',
     'js/app-object.js',
     'js/geometry/polygon-ops.js',
@@ -81,7 +84,10 @@ DEFAULT_WEB_FILES = [
     'js/engines/lo37-c.js',
     'js/engines/lo37-d.js',
     'js/engines/lo37-e.js',
+    'js/engines/lo37-atyp.js',
     'js/engines/lo36.js',
+    'js/engines/to-srub.js',
+    'js/engines/to-tvrz.js',
 ]
 
 FILES = [

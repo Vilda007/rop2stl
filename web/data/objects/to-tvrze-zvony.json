@@ -1,0 +1,36 @@
+{
+  "id": "to-tvrze-zvony",
+  "category": "to",
+  "engine": "to-tvrz",
+  "title": "TO — Dělostřelecké tvrze, věže a zvony",
+  "subtitle": "Nejtěžší objekty čs. opevnění (odolnost IV) · otočná věž RO · dělostřelecký srub (3× 10cm) · vchodový objekt · pancéřový zvon AJ/N",
+  "status": "ready",
+  "provenance": "Geometrie a rozměry vycházejí z technických podkladů ŘOP pro nejvyšší IV. stupeň odolnosti (stěny a strop 3,50 m, pancíře 250–300 mm), dokumentace tvrzí Bouda (K-S 22a Krok), Hanička, Dobrošov, Stachelberg a data/to-dims.json.",
+  "desc": "Dělostřelecké tvrze představovaly vrchol československého těžkého opevnění: soustavu povrchových bojových a logistických objektů IV. stupně odolnosti (proti přímým zásahům ráže 420 mm) propojených 14–22 m pod zemí systémem galerií, kasáren a muničních skladů. Tento modul generuje 4 klíčové tvrzové objekty: (1) Otočnou a výsuvnou dělostřeleckou věž RO (dvojče 10cm houfnic) ve vysunuté i zasunuté poloze, (2) Tvrzový dělostřelecký srub se 3× 10cm houfnicí vz. 38 pod mohutným krakorcem, (3) Vchodový objekt tvrze typu Bouda K-S 22a Krok s vjezdem pro nákladní auta 3,7 m a úzkorozchodným překladištěm, a (4) Detailní model pancéřového zvonu AJ/N v betonovém límci i jako samostatný ocelový odlitek.",
+  "tags": [
+    "TO",
+    "Dělostřelecké tvrze",
+    "Odolnost IV",
+    "Věž RO · Děl. srub · K-S 22a",
+    "Zvon AJ/N"
+  ],
+  "specs": [
+    { "k": "Odolnost tvrze", "v": "IV. stupeň (proti 420 mm · stěny a strop 3,50 m)" },
+    { "k": "Dělostřelecká věž RO", "v": "16,8 × 15,6 × 7,5 m · předpancíř Ø 6,4 m · 2× 10cm houfnice" },
+    { "k": "Dělostřelecký srub", "v": "36,0 × 13,2 × 7,9 m · 3× 10cm houfnice vz. 38 · 2× zvon AJ/N" },
+    { "k": "Vchodový objekt & zvon", "v": "vjezd 3,70 × 3,45 m · zvon AJ/N Ø 2,10 m (ocel 30 cm)" }
+  ],
+  "variants": [
+    { "code": "RO-vysunuta",  "wN": "16,8 × 15,6 × 7,5 m", "note": "Otočná výsuvná dělostřelecká věž RO v palebné poloze (dvojče 10cm houfnic + zvon AJ/N)", "active": true },
+    { "code": "RO-zasunuta",  "wN": "16,8 × 15,6 × 7,5 m", "note": "Otočná výsuvná věž RO v kryté (zasunuté) poloze v ocelovém předpancíři" },
+    { "code": "Del-srub-IV",  "wN": "36,0 × 13,2 × 7,9 m", "note": "Tvrzový dělostřelecký srub se 3× 10cm houfnicí vz. 38, krakorcem a diamantovým příkopem" },
+    { "code": "Vchodovy-IV",  "wN": "21,2 × 13,6 × 7,3 m", "note": "Vchodový objekt tvrze (K-S 22a Krok) — vjezd 3,7 m, křídlové zdi, překladiště 600 mm" },
+    { "code": "Zvon-beton",   "wN": "4,4 × 4,4 × 2,55 m",  "note": "Detailní model pancéřového zvonu AJ/N (Ø 2,10 m, 30 cm ocel) v betonovém stropním límci" },
+    { "code": "Zvon-odlitek", "wN": "2,5 × 2,5 × 2,40 m",  "note": "Samostatný ocelový odlitek zvonu AJ/N se spodní kotevní suknicí a přírubou" }
+  ],
+  "links": [
+    { "label": "Dělostřelecká tvrz Bouda (K-S 22a Krok)", "url": "https://www.boudamuseum.com/", "desc": "Nejlépe dochovaná čs. dělostřelecká tvrz s původním vchodovým objektem a zvony" },
+    { "label": "Dělostřelecká tvrz Hanička", "url": "https://www.hanicka.cz/", "desc": "Tvrz v Orlických horách — dělostřelecký srub, věžový objekt a podzemní systém" },
+    { "label": "Dělostřelecká tvrz Dobrošov", "url": "https://www.pevnostdobrosov.cz/", "desc": "Dělostřelecký srub Zelený a pěchotní sruby Můstek a Jeřáb" }
+  ]
+}

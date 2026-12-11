@@ -5,8 +5,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ŘOP2STL — Katalog a 3D generátor STL modelů československého opevnění</title>
-<meta name="description" content="Online generátor vodotěsných 3D STL modelů a technických výkresů SVG objektů ČS opevnění (řopíky LO vz. 37 typ A–E, LO vz. 36) v měřítkách N, TT, H0, 1:72, 1:35 i 1:X.">
-<meta name="keywords" content="ŘOP, řopík, LO vz. 37, LO vz. 36, lehké opevnění, československé opevnění, 3D tisk, STL modely, bunkr STL, H0 1:87, TT 1:120, N 1:160, 1:72, 1:35, A-180, A-160, A-120, A-140, A-200, A-220, typ B, typ C, typ D, typ E, železniční modelářství, technické výkresy SVG">
+<meta name="description" content="Online generátor vodotěsných 3D STL modelů a technických výkresů SVG objektů ČS opevnění (řopíky LO vz. 37 typ A–E, atypy, LO vz. 36, těžké pěchotní sruby a dělostřelecké tvrze) v měřítkách N, TT, H0, 1:72, 1:35 i 1:X.">
+<meta name="keywords" content="ŘOP, řopík, LO vz. 37, LO vz. 36, těžké opevnění, pěchotní srub, dělostřelecká tvrz, věž RO, pancéřový zvon AJ/N, atypy LO, C-180, lehké opevnění, československé opevnění, 3D tisk, STL modely, bunkr STL, H0 1:87, TT 1:120, N 1:160, 1:72, 1:35, A-180, technické výkresy SVG">
 <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
 <meta name="author" content="ŘOP2STL · Klepeto">
 <meta name="language" content="cs">
@@ -68,7 +68,10 @@
         { "@type": "ListItem", "position": 3, "name": "LO vz. 37 — typ C (C1 / C2 · vlnitý plech i beton 22 cm)", "url": "https://klepeto.kuzelovi.cz/rop/objekt.php?id=lo37-c" },
         { "@type": "ListItem", "position": 4, "name": "LO vz. 37 — typ D (D1 / D2 · N / Z)", "url": "https://klepeto.kuzelovi.cz/rop/objekt.php?id=lo37-d" },
         { "@type": "ListItem", "position": 5, "name": "LO vz. 37 — typ E (EN / EZ)", "url": "https://klepeto.kuzelovi.cz/rop/objekt.php?id=lo37-e" },
-        { "@type": "ListItem", "position": 6, "name": "LO vz. 36 (typy A, B, C · třída I / II)", "url": "https://klepeto.kuzelovi.cz/rop/objekt.php?id=lo-vz-36" }
+        { "@type": "ListItem", "position": 6, "name": "LO vz. 36 (typy A, B, C · třída I / II)", "url": "https://klepeto.kuzelovi.cz/rop/objekt.php?id=lo-vz-36" },
+        { "@type": "ListItem", "position": 7, "name": "Atypy LO vz. 37 (A-180 šikmý 10 %, C-180 Vranov, dvoupatrový, pozorovatelna)", "url": "https://klepeto.kuzelovi.cz/rop/objekt.php?id=lo37-atypy" },
+        { "@type": "ListItem", "position": 8, "name": "TO — Samostatný pěchotní srub (oboustranný i jednostranný · odolnost I–III)", "url": "https://klepeto.kuzelovi.cz/rop/objekt.php?id=to-pechotni-srub" },
+        { "@type": "ListItem", "position": 9, "name": "TO — Dělostřelecké tvrze, věže RO, dělostřelecký srub, vchodový objekt a zvony AJ/N", "url": "https://klepeto.kuzelovi.cz/rop/objekt.php?id=to-tvrze-zvony" }
       ]
     }
   ]
@@ -94,7 +97,7 @@
     <h1>Generátor 3D modelů pevnostních objektů<br><em>pro modeláře v libovolném měřítku</em></h1>
     <p class="lead">Databáze objektů meziválečného československého opevnění (LO vz. 36, LO vz. 37, TO, atypy) s možností rozšiřování o další oblasti a éry. Ke každému objektu karta s technickými výkresy, odkazy a generátorem vodotěsných STL (exteriér i oddělávací střecha s interiérem).</p>
     <div class="hero-badges">
-      <span class="badge">LO vz. 37 (A–E) &amp; LO vz. 36</span>
+      <span class="badge">LO vz. 37 (A–E + Atypy) · LO vz. 36 · TO Sruby &amp; Tvrze</span>
       <span class="badge badge-blue">N (1:160) · TT (1:120) · H0 (1:87) · 1:72 · volné 1:X</span>
       <span class="badge badge-dim">Exteriér / Oddělávací střecha + interiér</span>
     </div>
@@ -129,6 +132,9 @@
       <li><a href="objekt.php?id=lo37-d">LO vz. 37 — typ D (D1/D2 · N/Z)</a></li>
       <li><a href="objekt.php?id=lo37-e">LO vz. 37 — typ E (EN/EZ)</a></li>
       <li><a href="objekt.php?id=lo-vz-36">LO vz. 36 (typy A, B, C · třída odolnosti I / II)</a></li>
+      <li><a href="objekt.php?id=lo37-atypy">Atypy LO vz. 37 (A-180 šikmý 10 %, C-180 Vranov, dvoupatrový, pozorovatelna)</a></li>
+      <li><a href="objekt.php?id=to-pechotni-srub">TO — Samostatný pěchotní srub (oboustranný / jednostranný · odolnost I–III · zvony AJ/N &amp; kopule JA/M)</a></li>
+      <li><a href="objekt.php?id=to-tvrze-zvony">TO — Dělostřelecké tvrze, věže RO, dělostřelecký srub, vchodový objekt a zvony AJ/N</a></li>
     </ul>
   </noscript>
 </section>

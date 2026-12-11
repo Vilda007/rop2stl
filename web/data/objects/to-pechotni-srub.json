@@ -1,0 +1,35 @@
+{
+  "id": "to-pechotni-srub",
+  "category": "to",
+  "engine": "to-srub",
+  "title": "TO — Samostatný pěchotní srub",
+  "subtitle": "Páteř československého těžkého opevnění · oboustranný i jednostranný · odolnost I–III · zvony AJ/N a kopule JA/M",
+  "status": "ready",
+  "provenance": "Geometrie a rozměry vycházejí z technických výkresů Denkschrift über die tschecho-slowakische Landesbefestigung (OKH 1941 — oboustranný dvoupatrový srub II. stupně odolnosti), tabulek stupňů odolnosti ŘOP (I–III) a fotodokumentace srubů MO-S 19 Alej, R-S 74 a N-S 82.",
+  "desc": "Samostatný pěchotní srub tvořil páteř těžkého opevnění (TO) podél severní hranice ČSR v rozestupech 600–800 m. Mohutná čelní železobetonová stěna (1,50–2,75 m) chráněná kamennou rovnaninou a zemním záhozem odolávala přímému ostřelování až ráže 300 mm, zatímco hlavní zbraně — 4cm protitankové kanóny vz. 36 (L1) a dvojčata těžkých kulometů TK vz. 37 — vedly boční přehradnou palbu z hlubokých krytých křídel pod železobetonovými krakorci nad diamantovými příkopy. Generátor umožňuje přepínat oboustranné i jednostranné provedení, stupeň odolnosti ŘOP (I, II, III) a osazení pancéřových zvonů AJ/N a kulometné kopule JA/M.",
+  "tags": [
+    "TO",
+    "Pěchotní srub",
+    "Odolnost I–III",
+    "4cm kanón L1 + TK vz. 37",
+    "Zvony AJ/N & JA/M"
+  ],
+  "specs": [
+    { "k": "Rozměry (oboustr. II.)", "v": "22,40 × 10,20 × 6,00 m (+ zvon 1,02 m)" },
+    { "k": "Stěny / strop (II. st.)", "v": "čelo 2,25 · boky 1,25 · týl 1,25 · strop 2,00 m" },
+    { "k": "Hlavní výzbroj", "v": "1–2× 4cm PT kanón L1 · 1–2× dvojče TK vz. 37 · LK vz. 26" },
+    { "k": "Pancéřové prvky", "v": "1–2× pozorovací zvon AJ/N · volitelně kopule JA/M" }
+  ],
+  "variants": [
+    { "code": "Oboustr.-I",   "wN": "22,4 × 10,2 × 5,5 m", "note": "Oboustranný srub I. stupně odolnosti (čelo 1,50 m · strop 1,50 m · proti 210 mm)" },
+    { "code": "Oboustr.-II",  "wN": "22,4 × 10,2 × 6,0 m", "note": "Klasický oboustranný srub II. stupně odolnosti (čelo 2,25 m · strop 2,00 m · 1 450 m³ betonu)", "active": true },
+    { "code": "Oboustr.-III", "wN": "22,4 × 10,2 × 6,5 m", "note": "Zesílený oboustranný srub III. stupně odolnosti (čelo 2,75 m · strop 2,50 m · proti 300 mm)" },
+    { "code": "Pravostr.-II", "wN": "16,8 × 10,2 × 6,0 m", "note": "Jednostranný pravý srub — hlavní palba vpravo, pasivní levý bok krytý záhozem" },
+    { "code": "Levostr.-II",  "wN": "16,8 × 10,2 × 6,0 m", "note": "Jednostranný levý srub — hlavní palba vlevo, pasivní pravý bok krytý záhozem" }
+  ],
+  "links": [
+    { "label": "Opevnění.cz — Databáze těžkých objektů TO", "url": "https://www.opevneni.cz/", "desc": "Přehled všech 265 vybetonovaných objektů československého těžkého opevnění" },
+    { "label": "Březinka (N-S 82) — Pěchotní srub muzeum", "url": "https://www.brezinka.cz/", "desc": "Zrekonstruovaný jednostranný pěchotní srub s originálním 4cm kanónem L1 a zvony" },
+    { "label": "MO-S 19 Alej (Darkovičky)", "url": "https://www.szm.cz/rubrika/16/expozicni-arealy/areal-cs-opevneni-hlucin-darkovicky.html", "desc": "Oboustranný pěchotní srub se dvěma zvony AJ/N a kopulí JA/M" }
+  ]
+}
