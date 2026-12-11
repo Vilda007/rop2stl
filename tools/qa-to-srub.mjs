@@ -30,7 +30,8 @@ for (const layout of LAYOUTS) {
       const wExp = spec.hasLeft && spec.hasRight ? 22.4 : (16.2 + 1.2 - 1.4 + (Math.abs((spec.hasRight ? 11.2 : 5.6) - (spec.hasLeft ? -11.2 : -5.6))));
       const wAct = dM.wEars;
       ok(`${tag} \u0161\u00ed\u0159ka p\u016fdorysu`, Math.abs(wAct - (spec.hasLeft && spec.hasRight ? 22.4 : 16.8)) < 0.01, `${wAct.toFixed(2)} m`);
-      ok(`${tag} hloubka 10,2 m`, Math.abs(dM.dTotal - 10.2) < EPS);
+      const dExp = dM.tFront + 7.95 + dM.tRear;
+      ok(`${tag} hloubka dle odolnosti (${dExp.toFixed(2)} m)`, Math.abs(dM.dTotal - dExp) < EPS, `${dM.dTotal.toFixed(2)} m`);
       ok(`${tag} nad ter\u00e9nem ${(3.9 + ['I','II','III'].indexOf(odolnost) * 0.5).toFixed(2)}`, Math.abs(dM.hTotal - (3.9 + GRADES.indexOf(odolnost) * 0.5)) < EPS, `${dM.hTotal} m`);
       ok(`${tag} dol\u00ed patro pod ter\u00e9nem`, Math.abs(dM.zLowerBot + 2.9) < EPS && Math.abs(dM.zCut + 0.35) < EPS);
       ok(`${tag} dv\u011b podla\u017e\u00ed (strop doln\u00edho ${2.4 - dM.zLowerBot - dM.hLower})`, Math.abs((dM.zLowerTop - dM.zLowerBot - dM.tBase - dM.hLower) - 0) < 1e-9);

@@ -6,15 +6,18 @@
 //   4. vchodovy  — Vchodový objekt dělostřelecké tvrze (typ Bouda K-S 22a Krok, vjezd 3,7 m + překladiště)
 // Primary sources: data/to-dims.json, data/to-prehled.json, data/sources/plany/srub-bouda-krok.jpg
 
-import { MeshBuilder, ensureCCW, ensureCW, addLegoFloorTop, LEGO_PLATE_MIN_H } from '../geometry/polygon-ops.js?v=202612111800';
+import { MeshBuilder, ensureCCW, ensureCW, addLegoFloorTop, LEGO_PLATE_MIN_H } from '../geometry/polygon-ops.js?v=202612111900';
 import {
   MATERIAL_COLORS, mergeAll, findSegmentContaining, openingRingOnSegment, centeredRectRing,
   roundPolygonCorners, addSteppedEmbrasureInsert, addRoundedRoofLoft,
   addRoofGrassCap, computeRoofLegoStuds, addKorpusTopRimWithJoints, addRoofBottomWithJoints,
   addSoldier1938, addGenericBottomStamp,
   fmtM, fmtDual, ptsToPath, svgDefs, dimLineH, dimLineV,
-} from '../mesh/lo-shared.js?v=202612111800';
-import { addArmoredBellOrCupola, addWallWithMultiOpenings } from './to-srub.js?v=202612111800';
+} from '../mesh/lo-shared.js?v=202612111900';
+import {
+  addArmoredBellOrCupola, addWallWithMultiOpenings,
+  addInteriorWallWithDoors, addFortressShaftVy, renderInteriorWallsSVG,
+} from './to-srub.js?v=202612111900';
 
 export const TO_TVRZ_SWITCHERS = [
   {
@@ -274,15 +277,28 @@ export function computeTOTvrzSpec(rawOpts = {}) {
     const cornerRadii = rawOuter.map(() => 0.25);
     const outerRing = roundPolygonCorners(rawOuter, cornerRadii, 2);
 
-    // Circular/octagonal interior turret well + shaft room
-    const rWell = 4.50;
-    const wellY = -7.60;
-    const roomPolyPts = [];
-    for (let k = 0; k < 16; k++) {
-      const a = (2 * Math.PI * k) / 16;
-      roomPolyPts.push([rWell * Math.cos(a), wellY + rWell * Math.sin(a)]);
-    }
-    const roomPolyCCW = ensureCCW(roomPolyPts);
+    // Interior chamber encompassing turret pit (front/center) + rear fortress shaft Vý + SAS + Zlk access!
+    const wellY = -6.80;
+    const rWell = 3.60;
+    const roomPolyCCW = ensureCCW([
+      [-5.10, -12.60],
+      [+5.10, -12.60],
+      [+5.10, -3.40],
+      [-5.10, -3.40],
+    ]);
+    const interiorWalls = [
+      // 1,00 m blast wall separating circular RO turret chamber (front) from Vý shaft + SAS + Zlk access (rear)
+      { x0: -5.08, y0: -9.60, x1: +5.08, y1: -9.60, t: 1.00, kind: 'load', doors: [{ s: 5.10, w: 0.95, h: 2.00, armored: true }] },
+      // Partition separating SAS (center-rear) from Zlk bell chamber (rear-right)
+      { x0: +1.65, y0: -12.58, x1: +1.65, y1: -10.10, t: 0.45, kind: 'secondary', doors: [{ s: 1.25, w: 0.80, h: 1.95 }] },
+    ];
+    const interiorRooms = [
+      { code: 'VĚŽ RO', sub: '2×10cm', x: 0.0, y: wellY, size: 9.5, color: '#f2d28b' },
+      { code: 'Vý', sub: 'šachta', x: -3.15, y: -11.35, color: '#d9a441', size: 8.5 },
+      { code: 'SAS', x: +0.20, y: -11.35, color: '#e6b85c' },
+      { code: 'Zlk·Mk', x: +3.40, y: -11.35 },
+    ];
+    const vyShaft = { cx: -3.15, cy: -11.30, wX: 2.95, dY: 2.35, doorSide: 'E', dualLift: false };
 
     const pins = {
       r: Math.min(0.28, Math.max(0.16, 1.4 / mmPerM)),
@@ -290,10 +306,10 @@ export function computeTOTvrzSpec(rawOpts = {}) {
       clearR: 0.30 / mmPerM,
       clearH: 0.35 / mmPerM,
       list: [
-        { x: -5.50, y: -2.20 },
-        { x: +5.50, y: -2.20 },
-        { x: -5.50, y: -13.20 },
-        { x: +5.50, y: -13.20 },
+        { x: -6.60, y: -2.20 },
+        { x: +6.60, y: -2.20 },
+        { x: -6.60, y: -13.60 },
+        { x: +6.60, y: -13.60 },
       ],
     };
 
@@ -305,26 +321,27 @@ export function computeTOTvrzSpec(rawOpts = {}) {
       scaleDenom, mmPerM,
       opts: { mode, scaleDenom, tvrzObject, turretPos, provedeni: 'IV', details, equipment, lego: !!rawOpts.lego },
       dimsM: {
-        wEars: wBody, wBody, wInt: rWell * 2, dTotal, dInt: rWell * 2,
+        wEars: wBody, wBody, wInt: 10.20, dTotal, dInt: 9.20,
         tFront: tWall, tSide: tWall, tRear: tWall, hFloor, hInt, hRoof, hKorpus, hTotal, rRoof,
         doorOuterW: 1.00, doorOuterH: 1.90,
       },
       dimsMm: {
-        wEars: +(wBody * mmPerM).toFixed(1), wBody: +(wBody * mmPerM).toFixed(1), wInt: +(rWell * 2 * mmPerM).toFixed(1),
-        dTotal: +(dTotal * mmPerM).toFixed(1), dInt: +(rWell * 2 * mmPerM).toFixed(1),
+        wEars: +(wBody * mmPerM).toFixed(1), wBody: +(wBody * mmPerM).toFixed(1), wInt: +(10.20 * mmPerM).toFixed(1),
+        dTotal: +(dTotal * mmPerM).toFixed(1), dInt: +(9.20 * mmPerM).toFixed(1),
         tFront: +(tWall * mmPerM).toFixed(1), tSide: +(tWall * mmPerM).toFixed(1), tRear: +(tWall * mmPerM).toFixed(1),
         hFloor: +(hFloor * mmPerM).toFixed(1), hInt: +(hInt * mmPerM).toFixed(1), hRoof: +(hRoof * mmPerM).toFixed(1),
         hKorpus: +(hKorpus * mmPerM).toFixed(1), hTotal: +(hTotal * mmPerM).toFixed(1),
         doorOuterW: +(1.00 * mmPerM).toFixed(1), doorOuterH: +(1.90 * mmPerM).toFixed(1),
       },
       coords: { halfW, yFront, yRear, wellY, rWell, bellPos: { x: +4.90, y: -12.10 } },
+      interiorWalls, interiorRooms, vyShaft,
       rawOuter, cornerRadii, outerRing, roomPolyCCW, pins,
       warnings: [], doorsRecommended: false, frontHeroCamera: true,
       variant: { id: isRaised ? 'RO-vysunuta' : 'RO-zasunuta', angleDeg: 180 },
     };
   }
 
-  // --- Branch 3: Tvrzový dělostřelecký srub (3× 10cm houfnice vz. 38 · pilovitá stěna dle T-S 77 / MJ-S 13a · odolnost IV) ---
+  // --- Branch 3: Tvrzový dělostřelecký srub (3× 10cm houfnice vz. 38 · pilovitá stěna dle T-S 77 · odolnost IV) ---
   if (tvrzObject === 'del-srub') {
     const tFront = 3.50, tFire = 2.20, tSide = 2.60, tRear = 2.20;
     const hFloor = 1.65, hInt = 2.75, hRoof = 3.50;
@@ -333,61 +350,58 @@ export function computeTOTvrzSpec(rawOpts = {}) {
     const rRoof   = 0.36;
     const overhangD = 1.70, ditchD = 2.20;
 
-    // Autentický pilovitý (stupňovitý) půdorys dle T-S 77 Stachelberg & MJ-S 13a:
-    //   - Levé čelní ucho (x = -18..-5.5) kryje celý objekt od nepřítele a nese levý zvon Zlk
-    //   - 3 stupňovitě zalomené dělové střílny (1.D, 2.D, 3.D) s úhlem palby +26,6° od +Y (normála [0.447, 0.894])
-    //   - Pravý zvonový bastion (x = +10.5..+18) s druhým zvonem Zlk + krycí střílnou LK do příkopu
-    const xLeft = -18.00, xRight = +18.00;
-    const yFire = 0.40, yRear = -13.20;
-    const wBody = xRight - xLeft; // 36.0 m
-    const dTotal = yFire - yRear; // 13.6 m
+    // Autentický pilovitý půdorys T-S 77 Stachelberg (44,0 × 14,4 m):
+    //   - Levý masivní uzel (-22..-9): šachta Vý-IV (2 výtahy + schodiště), SAS, N3, levý zvon Zlk
+    //   - Otevřená pilovitá dělová hala 1.D, 2.D, 3.D s krátkými pilíři/nikami Md10 (NE plné stěny!)
+    //   - Pravý zvonový bastion (+15..+22): pravý zvon Zlk + krycí komora lk-10/20
+    const xLeft = -22.00, xRight = +22.00;
+    const yFire = 0.40, yRear = -14.00;
+    const wBody = xRight - xLeft; // 44.0 m (reálný T-S 77 ~47 m!)
+    const dTotal = yFire - yRear; // 14.4 m
 
     const rawOuter = ensureCCW([
       [xLeft + 2.00,  yRear],
       [xRight - 2.00, yRear],
       [xRight,        yRear + 2.00],
       [xRight,        -3.20],
-      [+15.60,        -1.60],
-      [+10.50,        -1.60],  // začátek 3.D pilovité střílny
-      [+6.50,         +0.40],  // konec 3.D (len 4.47 m, normála [+0.447, +0.894])
-      [+4.50,         -1.60],  // odskok 3.D -> 2.D (len 2.83 m)
-      [+0.50,         +0.40],  // konec 2.D (len 4.47 m)
-      [-1.50,         -1.60],  // odskok 2.D -> 1.D (len 2.83 m)
-      [-5.50,         +0.40],  // konec 1.D (len 4.47 m)
-      [-15.50,        +0.40],  // čelní ochranné ucho
+      [+19.20,        -1.60],
+      [+13.50,        -1.60],  // začátek 3.D pilovité střílny
+      [+9.50,         +0.40],  // konec 3.D
+      [+7.00,         -1.60],  // odskok 3.D -> 2.D
+      [+3.00,         +0.40],  // konec 2.D
+      [+0.50,         -1.60],  // odskok 2.D -> 1.D
+      [-3.50,         +0.40],  // konec 1.D
+      [-19.50,        +0.40],  // čelní ochranné ucho kryjící šachtu Vý-IV
       [xLeft,         -2.10],
       [xLeft,         yRear + 2.00],
     ]);
     const cornerRadii = rawOuter.map(() => 0.22);
     const outerRing = roundPolygonCorners(rawOuter, cornerRadii, 2);
 
-    // Vnitřní půdorys přesně kopíruje pilovité čelo (stěna tFire = 2,20 m kolmo na každou ze 3 dělových střílen!)
-    const nxF = 2.0 / Math.hypot(4.0, 2.0); // 0.4472136
-    const nyF = 4.0 / Math.hypot(4.0, 2.0); // 0.8944272
+    const nxF = 2.0 / Math.hypot(4.0, 2.0);
+    const nyF = 4.0 / Math.hypot(4.0, 2.0);
     const offIn = (p) => [p[0] - nxF * tFire, p[1] - nyF * tFire];
-    const xInL = xLeft + tFront;  // -14.50
-    const xInR = xRight - tSide;  // +15.40
-    const yInR = yRear + tRear;   // -11.00
+    const xInL = xLeft + tFront;  // -18.50
+    const xInR = xRight - tSide;  // +19.40
+    const yInR = yRear + tRear;   // -11.80
     const yInF = -2.80;
 
-    // 3 dělové střílny (1.D, 2.D, 3.D) přesně uprostřed každé pilovité plochy, kolmo k ploše!
     const zEmbr = hFloor + 1.48;
     const baySpecs = [
-      { id: '1.D', a: [-1.50, -1.60], b: [-5.50, +0.40] },
-      { id: '2.D', a: [+4.50, -1.60], b: [+0.50, +0.40] },
-      { id: '3.D', a: [+10.50, -1.60], b: [+6.50, +0.40] },
+      { id: '1.D', a: [+0.50, -1.60], b: [-3.50, +0.40] },
+      { id: '2.D', a: [+7.00, -1.60], b: [+3.00, +0.40] },
+      { id: '3.D', a: [+13.50, -1.60], b: [+9.50, +0.40] },
     ];
-    // Vnitřní místnost má 3 rovnoběžné vnitřní pilovité stěny přesně o tFire za každou venkovní plochou!
     const roomPolyCCW = ensureCCW([
       [xInL,  yInR],
       [xInR,  yInR],
       [xInR,  -4.60],
-      offIn([+10.50, -1.60]),
-      offIn([+6.50,  +0.40]),
-      offIn([+4.50,  -1.60]),
-      offIn([+0.50,  +0.40]),
-      offIn([-1.50,  -1.60]),
-      offIn([-5.50,  +0.40]),
+      offIn([+13.50, -1.60]),
+      offIn([+9.50,  +0.40]),
+      offIn([+7.00,  -1.60]),
+      offIn([+3.00,  +0.40]),
+      offIn([+0.50,  -1.60]),
+      offIn([-3.50,  +0.40]),
       [xInL,  -2.20],
     ]);
 
@@ -395,16 +409,8 @@ export function computeTOTvrzSpec(rawOpts = {}) {
       const mx = (bs.a[0] + bs.b[0]) / 2, my = (bs.a[1] + bs.b[1]) / 2;
       const inPt = offIn([mx, my]);
       return {
-        id: bs.id,
-        outXY: [mx, my],
-        inXY:  inPt,
-        fireDir: [nxF, nyF],
-        z: zEmbr,
-        wallT: tFire,
-        concreteOuterW: 2.25,
-        concreteOuterH: 1.46,
-        innerW: 1.72,
-        innerH: 1.16,
+        id: bs.id, outXY: [mx, my], inXY: inPt, fireDir: [nxF, nyF],
+        z: zEmbr, wallT: tFire, concreteOuterW: 2.25, concreteOuterH: 1.46, innerW: 1.72, innerH: 1.16,
         steps: [
           { d: 0.00, w: 2.12, h: 1.34 },
           { d: 0.45, w: 1.68, h: 1.04 },
@@ -415,9 +421,40 @@ export function computeTOTvrzSpec(rawOpts = {}) {
     });
     const bayXs = embrasures.map(e => e.inXY[0]);
 
+    // Authentic T-S 77 interior layout: Vý-IV dual-lift shaft + SAS + N3 on left | 1,00 m blast wall |
+    // Open continuous 3-bay 10cm howitzer hall with short Md10 ammo piers | 1,00 m wall | right Zlk & lk bay!
+    const interiorWalls = [
+      // 1,00 m load-bearing blast wall separating left Vý-IV/SAS/N3 node from main 3×10cm artillery hall!
+      { x0: -7.80, y0: -11.78, x1: -7.80, y1: -2.22, t: 1.00, kind: 'load', doors: [{ s: 3.10, w: 1.20, h: 2.25, armored: true }] },
+      // SAS gas-lock wall between Vý-IV and blast wall doorway
+      { x0: -11.60, y0: -6.50, x1: -8.30, y1: -6.50, t: 0.45, kind: 'secondary', doors: [{ s: 1.65, w: 1.00, h: 2.15, armored: true }] },
+      // Short structural piers (1,90 m) with Md10 ready-ammo niches between 1.D/2.D and 2.D/3.D (keeping rear of hall continuously open!)
+      { x0: +0.60, y0: -6.10, x1: +0.60, y1: -3.95, t: 0.75, kind: 'secondary', doors: [] },
+      { x0: +7.10, y0: -6.10, x1: +7.10, y1: -3.95, t: 0.75, kind: 'secondary', doors: [] },
+      // Rear service/ammo corridor wall along rear of artillery hall (separating rear SVd/Kanc.d. command bay)
+      { x0: -7.30, y0: -9.35, x1: +14.60, y1: -9.35, t: 0.55, kind: 'secondary', doors: [
+        { s: 4.50, w: 1.00, h: 2.15 },
+        { s: 11.20, w: 1.00, h: 2.15 },
+        { s: 17.80, w: 1.00, h: 2.15 },
+      ] },
+      // 1,00 m load-bearing wall separating right Zlk & rear-right lk-10/20 defense bay
+      { x0: +15.10, y0: -11.78, x1: +15.10, y1: -4.62, t: 1.00, kind: 'load', doors: [{ s: 2.40, w: 0.85, h: 2.00 }] },
+    ];
+    const interiorRooms = [
+      { code: 'Vý-IV', sub: '2 výtahy', x: -14.8, y: -8.6, color: '#d9a441', size: 9.5 },
+      { code: 'SAS', x: -9.9, y: -8.8, color: '#e6b85c' },
+      { code: 'N3·Zlk', x: -13.2, y: -4.2 },
+      { code: '1.D (10cm)', sub: 'Md10', x: -2.4, y: -6.2, size: 8.5 },
+      { code: '2.D (10cm)', sub: 'Md10', x: +4.0, y: -6.2, size: 8.5 },
+      { code: '3.D (10cm)', sub: 'Md10', x: +10.6, y: -6.2, size: 8.5 },
+      { code: 'CHODBA · SVd · KANC.D.', x: +3.8, y: -10.6, size: 7.5, color: '#8fb8d8' },
+      { code: 'Zlk·lk', x: +17.4, y: -8.2 },
+    ];
+    const vyShaft = { cx: -14.80, cy: -8.60, wX: 4.80, dY: 4.60, doorSide: 'E', dualLift: true };
+
     const bells = [
-      { kind: 'Zlk (AJ/N)', x: -13.20, y: -5.40, rOuter: 1.08, hExposed: 1.05 },
-      { kind: 'Zlk (AJ/N)', x: +14.00, y: -6.20, rOuter: 1.08, hExposed: 1.05 },
+      { kind: 'Zlk (AJ/N)', x: -16.80, y: -4.20, rOuter: 1.08, hExposed: 1.05 },
+      { kind: 'Zlk (AJ/N)', x: +17.60, y: -6.20, rOuter: 1.08, hExposed: 1.05 },
     ];
 
     const pins = {
@@ -426,10 +463,10 @@ export function computeTOTvrzSpec(rawOpts = {}) {
       clearR: 0.30 / mmPerM,
       clearH: 0.35 / mmPerM,
       list: [
-        { x: -13.0, y: yRear + 1.10 },
-        { x: +13.0, y: yRear + 1.10 },
-        { x: -12.0, y: -0.90 },
-        { x: +13.2, y: -3.20 },
+        { x: -16.0, y: yRear + 1.10 },
+        { x: +16.0, y: yRear + 1.10 },
+        { x: -15.0, y: -0.90 },
+        { x: +16.2, y: -3.20 },
       ],
     };
 
@@ -454,21 +491,24 @@ export function computeTOTvrzSpec(rawOpts = {}) {
         doorOuterW: +(1.20 * mmPerM).toFixed(1), doorOuterH: +(2.00 * mmPerM).toFixed(1),
       },
       coords: { xLeft, xRight, yFire, yRear, xInL, xInR, yInF, yInR, bayXs },
+      interiorWalls, interiorRooms, vyShaft,
       rawOuter, cornerRadii, outerRing, roomPolyCCW, embrasures, bells, pins,
       warnings: [], doorsRecommended: false, frontHeroCamera: true,
       variant: { id: 'Del-srub-IV', angleDeg: 180 },
     };
   }
 
-  // --- Branch 4: Vchodový objekt dělostřelecké tvrze (typ Bouda K-S 22a Krok / Stachelberg T-S 80a) ---
+  // --- Branch 4: Vchodový objekt dělostřelecké tvrze (T-S 80a Stachelberg / K-S 22a Krok Bouda) ---
+  // Authentic 45° bent vehicle tunnel with 3 sequential gates (A grille, B armored 1, C sliding armored 2 at bend)
+  // + 4-pillar unloading hall (PŘEKLADIŠTĚ) + 600mm rails (KOLEJIŠTĚ) + VENTILÁTORY + separate curved pedestrian SAS + 2× S!
   const tFront = 2.50, tSide = 2.00, tRear = 2.00;
-  const hFloor = 0.65, hInt = 3.85, hRoof = 2.80; // Tall 3.85 m hall for truck portal (3.70 × 3.45 m!)
+  const hFloor = 0.65, hInt = 3.85, hRoof = 2.80;
   const hKorpus = hFloor + hInt; // 4.50 m
   const hTotal  = hKorpus + hRoof; // 7.30 m
   const rRoof   = 0.38;
-  const halfW = 10.80, wBody = halfW * 2; // 21.60 m
-  const yPortal = 0.00, yRear = -13.60;
-  const dTotal = -yRear; // 13.60 m
+  const halfW = 13.20, wBody = halfW * 2; // 26.40 m
+  const yPortal = 0.00, yRear = -17.60;
+  const dTotal = -yRear; // 17.60 m
 
   const rawOuter = ensureCCW([
     [-halfW + 1.60, yRear],
@@ -483,10 +523,10 @@ export function computeTOTvrzSpec(rawOpts = {}) {
   const cornerRadii = rawOuter.map(() => 0.22);
   const outerRing = roundPolygonCorners(rawOuter, cornerRadii, 2);
 
-  const xInL = -halfW + tSide;
-  const xInR = +halfW - tSide;
-  const yInF = yPortal - tFront;
-  const yInR = yRear + tRear;
+  const xInL = -halfW + tSide; // -11.20
+  const xInR = +halfW - tSide; // +11.20
+  const yInF = yPortal - tFront; // -2.50
+  const yInR = yRear + tRear;    // -15.60
   const roomPolyCCW = ensureCCW([
     [xInL, yInR],
     [xInR, yInR],
@@ -494,12 +534,11 @@ export function computeTOTvrzSpec(rawOpts = {}) {
     [xInL, yInF],
   ]);
 
-  // Vjezd pro nákladní auta (3,70 × 3,45 m) + vedlejší pěší vchod (0,95 × 2,05 m) + 2 obranné střílny (L1 + LK)
-  const portalX = -1.60, portalW = 3.70, portalH = 3.45, portalSillZ = hFloor + 0.04;
-  const pedX = +2.10, pedW = 0.96, pedH = 2.05, pedSillZ = hFloor + 0.06;
+  const portalX = -2.20, portalW = 3.70, portalH = 3.45, portalSillZ = hFloor + 0.04;
+  const pedX = +3.20, pedW = 0.96, pedH = 2.05, pedSillZ = hFloor + 0.06;
   const embrasures = [
     {
-      id: 'L1-obrana', outXY: [+6.20, yPortal], inXY: [+6.20, yInF], fireDir: [0, +1],
+      id: 'L1-obrana', outXY: [+8.40, yPortal], inXY: [+8.40, yInF], fireDir: [0, +1],
       z: hFloor + 1.55, wallT: tFront, concreteOuterW: 1.48, concreteOuterH: 1.04, innerW: 1.08, innerH: 0.80,
       steps: [
         { d: 0.00, w: 1.38, h: 0.94 },
@@ -509,7 +548,7 @@ export function computeTOTvrzSpec(rawOpts = {}) {
       ],
     },
     {
-      id: 'LK-obrana', outXY: [-6.80, yPortal], inXY: [-6.80, yInF], fireDir: [0, +1],
+      id: 'LK-obrana', outXY: [-8.40, yPortal], inXY: [-8.40, yInF], fireDir: [0, +1],
       z: hFloor + 1.55, wallT: tFront, concreteOuterW: 1.05, concreteOuterH: 0.78, innerW: 0.76, innerH: 0.58,
       steps: [
         { d: 0.00, w: 0.96, h: 0.68 },
@@ -519,10 +558,37 @@ export function computeTOTvrzSpec(rawOpts = {}) {
       ],
     },
   ];
-  // 2 pancéřové zvony Zlk (AJ/N) po stranách vjezdového portálu (dle T-S 80a / Bouda K-S 22a)
+  const interiorWalls = [
+    // Left flanking casemate S (LK-obrana) separated by 1,00 m RC walls from truck tunnel & VENTILÁTORY!
+    { x0: -5.40, y0: -7.80, x1: -5.40, y1: yInF - 0.02, t: 1.00, kind: 'load', doors: [{ s: 1.50, w: 0.85, h: 2.00, armored: true }] },
+    { x0: xInL + 0.02, y0: -7.80, x1: -4.90, y1: -7.80, t: 1.00, kind: 'load', doors: [] },
+    // VENTILÁTORY room (rear-left) separated by 0,50 m wall from KOLEJIŠTĚ/PŘEKLADIŠTĚ
+    { x0: -5.40, y0: yInR + 0.02, x1: -5.40, y1: -8.30, t: 0.50, kind: 'secondary', doors: [{ s: 3.40, w: 0.90, h: 2.05 }] },
+    // 45° BENT VEHICLE TUNNEL WALLS (west & east RC blast walls deflecting blast wave from portal!)
+    { x0: -4.35, y0: -7.20, x1: -4.35, y1: yInF - 0.02, t: 0.70, kind: 'load', doors: [] },
+    { x0: -4.35, y0: -7.20, x1: -1.10, y1: -10.45, t: 0.70, kind: 'load', doors: [] }, // 45° west bend wall!
+    { x0: +0.35, y0: -5.80, x1: +0.35, y1: yInF - 0.02, t: 1.00, kind: 'load', doors: [] },
+    { x0: +0.35, y0: -5.80, x1: +3.80, y1: -9.25, t: 1.00, kind: 'load', doors: [] }, // 45° east bend wall!
+    // Separate pedestrian entrance (x=+3.20) → curved SAS → SV & DK!
+    { x0: +5.40, y0: -9.50, x1: +5.40, y1: yInF - 0.02, t: 1.00, kind: 'load', doors: [{ s: 1.80, w: 0.85, h: 2.00, armored: true }] },
+    { x0: +0.85, y0: -5.40, x1: +4.90, y1: -5.40, t: 0.45, kind: 'secondary', doors: [{ s: 2.25, w: 0.90, h: 2.00, armored: true }] }, // Ped SAS inner door
+    // Right flanking casemate S (L1-obrana) separated from rear DK/SV bay!
+    { x0: +5.90, y0: -8.40, x1: xInR - 0.02, y1: -8.40, t: 1.00, kind: 'load', doors: [{ s: 1.40, w: 0.85, h: 2.00 }] },
+    { x0: +5.40, y0: yInR + 0.02, x1: +5.40, y1: -9.80, t: 0.50, kind: 'secondary', doors: [{ s: 2.80, w: 0.95, h: 2.05, armored: true }] },
+  ];
+  const interiorRooms = [
+    { code: 'S-L', sub: 'LK+Zlk', x: -8.3, y: -5.1, size: 9.0 },
+    { code: 'VENTILÁTORY', x: -8.3, y: -11.8, size: 7.5 },
+    { code: 'TUNEL 45°', sub: 'vrata A·B·C', x: -1.6, y: -6.4, color: '#e6b85c', size: 8.0 },
+    { code: 'KOLEJIŠTĚ · PŘEKLADIŠTĚ', sub: '4 pilíře · 600mm', x: +0.2, y: -13.2, color: '#8fb8d8', size: 8.0 },
+    { code: 'SAS', sub: 'pěší', x: +3.1, y: -4.0, color: '#e6b85c' },
+    { code: 'SV', x: +3.4, y: -7.1 },
+    { code: 'S-P', sub: 'L1+Zlk', x: +8.5, y: -5.4, size: 9.0 },
+    { code: 'DK·STRÁŽ', x: +8.5, y: -12.0 },
+  ];
   const bells = [
-    { kind: 'Zlk (AJ/N)', x: -6.80, y: -4.80, rOuter: 1.06, hExposed: 1.04 },
-    { kind: 'Zlk (AJ/N)', x: +6.80, y: -4.80, rOuter: 1.06, hExposed: 1.04 },
+    { kind: 'Zlk (AJ/N)', x: -8.60, y: -5.40, rOuter: 1.06, hExposed: 1.04 },
+    { kind: 'Zlk (AJ/N)', x: +8.60, y: -5.40, rOuter: 1.06, hExposed: 1.04 },
   ];
   const pins = {
     r: Math.min(0.28, Math.max(0.16, 1.4 / mmPerM)),
@@ -530,10 +596,10 @@ export function computeTOTvrzSpec(rawOpts = {}) {
     clearR: 0.30 / mmPerM,
     clearH: 0.35 / mmPerM,
     list: [
-      { x: -8.20, y: yRear + 1.00 },
-      { x: +8.20, y: yRear + 1.00 },
-      { x: -8.20, y: yPortal - 1.25 },
-      { x: +8.20, y: yPortal - 1.25 },
+      { x: -10.20, y: yRear + 1.00 },
+      { x: +10.20, y: yRear + 1.00 },
+      { x: -10.20, y: yPortal - 1.25 },
+      { x: +10.20, y: yPortal - 1.25 },
     ],
   };
 
@@ -541,7 +607,7 @@ export function computeTOTvrzSpec(rawOpts = {}) {
     id: 'to-tvrze-zvony',
     engine: 'to-tvrz',
     tvrzObject,
-    name: 'TO — Vchodový objekt dělostřelecké tvrze (K-S 22a Krok / T-S 80a)',
+    name: 'TO — Vchodový objekt dělostřelecké tvrze (T-S 80a / K-S 22a Krok)',
     scaleDenom, mmPerM,
     opts: { mode, scaleDenom, tvrzObject, provedeni: 'IV', details, equipment, lego: !!rawOpts.lego },
     dimsM: {
@@ -558,6 +624,7 @@ export function computeTOTvrzSpec(rawOpts = {}) {
       doorOuterW: +(portalW * mmPerM).toFixed(1), doorOuterH: +(portalH * mmPerM).toFixed(1),
     },
     coords: { halfW, yPortal, yRear, xInL, xInR, yInF, yInR, portalX, portalW, portalH, portalSillZ, pedX, pedW, pedH, pedSillZ },
+    interiorWalls, interiorRooms,
     rawOuter, cornerRadii, outerRing, roomPolyCCW, embrasures, bells, pins,
     warnings: [], doorsRecommended: false, frontHeroCamera: true,
     variant: { id: 'Vchodovy-IV', angleDeg: 180 },
@@ -742,6 +809,7 @@ function buildVezROModel(spec) {
     }
   } else {
     const korpC = new MeshBuilder(1e-5);
+    const korpM = new MeshBuilder(1e-5);
     const holeRoom = ensureCW(spec.roomPolyCCW);
 
     addGenericBottomStamp(korpC, outer, `TO Vez RO IV`, mmPerM, {
@@ -751,6 +819,12 @@ function buildVezROModel(spec) {
     const rimLegoPts = addKorpusTopRimWithJoints(korpC, outer, [holeRoom], hKorpus, spec.dimsM.hRoof, spec);
     for (let i = 0; i < outer.length; i++) korpC.addVerticalWall(outer[i], outer[(i + 1) % outer.length], 0, hKorpus);
     for (let i = 0; i < holeRoom.length; i++) korpC.addVerticalWall(holeRoom[i], holeRoom[(i + 1) % holeRoom.length], hFloor, hKorpus);
+    // Authentic fortress interior: 1,00 m blast wall + Vý shaft + SAS + Zlk chamber!
+    for (const w of spec.interiorWalls || []) addInteriorWallWithDoors(korpC, korpM, w, hFloor, hKorpus, mmPerM);
+    if (spec.vyShaft) {
+      const v = spec.vyShaft;
+      addFortressShaftVy(korpC, korpM, v.cx, v.cy, v.wX, v.dY, hFloor, hKorpus, { doorSide: v.doorSide, dualLift: v.dualLift, mmPerM });
+    }
 
     const eqM = new MeshBuilder(1e-5);
     const eqW = new MeshBuilder(1e-5);
@@ -804,15 +878,19 @@ function buildVezROModel(spec) {
       addRoofGrassCap(roofGrass, spec.rawOuter, spec.cornerRadii, hTotal, rRoof, 0.16, 0.26, 2, cuts, roofLegoOpts);
     }
 
+    const korpusBare = mergeAll([korpC, korpM]);
     const equipOnly  = mergeAll([eqM, eqW, eqCrew]);
-    const korpusFull = mergeAll([korpC, eqM, eqW, eqCrew]);
+    const korpusFull = mergeAll([korpC, korpM, eqM, eqW, eqCrew]);
     const roofFull   = mergeAll([roofC, roofM]);
 
     parts.korpus = {
-      label: 'Korpus (šachta věže RO)',
-      mesh: korpC, combinedMesh: korpusFull,
-      qa: korpC.verifyManifold(), combinedQa: korpusFull.verifyManifold(),
-      submeshes: [{ key: 'concrete', color: MATERIAL_COLORS.concrete, positionsMm: korpC.toPositionArray(mmPerM) }],
+      label: 'Korpus (šachta věže RO + Vý + SAS)',
+      mesh: korpusBare, combinedMesh: korpusFull,
+      qa: korpusBare.verifyManifold(), combinedQa: korpusFull.verifyManifold(),
+      submeshes: [
+        { key: 'concrete', color: MATERIAL_COLORS.concrete, positionsMm: korpC.toPositionArray(mmPerM) },
+        ...(korpM.faces.length ? [{ key: 'metal', color: MATERIAL_COLORS.metal, positionsMm: korpM.toPositionArray(mmPerM) }] : []),
+      ],
     };
     const eqSubs = [];
     if (eqW.faces.length)    eqSubs.push({ key: 'woodFurniture', color: MATERIAL_COLORS.woodFurniture, positionsMm: eqW.toPositionArray(mmPerM) });
@@ -845,7 +923,7 @@ function buildDelSrubModel(spec) {
 
   const addContinuousDiamondDitch = (concreteMb) => {
     // Souvislý diamantový příkop přímo pod všemi 3 pilovitými střílnami 1.D–3.D (dle T-S 77)
-    const x0 = -6.20, x1 = +11.60;
+    const x0 = -4.20, x1 = +14.60;
     const y0 = -1.70, y1 = yFire + ditchD;
     const lipT = 0.44, hLip = hFloor - 0.16;
     concreteMb.addBox(x0, y0, 0, x1, y1, 0.36);
@@ -856,7 +934,7 @@ function buildDelSrubModel(spec) {
 
   const addRoofOverhangAndBells = (concreteMb, metalMb) => {
     // Souvislý mohutný železobetonový krakorec kryjící všechny 3 pilovité střílny shora
-    addFrontKrakorecY(concreteMb, -14.80, +14.80, yFire - 1.55, +1, hKorpus, hTotal, overhangD + 1.55);
+    addFrontKrakorecY(concreteMb, -18.80, +18.80, yFire - 1.55, +1, hKorpus, hTotal, overhangD + 1.55);
     for (const b of bells) {
       addArmoredBellOrCupola(metalMb, concreteMb, b.x, b.y, hTotal, { isCupola: false, rOuter: b.rOuter, hExposed: b.hExposed });
     }
@@ -959,9 +1037,11 @@ function buildDelSrubModel(spec) {
     for (let i = 0; i < outer.length; i++) addWallWithMultiOpenings(korpC, outer[i], outer[(i + 1) % outer.length], 0, hKorpus, outerOps.get(i));
     for (let i = 0; i < holeRoom.length; i++) addWallWithMultiOpenings(korpC, holeRoom[i], holeRoom[(i + 1) % holeRoom.length], hFloor, hKorpus, roomOps.get(i));
 
-    // Concrete blast partition walls separating the 3 sawtooth howitzer bays (1.D | 2.D | 3.D) with rear corridor!
-    for (const px of [-1.20, +4.80]) {
-      korpC.addBox(px - 0.30, yInR + 3.00, hFloor - 0.02, px + 0.30, -3.70, hKorpus - 0.04);
+    // Authentic T-S 77 interior walls (1,00 m blast walls, short Md10 piers, rear corridor) + dual-lift Vý-IV shaft!
+    for (const w of spec.interiorWalls || []) addInteriorWallWithDoors(korpC, korpM, w, hFloor, hKorpus, mmPerM);
+    if (spec.vyShaft) {
+      const v = spec.vyShaft;
+      addFortressShaftVy(korpC, korpM, v.cx, v.cy, v.wX, v.dY, hFloor, hKorpus, { doorSide: v.doorSide, dualLift: v.dualLift, mmPerM });
     }
     addContinuousDiamondDitch(korpC);
 
@@ -1179,31 +1259,41 @@ function buildVchodovyModel(spec) {
     for (let i = 0; i < outer.length; i++) addWallWithMultiOpenings(korpC, outer[i], outer[(i + 1) % outer.length], 0, hKorpus, outerOps.get(i));
     for (let i = 0; i < holeRoom.length; i++) addWallWithMultiOpenings(korpC, holeRoom[i], holeRoom[(i + 1) % holeRoom.length], hFloor, hKorpus, roomOps.get(i));
 
-    // Internal unloading platform (překladiště) & blast wall separating pedestrian vestibule / guardroom from truck tunnel!
-    korpC.addBox(+0.85, yInR + 0.04, hFloor - 0.02, +1.42, yInF + 0.04, hKorpus - 0.04);
-    korpC.addBox(+2.90, yInR + 2.80, hFloor - 0.02, +3.45, yInF + 0.04, hKorpus - 0.04);
-    korpC.addBox(xInL + 0.04, yInR + 0.04, hFloor - 0.02, portalX - portalW / 2 - 0.25, yInF - 2.60, hFloor + 1.05); // concrete loading dock
+    // Authentic T-S 80a / K-S 22a interior: 45° bent vehicle tunnel (gates A/B/C), 4-pillar PŘEKLADIŠTĚ,
+    // separate pedestrian SAS + SV + DK, VENTILÁTORY, and 2 separate casemates S!
+    for (const w of spec.interiorWalls || []) addInteriorWallWithDoors(korpC, korpM, w, hFloor, hKorpus, mmPerM);
+    // 4 structural RC pillars inside the PŘEKLADIŠTĚ unloading hall (exact T-S 80a plan!)
+    for (const [px, py] of [[-3.10, -11.40], [-3.10, -13.90], [+3.10, -11.40], [+3.10, -13.90]]) {
+      korpC.addBox(px - 0.42, py - 0.42, hFloor - 0.01, px + 0.42, py + 0.42, hKorpus - 0.03);
+    }
+    // Concrete unloading dock platform along the 4-pillar hall
+    korpC.addBox(-4.95, yInR + 0.06, hFloor - 0.01, -3.65, -9.80, hFloor + 1.02);
+    // Sequential armored blast gates B (inner portal) & C (45° tunnel bend recessed pocket) in korpM!
+    korpM.addBox(portalX + portalW / 2 - 0.05, yInF - 0.70, hFloor, portalX + portalW / 2 + 0.25, yInF - 0.30, hFloor + 3.30); // Gate B leaf
+    korpM.addRotatedBox(+1.55, -7.85, 2.35, 0.20, -Math.PI / 4, hFloor, hFloor + 3.25); // Gate C sliding blast door tucked flush at 45° bend!
     addPortalWingsAndApron(korpC, korpM, false);
 
     const eqM = new MeshBuilder(1e-5);
     const eqW = new MeshBuilder(1e-5);
     const eqCrew = new MeshBuilder(1e-5);
     if (equipment.tables) {
-      // Narrow-gauge 600mm fortress supply rails running through the 3.7 m unloading hall!
-      for (const rx of [portalX - 0.35, portalX + 0.35]) {
-        eqM.addBox(rx - 0.05, yInR + 0.25, hFloor - 0.01, rx + 0.05, yPortal + 3.40, hFloor + 0.12);
+      // Narrow-gauge 600mm fortress supply rails bending 45° through tunnel into KOLEJIŠTĚ!
+      for (const off of [-0.30, +0.30]) {
+        eqM.addBox(portalX + off - 0.04, -6.80, hFloor - 0.01, portalX + off + 0.04, yPortal + 3.20, hFloor + 0.11);
+        eqM.addBox(0.0 + off - 0.04, yInR + 0.35, hFloor - 0.01, 0.0 + off + 0.04, -10.50, hFloor + 0.11);
       }
-      // Armored sliding blast door parked open inside unloading bay
-      eqM.addBox(portalX + portalW / 2 + 0.15, yInF - 0.55, hFloor - 0.01, portalX + portalW / 2 + 0.55, yInF - 0.20, hFloor + 3.25);
+      // Diagonal rail segment connecting portal to rear KOLEJIŠTĚ
+      eqM.addRotatedBox(-1.10, -8.65, 4.40, 0.09, -Math.PI * 0.34, hFloor - 0.01, hFloor + 0.11);
+      eqM.addRotatedBox(-0.55, -8.95, 4.40, 0.09, -Math.PI * 0.34, hFloor - 0.01, hFloor + 0.11);
     }
     if (equipment.crates) {
-      // Supply crates stacked on the unloading dock
-      eqW.addBox(xInL + 0.45, yInR + 0.85, hFloor + 1.04, xInL + 2.40, yInR + 2.40, hFloor + 1.95);
-      eqW.addBox(xInL + 0.65, yInR + 3.00, hFloor + 1.04, xInL + 2.25, yInR + 4.40, hFloor + 1.85);
+      // Supply crates on unloading dock
+      eqW.addBox(-4.85, -14.80, hFloor + 1.02, -3.75, -13.10, hFloor + 1.88);
+      eqW.addBox(-4.85, -12.40, hFloor + 1.02, -3.75, -10.80, hFloor + 1.82);
     }
     if (equipment.crew) {
-      addSoldier1938(eqCrew, +5.30, yInF - 1.45, Math.PI / 2, hFloor, 'gunner');
-      addSoldier1938(eqCrew, portalX + 0.90, -5.50, Math.PI, hFloor, 'commander');
+      addSoldier1938(eqCrew, +8.40, yInF - 1.55, Math.PI / 2, hFloor, 'gunner');
+      addSoldier1938(eqCrew, +1.50, -12.50, Math.PI, hFloor, 'commander');
     }
 
     const clearM = 0.25 / Math.max(1, mmPerM);
@@ -1338,13 +1428,23 @@ export function renderTOTvrzPlanSVG(spec) {
       }).join('');
   }
 
+  const vySvg = spec.vyShaft ? (() => {
+    const v = spec.vyShaft;
+    const [ax, ay] = map(v.cx - v.wX / 2, v.cy + v.dY / 2);
+    const [bx, by] = map(v.cx + v.wX / 2, v.cy - v.dY / 2);
+    return `<rect x="${ax.toFixed(1)}" y="${ay.toFixed(1)}" width="${(bx - ax).toFixed(1)}" height="${(by - ay).toFixed(1)}" fill="#222b37" stroke="#d9a441" stroke-width="1.5" stroke-dasharray="4,2"/>`;
+  })() : '';
+  const interiorSvg = renderInteriorWallsSVG(spec.interiorWalls, spec.interiorRooms, map, s);
+
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" class="cad-svg">
     ${svgDefs('tvrz-p')}
     <rect width="${W}" height="${H}" fill="#13171d"/><rect width="${W}" height="${H}" fill="url(#grid-tvrz-p)"/>
     <text x="16" y="24" font-size="13.5" font-weight="700" fill="#e6ecf2">PŮDORYS — ${spec.name}</text>
-    <text x="16" y="40" font-size="10.5" fill="#92a0b0">Měřítko 1:${spec.scaleDenom} · Odolnost IV (nejvyšší tvrzová · stěny ${fmtM(spec.dimsM.tFront)} m · strop ${fmtM(spec.dimsM.hRoof)} m)</text>
+    <text x="16" y="40" font-size="10.5" fill="#92a0b0">Měřítko 1:${spec.scaleDenom} · Odolnost IV (stěny ${fmtM(spec.dimsM.tFront)} m · strop ${fmtM(spec.dimsM.hRoof)} m · skutečná tvrzová dispozice ŘOP)</text>
     <path d="${outerPath} ${roomPath}" fill="url(#hatch-tvrz-p)" fill-rule="evenodd" stroke="#c5d0dc" stroke-width="1.6"/>
     <path d="${roomPath}" fill="#181e27" stroke="#9aa8b8" stroke-width="1.2"/>
+    ${vySvg}
+    ${interiorSvg}
     ${extras}
     ${dimLineH(cx - (spec.dimsM.wBody / 2) * s, cx + (spec.dimsM.wBody / 2) * s, 68, `šířka ${fmtDual(spec.dimsM.wBody, spec)}`, cyFront, '#d9a441')}
     ${dimLineV(W - 50, cyFront, cyFront + spec.dimsM.dTotal * s, `hloubka ${fmtDual(spec.dimsM.dTotal, spec)}`, cx + (spec.dimsM.wBody / 2) * s, '#6b9ac4')}

@@ -36,17 +36,17 @@ import {
 import {
   TO_SRUB_SWITCHERS, computeTOSrubSpec, buildTOSrubModel,
   renderTOSrubPlanSVG, renderTOSrubPlanLowerSVG, renderTOSrubSection1SVG, renderTOSrubSection2SVG,
-} from './to-srub.js?v=202612111830';
+} from './to-srub.js?v=202612111900';
 
 import {
   TO_TVRZ_SWITCHERS, computeTOTvrzSpec, buildTOTvrzModel,
   renderTOTvrzPlanSVG, renderTOTvrzSection1SVG, renderTOTvrzSection2SVG,
-} from './to-tvrz.js?v=202612111830';
+} from './to-tvrz.js?v=202612111900';
 
 import {
   TO_KONKRETNI_SWITCHERS, computeTOKonkretniSpec, buildTOKonkretniModel,
   renderTOKonkretniPlanSVG, renderTOKonkretniSection1SVG, renderTOKonkretniSection2SVG,
-} from './to-konkretni.js?v=202612111830';
+} from './to-konkretni.js?v=202612111900';
 
 export const ENGINE_REGISTRY = {
   'lo37-a': {

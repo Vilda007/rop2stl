@@ -15,17 +15,17 @@
     "Zvony AJ/N & JA/M"
   ],
   "specs": [
-    { "k": "Rozměry (oboustr. II.)", "v": "22,40 × 10,20 m · 4,40 m nad terénem · konstrukce celkem 7,80 m (+ zvon 1,02 m)" },
-    { "k": "Stěny / strop (II. st.)", "v": "čelo 2,25 · stěny s hlavními střílnami 1,00 · dolní patro 1,50 · strop 2,00 m" },
+    { "k": "Rozměry (oboustr. II.)", "v": "22,40 × 11,20 m · 4,40 m nad terénem · konstrukce celkem 7,80 m (+ zvon 1,02 m)" },
+    { "k": "Stěny / strop (II. st.)", "v": "čelo 2,25 · nosné vnitřní zdi 1,00 · chodba 0,90 · strop 2,00 m" },
     { "k": "Hlavní výzbroj", "v": "1–2× 4cm PT kanón L1 · 1–2× dvojče TK vz. 37 · LK vz. 26 ve zvonech" },
     { "k": "Podlaží a říkop", "v": "2 patra (bojové 2,40 + dolní 2,40 m) · diamantový příkop 1,50 × 3,10 m" }
   ],
   "variants": [
-    { "code": "Oboustr.-I",   "wN": "22,4 × 10,2 · 3,90 m nad terénem", "note": "Oboustranný srub I. stupně odolnosti (čelo 1,50 m · strop 1,50 m · proti 210 mm)" },
-    { "code": "Oboustr.-II",  "wN": "22,4 × 10,2 · 4,40 m nad terénem", "note": "Klasický oboustranný srub II. stupně odolnosti (čelo 2,25 m · strop 2,00 m · 1 450 m³ betonu)", "active": true },
-    { "code": "Oboustr.-III", "wN": "22,4 × 10,2 · 4,90 m nad terénem", "note": "Zesílený oboustranný srub III. stupně odolnosti (čelo 2,75 m · strop 2,50 m · proti 300 mm)" },
-    { "code": "Pravostr.-II", "wN": "16,8 × 10,2 · 4,40 m nad terénem", "note": "Jednostranný pravý srub — hlavní palba vpravo, pasivní levý bok krytý záhozem" },
-    { "code": "Levostr.-II",  "wN": "16,8 × 10,2 · 4,40 m nad terénem", "note": "Jednostranný levý srub — hlavní palba vlevo, pasivní pravý bok krytý záhozem" }
+    { "code": "Oboustr.-I",   "wN": "22,4 × 10,7 · 3,90 m nad terénem", "note": "Oboustranný srub I. stupně odolnosti (čelo 1,75 m · strop 1,50 m · proti 210 mm)" },
+    { "code": "Oboustr.-II",  "wN": "22,4 × 11,2 · 4,40 m nad terénem", "note": "Klasický oboustranný srub II. stupně odolnosti (čelo 2,25 m · strop 2,00 m · 1 450 m³ betonu)", "active": true },
+    { "code": "Oboustr.-III", "wN": "22,4 × 11,95 · 4,90 m nad terénem", "note": "Zesílený oboustranný srub III. stupně odolnosti (čelo 2,75 m · strop 2,50 m · proti 300 mm)" },
+    { "code": "Pravostr.-II", "wN": "16,8 × 11,2 · 4,40 m nad terénem", "note": "Jednostranný pravý srub — hlavní palba vpravo, pasivní levý bok krytý záhozem" },
+    { "code": "Levostr.-II",  "wN": "16,8 × 11,2 · 4,40 m nad terénem", "note": "Jednostranný levý srub — hlavní palba vlevo, pasivní pravý bok krytý záhozem" }
   ],
   "links": [
     { "label": "Opevnění.cz — Databáze těžkých objektů TO", "url": "https://www.opevneni.cz/", "desc": "Přehled všech 265 vybetonovaných objektů československého těžkého opevnění" },
