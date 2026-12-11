@@ -12,8 +12,50 @@
 //   - Timber lining (výdřeva) on ALL interior walls + ceiling underside
 //   - Detailed TK vz. 37 on lafeta vz. 37 + finely sculpted, collision-free 1938 ČS soldiers (přilba vz. 32)
 
-import { MeshBuilder, ensureCCW, ensureCW, addLegoFloorTop } from '../geometry/polygon-ops.js?v=202612111520';
+import {
+  MeshBuilder, ensureCCW, ensureCW, addLegoFloorTop,
+  LEGO_R, LEGO_SOCKET_CLEAR_R, LEGO_RIM_MARGIN, LEGO_PLATE_MIN_H,
+  computeLegoRimPoints, computeLegoRimDepths, addLegoStudCap, addLegoSocketCap,
+} from '../geometry/polygon-ops.js?v=202612111800';
 import { addBottomCapWithStamp } from '../geometry/bottom-stamp.js';
+
+function lomenyExcludePred(spec) {
+  const sl = spec.variant && spec.variant.slope;
+  if (!sl || !sl.isLomeny) return null;
+  const pad = (LEGO_R + LEGO_SOCKET_CLEAR_R + 0.5) / spec.mmPerM;
+  const xLo = Math.min(sl.xRampLow, sl.xRampHigh) - pad;
+  const xHi = Math.max(sl.xRampLow, sl.xRampHigh) + pad;
+  return (x) => x > xLo && x < xHi;
+}
+
+function computeA180RimLegoPts(spec) {
+  if (!spec.opts.lego) return [];
+  const outer = ensureCCW(spec.outerRing);
+  const holeRoom = ensureCW(spec.roomPolyCCW);
+  const holeVest = ensureCW(spec.vestibulePolyCCW);
+  return computeLegoRimPoints(outer, [holeRoom, holeVest], spec.mmPerM, {
+    excludePredicate: lomenyExcludePred(spec),
+  });
+}
+
+function computeA180RoofLegoPts(spec) {
+  if (!spec.opts.lego) return [];
+  const { rRoof } = spec.dimsM;
+  const { rimW, drop } = spec.curb;
+  const slopeRun = drop * 3.0;
+  const grassTopStrict = ensureCCW(spec.buildBodyPlateauRing(rRoof + rimW + 0.33, rRoof + 0.36));
+  const basinRing = ensureCCW(spec.buildBodyPlateauRing(rRoof + rimW + slopeRun, rRoof));
+  const clearM = 0.28 / Math.max(1, spec.mmPerM || 11.5);
+  const periCuts = (spec.opts.details.periscopes && Array.isArray(spec.periscopes))
+    ? spec.periscopes.map(p => ({ x: p.x, y: p.y, r: p.r * 1.38 + clearM }))
+    : [];
+  return computeLegoRimPoints(grassTopStrict, [], spec.mmPerM, {
+    marginMm: LEGO_RIM_MARGIN,
+    excludeCircles: periCuts,
+    excludePredicate: lomenyExcludePred(spec),
+    extraOuterCCWs: [basinRing],
+  });
+}
 
 function addA180BottomStamp(concrete, outer, spec) {
   // Exact 0.50 mm negative deboss in printed model (Arial Black), safely below 0.50 m floor slab
@@ -430,7 +472,12 @@ function addRoofShellWithRecessedBasin(concreteMb, spec, zBase, layers = 10) {
   const n = top2D.length;
 
   if (!useCurb) {
-    concreteMb.addHorizontalCap(top2D, [], hTotal, true);
+    if (spec.opts.lego) {
+      const roofPts = computeA180RoofLegoPts(spec);
+      addLegoStudCap(concreteMb, ensureCCW(top2D), [], hTotal, roofPts, spec.mmPerM);
+    } else {
+      concreteMb.addHorizontalCap(top2D, [], hTotal, true);
+    }
     return rings3D[0].map(p => [p[0], p[1]]);
   }
 
@@ -471,7 +518,12 @@ function addRoofShellWithRecessedBasin(concreteMb, spec, zBase, layers = 10) {
   }
 
   // 3. Flat recessed basin floor at z = hTotal - drop (open right out the front edge pIn[5] -> pIn[0]!)
-  concreteMb.addHorizontalCap(pIn, [], zBasin, true);
+  if (spec.opts.lego) {
+    const roofPts = computeA180RoofLegoPts(spec);
+    addLegoStudCap(concreteMb, ensureCCW(pIn), [], zBasin, roofPts, spec.mmPerM);
+  } else {
+    concreteMb.addHorizontalCap(pIn, [], zBasin, true);
+  }
 
   return rings3D[0].map(p => [p[0], p[1]]);
 }
@@ -484,7 +536,11 @@ function addPeriscopes(metalMb, spec) {
   const { hTotal } = spec.dimsM;
   const sl = spec.variant && spec.variant.slope;
   const zRoofFlat = spec.opts.details.roofCurb ? (hTotal - spec.curb.drop) : hTotal;
-  const topRise = spec.opts.details.grassMound ? 0.34 : 0.22;
+  let topRise = spec.opts.details.grassMound ? 0.34 : 0.22;
+  if (spec.opts.lego && spec.opts.details.grassMound) {
+    const minGrassTop = zRoofFlat + Math.max((hTotal + 0.14) - zRoofFlat, LEGO_PLATE_MIN_H / spec.mmPerM);
+    topRise = Math.max(topRise, (minGrassTop - hTotal) + 1.1 / spec.mmPerM);
+  }
 
   for (const p of spec.periscopes) {
     const dz = zRampAtX(p.x, sl);
@@ -1193,8 +1249,11 @@ export function buildInteriorEquipmentGroups(spec) {
 function addRoofTurfCap(mb, spec, capToFront) {
   const { hTotal, rRoof } = spec.dimsM;
   const { halfWBody, halfWEars, yFrontOut } = spec.coords;
+  const isLego = Boolean(spec.opts.lego);
   const zRoofFlat = spec.opts.details.roofCurb ? (hTotal - spec.curb.drop) : hTotal;
-  const zTurfCrown = hTotal + 0.14; // authentic 20 cm humus/turf crown (periscopes rise to hTotal + 0.34 m!)
+  const zTurfCrown = isLego
+    ? (zRoofFlat + Math.max((hTotal + 0.14) - zRoofFlat, LEGO_PLATE_MIN_H / spec.mmPerM))
+    : (hTotal + 0.14); // authentic 20 cm humus/turf crown (or >= 3.2 mm LEGO plate when lego=true!)
 
   // 1. Roof turf blanket sitting strictly INSIDE the recessed rear/side obruba!
   // In exterior mode, runs straight forward at exact width ±xRimRoof right up to y = 0.00,
@@ -1203,6 +1262,7 @@ function addRoofTurfCap(mb, spec, capToFront) {
   const xRimRoof = halfWBody - rRoof - rimW - 0.01; // 2.415 m (exact straight line along inner edge of side concrete rim!)
   const capLayers = 6;
   const capRings = [];
+  const zStart = isLego ? zRoofFlat : (zRoofFlat - 0.01);
   for (let i = 0; i <= capLayers; i++) {
     const t = i / capLayers;
     const insSide = (rRoof + rimW + 0.01) + (capToFront ? 0.14 : 0.32) * t;
@@ -1210,17 +1270,19 @@ function addRoofTurfCap(mb, spec, capToFront) {
     const insFront = capToFront
       ? (0.005 * t)
       : ((rRoof + 0.02) + 0.34 * t);
-    const z = (zRoofFlat - 0.01) + (zTurfCrown - (zRoofFlat - 0.01)) * Math.sin(t * Math.PI * 0.5);
+    const z = zStart + (zTurfCrown - zStart) * Math.sin(t * Math.PI * 0.5);
     capRings.push({ z, pts: ensureCCW(spec.buildBodyPlateauRing(insSide, insFront)) });
   }
 
+  const botRing = capRings[0].pts;
+  const topRing = capRings[capRings.length - 1].pts;
+  const zBot = capRings[0].z;
+  const zTop = capRings[capRings.length - 1].z;
+
   // If periscopes R246 are enabled, carve watertight circular through-holes clearing the mushroom caps
   // (+0.28 mm radial print tolerance) so the separate grass STL piece slides cleanly over the periscopes!
+  const holeRingsCW = [];
   if (spec.opts.details.periscopes && Array.isArray(spec.periscopes) && spec.periscopes.length > 0) {
-    const botRing = capRings[0].pts;
-    const topRing = capRings[capRings.length - 1].pts;
-    const zBot = capRings[0].z;
-    const zTop = capRings[capRings.length - 1].z;
     const clearM = 0.28 / Math.max(1, spec.mmPerM || 11.5);
     const ptInPoly = (px, py, poly) => {
       let ins = false;
@@ -1241,7 +1303,6 @@ function addRoofTurfCap(mb, spec, capToFront) {
       }
       return best;
     };
-    const holeRingsCW = [];
     for (const p of spec.periscopes) {
       const rH = p.r * 1.38 + clearM;
       if (!ptInPoly(p.x, p.y, topRing) || minEdgeD(p.x, p.y, topRing) <= rH + 0.02) continue;
@@ -1252,15 +1313,22 @@ function addRoofTurfCap(mb, spec, capToFront) {
       }
       holeRingsCW.push(ensureCW(pts));
     }
-    if (holeRingsCW.length > 0) {
-      mb.addLoft(capRings, false, false);
+  }
+
+  const roofLegoPts = isLego ? computeA180RoofLegoPts(spec) : [];
+  if (holeRingsCW.length > 0 || roofLegoPts.length > 0) {
+    mb.addLoft(capRings, false, false);
+    if (roofLegoPts.length > 0) {
+      addLegoSocketCap(mb, botRing, holeRingsCW, zBot, roofLegoPts, spec.mmPerM);
+      addLegoStudCap(mb, topRing, holeRingsCW, zTop, roofLegoPts, spec.mmPerM);
+    } else {
       mb.addHorizontalCap(botRing, holeRingsCW, zBot, false);
       mb.addHorizontalCap(topRing, holeRingsCW, zTop, true);
-      for (const rcw of holeRingsCW) {
-        for (let k = 0; k < rcw.length; k++) mb.addVerticalWall(rcw[k], rcw[(k + 1) % rcw.length], zBot, zTop);
-      }
-      return;
     }
+    for (const rcw of holeRingsCW) {
+      for (let k = 0; k < rcw.length; k++) mb.addVerticalWall(rcw[k], rcw[(k + 1) % rcw.length], zBot, zTop);
+    }
+    return;
   }
   mb.addLoft(capRings, true, true);
 }
@@ -1681,7 +1749,13 @@ export function buildKorpusGroups(spec) {
   addA180BottomStamp(concrete, outer, spec);
   addLegoFloorTop(concrete, ensureCCW(spec.roomPolyCCW), [], hFloor, spec.opts.lego, spec.mmPerM);
   addLegoFloorTop(concrete, ensureCCW(spec.vestibulePolyCCW), [], hFloor, spec.opts.lego, spec.mmPerM);
-  concrete.addHorizontalCap(outer, [holeRoom, holeVest], hKorpus, true);
+  const rimLegoPts = computeA180RimLegoPts(spec);
+  if (rimLegoPts.length > 0) {
+    const { studHMm } = computeLegoRimDepths(spec.dimsM.hRoof, spec.mmPerM);
+    addLegoStudCap(concrete, outer, [holeRoom, holeVest], hKorpus, rimLegoPts, spec.mmPerM, studHMm);
+  } else {
+    concrete.addHorizontalCap(outer, [holeRoom, holeVest], hKorpus, true);
+  }
 
   let chuteRingOut = null, chuteRingIn = null;
   for (let i = 0; i < outer.length; i++) {
@@ -1717,8 +1791,8 @@ export function buildKorpusGroups(spec) {
     concrete.addPolyTunnel([chuteRingOut, matchedIn], false);
   }
 
-  // 4 male alignment pins (samec) on top perimeter wall rim
-  if (details.roofPins) {
+  // 4 male alignment pins (samec) on top perimeter wall rim (replaced by LEGO studs when lego=true & rim fits)
+  if (details.roofPins && rimLegoPts.length === 0) {
     const { list, r, h } = spec.pins;
     for (const p of list) {
       concrete.addFrustum(p.x, p.y, r, r * 0.84, hKorpus - 0.02, hKorpus + h, 14);
@@ -1873,8 +1947,12 @@ export function buildRoofGroups(spec) {
   // Seamless quarter-circle roof shell up to hTotal WITH RECESSED open-front basin (ZERO raised step!)
   const botOuter = addRoofShellWithRecessedBasin(concrete, spec, hKorpus, 10);
 
-  // Smooth flat underside WITH 4 recessed female pin sockets (samice)!
-  if (details.roofPins) {
+  // Smooth flat underside WITH matching female LEGO sockets (lego=true) OR 4 recessed female pin sockets (samice)!
+  const rimLegoPts = computeA180RimLegoPts(spec);
+  if (rimLegoPts.length > 0) {
+    const { sockHMm } = computeLegoRimDepths(spec.dimsM.hRoof, spec.mmPerM);
+    addLegoSocketCap(concrete, botOuter, [], hKorpus, rimLegoPts, spec.mmPerM, sockHMm);
+  } else if (details.roofPins) {
     const { list, r, h, clearR, clearH } = spec.pins;
     const rHole = r + clearR;
     const zSocketTop = hKorpus + h + clearH;
