@@ -459,23 +459,23 @@ function addKrakorecOverhang(concreteMb, xWall, sideSign, y1, y2, zKorpus, zTop,
   const zTopChamfer = zTop - 0.22;
   const xTopIn = xOut - sideSign * 0.22;
 
-  // Cross-section in (X, Z) extruded from y2 (-8.75) to y1 (-3.25)
+  // Cross-section in (X, Z) wound CW for +Y sweep so ALL faces & end caps have strictly outward normals (+vol)
   const prof = sideSign > 0
     ? [
-        [xIn,    zSoffitBot],
-        [xWall,  zSoffitBot],
-        [xOut,   zSoffitTop],
-        [xOut,   zTopChamfer],
-        [xTopIn, zTop],
         [xIn,    zTop],
+        [xTopIn, zTop],
+        [xOut,   zTopChamfer],
+        [xOut,   zSoffitTop],
+        [xWall,  zSoffitBot],
+        [xIn,    zSoffitBot],
       ]
     : [
-        [xIn,    zTop],
-        [xTopIn, zTop],
-        [xOut,   zTopChamfer],
-        [xOut,   zSoffitTop],
-        [xWall,  zSoffitBot],
         [xIn,    zSoffitBot],
+        [xWall,  zSoffitBot],
+        [xOut,   zSoffitTop],
+        [xOut,   zTopChamfer],
+        [xTopIn, zTop],
+        [xIn,    zTop],
       ];
 
   // Sweep prism along Y from yMin to yMax (guaranteed closed watertight manifold!)

@@ -9,7 +9,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
 
 import { SCALE_PRESETS, DEFAULT_OPTIONS } from './geometry/lo37-a.js?v=202612110020';
-import { getEngine } from './engines/registry.js?v=202612111000';
+import { getEngine } from './engines/registry.js?v=202612111030';
 import { meshToBinarySTL, triggerDownload } from './mesh/stl-exporter.js';
 
 const STORAGE_KEY = 'rop2stl_custom_objects_v1';
@@ -517,7 +517,7 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
     const dist = Math.max(w, d, h) * 1.45;
     const midY = h * 0.45;
 
-    if (preset === '3d')     camera.position.set(dist * 0.75, dist * 0.55, dist * 0.85);
+    if (preset === '3d')     camera.position.set(dist * 0.75, dist * 0.55, (s.frontHeroCamera ? -1 : 1) * dist * 0.85);
     if (preset === 'top')    camera.position.set(0, dist * 1.35, 0.01);
     if (preset === 'rear')   camera.position.set(0, dist * 0.35, dist * 1.15);
     if (preset === 'front')  camera.position.set(0, dist * 0.35, -dist * 1.15);
