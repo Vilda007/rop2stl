@@ -13,7 +13,7 @@ import {
   addRoofGrassCap, addSoldier1938, addGenericBottomStamp,
   fmtM, fmtDual, ptsToPath, svgDefs, dimLineH, dimLineV,
 } from '../mesh/lo-shared.js?v=202612110800';
-import { addArmoredBellOrCupola, addWallWithMultiOpenings } from './to-srub.js?v=202612111000';
+import { addArmoredBellOrCupola, addWallWithMultiOpenings } from './to-srub.js?v=202612111030';
 
 export const TO_TVRZ_SWITCHERS = [
   {
@@ -317,7 +317,7 @@ export function computeTOTvrzSpec(rawOpts = {}) {
       },
       coords: { halfW, yFront, yRear, wellY, rWell, bellPos: { x: +4.90, y: -12.10 } },
       rawOuter, cornerRadii, outerRing, roomPolyCCW, pins,
-      warnings: [], doorsRecommended: false,
+      warnings: [], doorsRecommended: false, frontHeroCamera: true,
       variant: { id: isRaised ? 'RO-vysunuta' : 'RO-zasunuta', angleDeg: 180 },
     };
   }
@@ -424,7 +424,7 @@ export function computeTOTvrzSpec(rawOpts = {}) {
       },
       coords: { xLeft, xRight, yFire, yRear, xInL, xInR, yInF, yInR, bayXs },
       rawOuter, cornerRadii, outerRing, roomPolyCCW, embrasures, bells, pins,
-      warnings: [], doorsRecommended: false,
+      warnings: [], doorsRecommended: false, frontHeroCamera: true,
       variant: { id: 'Del-srub-IV', angleDeg: 180 },
     };
   }
@@ -526,7 +526,7 @@ export function computeTOTvrzSpec(rawOpts = {}) {
     },
     coords: { halfW, yPortal, yRear, xInL, xInR, yInF, yInR, portalX, portalW, portalH, portalSillZ },
     rawOuter, cornerRadii, outerRing, roomPolyCCW, embrasures, bells, pins,
-    warnings: [], doorsRecommended: false,
+    warnings: [], doorsRecommended: false, frontHeroCamera: true,
     variant: { id: 'Vchodovy-IV', angleDeg: 180 },
   };
 }

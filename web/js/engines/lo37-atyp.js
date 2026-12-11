@@ -278,7 +278,7 @@ export function computeLO37AtypSpec(userOpts = {}) {
       },
       coords: { rOut, rIn, yCenter, yRearIn, yRearBodyOut, yRearExtOut, yFrontOut: 0, yFrontIn: -tFront },
       rawBodyOuter, bodyCornerRadii, bodyOuterRing, roomPolyCCW, entrShieldCCW,
-      embrasures, periscopes, pins, crew, warnings: [], doorsRecommended: false,
+      embrasures, periscopes, pins, crew, warnings: [], doorsRecommended: false, frontHeroCamera: true,
       variant: { id: 'C-180', angleDeg: 180 },
     };
   }
@@ -398,7 +398,7 @@ export function computeLO37AtypSpec(userOpts = {}) {
     },
     coords: { halfW, yFrontOut, yFrontIn, yRearIn, yRearBodyOut, yRearExtOut },
     rawBodyOuter, bodyCornerRadii, bodyOuterRing, roomPolyCCW, entrShieldCCW,
-    embrasures, periscopes, pins, crew, warnings: [], doorsRecommended: false,
+    embrasures, periscopes, pins, crew, warnings: [], doorsRecommended: false, frontHeroCamera: true,
     variant: { id: 'K-pozorovatelna', angleDeg: 180 },
   };
 }
