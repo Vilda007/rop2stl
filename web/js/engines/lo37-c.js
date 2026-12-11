@@ -12,7 +12,7 @@
 //     and 4 descending concrete steps leading straight into the firing room (NO armored door, NO roof over stairwell!):
 //       C1 = left entrance stairwell (under bevel), C2 = right entrance stairwell.
 
-import { MeshBuilder, ensureCCW, ensureCW } from '../geometry/polygon-ops.js';
+import { MeshBuilder, ensureCCW, ensureCW, addLegoFloorTop } from '../geometry/polygon-ops.js';
 import {
   MATERIAL_COLORS, mergeAll, findSegmentContaining, openingRingOnSegment, centeredRectRing,
   insetPolygonCCW, roundPolygonCorners, addSteppedEmbrasureInsert, addRoundedRoofLoft,
@@ -62,6 +62,7 @@ export function computeLO37CSpec(userOpts = {}) {
     crew: false,
     ...(userOpts.equipment || {}),
   };
+  if (userOpts.lego) for (const k of Object.keys(equipment)) equipment[k] = false; // LEGO studs: vybavení na podlaze kolizní
 
   // Exact Denkschrift 1941 dimensions (m)
   const wInt = 1.80, dInt = 1.40;
@@ -208,7 +209,7 @@ export function computeLO37CSpec(userOpts = {}) {
     isCorrugated,
     scaleDenom,
     mmPerM,
-    opts: { mode, scaleDenom, provedeni: 'N', subVariant, roofType, details, equipment },
+    opts: { mode, scaleDenom, provedeni: 'N', subVariant, roofType, details, equipment, lego: !!userOpts.lego },
     dimsM: {
       wEars: wBody, wBody, wInt, dTotal, dBody, dInt,
       tFront, tSide, tRear, tBevel,
@@ -612,7 +613,7 @@ export function buildLO37CModel(spec) {
     addGenericBottomStamp(korpC, outer, `LO vz. 37 — ${spec.subVariant}`, mmPerM, {
       centerX: 0.05, centerY: -1.25, maxWidthM: 1.95, maxHeightM: 0.90,
     });
-    korpC.addHorizontalCap(ensureCCW(spec.roomPolyCCW), [], hFloor, true);
+    addLegoFloorTop(korpC, ensureCCW(spec.roomPolyCCW), [], hFloor, spec.opts.lego);
     korpC.addHorizontalCap(outer, [holeRoom], hKorpus, true);
     for (let i = 0; i < outer.length; i++) korpC.addVerticalWallWithOpenings(outer[i], outer[(i + 1) % outer.length], 0, hKorpus, outerOps.get(i));
     for (let i = 0; i < holeRoom.length; i++) korpC.addVerticalWallWithOpenings(holeRoom[i], holeRoom[(i + 1) % holeRoom.length], hFloor, hKorpus, roomOps.get(i));
