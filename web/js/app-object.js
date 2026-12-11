@@ -8,9 +8,9 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
 
-import { SCALE_PRESETS, DEFAULT_OPTIONS } from './geometry/lo37-a.js?v=202612112345';
-import { getEngine } from './engines/registry.js?v=202612112345';
-import { meshToBinarySTL, triggerDownload } from './mesh/stl-exporter.js?v=202612112345';
+import { SCALE_PRESETS, DEFAULT_OPTIONS } from './geometry/lo37-a.js?v=202612120001';
+import { getEngine } from './engines/registry.js?v=202612120001';
+import { meshToBinarySTL, triggerDownload } from './mesh/stl-exporter.js?v=202612120001';
 
 const STORAGE_KEY = 'rop2stl_custom_objects_v1';
 

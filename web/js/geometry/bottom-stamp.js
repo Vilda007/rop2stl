@@ -3,6 +3,7 @@
 // on its underside (z = 0):
 //   Line 1: "KLEPETO"
 //   Line 2: object designation, e.g. "LO vz. 37 — A-180 - N"
+//   Line 3: "https://klepeto.kuzelovi.cz/rop/"
 //
 // Orientation note:
 //   Model coordinates: +X = right, +Y = front, +Z = up; bottom face is z = 0 (normal -Z).
@@ -13,8 +14,10 @@
 //     y = yBaseline + v
 //   so the debossed text reads normally LEFT-TO-RIGHT without mirroring!
 
-import { ARIAL_BLACK_GLYPHS } from './font-arial-black.js?v=202612112345';
-import { MeshBuilder, cleanRing, ensureCCW, ensureCW } from './polygon-ops.js?v=202612112345';
+import { ARIAL_BLACK_GLYPHS } from './font-arial-black.js?v=202612120001';
+import { MeshBuilder, cleanRing, ensureCCW, ensureCW } from './polygon-ops.js?v=202612120001';
+
+export const STAMP_URL = 'https://klepeto.kuzelovi.cz/rop/';
 
 function lookupGlyph(ch) {
   if (ARIAL_BLACK_GLYPHS[ch]) return ARIAL_BLACK_GLYPHS[ch];
@@ -78,7 +81,7 @@ function layoutStampShapes(lines, opts) {
     centerY = 0,
     maxWidthM = 4.2,
     maxHeightM = 1.4,
-    lineWeights = [1.0, 0.48],
+    lineWeights = [1.0, 0.48, 0.34],
     lineGapRatio = 0.34,
     tracking = 0.045,
     scaleMul = 1.0,

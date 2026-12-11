@@ -6,8 +6,8 @@ import {
   MeshBuilder, ensureCCW, ensureCW,
   LEGO_PLATE_MIN_H, LEGO_RIM_MARGIN,
   computeLegoRimPoints, computeLegoRimDepths, addLegoStudCap, addLegoSocketCap,
-} from '../geometry/polygon-ops.js?v=202612112345';
-import { addBottomCapWithStamp } from '../geometry/bottom-stamp.js?v=202612112345';
+} from '../geometry/polygon-ops.js?v=202612120001';
+import { addBottomCapWithStamp, STAMP_URL } from '../geometry/bottom-stamp.js?v=202612120001';
 
 export const MATERIAL_COLORS = {
   concrete:      0x8e969f,
@@ -808,10 +808,10 @@ export function buildGenericArticulatedDoors(spec, opts = {}) {
 export function addGenericBottomStamp(concrete, outerRing, label, mmPerM, opts = {}) {
   const depthM = Math.min(0.28, 0.5 / mmPerM);
   addBottomCapWithStamp(concrete, ensureCCW(outerRing), {
-    lines: ['KLEPETO', label],
+    lines: ['KLEPETO', label, STAMP_URL],
     depthM,
-    lineWeights: [1.0, 0.48],
-    lineGapRatio: 0.34,
+    lineWeights: [1.0, 0.48, 0.34],
+    lineGapRatio: 0.32,
     tracking: 0.045,
     marginM: 0.16,
     ...opts,

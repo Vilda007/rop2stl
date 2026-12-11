@@ -11,7 +11,7 @@
 import {
   MeshBuilder, ensureCCW, ensureCW, triangulatePolygon, addLegoFloorTop,
   LEGO_PLATE_MIN_H, computeLegoRimPoints, addLegoStudCap, addLegoSocketCap,
-} from '../geometry/polygon-ops.js?v=202612112345';
+} from '../geometry/polygon-ops.js?v=202612120001';
 import {
   MATERIAL_COLORS, mergeAll, findSegmentContaining, openingRingOnSegment, centeredRectRing,
   insetPolygonCCW, roundPolygonCorners, addSteppedEmbrasureInsert, addRoundedRoofLoft,
@@ -19,7 +19,7 @@ import {
   buildRoofBellShafts,
   addSoldier1938, addGenericBottomStamp,
   fmtM, fmtDual, ptsToPath, svgDefs, dimLineH, dimLineV,
-} from '../mesh/lo-shared.js?v=202612112345';
+} from '../mesh/lo-shared.js?v=202612120001';
 
 // ============================================================================
 // SHARED WATERTIGHT TO INTERIOR BUILDERS (reused by to-tvrz.js & to-konkretni.js)
