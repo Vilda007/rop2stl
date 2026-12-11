@@ -1,15 +1,21 @@
 #!/usr/bin/env node
-// qa-legalize.mjs — Comprehensive QA suite for "Legalizuj!" LEGO Brickifier (scales 1:48 & 1:35).
+// qa-legalize.mjs — Comprehensive QA suite for "Legalizuj!" (Mode 1: Multi-Part LEGO + Mode 2: Exact LEGO Slicer).
 // Verifies:
-//   1. All 12 canonical LEGO brick templates (1×1..4×2) are 100% watertight 2-manifold (bnd=0, nm=0).
-//   2. Voxelization + interlocking running-bond brick packing on diverse LO & TO bunkers (1:48 & 1:35).
-//   3. Watertight print-plate STL + per-layer STLs + valid CRC32 ZIP archive structure.
-//   4. Real LEGO dimensional accuracy (pitch 8.0 mm, height 9.6 mm, stud Ø 4.80 mm, bottom socket Ø 5.12 mm).
+//   1. Scale gating: allowed for all scales <= 1:48 (incl. custom 1:24, 1:16), blocked for > 1:48 (1:72, 1:87).
+//   2. All canonical LEGO templates (Bricks 9.6mm, Plates 3.2mm, 45° Slopes 9.6mm, Low Slopes 6.4mm in all 4 dirs) are 100% watertight.
+//   3. Fine 3.2 mm plate-grid voxelization + multi-part packing (bricks + plates + slopes) on LO & TO bunkers incl. custom 1:24.
+//   4. Mode 2 exact half-space mesh slicing with running-bond cuts & watertight LEGO stud/socket joints.
+//   5. Watertight print-plate STLs, layer STLs & valid PK/EOCD ZIP archives for both modes.
 
 import {
-  LEGO_BRICK_PITCH, LEGO_BRICK_H, LEGO_STUD_H,
-  buildLegoBrickTemplateMm, legalizeModel, buildBrickPrintPlate, buildBrickLayerMesh, buildLegalizeZip,
+  LEGO_PLATE_H, LEGO_SLOPE2_H, LEGO_BRICK_H, LEGO_STUD_H,
+  isLegalizeScaleAllowed,
+  buildLegoBrickTemplateMm, buildLegoSlopeTemplateMm,
+  legalizeModel, buildBrickPrintPlate, buildBrickLayerMesh, buildLegalizeZip,
 } from '../web/js/mesh/legalize.js';
+import {
+  sliceModelIntoLegoPieces, buildSlicedPrintPlate, buildSlicedLayerMesh, buildSlicedZip,
+} from '../web/js/mesh/legalize-slice.js';
 import { computeA180Spec } from '../web/js/geometry/lo37-a.js';
 import { buildA180Model } from '../web/js/mesh/a180-builder.js';
 import { computeLO37DSpec, buildLO37DModel } from '../web/js/engines/lo37-d.js';
@@ -23,18 +29,44 @@ function check(cond, msg) {
   else { console.error(`  ✗ FAIL: ${msg}`); fail++; }
 }
 
-console.log('=== 1. CANONICAL LEGO BRICK TEMPLATES (100% WATERTIGHT 2-MANIFOLD) ===');
-const sizes = [[1,1],[1,2],[2,1],[1,3],[3,1],[1,4],[4,1],[2,2],[2,3],[3,2],[2,4],[4,2]];
-for (const [sx, sy] of sizes) {
+console.log('=== 1. SCALE GATING (ALL SCALES <= 1:48 ALLOWED, INCL. CUSTOM) ===');
+check(isLegalizeScaleAllowed(48) === true,  '1:48 allowed');
+check(isLegalizeScaleAllowed(35) === true,  '1:35 allowed');
+check(isLegalizeScaleAllowed(24) === true,  '1:24 (custom large) allowed');
+check(isLegalizeScaleAllowed(16) === true,  '1:16 (custom large) allowed');
+check(isLegalizeScaleAllowed(72) === false, '1:72 blocked');
+check(isLegalizeScaleAllowed(87) === false, '1:87 blocked');
+check(isLegalizeScaleAllowed(0)  === false, '1:0 blocked');
+
+console.log('\n=== 2. CANONICAL LEGO PART TEMPLATES (BRICKS, PLATES, 45° & 2-PLATE SLOPES) ===');
+for (const [sx, sy] of [[1,1],[1,2],[1,4],[1,6],[1,8],[2,2],[2,4],[2,6],[2,8]]) {
   const mb = buildLegoBrickTemplateMm(sx, sy, LEGO_BRICK_H);
   const q = mb.verifyManifold();
   let minZ = Infinity, maxZ = -Infinity;
   for (const [, , z] of mb.verts) { if (z < minZ) minZ = z; if (z > maxZ) maxZ = z; }
   const hOk = Math.abs(minZ) < 1e-4 && Math.abs(maxZ - (LEGO_BRICK_H + LEGO_STUD_H)) < 1e-4;
-  check(q.watertight && hOk, `brick ${sx}×${sy}: watertight (bnd=${q.boundaryEdges} nm=${q.nonManifoldEdges} tris=${q.triangles}) z=[${minZ.toFixed(2)}..${maxZ.toFixed(2)} mm]`);
+  check(q.watertight && hOk, `Brick ${sx}×${sy} (9.6mm): watertight (bnd=${q.boundaryEdges} nm=${q.nonManifoldEdges})`);
+}
+for (const [sx, sy] of [[1,1],[1,4],[2,4],[2,6],[4,4],[4,6]]) {
+  const mb = buildLegoBrickTemplateMm(sx, sy, LEGO_PLATE_H);
+  const q = mb.verifyManifold();
+  let minZ = Infinity, maxZ = -Infinity;
+  for (const [, , z] of mb.verts) { if (z < minZ) minZ = z; if (z > maxZ) maxZ = z; }
+  const hOk = Math.abs(minZ) < 1e-4 && Math.abs(maxZ - (LEGO_PLATE_H + LEGO_STUD_H)) < 1e-4;
+  check(q.watertight && hOk, `Plate ${sx}×${sy} (3.2mm): watertight (bnd=${q.boundaryEdges} nm=${q.nonManifoldEdges})`);
+}
+for (const dir of ['+y', '-y', '+x', '-x']) {
+  for (const w of [1, 2, 3, 4]) {
+    const s45 = buildLegoSlopeTemplateMm('slope45', w, dir);
+    const q45 = s45.verifyManifold();
+    check(q45.watertight, `Slope45 ${w}×2 (${dir}, 9.6mm): watertight (bnd=${q45.boundaryEdges} nm=${q45.nonManifoldEdges} tris=${q45.triangles})`);
+    const s2 = buildLegoSlopeTemplateMm('slope2', w, dir);
+    const q2 = s2.verifyManifold();
+    check(q2.watertight, `Slope2 ${w}×1 (${dir}, 6.4mm): watertight (bnd=${q2.boundaryEdges} nm=${q2.nonManifoldEdges} tris=${q2.triangles})`);
+  }
 }
 
-console.log('\n=== 2. LEGALIZUJ! CONVERSION, INTERLOCKING, PLATES & ZIP ARCHIVE ===');
+console.log('\n=== 3. MODE 1: MULTI-PART LEGO CONVERSION (BRICKS + PLATES + SLOPES) ===');
 const testCases = [
   ['A-180 N 1:48 interior+grass', () => {
     const s = computeA180Spec({ provedeni: 'N', scaleDenom: 48, mode: 'interior', details: { grassMound: true, periscopes: true } });
@@ -42,6 +74,10 @@ const testCases = [
   }],
   ['A-180 N 1:35 exterior', () => {
     const s = computeA180Spec({ provedeni: 'N', scaleDenom: 35, mode: 'exterior', details: { periscopes: true } });
+    return buildA180Model(s);
+  }],
+  ['A-180 N 1:24 custom interior', () => {
+    const s = computeA180Spec({ provedeni: 'N', scaleDenom: 24, mode: 'interior', details: { grassMound: true } });
     return buildA180Model(s);
   }],
   ['LO37-D1 N 1:48 interior', () => {
@@ -67,29 +103,58 @@ for (const [label, make] of testCases) {
   const { spec, parts } = make();
   const kit = legalizeModel(spec, parts);
   const dt = Date.now() - t0;
+  const kc = kit.kindCounts;
+  const slopes = (kc.slope45 || 0) + (kc.slope2 || 0);
 
-  check(kit && kit.totalBricks >= 20, `${label}: ${kit?.totalBricks} bricks (${kit?.grid.nx}×${kit?.grid.ny}×${kit?.grid.nz} grid, ${kit?.uniqueTypes.length} types) in ${dt} ms`);
-  // Verify multi-stud interlocking bricks were packed (not just 1×1 cubes!)
+  check(kit && kit.totalBricks >= 20, `${label}: ${kit.totalBricks} parts (${kc.brick} bricks, ${kc.plate} plates, ${slopes} slopes · ${kit.uniqueTypes.length} types, ${kit.grid.nx}×${kit.grid.ny}×${kit.grid.nzPlates} grid) in ${dt} ms`);
+  check(kc.brick > 0 && kc.plate > 0, `${label}: genuinely combines multi-height Bricks + Plates (bricks=${kc.brick}, plates=${kc.plate}, slopes=${slopes})`);
+
   const multiStud = kit.bricks.filter(b => b.sx * b.sy >= 2).length;
   const multiRatio = multiStud / kit.totalBricks;
-  check(multiRatio >= 0.55, `${label}: running-bond multi-stud brick ratio = ${(multiRatio * 100).toFixed(1)}% (≥ 55%)`);
+  check(multiRatio >= 0.55, `${label}: multi-stud interlocking ratio = ${(multiRatio * 100).toFixed(1)}% (≥ 55%)`);
 
-  // Verify build plate is 100% watertight
   const plate = buildBrickPrintPlate(kit.bricks);
   const pq = plate.mesh.verifyManifold();
-  check(pq.watertight && plate.count === kit.totalBricks, `${label}: print plate watertight (${plate.widthMm}×${plate.depthMm} mm, ${plate.count} bricks, bnd=${pq.boundaryEdges} nm=${pq.nonManifoldEdges})`);
+  check(pq.watertight && plate.count === kit.totalBricks, `${label}: print plate watertight (${plate.widthMm}×${plate.depthMm} mm, ${plate.count} pcs, bnd=${pq.boundaryEdges} nm=${pq.nonManifoldEdges})`);
 
-  // Verify layer 1 is watertight
   const l0 = buildBrickLayerMesh(kit, 0);
   const lq = l0.mesh.verifyManifold();
-  check(lq.watertight && l0.count > 0, `${label}: layer 1 watertight (${l0.count} bricks)`);
+  check(lq.watertight && l0.count > 0, `${label}: step 1 watertight (${l0.count} pcs)`);
 
-  // Verify ZIP magic header & EOCD signature on first case
   if (label.startsWith('A-180 N 1:48')) {
     const zip = buildLegalizeZip(kit, 'a180-n-1_48');
     const pkOk = zip[0] === 0x50 && zip[1] === 0x4b && zip[2] === 0x03 && zip[3] === 0x04;
     const eocdOk = zip[zip.length - 22] === 0x50 && zip[zip.length - 21] === 0x4b && zip[zip.length - 20] === 0x05 && zip[zip.length - 19] === 0x06;
-    check(pkOk && eocdOk && zip.length > 50000, `${label}: ZIP archive valid (${(zip.length / 1024).toFixed(1)} KB, PK/EOCD signatures OK)`);
+    check(pkOk && eocdOk && zip.length > 50000, `${label}: multi-part ZIP valid (${(zip.length / 1024).toFixed(1)} KB, PK/EOCD OK)`);
+  }
+}
+
+console.log('\n=== 4. MODE 2: EXACT SLICED LEGO PIECES (RUNNING-BOND CUTS + LEGO STUDS/SOCKETS) ===');
+for (const [label, make] of testCases) {
+  const t0 = Date.now();
+  const { spec, parts } = make();
+  const kit = sliceModelIntoLegoPieces(spec, parts);
+  const dt = Date.now() - t0;
+
+  check(kit && kit.totalPieces >= 8 && kit.nLayers >= 2, `${label}: ${kit?.totalPieces} sliced pieces in ${kit?.nLayers} layers (~${kit?.dzMm} mm), ${kit?.totalStuds} LEGO studs (${dt} ms)`);
+  check(kit.totalStuds >= 12, `${label}: LEGO interlocking joints present (${kit.totalStuds} stud/socket pairs >= 12)`);
+
+  const badPieces = kit.pieces.filter(p => !p.qa.watertight);
+  check(badPieces.length === 0, `${label}: all ${kit.totalPieces} individual sliced pieces 100% watertight (bad=${badPieces.length})`);
+
+  const plate = buildSlicedPrintPlate(kit.pieces);
+  const pq = plate.mesh.verifyManifold();
+  check(pq.watertight && plate.count === kit.totalPieces, `${label}: sliced print plate watertight (${plate.widthMm}×${plate.depthMm} mm, ${plate.count} pcs, bnd=${pq.boundaryEdges} nm=${pq.nonManifoldEdges})`);
+
+  const l0 = buildSlicedLayerMesh(kit, 0);
+  const lq = l0.mesh.verifyManifold();
+  check(lq.watertight && l0.count > 0, `${label}: sliced layer 1 watertight (${l0.count} pcs)`);
+
+  if (label.startsWith('A-180 N 1:48')) {
+    const zip = buildSlicedZip(kit, 'a180-n-1_48-rez');
+    const pkOk = zip[0] === 0x50 && zip[1] === 0x4b && zip[2] === 0x03 && zip[3] === 0x04;
+    const eocdOk = zip[zip.length - 22] === 0x50 && zip[zip.length - 21] === 0x4b && zip[zip.length - 20] === 0x05 && zip[zip.length - 19] === 0x06;
+    check(pkOk && eocdOk && zip.length > 50000, `${label}: sliced ZIP valid (${(zip.length / 1024).toFixed(1)} KB, PK/EOCD OK)`);
   }
 }
 
