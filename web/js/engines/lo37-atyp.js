@@ -5,16 +5,17 @@
 //   - [ROPIKY.NET / ZVV Brno] Dvoupatrový (podsklepený) atyp A-180 do strmých svahů (horní bojové patro + suterén se vstupem)
 //   - [KST / ROPIKY.NET] Atypická velitelská pozorovatelna LO (pětiboký objekt se 3 pozorovacími průzory 180° + 2× R246)
 
-import { MeshBuilder, ensureCCW, ensureCW, addLegoFloorTop } from '../geometry/polygon-ops.js?v=202612111520';
+import { MeshBuilder, ensureCCW, ensureCW, addLegoFloorTop } from '../geometry/polygon-ops.js?v=202612111800';
 import { computeA180Spec } from '../geometry/lo37-a.js?v=202612110020';
-import { buildA180Model } from '../mesh/a180-builder.js?v=202612111730';
+import { buildA180Model } from '../mesh/a180-builder.js?v=202612111800';
 import { renderPlanSVG as renderA180PlanSVG, renderSection1SVG as renderA180Sec1SVG, renderSection2SVG as renderA180Sec2SVG } from '../drawings/svg-a180.js?v=202612110020';
 import {
   MATERIAL_COLORS, mergeAll, findSegmentContaining, openingRingOnSegment, centeredRectRing,
   insetPolygonCCW, roundPolygonCorners, addSteppedEmbrasureInsert, addRoundedRoofLoft,
-  addRoofGrassCap, periscopeCutouts, addPeriscopesGeneric, addGunTableAndMG, addSoldier1938, addGenericBottomStamp,
+  addRoofGrassCap, periscopeCutouts, computeRoofLegoStuds, addKorpusTopRimWithJoints, addRoofBottomWithJoints,
+  addPeriscopesGeneric, addGunTableAndMG, addSoldier1938, addGenericBottomStamp,
   fmtM, fmtDual, ptsToPath, svgDefs, dimLineH, dimLineV,
-} from '../mesh/lo-shared.js?v=202612111730';
+} from '../mesh/lo-shared.js?v=202612111800';
 
 export const LO37_ATYP_SWITCHERS = [
   {
@@ -500,15 +501,18 @@ function buildCompactAtypModel(spec) {
       metal.addBox(-doorOuterW / 2 + 0.04, yRearBodyOut + 0.22, doorOuterSillZ + 0.03, +doorOuterW / 2 - 0.04, yRearBodyOut + 0.34, doorOuterSillZ + doorOuterH - 0.03);
     }
 
+    const pCuts = periscopeCutouts(spec.periscopes, mmPerM, details.periscopes);
+    const roofLegoPts = spec.opts.lego ? computeRoofLegoStuds(spec.rawBodyOuter, spec.bodyCornerRadii, rRoof, 0.06, 3, mmPerM, pCuts) : [];
+    const roofLegoOpts = spec.opts.lego ? { lego: true, mmPerM, studPts: roofLegoPts } : null;
     addGenericBottomStamp(concrete, outer, `LO vz. 37 — ${atypType}`, mmPerM, {
       centerX: 0, centerY: atypType === 'C-180' ? -1.85 : -1.65, maxWidthM: 2.60, maxHeightM: 1.05,
     });
     for (let i = 0; i < outer.length; i++) {
       concrete.addVerticalWallWithOpenings(outer[i], outer[(i + 1) % outer.length], 0, zWallTop, ops.get(i));
     }
-    addRoundedRoofLoft(concrete, spec.rawBodyOuter, spec.bodyCornerRadii, zWallTop, hTotal, rRoof, 8, 3);
+    addRoundedRoofLoft(concrete, spec.rawBodyOuter, spec.bodyCornerRadii, zWallTop, hTotal, rRoof, 8, 3, roofLegoOpts);
     addRearEntranceShield(concrete);
-    if (details.periscopes) addPeriscopesGeneric(metal, spec.periscopes, hTotal, details.grassMound);
+    if (details.periscopes) addPeriscopesGeneric(metal, spec.periscopes, hTotal, details.grassMound, roofLegoOpts);
 
     const printable = mergeAll([concrete, metal]);
     parts.exterior = {
@@ -523,7 +527,7 @@ function buildCompactAtypModel(spec) {
 
     if (details.grassMound) {
       const grass = new MeshBuilder(1e-5);
-      addRoofGrassCap(grass, spec.rawBodyOuter, spec.bodyCornerRadii, hTotal, rRoof, 0.06, 0.14, 3, periscopeCutouts(spec.periscopes, mmPerM, details.periscopes));
+      addRoofGrassCap(grass, spec.rawBodyOuter, spec.bodyCornerRadii, hTotal, rRoof, 0.06, 0.14, 3, pCuts, roofLegoOpts);
       parts.grass = {
         label: 'Terénní zához (tráva)',
         mesh: grass, qa: grass.verifyManifold(),
@@ -573,14 +577,10 @@ function buildCompactAtypModel(spec) {
       centerX: 0, centerY: atypType === 'C-180' ? -1.85 : -1.65, maxWidthM: 2.60, maxHeightM: 1.05,
     });
     addLegoFloorTop(korpC, ensureCCW(spec.roomPolyCCW), [], hFloor, spec.opts.lego, spec.mmPerM);
-    korpC.addHorizontalCap(outer, [holeRoom], hKorpus, true);
+    const rimLegoPts = addKorpusTopRimWithJoints(korpC, outer, [holeRoom], hKorpus, spec.dimsM.hRoof, spec);
     for (let i = 0; i < outer.length; i++) korpC.addVerticalWallWithOpenings(outer[i], outer[(i + 1) % outer.length], 0, hKorpus, outerOps.get(i));
     for (let i = 0; i < holeRoom.length; i++) korpC.addVerticalWallWithOpenings(holeRoom[i], holeRoom[(i + 1) % holeRoom.length], hFloor, hKorpus, roomOps.get(i));
     addRearEntranceShield(korpC);
-
-    if (details.roofPins) {
-      for (const p of spec.pins.list) korpC.addFrustum(p.x, p.y, spec.pins.r, spec.pins.r * 0.84, hKorpus - 0.02, hKorpus + spec.pins.h, 12);
-    }
 
     const eqMetal = new MeshBuilder(1e-5);
     const eqWood = new MeshBuilder(1e-5);
@@ -615,33 +615,21 @@ function buildCompactAtypModel(spec) {
     }
 
     // Removable roof
+    const pCuts = periscopeCutouts(spec.periscopes, mmPerM, details.periscopes);
+    const roofLegoPts = spec.opts.lego ? computeRoofLegoStuds(spec.rawBodyOuter, spec.bodyCornerRadii, rRoof, 0.06, 3, mmPerM, pCuts) : [];
+    const roofLegoOpts = spec.opts.lego ? { lego: true, mmPerM, studPts: roofLegoPts } : null;
     const roofC = new MeshBuilder(1e-5);
     const roofM = new MeshBuilder(1e-5);
     const zFillet = hTotal - rRoof;
     for (let i = 0; i < outer.length; i++) roofC.addVerticalWall(outer[i], outer[(i + 1) % outer.length], hKorpus, zFillet);
-    addRoundedRoofLoft(roofC, spec.rawBodyOuter, spec.bodyCornerRadii, zFillet, hTotal, rRoof, 8, 3);
-    if (details.roofPins) {
-      const holeRingsCW = [];
-      const rHole = spec.pins.r + spec.pins.clearR;
-      const zSock = hKorpus + spec.pins.h + spec.pins.clearH;
-      for (const p of spec.pins.list) {
-        const rc = [];
-        for (let k = 0; k < 12; k++) { const a = (2 * Math.PI * k) / 12; rc.push([p.x + rHole * Math.cos(a), p.y + rHole * Math.sin(a)]); }
-        const rcw = ensureCW(rc);
-        holeRingsCW.push(rcw);
-        for (let k = 0; k < 12; k++) roofC.addVerticalWall(rcw[k], rcw[(k + 1) % 12], hKorpus, zSock);
-        roofC.addHorizontalCap(rc, [], zSock, false);
-      }
-      roofC.addHorizontalCap(outer, holeRingsCW, hKorpus, false);
-    } else {
-      roofC.addHorizontalCap(outer, [], hKorpus, false);
-    }
-    if (details.periscopes) addPeriscopesGeneric(roofM, spec.periscopes, hTotal, details.grassMound);
+    addRoundedRoofLoft(roofC, spec.rawBodyOuter, spec.bodyCornerRadii, zFillet, hTotal, rRoof, 8, 3, roofLegoOpts);
+    addRoofBottomWithJoints(roofC, outer, hKorpus, spec.dimsM.hRoof, spec, rimLegoPts);
+    if (details.periscopes) addPeriscopesGeneric(roofM, spec.periscopes, hTotal, details.grassMound, roofLegoOpts);
 
     let roofGrass = null;
     if (details.grassMound) {
       roofGrass = new MeshBuilder(1e-5);
-      addRoofGrassCap(roofGrass, spec.rawBodyOuter, spec.bodyCornerRadii, hTotal, rRoof, 0.06, 0.14, 3, periscopeCutouts(spec.periscopes, mmPerM, details.periscopes));
+      addRoofGrassCap(roofGrass, spec.rawBodyOuter, spec.bodyCornerRadii, hTotal, rRoof, 0.06, 0.14, 3, pCuts, roofLegoOpts);
     }
 
     const korpusBare = mergeAll([korpC, korpM]);
