@@ -5,13 +5,14 @@
 //   - Typ A: 2 angled frontal embrasures (±28°), Typ B: 3 embrasures (1 frontal + 2 angled ±42°), Typ C: 1 frontal embrasure.
 //   - Stupeň I (walls 50/40 cm, roof 60 cm) | Stupeň II (walls 60/50 cm, roof 80 cm).
 
-import { MeshBuilder, ensureCCW, ensureCW, addLegoFloorTop } from '../geometry/polygon-ops.js?v=202612111520';
+import { MeshBuilder, ensureCCW, ensureCW, addLegoFloorTop, addLegoStudCap } from '../geometry/polygon-ops.js?v=202612111800';
 import {
   MATERIAL_COLORS, mergeAll, findSegmentContaining, openingRingOnSegment, centeredRectRing,
   insetPolygonCCW, roundPolygonCorners, addSteppedEmbrasureInsert, addRoofGrassCap,
+  computeRoofLegoStuds, addKorpusTopRimWithJoints, addRoofBottomWithJoints,
   addGunTableAndMG, addSoldier1938, addGenericBottomStamp,
   fmtM, fmtDual, ptsToPath, svgDefs, dimLineH, dimLineV,
-} from '../mesh/lo-shared.js?v=202612111730';
+} from '../mesh/lo-shared.js?v=202612111800';
 
 export const LO36_SWITCHERS = [
   {
@@ -239,10 +240,15 @@ export function computeLO36Spec(userOpts = {}) {
 /**
  * Faceted 45° chamfered roof loft characteristic of LO vz. 36 (lo-vz-36-hostovice.jpg)!
  */
-function addChamferedRoofVz36(concreteMb, rawOuter, outerRadii, zWallTop, zTop, rChamf) {
+function addChamferedRoofVz36(concreteMb, rawOuter, outerRadii, zWallTop, zTop, rChamf, legoOpts = null) {
   const r0 = roundPolygonCorners(rawOuter, outerRadii, 3);
-  const r1 = roundPolygonCorners(insetPolygonCCW(rawOuter, rChamf), outerRadii.map(r => Math.max(0.04, r - rChamf * 0.3)), 3);
-  concreteMb.addLoft([{ z: zWallTop, pts: r0 }, { z: zTop, pts: r1 }], false, true);
+  const r1 = ensureCCW(roundPolygonCorners(insetPolygonCCW(rawOuter, rChamf), outerRadii.map(r => Math.max(0.04, r - rChamf * 0.3)), 3));
+  if (legoOpts && legoOpts.lego && legoOpts.studPts && legoOpts.studPts.length > 0) {
+    concreteMb.addLoft([{ z: zWallTop, pts: r0 }, { z: zTop, pts: r1 }], false, false);
+    addLegoStudCap(concreteMb, r1, [], zTop, legoOpts.studPts, legoOpts.mmPerM);
+  } else {
+    concreteMb.addLoft([{ z: zWallTop, pts: r0 }, { z: zTop, pts: r1 }], false, true);
+  }
 }
 
 function addVz36SideMounds(moundMb, spec) {
@@ -310,9 +316,11 @@ export function buildLO36Model(spec) {
       concrete.addSteppedTunnel([r0, r1], true);
     }
 
+    const roofLegoPts = spec.opts.lego ? computeRoofLegoStuds(spec.rawOuter, spec.outerRadii, rRoof, 0.06, 3, mmPerM, []) : [];
+    const roofLegoOpts = spec.opts.lego ? { lego: true, mmPerM, studPts: roofLegoPts } : null;
     addGenericBottomStamp(concrete, outer, stampLabel, mmPerM, { centerX: 0, centerY: yRearOut * 0.55, maxWidthM: spec.dimsM.wBody * 0.65, maxHeightM: 0.95 });
     for (let i = 0; i < outer.length; i++) concrete.addVerticalWallWithOpenings(outer[i], outer[(i + 1) % outer.length], 0, zWallTop, ops.get(i));
-    addChamferedRoofVz36(concrete, spec.rawOuter, spec.outerRadii, zWallTop, hTotal, rRoof);
+    addChamferedRoofVz36(concrete, spec.rawOuter, spec.outerRadii, zWallTop, hTotal, rRoof, roofLegoOpts);
 
     const printable = mergeAll([concrete, metal]);
     parts.exterior = {
@@ -321,7 +329,7 @@ export function buildLO36Model(spec) {
     };
     if (details.grassMound) {
       const grass = new MeshBuilder(1e-5);
-      addRoofGrassCap(grass, spec.rawOuter, spec.outerRadii, hTotal, rRoof, 0.06, 0.14, 3);
+      addRoofGrassCap(grass, spec.rawOuter, spec.outerRadii, hTotal, rRoof, 0.06, 0.14, 3, [], roofLegoOpts);
       parts.grass = { label: 'Terénní zához (tráva)', mesh: grass, qa: grass.verifyManifold(), submeshes: [{ key: 'grass', color: MATERIAL_COLORS.grass, positionsMm: grass.toPositionArray(mmPerM) }] };
     }
     if (details.earthMound) {
@@ -365,10 +373,9 @@ export function buildLO36Model(spec) {
 
     addGenericBottomStamp(korpC, outer, stampLabel, mmPerM, { centerX: 0, centerY: yRearOut * 0.55, maxWidthM: spec.dimsM.wBody * 0.65, maxHeightM: 0.95 });
     addLegoFloorTop(korpC, ensureCCW(spec.roomPolyCCW), [], hFloor, spec.opts.lego, spec.mmPerM);
-    korpC.addHorizontalCap(outer, [holeRoom], hKorpus, true);
+    const rimLegoPts = addKorpusTopRimWithJoints(korpC, outer, [holeRoom], hKorpus, spec.dimsM.hRoof, spec);
     for (let i = 0; i < outer.length; i++) korpC.addVerticalWallWithOpenings(outer[i], outer[(i + 1) % outer.length], 0, hKorpus, outerOps.get(i));
     for (let i = 0; i < holeRoom.length; i++) korpC.addVerticalWallWithOpenings(holeRoom[i], holeRoom[(i + 1) % holeRoom.length], hFloor, hKorpus, roomOps.get(i));
-    if (details.roofPins) for (const p of spec.pins.list) korpC.addFrustum(p.x, p.y, spec.pins.r, spec.pins.r * 0.84, hKorpus - 0.02, hKorpus + spec.pins.h, 12);
 
     const eqMetal = new MeshBuilder(1e-5), eqWood = new MeshBuilder(1e-5), eqCrew = new MeshBuilder(1e-5);
     if (equipment.tables) {
@@ -379,25 +386,16 @@ export function buildLO36Model(spec) {
     }
     if (equipment.crew) for (const p of spec.crew.positions) addSoldier1938(eqCrew, p.x, p.y, p.facing, hFloor, p.pose);
 
+    const roofLegoPts = spec.opts.lego ? computeRoofLegoStuds(spec.rawOuter, spec.outerRadii, rRoof, 0.06, 3, mmPerM, []) : [];
+    const roofLegoOpts = spec.opts.lego ? { lego: true, mmPerM, studPts: roofLegoPts } : null;
     const roofC = new MeshBuilder(1e-5);
     const zFil = hTotal - rRoof;
     for (let i = 0; i < outer.length; i++) roofC.addVerticalWall(outer[i], outer[(i + 1) % outer.length], hKorpus, zFil);
-    addChamferedRoofVz36(roofC, spec.rawOuter, spec.outerRadii, zFil, hTotal, rRoof);
-    if (details.roofPins) {
-      const holeRingsCW = [];
-      const rHole = spec.pins.r + spec.pins.clearR, zSock = hKorpus + spec.pins.h + spec.pins.clearH;
-      for (const p of spec.pins.list) {
-        const rc = [];
-        for (let k = 0; k < 12; k++) { const a = (2 * Math.PI * k) / 12; rc.push([p.x + rHole * Math.cos(a), p.y + rHole * Math.sin(a)]); }
-        const rcw = ensureCW(rc); holeRingsCW.push(rcw);
-        for (let k = 0; k < 12; k++) roofC.addVerticalWall(rcw[k], rcw[(k + 1) % 12], hKorpus, zSock);
-        roofC.addHorizontalCap(rc, [], zSock, false);
-      }
-      roofC.addHorizontalCap(outer, holeRingsCW, hKorpus, false);
-    } else roofC.addHorizontalCap(outer, [], hKorpus, false);
+    addChamferedRoofVz36(roofC, spec.rawOuter, spec.outerRadii, zFil, hTotal, rRoof, roofLegoOpts);
+    addRoofBottomWithJoints(roofC, outer, hKorpus, spec.dimsM.hRoof, spec, rimLegoPts);
 
     let roofGrass = null;
-    if (details.grassMound) { roofGrass = new MeshBuilder(1e-5); addRoofGrassCap(roofGrass, spec.rawOuter, spec.outerRadii, hTotal, rRoof, 0.06, 0.14, 3); }
+    if (details.grassMound) { roofGrass = new MeshBuilder(1e-5); addRoofGrassCap(roofGrass, spec.rawOuter, spec.outerRadii, hTotal, rRoof, 0.06, 0.14, 3, [], roofLegoOpts); }
     let mound = null;
     if (details.earthMound) { mound = new MeshBuilder(1e-5); addVz36SideMounds(mound, spec); }
 

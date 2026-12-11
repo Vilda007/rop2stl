@@ -6,13 +6,17 @@
 //   - [MO-S 19] zvon-srub-mo-s-19.jpg (armored bells AJ/N, JA/M cupola, overhang krakorec, frontal earth glacis)
 //   - [TO-DIMS] data/to-dims.json & data/to-prehled.json (ŘOP resistance grades I, II, III)
 
-import { MeshBuilder, ensureCCW, ensureCW, triangulatePolygon, addLegoFloorTop } from '../geometry/polygon-ops.js?v=202612111520';
+import {
+  MeshBuilder, ensureCCW, ensureCW, triangulatePolygon, addLegoFloorTop,
+  LEGO_PLATE_MIN_H, computeLegoRimPoints, addLegoStudCap, addLegoSocketCap,
+} from '../geometry/polygon-ops.js?v=202612111800';
 import {
   MATERIAL_COLORS, mergeAll, findSegmentContaining, openingRingOnSegment, centeredRectRing,
   insetPolygonCCW, roundPolygonCorners, addSteppedEmbrasureInsert, addRoundedRoofLoft,
-  addRoofGrassCap, addSoldier1938, addGenericBottomStamp,
+  addRoofGrassCap, computeRoofLegoStuds, addKorpusTopRimWithJoints, addRoofBottomWithJoints,
+  addSoldier1938, addGenericBottomStamp,
   fmtM, fmtDual, ptsToPath, svgDefs, dimLineH, dimLineV,
-} from '../mesh/lo-shared.js?v=202612111730';
+} from '../mesh/lo-shared.js?v=202612111800';
 
 export const TO_SRUB_SWITCHERS = [
   {
@@ -650,9 +654,12 @@ export function buildTOSrubModel(spec) {
     if (details.periscopes) {
       // Armored air intake & exhaust mushrooms on roof
       const ventX = hasLeft && hasRight ? [-2.40, +2.40] : [doorX];
+      const ventH = (spec.opts.lego && details.grassMound)
+        ? Math.max(0.34, (LEGO_PLATE_MIN_H + 1.0) / mmPerM)
+        : 0.34;
       for (const vx of ventX) {
-        metalMb.addCylinder(vx, yRearIn + 0.95, 0.16, hTotal - 0.08, hTotal + 0.34, 12);
-        metalMb.addFrustum(vx, yRearIn + 0.95, 0.28, 0.10, hTotal + 0.30, hTotal + 0.46, 12);
+        metalMb.addCylinder(vx, yRearIn + 0.95, 0.16, hTotal - 0.08, hTotal + ventH, 12);
+        metalMb.addFrustum(vx, yRearIn + 0.95, 0.28, 0.10, hTotal + ventH - 0.04, hTotal + ventH + 0.12, 12);
       }
     }
   };
@@ -666,6 +673,11 @@ export function buildTOSrubModel(spec) {
     }
     return cuts;
   };
+  const roofLegoOptsFor = (cuts) => (
+    spec.opts.lego
+      ? { lego: true, mmPerM, studPts: computeRoofLegoStuds(spec.rawOuter, spec.cornerRadii, rRoof, 0.14, 2, mmPerM, cuts) }
+      : null
+  );
 
   const addOverhangs = (concreteMb) => {
     if (hasLeft)  addKrakorecOverhang(concreteMb, xLeftFlank,  -1, yEarBack - 0.08, yFlankRear + 0.08, hKorpus, hTotal, overhangW);
@@ -863,24 +875,30 @@ export function buildTOSrubModel(spec) {
       }
     }
 
+    const lowerRimLegoPts = spec.opts.lego ? computeLegoRimPoints(outer, [holeRoom], mmPerM) : [];
+    let horniRimLegoPts = [];
     if (which === 'horni') {
-      // ---- HORNÍ (BOJOVÉ) PATRO: stěny nad korunami dolních stěn, sazebníky (otvory) pro čepy dolního dílu,
+      // ---- HORNÍ (BOJOVÉ) PATRO: stěny nad korunami dolních stěn, LEGO zásuvky (nebo 4 sazebníky) dole,
       //      + strop dolního patra jako vlastní uzavřená deska (zvedá se s bojovým patrem — Vilda 11.12.) ----
-      const zSock = zLowerTop + pins.h + pins.clearH;
-      const socketRingsCW = [];
-      for (const pp of pins.list) {
-        const rc = [];
-        for (let k = 0; k < 12; k++) { const an = (2 * Math.PI * k) / 12; rc.push([pp.x + (pins.r + pins.clearR) * Math.cos(an), pp.y + (pins.r + pins.clearR) * Math.sin(an)]); }
-        socketRingsCW.push(ensureCW(rc));
-      }
-      korpC.addHorizontalCap(outer, [holeRoom, ...socketRingsCW], zLowerTop, false);  // dno bojového patra (sedí na korunách)
-      for (const ring of socketRingsCW) {
-        for (let k = 0; k < ring.length; k++) korpC.addVerticalWall(ring[k], ring[(k + 1) % ring.length], zLowerTop, zSock);
-        korpC.addHorizontalCap(ring, [], zSock, false);
+      if (lowerRimLegoPts.length > 0) {
+        addLegoSocketCap(korpC, outer, [holeRoom], zLowerTop, lowerRimLegoPts, mmPerM);
+      } else {
+        const zSock = zLowerTop + pins.h + pins.clearH;
+        const socketRingsCW = [];
+        for (const pp of pins.list) {
+          const rc = [];
+          for (let k = 0; k < 12; k++) { const an = (2 * Math.PI * k) / 12; rc.push([pp.x + (pins.r + pins.clearR) * Math.cos(an), pp.y + (pins.r + pins.clearR) * Math.sin(an)]); }
+          socketRingsCW.push(ensureCW(rc));
+        }
+        korpC.addHorizontalCap(outer, [holeRoom, ...socketRingsCW], zLowerTop, false);  // dno bojového patra (sedí na korunách)
+        for (const ring of socketRingsCW) {
+          for (let k = 0; k < ring.length; k++) korpC.addVerticalWall(ring[k], ring[(k + 1) % ring.length], zLowerTop, zSock);
+          korpC.addHorizontalCap(ring, [], zSock, false);
+        }
       }
       for (let i = 0; i < outer.length; i++) addWallWithMultiOpenings(korpC, outer[i], outer[(i + 1) % outer.length], zLowerTop, hKorpus, outerOps.get(i) || []);
       for (let i = 0; i < holeRoom.length; i++) addWallWithMultiOpenings(korpC, holeRoom[i], holeRoom[(i + 1) % holeRoom.length], zLowerTop, hKorpus, roomOps.get(i) || []);
-      korpC.addHorizontalCap(outer, [holeRoom], hKorpus, true);
+      horniRimLegoPts = addKorpusTopRimWithJoints(korpC, outer, [holeRoom], hKorpus, spec.dimsM.hRoof, spec);
       // STROP dolního patra: deska v interiéru (top = podlaha bojového patra), oddělená skořepina v jednom STL
       const slabStairHole = ensureCW([[doorX - 0.95, -5.95], [doorX + 0.95, -5.95], [doorX + 0.95, -3.05], [doorX - 0.95, -3.05]]);
       const slabRing = ensureCCW(insetPolygonCCW(spec.roomPolyCCW, 0.0003));  // deska o 0,3·mm/model méně — přiléhá na stěny s mezou (vyhýbá se sdíleným hranám se shell stěn)
@@ -888,7 +906,7 @@ export function buildTOSrubModel(spec) {
       korpC.addHorizontalCap(slabRing, [slabStairHole], zLowerTop - tSlabLow, false);  // strop dolního patra (spodek desky)
       addLegoFloorTop(korpC, slabRing, [slabStairHole], zLowerTop, spec.opts.lego, spec.mmPerM);    // podlaha bojového patra (vršek desky)
       for (let k = 0; k < slabStairHole.length; k++) korpC.addVerticalWall(slabStairHole[k], slabStairHole[(k + 1) % slabStairHole.length], zLowerTop - tSlabLow, zLowerTop);
-      // Příčky bojového patra + SAS předsíň (beton do korpC, ocelové zárubně do korpM) + horní čepy pro stropnici!
+      // Příčky bojového patra + SAS předsíň (beton do korpC, ocelové zárubně do korpM)
       const partT = 0.40, zPartTop = hKorpus - 0.04;
       const addUpperPart = (xPos) => {
         korpC.addBox(xPos - partT / 2, -6.25, hFloor - 0.02, xPos + partT / 2, yFrontIn + 0.04, zPartTop);
@@ -898,11 +916,8 @@ export function buildTOSrubModel(spec) {
       if (hasLeft)  addUpperPart(xInLeft + 4.00);
       if (hasRight) addUpperPart(xInRight - 4.00);
       addSasWalls(korpC, korpM);
-      if (details.roofPins) {
-        for (const pp of pins.list) korpC.addFrustum(pp.x, pp.y, pins.r, pins.r * 0.84, hKorpus - 0.02, hKorpus + pins.h, 12);
-      }
     } else {
-      // ---- DOLNÍ PATRO: dno s razítkem, ubikace/strojovna/filtrovna/studna, zakončení 4 čepy na koruně z = 0 ----
+      // ---- DOLNÍ PATRO: dno s razítkem, ubikace/strojovna/filtrovna/studna, zakončení LEGO výstupky (nebo 4 čepy) na z = 0 ----
       addGenericBottomStamp(korpC, outer, `TO Srub ${spec.odolnost}`, mmPerM, {
         centerX: (xLeftFlank + xRightFlank) / 2, centerY: -5.20, maxWidthM: Math.min(8.5, spec.dimsM.wBody * 0.55), maxHeightM: 2.20, zBase: zBaseBot,
       });
@@ -910,9 +925,13 @@ export function buildTOSrubModel(spec) {
       for (let i = 0; i < outer.length; i++) addWallWithMultiOpenings(korpC, outer[i], outer[(i + 1) % outer.length], zBaseBot, zLowerTop, []);
       for (let i = 0; i < holeRoom.length; i++) addWallWithMultiOpenings(korpC, holeRoom[i], holeRoom[(i + 1) % holeRoom.length], zLowerBot, zLowerTop, []);
       const stX = doorX;
-      korpC.addHorizontalCap(outer, [holeRoom], zLowerTop, true);
-      // 4 horní čepy dolního patra (zapadají do 4 sazebníků na spodní hraně horního patra!)
-      for (const pp of pins.list) korpC.addFrustum(pp.x, pp.y, pins.r, pins.r * 0.84, zLowerTop - 0.02, zLowerTop + pins.h, 12);
+      if (lowerRimLegoPts.length > 0) {
+        addLegoStudCap(korpC, outer, [holeRoom], zLowerTop, lowerRimLegoPts, mmPerM);
+      } else {
+        korpC.addHorizontalCap(outer, [holeRoom], zLowerTop, true);
+        // 4 horní čepy dolního patra (zapadají do 4 sazebníků na spodní hraně horního patra!)
+        for (const pp of pins.list) korpC.addFrustum(pp.x, pp.y, pins.r, pins.r * 0.84, zLowerTop - 0.02, zLowerTop + pins.h, 12);
+      }
       // Parametrické příčky a schodiště dolního patra
       addLowerPartitions(korpC);
       for (let k = 0; k < 10; k++) {
@@ -953,26 +972,14 @@ export function buildTOSrubModel(spec) {
     }
     if (which === 'horni') {
       // stropnice se zvony (oddělávací) — stejná jako u celku
+      const cuts = roofGrassCutouts();
+      const roofLegoOpts = roofLegoOptsFor(cuts);
       const roofC = new MeshBuilder(1e-5);
       const roofM = new MeshBuilder(1e-5);
       const zFillet = hTotal - rRoof;
       for (let i = 0; i < outer.length; i++) roofC.addVerticalWall(outer[i], outer[(i + 1) % outer.length], hKorpus, zFillet);
-      addRoundedRoofLoft(roofC, spec.rawOuter, spec.cornerRadii, zFillet, hTotal, rRoof, 6, 2);
-      if (details.roofPins) {
-        const holeRingsCW = [];
-        for (const pp of pins.list) {
-          const rc = [];
-          for (let k = 0; k < 12; k++) { const an = (2 * Math.PI * k) / 12; rc.push([pp.x + (pins.r + pins.clearR) * Math.cos(an), pp.y + (pins.r + pins.clearR) * Math.sin(an)]); }
-          const rcw = ensureCW(rc);
-          holeRingsCW.push(rcw);
-          const zSockR = hKorpus + pins.h + pins.clearH;
-          for (let k = 0; k < 12; k++) roofC.addVerticalWall(rcw[k], rcw[(k + 1) % 12], hKorpus, zSockR);
-          roofC.addHorizontalCap(rc, [], zSockR, false);
-        }
-        roofC.addHorizontalCap(outer, holeRingsCW, hKorpus, false);
-      } else {
-        roofC.addHorizontalCap(outer, [], hKorpus, false);
-      }
+      addRoundedRoofLoft(roofC, spec.rawOuter, spec.cornerRadii, zFillet, hTotal, rRoof, 6, 2, roofLegoOpts);
+      addRoofBottomWithJoints(roofC, outer, hKorpus, spec.dimsM.hRoof, spec, horniRimLegoPts);
       addOverhangs(roofC);
       addRoofBellsAndVents(roofC, roofM);
       const korpBare2 = mergeAll([korpC, korpM]);
@@ -1000,7 +1007,7 @@ export function buildTOSrubModel(spec) {
       if (eqSubs2.length) out.parts.equipment = { label: 'Výzbroj bojového patra', mesh: eqOnly2, qa: eqOnly2.verifyManifold(), submeshes: eqSubs2 };
       if (details.grassMound) {
         const grass = new MeshBuilder(1e-5);
-        addRoofGrassCap(grass, spec.rawOuter, spec.cornerRadii, hTotal, rRoof, 0.14, 0.24, 2, roofGrassCutouts());
+        addRoofGrassCap(grass, spec.rawOuter, spec.cornerRadii, hTotal, rRoof, 0.14, 0.24, 2, cuts, roofLegoOpts);
         out.parts.grass = { label: 'Terénní zához na stropnici (tráva)', mesh: grass, qa: grass.verifyManifold(), submeshes: [{ key: 'grass', color: MATERIAL_COLORS.grass, positionsMm: grass.toPositionArray(mmPerM) }] };
       }
       return out;
@@ -1063,6 +1070,8 @@ export function buildTOSrubModel(spec) {
       metal.addBox(doorX - doorOuterW / 2 + 0.04, yRearOut + 0.35, doorOuterSillZ + 0.03, doorX + doorOuterW / 2 - 0.04, yRearOut + 0.55, doorOuterSillZ + doorOuterH - 0.03);
     }
 
+    const cuts = roofGrassCutouts();
+    const roofLegoOpts = roofLegoOptsFor(cuts);
     // spodní kapka + razítko (zBase = úroveň terénu — zároveň uzavírá model)
     addGenericBottomStamp(concrete, outer, `TO Srub ${spec.odolnost}`, mmPerM, {
       centerX: (xLeftFlank + xRightFlank) / 2, centerY: -5.20, maxWidthM: Math.min(8.5, spec.dimsM.wBody * 0.55), maxHeightM: 2.20, zBase: zCut,
@@ -1070,7 +1079,7 @@ export function buildTOSrubModel(spec) {
     for (let i = 0; i < outer.length; i++) {
       addWallWithMultiOpenings(concrete, outer[i], outer[(i + 1) % outer.length], spec.dimsM.zCut, zWallTop, ops.get(i));
     }
-    addRoundedRoofLoft(concrete, spec.rawOuter, spec.cornerRadii, zWallTop, hTotal, rRoof, 6, 2);
+    addRoundedRoofLoft(concrete, spec.rawOuter, spec.cornerRadii, zWallTop, hTotal, rRoof, 6, 2, roofLegoOpts);
     addOverhangs(concrete);
     addDitches(concrete);
     addEntranceApron(concrete, metal);
@@ -1089,7 +1098,7 @@ export function buildTOSrubModel(spec) {
 
     if (details.grassMound) {
       const grass = new MeshBuilder(1e-5);
-      addRoofGrassCap(grass, spec.rawOuter, spec.cornerRadii, hTotal, rRoof, 0.14, 0.24, 2, roofGrassCutouts());
+      addRoofGrassCap(grass, spec.rawOuter, spec.cornerRadii, hTotal, rRoof, 0.14, 0.24, 2, cuts, roofLegoOpts);
       parts.grass = {
         label: 'Terénní zához na stropnici (tráva)',
         mesh: grass, qa: grass.verifyManifold(),
@@ -1163,8 +1172,8 @@ export function buildTOSrubModel(spec) {
     korpC.addHorizontalCap(ensureCCW(spec.roomPolyCCW), [stairHoleCW], zLowerTop - tSlabLow, false);
     addLegoFloorTop(korpC, ensureCCW(spec.roomPolyCCW), [stairHoleCW], zLowerTop, spec.opts.lego, spec.mmPerM);
     for (let k = 0; k < stairHoleCW.length; k++) korpC.addVerticalWall(stairHoleCW[k], stairHoleCW[(k + 1) % stairHoleCW.length], zLowerTop - tSlabLow, zLowerTop);
-    // korunní hrana stěn bojového patra
-    korpC.addHorizontalCap(outer, [holeRoom], hKorpus, true);
+    // korunní hrana stěn bojového patra (LEGO výstupky nebo 4 čepy pro stropnici)
+    const rimLegoPts = addKorpusTopRimWithJoints(korpC, outer, [holeRoom], hKorpus, spec.dimsM.hRoof, spec);
 
     // Internal combat-floor concrete partition walls separating firing chambers K & central corridor/stairwell!
     const partT = 0.40;
@@ -1195,10 +1204,6 @@ export function buildTOSrubModel(spec) {
 
     addDitches(korpC);
     addEntranceApron(korpC, korpM);
-
-    if (details.roofPins) {
-      for (const p of pins.list) korpC.addFrustum(p.x, p.y, pins.r, pins.r * 0.84, hKorpus - 0.02, hKorpus + pins.h, 12);
-    }
 
     // Interior heavy weapons, dispozice dle nákresů (SAS, SV/Ra/T, sklady) & fortress equipment
     const eqMetal = new MeshBuilder(1e-5);
@@ -1233,34 +1238,21 @@ export function buildTOSrubModel(spec) {
     addLowerEquipment(eqMetal, eqWood, eqCrew);
 
     // Removable roof slab with bells, cupolas & krakorce overhangs!
+    const cuts = roofGrassCutouts();
+    const roofLegoOpts = roofLegoOptsFor(cuts);
     const roofC = new MeshBuilder(1e-5);
     const roofM = new MeshBuilder(1e-5);
     const zFillet = hTotal - rRoof;
     for (let i = 0; i < outer.length; i++) roofC.addVerticalWall(outer[i], outer[(i + 1) % outer.length], hKorpus, zFillet);
-    addRoundedRoofLoft(roofC, spec.rawOuter, spec.cornerRadii, zFillet, hTotal, rRoof, 6, 2);
-    if (details.roofPins) {
-      const holeRingsCW = [];
-      const rHole = pins.r + pins.clearR;
-      const zSock = hKorpus + pins.h + pins.clearH;
-      for (const p of pins.list) {
-        const rc = [];
-        for (let k = 0; k < 12; k++) { const a = (2 * Math.PI * k) / 12; rc.push([p.x + rHole * Math.cos(a), p.y + rHole * Math.sin(a)]); }
-        const rcw = ensureCW(rc);
-        holeRingsCW.push(rcw);
-        for (let k = 0; k < 12; k++) roofC.addVerticalWall(rcw[k], rcw[(k + 1) % 12], hKorpus, zSock);
-        roofC.addHorizontalCap(rc, [], zSock, false);
-      }
-      roofC.addHorizontalCap(outer, holeRingsCW, hKorpus, false);
-    } else {
-      roofC.addHorizontalCap(outer, [], hKorpus, false);
-    }
+    addRoundedRoofLoft(roofC, spec.rawOuter, spec.cornerRadii, zFillet, hTotal, rRoof, 6, 2, roofLegoOpts);
+    addRoofBottomWithJoints(roofC, outer, hKorpus, spec.dimsM.hRoof, spec, rimLegoPts);
     addOverhangs(roofC);
     addRoofBellsAndVents(roofC, roofM);
 
     let roofGrass = null;
     if (details.grassMound) {
       roofGrass = new MeshBuilder(1e-5);
-      addRoofGrassCap(roofGrass, spec.rawOuter, spec.cornerRadii, hTotal, rRoof, 0.14, 0.24, 2, roofGrassCutouts());
+      addRoofGrassCap(roofGrass, spec.rawOuter, spec.cornerRadii, hTotal, rRoof, 0.14, 0.24, 2, cuts, roofLegoOpts);
     }
 
     const korpusBare = mergeAll([korpC, korpM]);
