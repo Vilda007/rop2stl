@@ -371,6 +371,41 @@ table.variants tr.hl td:first-child { border-left: 3px solid var(--accent); font
   margin-top: .7rem;
 }
 
+/* ---------- TO construction-in-progress alert banner ---------- */
+.to-wip-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin: 0 0 18px;
+  padding: 13px 16px;
+  border-radius: 12px;
+  background: rgba(217, 164, 65, 0.13);
+  border: 1px solid rgba(217, 164, 65, 0.55);
+  border-left: 4px solid var(--accent);
+  color: var(--text);
+  font-size: .92rem;
+  line-height: 1.45;
+}
+.to-wip-ico {
+  font-size: 1.35rem;
+  line-height: 1.1;
+  flex-shrink: 0;
+}
+.to-wip-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.to-wip-body strong {
+  color: #f3c86b;
+  font-size: .98rem;
+  letter-spacing: .01em;
+}
+.to-wip-body span {
+  color: var(--text-dim);
+  font-size: .85rem;
+}
+
 /* ---------- footer ---------- */
 .site-footer {
   border-top: 1px solid var(--line);

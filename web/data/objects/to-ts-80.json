@@ -1,0 +1,32 @@
+{
+  "id": "to-ts-80",
+  "category": "to",
+  "engine": "to-konkretni",
+  "preserveMetadata": true,
+  "defaults": { "toObject": "ts-80", "scaleDenom": 160 },
+  "hideSwitchers": ["toObject", "turretPos"],
+  "title": "TO — T-S 80 (Tvrz Stachelberg · minometná kopule G/JA)",
+  "subtitle": "Unikátní tvrzový objekt pro otočnou minometnou kopuli G/JA (2× 120 mm B-12) · IV. stupeň odolnosti",
+  "status": "ready",
+  "provenance": "Geometrie objektu a rozměry minometné kopule G/JA (předpancíř 470 mm, hmotnost 154,5 t, dvojče 120mm minometů B-12) vycházejí z docs/zdroje/stachelberg/t-s-80.md, půdorysu imgy/t-s-80-pudorys.jpg a data/to-dims.json.",
+  "desc": "Projektovaný tvrzový minometný objekt T-S 80 dělostřelecké tvrze Stachelberg (IV. stupeň odolnosti, stěny a strop 3,50 m) — jediný typ čs. pevnostního objektu vyzbrojený mohutnou otočnou pancéřovou kopulí G/JA (celková hmotnost 154,5 tuny, tloušťka předpancíře 470 mm) s dvojčetem 120mm pevnostních minometů vz. 38 (B-12) pro vykrývání hluchých prostorů v blízkém okolí tvrze. Na týlové části stropnice doplňuje obranu lehký zvon Zlk.",
+  "tags": [
+    "TO Tvrz",
+    "T-S 80",
+    "Minometná kopule G/JA",
+    "2× 120 mm B-12",
+    "Stachelberg · IV. st."
+  ],
+  "specs": [
+    { "k": "Zařazení", "v": "Dělostřelecká tvrz Stachelberg (unikátní minometný objekt)" },
+    { "k": "Odolnost ŘOP", "v": "IV. stupeň (čelo 3,50 m · strop 3,50 m · předpancíř 470 mm)" },
+    { "k": "Půdorys (reál)", "v": "20,40 × 14,40 m · 6,40 m nad terénem (+ kopule G/JA)" },
+    { "k": "Výzbroj & pancíře", "v": "Otočná kopule G/JA (154,5 t · 2× 120mm minomet B-12) · zvon Zlk" }
+  ],
+  "variants": [
+    { "code": "T-S 80", "wN": "20,4 × 14,4 × 6,4 m", "note": "Tvrzový objekt IV. st. s otočnou minometnou kopulí G/JA (2× 120 mm) a zvonem Zlk", "active": true }
+  ],
+  "links": [
+    { "label": "Tvrz Stachelberg — T-S 80", "url": "https://www.stachelberg.cz/", "desc": "Popis unikátního minometného objektu T-S 80" }
+  ]
+}

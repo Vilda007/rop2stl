@@ -1,0 +1,32 @@
+{
+  "id": "to-ts-77",
+  "category": "to",
+  "engine": "to-tvrz",
+  "preserveMetadata": true,
+  "defaults": { "tvrzObject": "del-srub", "scaleDenom": 160 },
+  "hideSwitchers": ["tvrzObject", "turretPos", "zvonMount"],
+  "title": "TO — T-S 77 (Tvrz Stachelberg · dělostřelecký srub)",
+  "subtitle": "Tvrzový dělostřelecký srub · IV. stupeň odolnosti (3,50 m) · 3× 10cm houfnice vz. 38 · 2× zvon AJ/N",
+  "status": "ready",
+  "provenance": "Rozměry a dispozice tvrzového dělostřeleckého srubu T-S 77 vycházejí z docs/zdroje/stachelberg/t-s-77.md, půdorysu imgy/t-s-77-pudorys.jpg a typové geometrie IV. st. odolnosti ŘOP.",
+  "desc": "Projektovaný hlavní dělostřelecký srub T-S 77 dělostřelecké tvrze Stachelberg (IV. stupeň odolnosti — čelní stěna i stropnice 3,50 m, kubatura přes 5 500 m³ betonu). Určený k boční přehradné palbě směrem na Trutnov a Libeč trojicí 10cm pevnostních houfnic vz. 38 (zbraň Y) s dostřelem 12 km, krytých souvislým železobetonovým krakorcem (+1,60 m), hlubokým diamantovým příkopem a dvěma stropními zvony AJ/N.",
+  "tags": [
+    "TO Tvrz",
+    "T-S 77",
+    "Dělostřelecký srub",
+    "3× 10cm houfnice vz. 38",
+    "Stachelberg · IV. st."
+  ],
+  "specs": [
+    { "k": "Zařazení", "v": "Dělostřelecká tvrz Stachelberg (hlavní dělostřelecký srub)" },
+    { "k": "Odolnost ŘOP", "v": "IV. stupeň (proti 420 mm · stěny a strop 3,50 m · ~5 500 m³)" },
+    { "k": "Půdorys (reál)", "v": "36,00 × 13,20 m · 7,90 m nad terénem" },
+    { "k": "Výzbroj & pancíře", "v": "3× 10cm houfnice vz. 38 (Y) · 2× zvon AJ/N · krakorec + příkop" }
+  ],
+  "variants": [
+    { "code": "T-S 77", "wN": "36,0 × 13,2 × 7,9 m", "note": "Tvrzový dělostřelecký srub IV. st. — 3× 10cm houfnice vz. 38, 2× zvon", "active": true }
+  ],
+  "links": [
+    { "label": "Tvrz Stachelberg — T-S 77", "url": "https://www.stachelberg.cz/", "desc": "Podrobnosti o dělostřeleckém srubu T-S 77 tvrze Stachelberg" }
+  ]
+}

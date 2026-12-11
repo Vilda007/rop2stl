@@ -1,0 +1,32 @@
+{
+  "id": "to-ts-73",
+  "category": "to",
+  "engine": "to-konkretni",
+  "preserveMetadata": true,
+  "defaults": { "toObject": "ts-73", "scaleDenom": 160 },
+  "hideSwitchers": ["toObject", "turretPos"],
+  "title": "TO — T-S 73 „Polom“ (Tvrz Stachelberg)",
+  "subtitle": "Největší pěchotní srub ČSR · IV. stupeň odolnosti · 31,0 × 15,3 m · 3 167 m³ betonu · 4 pancéřové prvky",
+  "status": "ready",
+  "provenance": "Geometrie 4-lalokového půdorysu, rozmístění 4 pancéřových prvků (2× Zlk, kopule K2k, zvon Zp) a pravostranné hlavní palby L1 vychází z docs/zdroje/stachelberg/t-s-73.md a půdorysu imgy/t-s-73-pudorys.jpg.",
+  "desc": "Tvrzový jednostranný pěchotní srub T-S 73 „Polom“ je jediný vybetonovaný povrchový objekt dělostřelecké tvrze Stachelberg a zároveň největší pěchotní srub v celém československém opevnění (3 167 m³ betonu, IV. stupeň odolnosti — čelní stěna i stropnice 3,50 m). Typická čtyřlaloková silueta nese na stropnici čtveřici pancéřových prvků (Zlk, kulometnou kopuli K2k pro dvojče TK, dělostřelecký pozorovací zvon Zp a druhý Zlk); hlavní palbu doprava vede 4cm protitankový kanón L1 a dvojče TK pod hlubokým krakorcem.",
+  "tags": [
+    "TO Tvrz",
+    "T-S 73 Polom",
+    "Stachelberg · IV. st.",
+    "3 167 m³ betonu",
+    "Zlk + K2k + Zp + Zlk"
+  ],
+  "specs": [
+    { "k": "Zařazení", "v": "Dělostřelecká tvrz Stachelberg (jediný vybetonovaný objekt · muzeum)" },
+    { "k": "Odolnost ŘOP", "v": "IV. stupeň (čelo 3,50 m · stropnice 3,50 m · 3 167 m³ betonu)" },
+    { "k": "Půdorys (reál)", "v": "31,00 × 15,30 m · 6,40 m nad terénem (+ 4 pancíře)" },
+    { "k": "Výzbroj & pancíře", "v": "L1 + TK vpravo · kopule K2k (2× TK) · děl. zvon Zp · 2× zvon Zlk" }
+  ],
+  "variants": [
+    { "code": "T-S 73", "wN": "31,0 × 15,3 × 6,4 m", "note": "Tvrzový pěchotní srub IV. st. — 4-lalokový půdorys, L1 vpravo, 4 pancéřové prvky", "active": true }
+  ],
+  "links": [
+    { "label": "Tvrz Stachelberg — T-S 73 Polom", "url": "https://www.stachelberg.cz/", "desc": "Oficiální stránky pevnostního muzea Stachelberg a objektu T-S 73" }
+  ]
+}

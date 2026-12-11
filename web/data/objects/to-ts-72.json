@@ -1,0 +1,33 @@
+{
+  "id": "to-ts-72",
+  "category": "to",
+  "engine": "to-konkretni",
+  "preserveMetadata": true,
+  "defaults": { "toObject": "ts-72", "turretPos": "vysunuta", "scaleDenom": 160 },
+  "hideSwitchers": ["toObject"],
+  "title": "TO — T-S 72 „Chlum“ (Tvrz Stachelberg)",
+  "subtitle": "Tvrzový pěchotní srub s otočnou kulometnou věží OR · IV. stupeň odolnosti · 22,6 × 18,0 m",
+  "status": "ready",
+  "provenance": "Geometrie a dispozice objektu vycházejí z podkladů v docs/zdroje/stachelberg/t-s-72.md a archivního půdorysu imgy/t-s-72-pudorys.jpg.",
+  "desc": "Projektovaný levokřídelní tvrzový pěchotní srub T-S 72 „Chlum“ tvrze Stachelberg v nejvyšší IV. třídě odolnosti (stěny i stropnice 3,50 m). Dominuje mu centrální otočná a výsuvná pancéřová kulometná věž OR pro 360° kruhovou palbu dvojčetem těžkých kulometů (přepínatelná ve vysunuté i zasunuté poloze), doplněná o pozorovací zvon Zp a lehký zvon Zlk a o levostrannou kasematní palbu L1 pod krakorcem.",
+  "tags": [
+    "TO Tvrz",
+    "T-S 72 Chlum",
+    "Stachelberg · IV. st.",
+    "Otočná věž OR (360°)",
+    "Zp + Zlk + L1"
+  ],
+  "specs": [
+    { "k": "Zařazení", "v": "Dělostřelecká tvrz Stachelberg (projektovaný tvrzový srub)" },
+    { "k": "Odolnost ŘOP", "v": "IV. stupeň (čelo 3,50 m · stropnice 3,50 m · pancíř 300 mm)" },
+    { "k": "Půdorys (reál)", "v": "22,60 × 18,00 m · 6,40 m nad terénem (+ věž OR)" },
+    { "k": "Výzbroj & pancíře", "v": "Otočná výsuvná kulometná věž OR · L1 vlevo · zvony Zp a Zlk" }
+  ],
+  "variants": [
+    { "code": "T-S 72 (vysunutá)", "wN": "22,6 × 18,0 × 6,4 m", "note": "Kulometná věž OR ve vysunuté palebné poloze", "active": true },
+    { "code": "T-S 72 (zasunutá)", "wN": "22,6 × 18,0 × 6,4 m", "note": "Kulometná věž OR zasunutá v ocelovém předpancíři" }
+  ],
+  "links": [
+    { "label": "Tvrz Stachelberg — přehled objektů", "url": "https://www.stachelberg.cz/", "desc": "Historický přehled a plán rozmístění tvrzových objektů T-S 71 až T-S 80a" }
+  ]
+}
