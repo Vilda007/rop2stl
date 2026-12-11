@@ -1,6 +1,6 @@
 // registry.js — Unified parametric engine registry for ŘOP2STL (LO vz. 37 A/B/C/D/E + Atypy + LO vz. 36 + TO Srub & Tvrze).
 import { computeA180Spec } from '../geometry/lo37-a.js?v=202612112100';
-import { buildA180Model } from '../mesh/a180-builder.js?v=202612112100';
+import { buildA180Model } from '../mesh/a180-builder.js?v=202612112300';
 import { renderPlanSVG, renderSection1SVG, renderSection2SVG } from '../drawings/svg-a180.js?v=202612110020';
 
 import {
@@ -11,17 +11,17 @@ import {
 import {
   LO37_B_SWITCHERS, computeLO37BSpec, buildLO37BModel,
   renderLO37BPlanSVG, renderLO37BSection1SVG, renderLO37BSection2SVG,
-} from './lo37-b.js?v=202612112100';
+} from './lo37-b.js?v=202612112300';
 
 import {
   LO37_D_SWITCHERS, computeLO37DSpec, buildLO37DModel,
   renderLO37DPlanSVG, renderLO37DSection1SVG, renderLO37DSection2SVG,
-} from './lo37-d.js?v=202612112100';
+} from './lo37-d.js?v=202612112300';
 
 import {
   LO37_E_SWITCHERS, computeLO37ESpec, buildLO37EModel,
   renderLO37EPlanSVG, renderLO37ESection1SVG, renderLO37ESection2SVG,
-} from './lo37-e.js?v=202612112100';
+} from './lo37-e.js?v=202612112300';
 
 import {
   LO36_SWITCHERS, computeLO36Spec, buildLO36Model,
@@ -31,7 +31,7 @@ import {
 import {
   LO37_ATYP_SWITCHERS, computeLO37AtypSpec, buildLO37AtypModel,
   renderLO37AtypPlanSVG, renderLO37AtypSection1SVG, renderLO37AtypSection2SVG,
-} from './lo37-atyp.js?v=202612112200';
+} from './lo37-atyp.js?v=202612112300';
 
 import {
   TO_SRUB_SWITCHERS, computeTOSrubSpec, buildTOSrubModel,
