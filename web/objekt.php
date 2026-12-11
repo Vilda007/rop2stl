@@ -300,9 +300,10 @@ $jUrl   = rop_json_str($ogUrl);
 
   <!-- ============ TECHNICKÉ VÝKRESY SVG ============ -->
   <section id="vykresy-section" class="panel drawings-panel">
-    <h2>Technické výkresy <span class="hint">— generované živě ze stejného modelu (čelo nahoře, řezy I–I' a II–II')</span></h2>
+    <h2>Technické výkresy <span class="hint">— generované živě ze stejného modelu (půdorysy obou pater, řezy I–I' a II–II')</span></h2>
     <div class="drawing-tabs">
-      <button type="button" data-drawtab="plan" class="active">Půdorys</button>
+      <button type="button" data-drawtab="plan" class="active">Půdorys horního patra</button>
+      <button type="button" data-drawtab="planlow" hidden>Dolní patro</button>
       <button type="button" data-drawtab="sec1">Podélný řez I–I'</button>
       <button type="button" data-drawtab="sec2">Příčný řez II–II'</button>
       <button type="button" data-drawtab="all">Všechny najednou</button>

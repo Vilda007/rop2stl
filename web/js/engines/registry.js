@@ -35,8 +35,8 @@ import {
 
 import {
   TO_SRUB_SWITCHERS, computeTOSrubSpec, buildTOSrubModel,
-  renderTOSrubPlanSVG, renderTOSrubSection1SVG, renderTOSrubSection2SVG,
-} from './to-srub.js?v=202612111425';
+  renderTOSrubPlanSVG, renderTOSrubPlanLowerSVG, renderTOSrubSection1SVG, renderTOSrubSection2SVG,
+} from './to-srub.js?v=202612111520';
 
 import {
   TO_TVRZ_SWITCHERS, computeTOTvrzSpec, buildTOTvrzModel,
@@ -118,6 +118,7 @@ export const ENGINE_REGISTRY = {
     computeSpec: computeTOSrubSpec,
     buildModel: buildTOSrubModel,
     renderPlan: renderTOSrubPlanSVG,
+    renderPlanLower: renderTOSrubPlanLowerSVG,
     renderSec1: renderTOSrubSection1SVG,
     renderSec2: renderTOSrubSection2SVG,
     switchers: TO_SRUB_SWITCHERS,
