@@ -11,6 +11,11 @@ import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer
 import { SCALE_PRESETS, DEFAULT_OPTIONS } from './geometry/lo37-a.js?v=202612120001';
 import { getEngine } from './engines/registry.js?v=202612120001';
 import { meshToBinarySTL, triggerDownload } from './mesh/stl-exporter.js?v=202612120001';
+import {
+  LEGALIZE_SCALES, LEGO_PALETTE, LEGO_BRICK_H,
+  buildLegoBrickTemplateMm, legalizeModel,
+  buildBrickPrintPlate, buildBrickPrintPlates, buildBrickLayerMesh, buildLegalizeZip,
+} from './mesh/legalize.js?v=202612120002';
 
 const STORAGE_KEY = 'rop2stl_custom_objects_v1';
 
@@ -456,6 +461,15 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
   let flipRoofForPrint = false;
   let currentBuild = null;
 
+  // "Legalizuj!" LEGO brickifier state (strictly 1:48 & 1:35!)
+  let legalizeActive = qp.get('legalizuj') === '1' && LEGALIZE_SCALES.includes(state.scaleDenom);
+  let legalizeKit = null;
+  let legalizeLayerMax = 999;
+  let legalizeExplodePct = qp.get('legalizuj') === '1' ? (Number(qp.get('explode')) || 0) : 0;
+  let legalizeDistinctColors = true;
+  const legoBrickGeomCache = new Map();
+  const legalizeGroup = new THREE.Group();
+
   // =====================================================================
   // THREE.JS 3D SCENE SETUP
   // =====================================================================
@@ -548,7 +562,7 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
 
   const meshGroup = new THREE.Group();
   const dimsGroup = new THREE.Group();
-  root.add(meshGroup, dimsGroup);
+  root.add(meshGroup, legalizeGroup, dimsGroup);
 
   let strechaObj = null;
   let horniPatroObj = null;
@@ -595,11 +609,245 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
       const ch = group.children[0];
       group.remove(ch);
       ch.traverse(o => {
-        if (o.geometry) o.geometry.dispose();
+        if (o.geometry && !(o.userData && o.userData.sharedGeom)) o.geometry.dispose();
         if (o.material) o.material.dispose();
         if (o.element && o.element.parentNode) o.element.parentNode.removeChild(o.element);
       });
     }
+  }
+
+  function getSharedBrickGeom(sx, sy) {
+    const key = `${sx}x${sy}`;
+    if (legoBrickGeomCache.has(key)) return legoBrickGeomCache.get(key);
+    const tpl = buildLegoBrickTemplateMm(sx, sy, LEGO_BRICK_H);
+    const pos = tpl.toPositionArray(1.0);
+    const geom = new THREE.BufferGeometry();
+    geom.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    geom.computeVertexNormals();
+    legoBrickGeomCache.set(key, geom);
+    return geom;
+  }
+
+  function applyLegalizeViewTransform() {
+    if (!legalizeActive || !legalizeKit) return;
+    const t = Math.max(0, Math.min(1, legalizeExplodePct / 100));
+    const maxZ = Math.max(1, legalizeKit.grid.nz - 1);
+    const activeLayer = legalizeLayerMax - 1;
+    const showAllLayers = legalizeLayerMax >= legalizeKit.grid.nz;
+
+    for (const ch of legalizeGroup.children) {
+      const b = ch.userData.brick;
+      if (!b) continue;
+      const vis = b.iz <= activeLayer;
+      ch.visible = vis;
+      if (!vis) continue;
+      // Radial XY expansion + clean vertical course separation on explode!
+      const radScale = t * 0.55;
+      const liftZ = b.iz * t * (LEGO_BRICK_H * 1.45);
+      const radialX = b.cxMm * radScale;
+      const radialY = b.cyMm * radScale;
+      ch.position.set(b.xMm + radialX, b.yMm + radialY, b.zMm + liftZ);
+
+      // Gently highlight the active top build layer when stepping through instructions
+      if (ch.material && ch.material.emissive) {
+        const isCurrentStep = !showAllLayers && b.iz === activeLayer;
+        ch.material.emissive.setHex(isCurrentStep ? 0x3b2c0c : 0x000000);
+        ch.material.emissiveIntensity = isCurrentStep ? 0.65 : 0;
+      }
+    }
+
+    const layerValEl = document.getElementById('leg-layer-val');
+    if (layerValEl) {
+      layerValEl.textContent = showAllLayers
+        ? `${legalizeLayerMax} / ${legalizeKit.grid.nz} (vše)`
+        : `${legalizeLayerMax} / ${legalizeKit.grid.nz}`;
+    }
+    const layerInfoEl = document.getElementById('leg-layer-info');
+    if (layerInfoEl) {
+      const lm = legalizeKit.layerBom[activeLayer];
+      const cnt = legalizeKit.layerCounts[activeLayer] || 0;
+      const pieces = lm
+        ? [...lm.keys()].sort((a, b) => {
+            const [aw, al] = a.split('x').map(Number), [bw, bl] = b.split('x').map(Number);
+            return (bw * bl) - (aw * al) || bl - al;
+          }).map(k => `${lm.get(k)}× ${k}`).join(', ')
+        : '';
+      layerInfoEl.textContent = `Vrstva ${legalizeLayerMax}: ${cnt} kostek${pieces ? ' — ' + pieces : ''}`;
+    }
+    const expValEl = document.getElementById('leg-explode-val');
+    if (expValEl) expValEl.textContent = `${Math.round(legalizeExplodePct)} %`;
+    const expBtn = document.getElementById('leg-explode-toggle');
+    if (expBtn) {
+      expBtn.textContent = legalizeExplodePct > 0 ? '🧲 Složit' : '💥 Rozstřel';
+      expBtn.classList.toggle('active', legalizeExplodePct > 0);
+    }
+    const dlLayerBtn = document.getElementById('dl-leg-layer');
+    if (dlLayerBtn) {
+      dlLayerBtn.textContent = `⬇ Stáhnout vrstvu ${legalizeLayerMax} STL (${legalizeKit.layerCounts[activeLayer] || 0} ks)`;
+    }
+  }
+
+  function rebuildLegalizeSceneAndUI() {
+    const allowed = LEGALIZE_SCALES.includes(state.scaleDenom);
+    if (!allowed) legalizeActive = false;
+
+    const btnLeg = document.getElementById('btn-legalize');
+    const panelLeg = document.getElementById('legalize-panel');
+    if (btnLeg) {
+      btnLeg.disabled = !allowed;
+      btnLeg.classList.toggle('active', legalizeActive);
+      btnLeg.title = allowed
+        ? 'Rozstřelit objekt na pravé LEGO kostky (8 × 8 × 9,6 mm) s návodem po vrstvách a exportem STL/ZIP'
+        : 'Dostupné pouze pro měřítka 1:48 a 1:35 (přepni měřítko v panelu vpravo)';
+    }
+
+    const roofBtns = document.getElementById('roof-view-controls');
+    const upperBtns = document.getElementById('upper-floor-controls');
+    const armorBtns = document.getElementById('armor-view-controls');
+    if (legalizeActive) {
+      if (roofBtns) roofBtns.style.display = 'none';
+      if (upperBtns) upperBtns.style.display = 'none';
+      if (armorBtns) armorBtns.style.display = 'none';
+    } else if (currentBuild) {
+      const s = currentBuild.spec, p = currentBuild.parts, isI = s.opts.mode === 'interior';
+      if (roofBtns) roofBtns.style.display = (isI && Boolean(p.strecha)) ? 'flex' : 'none';
+      if (upperBtns) upperBtns.style.display = (isI && Boolean(p.horniPatro)) ? 'flex' : 'none';
+      if (armorBtns) armorBtns.style.display = Boolean(p.pancir) ? 'flex' : 'none';
+    }
+
+    clearGroup(legalizeGroup);
+    if (!legalizeActive || !currentBuild) {
+      legalizeKit = null;
+      meshGroup.visible = true;
+      if (panelLeg) panelLeg.style.display = 'none';
+      return;
+    }
+
+    const { spec, parts } = currentBuild;
+    legalizeKit = legalizeModel(spec, parts);
+    if (!legalizeKit || !legalizeKit.totalBricks) {
+      legalizeActive = false;
+      meshGroup.visible = true;
+      if (panelLeg) panelLeg.style.display = 'none';
+      return;
+    }
+
+    meshGroup.visible = false;
+    if (panelLeg) panelLeg.style.display = '';
+
+    // Build 3D bricks sharing canonical BufferGeometries (fast 60 FPS explode & layer stepping!)
+    const baseColorTmp = new THREE.Color();
+    for (const b of legalizeKit.bricks) {
+      const geom = getSharedBrickGeom(b.sx, b.sy);
+      const pal = LEGO_PALETTE[b.mat] || LEGO_PALETTE.concrete;
+      baseColorTmp.setHex(pal.color);
+      if (legalizeDistinctColors) {
+        // Subtle deterministic luminance/hue jitter per brick so adjacent same-color bricks read cleanly!
+        const hash = ((b.id * 2654435761) >>> 0) % 1000;
+        const lShift = ((hash % 11) - 5) * 0.018;
+        const hShift = (((hash >> 4) % 7) - 3) * 0.004;
+        baseColorTmp.offsetHSL(hShift, 0, lShift);
+      }
+      const mat = new THREE.MeshStandardMaterial({
+        color: baseColorTmp.clone(),
+        roughness: b.mat === 'metal' ? 0.35 : 0.42, // glossy ABS plastic look!
+        metalness: b.mat === 'metal' ? 0.25 : 0.05,
+      });
+      const mesh = new THREE.Mesh(geom, mat);
+      mesh.userData = { sharedGeom: true, brick: b };
+      legalizeGroup.add(mesh);
+    }
+
+    // Configure layer slider
+    const nz = legalizeKit.grid.nz;
+    legalizeLayerMax = Math.max(1, Math.min(nz, legalizeLayerMax));
+    const lSlider = document.getElementById('leg-layer-slider');
+    if (lSlider) {
+      lSlider.min = '1';
+      lSlider.max = String(nz);
+      lSlider.value = String(legalizeLayerMax);
+    }
+    const eSlider = document.getElementById('leg-explode-slider');
+    if (eSlider) eSlider.value = String(legalizeExplodePct);
+
+    // Populate stats & BOM
+    const statsEl = document.getElementById('legalize-stats');
+    if (statsEl) {
+      statsEl.textContent = `${legalizeKit.totalBricks} kostek · ${legalizeKit.uniqueTypes.length} typů · mřížka ${legalizeKit.grid.nx}×${legalizeKit.grid.ny}×${nz} · kompatibilní s reálným LEGO`;
+    }
+    const bomEl = document.getElementById('legalize-bom');
+    if (bomEl) {
+      const sortK = (a, b) => {
+        const [aw, al] = a.split('x').map(Number), [bw, bl] = b.split('x').map(Number);
+        return (bw * bl) - (aw * al) || bl - al;
+      };
+      const rows = [];
+      for (const mKey of ['concrete', 'metal', 'grass']) {
+        const m = legalizeKit.bomByMat[mKey];
+        if (!m || !m.size) continue;
+        let sum = 0;
+        for (const v of m.values()) sum += v;
+        const pal = LEGO_PALETTE[mKey];
+        const hex = '#' + pal.color.toString(16).padStart(6, '0');
+        const chips = [...m.keys()].sort(sortK).map(tk =>
+          `<span class="legalize-bom-chip"><strong>${m.get(tk)}×</strong> ${tk}</span>`
+        ).join('');
+        rows.push(`<div class="legalize-bom-group"><span class="legalize-bom-mat"><i style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${hex}"></i>${esc(pal.name)} (${sum} ks):</span>${chips}</div>`);
+      }
+      bomEl.innerHTML = rows.join('');
+    }
+
+    // Wire Legalizuj STL & ZIP downloads
+    const dlBox = document.getElementById('legalize-downloads');
+    if (dlBox) {
+      const code = (spec.id || 'a-180').replace('-', '');
+      const tag = `${code}-${(spec.opts.provedeni || 'n').toLowerCase()}-1_${spec.scaleDenom}-legalizuj`;
+      const activeMats = ['concrete', 'metal', 'grass'].filter(k => legalizeKit.bomByMat[k] && legalizeKit.bomByMat[k].size);
+      dlBox.innerHTML = `
+        <button class="btn-primary btn-amber" id="dl-leg-zip">⬇ Kompletní LEGO stavebnice ZIP (desky + dílky + vrstvy + BOM návod)</button>
+        <button class="btn-primary" id="dl-leg-plate-all">⬇ Tisková deska STL — všechny kostky na Z=0 (${legalizeKit.totalBricks} ks)</button>
+        ${activeMats.length > 1 ? activeMats.map(mKey => {
+          const cnt = legalizeKit.bricks.filter(b => b.mat === mKey).length;
+          return `<button class="btn-secondary" data-leg-mat="${mKey}">⬇ Deska: ${esc(LEGO_PALETTE[mKey].name)} (${cnt} ks)</button>`;
+        }).join('') : ''}
+        <button class="btn-secondary" id="dl-leg-layer">⬇ Stáhnout vrstvu ${legalizeLayerMax} STL</button>
+      `;
+      document.getElementById('dl-leg-zip').onclick = () => {
+        const zipBytes = buildLegalizeZip(legalizeKit, tag);
+        triggerDownload(zipBytes, `${tag}-stavebnice.zip`, 'application/zip');
+        trackDl(spec, 'legalizuj-zip');
+      };
+      document.getElementById('dl-leg-plate-all').onclick = () => {
+        const plate = buildBrickPrintPlate(legalizeKit.bricks);
+        const stl = meshToBinarySTL(plate.mesh, 1.0, { headerText: `rop2stl legalizuj ${tag} plate-all (${plate.count} bricks)` });
+        triggerDownload(stl, `${tag}-deska-vse.stl`);
+        trackDl(spec, 'legalizuj-deska');
+      };
+      dlBox.querySelectorAll('[data-leg-mat]').forEach(btn => {
+        btn.onclick = () => {
+          const mKey = btn.dataset.legMat;
+          const sub = legalizeKit.bricks.filter(b => b.mat === mKey);
+          const plates = buildBrickPrintPlates(sub, { maxW: 205, maxD: 205 });
+          plates.forEach((p, idx) => {
+            const suf = plates.length > 1 ? `-p${idx + 1}` : '';
+            const stl = meshToBinarySTL(p.mesh, 1.0, { headerText: `rop2stl legalizuj ${tag} ${mKey}${suf}` });
+            triggerDownload(stl, `${tag}-deska-${LEGO_PALETTE[mKey].slug}${suf}.stl`);
+          });
+          trackDl(spec, `legalizuj-${LEGO_PALETTE[mKey].slug}`);
+        };
+      });
+      document.getElementById('dl-leg-layer').onclick = () => {
+        const iz = legalizeLayerMax - 1;
+        const layer = buildBrickLayerMesh(legalizeKit, iz);
+        if (!layer.count) return;
+        const n2 = String(legalizeLayerMax).padStart(2, '0');
+        const stl = meshToBinarySTL(layer.mesh, 1.0, { headerText: `rop2stl legalizuj ${tag} layer-${n2}` });
+        triggerDownload(stl, `${tag}-vrstva-${n2}.stl`);
+        trackDl(spec, `legalizuj-vrstva-${n2}`);
+      };
+    }
+
+    applyLegalizeViewTransform();
   }
 
   function setCameraPreset(preset) {
@@ -841,6 +1089,9 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
         }
       }
     }
+
+    // 5. Update "Legalizuj!" LEGO brickifier mode (strictly 1:48 & 1:35)
+    rebuildLegalizeSceneAndUI();
   }
 
   function updateQAAndDownloads(spec, parts) {
@@ -1259,6 +1510,72 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
       show3DDims = !show3DDims;
       applyDimsVisibility();
     };
+  }
+
+  // "Legalizuj!" toolbar & panel controls (only 1:48 & 1:35)
+  const legBtn = document.getElementById('btn-legalize');
+  if (legBtn) {
+    legBtn.onclick = () => {
+      if (!LEGALIZE_SCALES.includes(state.scaleDenom)) return;
+      legalizeActive = !legalizeActive;
+      if (legalizeActive) legalizeLayerMax = 999; // default to showing all layers
+      rebuildLegalizeSceneAndUI();
+    };
+  }
+  const legExitBtn = document.getElementById('btn-legalize-exit');
+  if (legExitBtn) {
+    legExitBtn.onclick = () => {
+      legalizeActive = false;
+      rebuildLegalizeSceneAndUI();
+    };
+  }
+  const legLayerSlider = document.getElementById('leg-layer-slider');
+  if (legLayerSlider) {
+    legLayerSlider.addEventListener('input', () => {
+      legalizeLayerMax = Math.max(1, Number(legLayerSlider.value) || 1);
+      applyLegalizeViewTransform();
+    });
+  }
+  const legPrevBtn = document.getElementById('leg-layer-prev');
+  if (legPrevBtn) {
+    legPrevBtn.onclick = () => {
+      if (!legalizeKit) return;
+      legalizeLayerMax = Math.max(1, legalizeLayerMax - 1);
+      if (legLayerSlider) legLayerSlider.value = String(legalizeLayerMax);
+      applyLegalizeViewTransform();
+    };
+  }
+  const legNextBtn = document.getElementById('leg-layer-next');
+  if (legNextBtn) {
+    legNextBtn.onclick = () => {
+      if (!legalizeKit) return;
+      legalizeLayerMax = Math.min(legalizeKit.grid.nz, legalizeLayerMax + 1);
+      if (legLayerSlider) legLayerSlider.value = String(legalizeLayerMax);
+      applyLegalizeViewTransform();
+    };
+  }
+  const legExplodeSlider = document.getElementById('leg-explode-slider');
+  if (legExplodeSlider) {
+    legExplodeSlider.addEventListener('input', () => {
+      legalizeExplodePct = Number(legExplodeSlider.value) || 0;
+      applyLegalizeViewTransform();
+    });
+  }
+  const legExplodeToggle = document.getElementById('leg-explode-toggle');
+  if (legExplodeToggle) {
+    legExplodeToggle.onclick = () => {
+      legalizeExplodePct = legalizeExplodePct > 0 ? 0 : 55;
+      if (legExplodeSlider) legExplodeSlider.value = String(legalizeExplodePct);
+      applyLegalizeViewTransform();
+    };
+  }
+  const legDistinctChk = document.getElementById('leg-distinct-colors');
+  if (legDistinctChk) {
+    legDistinctChk.checked = legalizeDistinctColors;
+    legDistinctChk.addEventListener('change', () => {
+      legalizeDistinctColors = legDistinctChk.checked;
+      rebuildLegalizeSceneAndUI();
+    });
   }
 
   // Detail & equipment checkboxes
