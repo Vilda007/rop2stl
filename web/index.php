@@ -4,28 +4,76 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ŘOP2STL — Katalog a 3D generátor pevnostních objektů</title>
-<meta name="description" content="Databáze pevnostních objektů meziválečného ČS opevnění (LO, TO, atypy) i dalších linií s technickými výkresy a online generátorem 3D STL modelů v libovolném měřítku.">
+<title>ŘOP2STL — Katalog a 3D generátor STL modelů československého opevnění</title>
+<meta name="description" content="Online generátor vodotěsných 3D STL modelů a technických výkresů SVG objektů ČS opevnění (řopíky LO vz. 37 typ A–E, LO vz. 36) v měřítkách N, TT, H0, 1:72, 1:35 i 1:X.">
+<meta name="keywords" content="ŘOP, řopík, LO vz. 37, LO vz. 36, lehké opevnění, československé opevnění, 3D tisk, STL modely, bunkr STL, H0 1:87, TT 1:120, N 1:160, 1:72, 1:35, A-180, A-160, A-120, A-140, A-200, A-220, typ B, typ C, typ D, typ E, železniční modelářství, technické výkresy SVG">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<meta name="author" content="ŘOP2STL · Klepeto">
+<meta name="language" content="cs">
+<link rel="canonical" href="https://klepeto.kuzelovi.cz/rop/">
+<link rel="sitemap" type="application/xml" title="Sitemap" href="https://klepeto.kuzelovi.cz/rop/sitemap.xml">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="cs_CZ">
 <meta property="og:site_name" content="ŘOP2STL">
 <meta property="og:url" content="https://klepeto.kuzelovi.cz/rop/">
-<meta property="og:title" content="ŘOP2STL — Katalog a 3D generátor pevnostních objektů">
-<meta property="og:description" content="Databáze objektů meziválečného ČS opevnění (LO vz. 36, LO vz. 37, TO) s technickými výkresy SVG a online generátorem vodotěsných 3D STL modelů v libovolném měřítku.">
+<meta property="og:title" content="ŘOP2STL — Katalog a 3D generátor STL modelů ČS opevnění">
+<meta property="og:description" content="Databáze objektů meziválečného ČS opevnění (LO vz. 37 typ A–E, LO vz. 36) s technickými výkresy SVG a online generátorem vodotěsných 3D STL modelů v libovolném měřítku.">
 <meta property="og:image" content="https://klepeto.kuzelovi.cz/rop/og-preview.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="ŘOP2STL — 3D model lehkého objektu LO vz. 37 A-180 s oddělávací střechou a interiérem">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="ŘOP2STL — Katalog a 3D generátor pevnostních objektů">
+<meta name="twitter:title" content="ŘOP2STL — Katalog a 3D generátor STL modelů ČS opevnění">
 <meta name="twitter:description" content="Online generátor vodotěsných 3D STL modelů a technických výkresů SVG objektů ČS opevnění v libovolném měřítku.">
 <meta name="twitter:image" content="https://klepeto.kuzelovi.cz/rop/og-preview.png">
+<meta name="twitter:image:alt" content="ŘOP2STL — 3D model lehkého objektu LO vz. 37 A-180 s oddělávací střechou a interiérem">
 <meta name="theme-color" content="#11151b">
 <link rel="stylesheet" href="style.css">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" href="favicon-32x32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="apple-touch-icon.png" sizes="180x180">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "name": "ŘOP2STL",
+      "url": "https://klepeto.kuzelovi.cz/rop/",
+      "inLanguage": "cs",
+      "description": "Databáze a online 3D STL generátor pevnostních objektů meziválečného československého opevnění (LO vz. 37 typ A–E, LO vz. 36) s technickými výkresy SVG."
+    },
+    {
+      "@type": "WebApplication",
+      "name": "ŘOP2STL — 3D STL generátor opevnění",
+      "url": "https://klepeto.kuzelovi.cz/rop/",
+      "applicationCategory": "DesignApplication",
+      "operatingSystem": "Web",
+      "inLanguage": "cs",
+      "isAccessibleForFree": true,
+      "image": "https://klepeto.kuzelovi.cz/rop/og-preview.png",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "CZK"
+      }
+    },
+    {
+      "@type": "ItemList",
+      "name": "Katalog pevnostních objektů ŘOP2STL",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "LO vz. 37 — typ A (A-120 až A-220, rovný i lomený)", "url": "https://klepeto.kuzelovi.cz/rop/objekt.php?id=a-180" },
+        { "@type": "ListItem", "position": 2, "name": "LO vz. 37 — typ B (B1 / B2 · B-80, B-90, B-100)", "url": "https://klepeto.kuzelovi.cz/rop/objekt.php?id=lo37-b" },
+        { "@type": "ListItem", "position": 3, "name": "LO vz. 37 — typ C (C1 / C2 · vlnitý plech i beton 22 cm)", "url": "https://klepeto.kuzelovi.cz/rop/objekt.php?id=lo37-c" },
+        { "@type": "ListItem", "position": 4, "name": "LO vz. 37 — typ D (D1 / D2 · N / Z)", "url": "https://klepeto.kuzelovi.cz/rop/objekt.php?id=lo37-d" },
+        { "@type": "ListItem", "position": 5, "name": "LO vz. 37 — typ E (EN / EZ)", "url": "https://klepeto.kuzelovi.cz/rop/objekt.php?id=lo37-e" },
+        { "@type": "ListItem", "position": 6, "name": "LO vz. 36 (typy A, B, C · třída I / II)", "url": "https://klepeto.kuzelovi.cz/rop/objekt.php?id=lo-vz-36" }
+      ]
+    }
+  ]
+}
+</script>
 </head>
 <body>
 <header class="site-header">
@@ -33,7 +81,7 @@
     <a href="index.php" class="brand">ŘOP<span>2STL</span></a>
     <nav class="main-nav">
       <a href="index.php" class="active">Databáze objektů</a>
-      <a href="objekt.php?id=a-180">Pilot A-180</a>
+      <a href="objekt.php?id=a-180">Typ A (A-120..220)</a>
       <a href="#o-katalogu">O projektu</a>
       <a href="https://github.com/Vilda007/rop2stl" target="_blank" rel="noopener">GitHub ↗</a>
     </nav>
@@ -46,7 +94,7 @@
     <h1>Generátor 3D modelů pevnostních objektů<br><em>pro modeláře v libovolném měřítku</em></h1>
     <p class="lead">Databáze objektů meziválečného československého opevnění (LO vz. 36, LO vz. 37, TO, atypy) s možností rozšiřování o další oblasti a éry. Ke každému objektu karta s technickými výkresy, odkazy a generátorem vodotěsných STL (exteriér i oddělávací střecha s interiérem).</p>
     <div class="hero-badges">
-      <span class="badge">Pilot: LO vz. 37 A-180 (N &amp; Z)</span>
+      <span class="badge">LO vz. 37 (A–E) &amp; LO vz. 36</span>
       <span class="badge badge-blue">N (1:160) · TT (1:120) · H0 (1:87) · 1:72 · volné 1:X</span>
       <span class="badge badge-dim">Exteriér / Oddělávací střecha + interiér</span>
     </div>
@@ -73,6 +121,16 @@
   </div>
 
   <div class="grid" id="catalog-grid"></div>
+  <noscript>
+    <ul>
+      <li><a href="objekt.php?id=a-180">LO vz. 37 — typ A (A-120 až A-220, N/Z, rovný i lomený ll/lp)</a></li>
+      <li><a href="objekt.php?id=lo37-b">LO vz. 37 — typ B (B1/B2 · B-80, B-90, B-100 · N/Z)</a></li>
+      <li><a href="objekt.php?id=lo37-c">LO vz. 37 — typ C (C1/C2 · obloukový vlnitý plech i betonová deska 22 cm)</a></li>
+      <li><a href="objekt.php?id=lo37-d">LO vz. 37 — typ D (D1/D2 · N/Z)</a></li>
+      <li><a href="objekt.php?id=lo37-e">LO vz. 37 — typ E (EN/EZ)</a></li>
+      <li><a href="objekt.php?id=lo-vz-36">LO vz. 36 (typy A, B, C · třída odolnosti I / II)</a></li>
+    </ul>
+  </noscript>
 </section>
 
 <section class="wrap" id="o-katalogu">

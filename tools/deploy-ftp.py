@@ -46,6 +46,8 @@ DEFAULT_WEB_FILES = [
     'index.php',
     'objekt.php',
     'preview-a180.html',
+    'robots.txt',
+    'sitemap.xml',
     'style.css',
     'favicon.svg',
     'favicon.ico',
