@@ -331,6 +331,7 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
   if (qp.get('scale')) state.scaleDenom = Math.max(5, Number(qp.get('scale')) || 87);
   if (qp.get('prov') === 'Z') state.provedeni = 'Z';
   if (qp.get('mode') === 'exterior') state.mode = 'exterior';
+  state.lego = qp.get('lego') === '1'; // LEGO podlahy (studs pro mini figurky)
   const slopeParam = (qp.get('slope') || '').toLowerCase();
   state.slopeMode = (slopeParam === 'll' || slopeParam === 'lomeny_levy')
     ? 'lomeny_levy'
@@ -1065,7 +1066,8 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
   }
   bindCheck('det-grass',     () => state.details.grassMound,     v => { state.details.grassMound = v; });
   bindCheck('det-mound',     () => state.details.earthMound,      v => { state.details.earthMound = v; });   // issue #1
-  bindCheck('det-minwall',   () => state.minWallProtect,         v => { state.minWallProtect = v; });
+  bindCheck('lego-studs', () => state.lego, v => { state.lego = v; });
+    bindCheck('det-minwall',   () => state.minWallProtect,         v => { state.minWallProtect = v; });
 
   bindCheck('eq-tables',     () => state.equipment.tables,       v => { state.equipment.tables = v; });
   bindCheck('eq-ventilator', () => state.equipment.ventilator,   v => { state.equipment.ventilator = v; });

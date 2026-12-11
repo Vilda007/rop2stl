@@ -5,7 +5,7 @@
 //   - Typ A: 2 angled frontal embrasures (±28°), Typ B: 3 embrasures (1 frontal + 2 angled ±42°), Typ C: 1 frontal embrasure.
 //   - Stupeň I (walls 50/40 cm, roof 60 cm) | Stupeň II (walls 60/50 cm, roof 80 cm).
 
-import { MeshBuilder, ensureCCW, ensureCW } from '../geometry/polygon-ops.js';
+import { MeshBuilder, ensureCCW, ensureCW, addLegoFloorTop } from '../geometry/polygon-ops.js';
 import {
   MATERIAL_COLORS, mergeAll, findSegmentContaining, openingRingOnSegment, centeredRectRing,
   insetPolygonCCW, roundPolygonCorners, addSteppedEmbrasureInsert, addRoofGrassCap,
@@ -54,6 +54,7 @@ export function computeLO36Spec(userOpts = {}) {
     crew: false,
     ...(userOpts.equipment || {}),
   };
+  if (userOpts.lego) for (const k of Object.keys(equipment)) equipment[k] = false; // LEGO studs: vybavení na podlaze kolizní // LEGO studs: vybavení na podlaze se vypouští (kolizní)
 
   // Authentic LO vz. 36 wall & roof thicknesses (Stupeň I vs Stupeň II)
   const tFront = isII ? 0.60 : 0.50;
@@ -204,7 +205,7 @@ export function computeLO36Spec(userOpts = {}) {
     engine: 'lo36',
     name: `LO vz. 36 — typ ${vz36Type} (Stupeň ${grade})`,
     vz36Type, grade, isII, scaleDenom, mmPerM,
-    opts: { mode, scaleDenom, provedeni: grade, vz36Type, grade, details, equipment },
+    opts: { mode, scaleDenom, provedeni: grade, vz36Type, grade, details, equipment, lego: !!userOpts.lego },
     dimsM: {
       wEars: wBody, wBody, wInt, dTotal, dInt,
       tFront, tSide, tRear, hFloor, hInt, hRoof, hKorpus, hTotal, rRoof,
@@ -363,7 +364,7 @@ export function buildLO36Model(spec) {
     }
 
     addGenericBottomStamp(korpC, outer, stampLabel, mmPerM, { centerX: 0, centerY: yRearOut * 0.55, maxWidthM: spec.dimsM.wBody * 0.65, maxHeightM: 0.95 });
-    korpC.addHorizontalCap(ensureCCW(spec.roomPolyCCW), [], hFloor, true);
+    addLegoFloorTop(korpC, ensureCCW(spec.roomPolyCCW), [], hFloor, spec.opts.lego);
     korpC.addHorizontalCap(outer, [holeRoom], hKorpus, true);
     for (let i = 0; i < outer.length; i++) korpC.addVerticalWallWithOpenings(outer[i], outer[(i + 1) % outer.length], 0, hKorpus, outerOps.get(i));
     for (let i = 0; i < holeRoom.length; i++) korpC.addVerticalWallWithOpenings(holeRoom[i], holeRoom[(i + 1) % holeRoom.length], hFloor, hKorpus, roomOps.get(i));

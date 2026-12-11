@@ -4,7 +4,7 @@
 //   - B2 = flanking embrasure & ear on LEFT (-X), direct frontal embrasure on RIGHT (+X).
 //   - B1 = exact X-mirror: flanking embrasure & ear on RIGHT (+X), direct frontal embrasure on LEFT (-X).
 
-import { MeshBuilder, ensureCCW, ensureCW } from '../geometry/polygon-ops.js';
+import { MeshBuilder, ensureCCW, ensureCW, addLegoFloorTop } from '../geometry/polygon-ops.js';
 import {
   MATERIAL_COLORS, mergeAll, findSegmentContaining, openingRingOnSegment, centeredRectRing,
   roundPolygonCorners, addSteppedEmbrasureInsert, addRoundedRoofLoft, addRoofGrassCap,
@@ -80,6 +80,7 @@ export function computeLO37BSpec(userOpts = {}) {
     crew: false,
     ...(userOpts.equipment || {}),
   };
+  if (userOpts.lego) for (const k of Object.keys(equipment)) equipment[k] = false; // LEGO studs: vybavení na podlaze kolizní
 
   // Exact Denkschrift 1941 dimensions (lo37-typ-b.jpg)
   const tFront = isZ ? 1.15 : 0.80;      // ear / flanking side front thickness
@@ -248,7 +249,7 @@ export function computeLO37BSpec(userOpts = {}) {
     engine: 'lo37-b',
     name: `LO vz. 37 — typ ${side}-${bAngle} (${isZ ? 'Z' : 'N'})`,
     side, bAngle, isZ, mirrored, scaleDenom, mmPerM,
-    opts: { mode, scaleDenom, provedeni: isZ ? 'Z' : 'N', side, bAngle, details, equipment },
+    opts: { mode, scaleDenom, provedeni: isZ ? 'Z' : 'N', side, bAngle, details, equipment, lego: !!userOpts.lego },
     dimsM: {
       wEars, wBody, wInt, dTotal, dInt,
       tFront, tFrontDir, tSide: tFlankSide, tDirectSide, tRear,
@@ -451,8 +452,8 @@ export function buildLO37BModel(spec) {
     }
 
     if (!mirrored) addGenericBottomStamp(korpC, outer, stampLabel, mmPerM, { centerX: 0.45, centerY: -1.65, maxWidthM: 3.4, maxHeightM: 1.25 });
-    korpC.addHorizontalCap(ensureCCW(spec.roomPolyB2), [], hFloor, true);
-    korpC.addHorizontalCap(ensureCCW(spec.vestPolyB2), [], hFloor, true);
+    addLegoFloorTop(korpC, ensureCCW(spec.roomPolyB2), [], hFloor, spec.opts.lego);
+    addLegoFloorTop(korpC, ensureCCW(spec.vestPolyB2), [], hFloor, spec.opts.lego);
     korpC.addHorizontalCap(outer, [holeRoom, holeVest], hKorpus, true);
     for (let i = 0; i < outer.length; i++) korpC.addVerticalWallWithOpenings(outer[i], outer[(i + 1) % outer.length], 0, hKorpus, outerOps.get(i));
     for (let i = 0; i < holeRoom.length; i++) korpC.addVerticalWallWithOpenings(holeRoom[i], holeRoom[(i + 1) % holeRoom.length], hFloor, hKorpus, roomOps.get(i));

@@ -6,7 +6,7 @@
 //   4. vchodovy  — Vchodový objekt dělostřelecké tvrze (typ Bouda K-S 22a Krok, vjezd 3,7 m + překladiště)
 // Primary sources: data/to-dims.json, data/to-prehled.json, data/sources/plany/srub-bouda-krok.jpg
 
-import { MeshBuilder, ensureCCW, ensureCW } from '../geometry/polygon-ops.js';
+import { MeshBuilder, ensureCCW, ensureCW, addLegoFloorTop } from '../geometry/polygon-ops.js';
 import {
   MATERIAL_COLORS, mergeAll, findSegmentContaining, openingRingOnSegment, centeredRectRing,
   roundPolygonCorners, addSteppedEmbrasureInsert, addRoundedRoofLoft,
@@ -211,6 +211,7 @@ export function computeTOTvrzSpec(rawOpts = {}) {
     crew: true,
     ...(rawOpts.equipment || {}),
   };
+  if (rawOpts.lego) for (const k of Object.keys(equipment)) equipment[k] = false; // LEGO studs: vybavení kolizní
 
   // --- Branch 1: Samostatný pancéřový zvon AJ/N ---
   if (tvrzObject === 'zvon') {
@@ -229,7 +230,7 @@ export function computeTOTvrzSpec(rawOpts = {}) {
       tvrzObject, zvonMount, isEmbedded,
       name: isEmbedded ? 'TO — Pancéřový zvon AJ/N v betonovém límci' : 'TO — Samostatný pancéřový zvon AJ/N (ocelový odlitek)',
       scaleDenom, mmPerM,
-      opts: { mode, scaleDenom, tvrzObject, zvonMount, provedeni: 'IV', details, equipment },
+      opts: { mode, scaleDenom, tvrzObject, zvonMount, provedeni: 'IV', details, equipment, lego: !!rawOpts.lego },
       dimsM: {
         wEars: wBody, wBody, wInt: rInner * 2, dTotal, dInt: rInner * 2,
         tFront: 0.30, tSide: 0.30, tRear: 0.30, hFloor, hInt: 1.90, hRoof: hExposed, hKorpus: hFloor, hTotal, rRoof: 0.20,
@@ -301,7 +302,7 @@ export function computeTOTvrzSpec(rawOpts = {}) {
       tvrzObject, turretPos, isRaised,
       name: `TO — Dělostřelecká otočná věž RO (${isRaised ? 'vysunutá' : 'zasunutá'} · odolnost IV)`,
       scaleDenom, mmPerM,
-      opts: { mode, scaleDenom, tvrzObject, turretPos, provedeni: 'IV', details, equipment },
+      opts: { mode, scaleDenom, tvrzObject, turretPos, provedeni: 'IV', details, equipment, lego: !!rawOpts.lego },
       dimsM: {
         wEars: wBody, wBody, wInt: rWell * 2, dTotal, dInt: rWell * 2,
         tFront: tWall, tSide: tWall, tRear: tWall, hFloor, hInt, hRoof, hKorpus, hTotal, rRoof,
@@ -408,7 +409,7 @@ export function computeTOTvrzSpec(rawOpts = {}) {
       tvrzObject,
       name: 'TO — Tvrzový dělostřelecký srub (3× 10cm houfnice · odolnost IV)',
       scaleDenom, mmPerM,
-      opts: { mode, scaleDenom, tvrzObject, provedeni: 'IV', details, equipment },
+      opts: { mode, scaleDenom, tvrzObject, provedeni: 'IV', details, equipment, lego: !!rawOpts.lego },
       dimsM: {
         wEars: wBody, wBody, wInt: xInR - xInL, dTotal, dInt: yInF - yInR,
         tFront, tSide: tFire, tRear, hFloor, hInt, hRoof, hKorpus, hTotal, rRoof,
@@ -510,7 +511,7 @@ export function computeTOTvrzSpec(rawOpts = {}) {
     tvrzObject,
     name: 'TO — Vchodový objekt dělostřelecké tvrze (K-S 22a Krok)',
     scaleDenom, mmPerM,
-    opts: { mode, scaleDenom, tvrzObject, provedeni: 'IV', details, equipment },
+    opts: { mode, scaleDenom, tvrzObject, provedeni: 'IV', details, equipment, lego: !!rawOpts.lego },
     dimsM: {
       wEars: wBody, wBody, wInt: xInR - xInL, dTotal, dInt: yInF - yInR,
       tFront, tSide, tRear, hFloor, hInt, hRoof, hKorpus, hTotal, rRoof,
@@ -704,7 +705,7 @@ function buildVezROModel(spec) {
     addGenericBottomStamp(korpC, outer, `TO Vez RO IV`, mmPerM, {
       centerX: 0, centerY: wellY, maxWidthM: 6.5, maxHeightM: 2.2,
     });
-    korpC.addHorizontalCap(ensureCCW(spec.roomPolyCCW), [], hFloor, true);
+    addLegoFloorTop(korpC, ensureCCW(spec.roomPolyCCW), [], hFloor, spec.opts.lego);
     korpC.addHorizontalCap(outer, [holeRoom], hKorpus, true);
     for (let i = 0; i < outer.length; i++) korpC.addVerticalWall(outer[i], outer[(i + 1) % outer.length], 0, hKorpus);
     for (let i = 0; i < holeRoom.length; i++) korpC.addVerticalWall(holeRoom[i], holeRoom[(i + 1) % holeRoom.length], hFloor, hKorpus);
@@ -901,7 +902,7 @@ function buildDelSrubModel(spec) {
     addGenericBottomStamp(korpC, outer, `TO Del. srub IV`, mmPerM, {
       centerX: 0, centerY: -6.60, maxWidthM: 12.0, maxHeightM: 2.5,
     });
-    korpC.addHorizontalCap(ensureCCW(spec.roomPolyCCW), [], hFloor, true);
+    addLegoFloorTop(korpC, ensureCCW(spec.roomPolyCCW), [], hFloor, spec.opts.lego);
     korpC.addHorizontalCap(outer, [holeRoom], hKorpus, true);
     for (let i = 0; i < outer.length; i++) addWallWithMultiOpenings(korpC, outer[i], outer[(i + 1) % outer.length], 0, hKorpus, outerOps.get(i));
     for (let i = 0; i < holeRoom.length; i++) addWallWithMultiOpenings(korpC, holeRoom[i], holeRoom[(i + 1) % holeRoom.length], hFloor, hKorpus, roomOps.get(i));
@@ -1126,7 +1127,7 @@ function buildVchodovyModel(spec) {
     addGenericBottomStamp(korpC, outer, `TO Vchodovy IV`, mmPerM, {
       centerX: 0, centerY: -6.80, maxWidthM: 9.0, maxHeightM: 2.2,
     });
-    korpC.addHorizontalCap(ensureCCW(spec.roomPolyCCW), [], hFloor, true);
+    addLegoFloorTop(korpC, ensureCCW(spec.roomPolyCCW), [], hFloor, spec.opts.lego);
     korpC.addHorizontalCap(outer, [holeRoom], hKorpus, true);
     for (let i = 0; i < outer.length; i++) addWallWithMultiOpenings(korpC, outer[i], outer[(i + 1) % outer.length], 0, hKorpus, outerOps.get(i));
     for (let i = 0; i < holeRoom.length; i++) addWallWithMultiOpenings(korpC, holeRoom[i], holeRoom[(i + 1) % holeRoom.length], hFloor, hKorpus, roomOps.get(i));

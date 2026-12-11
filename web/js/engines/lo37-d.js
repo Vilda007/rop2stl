@@ -5,7 +5,7 @@
 //     full baffled entrance vestibule (0.65 m R238 + R241A + R239), R244 ventilator, R246 periscope.
 //   - D1 (shield bevel left) / D2 (exact X-mirror, shield bevel right) × N / Z.
 
-import { MeshBuilder, ensureCCW, ensureCW } from '../geometry/polygon-ops.js';
+import { MeshBuilder, ensureCCW, ensureCW, addLegoFloorTop } from '../geometry/polygon-ops.js';
 import {
   MATERIAL_COLORS, mergeAll, findSegmentContaining, openingRingOnSegment, centeredRectRing,
   roundPolygonCorners, addSteppedEmbrasureInsert, addRoundedRoofLoft, addRoofGrassCap,
@@ -67,6 +67,7 @@ export function computeLO37DSpec(userOpts = {}) {
     crew: false,
     ...(userOpts.equipment || {}),
   };
+  if (userOpts.lego) for (const k of Object.keys(equipment)) equipment[k] = false; // LEGO studs: vybavení na podlaze kolizní
 
   // Exact Denkschrift 1941 dimensions (lo37-typ-c-d.jpg bottom drawing)
   const tFront = isZ ? 0.80 : 0.60;   // wall with 60° R245 embrasure
@@ -184,7 +185,7 @@ export function computeLO37DSpec(userOpts = {}) {
     engine: 'lo37-d',
     name: `LO vz. 37 — typ ${side} (${isZ ? 'Z' : 'N'})`,
     side, isZ, mirrored, scaleDenom, mmPerM,
-    opts: { mode, scaleDenom, provedeni: isZ ? 'Z' : 'N', side, details, equipment },
+    opts: { mode, scaleDenom, provedeni: isZ ? 'Z' : 'N', side, details, equipment, lego: !!userOpts.lego },
     dimsM: {
       wEars: wBody, wBody, wInt, dTotal, dInt,
       tFront, tSide: tSideL, tSideR, tRear,
@@ -375,8 +376,8 @@ export function buildLO37DModel(spec) {
     }
 
     if (!mirrored) addGenericBottomStamp(korpC, outer, stampLabel, mmPerM, { centerX: 0.25, centerY: -2.0, maxWidthM: 3.1, maxHeightM: 1.2 });
-    korpC.addHorizontalCap(ensureCCW(spec.roomPolyD1), [], hFloor, true);
-    korpC.addHorizontalCap(ensureCCW(spec.vestPolyD1), [], hFloor, true);
+    addLegoFloorTop(korpC, ensureCCW(spec.roomPolyD1), [], hFloor, spec.opts.lego);
+    addLegoFloorTop(korpC, ensureCCW(spec.vestPolyD1), [], hFloor, spec.opts.lego);
     korpC.addHorizontalCap(outer, [holeRoom, holeVest], hKorpus, true);
     for (let i = 0; i < outer.length; i++) korpC.addVerticalWallWithOpenings(outer[i], outer[(i + 1) % outer.length], 0, hKorpus, outerOps.get(i));
     for (let i = 0; i < holeRoom.length; i++) korpC.addVerticalWallWithOpenings(holeRoom[i], holeRoom[(i + 1) % holeRoom.length], hFloor, hKorpus, roomOps.get(i));

@@ -5,7 +5,7 @@
 //   - [ROPIKY.NET / ZVV Brno] Dvoupatrový (podsklepený) atyp A-180 do strmých svahů (horní bojové patro + suterén se vstupem)
 //   - [KST / ROPIKY.NET] Atypická velitelská pozorovatelna LO (pětiboký objekt se 3 pozorovacími průzory 180° + 2× R246)
 
-import { MeshBuilder, ensureCCW, ensureCW } from '../geometry/polygon-ops.js';
+import { MeshBuilder, ensureCCW, ensureCW, addLegoFloorTop } from '../geometry/polygon-ops.js';
 import { computeA180Spec } from '../geometry/lo37-a.js?v=202612110020';
 import { buildA180Model } from '../mesh/a180-builder.js?v=202612110020';
 import { renderPlanSVG as renderA180PlanSVG, renderSection1SVG as renderA180Sec1SVG, renderSection2SVG as renderA180Sec2SVG } from '../drawings/svg-a180.js?v=202612110020';
@@ -94,6 +94,7 @@ export function computeLO37AtypSpec(userOpts = {}) {
     crew: false,
     ...(userOpts.equipment || {}),
   };
+  if (userOpts.lego) for (const k of Object.keys(equipment)) equipment[k] = false; // LEGO studs: vybavení na podlaze kolizní
 
   // --- Branch 1: A-180 šikmý (10 % sklon dle KST čj. 30.984/1937) ---
   if (atypType === 'A-sikmy') {
@@ -262,7 +263,7 @@ export function computeLO37AtypSpec(userOpts = {}) {
       atypType,
       name: 'LO vz. 37 — půlkruhový atyp C-180 (Vranov)',
       scaleDenom, mmPerM,
-      opts: { mode, scaleDenom, provedeni: 'N', atypType, details, equipment },
+      opts: { mode, scaleDenom, provedeni: 'N', atypType, details, equipment, lego: !!userOpts.lego },
       dimsM: {
         wEars: wBody, wBody, wInt, dTotal, dBody, dInt,
         tFront, tSide, tRear, hFloor, hInt, hRoof, hKorpus, hTotal, rRoof,
@@ -382,7 +383,7 @@ export function computeLO37AtypSpec(userOpts = {}) {
     atypType,
     name: 'LO vz. 37 — atypická velitelská pozorovatelna (3 průzory)',
     scaleDenom, mmPerM,
-    opts: { mode, scaleDenom, provedeni: 'N', atypType, details, equipment },
+    opts: { mode, scaleDenom, provedeni: 'N', atypType, details, equipment, lego: !!userOpts.lego },
     dimsM: {
       wEars: wBody, wBody, wInt: 2 * halfWIn, dTotal, dBody, dInt,
       tFront, tSide, tRear, hFloor, hInt, hRoof, hKorpus, hTotal, rRoof,
@@ -556,7 +557,7 @@ function buildCompactAtypModel(spec) {
     addGenericBottomStamp(korpC, outer, `LO vz. 37 — ${atypType}`, mmPerM, {
       centerX: 0, centerY: atypType === 'C-180' ? -1.85 : -1.65, maxWidthM: 2.60, maxHeightM: 1.05,
     });
-    korpC.addHorizontalCap(ensureCCW(spec.roomPolyCCW), [], hFloor, true);
+    addLegoFloorTop(korpC, ensureCCW(spec.roomPolyCCW), [], hFloor, spec.opts.lego);
     korpC.addHorizontalCap(outer, [holeRoom], hKorpus, true);
     for (let i = 0; i < outer.length; i++) korpC.addVerticalWallWithOpenings(outer[i], outer[(i + 1) % outer.length], 0, hKorpus, outerOps.get(i));
     for (let i = 0; i < holeRoom.length; i++) korpC.addVerticalWallWithOpenings(holeRoom[i], holeRoom[(i + 1) % holeRoom.length], hFloor, hKorpus, roomOps.get(i));
