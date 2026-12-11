@@ -159,7 +159,7 @@ if ($act === 'v' || $act === 'd') {
         $n = isset($st['views'][$obj]) ? (int)$st['views'][$obj] : 0;
     } else {
         $piece = clampKey(empty($_GET['piece']) ? 'x' : strval($_GET['piece']), '[a-z0-9_-]{1,24}', 'x');
-        $cfg = clampKey(empty($_GET['cfg']) ? 'x' : strval($_GET['cfg']), '[a-z0-9|=\-._:]{0,160}', 'x');
+        $cfg = clampKey(empty($_GET['cfg']) ? 'x' : strval($_GET['cfg']), '[A-Za-z0-9|=\-._:]{0,160}', 'x');
         $key = $obj . '|' . $piece . '|' . $cfg;
         if ($key !== 'x|x|x') {
             $mkey = storeKey('d', $visitKey, $key);
