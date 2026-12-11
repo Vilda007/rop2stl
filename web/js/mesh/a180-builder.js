@@ -12,7 +12,7 @@
 //   - Timber lining (výdřeva) on ALL interior walls + ceiling underside
 //   - Detailed TK vz. 37 on lafeta vz. 37 + finely sculpted, collision-free 1938 ČS soldiers (přilba vz. 32)
 
-import { MeshBuilder, ensureCCW, ensureCW } from '../geometry/polygon-ops.js';
+import { MeshBuilder, ensureCCW, ensureCW, addLegoFloorTop } from '../geometry/polygon-ops.js';
 import { addBottomCapWithStamp } from '../geometry/bottom-stamp.js';
 
 function addA180BottomStamp(concrete, outer, spec) {
@@ -902,7 +902,7 @@ export function addCzechSoldier1938(crewMb, x, y, facingAngle, hFloor, pose = 'g
  * Add ALL interior wall timber plank lining (`výdřeva`) cleanly skipping openings!
  */
 function addWallTimberLining(woodLiningMb, spec) {
-  if (!spec.opts.equipment.lining) return;
+  if (!spec.opts.equipment.lining || spec.opts.lego) return; // LEGO studs: výdřeva u stěn kolizní
   const { hFloor, hInt, yEmbrAxis, zEmbrAxis, doorInnerW, doorInnerH, doorInnerSillZ } = spec.dimsM;
   const { halfWInt, yFrontIn, yRearIn, yVestFront, yBaffleFront, vestHalfW, pierHalfW } = spec.coords;
   const { embrasure, entrEmbr, grenadeChute, exhaustVents } = spec;
@@ -1015,7 +1015,7 @@ function addWallTimberLining(woodLiningMb, spec) {
 }
 
 function addCeilingTimberLining(woodLiningMb, spec) {
-  if (!spec.opts.equipment.lining) return;
+  if (!spec.opts.equipment.lining || spec.opts.lego) return; // LEGO studs: výdřeva u stěn kolizní
   const { hKorpus } = spec.dimsM;
   const { halfWInt, yFrontIn, yRearIn, yVestFront, yBaffleFront, yWingFront, pierHalfW, r239RoomX, nicheHalfW } = spec.coords;
   const plankT = Math.max(0.036, 0.55 / spec.mmPerM);
@@ -1089,7 +1089,7 @@ export function buildInteriorEquipmentGroups(spec) {
   const crew = new MeshBuilder(1e-5);
   const crewParts = [];
 
-  const eq = spec.opts.equipment;
+  const eq = spec.opts.lego ? {} : spec.opts.equipment; // LEGO studs: vybavení na podlaze kolizní
   const { hFloor, yEmbrAxis } = spec.dimsM;
   const { halfWInt, yFrontIn, yRearIn, yBaffleFront, pierHalfW } = spec.coords;
   const sl = spec.variant && spec.variant.slope;
@@ -1630,8 +1630,8 @@ export function buildKorpusGroups(spec) {
 
   // Main concrete shell (bottom cap at z = 0 with 0.5 mm Arial Black negative deboss stamp)
   addA180BottomStamp(concrete, outer, spec);
-  concrete.addHorizontalCap(ensureCCW(spec.roomPolyCCW), [], hFloor, true);
-  concrete.addHorizontalCap(ensureCCW(spec.vestibulePolyCCW), [], hFloor, true);
+  addLegoFloorTop(concrete, ensureCCW(spec.roomPolyCCW), [], hFloor, spec.opts.lego);
+  addLegoFloorTop(concrete, ensureCCW(spec.vestibulePolyCCW), [], hFloor, spec.opts.lego);
   concrete.addHorizontalCap(outer, [holeRoom, holeVest], hKorpus, true);
 
   let chuteRingOut = null, chuteRingIn = null;
