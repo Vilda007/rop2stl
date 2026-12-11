@@ -11,6 +11,7 @@ Tvrz Dobrošov = tvrzový zářez u Náchoda; objekty řady N-S. Texty přepsán
 | `n-s-73-jerab.md` | Oboustr. srub N-S 73 "Jeřáb" | — |
 | `n-s-75-zeleny.md` | Samostatný srub N-S 75 "Zelený" | — |
 | `n-s-78-polsko.md` | Samostatný srub N-S 78 "Polsko" | — |
-| `n-s-82-brezinka.md` | Oboustr. srub N-S 82 "Březinka" | — |
+| `n-s-82-brezinka.md` | Oboustr. srub N-S 82 "Březinka" | 2 zvony (4-střílnový TK + 3-střílnový LK) |
 
-Pozn.: fotografie a fotogalerie nebyly těženy (jen texty). N-S 82 = objekt s muzeem (naše karta = `to-...??` — v katalogu: „atypické objekty" — N-S 82 Březinka = jednostranná varianty srubu).
+Pozn.: fotografie a fotogalerie nebyly těženy (jen texty). N-S 71 "V sedle" = muzeum s expozicí Kahan III.
+| `n-s-73-jerab.md` | N-S 73 "Jeřáb" | zvon k řízení palby děl. baterie N-S 75 | + N-S 75 "Zelený" = střílny pro 100mm houfnice |
