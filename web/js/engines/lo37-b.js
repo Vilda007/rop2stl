@@ -9,9 +9,10 @@ import {
   MATERIAL_COLORS, mergeAll, findSegmentContaining, openingRingOnSegment, centeredRectRing,
   roundPolygonCorners, addSteppedEmbrasureInsert, addRoundedRoofLoft, addRoofGrassCap,
   periscopeCutouts, computeRoofLegoStuds, addKorpusTopRimWithJoints, addRoofBottomWithJoints,
+  computeDoorHingeMetrics, addRobustDoorHingeMount, buildGenericArticulatedDoors,
   addPeriscopesGeneric, addGunTableAndMG, addSoldier1938, addGenericBottomStamp,
   fmtM, fmtDual, ptsToPath, svgDefs, dimLineH, dimLineV,
-} from '../mesh/lo-shared.js?v=202612111800';
+} from '../mesh/lo-shared.js?v=202612112100';
 
 export const LO37_B_SWITCHERS = [
   {
@@ -250,7 +251,12 @@ export function computeLO37BSpec(userOpts = {}) {
     engine: 'lo37-b',
     name: `LO vz. 37 — typ ${side}-${bAngle} (${isZ ? 'Z' : 'N'})`,
     side, bAngle, isZ, mirrored, scaleDenom, mmPerM,
-    opts: { mode, scaleDenom, provedeni: isZ ? 'Z' : 'N', side, bAngle, details, equipment, lego: !!userOpts.lego },
+    opts: {
+      mode, scaleDenom, provedeni: isZ ? 'Z' : 'N', side, bAngle, details, equipment,
+      lego: !!userOpts.lego,
+      grilleOpenDeg: Number(userOpts.grilleOpenDeg) || 0,
+      doorOpenDeg: Number(userOpts.doorOpenDeg) || 0,
+    },
     dimsM: {
       wEars, wBody, wInt, dTotal, dInt,
       tFront, tFrontDir, tSide: tFlankSide, tDirectSide, tRear,
@@ -283,7 +289,36 @@ export function computeLO37BSpec(userOpts = {}) {
     rawOuterB2, outerRadii, outerRingB2, rawBodyGrassB2, bodyGrassRadii, roomPolyB2, vestPolyB2,
     embrasures: [embrFlank, embrDirect],
     periscopes, pins, crew, warnings,
-    doorsRecommended: false,
+    doorsRecommended: scaleDenom <= 100,
+    doors: (() => {
+      const m = computeDoorHingeMetrics(mmPerM);
+      const wallClr = Math.max(0.055, m.rIn + 0.015);
+      return {
+        metrics: m,
+        pivotR: m.pivotR, socketClearR: m.socketClearR, barR: m.barR,
+        r238Pivot: {
+          x: xEntrCenter - doorOuterW / 2 - 0.015,
+          y: yRearIn + wallClr,
+          zBot: doorOuterSillZ + 0.015,
+          zTop: doorOuterSillZ + doorOuterH - 0.015,
+          anchorDir: [0, -1],
+          anchorReach: wallClr + 0.08,
+          closedAngle: 0,
+          swingSign: +1,
+        },
+        r239Pivot: {
+          x: xR239 + wallClr,
+          y: yVestFront - 0.056,
+          zBot: doorInnerSillZ + 0.015,
+          zTop: doorInnerSillZ + doorInnerH - 0.015,
+          anchorDir: [-1, 0],
+          anchorReach: wallClr + 0.08,
+          closedAngle: -Math.PI / 2,
+          swingSign: +1,
+          handleSide: +1,
+        },
+      };
+    })(),
     variant: { id: `${side}-${bAngle}`, angleDeg: bAngle },
   };
 }
@@ -514,12 +549,22 @@ export function buildLO37BModel(spec) {
       addTypeBPartialFrontMound(mound, spec);
     }
 
+    if (details.doorsGrille && spec.doorsRecommended && spec.doors) {
+      addRobustDoorHingeMount(korpM, spec.doors.r238Pivot, spec.doors.metrics, hFloor, hKorpus);
+      addRobustDoorHingeMount(korpM, spec.doors.r239Pivot, spec.doors.metrics, hFloor, hKorpus);
+    }
+
     const fKorpC = maybeMirror(korpC);
     if (mirrored) addGenericBottomStamp(fKorpC, mirrorRingX(outer), stampLabel, mmPerM, { centerX: -0.45, centerY: -1.65, maxWidthM: 3.4, maxHeightM: 1.25 });
     const fKorpM = maybeMirror(korpM);
     const fEqM = maybeMirror(eqMetal), fEqW = maybeMirror(eqWood), fEqL = maybeMirror(eqLining), fEqCr = maybeMirror(eqCrew);
     const fRoofC = maybeMirror(roofC), fRoofM = maybeMirror(roofM);
     const fGrass = maybeMirror(roofGrass), fMound = maybeMirror(mound);
+    let doorsObj = null;
+    if (details.doorsGrille && spec.doorsRecommended && spec.doors) {
+      const dg = buildGenericArticulatedDoors(spec);
+      doorsObj = { assembled: maybeMirror(dg.assembled), printPlate: dg.printPlate };
+    }
 
     const korpusBare = mergeAll([fKorpC, fKorpM]);
     const equipOnly  = mergeAll([fEqM, fEqW, fEqL, fEqCr]);
@@ -547,6 +592,14 @@ export function buildLO37BModel(spec) {
     parts.strecha = { label: 'Střecha (oddělávací)', mesh: roofFull, qa: roofFull.verifyManifold(), submeshes: roofSubs };
     if (fGrass) parts.grass = { label: 'Trávník na stropnici', mesh: fGrass, qa: fGrass.verifyManifold(), attachedToRoof: true, submeshes: [{ key: 'grass', color: MATERIAL_COLORS.grass, positionsMm: fGrass.toPositionArray(mmPerM) }] };
     if (fMound) parts.mound = { label: 'Přední zához boční strany (samostatný díl)', mesh: fMound, qa: fMound.verifyManifold(), submeshes: [{ key: 'grass', color: MATERIAL_COLORS.grass, positionsMm: fMound.toPositionArray(mmPerM) }] };
+    if (doorsObj) {
+      parts.doorsGrille = {
+        label: 'Funkční mříž R238 + dveře R239 (vkládací čepy)',
+        mesh: doorsObj.printPlate, assembledMesh: doorsObj.assembled,
+        qa: doorsObj.printPlate.verifyManifold(), assembledQa: doorsObj.assembled.verifyManifold(),
+        submeshes: [{ key: 'metal', color: MATERIAL_COLORS.metal, positionsMm: doorsObj.assembled.toPositionArray(mmPerM) }],
+      };
+    }
   }
 
   return { spec, parts };

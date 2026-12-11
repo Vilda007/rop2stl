@@ -9,9 +9,10 @@ import {
   MATERIAL_COLORS, mergeAll, findSegmentContaining, openingRingOnSegment, centeredRectRing,
   roundPolygonCorners, addSteppedEmbrasureInsert, addRoundedRoofLoft, addRoofGrassCap,
   periscopeCutouts, computeRoofLegoStuds, addKorpusTopRimWithJoints, addRoofBottomWithJoints,
+  computeDoorHingeMetrics, addRobustDoorHingeMount, buildGenericArticulatedDoors,
   addPeriscopesGeneric, addGunTableAndMG, addSoldier1938, addGenericBottomStamp,
   fmtM, fmtDual, ptsToPath, svgDefs, dimLineH, dimLineV,
-} from '../mesh/lo-shared.js?v=202612111800';
+} from '../mesh/lo-shared.js?v=202612112100';
 
 export const LO37_E_SWITCHERS = [
   {
@@ -155,7 +156,12 @@ export function computeLO37ESpec(userOpts = {}) {
     engine: 'lo37-e',
     name: `LO vz. 37 — typ E (${isZ ? 'EZ zesílený' : 'EN normální'})`,
     isZ, scaleDenom, mmPerM,
-    opts: { mode, scaleDenom, provedeni: isZ ? 'Z' : 'N', details, equipment, lego: !!userOpts.lego },
+    opts: {
+      mode, scaleDenom, provedeni: isZ ? 'Z' : 'N', details, equipment,
+      lego: !!userOpts.lego,
+      grilleOpenDeg: Number(userOpts.grilleOpenDeg) || 0,
+      doorOpenDeg: Number(userOpts.doorOpenDeg) || 0,
+    },
     dimsM: {
       wEars: wBody, wBody, wInt, dTotal, dInt,
       tFront, tSide, tRear, hFloor, hInt, hRoof, hKorpus, hTotal, rRoof,
@@ -184,7 +190,36 @@ export function computeLO37ESpec(userOpts = {}) {
     },
     rawOuter, outerRadii, outerRing, roomPolyCCW, vestPolyCCW,
     embrasure, periscopes, pins, crew, warnings,
-    doorsRecommended: false,
+    doorsRecommended: scaleDenom <= 100,
+    doors: (() => {
+      const m = computeDoorHingeMetrics(mmPerM);
+      const wallClr = Math.max(0.055, m.rIn + 0.015);
+      return {
+        metrics: m,
+        pivotR: m.pivotR, socketClearR: m.socketClearR, barR: m.barR,
+        r238Pivot: {
+          x: xEntrCenter - doorOuterW / 2 - 0.015,
+          y: yRearIn + wallClr,
+          zBot: doorOuterSillZ + 0.015,
+          zTop: doorOuterSillZ + doorOuterH - 0.015,
+          anchorDir: [0, -1],
+          anchorReach: wallClr + 0.08,
+          closedAngle: 0,
+          swingSign: +1,
+        },
+        r239Pivot: {
+          x: xPierR + wallClr,
+          y: yVestFront - 0.056,
+          zBot: doorInnerSillZ + 0.015,
+          zTop: doorInnerSillZ + doorInnerH - 0.015,
+          anchorDir: [-1, 0],
+          anchorReach: wallClr + 0.08,
+          closedAngle: -Math.PI / 2,
+          swingSign: +1,
+          handleSide: +1,
+        },
+      };
+    })(),
     variant: { id: isZ ? 'EZ' : 'EN', angleDeg: 60 },
   };
 }
@@ -381,6 +416,11 @@ export function buildLO37EModel(spec) {
     let mound = null;
     if (details.earthMound) { mound = new MeshBuilder(1e-5); addTypeESideMounds(mound, spec); }
 
+    if (details.doorsGrille && spec.doorsRecommended && spec.doors) {
+      addRobustDoorHingeMount(korpM, spec.doors.r238Pivot, spec.doors.metrics, hFloor, hKorpus);
+      addRobustDoorHingeMount(korpM, spec.doors.r239Pivot, spec.doors.metrics, hFloor, hKorpus);
+    }
+
     const korpusBare = mergeAll([korpC, korpM]);
     const equipOnly  = mergeAll([eqMetal, eqWood, eqLining, eqCrew]);
     const korpusFull = mergeAll([korpC, korpM, eqMetal, eqWood, eqLining, eqCrew]);
@@ -407,6 +447,15 @@ export function buildLO37EModel(spec) {
     parts.strecha = { label: 'Střecha (oddělávací)', mesh: roofFull, qa: roofFull.verifyManifold(), submeshes: roofSubs };
     if (roofGrass) parts.grass = { label: 'Trávník na stropnici', mesh: roofGrass, qa: roofGrass.verifyManifold(), attachedToRoof: true, submeshes: [{ key: 'grass', color: MATERIAL_COLORS.grass, positionsMm: roofGrass.toPositionArray(mmPerM) }] };
     if (mound) parts.mound = { label: 'Boční záhozy (samostatný díl)', mesh: mound, qa: mound.verifyManifold(), submeshes: [{ key: 'grass', color: MATERIAL_COLORS.grass, positionsMm: mound.toPositionArray(mmPerM) }] };
+    if (details.doorsGrille && spec.doorsRecommended && spec.doors) {
+      const dg = buildGenericArticulatedDoors(spec);
+      parts.doorsGrille = {
+        label: 'Funkční mříž R238 + dveře R239 (vkládací čepy)',
+        mesh: dg.printPlate, assembledMesh: dg.assembled,
+        qa: dg.printPlate.verifyManifold(), assembledQa: dg.assembled.verifyManifold(),
+        submeshes: [{ key: 'metal', color: MATERIAL_COLORS.metal, positionsMm: dg.assembled.toPositionArray(mmPerM) }],
+      };
+    }
   }
   return { spec, parts };
 }

@@ -600,6 +600,181 @@ export function addSoldier1938(crewMb, x, y, facingAngle, hFloor, pose = 'gunner
 }
 
 /**
+ * Compute scale-aware, FDM 0.4mm-printable metrics for roof-locked lift-and-drop pintle hinges
+ * (used for rotating entry lattice grille R238 & inner armored door R239 across LO vz. 37 A, B, D, E).
+ * Mechanics:
+ *  - Lower hinge = solid floor-pedestal cup (closed bottom, depth >= 1.6 mm).
+ *  - Upper hinge = through-bored wall-anchored sleeve right up to hKorpus (open when roof is lifted!).
+ *  - Door pins are ASYMMETRIC: short bottom pin (1.35 mm) + long top pin (3.2+ mm).
+ *  - Assembly (with roof off): lift top pin up through upper sleeve -> swing bottom pin over lower cup ->
+ *    drop down 1.35 mm into cup -> put roof back on (locks top pin cleanly inside upper sleeve!).
+ */
+export function computeDoorHingeMetrics(mmPerM) {
+  const s = Math.max(8, mmPerM || 11.49);
+  const pivotR       = Math.max(0.028, 0.70 / s); // Ø 1.40–1.60 mm sturdy vertical pin
+  const socketClearR = Math.max(0.010, 0.25 / s); // +0.25 mm radial (+0.50 mm diametral) smooth rotation play
+  const rIn          = pivotR + socketClearR;
+  const wallT        = Math.max(0.026, 0.90 / s); // >= 0.90 mm solid sleeve wall (>= 2 perimeters at 0.4 mm nozzle)
+  const rOut         = rIn + wallT;
+  const lowerDepth   = Math.max(0.065, 1.60 / s); // 1.60 mm deep lower cup
+  const botPinLen    = Math.max(0.055, 1.35 / s); // 1.35 mm short bottom pin
+  const headroom     = Math.max(0.080, 1.85 / s); // 1.85 mm vertical lift headroom (> botPinLen by +0.50 mm!)
+  const upperH       = Math.max(0.110, 2.20 / s); // >= 2.20 mm tall upper through-sleeve
+  const barR         = Math.max(0.018, 0.42 / s); // sturdy printable grille bars
+  return { pivotR, socketClearR, rIn, wallT, rOut, lowerDepth, botPinLen, headroom, upperH, barR };
+}
+
+/**
+ * Build watertight, support-free lower cup pedestal + upper roof-locked through-sleeve hinge mount
+ * anchored solidly into the concrete doorway jamb wall along `pivot.anchorDir = [ax, ay]`.
+ */
+export function addRobustDoorHingeMount(mb, pivot, metrics, hFloor, hKorpus) {
+  const { rIn, rOut, lowerDepth, upperH } = metrics;
+  const px = pivot.x, py = pivot.y;
+  const [ax, ay] = pivot.anchorDir || [0, -1];
+  const anchorAng = Math.atan2(ay, ax);
+  const anchorReach = pivot.anchorReach != null ? pivot.anchorReach : (rOut + 0.08);
+  const segs = 14;
+  const outPts = [], inPts = [];
+  for (let k = 0; k < segs; k++) {
+    const a = (2 * Math.PI * k) / segs;
+    outPts.push([px + rOut * Math.cos(a), py + rOut * Math.sin(a)]);
+    inPts.push([px + rIn * Math.cos(a), py + rIn * Math.sin(a)]);
+  }
+  const outCCW = ensureCCW(outPts);
+  const inCCW  = ensureCCW(inPts);
+  const inCW   = ensureCW(inPts);
+
+  // 1. LOWER HINGE CUP PEDESTAL (solid from floor hFloor up to zLowerTop, recessed cylindrical socket at top!)
+  const zPedBot = hFloor - 0.008;
+  const zLowerTop = Math.max(hFloor + 0.09, pivot.zBot);
+  const effCupDepth = Math.min(lowerDepth, Math.max(0.045, zLowerTop - hFloor - 0.025));
+  const zCupBot = zLowerTop - effCupDepth;
+  mb.addHorizontalCap(outCCW, [], zPedBot, false);
+  for (let k = 0; k < segs; k++) mb.addVerticalWall(outCCW[k], outCCW[(k + 1) % segs], zPedBot, zLowerTop);
+  mb.addHorizontalCap(outCCW, [inCW], zLowerTop, true);
+  for (let k = 0; k < segs; k++) mb.addVerticalWall(inCW[k], inCW[(k + 1) % segs], zCupBot, zLowerTop);
+  mb.addHorizontalCap(inCCW, [], zCupBot, true);
+
+  // Solid wall tie-in web anchoring lower pedestal into doorway concrete jamb
+  const webLen = Math.max(0.05, anchorReach - rOut * 0.55);
+  const webW   = Math.max(0.045, rOut * 1.15);
+  const webCx  = px + ax * (rOut * 0.55 + webLen * 0.5);
+  const webCy  = py + ay * (rOut * 0.55 + webLen * 0.5);
+  mb.addRotatedBox(webCx, webCy, webLen, webW, anchorAng, zPedBot + 0.004, zLowerTop - 0.004);
+
+  // 2. UPPER ROOF-LOCKED THROUGH-SLEEVE (open at top up to hKorpus so long top pin inserts cleanly with roof off!)
+  const zUpperTop = hKorpus - 0.008;
+  const zUpperBot = Math.max(zLowerTop + 0.80, Math.min(zUpperTop - upperH, pivot.zTop));
+  mb.addExtrudedPoly(outCCW, [inCW], zUpperBot, zUpperTop);
+
+  // Wall tie-in block + 45° sloped underside corbel (100% support-free FDM printing!)
+  mb.addRotatedBox(webCx, webCy, webLen, webW, anchorAng, zUpperBot + 0.004, zUpperTop - 0.004);
+  const corbelSteps = 3;
+  const corbelDrop = Math.min(0.16, webLen * 0.95);
+  for (let i = 1; i <= corbelSteps; i++) {
+    const frac = 1 - i / (corbelSteps + 0.6);
+    const cLen = webLen * frac;
+    const cZ1 = zUpperBot + 0.006 - ((i - 1) / corbelSteps) * corbelDrop;
+    const cZ0 = zUpperBot + 0.004 - (i / corbelSteps) * corbelDrop;
+    const cCx = px + ax * (anchorReach - cLen * 0.5);
+    const cCy = py + ay * (anchorReach - cLen * 0.5);
+    mb.addRotatedBox(cCx, cCy, cLen, webW * (0.94 - i * 0.04), anchorAng, cZ0, cZ1);
+  }
+}
+
+/**
+ * Build watertight articulated Entry Lattice Grille R238 + Inner Armored Door R239 with asymmetric
+ * lift-and-drop vertical pivot pins matching `addRobustDoorHingeMount`.
+ * Returns `{ assembled, printPlate }` where `printPlate` lays both leaves FLAT on Z = 0 with sturdy horizontal pins.
+ */
+export function buildGenericArticulatedDoors(spec, opts = {}) {
+  const assembled = new MeshBuilder(1e-5);
+  const printPlate = new MeshBuilder(1e-5);
+  const { hKorpus, doorOuterW, doorOuterH, doorInnerW, doorInnerH } = spec.dimsM;
+  const m = spec.doors.metrics || computeDoorHingeMetrics(spec.mmPerM);
+  const { pivotR, botPinLen, headroom, upperH, barR } = m;
+  const { r238Pivot, r239Pivot } = spec.doors;
+  const grilleRad = (Math.max(0, Math.min(90, Number(spec.opts.grilleOpenDeg) || 0)) * Math.PI) / 180;
+  const doorRad   = (Math.max(0, Math.min(90, Number(spec.opts.doorOpenDeg)   || 0)) * Math.PI) / 180;
+
+  const emitDoorBox = (px, py, zBase, theta, plateOffX, plateT, lx0, lx1, ly0, ly1, lz0, lz1) => {
+    const cxL = (lx0 + lx1) / 2, cyL = (ly0 + ly1) / 2;
+    const c = Math.cos(theta), s = Math.sin(theta);
+    const wx = px + cxL * c - cyL * s;
+    const wy = py + cxL * s + cyL * c;
+    assembled.addRotatedBox(wx, wy, lx1 - lx0, ly1 - ly0, theta, zBase + lz0, zBase + lz1);
+    printPlate.addBox(plateOffX + lx0, lz0, ly0 + plateT / 2, plateOffX + lx1, lz1, ly1 + plateT / 2);
+  };
+
+  // --- 1. Entry Lattice Grille R238 ---
+  const p238 = r238Pivot;
+  const z238UpperBot = Math.max(p238.zBot + 0.80, Math.min(hKorpus - 0.008 - upperH, p238.zTop));
+  const z238 = p238.zBot + 0.015;
+  const h238 = Math.max(0.85, (z238UpperBot - headroom) - z238);
+  const topPin238 = Math.max(0.10, (hKorpus - 0.025) - (z238 + h238));
+  const w238 = Math.max(0.42, (p238.leafW != null ? p238.leafW : (doorOuterW - 0.03)));
+  const t238 = Math.max(0.052, barR * 2.4, pivotR * 2.15);
+  const fW   = Math.max(0.048, barR * 2.6, pivotR * 2.05);
+  const baseAng238 = p238.closedAngle != null ? p238.closedAngle : 0;
+  const swingDir238 = p238.swingSign != null ? p238.swingSign : +1;
+  const ang238 = baseAng238 + swingDir238 * grilleRad;
+
+  emitDoorBox(p238.x, p238.y, z238, ang238, 0, t238, 0, fW, -t238 / 2, +t238 / 2, 0, h238);
+  emitDoorBox(p238.x, p238.y, z238, ang238, 0, t238, w238 - fW, w238, -t238 / 2, +t238 / 2, 0, h238);
+  emitDoorBox(p238.x, p238.y, z238, ang238, 0, t238, fW + 0.002, w238 - fW - 0.002, -t238 * 0.46, +t238 * 0.46, 0, fW);
+  emitDoorBox(p238.x, p238.y, z238, ang238, 0, t238, fW + 0.002, w238 - fW - 0.002, -t238 * 0.46, +t238 * 0.46, h238 - fW, h238);
+  for (const frac of [0.26, 0.52, 0.76]) {
+    const zc = h238 * frac;
+    emitDoorBox(p238.x, p238.y, z238, ang238, 0, t238, fW + 0.002, w238 - fW - 0.002, -barR * 0.85, +barR * 0.85, zc - barR, zc + barR);
+  }
+  for (let i = 1; i <= 4; i++) {
+    const xc = fW + ((w238 - 2 * fW) * i) / 5;
+    emitDoorBox(p238.x, p238.y, z238, ang238, 0, t238, xc - barR * 0.85, xc + barR * 0.85, -barR * 0.72, +barR * 0.72, fW + 0.002, h238 - fW - 0.002);
+  }
+  emitDoorBox(p238.x, p238.y, z238, ang238, 0, t238, w238 - fW - 0.06, w238 - fW - 0.002, -t238 * 0.44, +t238 * 0.44, h238 * 0.46, h238 * 0.58);
+
+  // Asymmetric lift-and-drop pivot pins for R238 (short bottom pin, long roof-locked top pin!)
+  assembled.addCylinder(p238.x, p238.y, pivotR, z238 - botPinLen, z238 + 0.018, 12);
+  assembled.addCylinder(p238.x, p238.y, pivotR, z238 + h238 - 0.018, z238 + h238 + topPin238, 12);
+  printPlate.addLimb([fW / 2, -botPinLen, t238 / 2], [fW / 2, 0.018, t238 / 2], pivotR, pivotR, 12);
+  printPlate.addLimb([fW / 2, h238 - 0.018, t238 / 2], [fW / 2, h238 + topPin238, t238 / 2], pivotR, pivotR, 12);
+
+  // --- 2. Inner Gas-Tight Armored Door R239 ---
+  const p239 = r239Pivot;
+  const z239UpperBot = Math.max(p239.zBot + 0.80, Math.min(hKorpus - 0.008 - upperH, p239.zTop));
+  const z239 = p239.zBot + 0.015;
+  const h239 = Math.max(0.85, (z239UpperBot - headroom) - z239);
+  const topPin239 = Math.max(0.10, (hKorpus - 0.025) - (z239 + h239));
+  const w239 = Math.max(0.42, (p239.leafW != null ? p239.leafW : (doorInnerW - 0.04)));
+  const t239 = Math.max(0.056, barR * 2.6, pivotR * 2.15);
+  const baseAng239 = p239.closedAngle != null ? p239.closedAngle : (-Math.PI / 2);
+  const swingDir239 = p239.swingSign != null ? p239.swingSign : +1;
+  const ang239 = baseAng239 + swingDir239 * doorRad;
+  const plateOffX2 = w238 + 0.30;
+
+  emitDoorBox(p239.x, p239.y, z239, ang239, plateOffX2, t239, 0, w239, -t239 / 2, +t239 / 2, 0, h239);
+  const handleSide = p239.handleSide != null ? p239.handleSide : swingDir239;
+  for (const frac of [0.32, 0.68]) {
+    const lz0 = h239 * frac - 0.025, lz1 = h239 * frac + 0.025;
+    const lx0 = w239 - 0.14, lx1 = w239 - 0.04;
+    const cxL = (lx0 + lx1) / 2, cyL = handleSide * (t239 / 2 + 0.014);
+    const cA = Math.cos(ang239), sA = Math.sin(ang239);
+    assembled.addRotatedBox(p239.x + cxL * cA - cyL * sA, p239.y + cxL * sA + cyL * cA, lx1 - lx0, 0.038, ang239, z239 + lz0, z239 + lz1);
+    printPlate.addBox(plateOffX2 + lx0, lz0, t239 - 0.005, plateOffX2 + lx1, lz1, t239 + 0.034);
+  }
+
+  // Asymmetric lift-and-drop pivot pins for R239
+  assembled.addCylinder(p239.x, p239.y, pivotR, z239 - botPinLen, z239 + 0.018, 12);
+  assembled.addCylinder(p239.x, p239.y, pivotR, z239 + h239 - 0.018, z239 + h239 + topPin239, 12);
+  const pinX2 = Math.max(pivotR, 0.032);
+  printPlate.addLimb([plateOffX2 + pinX2, -botPinLen, t239 / 2], [plateOffX2 + pinX2, 0.018, t239 / 2], pivotR, pivotR, 12);
+  printPlate.addLimb([plateOffX2 + pinX2, h239 - 0.018, t239 / 2], [plateOffX2 + pinX2, h239 + topPin239, t239 / 2], pivotR, pivotR, 12);
+
+  return { assembled, printPlate };
+}
+
+/**
  * Add watertight KLEPETO bottom stamp on any bunker outerRing.
  */
 export function addGenericBottomStamp(concrete, outerRing, label, mmPerM, opts = {}) {
