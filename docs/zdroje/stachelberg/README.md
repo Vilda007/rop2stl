@@ -24,4 +24,12 @@ Legenda palebných vějířů (dle zdroje): **červeně = hlavní zbraně**, **m
 | `t-s-81b.md` | Samostatný pěchotní srub T-S 81b | + půdorys |
 | `t-s-82.md` | Samostatný pěchotní srub T-S 82 | + půdorys |
 
-Pozn.: web tvrze má i sekce malé bunkry (vz. 37 ropík, železná opona LObrana, nimecká aktivace ropíku, polní opevnění) a naucna stezka — nebyly těženy (neobjektové); dolohu na vyžádání.
+## Sekce LO (malé bunkry)
+
+| Soubor | Stránka | Obsah |
+|---|---|---|
+| `male-bunkry-prehled.md` | Malé bunkry | Přehled areálu LO |
+| `lo-vzor-37-ropik.md` | Lehký objekt vzor 37 „řopík" | Vystavěný vzorový objekt LO vz. 37 na areálu |
+| `lobrana-zelezne-opony.md` | LO vz. 37 po 2. světové válce | Odstřel opon 1947, hromadné střílny |
+| `nemecka-aktivace-ropiku.md` | Německá aktivace řopíků 1945 | Použití LO vz. 37 Wehrmachtem |
+| `polni-opevneni.md` | Zesílené polní opevnění | Typy a rozsah polního opevnění ČS armády |
