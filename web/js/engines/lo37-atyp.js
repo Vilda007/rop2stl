@@ -8,7 +8,10 @@
 //     v pravé střelecké místnosti, horní patro 200 cm se vstupem přes vykonzolovanou inundační šachtu 130×135 cm, strop 106 cm (5,66 m).
 //   - [KST / ROPIKY.NET] Atypická velitelská pozorovatelna LO (pětiboký objekt se 3 pozorovacími průzory 180° + 2× R246)
 
-import { MeshBuilder, ensureCCW, ensureCW, addLegoFloorTop } from '../geometry/polygon-ops.js?v=202612111800';
+import {
+  MeshBuilder, ensureCCW, ensureCW, addLegoFloorTop,
+  computeLegoRimPoints, addLegoStudCap, addLegoSocketCap,
+} from '../geometry/polygon-ops.js?v=202612111900';
 import { computeA180Spec } from '../geometry/lo37-a.js?v=202612110020';
 import { buildA180Model } from '../mesh/a180-builder.js?v=202612111800';
 import { renderPlanSVG as renderA180PlanSVG, renderSection1SVG as renderA180Sec1SVG, renderSection2SVG as renderA180Sec2SVG } from '../drawings/svg-a180.js?v=202612110020';
@@ -18,8 +21,8 @@ import {
   addRoofGrassCap, periscopeCutouts, computeRoofLegoStuds, addKorpusTopRimWithJoints, addRoofBottomWithJoints,
   addPeriscopesGeneric, addGunTableAndMG, addSoldier1938, addGenericBottomStamp,
   fmtM, fmtDual, ptsToPath, svgDefs, dimLineH, dimLineV,
-} from '../mesh/lo-shared.js?v=202612111900';
-import { addWallWithMultiOpenings } from './to-srub.js?v=202612111900';
+} from '../mesh/lo-shared.js?v=202612112000';
+import { addWallWithMultiOpenings } from './to-srub.js?v=202612112000';
 
 export const LO37_ATYP_SWITCHERS = [
   {
@@ -544,33 +547,36 @@ function buildLI27TwoStoryModel(spec) {
   const outer = ensureCCW(spec.bodyOuterRing);
   const parts = {};
 
-  // Cantilevered rear inundation shaft (130 × 135 cm, walls 25 cm, open top + internal entry steps + 45° corbel underside!)
-  const addInundationShaft = (concreteMb, metalMb) => {
+  // Cantilevered rear inundation shaft (130 × 135 cm, walls 25 cm, open top + internal entry steps + optional 45° corbel!)
+  const addInundationShaft = (concreteMb, metalMb, flatBaseZ = null) => {
     const sx0 = doorX - shaftW / 2, sx1 = doorX + shaftW / 2;
     const sy0 = yRearExtOut, sy1 = yRearBodyOut + 0.04;
-    const zBot = zUpperFloor - 0.16;
+    const zBot = flatBaseZ != null ? flatBaseZ : (zUpperFloor - 0.16);
     const zTop = hKorpus - 0.06;
     const zStepBase = zUpperFloor + 0.06;
-    // 1. Support-free 45° sloped concrete corbel bracket under shaft (z = zBot - shaftD .. zBot)
-    const zCorbelBot = Math.max(0.18, zBot - shaftD * 0.92);
-    const prof = [
-      [sy1, zCorbelBot],
-      [sy1, zBot],
-      [sy0, zBot],
-      [sy0, zBot - 0.12],
-    ];
-    const rA = prof.map(([y, z]) => concreteMb.addVertex(sx0, y, z));
-    const rB = prof.map(([y, z]) => concreteMb.addVertex(sx1, y, z));
-    for (let i = 0; i < prof.length; i++) {
-      const j = (i + 1) % prof.length;
-      concreteMb.addQuadIdx(rA[i], rA[j], rB[j], rB[i]);
-    }
-    for (let i = 1; i < prof.length - 1; i++) {
-      concreteMb.addTri(rA[0], rA[i + 1], rA[i]);
-      concreteMb.addTri(rB[0], rB[i], rB[i + 1]);
+    if (flatBaseZ == null) {
+      // 1. Support-free 45° sloped concrete corbel bracket under shaft (exterior 1-piece mode)
+      const zCorbelBot = Math.max(0.18, zBot - shaftD * 0.92);
+      const prof = [
+        [sy1, zCorbelBot],
+        [sy1, zBot],
+        [sy0, zBot],
+        [sy0, zBot - 0.12],
+      ];
+      const rA = prof.map(([y, z]) => concreteMb.addVertex(sx0, y, z));
+      const rB = prof.map(([y, z]) => concreteMb.addVertex(sx1, y, z));
+      for (let i = 0; i < prof.length; i++) {
+        const j = (i + 1) % prof.length;
+        concreteMb.addQuadIdx(rA[i], rA[j], rB[j], rB[i]);
+      }
+      for (let i = 1; i < prof.length - 1; i++) {
+        concreteMb.addTri(rA[0], rA[i + 1], rA[i]);
+        concreteMb.addTri(rB[0], rB[i], rB[i + 1]);
+      }
     }
     // 2. U-shaped inundation shaft walls (left, right, rear flood lip) + floor slab
-    concreteMb.addBox(sx0, sy0, zBot - 0.01, sx1, sy1 - 0.02, zStepBase);
+    const zSlabBoxBot = flatBaseZ != null ? flatBaseZ : (zBot - 0.01);
+    concreteMb.addBox(sx0, sy0, zSlabBoxBot, sx1, sy1 - 0.02, zStepBase);
     concreteMb.addBox(sx0, sy0 + 0.004, zStepBase - 0.01, sx0 + shaftWall, sy1 - 0.024, zTop);
     concreteMb.addBox(sx1 - shaftWall, sy0 + 0.004, zStepBase - 0.01, sx1, sy1 - 0.024, zTop);
     concreteMb.addBox(sx0 + shaftWall - 0.006, sy0, zStepBase - 0.01, sx1 - shaftWall + 0.006, sy0 + shaftWall, zTop - 0.02);
@@ -688,92 +694,152 @@ function buildLI27TwoStoryModel(spec) {
       };
     }
   } else {
-    // INTERIOR MODE: BOTH combat floors hollowed, 25 cm inter-floor slab with 65×80 cm floor hatch + steel ladder!
-    const korpC = new MeshBuilder(1e-5);
-    const korpM = new MeshBuilder(1e-5);
+    // INTERIOR MODE: TRUE 3-PART VERTICAL SPLIT FOR LI/27/A-140Z!
+    //   1. parts.korpus      = 1. Dolní bojové patro (0.00 .. zLowerCeil = 2.35 m, 2× dolní střílna K, bez vchodu)
+    //   2. parts.horniPatro  = 2. Horní bojové patro (2.35 .. 4.60 m, vč. 25 cm mezipatrové desky s průlezem 65×80 cm + inundační šachta!)
+    //   3. parts.strecha     = 3. Stropnice 1,06 m s 2× R246 (4.60 .. 5.66 m)
     const holeRoom = ensureCW(spec.roomPolyCCW);
-    const outerOps = new Map(), lowerRoomOps = new Map(), upperRoomOps = new Map();
+    const zSplit = zLowerCeil; // 2,35 m
+    const hatchCW = ensureCW([[hatch.x0, hatch.y0], [hatch.x1, hatch.y0], [hatch.x1, hatch.y1], [hatch.x0, hatch.y1]]);
+    const lowerRimLegoPts = spec.opts.lego ? computeLegoRimPoints(outer, [holeRoom], mmPerM) : [];
     const pushOp = (m, seg, op) => { if (!seg) return; if (!m.has(seg.idx)) m.set(seg.idx, []); m.get(seg.idx).push(op); };
 
-    for (const em of embrasures) {
+    // --- PART 1: 1. DOLNÍ BOJOVÉ PATRO (0.00 .. 2.35 m) ---
+    const lowC = new MeshBuilder(1e-5);
+    const lowM = new MeshBuilder(1e-5);
+    const lowOuterOps = new Map(), lowRoomOps = new Map();
+    for (const em of embrasures.filter(e => e.level === 'lower')) {
       const sOut = findSegmentContaining(outer, em.outXY[0], em.outXY[1], 0.10);
       const sIn  = findSegmentContaining(holeRoom, em.inXY[0], em.inXY[1], 0.12);
       if (!sOut || !sIn) continue;
       const opOut = { u0: sOut.u - (em.concreteOuterW / 2) / sOut.len, u1: sOut.u + (em.concreteOuterW / 2) / sOut.len, z0: em.z - em.concreteOuterH / 2, z1: em.z + em.concreteOuterH / 2 };
       const opIn  = { u0: sIn.u - (em.innerW / 2) / sIn.len, u1: sIn.u + (em.innerW / 2) / sIn.len, z0: em.z - em.innerH / 2, z1: em.z + em.innerH / 2 };
-      pushOp(outerOps, sOut, opOut);
-      pushOp(em.level === 'lower' ? lowerRoomOps : upperRoomOps, sIn, opIn);
+      pushOp(lowOuterOps, sOut, opOut);
+      pushOp(lowRoomOps,  sIn,  opIn);
       const rOut = openingRingOnSegment(sOut.a, sOut.b, opOut.u0, opOut.u1, opOut.z0, opOut.z1);
       const rInRaw = openingRingOnSegment(sIn.a, sIn.b, opIn.u0, opIn.u1, opIn.z0, opIn.z1);
-      korpC.addSteppedTunnel([rOut, [rInRaw[1], rInRaw[0], rInRaw[3], rInRaw[2]]], false);
+      lowC.addSteppedTunnel([rOut, [rInRaw[1], rInRaw[0], rInRaw[3], rInRaw[2]]], false);
       const dx = sOut.b[0] - sOut.a[0], dy = sOut.b[1] - sOut.a[1];
       const dirU = [dx / sOut.len, dy / sOut.len], normalIn = [-dy / sOut.len, dx / sOut.len];
       const cXY = [sOut.a[0] + sOut.u * dx, sOut.a[1] + sOut.u * dy];
       const steps = details.embrasureSteps ? em.steps : [em.steps[0], em.steps[em.steps.length - 1]];
-      addSteppedEmbrasureInsert(korpM, cXY, dirU, normalIn, em.z, em.wallT, steps, em.concreteOuterW - 0.01, em.concreteOuterH - 0.01, false);
+      addSteppedEmbrasureInsert(lowM, cXY, dirU, normalIn, em.z, em.wallT, steps, em.concreteOuterW - 0.01, em.concreteOuterH - 0.01, false);
     }
 
-    // Upper-floor-only entrance doorway!
+    addGenericBottomStamp(lowC, outer, `LI/27 A-140Z 2P`, mmPerM, {
+      centerX: 0, centerY: yRearBodyOut * 0.48, maxWidthM: 3.60, maxHeightM: 1.10,
+    });
+    addLegoFloorTop(lowC, ensureCCW(spec.roomPolyCCW), [], zLowerFloor, spec.opts.lego, spec.mmPerM);
+    for (let i = 0; i < outer.length; i++) addWallWithMultiOpenings(lowC, outer[i], outer[(i + 1) % outer.length], 0, zSplit, lowOuterOps.get(i));
+    for (let i = 0; i < holeRoom.length; i++) addWallWithMultiOpenings(lowC, holeRoom[i], holeRoom[(i + 1) % holeRoom.length], zLowerFloor, zSplit, lowRoomOps.get(i));
+    if (lowerRimLegoPts.length > 0) {
+      addLegoStudCap(lowC, outer, [holeRoom], zSplit, lowerRimLegoPts, mmPerM);
+    } else {
+      lowC.addHorizontalCap(outer, [holeRoom], zSplit, true);
+      if (details.roofPins && spec.pins && spec.pins.list) {
+        for (const pp of spec.pins.list) lowC.addFrustum(pp.x, pp.y, spec.pins.r, spec.pins.r * 0.84, zSplit - 0.02, zSplit + spec.pins.h, 12);
+      }
+    }
+    addCentralBaffle(lowC, lowM, zLowerFloor, zSplit, false);
+    // Lower segment of vertical steel wall ladder (0.50 .. 2.33 m, flush below zSplit!)
+    const lx = hatch.x0 + 0.08, ly0 = hatch.y0 + 0.16, ly1 = hatch.y1 - 0.16;
+    lowM.addBox(lx - 0.025, ly0 - 0.025, zLowerFloor, lx + 0.025, ly0 + 0.025, zSplit - 0.02);
+    lowM.addBox(lx - 0.025, ly1 - 0.025, zLowerFloor, lx + 0.025, ly1 + 0.025, zSplit - 0.02);
+    for (let r = 0; r < 6; r++) {
+      const rz = zLowerFloor + 0.25 + r * 0.30;
+      if (rz < zSplit - 0.06) lowM.addBox(lx - 0.02, ly0 + 0.025, rz - 0.018, lx + 0.02, ly1 - 0.025, rz + 0.018);
+    }
+    addFoundationPlinth(lowC);
+
+    const eqLowM = new MeshBuilder(1e-5), eqLowW = new MeshBuilder(1e-5), eqLowCrew = new MeshBuilder(1e-5);
+    if (equipment.tables) {
+      for (const em of embrasures.filter(e => e.level === 'lower')) {
+        addGunTableAndMG(eqLowM, eqLowW, em.inXY, em.fireDir, zLowerFloor, mmPerM, true, em.z);
+      }
+    }
+    if (equipment.crew && !spec.opts.lego) {
+      for (const p of spec.crew.positions.filter(c => c.z < zSplit)) addSoldier1938(eqLowCrew, p.x, p.y, p.facing, p.z, p.pose);
+    }
+
+    // --- PART 2: 2. HORNÍ BOJOVÉ PATRO VČ. MEZIPATROVÉ DESKY 25 cm + INUNDAČNÍ ŠACHTY (2.35 .. 4.60 m) ---
+    const upC = new MeshBuilder(1e-5);
+    const upM = new MeshBuilder(1e-5);
+    const upOuterOps = new Map(), upRoomOps = new Map();
+    for (const em of embrasures.filter(e => e.level === 'upper')) {
+      const sOut = findSegmentContaining(outer, em.outXY[0], em.outXY[1], 0.10);
+      const sIn  = findSegmentContaining(holeRoom, em.inXY[0], em.inXY[1], 0.12);
+      if (!sOut || !sIn) continue;
+      const opOut = { u0: sOut.u - (em.concreteOuterW / 2) / sOut.len, u1: sOut.u + (em.concreteOuterW / 2) / sOut.len, z0: em.z - em.concreteOuterH / 2, z1: em.z + em.concreteOuterH / 2 };
+      const opIn  = { u0: sIn.u - (em.innerW / 2) / sIn.len, u1: sIn.u + (em.innerW / 2) / sIn.len, z0: em.z - em.innerH / 2, z1: em.z + em.innerH / 2 };
+      pushOp(upOuterOps, sOut, opOut);
+      pushOp(upRoomOps,  sIn,  opIn);
+      const rOut = openingRingOnSegment(sOut.a, sOut.b, opOut.u0, opOut.u1, opOut.z0, opOut.z1);
+      const rInRaw = openingRingOnSegment(sIn.a, sIn.b, opIn.u0, opIn.u1, opIn.z0, opIn.z1);
+      upC.addSteppedTunnel([rOut, [rInRaw[1], rInRaw[0], rInRaw[3], rInRaw[2]]], false);
+      const dx = sOut.b[0] - sOut.a[0], dy = sOut.b[1] - sOut.a[1];
+      const dirU = [dx / sOut.len, dy / sOut.len], normalIn = [-dy / sOut.len, dx / sOut.len];
+      const cXY = [sOut.a[0] + sOut.u * dx, sOut.a[1] + sOut.u * dy];
+      const steps = details.embrasureSteps ? em.steps : [em.steps[0], em.steps[em.steps.length - 1]];
+      addSteppedEmbrasureInsert(upM, cXY, dirU, normalIn, em.z, em.wallT, steps, em.concreteOuterW - 0.01, em.concreteOuterH - 0.01, false);
+    }
+
     const dOut = findSegmentContaining(outer, doorX, yRearBodyOut, 0.10);
     const dIn  = findSegmentContaining(holeRoom, doorX, yRearIn, 0.12);
     if (dOut && dIn) {
       const opOut = { u0: dOut.u - (doorOuterW / 2) / dOut.len, u1: dOut.u + (doorOuterW / 2) / dOut.len, z0: doorOuterSillZ, z1: doorOuterSillZ + doorOuterH };
       const opIn  = { u0: dIn.u - (doorOuterW / 2) / dIn.len, u1: dIn.u + (doorOuterW / 2) / dIn.len, z0: doorOuterSillZ, z1: doorOuterSillZ + doorOuterH };
-      pushOp(outerOps, dOut, opOut);
-      pushOp(upperRoomOps, dIn, opIn);
+      pushOp(upOuterOps, dOut, opOut);
+      pushOp(upRoomOps,  dIn,  opIn);
       const rOut = openingRingOnSegment(dOut.a, dOut.b, opOut.u0, opOut.u1, opOut.z0, opOut.z1);
       const rInRaw = openingRingOnSegment(dIn.a, dIn.b, opIn.u0, opIn.u1, opIn.z0, opIn.z1);
-      korpC.addSteppedTunnel([rOut, [rInRaw[1], rInRaw[0], rInRaw[3], rInRaw[2]]], false);
+      upC.addSteppedTunnel([rOut, [rInRaw[1], rInRaw[0], rInRaw[3], rInRaw[2]]], false);
     }
 
-    addGenericBottomStamp(korpC, outer, `LI/27 A-140Z 2P`, mmPerM, {
-      centerX: 0, centerY: yRearBodyOut * 0.48, maxWidthM: 3.60, maxHeightM: 1.10,
-    });
-    // Lower floor top cap (z = 0.50 m)
-    addLegoFloorTop(korpC, ensureCCW(spec.roomPolyCCW), [], zLowerFloor, spec.opts.lego, spec.mmPerM);
-    // Outer wall full height (0 .. hKorpus = 4.60 m) with 4 embrasures + upper entrance opening!
-    for (let i = 0; i < outer.length; i++) addWallWithMultiOpenings(korpC, outer[i], outer[(i + 1) % outer.length], 0, hKorpus, outerOps.get(i));
-    // Inner wall: lower combat band (0.50 .. 2.35 m) and upper combat band (2.60 .. 4.60 m)
-    for (let i = 0; i < holeRoom.length; i++) addWallWithMultiOpenings(korpC, holeRoom[i], holeRoom[(i + 1) % holeRoom.length], zLowerFloor, zLowerCeil, lowerRoomOps.get(i));
-    for (let i = 0; i < holeRoom.length; i++) addWallWithMultiOpenings(korpC, holeRoom[i], holeRoom[(i + 1) % holeRoom.length], zUpperFloor, hKorpus, upperRoomOps.get(i));
-
-    // 25 cm inter-floor RC slab (z = 2.35 .. 2.60 m) pierced by 65 × 80 cm floor hatch in 2nd (right) casemate!
-    const hatchCW = ensureCW([[hatch.x0, hatch.y0], [hatch.x1, hatch.y0], [hatch.x1, hatch.y1], [hatch.x0, hatch.y1]]);
-    korpC.addHorizontalCap(ensureCCW(spec.roomPolyCCW), [hatchCW], zLowerCeil, false);
-    addLegoFloorTop(korpC, ensureCCW(spec.roomPolyCCW), [hatchCW], zUpperFloor, spec.opts.lego, spec.mmPerM);
-    for (let k = 0; k < hatchCW.length; k++) korpC.addVerticalWall(hatchCW[k], hatchCW[(k + 1) % hatchCW.length], zLowerCeil, zUpperFloor);
-
-    const rimLegoPts = addKorpusTopRimWithJoints(korpC, outer, [holeRoom], hKorpus, spec.dimsM.hRoof, spec);
-
-    // Coaxial central splinter walls on BOTH floors + vertical steel ladder (6 rungs) through right-casemate hatch!
-    addCentralBaffle(korpC, korpM, zLowerFloor, zLowerCeil, false);
-    addCentralBaffle(korpC, korpM, zUpperFloor, hKorpus, true);
-    const lx = hatch.x0 + 0.08, ly0 = hatch.y0 + 0.16, ly1 = hatch.y1 - 0.16;
-    korpM.addBox(lx - 0.025, ly0 - 0.025, zLowerFloor, lx + 0.025, ly0 + 0.025, zUpperFloor + 0.25);
-    korpM.addBox(lx - 0.025, ly1 - 0.025, zLowerFloor, lx + 0.025, ly1 + 0.025, zUpperFloor + 0.25);
-    for (let r = 0; r < 7; r++) {
-      const rz = zLowerFloor + 0.25 + r * 0.30;
-      korpM.addBox(lx - 0.02, ly0 + 0.025, rz - 0.018, lx + 0.02, ly1 - 0.025, rz + 0.018);
+    // 100% FLAT underside of 2nd floor at zSplit (= strop dolního patra + průlez 65×80 cm + zámky/LEGO!)
+    if (lowerRimLegoPts.length > 0) {
+      addLegoSocketCap(upC, outer, [hatchCW], zSplit, lowerRimLegoPts, mmPerM);
+    } else if (details.roofPins && spec.pins && spec.pins.list) {
+      const zSock = zSplit + spec.pins.h + spec.pins.clearH;
+      const socketRingsCW = [];
+      for (const pp of spec.pins.list) {
+        const rc = [];
+        for (let k = 0; k < 12; k++) { const an = (2 * Math.PI * k) / 12; rc.push([pp.x + (spec.pins.r + spec.pins.clearR) * Math.cos(an), pp.y + (spec.pins.r + spec.pins.clearR) * Math.sin(an)]); }
+        socketRingsCW.push(ensureCW(rc));
+      }
+      upC.addHorizontalCap(outer, [hatchCW, ...socketRingsCW], zSplit, false);
+      for (const ring of socketRingsCW) {
+        for (let k = 0; k < ring.length; k++) upC.addVerticalWall(ring[k], ring[(k + 1) % ring.length], zSplit, zSock);
+        upC.addHorizontalCap(ring, [], zSock, false);
+      }
+    } else {
+      upC.addHorizontalCap(outer, [hatchCW], zSplit, false);
     }
 
-    addFoundationPlinth(korpC);
-    addInundationShaft(korpC, korpM);
+    for (let i = 0; i < outer.length; i++) addWallWithMultiOpenings(upC, outer[i], outer[(i + 1) % outer.length], zSplit, hKorpus, upOuterOps.get(i));
+    for (let k = 0; k < hatchCW.length; k++) upC.addVerticalWall(hatchCW[k], hatchCW[(k + 1) % hatchCW.length], zSplit, zUpperFloor);
+    addLegoFloorTop(upC, ensureCCW(spec.roomPolyCCW), [hatchCW], zUpperFloor, spec.opts.lego, spec.mmPerM);
+    for (let i = 0; i < holeRoom.length; i++) addWallWithMultiOpenings(upC, holeRoom[i], holeRoom[(i + 1) % holeRoom.length], zUpperFloor, hKorpus, upRoomOps.get(i));
+    const rimLegoPts = addKorpusTopRimWithJoints(upC, outer, [holeRoom], hKorpus, spec.dimsM.hRoof, spec);
 
-    // Equipment in BOTH upper & lower combat rooms (4× MG tables + crew!)
-    const eqMetal = new MeshBuilder(1e-5);
-    const eqWood = new MeshBuilder(1e-5);
-    const eqCrew = new MeshBuilder(1e-5);
+    addCentralBaffle(upC, upM, zUpperFloor, hKorpus, true);
+    // Upper handhold segment of steel ladder rising through hatch
+    upM.addBox(lx - 0.025, ly0 - 0.025, zSplit + 0.02, lx + 0.025, ly0 + 0.025, zUpperFloor + 0.25);
+    upM.addBox(lx - 0.025, ly1 - 0.025, zSplit + 0.02, lx + 0.025, ly1 + 0.025, zUpperFloor + 0.25);
+    upM.addBox(lx - 0.02, ly0 + 0.025, zUpperFloor + 0.06, lx + 0.02, ly1 - 0.025, zUpperFloor + 0.10);
+    // Cantilevered inundation shaft sits flush on zSplit (2.35 m) for support-free flat printing!
+    addInundationShaft(upC, upM, zSplit);
+
+    const eqUpM = new MeshBuilder(1e-5), eqUpW = new MeshBuilder(1e-5), eqUpCrew = new MeshBuilder(1e-5);
     if (equipment.tables) {
-      for (const em of embrasures) {
-        const zFl = em.level === 'lower' ? zLowerFloor : zUpperFloor;
-        addGunTableAndMG(eqMetal, eqWood, em.inXY, em.fireDir, zFl, mmPerM, true, em.z);
+      for (const em of embrasures.filter(e => e.level === 'upper')) {
+        addGunTableAndMG(eqUpM, eqUpW, em.inXY, em.fireDir, zUpperFloor, mmPerM, true, em.z);
       }
     }
     if (equipment.crew && !spec.opts.lego) {
-      for (const p of spec.crew.positions) addSoldier1938(eqCrew, p.x, p.y, p.facing, p.z, p.pose);
+      for (const p of spec.crew.positions.filter(c => c.z >= zSplit)) addSoldier1938(eqUpCrew, p.x, p.y, p.facing, p.z, p.pose);
     }
 
-    // Removable roof slab with 2× rear R246 periscopes + LEGO joints/studs!
+    // --- PART 3: 3. STROPNICE 1,06 m s 2× R246 ---
     const pCuts = periscopeCutouts(spec.periscopes, mmPerM, details.periscopes);
     const roofLegoPts = spec.opts.lego ? computeRoofLegoStuds(spec.rawBodyOuter, spec.bodyCornerRadii, rRoof, 0.06, 3, mmPerM, pCuts) : [];
     const roofLegoOpts = spec.opts.lego ? { lego: true, mmPerM, studPts: roofLegoPts } : null;
@@ -791,30 +857,48 @@ function buildLI27TwoStoryModel(spec) {
       addRoofGrassCap(roofGrass, spec.rawBodyOuter, spec.bodyCornerRadii, hTotal, rRoof, 0.06, 0.14, 3, pCuts, roofLegoOpts);
     }
 
-    const korpusBare = mergeAll([korpC, korpM]);
-    const equipOnly  = mergeAll([eqMetal, eqWood, eqCrew]);
-    const korpusFull = mergeAll([korpC, korpM, eqMetal, eqWood, eqCrew]);
-    const roofFull   = mergeAll([roofC, roofM]);
+    const lowBare = mergeAll([lowC, lowM]);
+    const lowEqOnly = mergeAll([eqLowM, eqLowW, eqLowCrew]);
+    const lowFull = mergeAll([lowC, lowM, eqLowM, eqLowW, eqLowCrew]);
+    const upBare = mergeAll([upC, upM]);
+    const upEqOnly = mergeAll([eqUpM, eqUpW, eqUpCrew]);
+    const upFull = mergeAll([upC, upM, eqUpM, eqUpW, eqUpCrew]);
+    const roofFull = mergeAll([roofC, roofM]);
 
     parts.korpus = {
-      label: 'Korpus (2 bojová patra · 4 střílny · průlez s žebříkem · inundační šachta)',
-      mesh: korpusBare, combinedMesh: korpusFull,
-      qa: korpusBare.verifyManifold(), combinedQa: korpusFull.verifyManifold(),
+      label: '1. Dolní bojové patro (2× střílna K, bez vchodu, žebřík)',
+      mesh: lowBare, combinedMesh: lowFull,
+      qa: lowBare.verifyManifold(), combinedQa: lowFull.verifyManifold(),
       submeshes: [
-        { key: 'concrete', color: MATERIAL_COLORS.concrete, positionsMm: korpC.toPositionArray(mmPerM) },
-        ...(korpM.faces.length ? [{ key: 'metal', color: MATERIAL_COLORS.metal, positionsMm: korpM.toPositionArray(mmPerM) }] : []),
+        { key: 'concrete', color: MATERIAL_COLORS.concrete, positionsMm: lowC.toPositionArray(mmPerM) },
+        ...(lowM.faces.length ? [{ key: 'metal', color: MATERIAL_COLORS.metal, positionsMm: lowM.toPositionArray(mmPerM) }] : []),
       ],
     };
-    const eqSubs = [];
-    if (eqWood.faces.length)  eqSubs.push({ key: 'woodFurniture', color: MATERIAL_COLORS.woodFurniture, positionsMm: eqWood.toPositionArray(mmPerM) });
-    if (eqMetal.faces.length) eqSubs.push({ key: 'metal', color: MATERIAL_COLORS.metal, positionsMm: eqMetal.toPositionArray(mmPerM) });
-    if (eqCrew.faces.length)  eqSubs.push({ key: 'crew', color: MATERIAL_COLORS.crew, positionsMm: eqCrew.toPositionArray(mmPerM) });
-    if (eqSubs.length) parts.equipment = { label: 'Vnitřní výzbroj (4× kulomet na obou patrech)', mesh: equipOnly, qa: equipOnly.verifyManifold(), submeshes: eqSubs };
+    const lowEqSubs = [];
+    if (eqLowW.faces.length)    lowEqSubs.push({ key: 'woodFurniture', color: MATERIAL_COLORS.woodFurniture, positionsMm: eqLowW.toPositionArray(mmPerM) });
+    if (eqLowM.faces.length)    lowEqSubs.push({ key: 'metal', color: MATERIAL_COLORS.metal, positionsMm: eqLowM.toPositionArray(mmPerM) });
+    if (eqLowCrew.faces.length) lowEqSubs.push({ key: 'crew', color: MATERIAL_COLORS.crew, positionsMm: eqLowCrew.toPositionArray(mmPerM) });
+    if (lowEqSubs.length) parts.equipmentLower = { label: 'Výzbroj dolního patra (2× kulomet)', mesh: lowEqOnly, qa: lowEqOnly.verifyManifold(), submeshes: lowEqSubs };
+
+    parts.horniPatro = {
+      label: '2. Horní bojové patro (vč. stropu dolního patra s průlezem 65×80 cm + inundační šachta)',
+      mesh: upBare, combinedMesh: upFull,
+      qa: upBare.verifyManifold(), combinedQa: upFull.verifyManifold(),
+      submeshes: [
+        { key: 'concrete', color: MATERIAL_COLORS.concrete, positionsMm: upC.toPositionArray(mmPerM) },
+        ...(upM.faces.length ? [{ key: 'metal', color: MATERIAL_COLORS.metal, positionsMm: upM.toPositionArray(mmPerM) }] : []),
+      ],
+    };
+    const upEqSubs = [];
+    if (eqUpW.faces.length)    upEqSubs.push({ key: 'woodFurniture', color: MATERIAL_COLORS.woodFurniture, positionsMm: eqUpW.toPositionArray(mmPerM) });
+    if (eqUpM.faces.length)    upEqSubs.push({ key: 'metal', color: MATERIAL_COLORS.metal, positionsMm: eqUpM.toPositionArray(mmPerM) });
+    if (eqUpCrew.faces.length) upEqSubs.push({ key: 'crew', color: MATERIAL_COLORS.crew, positionsMm: eqUpCrew.toPositionArray(mmPerM) });
+    if (upEqSubs.length) parts.equipment = { label: 'Výzbroj horního patra (2× kulomet)', mesh: upEqOnly, qa: upEqOnly.verifyManifold(), submeshes: upEqSubs };
 
     const roofSubs = [{ key: 'concreteRoof', color: MATERIAL_COLORS.concreteRoof, positionsMm: roofC.toPositionArray(mmPerM) }];
     if (roofM.faces.length) roofSubs.push({ key: 'metal', color: MATERIAL_COLORS.metal, positionsMm: roofM.toPositionArray(mmPerM) });
     if (roofGrass) roofSubs.push({ key: 'grass', color: MATERIAL_COLORS.grass, positionsMm: roofGrass.toPositionArray(mmPerM) });
-    parts.strecha = { label: 'Stropnice 1,06 m s 2× R246 (oddělávací)', mesh: roofFull, qa: roofFull.verifyManifold(), submeshes: roofSubs };
+    parts.strecha = { label: '3. Stropnice 1,06 m s 2× R246 (oddělávací)', mesh: roofFull, qa: roofFull.verifyManifold(), submeshes: roofSubs };
     if (roofGrass) parts.grass = { label: 'Trávník na stropnici', mesh: roofGrass, qa: roofGrass.verifyManifold(), attachedToRoof: true, submeshes: [{ key: 'grass', color: MATERIAL_COLORS.grass, positionsMm: roofGrass.toPositionArray(mmPerM) }] };
   }
   return { spec, parts };
