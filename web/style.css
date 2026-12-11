@@ -318,6 +318,17 @@ dialog.modal::backdrop { background: rgba(0,0,0,.68); backdrop-filter: blur(4px)
 
 .dl-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
 
+/* ---------- Podpora vývoje ---------- */
+.podpora {
+  display: flex; gap: 14px; align-items: flex-start; flex-wrap: wrap;
+  margin-top: 14px; padding: 12px; border: 1px dashed var(--line); border-radius: 10px;
+  font-size: .85rem; line-height: 1.45;
+}
+.podpora img { border-radius: 8px; background: #fff; flex: 0 0 auto; }
+.podpora p { margin: 5px 0 0; color: var(--text-dim); }
+.podpora strong { color: var(--text); }
+.podpora-ucet { font-variant-numeric: tabular-nums; }
+
 /* ---------- Technical SVG Drawings Panel ---------- */
 .drawings-panel { margin-top: 20px; }
 .drawing-tabs { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 12px; }
