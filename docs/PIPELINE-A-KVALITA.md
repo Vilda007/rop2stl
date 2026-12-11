@@ -1,77 +1,72 @@
-# Pipeline, architektura a kvalita (v18)
+# Pipeline, architektura a kvalita ŘOP2STL
 
-Jak z jediného parametrického zdroje vznikají 3D modely (STL), živé CAD výkresy (SVG), jak probíhá automatická QA a bezpečné nasazení na https://klepeto.kuzelovi.cz/rop/.
+Jak z jediného parametrického zdroje (SSOT) vznikají 100 % vodotěsné 3D modely (STL), LEGO stavebnice a ZIP archivy (*Legalizuj!*), živé CAD výkresy (SVG), jak probíhá 6 automatických QA sad a bezpečné nasazení na https://klepeto.kuzelovi.cz/rop/.
 
-## Architektura v18 (čistě klientské ES moduly)
+## Architektura (čistě klientské ES6 moduly)
 
 ```text
-web/js/geometry/lo37-a.js  (JEDINÝ ZDROJ PRAVDY: N/Z, 1:X, otvory, dveře, ventilace, zához)
+SSOT motory (web/js/geometry/lo37-a.js + web/js/engines/lo37-{b,c,d,e,atyp}.js, lo36.js, to-{srub,tvrz,konkretni}.js)
         │
-        ├──▶ web/js/geometry/polygon-ops.js       (earcut s děrami, konformní stěny, verifyManifold)
-        ├──▶ web/js/geometry/font-arial-black.js  (vektorové glyphy Arial Black, 103 znaků)
-        ├──▶ web/js/geometry/bottom-stamp.js      (sdílené spodní 0,5 mm negativní razítko KLEPETO)
+        ├──▶ web/js/geometry/polygon-ops.js       (earcut s děrami, MeshBuilder, verifyManifold, LEGO podlahy/spoje)
+        ├──▶ web/js/geometry/font-arial-black.js  (vektorové glyphy Arial Black, 103 znaků vč. české diakritiky)
+        ├──▶ web/js/geometry/bottom-stamp.js      (3řádkové spodní negativní razítko 0,50 mm: KLEPETO / typ / URL)
+        ├──▶ web/js/mesh/lo-shared.js             (sdílené střechy, otvory pro periskopy, panty dveří, šachty zvonů, osádka)
         │        │
         │        ▼
-        │    web/js/mesh/a180-builder.js          (vodotěsný 3D vícebarevný generátor: exteriér / korpus / střecha / vybavení / dveře / zához)
+        │    3D Mesh Buildery (a180-builder.js + engines/*.js)
         │        │
-        │        ├──▶ Three.js 3D scéna (web/js/app-object.js)
-        │        └──▶ web/js/mesh/stl-exporter.js (binární STL na Z=0, volitelné otočení střechy)
+        │        ├──▶ Three.js r187 3D scéna (web/js/app-object.js)
+        │        ├──▶ web/js/mesh/stl-exporter.js    (binární STL na Z=0, volitelné otočení stropnice)
+        │        ├──▶ web/js/mesh/legalize.js        (Legalizuj! Režim 1: kostky, destičky, šikminy + ZIP)
+        │        └──▶ web/js/mesh/legalize-slice.js  (Legalizuj! Režim 2: přesný řezač s garantovanými LEGO spoji + ZIP)
         │
-        ├──▶ web/js/drawings/svg-a180.js          (živé SVG výkresy: Půdorys, Řez I–I', Řez II–II')
-        │
-        └──▶ tools/qa-a180.mjs                    (38 STL vodotěsnostních testů + 10 ray-castů + R6 razítko + SVG audit)
+        ├──▶ Živé CAD SVG výkresy (svg-a180.js + render*SVG v engines/*.js)
+        └──▶ 6 automatických QA sad (tools/qa-*.mjs)
 ```
 
-Díky čistě klientskému provedení (bez serverového OpenSCADu) běží celý generátor na běžném sdíleném PHP hostingu i lokálně bez jakékoliv kompilace.
+Díky čistě klientskému provedení (bez serverového OpenSCADu či Node.js) běží celý generátor na běžném sdíleném **PHP 4.3.8** webhostingu i lokálně bez kompilace.
 
 ### Přehled nástrojů v `tools/`
 
 | Nástroj | Účel | Spuštění |
 |---|---|---|
-| `tools/serve-web.mjs` | Lokální HTTP server pro `web/` (odstraňuje 1. řádek `<?php ... ?>`, funguje bez instalace PHP) | `node tools/serve-web.mjs` |
-| `tools/qa-a180.mjs` | Kompletní automatická QA modelu A-180 (vodotěsnost, manifold hrany, tisková deska `Z=0`, 10× Möller-Trumbore ray-cast, SVG `NaN` check, export referenčních STL/SVG) | `node tools/qa-a180.mjs [--out <dir>]` |
-| `tools/deploy-ftp.py` | Rekurzivní bezpečný FTP deploy celého `web/` na `klepeto.kuzelovi.cz/rop/` (MDTM → RETR záloha → STOR → SIZE aserce) | `py -3.12 tools/deploy-ftp.py [--dry-run]` |
+| `tools/serve-web.mjs` | Lokální HTTP server pro `web/` (odstraňuje PHP tagy, funguje bez instalace PHP) | `node tools/serve-web.mjs` |
+| `tools/qa-a180.mjs` | QA rodiny A-180 (vodotěsnost N/Z, ray-casty `R1–R7` vč. periskopových otvorů v trávě a 0,50 mm razítka, kolize 7členné osádky, násep, SVG) | `node tools/qa-a180.mjs` |
+| `tools/qa-lo-all.mjs` | QA všech typů LO (`A-120..220`, lomené `ll/lp`, `B`, `C`, `D`, `E`, `LO vz. 36`, `Atypy` vč. `LI/27/A-140Z`), osy hlavní ve střílnách, tráva+periskopy | `node tools/qa-lo-all.mjs` |
+| `tools/qa-to-srub.mjs` | QA těžkých objektů TO (pěchotní sruby `I–III`, tvrze, konkrétní objekty, odnímatelné pancíře, SVG) | `node tools/qa-to-srub.mjs` |
+| `tools/qa-lego.mjs` | QA LEGO podlah, spojů korpus/patra/střecha i trávy napříč všemi motory | `node tools/qa-lego.mjs` |
+| `tools/qa-bell-reachability.mjs` | 2D BFS test vnitřní dosažitelnosti všech pancéřových zvonů/kopulí/věží z `E`/`Vý` + kontrola 3dílného rozstřelu všech dvoupatrových objektů | `node tools/qa-bell-reachability.mjs` |
+| `tools/qa-legalize.mjs` | QA funkce **🧱 Legalizuj!** (brána měřítek `≤ 1:48`, vodotěsnost všech šablon kostek/destiček/šikmin, oba režimy na 7 objektech vč. `1:24`, **zachování objemu 95–105 %**, **0 odpojených dílků**, validní ZIP) | `node tools/qa-legalize.mjs` |
+| `tools/deploy-ftp.py` | Rekurzivní bezpečný FTP deploy celého `web/` na `klepeto.kuzelovi.cz/rop/` (`MDTM` → `RETR` záloha → `STOR` → `SIZE` aserce) | `python tools/deploy-ftp.py [--dry-run]` |
 
 ---
 
-## Automatická QA v16 (`node tools/qa-a180.mjs`)
+## Povinné kvalitativní brány (před každým commitem)
 
-Každá změna geometrie musí projít bez jediné chyby:
+Každá změna musí projít všemi **6 QA sadami s 0 chybami**:
 
-1. **Vodotěsnost & manifold topologie (`verifyManifold()`):**
-   - Testuje se **38 kompletních konfigurací**: provedení `N` i `Z`, režim `exterior` i `interior`, měřítka `1:160`, `1:120`, `1:87`, `1:72`, `1:35`, zapnuté všechny detaily, vybavení, oválný zához i nezávisle natočená otočná mříž R238 a pancéřové dveře R239 (`0°/0°`, `85°/0°`, `0°/90°`, `60°/90°`).
-   - Kritérium: pro **každý díl** (`exterior`, `korpus`, `korpus+equip`, `strecha`, `equipment`, `grass`, `doorsGrille.printPlate`, `doorsGrille.assembled`) platí `boundaryEdges === 0` a `nonManifoldEdges === 0`.
-   - Kontrola tiskové desky dveří: `minZ >= -0,002` (leží naplocho na `Z = 0` bez přesahů pod podložku).
-2. **3D ray-cast testy (Möller-Trumbore) pro `N` i `Z` (10 testů celkem):**
-   - `R1` — 180° osa hlavních střílen L→R (`z = +1,80 m`): **0 zásahů** (volný průhled oběma střílnami).
-   - `R2` — vchod R238 od týlu (`z = +1,30 m`): paprsek projde vchodem až k čelní příčce chodbičky.
-   - `R3` — asymetrická vchodová střílna R241A (`x = +0,21 m`): paprsek prostřelí příčku až k vnitřnímu líci čelní stěny (`-0,80 m N` / `-1,20 m Z`).
-   - `R4` — vnitřní pancéřové dveře R239 (`+X`): paprsek projde z chodbičky pilířem do pravé místnosti až k zadnímu zkosení (`x = 2,18 m`).
-   - `R5` — plná čelní stěna: přesná tloušťka `0,800 m (N)` / `1,200 m (Z)`.
-   - `R6` — spodní negativní razítko `KLEPETO` + označení typu objektu: `558` vrcholů v přesné hloubce **`0,50 mm`** (pro `N` i `Z`).
-3. **Audit SVG výkresů:** všechny 3 generované SVG výkresy (*Půdorys*, *Řez I–I'*, *Řez II–II'*) musí mít **0 výskytů `NaN` nebo `undefined`**.
-
-### Aktuální výsledek QA v18
-- **Vodotěsnost:** `38 / 38` konfigurací (`bnd = 0`, `nm = 0`) ✓
-- **Ray-cast & geometrické testy (`R1–R6`):** `12 / 12` PASS ✓
-- **SVG audit:** `0` výskytů `NaN`/`undefined` ✓
+1. **100 % vodotěsná 2-manifold topologie (`verifyManifold()`):** každý díl (`exterior`, `korpus`, `horniPatro`, `strecha`, `pancir`, `equipment`, `equipmentLower`, `doorsGrille`, `grass`, `mound` i všechny dílky a tiskové desky v *Legalizuj!*) musí mít `watertight === true`, `boundaryEdges === 0` a `nonManifoldEdges === 0`.
+2. **Skutečný 3dílný rozstřel dvoupatrových objektů (`TO` + `LI/27/A-140Z`):** řez na `zSplit = zLowerTop - tSlabLow` zajišťuje rovnou spodní plochu 2. patra (strop dolního patra se zvedá spolu s horním patrem).
+3. **BFS dosažitelnost pancířů TO:** ke každému zvonu, kopuli či věži musí vést volná průchozí cesta uvnitř objektu od vchodu `E` nebo schodišťové/výtahové šachty `Vý` (`qa-bell-reachability.mjs`: `101/101 PASS`).
+4. **Legalizuj! integrita (`qa-legalize.mjs`: `140/140 PASS`):**
+   - režim 1 (`legalize.js`): kombinace kostek (`9,6 mm`), destiček (`3,2 mm`) a 45°/nízkých šikmin, podíl vícevýstupkových dílků `≥ 55 %`,
+   - režim 2 (`legalize-slice.js`): **zachování objemu 95–105 %** (0 zahozených bloků / 0 děr) a **povinné konektory na každém dílku** (`noBot = 0, noTop = 0, floating = 0`).
+5. **PHP 4.3.8 kompatibilita a cache-busting:** všechny `web/*.php` a `web/api/*.php` bez PHP 5+/7+ syntaxe; při každé změně v `web/js/` sjednotit query parametr `?v=YYYYMMDDHHMM` u všech importů (jedna URL na sdílený modul).
 
 ---
 
 ## Bezpečný FTP deploy na produkční webhosting
 
-Skript [tools/deploy-ftp.py](../tools/deploy-ftp.py) nahrává kompletní moderní klientskou aplikaci (`16` souborů, cca `330 kB` celkem):
+Skript [tools/deploy-ftp.py](../tools/deploy-ftp.py) nahrává kompletní klientskou aplikaci (`62` souborů v `DEFAULT_WEB_FILES` včetně všech motorů, dat karet, `legalize.js`, `legalize-slice.js`, `statistiky.php`, `api/stats.php` a `podpora-qr.jpg`):
 
 1. **Dry-run kontrola:**
    ```bash
-   python3 tools/deploy-ftp.py --dry-run
+   python tools/deploy-ftp.py --dry-run
    ```
-2. **Přihlašovací údaje (nikdy se neukládají do Git repozitáře):**
-   - buď v proměnných prostředí `FTP_HOST`, `FTP_USER`, `FTP_PASS` (volitelně `FTP_PORT=21`, `ROP_REMOTEDIR=rop`),
-   - nebo v lokálním gitignorovaném souboru `.env.local` (vzor v [.env.example](../.env.example); cestu lze přepsat přes `ROP_CREDENTIALS`).
+2. **Přihlašovací údaje (nikdy v Gitu):** v proměnných prostředí `FTP_HOST`, `FTP_USER`, `FTP_PASS`, nebo v lokálním gitignorovaném `.env.local` (vzor v [.env.example](../.env.example)).
 3. **Nasazení:**
    ```bash
-   python3 tools/deploy-ftp.py
+   python tools/deploy-ftp.py
    ```
-   Skript automaticky vytvoří chybějící podadresáře (`data/objects/`, `js/geometry/`, `js/mesh/`, `js/drawings/`), stáhne lokální zálohu každého přepisovaného souboru (`MDTM` → `RETR`), nahraje novou verzi (`STOR`) a ověří shodu velikosti (`SIZE`).
-4. **Post-deploy kontrola:** otevřít produkční URL `index.php` a `objekt.php?id=a-180` a ověřit `HTTP 200`, načtení 3D náhledu, SVG výkresů a stažení STL.
+   Automaticky stáhne zálohu každého přepisovaného souboru do `../rop-ftp-backups/`, nahraje nové verze a ověří shodu velikosti (`SIZE`) bajt po bajtu.
+4. **Post-deploy kontrola:** ověřit živé `HTTP 200` a vykreslení 3D scény (`three.js r187`) na `index.php`, `objekt.php?id=a-180` (včetně `?scale=48&legalizuj=1&legmode=slice`) a `statistiky.php`.

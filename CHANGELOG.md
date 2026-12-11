@@ -1,7 +1,28 @@
 # Changelog — rop2stl
 
-Formát: každá tvarová i architektonická iterace modelu A-180 = jeden záznam. Podrobný popis viz
+Formát: každá tvarová i architektonická iterace modelu a generátoru = jeden záznam. Podrobnosti viz
+[docs/LEGALIZUJ.md](docs/LEGALIZUJ.md), [docs/PIPELINE-A-KVALITA.md](docs/PIPELINE-A-KVALITA.md),
 [docs/HISTORIE-MODELU-A-180.md](docs/HISTORIE-MODELU-A-180.md) a [specs/a-180-v16/spec.md](specs/a-180-v16/spec.md).
+
+## 12. 12. 2026 — „🧱 Legalizuj!“ v2: 2 režimy (vícedílné LEGO + přesný LEGO řezač bez děr), měřítka ≤ 1:48
+- **Povoleno pro všechna měřítka `1:48` a větší (`scaleDenom <= 48`):** včetně ručně zadaných velkých měřítek (`1:32`, `1:24`, `1:16`…) přes `isLegalizeScaleAllowed()`.
+- **Režim 1 — Pravé LEGO dílky (`web/js/mesh/legalize.js`):** přechod na **3× jemnější destičkovou mřížku (`8,0 × 8,0 × 3,2 mm`)** s kompletní sadou autentických 100 % vodotěsných LEGO dílků:
+  - kostky (`9,6 mm`): `1×1..1×8`, `2×2..2×8`,
+  - destičky (`3,2 mm`): `1×1..1×8`, `2×2..2×8`, `4×4`, `4×6`,
+  - 45° střešní šikminy (`9,6 mm`, hloubka 2 výstupky, horní výstupky na hřebeni): `1×2..4×2` ve všech 4 směrech,
+  - nízké šikminy (`6,4 mm`, 2 destičky): `1×1..1×4` ve všech 4 směrech.
+- **Režim 2 — Přesný tvar rozřezaný na LEGO dílky (`web/js/mesh/legalize-slice.js`):**
+  - Topologický half-space řezač s cache hran `{min(ia,ib), max(ia,ib)}`, řetězením smyček podle celých ID vrcholů (`stitchDirectedLoopsById`), klasifikací vnořených pod-těles podle skutečného znaménka plochy (`buildPolygonHierarchy`) a kolineárně-bezpečnou triangulací vík (`triangulateCapWatertight`) → **0 T-spojů, 0 zahozených dílků, zachování objemu 99,1–99,7 %**.
+  - Jednotný stoh pater i stropnice (`korpus → horniPatro → strecha`) s přesnou souosou LEGO spárou pod stropnicí, plošná detekce hlavní výšky střechy (`findMainRoofTopZ`), doplnění konektorů na osu tenkých stěn a automatické slučování okrajových odřezků (`sliceBandGuaranteedConnected`) → **0 odpojených dílků (`noBot=0, noTop=0, floating=0`)**.
+- **Exporty a UI (`app-object.js`, `objekt.php`):** přepínač režimů, 3D rozstřel, krokový návod, BOM s počtem samců/samic, tiskové desky STL na `Z=0` i čistě klientský ZIP archiv (`STORE + IEEE CRC32`).
+- **QA (`tools/qa-legalize.mjs`):** **140 / 140 PASS** napříč 7 objekty (`A-180 1:48/1:35/1:24`, `LO37-D1`, `LO37-C1`, `LI/27/A-140Z`, `TO-Srub`), CRC32 ověřeno přes Python `zipfile.testzip()`. Dokumentace v [docs/LEGALIZUJ.md](docs/LEGALIZUJ.md).
+
+## 11. 12. 2026 — Podpora vývoje (QR), typ D s uchem, 3. řádek URL na razítku, 3dílný split dvoupatrových objektů & AI skill
+- **Podpora vývoje:** přidán QR kód (`web/podpora-qr.jpg`) a text podpory do `web/objekt.php` a `README.md` (včetně zařazení do `tools/deploy-ftp.py`).
+- **LO vz. 37 typ D (`web/js/engines/lo37-d.js`):** přepracován dle měřítkových plánů s autentickým bočním ochranným uchem (`D1` vpravo / `D2` vlevo, `+1,40 m N / +1,35 m Z`).
+- **Spodní razítko 3. řádek (`bottom-stamp.js`, `a180-builder.js`, `lo-shared.js`):** doplněn 3. řádek s webovou adresou `https://klepeto.kuzelovi.cz/rop/` na všechny modely; přidán hero náhled `web/og-preview.png` do `README.md`.
+- **3dílné vertikální dělení všech dvoupatrových objektů (`to-srub.js`, `to-konkretni.js`, `to-tvrz.js`, `lo37-atyp.js` `LI/27/A-140Z`):** řez na `zSplit = zLowerTop - tSlabLow` na `1. dolní patro`, `2. horní patro (vč. stropu dolního patra)` a `3. stropnici` + vytahovací pancíře (`parts.pancir`) + BFS test dosažitelnosti všech zvonů/kopulí/věží (`tools/qa-bell-reachability.mjs`, 101/101 PASS).
+- **Robustní panty dveří a mříže (`R238/R239`) integrované v korpusu**, statistiky stažení s prefixem modelu (`A-180|N|…`), oprava dispozice `LI/27/A-140Z`, kompletní sjednocení cache-busterů a vznik projektového AI skillu [`.agents/skills/rop2stl/SKILL.md`](.agents/skills/rop2stl/SKILL.md) + [`AGENTS.md`](AGENTS.md).
 
 ## 11. 12. 2026 — LEGO varianta podlah (studs pro mini figurky) + statistiky návštěvnosti/stažení (všechny objekty)
 - `web/js/geometry/polygon-ops.js`: `LEGO_PITCH=8`, `LEGO_R=2.4`, `LEGO_H=1.7`, `LEGO_MARGIN=4.0` a

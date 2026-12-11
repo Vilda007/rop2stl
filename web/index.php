@@ -95,11 +95,11 @@
 <section class="hero">
   <div class="wrap">
     <h1>Generátor 3D modelů pevnostních objektů<br><em>pro modeláře v libovolném měřítku</em></h1>
-    <p class="lead">Databáze objektů meziválečného československého opevnění (LO vz. 36, LO vz. 37, TO, atypy) s možností rozšiřování o další oblasti a éry. Ke každému objektu karta s technickými výkresy, odkazy a generátorem vodotěsných STL (exteriér i oddělávací střecha s interiérem).</p>
+    <p class="lead">Databáze objektů meziválečného československého opevnění (LO vz. 36, LO vz. 37 A–E, atypy, těžké sruby a tvrze TO) s technickými výkresy SVG a online generátorem 100 % vodotěsných 3D STL modelů — jednodílný exteriér, 2dílný i 3dílný interiér s oddělávací střechou i funkce <strong>🧱 Legalizuj!</strong> (LEGO stavebnice a přesný řez na LEGO dílky).</p>
     <div class="hero-badges">
       <span class="badge">LO vz. 37 (A–E + Atypy) · LO vz. 36 · TO Sruby &amp; Tvrze</span>
-      <span class="badge badge-blue">N (1:160) · TT (1:120) · H0 (1:87) · 1:72 · volné 1:X</span>
-      <span class="badge badge-dim">Exteriér / Oddělávací střecha + interiér</span>
+      <span class="badge badge-blue">N (1:160) · TT (1:120) · H0 (1:87) · 1:72 · 1:48 · 1:35 · volné 1:X</span>
+      <span class="badge badge-dim">Exteriér / 2–3dílný interiér / 🧱 Legalizuj! (≤ 1:48)</span>
     </div>
   </div>
 </section>
@@ -147,12 +147,12 @@
       <p>Rozměry a řezy vycházejí z originálních stavebních výkresů ŘOP 1:25 (KST archiv) a publikace <em>Denkschrift über die tschecho-slowakische Landesbefestigung</em> (1941). Jediný parametrický zdroj generuje 3D model i technické výkresy SVG.</p>
     </div>
     <div>
-      <h3>2. Generování STL v libovolném měřítku</h3>
-      <p>Modeláři mohou jedním klikem vygenerovat vodotěsné STL pro měřítka <strong>N (1:160), 1:144, TT (1:120), H0 (1:87), 1:72, 1:48, 1:35</strong> nebo libovolné vlastní <code>1:X</code> — buď jako jednodílný exteriér, nebo s oddělávací střechou a vybaveným interiérem.</p>
+      <h3>2. STL v libovolném měřítku &amp; 🧱 Legalizuj!</h3>
+      <p>Modeláři jedním klikem vygenerují vodotěsné STL pro <strong>N (1:160), 1:144, TT (1:120), H0 (1:87), 1:72, 1:48, 1:35</strong> i libovolné vlastní <code>1:X</code> — jako exteriér, 2dílný či 3dílný interiér, anebo v měřítku <strong>1:48 a větším</strong> přes <strong>Legalizuj!</strong> jako pravou LEGO stavebnici (kostky, destičky, šikminy) či přesný tvar rozřezaný na zacvakávací LEGO dílky.</p>
     </div>
     <div>
-      <h3>3. Otevřená databáze všech objektů</h3>
-      <p>Postupně odladíme pilotní objekt <strong>A-180</strong> a stejným systémem doplníme další LO (A–E, vz. 36, atypy), těžké objekty (sruby, tvrze, zvony) i objekty z jiných období a zahraničních opevnění.</p>
+      <h3>3. Otevřená databáze lehkého i těžkého opevnění</h3>
+      <p>Katalog pokrývá kompletní rodinu <strong>LO vz. 37 (A-120 až A-220 vč. lomených, B, C, D, E, atypy vč. dvoupatrového LI/27)</strong>, <strong>LO vz. 36</strong> i <strong>těžké opevnění TO</strong> (pěchotní sruby, tvrze, konkrétní objekty s 3dílným rozstřelem a vytahovacími pancíři) a je otevřený pro další zpřesňování i zahraniční linie.</p>
     </div>
   </div>
 </section>

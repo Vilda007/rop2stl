@@ -22,6 +22,9 @@ Every bunker type is driven by a **Single Source of Truth (SSOT)** module: one `
 - `web/js/geometry/lo37-a.js` — SSOT for LO vz. 37 Type A family (`A-120..A-220`, `N`/`Z`, `rovny`/`ll`/`lp`, flat/stepped base).
 - `web/js/mesh/a180-builder.js` — 3D builder for LO vz. 37 Type A.
 - `web/js/mesh/lo-shared.js` — Shared watertight primitives: rounded roof lofts, perforated grass caps (`addLoftedCapWithHoles`), LEGO joints, roof bell shafts (`buildRoofBellShafts`), robust lift-and-drop door hinges (`computeDoorHingeMetrics`, `addRobustDoorHingeMount`, `buildGenericArticulatedDoors`), gun tables, crew figures, bottom stamps, SVG helpers.
+- `web/js/mesh/legalize.js` — **Legalizuj! Mode 1**: fine `8.0 × 8.0 × 3.2 mm` plate-grid voxelizer & 3D running-bond multi-part LEGO packer (Bricks `9.6 mm` `1×1..2×8`, Plates `3.2 mm` `1×1..4×6`, 45° Roof Slopes `9.6 mm` `1×2..4×2`, Low Slopes `6.4 mm` `1×1..4×1`), Z=0 print-plate shelf packer, pure-JS `STORE + CRC32` ZIP archive builder.
+- `web/js/mesh/legalize-slice.js` — **Legalizuj! Mode 2**: exact analytical half-space watertight mesh slicer with topological integer-ID edge chaining (`stitchDirectedLoopsById`), signed-area sub-shell classification (`buildPolygonHierarchy`), collinear-preserving cap triangulation (`triangulateCapWatertight`), unified multi-story seam alignment (`korpus → horniPatro → strecha`), thin-wall centerline connector fallback, and automatic sliver merging (`sliceBandGuaranteedConnected`).
+- `web/js/geometry/bottom-stamp.js` — 3-line 0.50 mm debossed Arial Black bottom stamp (`KLEPETO` / object label / `https://klepeto.kuzelovi.cz/rop/`).
 - `web/js/engines/` — Modular engines registered in `registry.js`:
   - `lo37-b.js`, `lo37-c.js`, `lo37-d.js`, `lo37-e.js`, `lo36.js`, `lo37-atyp.js` (A-šikmý 10 %, C-180 Vranov, LI/27/A-140Z 2-story, K-pozorovatelna)
   - `to-srub.js` (TO Samostatný pěchotní srub — grades I–III, oboustranný/pravostranný/levostranný, 2z/1z1k/2z1k)
@@ -108,11 +111,23 @@ const q = mesh.verifyManifold();
 
 ---
 
-## 7. LEGO System Rules (`opts.lego === true`)
+## 7. LEGO System (`opts.lego`) & „Legalizuj!“ Engines
 
+### 7.1 In-Model LEGO Option (`opts.lego === true`)
 - Floor studs (`addLegoFloorTop`), rim studs/sockets (`addKorpusTopRimWithJoints` / `addRoofBottomWithJoints` + `addLegoStudCap` / `addLegoSocketCap` between 1. and 2. floor), roof studs (`computeRoofLegoStuds`), and 3.2 mm-minimum grass plates (`LEGO_PLATE_MIN_H`) must ALL interlock cleanly.
 - Conflicting interior equipment is automatically suppressed when `lego === true`.
 - Stud exclusion cutouts (`cuts`) MUST include every periscope, vent, and armored bell/turret radius.
+
+### 7.2 „Legalizuj!“ (`legalize.js` & `legalize-slice.js`, see `docs/LEGALIZUJ.md`)
+- **Scale Gating**: Allowed for ALL scales `1:48` and larger via `isLegalizeScaleAllowed(scaleDenom)` (`scaleDenom > 0 && scaleDenom <= 48`, including custom manual scales such as `1:24`, `1:16`).
+- **Mode 1 (`legalize.js`)**:
+  - Uses `8.0 × 8.0 × 3.2 mm` plate-grid voxelization with genuine LEGO Bricks (`9.6 mm`), Plates (`3.2 mm`), 45° Roof Slopes (`9.6 mm`), and 2-plate Low Slopes (`6.4 mm`, `LEGO_SLOPE_SOCK_H = 1.95 mm`, `LEGO_SLOPE_TOE = 2.40 mm` guaranteeing `≥ 1.17 mm` solid wall above sockets).
+  - Every canonical template (`brick`, `plate`, `slope45`, `slope2` in all 4 cardinal directions) MUST be 100% watertight (`bnd=0, nm=0`).
+- **Mode 2 (`legalize-slice.js`)**:
+  - **NEVER** hash cut-plane loop endpoints with float rounding (`Math.round(x/eps)`) — ALWAYS cache cut vertices by canonical undirected edge `{min(ia,ib), max(ia,ib)}` and chain loops by exact integer vertex ID (`stitchDirectedLoopsById`).
+  - **NEVER** classify outer vs hole loops solely by nesting depth parity (`depth % 2`) — bunkers contain overlapping watertight sub-shells (embrasure frames, roof pins, periscope tubes); ALWAYS classify by true signed-area orientation (`keepPositive ? area < 0 : area > 0`).
+  - **ALWAYS** collapse & fan-restore collinear boundary vertices around `triangulatePolygon` (`triangulateCapWatertight`) so multi-plane cuts produce 0 T-junctions and preserve **95–105% volume** (zero holes!).
+  - **ALWAYS** align horizontal cuts to story/roof seams (`korpus → horniPatro → strecha`), detect main roof height by area (`findMainRoofTopZ`, ignoring periscopes & bells), supplement thin walls via centerline scan, and merge any edge sliver that violates `hadBotCut => botSockets >= 1` or `hadTopCut => topStuds >= 1`.
 
 ---
 
@@ -132,17 +147,18 @@ const q = mesh.verifyManifold();
 
 ## 9. Mandatory QA & Deployment Checklist
 
-Before EVERY commit and deployment, run ALL 5 QA suites and require **0 failures**:
+Before EVERY commit and deployment, run ALL 6 QA suites and require **0 failures**:
 ```bash
 node tools/qa-a180.mjs
 node tools/qa-lo-all.mjs
 node tools/qa-to-srub.mjs
 node tools/qa-lego.mjs
 node tools/qa-bell-reachability.mjs
+node tools/qa-legalize.mjs
 ```
 
 ### Git & FTP Deployment
 1. Never commit `.env.local`, temporary scratch/HTML files, or `data/vua/` PDFs.
-2. Verify any new web file is listed in `DEFAULT_WEB_FILES` in `tools/deploy-ftp.py`.
+2. Verify any new web file is listed in `DEFAULT_WEB_FILES` in `tools/deploy-ftp.py` (including `js/mesh/legalize.js`, `js/mesh/legalize-slice.js`, `podpora-qr.jpg`).
 3. Deploy via `python tools/deploy-ftp.py` (automatically creates remote backup in `../rop-ftp-backups/` and verifies uploaded `SIZE` byte-for-byte).
-4. Verify live HTTP 200 on updated pages (`index.php`, `objekt.php?id=...`, `statistiky.php`).
+4. Verify live HTTP 200 and live 3D rendering on updated pages (`index.php`, `objekt.php?id=...`, `statistiky.php`).
