@@ -59,6 +59,12 @@ FILES = [
     '89-1_model-bunkru-lehkeho-opevneni-vz37-typ-e1n-1-72-ropik-149376240.jpg',
     '89-2_model-bunkru-lehkeho-opevneni-vz37-typ-e1n-1-72-ropik-149376237.jpg',
     '89_model-bunkru-lehkeho-opevneni-vz37-typ-e1n-1-72-ropik-149376239.jpg',
+    # typ B (83-*) plány z vrchu B1/B2 80/90/100 + 2 fotky modelu 1:72
+    '83-1_b2-90n.png', '83-2_b2-80n.png', '83-3_b2-80z.png', '83-4_b1-100n.png',
+    '83-5_b1-90z.png', '83-6_b1-90n.png', '83-7_b1-80z.png', '83-8_b1-80n.png',
+    '83_b2-100n.png',
+    '83-1_ropik-model-bunkru-lehkeho-opevneni-vz37-typ-b-normalni-odolnost-1-72-174939981.jpg',
+    '83_ropik-model-bunkru-lehkeho-opevneni-vz37-typ-b-normalni-odolnost-1-72-174939985.jpg',
 ]
 
 
