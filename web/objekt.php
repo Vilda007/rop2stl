@@ -273,6 +273,13 @@ $jUrl   = rop_json_str($ogUrl);
               <input type="checkbox" id="leg-distinct-colors" checked> Odlišit sousední kostky
             </label>
           </div>
+          <div class="legalize-row">
+            <label style="display:inline-flex;align-items:center;gap:7px;font-size:.85rem;cursor:pointer">
+              <input type="checkbox" id="leg-roof-studs" title="Stud na stropnici: se trávou slouží na nacvaknutí trávníku; bez trávy zůstává stropnice připravená na stavbu další vrstvy">
+              <strong>Study na střeše</strong>
+              <span style="font-size:.78rem;color:var(--text-dim)">— nahoře na stropnici / trávě (se trávou drží trávník vždy)</span>
+            </label>
+          </div>
           <div class="legalize-row" style="border-top:1px dashed rgba(217,164,65,.28);padding-top:8px;margin-top:4px">
             <span style="min-width:154px;font-weight:600" title="Kompenzace smršťování materiálu: průměr horního LEGO čuplíku (studu)">Průměr studu (čuplík):</span>
             <input type="range" id="leg-stud-slider" min="4.50" max="5.50" step="0.05" value="5.00">
@@ -453,7 +460,7 @@ openscad -o a180-h0.stl -D 'scale_denom=87' -D 'provedeni="N"' -D 'part="korpus"
 </footer>
 
 <script type="module">
-  import('./js/app-object.js?v=202612120040')
+  import('./js/app-object.js?v=202612122300')
     .then(m => m.initObjectPage())
     .catch(err => {
       console.error('ŘOP2STL 3D init error:', err);
