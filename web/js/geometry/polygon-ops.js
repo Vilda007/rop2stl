@@ -937,10 +937,10 @@ export class MeshBuilder {
 // navléknout skuteční LEGO minifigci). Studs se "vaří" (weld) do horní čelo podlahové desky:
 // top face dostane otvor po obvodu studu (hole ring) a stud = boční stěny + čepice bez dna.
 export const LEGO_PITCH          = 8;    // rozteč výstupků [mm]
-export const LEGO_R              = 2.4;  // poloměr studu [mm] (Ø 4,8 mm)
+export const LEGO_R              = 2.5;  // poloměr studu (samec) [mm] (Ø 5,0 mm default; posuvník/range 4,5–5,5)
 export const LEGO_H              = 1.7;  // výška studu [mm]
 export const LEGO_MARGIN         = 4.0;  // minimální vzdálenost osy podlahového studu od stěny/otvoru [mm]
-export const LEGO_SOCKET_CLEAR_R = 0.16; // radiální tisková vůle pro zásuvku LEGO (Ø 5,12 mm) [mm]
+export const LEGO_SOCKET_CLEAR_R = 0.10; // radiální tisková vůle pro zásuvku (samice) (Ø 5,2 mm default) [mm]
 export const LEGO_SOCKET_CLEAR_H = 0.25; // výšková vůle pro zásuvku LEGO (hloubka 1,95 mm) [mm]
 export const LEGO_RIM_MARGIN     = 2.95; // min. vzdálenost osy studu/zásuvky od hrany koruny zdi/stropu [mm]
 export const LEGO_PLATE_MIN_H    = 3.2;  // standardní tloušťka LEGO plate (zásuvka 1,95 + strop 1,25 mm) [mm]
