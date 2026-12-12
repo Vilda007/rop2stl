@@ -473,18 +473,15 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
   let legalizeLayerMax = 999;
   let legalizeExplodePct = qp.get('legalizuj') === '1' ? (Number(qp.get('explode')) || 0) : 0;
   let legalizeDistinctColors = true;
-  const loadSavedLegoDiam = (qpKey, lsKey, defVal) => {
-    const qv = qp.get(qpKey);
-    if (qv !== null && qv !== '') return Number(qv);
-    try {
-      const lv = window.localStorage.getItem(lsKey);
-      if (lv !== null && lv !== '') return Number(lv);
-    } catch (_) {}
-    return defVal;
-  };
+  // loadSavedLegoDiam odstraněno (Vilda 12.12.2026): Legalizuj vždy startuje 5,00/5,20,
+  // staré localStorage záznamy se neobnovují. saveLegoTol zůstává jen auditně neaktivní.
+  const DEAD_loadSavedLegoDiam = null;
+  // ⚠️ Vilda 12.12.2026 19:00: „Legalizuj!" má VŽDY startovat study 5,00 / anti-study 5,20 mm.
+  // Nic se proto nerecovery ze starých localStorage záznamů (zastaralé 4,5–4,9 nezmění nové defaulty);
+  // výchozí rozměry jsou pouze z URL ?stud= / ?sock= (QA override), jinak pevné defaulty.
   const initFit = normalizeLegoFit({
-    studDiamMm: loadSavedLegoDiam('stud', 'rop2stl_lego_stud_mm_v2', LEGO_STUD_DIAM_DEFAULT),
-    sockDiamMm: loadSavedLegoDiam('sock', 'rop2stl_lego_sock_mm_v2', LEGO_SOCK_DIAM_DEFAULT),
+    studDiamMm: qp.get('stud'),
+    sockDiamMm: qp.get('sock'),
   });
   let legalizeStudDiamMm = initFit.studDiamMm;
   let legalizeSockDiamMm = initFit.sockDiamMm;
