@@ -1,6 +1,6 @@
 {
  "id": "mos-modely-opevneni",
- "label": "[MOS] Modely opevnění.cz — 3D tištěné modely LO vz. 37 typ A + typ C",
+ "label": "[MOS] Modely opevnění.cz — 3D tištěné modely LO vz. 37 typ A + typ C + LO vz. 36",
  "role": "reference tvaru (ne primární rozměrový pramen — modely, ne výkresy)",
  "source": {
   "page": "https://www.modely-opevneni.cz/interaktivni-pruvodce-byberem/",
@@ -998,6 +998,96 @@
      "view": "top"
     }
    ]
+  },
+  {
+   "key": "vz36|A",
+   "objekt": "LO vz. 36 typ A",
+   "typ": "vz36",
+   "source": {
+    "shop": "https://www.modely-opevneni.cz/",
+    "pruvodce": "https://www.modely-opevneni.cz/interaktivni-pruvodce-byberem/",
+    "page": "https://www.modely-opevneni.cz/lehky-objekt-vz-36/"
+   },
+   "photos": [
+    {
+     "role": "plán z vrchu (ortografický)",
+     "file": "mos-modely/273-3_vz36-typ-a.png",
+     "url": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/273-3_vz36-typ-a.png",
+     "view": "top"
+    }
+   ]
+  },
+  {
+   "key": "vz36|B",
+   "objekt": "LO vz. 36 typ B",
+   "typ": "vz36",
+   "source": {
+    "shop": "https://www.modely-opevneni.cz/",
+    "pruvodce": "https://www.modely-opevneni.cz/interaktivni-pruvodce-byberem/",
+    "page": "https://www.modely-opevneni.cz/lehky-objekt-vz-36/"
+   },
+   "photos": [
+    {
+     "role": "plán z vrchu (ortografický)",
+     "file": "mos-modely/273-2_vz36-typ-b.png",
+     "url": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/273-2_vz36-typ-b.png",
+     "view": "top"
+    },
+    {
+     "role": "fotografie modelu (3/4)",
+     "file": "mos-modely/273_model-bunkru-lehkeho-opevneni-vz36-typ-b-1-72-ropik-162386219--1.jpg",
+     "url": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/273_model-bunkru-lehkeho-opevneni-vz36-typ-b-1-72-ropik-162386219--1.jpg",
+     "view": "model-foto"
+    }
+   ]
+  },
+  {
+   "key": "vz36|C",
+   "objekt": "LO vz. 36 typ C (C1/C2)",
+   "typ": "vz36",
+   "source": {
+    "shop": "https://www.modely-opevneni.cz/",
+    "pruvodce": "https://www.modely-opevneni.cz/interaktivni-pruvodce-byberem/",
+    "page": "https://www.modely-opevneni.cz/lehky-objekt-vz-36/"
+   },
+   "photos": [
+    {
+     "role": "plán z vrchu (ortografický)",
+     "file": "mos-modely/273-1_vz36-typ-c.png",
+     "url": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/273-1_vz36-typ-c.png",
+     "view": "top"
+    },
+    {
+     "role": "fotografie modelu (3/4)",
+     "file": "mos-modely/273-2_model-bunkru-lehkeho-opevneni-vz36-typ-c-1-72-ropik-162386306.jpg",
+     "url": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/273-2_model-bunkru-lehkeho-opevneni-vz36-typ-c-1-72-ropik-162386306.jpg",
+     "view": "model-foto"
+    }
+   ]
+  },
+  {
+   "key": "vz36|E",
+   "objekt": "LO vz. 36 typ E",
+   "typ": "vz36",
+   "source": {
+    "shop": "https://www.modely-opevneni.cz/",
+    "pruvodce": "https://www.modely-opevneni.cz/interaktivni-pruvodce-byberem/",
+    "page": "https://www.modely-opevneni.cz/lehky-objekt-vz-36/"
+   },
+   "photos": [
+    {
+     "role": "plán z vrchu (ortografický)",
+     "file": "mos-modely/273_vz36-typ-e.png",
+     "url": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/273_vz36-typ-e.png",
+     "view": "top"
+    },
+    {
+     "role": "fotografie modelu (3/4)",
+     "file": "mos-modely/273-1_model-bunkru-lehkeho-opevneni-vz36-typ-e-1-72-ropik-162386635.jpg",
+     "url": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/273-1_model-bunkru-lehkeho-opevneni-vz36-typ-e-1-72-ropik-162386635.jpg",
+     "view": "model-foto"
+    }
+   ]
   }
  ],
  "zprava": [
@@ -1006,14 +1096,18 @@
   "Chybí: standardní lomené A-1xx (pokrytyjen atypicky), lomený pravý — pro ty zůstane [VUA] výkresy jako jediný pramen lomenosti"
  ],
  "aktualizace_20261212": {
-  "co": "stahují se modelové fotky typ A + typ C do data/mos-modely/ (39 souborů, necommitovat) + registr plánů z vrchu + study",
+  "co": "stahují se modelové fotky typ A + typ C + LO vz.36 (A/B/C/E) do data/mos-modely/ (46 souborů, necommitovat) + registr plánů z vrchu + study",
   "fetched": "2026-12-12 10:40 CET",
   "images_dir": "data/mos-modely/",
   "plany_z_vrchu": {
    "LO vz.37 typ A-120..220 n (standard)": "77-10_a-220n.png",
    "LO vz.37 typ A-120..220 z (standard)": "77-11_a-220z.png",
    "LO vz.37 typ C1": "270-1_c1.png",
-   "LO vz.37 typ C2": "270_c2.png"
+   "LO vz.37 typ C2": "270_c2.png",
+   "LO vz.36 typ A": "273-3_vz36-typ-a.png",
+   "LO vz.36 typ B": "273-2_vz36-typ-b.png",
+   "LO vz.36 typ C": "273-1_vz36-typ-c.png",
+   "LO vz.36 typ E": "273_vz36-typ-e.png"
   },
   "foto_modely_atyp": {
    "atyp|A-120Z lomený vlevo": [
@@ -1063,6 +1157,12 @@
    "270-1_model-bunkru-lehkeho-opevneni-vz37-typ-c1-1-72-ropik-174041980.jpg",
    "270-2_model-bunkru-lehkeho-opevneni-vz37-typ-c1-1-72-ropik-174041979.jpg"
   ],
-  "pozor_typ_c": "plány 270-1_c1/270_c2 = [MOS] reference tvaru pro otevřenou otázku C3 kót (ingest docs/zdroje/typ-c-klepeto/) — porovnat s lo37-c engine (čelo, vchod, střílna)"
+  "pozor_typ_c": "plány 270-1_c1/270_c2 = [MOS] reference tvaru pro otevřenou otázku C3 kót (ingest docs/zdroje/typ-c-klepeto/) — porovnat s lo37-c engine (čelo, vchod, střílna)",
+  "foto_modely_vz36": [
+   "273_model-bunkru-lehkeho-opevneni-vz36-typ-b-1-72-ropik-162386219--1.jpg",
+   "273-1_model-bunkru-lehkeho-opevneni-vz36-typ-e-1-72-ropik-162386635.jpg",
+   "273-2_model-bunkru-lehkeho-opevneni-vz36-typ-c-1-72-ropik-162386306.jpg"
+  ],
+  "pozor_vz36_c": "plán 273-1_vz36-typ-c.png = [MOS] reference tvaru LO vz.36 C — VHA 587 listy (vz.36!) i Vildův list řezy C1/C2/C3 patří do vz.36/kolem; porovnat s data/typ-vz36.json a docs/zdroje/typ-c-klepeto/"
  }
 }
