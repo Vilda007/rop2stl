@@ -518,6 +518,7 @@ function collectStructuralSubmeshes(spec, parts) {
 function buildTriGrid2D(arrays, minX, minY, cellSize, nx, ny) {
   const cells = new Array(nx * ny);
   const tris = [];
+  const triMax = [];
   for (const arr of arrays) {
     for (let i = 0; i < arr.length; i += 9) {
       const ax = arr[i],     ay = arr[i + 1], az = arr[i + 2];
@@ -528,6 +529,7 @@ function buildTriGrid2D(arrays, minX, minY, cellSize, nx, ny) {
 
       const tIdx = tris.length;
       tris.push(ax, ay, az, bx, by, bz, cx, cy, cz, 1 / area2);
+      triMax.push(Math.max(az, bz, cz));
 
       const tMinX = Math.min(ax, bx, cx), tMaxX = Math.max(ax, bx, cx);
       const tMinY = Math.min(ay, by, cy), tMaxY = Math.max(ay, by, cy);
@@ -544,7 +546,7 @@ function buildTriGrid2D(arrays, minX, minY, cellSize, nx, ny) {
       }
     }
   }
-  return { tris, cells, nx, ny };
+  return { tris, cells, triMax, nx, ny };
 }
 
 function verticalRayZHits(grid, ci, px, py) {
@@ -840,6 +842,7 @@ export function legalizeModel(spec, parts, fitOpts = {}) {
   const gridMetal    = buildTriGrid2D(groups.metal,    originX, originY, LEGO_BRICK_PITCH, nx, ny);
   const gridGrass    = buildTriGrid2D(groups.grass,    originX, originY, LEGO_BRICK_PITCH, nx, ny);
 
+
   // 5 XY sub-samples × 3 Z sub-samples per 8.0 × 8.0 × 3.2 mm plate cell!
   // Each vertical ray is cast ONCE per column and reused for ALL nzPlates Z layers -> blazing fast!
   const xyOffsets = [
@@ -889,13 +892,42 @@ export function legalizeModel(spec, parts, fitOpts = {}) {
           }
         }
         const totalIn = cConcrete + cMetal + cGrass;
+        // Vilda 12.12.2026: tráva (zához stropnice) jako zelené dílky VŽDY. Túf je TENKÝ
+        // plášť — bodové vzorkování (5×3 na buňku) ho téměř nikdy netrefí a pravidlo
+        // totalIn>=6 tak celý top vynechá. Proto PRVNÍ pravidlo: intervalový překryv
+        // pláště (pár po sobě jdoucích zásahů paprsku) s výškou buňky → buňka = tráva.
+        let grassWins = false;
+        for (let s = 0; s < 5; s++) {
+          const hG = raysG[s];
+          if (!hG || hG.length < 2) continue;
+          for (let gi = 0; gi + 1 < hG.length; gi += 2) {
+            const a = hG[gi], b = hG[gi + 1];
+            if (b <= zBase || a >= zBase + LEGO_PLATE_H) continue;
+            if (b - a > 0.02) { grassWins = true; break; }
+          }
+          if (grassWins) break;
+        }
+        let mat = null;
+        if (grassWins) mat = 'grass';
         // >= 6 of 15 samples (40%) keeps crisp walls, doorways, embrasures & thin roof contours!
-        if (totalIn >= 6) {
-          let mat = 'concrete';
+        else if (totalIn >= 6) {
+          mat = 'concrete';
           if (cGrass >= 5 && cGrass >= cConcrete * 0.65) mat = 'grass';
           else if (cMetal >= 5 && cMetal >= cConcrete * 0.75) mat = 'metal';
-          voxels[iz * ny * nx + ci] = mat;
         }
+        else {
+          // Tenký plášť (túf kolem stropnice): žádný vzorek ho netrefí. Pokud v buňce
+          // existují trávníkové trojúhelníky (binning po XY AABB) a jejich NEJVÝŠE ležící
+          // trojúhelník končí právě v této destičkové vrstvě → vrstva je tráva (1 destička).
+          const gBucket = gridGrass.cells[ci];
+          if (gBucket) {
+            let gTop = -Infinity;
+            const tm = gridGrass.triMax;
+            for (let k = 0; k < gBucket.length; k++) { const mz = tm[gBucket[k]]; if (mz > gTop) gTop = mz; }
+            if (gTop > zBase - 0.01 && gTop <= zBase + LEGO_PLATE_H + 0.01) mat = 'grass';
+          }
+        }
+        if (mat) voxels[iz * ny * nx + ci] = mat;
       }
     }
   }

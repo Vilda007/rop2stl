@@ -20,7 +20,7 @@ import {
 import { addBottomCapWithStamp, STAMP_URL } from '../geometry/bottom-stamp.js?v=202612120040';
 import {
   computeDoorHingeMetrics, addRobustDoorHingeMount, buildGenericArticulatedDoors,
-} from './lo-shared.js?v=202612120040';
+} from './lo-shared.js?v=202612122315';
 
 function lomenyExcludePred(spec) {
   const sl = spec.variant && spec.variant.slope;
