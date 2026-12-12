@@ -6,7 +6,8 @@
     "ingest_method": "web-search index enumeration (site:printables.com) — direct access BLOCKED (Cloudflare WAF: curl + managed browser i web_fetch = 403 'Attention Required'); cesty na další ingest: Wayback Machine per-model page, media.printables.com (bez CF, nástupní body neznámé bez page dat), search index snippets",
     "note": "Poznámky [?] = z search-snippetů, ověřit při detailním per-model ingestu. Typy: rop-lo (lehké ŘOP vz.36/37), rop-t (těžké opevnění), rop-atyp (atypické), rop-tvrz (dělostřelecká tvrz), rop-unbuilt (nerealizované projekty!), rop-scan (fotogrammetrický scan reálného objektu — nejvýhodnější pro mřížky/rozměry), vz36 (řopík starý model), terrain (gaming, spíš inspirace detailem), education (výukový projekt).",
     "detail_ingest": "2026-12-12 — CDP crawl přes Vildův Chromium (port 9222, přihlášen): 36/36 detailů (title/author/licence/photos), 35/36 \"All files\" zip staženo lokálně do data/printables-modely/ (12266 scan 581 MB stažen zvlášť; viz _meta.downloads). STL/fotky NEPUSHOVAT (gitignored), jen lokální analýza; autoři citovat.",
-    "downloads": "data/printables-modely/<id>/all-files.zip (35 zipů, 233 MB) + /tmp/one12266 → 12266"
+    "downloads": "data/printables-modely/<id>/all-files.zip (35 zipů, 233 MB) + /tmp/one12266 → 12266",
+    "round2": "2026-12-12 — druhá vlna: search ingest (Maginot/Atlantický val/Westwall/ostatní). 16 modelů z 87 search hitů (keyword filtr). Maginot na Printables ~neexistuje (jen sci-fi USCSS Maginot); Atlantic Wall: normandy gun emplacement; Westwall: dragon teeth historically."
   },
   "items": [
     {
@@ -21,7 +22,8 @@
       "license": "http://creativecommons.org/licenses/by-nd/4.0/",
       "photos_count": 20,
       "detail_collected": "2026-12-12T11:36:44.887Z",
-      "downloaded": false
+      "downloaded": false,
+      "printables_id": "12266"
     },
     {
       "id": "pr|59400",
@@ -35,7 +37,8 @@
       "license": "http://creativecommons.org/licenses/by-nc/4.0/",
       "photos_count": 14,
       "detail_collected": "2026-12-12T11:36:44.894Z",
-      "downloaded": false
+      "downloaded": true,
+      "printables_id": "59400"
     },
     {
       "id": "pr|60087",
@@ -48,7 +51,8 @@
       "license": "http://creativecommons.org/licenses/by-nc/4.0/",
       "photos_count": 8,
       "detail_collected": "2026-12-12T11:36:44.894Z",
-      "downloaded": false
+      "downloaded": true,
+      "printables_id": "60087"
     },
     {
       "id": "pr|60198",
@@ -62,7 +66,8 @@
       "license": "http://creativecommons.org/licenses/by-nc/4.0/",
       "photos_count": 8,
       "detail_collected": "2026-12-12T11:36:44.894Z",
-      "downloaded": false
+      "downloaded": true,
+      "printables_id": "60198"
     },
     {
       "id": "pr|809052",
@@ -75,7 +80,8 @@
       "license": "https://creativecommons.org/publicdomain/zero/1.0/",
       "photos_count": 11,
       "detail_collected": "2026-12-12T11:36:44.895Z",
-      "downloaded": false
+      "downloaded": true,
+      "printables_id": "809052"
     },
     {
       "id": "pr|884683",
@@ -89,7 +95,8 @@
       "license": "http://creativecommons.org/licenses/by-nc-sa/4.0/",
       "photos_count": 14,
       "detail_collected": "2026-12-12T11:36:44.895Z",
-      "downloaded": false
+      "downloaded": true,
+      "printables_id": "884683"
     },
     {
       "id": "pr|117345",
@@ -102,7 +109,8 @@
       "license": "http://creativecommons.org/licenses/by/4.0/",
       "photos_count": 13,
       "detail_collected": "2026-12-12T11:36:44.887Z",
-      "downloaded": false
+      "downloaded": true,
+      "printables_id": "117345"
     },
     {
       "id": "pr|279785",
@@ -115,7 +123,8 @@
       "license": "http://creativecommons.org/licenses/by/4.0/",
       "photos_count": 11,
       "detail_collected": "2026-12-12T11:36:44.888Z",
-      "downloaded": false
+      "downloaded": true,
+      "printables_id": "279785"
     },
     {
       "id": "pr|264419",
@@ -129,7 +138,8 @@
       "license": "http://creativecommons.org/licenses/by/4.0/",
       "photos_count": 20,
       "detail_collected": "2026-12-12T11:36:44.888Z",
-      "downloaded": false
+      "downloaded": true,
+      "printables_id": "264419"
     },
     {
       "id": "pr|932969",
@@ -142,7 +152,8 @@
       "license": "http://creativecommons.org/licenses/by-nc-sa/4.0/",
       "photos_count": 9,
       "detail_collected": "2026-12-12T11:36:44.895Z",
-      "downloaded": false
+      "downloaded": true,
+      "printables_id": "932969"
     },
     {
       "id": "pr|609968",
@@ -155,7 +166,8 @@
       "license": "http://creativecommons.org/licenses/by-nc/4.0/",
       "photos_count": 20,
       "detail_collected": "2026-12-12T11:36:44.894Z",
-      "downloaded": false
+      "downloaded": true,
+      "printables_id": "609968"
     },
     {
       "id": "pr|935030",
@@ -169,7 +181,8 @@
       "license": "https://creativecommons.org/publicdomain/zero/1.0/",
       "photos_count": 9,
       "detail_collected": "2026-12-12T11:36:44.895Z",
-      "downloaded": false
+      "downloaded": true,
+      "printables_id": "935030"
     },
     {
       "id": "pr|559364",
@@ -182,7 +195,8 @@
       "license": "http://creativecommons.org/licenses/by-nc-nd/4.0/",
       "photos_count": 12,
       "detail_collected": "2026-12-12T11:36:44.894Z",
-      "downloaded": false
+      "downloaded": true,
+      "printables_id": "559364"
     },
     {
       "id": "pr|462355",
@@ -195,7 +209,8 @@
       "license": "http://creativecommons.org/licenses/by-nc-nd/4.0/",
       "photos_count": 12,
       "detail_collected": "2026-12-12T11:36:44.892Z",
-      "downloaded": false
+      "downloaded": true,
+      "printables_id": "462355"
     },
     {
       "id": "pr|505018",
@@ -207,7 +222,8 @@
       "license": "http://creativecommons.org/licenses/by-nc-nd/4.0/",
       "photos_count": 9,
       "detail_collected": "2026-12-12T11:36:44.893Z",
-      "downloaded": false
+      "downloaded": true,
+      "printables_id": "505018"
     },
     {
       "id": "pr|541276",
@@ -219,7 +235,8 @@
       "license": "http://creativecommons.org/licenses/by-nc-nd/4.0/",
       "photos_count": 10,
       "detail_collected": "2026-12-12T11:36:44.893Z",
-      "downloaded": false
+      "downloaded": true,
+      "printables_id": "541276"
     },
     {
       "id": "pr|657654",
@@ -231,7 +248,8 @@
       "license": "http://creativecommons.org/licenses/by-nc-nd/4.0/",
       "photos_count": 9,
       "detail_collected": "2026-12-12T11:36:44.894Z",
-      "downloaded": false
+      "downloaded": true,
+      "printables_id": "657654"
     },
     {
       "id": "pr|479249",
@@ -244,7 +262,8 @@
       "license": "http://creativecommons.org/licenses/by-nc-nd/4.0/",
       "photos_count": 20,
       "detail_collected": "2026-12-12T11:36:44.893Z",
-      "downloaded": false
+      "downloaded": true,
+      "printables_id": "479249"
     },
     {
       "id": "pr|462975",
@@ -257,7 +276,8 @@
       "license": "http://creativecommons.org/licenses/by-nc-nd/4.0/",
       "photos_count": 8,
       "detail_collected": "2026-12-12T11:36:44.892Z",
-      "downloaded": false
+      "downloaded": true,
+      "printables_id": "462975"
     },
     {
       "id": "pr|837645",
@@ -270,7 +290,8 @@
       "license": "http://creativecommons.org/licenses/by-nc-nd/4.0/",
       "photos_count": 14,
       "detail_collected": "2026-12-12T11:36:44.895Z",
-      "downloaded": false
+      "downloaded": true,
+      "printables_id": "837645"
     },
     {
       "id": "pr|530274",
@@ -283,7 +304,8 @@
       "license": "http://creativecommons.org/licenses/by-nc-nd/4.0/",
       "photos_count": 12,
       "detail_collected": "2026-12-12T11:36:44.893Z",
-      "downloaded": false
+      "downloaded": true,
+      "printables_id": "530274"
     },
     {
       "id": "pr|?pozorovaci-zarovice",
@@ -292,7 +314,8 @@
       "type": "rop-t",
       "note": "URL z profilu [?]",
       "url": "https://www.printables.com/@Premek_791002/models",
-      "downloaded": false
+      "downloaded": false,
+      "printables_id": "?pozorovaci-zarovice"
     },
     {
       "id": "pr|?orlik-ds",
@@ -300,7 +323,8 @@
       "author": "Pevnostní architekt (@Premek_791002)",
       "type": "rop-unbuilt",
       "url": "https://www.printables.com/@Premek_791002/models",
-      "downloaded": false
+      "downloaded": false,
+      "printables_id": "?orlik-ds"
     },
     {
       "id": "pr|?izol-minometni",
@@ -308,7 +332,8 @@
       "author": "Pevnostní architekt (@Premek_791002)",
       "type": "rop-unbuilt",
       "url": "https://www.printables.com/@Premek_791002/models",
-      "downloaded": false
+      "downloaded": false,
+      "printables_id": "?izol-minometni"
     },
     {
       "id": "pr|@premek-profile",
@@ -316,13 +341,15 @@
       "author": "Pevnostní architekt (@Premek_791002)",
       "type": "profile",
       "url": "https://www.printables.com/@Premek_791002/models",
-      "downloaded": false
+      "downloaded": false,
+      "printables_id": "@premek-profile"
     },
     {
       "id": "pr|@jakub-col",
       "name": "[kolekce] československé opevnění (9 items Pevnostní architekt)",
       "url": "https://www.printables.com/@JakubMrhac_2011291/collections/1417389",
-      "downloaded": false
+      "downloaded": false,
+      "printables_id": "@jakub-col"
     },
     {
       "id": "pr|721745",
@@ -334,7 +361,8 @@
       "license": "https://creativecommons.org/publicdomain/zero/1.0/",
       "photos_count": 7,
       "detail_collected": "2026-12-12T11:36:44.895Z",
-      "downloaded": false
+      "downloaded": true,
+      "printables_id": "721745"
     },
     {
       "id": "pr|37471",
@@ -347,7 +375,8 @@
       "license": "http://creativecommons.org/licenses/by-nc/4.0/",
       "photos_count": 14,
       "detail_collected": "2026-12-12T11:36:44.892Z",
-      "downloaded": false
+      "downloaded": true,
+      "printables_id": "37471"
     },
     {
       "id": "pr|1367618",
@@ -359,7 +388,8 @@
       "license": "http://creativecommons.org/licenses/by-nc/4.0/",
       "photos_count": 20,
       "detail_collected": "2026-12-12T11:36:44.888Z",
-      "downloaded": false
+      "downloaded": true,
+      "printables_id": "1367618"
     },
     {
       "id": "pr|333046",
@@ -372,7 +402,8 @@
       "license": "http://creativecommons.org/licenses/by/4.0/",
       "photos_count": 20,
       "detail_collected": "2026-12-12T11:36:44.892Z",
-      "downloaded": false
+      "downloaded": true,
+      "printables_id": "333046"
     },
     {
       "id": "pr|545497",
@@ -385,7 +416,8 @@
       "license": "http://creativecommons.org/licenses/by-nc/4.0/",
       "photos_count": 20,
       "detail_collected": "2026-12-12T11:36:44.894Z",
-      "downloaded": false
+      "downloaded": true,
+      "printables_id": "545497"
     },
     {
       "id": "pr|559136",
@@ -398,7 +430,8 @@
       "license": "http://creativecommons.org/licenses/by/4.0/",
       "photos_count": 16,
       "detail_collected": "2026-12-12T11:36:44.894Z",
-      "downloaded": false
+      "downloaded": true,
+      "printables_id": "559136"
     },
     {
       "id": "pr|893353",
@@ -410,7 +443,8 @@
       "license": "http://creativecommons.org/licenses/by-nc-sa/4.0/",
       "photos_count": 18,
       "detail_collected": "2026-12-12T11:36:44.895Z",
-      "downloaded": false
+      "downloaded": true,
+      "printables_id": "893353"
     },
     {
       "id": "pr|644456",
@@ -423,7 +457,8 @@
       "license": "http://creativecommons.org/licenses/by/4.0/",
       "photos_count": 7,
       "detail_collected": "2026-12-12T11:36:44.894Z",
-      "downloaded": false
+      "downloaded": true,
+      "printables_id": "644456"
     },
     {
       "id": "pr|1636384",
@@ -435,7 +470,8 @@
       "license": "http://creativecommons.org/licenses/by-nc-sa/4.0/",
       "photos_count": 9,
       "detail_collected": "2026-12-12T11:36:44.888Z",
-      "downloaded": false
+      "downloaded": true,
+      "printables_id": "1636384"
     },
     {
       "id": "pr|608917",
@@ -443,7 +479,8 @@
       "author": "Dana Tvrďochová (ZŠ Prameny Rousínov)",
       "type": "education",
       "url": "https://www.printables.com/education/608917-model-lehkeho-opevneni-vzor-37-ropik",
-      "downloaded": false
+      "downloaded": false,
+      "printables_id": "608917"
     },
     {
       "id": "pr|undefined",
@@ -457,7 +494,8 @@
       "detail_collected": "2026-12-12T11:36:44.887Z",
       "url": "https://www.printables.com/model/108857-lehke-opevneni-vz-36",
       "note": "detail ingest přes CDP (VNC Chromium), bez typu/škály v katalogu — doplnit ručně",
-      "downloaded": false
+      "downloaded": false,
+      "printables_id": "undefined"
     },
     {
       "id": "pr|undefined",
@@ -471,7 +509,8 @@
       "detail_collected": "2026-12-12T11:36:44.888Z",
       "url": "https://www.printables.com/model/180835-ropik",
       "note": "detail ingest přes CDP (VNC Chromium), bez typu/škály v katalogu — doplnit ručně",
-      "downloaded": false
+      "downloaded": false,
+      "printables_id": "undefined"
     },
     {
       "id": "pr|undefined",
@@ -485,7 +524,8 @@
       "detail_collected": "2026-12-12T11:36:44.892Z",
       "url": "https://www.printables.com/model/463808-izolovany-minometny-srub",
       "note": "detail ingest přes CDP (VNC Chromium), bez typu/škály v katalogu — doplnit ručně",
-      "downloaded": false
+      "downloaded": false,
+      "printables_id": "undefined"
     },
     {
       "id": "pr|undefined",
@@ -499,7 +539,8 @@
       "detail_collected": "2026-12-12T11:36:44.893Z",
       "url": "https://www.printables.com/model/530278-k2",
       "note": "detail ingest přes CDP (VNC Chromium), bez typu/škály v katalogu — doplnit ručně",
-      "downloaded": false
+      "downloaded": false,
+      "printables_id": "undefined"
     },
     {
       "id": "pr|undefined",
@@ -513,7 +554,8 @@
       "detail_collected": "2026-12-12T11:36:44.894Z",
       "url": "https://www.printables.com/model/573820-dm-s-5",
       "note": "detail ingest přes CDP (VNC Chromium), bez typu/škály v katalogu — doplnit ručně",
-      "downloaded": false
+      "downloaded": false,
+      "printables_id": "undefined"
     },
     {
       "id": "pr|undefined",
@@ -527,7 +569,233 @@
       "detail_collected": "2026-12-12T11:36:44.895Z",
       "url": "https://www.printables.com/model/765937-orlik-ds-what-if",
       "note": "detail ingest přes CDP (VNC Chromium), bez typu/škály v katalogu — doplnit ručně",
-      "downloaded": false
+      "downloaded": false,
+      "printables_id": "undefined"
+    },
+    {
+      "id": "pr|42827",
+      "name": "kleiner bunker remix",
+      "author": "Dracx   @Dracx_5345 (@Dracx_5345)",
+      "type": "other-bunker",
+      "scale": "?",
+      "printables_id": "42827",
+      "license": "http://creativecommons.org/licenses/by/4.0/",
+      "photos_count": 9,
+      "detail_verified": true,
+      "downloaded": true,
+      "url": "https://www.printables.com/model/42827-kleiner-bunker-remix",
+      "collected": "2026-12-12",
+      "note": "druhá vlna (Maginot/Atlantický val/Westwall/ostatní) — search ingest"
+    },
+    {
+      "id": "pr|456870",
+      "name": "einmannbunker supportless fdm friendly",
+      "author": "Brite Minis   @BriteMinis (@BriteMinis)",
+      "type": "real-type-interwar-ww2",
+      "scale": "?",
+      "printables_id": "456870",
+      "license": "http://creativecommons.org/licenses/by-nc/4.0/",
+      "photos_count": 9,
+      "detail_verified": true,
+      "downloaded": true,
+      "url": "https://www.printables.com/model/456870-einmannbunker-supportless-fdm-friendly",
+      "collected": "2026-12-12",
+      "note": "druhá vlna (Maginot/Atlantický val/Westwall/ostatní) — search ingest"
+    },
+    {
+      "id": "pr|616997",
+      "name": "ww2 bunker stm 30",
+      "author": "Lowich   @Lowich_1199788 (@Lowich_1199788)",
+      "type": "real-type-interwar-ww2",
+      "scale": "?",
+      "printables_id": "616997",
+      "license": "http://creativecommons.org/licenses/by-nc/4.0/",
+      "photos_count": 8,
+      "detail_verified": true,
+      "downloaded": true,
+      "url": "https://www.printables.com/model/616997-ww2-bunker-stm-30",
+      "collected": "2026-12-12",
+      "note": "druhá vlna (Maginot/Atlantický val/Westwall/ostatní) — search ingest"
+    },
+    {
+      "id": "pr|1274116",
+      "name": "mini military bunker 3d us army shelter",
+      "author": "Suam   @Suam_Zip (@Suam_Zip)",
+      "type": "real-type-interwar-ww2",
+      "scale": "?",
+      "printables_id": "1274116",
+      "license": "http://creativecommons.org/licenses/by/4.0/",
+      "photos_count": 11,
+      "detail_verified": true,
+      "downloaded": true,
+      "url": "https://www.printables.com/model/1274116-mini-military-bunker-3d-us-army-shelter",
+      "collected": "2026-12-12",
+      "note": "druhá vlna (Maginot/Atlantický val/Westwall/ostatní) — search ingest"
+    },
+    {
+      "id": "pr|1276379",
+      "name": "bunker",
+      "author": "Mikołaj Wójcik   @MikoajWojcik_3078595 (@MikoajWojcik_3078595)",
+      "type": "other-bunker",
+      "scale": "?",
+      "printables_id": "1276379",
+      "license": "http://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "photos_count": 8,
+      "detail_verified": true,
+      "downloaded": true,
+      "url": "https://www.printables.com/model/1276379-bunker",
+      "collected": "2026-12-12",
+      "note": "druhá vlna (Maginot/Atlantický val/Westwall/ostatní) — search ingest"
+    },
+    {
+      "id": "pr|1312176",
+      "name": "polish reinforced field bunker",
+      "author": "Krakmir   @Krakmir_3176310 (@Krakmir_3176310)",
+      "type": "real-type-interwar-ww2",
+      "scale": "?",
+      "printables_id": "1312176",
+      "license": null,
+      "photos_count": 20,
+      "detail_verified": true,
+      "downloaded": true,
+      "url": "https://www.printables.com/model/1312176-polish-reinforced-field-bunker",
+      "collected": "2026-12-12",
+      "note": "druhá vlna (Maginot/Atlantický val/Westwall/ostatní) — search ingest"
+    },
+    {
+      "id": "pr|1355117",
+      "name": "normandy gun emplacement bunker",
+      "author": "Marlow   @Marlow_3294964 (@Marlow_3294964)",
+      "type": "atlantic-wall",
+      "scale": "?",
+      "printables_id": "1355117",
+      "license": "http://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "photos_count": 20,
+      "detail_verified": true,
+      "downloaded": true,
+      "url": "https://www.printables.com/model/1355117-normandy-gun-emplacement-bunker",
+      "collected": "2026-12-12",
+      "note": "druhá vlna (Maginot/Atlantický val/Westwall/ostatní) — search ingest"
+    },
+    {
+      "id": "pr|1371672",
+      "name": "german wwii bunker",
+      "author": "Freckles667   @JoachimCox_1899716 (@JoachimCox_1899716)",
+      "type": "other-bunker",
+      "scale": "?",
+      "printables_id": "1371672",
+      "license": "http://creativecommons.org/licenses/by-sa/4.0/",
+      "photos_count": 20,
+      "detail_verified": true,
+      "downloaded": true,
+      "url": "https://www.printables.com/model/1371672-german-wwii-bunker",
+      "collected": "2026-12-12",
+      "note": "druhá vlna (Maginot/Atlantický val/Westwall/ostatní) — search ingest"
+    },
+    {
+      "id": "pr|1449290",
+      "name": "28mm ww2 bunker blockade fortification structure s",
+      "author": "StarForge   @StarForge_3776469 (@StarForge_3776469)",
+      "type": "wargame-generic",
+      "scale": "?",
+      "printables_id": "1449290",
+      "license": "http://creativecommons.org/licenses/by-nc-nd/4.0/",
+      "photos_count": 9,
+      "detail_verified": true,
+      "downloaded": true,
+      "url": "https://www.printables.com/model/1449290-28mm-ww2-bunker-blockade-fortification-structure-s",
+      "collected": "2026-12-12",
+      "note": "druhá vlna (Maginot/Atlantický val/Westwall/ostatní) — search ingest"
+    },
+    {
+      "id": "pr|1453926",
+      "name": "28mm ww2 bunker blockade fortification structure s",
+      "author": "StarForge   @StarForge_3776469 (@StarForge_3776469)",
+      "type": "wargame-generic",
+      "scale": "?",
+      "printables_id": "1453926",
+      "license": "http://creativecommons.org/licenses/by-nc-nd/4.0/",
+      "photos_count": 9,
+      "detail_verified": true,
+      "downloaded": true,
+      "url": "https://www.printables.com/model/1453926-28mm-ww2-bunker-blockade-fortification-structure-s",
+      "collected": "2026-12-12",
+      "note": "druhá vlna (Maginot/Atlantický val/Westwall/ostatní) — search ingest"
+    },
+    {
+      "id": "pr|1620423",
+      "name": "siegfried line dragons teeth westwall historically",
+      "author": "SB   @SB_3776661 (@SB_3776661)",
+      "type": "westwall",
+      "scale": "?",
+      "printables_id": "1620423",
+      "license": "http://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "photos_count": 20,
+      "detail_verified": true,
+      "downloaded": false,
+      "url": "https://www.printables.com/model/1620423-siegfried-line-dragons-teeth-westwall-historically",
+      "collected": "2026-12-12",
+      "note": "druhá vlna (Maginot/Atlantický val/Westwall/ostatní) — search ingest"
+    },
+    {
+      "id": "pr|1623799",
+      "name": "ww2 bunker",
+      "author": "Duckman20148   @DecklinRagar_3834675 (@DecklinRagar_3834675)",
+      "type": "other-bunker",
+      "scale": "?",
+      "printables_id": "1623799",
+      "license": "http://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "photos_count": 9,
+      "detail_verified": true,
+      "downloaded": true,
+      "url": "https://www.printables.com/model/1623799-ww2-bunker",
+      "collected": "2026-12-12",
+      "note": "druhá vlna (Maginot/Atlantický val/Westwall/ostatní) — search ingest"
+    },
+    {
+      "id": "pr|1745986",
+      "name": "military bunker miniature",
+      "author": "TinyPropsLab   @TinyPropsLab_4814712 (@TinyPropsLab_4814712)",
+      "type": "wargame-generic",
+      "scale": "?",
+      "printables_id": "1745986",
+      "license": "http://creativecommons.org/licenses/by/4.0/",
+      "photos_count": 15,
+      "detail_verified": true,
+      "downloaded": true,
+      "url": "https://www.printables.com/model/1745986-military-bunker-miniature",
+      "collected": "2026-12-12",
+      "note": "druhá vlna (Maginot/Atlantický val/Westwall/ostatní) — search ingest"
+    },
+    {
+      "id": "pr|1762321",
+      "name": "war landscape bunker kriegslandschaft bunker",
+      "author": "Haggiwatt   @Haggiwatt_565243 (@Haggiwatt_565243)",
+      "type": "other-bunker",
+      "scale": "?",
+      "printables_id": "1762321",
+      "license": "http://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "photos_count": 8,
+      "detail_verified": true,
+      "downloaded": true,
+      "url": "https://www.printables.com/model/1762321-war-landscape-bunker-kriegslandschaft-bunker",
+      "collected": "2026-12-12",
+      "note": "druhá vlna (Maginot/Atlantický val/Westwall/ostatní) — search ingest"
+    },
+    {
+      "id": "pr|1764113",
+      "name": "darstellung eines bunkers representation of a bunk",
+      "author": "Haggiwatt   @Haggiwatt_565243 (@Haggiwatt_565243)",
+      "type": "other-bunker",
+      "scale": "?",
+      "printables_id": "1764113",
+      "license": "http://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "photos_count": 8,
+      "detail_verified": true,
+      "downloaded": true,
+      "url": "https://www.printables.com/model/1764113-darstellung-eines-bunkers-representation-of-a-bunk",
+      "collected": "2026-12-12",
+      "note": "druhá vlna (Maginot/Atlantický val/Westwall/ostatní) — search ingest"
     }
   ],
   "stats": {
