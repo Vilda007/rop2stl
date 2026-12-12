@@ -274,6 +274,23 @@ $jUrl   = rop_json_str($ogUrl);
               <input type="checkbox" id="leg-distinct-colors" checked> Odlišit sousední kostky
             </label>
           </div>
+          <div class="legalize-row" style="border-top:1px dashed rgba(217,164,65,.28);padding-top:8px;margin-top:4px">
+            <span style="min-width:154px;font-weight:600" title="Kompenzace smršťování materiálu: průměr horního LEGO čuplíku (studu)">Průměr studu (čuplík):</span>
+            <input type="range" id="leg-stud-slider" min="4.50" max="5.00" step="0.05" value="4.80">
+            <strong id="leg-stud-val" style="min-width:64px;text-align:right;font-family:var(--mono)">4,80 mm</strong>
+          </div>
+          <div class="legalize-row">
+            <span style="min-width:154px;font-weight:600" title="Kompenzace smršťování materiálu: průměr spodního otvoru (anti-studu / dírky)">Průměr anti-studu (dírka):</span>
+            <input type="range" id="leg-sock-slider" min="4.50" max="5.00" step="0.05" value="4.90">
+            <strong id="leg-sock-val" style="min-width:64px;text-align:right;font-family:var(--mono)">4,90 mm</strong>
+          </div>
+          <div class="legalize-row" style="justify-content:space-between;flex-wrap:wrap;gap:6px">
+            <span id="leg-tol-hint" style="font-size:.78rem;color:var(--text-dim)">Kompenzace smršťování · vůle spoje (dírka − čuplík): +0,10 mm</span>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+              <button type="button" id="leg-tol-reset" style="padding:4px 9px;font-size:.78rem" title="Vrátit výchozí průměry 4,80 / 4,90 mm">↺ Výchozí (4,80 / 4,90)</button>
+              <button type="button" id="btn-leg-calib" class="btn-secondary" style="padding:4px 10px;font-size:.8rem" title="Stáhnout zkušební plát 12 kostiček 2×2 (6× study + 6× anti-study 4,5–5,0 mm, výška 3,2 mm, zespodu značené)">🧪 Kalibrační sada kostiček</button>
+            </div>
+          </div>
         </div>
         <div id="legalize-bom" class="legalize-bom"></div>
         <div id="legalize-downloads" class="dl-actions"></div>
@@ -437,7 +454,7 @@ openscad -o a180-h0.stl -D 'scale_denom=87' -D 'provedeni="N"' -D 'part="korpus"
 </footer>
 
 <script type="module">
-  import('./js/app-object.js?v=202612120025')
+  import('./js/app-object.js?v=202612120030')
     .then(m => m.initObjectPage())
     .catch(err => {
       console.error('ŘOP2STL 3D init error:', err);
