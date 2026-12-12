@@ -11,6 +11,7 @@ export function meshToBinarySTL(meshBuilder, scaleFactor = 1.0, {
   placeOnBed = true,
   centerXY = true,
   flipUpsideDown = false,
+  rotateX90 = false,
 } = {}) {
   const verts = meshBuilder.verts;
   const faces = meshBuilder.faces;
@@ -19,7 +20,12 @@ export function meshToBinarySTL(meshBuilder, scaleFactor = 1.0, {
   let minX = Infinity, maxX = -Infinity;
   let minY = Infinity, maxY = -Infinity;
   let minZ = Infinity, maxZ = -Infinity;
-  for (const [x, y, z] of verts) {
+  // Bounding box MUSÍ počítat z rotovaných (a případně převrácených) souřadnic —
+  // jinak placeOnBed postaví plochý export na starou horní hranu (mříž visela).
+  for (const [x0, y0, z0] of verts) {
+    let x = x0, y = y0, z = z0;
+    if (rotateX90) { y = z0; z = -y0; }
+    if (flipUpsideDown) { y = -y; z = -z; }
     if (x < minX) minX = x; if (x > maxX) maxX = x;
     if (y < minY) minY = y; if (y > maxY) maxY = y;
     if (z < minZ) minZ = z; if (z > maxZ) maxZ = z;
@@ -27,7 +33,7 @@ export function meshToBinarySTL(meshBuilder, scaleFactor = 1.0, {
 
   const ox = centerXY ? (minX + maxX) / 2 : 0;
   const oy = centerXY ? (minY + maxY) / 2 : 0;
-  const oz = placeOnBed ? (flipUpsideDown ? maxZ : minZ) : 0;
+  const oz = placeOnBed ? minZ : 0;
 
   const buffer = new ArrayBuffer(84 + numTris * 50);
   const view = new DataView(buffer);
@@ -44,16 +50,17 @@ export function meshToBinarySTL(meshBuilder, scaleFactor = 1.0, {
     const [i0, i1, i2] = faces[t];
     const v0 = verts[i0], v1 = verts[i1], v2 = verts[i2];
 
-    let ax = (v0[0] - ox) * scaleFactor, ay = (v0[1] - oy) * scaleFactor, az = (v0[2] - oz) * scaleFactor;
-    let bx = (v1[0] - ox) * scaleFactor, by = (v1[1] - oy) * scaleFactor, bz = (v1[2] - oz) * scaleFactor;
-    let cx = (v2[0] - ox) * scaleFactor, cy = (v2[1] - oy) * scaleFactor, cz = (v2[2] - oz) * scaleFactor;
-
-    if (flipUpsideDown) {
-      // Rotate 180 deg around X: (x, y, z) -> (x, -y, -z) — preserves right-handed winding!
-      ay = -ay; az = -az;
-      by = -by; bz = -bz;
-      cy = -cy; cz = -cz;
-    }
+    const t0 = [v0[0], v0[1], v0[2]], t1 = [v1[0], v1[1], v1[2]], t2 = [v2[0], v2[1], v2[2]];
+    const xf = (q) => {
+      let ax0 = q[0], ay0 = q[1], az0 = q[2];
+      if (rotateX90) { const t = ay0; ay0 = az0; az0 = -t; }
+      if (flipUpsideDown) { ay0 = -ay0; az0 = -az0; }
+      return [(ax0 - ox) * scaleFactor, (ay0 - oy) * scaleFactor, (az0 - oz) * scaleFactor];
+    };
+    const A = xf(t0), B = xf(t1), C = xf(t2);
+    let ax = A[0], ay = A[1], az = A[2];
+    let bx = B[0], by = B[1], bz = B[2];
+    let cx = C[0], cy = C[1], cz = C[2];
 
     const ux = bx - ax, uy = by - ay, uz = bz - az;
     const vx = cx - ax, vy = cy - ay, vz = cz - az;
