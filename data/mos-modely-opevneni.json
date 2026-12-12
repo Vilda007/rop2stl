@@ -1,6 +1,6 @@
 {
  "id": "mos-modely-opevneni",
- "label": "[MOS] Modely opevnění.cz — 3D tištěné modely LO vz. 37 typ A",
+ "label": "[MOS] Modely opevnění.cz — 3D tištěné modely LO vz. 37 typ A + typ C",
  "role": "reference tvaru (ne primární rozměrový pramen — modely, ne výkresy)",
  "source": {
   "page": "https://www.modely-opevneni.cz/interaktivni-pruvodce-byberem/",
@@ -950,6 +950,54 @@
     }
    ],
    "img_by_scale_note": "stejná foto pro všechna měřítka; plán z vrchu a foto modelu v photos"
+  },
+  {
+   "key": "c|C1",
+   "objekt": "LO vz. 37 typ C1 (vchod vlevo)",
+   "typ": "c",
+   "source": {
+    "shop": "https://www.modely-opevneni.cz/",
+    "pruvodce": "https://www.modely-opevneni.cz/interaktivni-pruvodce-byberem/",
+    "page": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-c/"
+   },
+   "photos": [
+    {
+     "role": "plán z vrchu (ortografický)",
+     "file": "mos-modely/270-1_c1.png",
+     "url": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/270-1_c1.png",
+     "view": "top"
+    },
+    {
+     "role": "fotografie modelu (3/4)",
+     "file": "mos-modely/270-1_model-bunkru-lehkeho-opevneni-vz37-typ-c1-1-72-ropik-174041980.jpg",
+     "url": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/270-1_model-bunkru-lehkeho-opevneni-vz37-typ-c1-1-72-ropik-174041980.jpg",
+     "view": "model-foto"
+    },
+    {
+     "role": "fotografie modelu (3/4)",
+     "file": "mos-modely/270_model-bunkru-lehkeho-opevneni-vz37-typ-c1-1-72-ropik-174041982.jpg",
+     "url": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/270_model-bunkru-lehkeho-opevneni-vz37-typ-c1-1-72-ropik-174041982.jpg",
+     "view": "model-foto"
+    }
+   ]
+  },
+  {
+   "key": "c|C2",
+   "objekt": "LO vz. 37 typ C2 (vchod vpravo)",
+   "typ": "c",
+   "source": {
+    "shop": "https://www.modely-opevneni.cz/",
+    "pruvodce": "https://www.modely-opevneni.cz/interaktivni-pruvodce-byberem/",
+    "page": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-c/"
+   },
+   "photos": [
+    {
+     "role": "plán z vrchu (ortografický)",
+     "file": "mos-modely/270_c2.png",
+     "url": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/270_c2.png",
+     "view": "top"
+    }
+   ]
   }
  ],
  "zprava": [
@@ -958,12 +1006,14 @@
   "Chybí: standardní lomené A-1xx (pokrytyjen atypicky), lomený pravý — pro ty zůstane [VUA] výkresy jako jediný pramen lomenosti"
  ],
  "aktualizace_20261212": {
-  "co": "stahují se modelové fotky typ A do data/mos-modely/ (34 souborů, necommitovat) + registr plánů z vrchu + study",
+  "co": "stahují se modelové fotky typ A + typ C do data/mos-modely/ (39 souborů, necommitovat) + registr plánů z vrchu + study",
   "fetched": "2026-12-12 10:40 CET",
   "images_dir": "data/mos-modely/",
   "plany_z_vrchu": {
    "LO vz.37 typ A-120..220 n (standard)": "77-10_a-220n.png",
-   "LO vz.37 typ A-120..220 z (standard)": "77-11_a-220z.png"
+   "LO vz.37 typ A-120..220 z (standard)": "77-11_a-220z.png",
+   "LO vz.37 typ C1": "270-1_c1.png",
+   "LO vz.37 typ C2": "270_c2.png"
   },
   "foto_modely_atyp": {
    "atyp|A-120Z lomený vlevo": [
@@ -1007,6 +1057,12 @@
    "77-2_1-35.jpg",
    "77-3_435856869-981989230158701-3621248367635130007-n.jpg"
   ],
-  "pozn": "plány z vrchu ověřeny constrained-readem (77-6_a-180n.png = A: ortografický plán [medium]). Z (zesílené) = hrubší obrys stěn [≈] z montáže. Rozměrová kalibrace z fotek NELZE (různý zoom, role = reference tvaru."
+  "pozn": "plány z vrchu ověřeny constrained-readem (77-6_a-180n.png = A: ortografický plán [medium]). Z (zesílené) = hrubší obrys stěn [≈] z montáže. Rozměrová kalibrace z fotek NELZE (různý zoom, role = reference tvaru.",
+  "foto_modely_typ_c": [
+   "270_model-bunkru-lehkeho-opevneni-vz37-typ-c1-1-72-ropik-174041982.jpg",
+   "270-1_model-bunkru-lehkeho-opevneni-vz37-typ-c1-1-72-ropik-174041980.jpg",
+   "270-2_model-bunkru-lehkeho-opevneni-vz37-typ-c1-1-72-ropik-174041979.jpg"
+  ],
+  "pozor_typ_c": "plány 270-1_c1/270_c2 = [MOS] reference tvaru pro otevřenou otázku C3 kót (ingest docs/zdroje/typ-c-klepeto/) — porovnat s lo37-c engine (čelo, vchod, střílna)"
  }
 }
