@@ -732,7 +732,9 @@ export function buildGenericArticulatedDoors(spec, opts = {}) {
     const wx = px + cxL * c - cyL * s;
     const wy = py + cxL * s + cyL * c;
     assembled.addRotatedBox(wx, wy, lx1 - lx0, ly1 - ly0, theta, zBase + lz0, zBase + lz1);
-    printPlate.addBox(plateOffX + lx0, lz0, ly0 + plateT / 2, plateOffX + lx1, lz1, ly1 + plateT / 2);
+    // Vilda 12.12.2026: tisk na plocho — VŠECHNY prvky od Z=0 (spodní strana celého dílu
+    // je rovná; mříž ani výstupek nevisí nad podložkou, tisk bez podpor).
+    printPlate.addBox(plateOffX + lx0, lz0, 0.0, plateOffX + lx1, lz1, Math.max(0.006, ly1 - ly0));
   };
 
   // --- 1. Entry Lattice Grille R238 ---
