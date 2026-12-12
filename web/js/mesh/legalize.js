@@ -508,7 +508,8 @@ function collectStructuralSubmeshes(spec, parts) {
     addPart(parts.horniPatro);
     addPart(parts.strecha);
     addPart(parts.pancir);
-    if (parts.grass && !parts.grass.attachedToRoof) addPart(parts.grass);
+    // Vilda 12.12.2026: zához stropnice (tráva) legalizujeme VŽDY, i když je attachedToRoof.
+    if (parts.grass) addPart(parts.grass);
     addPart(parts.mound);
   }
   return groups;

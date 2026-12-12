@@ -1412,6 +1412,8 @@ function sliceBandGuaranteedConnected(
  */
 export function sliceModelIntoLegoPieces(spec, parts, fitOpts = {}) {
   const fit = normalizeLegoFit(fitOpts);
+  // Volba "Study na střeše" (Vilda 12.12.2026): top-study na stropnici i na trávě.
+  const roofStudsOpt = !!(fitOpts && fitOpts.roofStuds);
   const mmPerM = spec.mmPerM;
   const centerXY = [0, -spec.dimsMm.dTotal / 2];
   const isExtMode = spec.opts.mode === 'exterior';
@@ -1427,7 +1429,9 @@ export function sliceModelIntoLegoPieces(spec, parts, fitOpts = {}) {
     if (parts.korpus && parts.korpus.mesh) concreteRaw.push({ key: 'concrete', role: 'korpus', mb: parts.korpus.mesh });
     if (parts.horniPatro && parts.horniPatro.mesh) concreteRaw.push({ key: 'concrete', role: 'horniPatro', mb: parts.horniPatro.mesh });
     if (parts.strecha && parts.strecha.mesh) concreteRaw.push({ key: 'concrete', role: 'strecha', mb: parts.strecha.mesh });
-    if (parts.grass && !parts.grass.attachedToRoof && parts.grass.mesh) topAddonRaw.push({ key: 'grass', role: 'grass', mb: parts.grass.mesh });
+    // Vilda 12.12.2026: zához stropnice (tráva) legalizujeme VŽDY, i když je attachedToRoof —
+    // zelené dílky se nacvaknou na study horní betonové vrstvy.
+    if (parts.grass && parts.grass.mesh) topAddonRaw.push({ key: 'grass', role: 'grass', mb: parts.grass.mesh });
     if (parts.mound && parts.mound.mesh) topAddonRaw.push({ key: 'grass', role: 'mound', mb: parts.mound.mesh });
   }
   const allRaw = [...concreteRaw, ...topAddonRaw];
@@ -1589,6 +1593,33 @@ export function sliceModelIntoLegoPieces(spec, parts, fitOpts = {}) {
     );
   }
 
+  // Volba "Study na střeše" (Vilda 12.12.2026): top-study kandidáti na horní rovině
+  // stropnice (bez trávy) nebo na horní ploše trávy (s trávou). Kandidáti = body globální
+  // 8 mm stud-grid s TĚSNĚ pod rovinou souvislým materiálem (jediné, co stud potřebuje).
+  let roofTopPts = [];
+  let roofTopZ = null;
+  let roofTopShell = null;
+  if (roofStudsOpt) {
+    if (grassShell) { roofTopShell = grassShell; roofTopZ = grassShell.bb.maxZ; }
+    else if (topConcreteLayer) { roofTopShell = topConcreteLayer.sh; roofTopZ = topConcreteLayer.sh.bb.maxZ; }
+    if (roofTopShell && roofTopShell.bb.maxZ - roofTopShell.bb.minZ > 4.0) {
+      const inset = 2.5;
+      const pts = [];
+      for (let ix = 0; ix <= nxGrid; ix++) {
+        for (let iy = 0; iy <= nyGrid; iy++) {
+          const gx = originX + ix * LEGO_BRICK_PITCH;
+          const gy = originY + iy * LEGO_BRICK_PITCH;
+          if (gx < roofTopShell.bb.minX + inset || gx > roofTopShell.bb.maxX - inset) continue;
+          if (gy < roofTopShell.bb.minY + inset || gy > roofTopShell.bb.maxY - inset) continue;
+          if (!isContinuouslySolidZ(roofTopShell.ray, gx, gy, roofTopZ - 2.0, roofTopZ - 0.08)) continue;
+          pts.push([gx, gy]);
+        }
+      }
+      roofTopPts = pts;
+      if (!roofTopPts.length) roofTopZ = null;
+    } else { roofTopZ = null; }
+  }
+
   const pieces = [];
   let totalStuds = 0;
 
@@ -1641,6 +1672,27 @@ export function sliceModelIntoLegoPieces(spec, parts, fitOpts = {}) {
     }
   }
 
+  // Volba "Study na střeše" — bez trávy: top-study na stropnici (horní rovině poslední vrstvy).
+  if (roofStudsOpt && !grassShell && roofTopZ !== null && topConcreteLayer) {
+    const topIz = layers.length - 1;
+    for (const p of pieces) {
+      if (p.iz !== topIz) continue;
+      if (p.bbox.maxZ < roofTopZ - 0.6) continue; // jen díly s topem na hlavní střešní rovině
+      const sub = roofTopPts.filter(([gx, gy]) =>
+        gx > p.bbox.minX + 2.5 && gx < p.bbox.maxX - 2.5 && gy > p.bbox.minY + 2.5 && gy < p.bbox.maxY - 2.5
+      );
+      if (!sub.length) continue;
+      const resT = clipMeshByPlane(p.mesh, 2, roofTopZ, false, { mode: 'studs', candidatePts: sub, studR: fit.studR, sockR: fit.sockR });
+      if (resT.studCount > 0 && resT.mesh.verifyManifold().watertight) {
+        p.mesh = resT.mesh;
+        p.qa = resT.mesh.verifyManifold();
+        p.bbox = meshBBox(resT.mesh);
+        p.topStuds += resT.studCount;
+        totalStuds += resT.studCount;
+      }
+    }
+  }
+
   // Add separate grass roof cap (if present in exterior mode) as top layer with bottom sockets!
   if (grassShell && grassSeamPts.length > 0) {
     const gIz = layers.length;
@@ -1670,6 +1722,23 @@ export function sliceModelIntoLegoPieces(spec, parts, fitOpts = {}) {
     }
     for (const blk of gBlocks) {
       if (!blk.qa.watertight) continue;
+      let gStuds = 0;
+      // Volba "Study na střeše" s trávou: top-study navíc na horní ploše trávy.
+      if (roofStudsOpt && roofTopZ !== null && roofTopPts.length) {
+        const sub = roofTopPts.filter(([gx, gy]) =>
+          gx > blk.bb.minX + 2.5 && gx < blk.bb.maxX - 2.5 && gy > blk.bb.minY + 2.5 && gy < blk.bb.maxY - 2.5
+        );
+        if (sub.length) {
+          const resG2 = clipMeshByPlane(blk.mb, 2, roofTopZ, false, { mode: 'studs', candidatePts: sub, studR: fit.studR, sockR: fit.sockR });
+          if (resG2.studCount > 0 && resG2.mesh.verifyManifold().watertight) {
+            blk.mb = resG2.mesh;
+            blk.qa = resG2.mesh.verifyManifold();
+            blk.bb = meshBBox(resG2.mesh);
+            gStuds = resG2.studCount;
+            totalStuds += resG2.studCount;
+          }
+        }
+      }
       pieces.push({
         id: pieces.length,
         iz: gIz,
@@ -1678,7 +1747,7 @@ export function sliceModelIntoLegoPieces(spec, parts, fitOpts = {}) {
         qa: blk.qa,
         bbox: blk.bb,
         botSockets: blk.botSockets,
-        topStuds: 0,
+        topStuds: gStuds,
         hadBotCut: blk.hadBotCut,
         hadTopCut: false,
         components: blk.components,
