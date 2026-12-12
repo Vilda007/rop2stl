@@ -8,19 +8,19 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
 
-import { SCALE_PRESETS, DEFAULT_OPTIONS } from './geometry/lo37-a.js?v=202612120001';
-import { getEngine } from './engines/registry.js?v=202612120025';
-import { meshToBinarySTL, triggerDownload } from './mesh/stl-exporter.js?v=202612120001';
+import { SCALE_PRESETS, DEFAULT_OPTIONS } from './geometry/lo37-a.js?v=202612120040';
+import { getEngine } from './engines/registry.js?v=202612120040';
+import { meshToBinarySTL, triggerDownload } from './mesh/stl-exporter.js?v=202612120040';
 import {
   isLegalizeScaleAllowed, LEGO_PALETTE, LEGO_PLATE_H,
   LEGO_STUD_DIAM_DEFAULT, LEGO_SOCK_DIAM_DEFAULT, normalizeLegoFit,
   buildLegoPartTemplateMm, buildLegoCalibrationPlateMm, formatPartLabel, sortTypeKeys, legalizeModel,
   buildBrickPrintPlate, buildBrickPrintPlates, buildBrickLayerMesh, buildLegalizeZip,
-} from './mesh/legalize.js?v=202612120030';
+} from './mesh/legalize.js?v=202612120040';
 import {
   sliceModelIntoLegoPieces, buildSlicedPrintPlate, buildSlicedPrintPlates,
   buildSlicedLayerMesh, buildSlicedZip,
-} from './mesh/legalize-slice.js?v=202612120030';
+} from './mesh/legalize-slice.js?v=202612120040';
 
 const STORAGE_KEY = 'rop2stl_custom_objects_v1';
 
@@ -483,8 +483,8 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
     return defVal;
   };
   const initFit = normalizeLegoFit({
-    studDiamMm: loadSavedLegoDiam('stud', 'rop2stl_lego_stud_mm', LEGO_STUD_DIAM_DEFAULT),
-    sockDiamMm: loadSavedLegoDiam('sock', 'rop2stl_lego_sock_mm', LEGO_SOCK_DIAM_DEFAULT),
+    studDiamMm: loadSavedLegoDiam('stud', 'rop2stl_lego_stud_mm_v2', LEGO_STUD_DIAM_DEFAULT),
+    sockDiamMm: loadSavedLegoDiam('sock', 'rop2stl_lego_sock_mm_v2', LEGO_SOCK_DIAM_DEFAULT),
   });
   let legalizeStudDiamMm = initFit.studDiamMm;
   let legalizeSockDiamMm = initFit.sockDiamMm;
@@ -1739,7 +1739,7 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
     });
   }
 
-  // LEGO shrinkage-compensation sliders (stud & anti-stud diameters, 4.50..5.00 mm step 0.05 mm) + calibration plate
+  // LEGO shrinkage-compensation sliders (stud & anti-stud diameters, 4.50..5.50 mm step 0.05 mm) + calibration plate
   const legStudSlider = document.getElementById('leg-stud-slider');
   const legStudVal    = document.getElementById('leg-stud-val');
   const legSockSlider = document.getElementById('leg-sock-slider');
@@ -1765,8 +1765,8 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
   };
   const saveLegoTol = () => {
     try {
-      window.localStorage.setItem('rop2stl_lego_stud_mm', legalizeStudDiamMm.toFixed(2));
-      window.localStorage.setItem('rop2stl_lego_sock_mm', legalizeSockDiamMm.toFixed(2));
+      window.localStorage.setItem('rop2stl_lego_stud_mm_v2', legalizeStudDiamMm.toFixed(2));
+      window.localStorage.setItem('rop2stl_lego_sock_mm_v2', legalizeSockDiamMm.toFixed(2));
     } catch (_) {}
   };
   const applyLegoTolChange = (fromInputEvent) => {
@@ -1824,9 +1824,9 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
     legCalibBtn.onclick = () => {
       const plate = buildLegoCalibrationPlateMm();
       const stl = meshToBinarySTL(plate.mesh, 1.0, {
-        headerText: `rop2stl LEGO calibration plate 2x2 studs+antistuds 4.5-5.0mm (${plate.count} pcs, h=3.2mm)`,
+        headerText: `rop2stl LEGO calibration plate 2x2 studs+antistuds 4.5-5.5mm (${plate.count} pcs, h=3.2mm)`,
       });
-      triggerDownload(stl, 'rop2stl-lego-kalibracni-sada-4_5-5_0mm.stl');
+      triggerDownload(stl, 'rop2stl-lego-kalibracni-sada-4_5-5_5mm.stl');
       if (currentBuild && currentBuild.spec) trackDl(currentBuild.spec, 'legalizuj-kalibrace');
     };
   }

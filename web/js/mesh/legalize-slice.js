@@ -13,12 +13,12 @@
 
 import {
   MeshBuilder, signedArea, ensureCCW, ensureCW, triangulatePolygon,
-} from '../geometry/polygon-ops.js?v=202612120001';
-import { meshToBinarySTL } from './stl-exporter.js?v=202612120001';
+} from '../geometry/polygon-ops.js?v=202612120040';
+import { meshToBinarySTL } from './stl-exporter.js?v=202612120040';
 import {
   LEGO_BRICK_PITCH, LEGO_STUD_R, LEGO_STUD_H, LEGO_SOCK_R, LEGO_SOCK_H, LEGO_STUD_SEGS,
   normalizeLegoFit, buildZipArchive,
-} from './legalize.js?v=202612120030';
+} from './legalize.js?v=202612120040';
 
 // ============================================================================
 // 1. 2D GEOMETRY & VERTICAL SOLIDITY HELPERS
