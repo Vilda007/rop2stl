@@ -51,6 +51,14 @@ FILES = [
     '86_lehky-objekt-vzor-37-typ-d--meritko-1-43--odolnost-zesileny--d-d-2.png',
     '86-1_model-bunkru-lehkeho-opevneni-vz37-typ-d1n-1-72-ropik-149375446.jpg',
     '86_model-bunkru-lehkeho-opevneni-vz37-typ-d1n-1-72-ropik-149375447.jpg',
+    # typ E (89-*) plány z vrchu E1 N/Z + E2 Z + fotky modelu E1N
+    '89-1_e1n.png',
+    '89-3_lehky-objekt-vzor-37-typ-e--meritko-1-43--odolnost-zesileny--e-e1.png',
+    '89-2_lehky-objekt-vzor-37-typ-e--meritko-1-48--odolnost-zesileny--e-e2.png',
+    '89_lehky-objekt-vzor-37-typ-e--meritko-1-43--odolnost-zesileny--e-e2.png',
+    '89-1_model-bunkru-lehkeho-opevneni-vz37-typ-e1n-1-72-ropik-149376240.jpg',
+    '89-2_model-bunkru-lehkeho-opevneni-vz37-typ-e1n-1-72-ropik-149376237.jpg',
+    '89_model-bunkru-lehkeho-opevneni-vz37-typ-e1n-1-72-ropik-149376239.jpg',
 ]
 
 
