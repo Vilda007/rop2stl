@@ -1717,11 +1717,13 @@ export function sliceModelIntoLegoPieces(spec, parts, fitOpts = {}) {
     for (const blk of gBlocks) {
       if (!blk.qa.watertight) continue;
       let gStuds = 0;
-      // Volba "Study na střeše" s trávou: top-study na vlastním topu trávníkového dílu
-      // (perdílek může být nižší než globální max — lokální terasa trávníku).
+      // Volba "Study na střeše" s trávou: studový povrch NA TRÁVNÍKU. Povrch dome je
+      // SKLONNÝ — carvování v jedné rovině tady nečte nic (viz Vilda 13.12.: nebyly vidět
+      // žádné stud). Proto studové kolíky vynášejí PO POVRCHU: bod globálního 8 mm gridu
+      // → výška lokalního topu (ray zhora), kolík zapuštěný 1,0 mm do trávy + 1,75 mm ven
+      // (addLimb přes polygon-ops). Kolíky protínají povrch = spočívají na něm (STL slicer
+      // sjednotí překrývající se objem; základnídílu QA zůstává watertight).
       if (roofStudsOpt && roofTopZ !== null) {
-        const pz = Math.min(blk.bb.maxZ, roofTopZ);
-        const sub = [];
         const inset = 2.5;
         for (let ix = 0; ix <= nxGrid; ix++) {
           for (let iy = 0; iy <= nyGrid; iy++) {
@@ -1729,19 +1731,17 @@ export function sliceModelIntoLegoPieces(spec, parts, fitOpts = {}) {
             const gy = originY + iy * LEGO_BRICK_PITCH;
             if (gx < blk.bb.minX + inset || gx > blk.bb.maxX - inset) continue;
             if (gy < blk.bb.minY + inset || gy > blk.bb.maxY - inset) continue;
-            if (!isContinuouslySolidZ(grassShell.ray, gx, gy, pz - 2.0, pz - 0.08)) continue;
-            sub.push([gx, gy]);
+            const hits = verticalRayHits(grassShell.ray, gx, gy);
+            if (!hits || !hits.length) continue;
+            const zS = hits[hits.length - 1];
+            if (zS < blk.bb.maxZ - 0.9 || zS > roofTopZ + 0.01) continue;
+            blk.mb.addLimb([gx, gy, zS - 1.0], [gx, gy, zS + 1.75], fit.studR - 0.25, fit.studR - 0.25, 12);
+            gStuds++;
+            totalStuds++;
           }
         }
-        if (sub.length && blk.bb.maxZ <= roofTopZ + 0.5) {
-          const resG2 = clipMeshByPlane(blk.mb, 2, pz, false, { mode: 'studs', candidatePts: sub, studR: fit.studR, sockR: fit.sockR });
-          if (resG2.studCount > 0 && resG2.mesh.verifyManifold().watertight) {
-            blk.mb = resG2.mesh;
-            blk.qa = resG2.mesh.verifyManifold();
-            blk.bb = meshBBox(resG2.mesh);
-            gStuds = resG2.studCount;
-            totalStuds += resG2.studCount;
-          }
+        if (gStuds > 0) {
+          blk.bb = meshBBox(blk.mb);
         }
       }
       pieces.push({
