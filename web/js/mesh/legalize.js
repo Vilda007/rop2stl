@@ -10,20 +10,44 @@
 //   - Automatic Z=0 print-plate shelf packer + zero-dependency pure-JS ZIP archive builder (plates + parts + layers + BOM).
 
 import { MeshBuilder, ensureCCW, ensureCW } from '../geometry/polygon-ops.js?v=202612120001';
+import { addBottomCapWithStamp } from '../geometry/bottom-stamp.js?v=202612120001';
 import { meshToBinarySTL } from './stl-exporter.js?v=202612120001';
 
-export const LEGO_BRICK_PITCH  = 8.0;   // mm per stud (exact LEGO standard)
-export const LEGO_PLATE_H      = 3.2;   // mm per 1 LEGO plate (1/3 brick)
-export const LEGO_SLOPE2_H     = 6.4;   // mm per 2-plate low/cheese slope (2/3 brick)
-export const LEGO_BRICK_H      = 9.6;   // mm per 1 full LEGO brick (3 plates)
-export const LEGO_BRICK_INSET  = 0.10;  // mm per side (0.20 mm total gap between adjacent pieces)
-export const LEGO_STUD_R       = 2.40;  // Ø 4.80 mm top stud
-export const LEGO_STUD_H       = 1.75;  // mm top stud height
-export const LEGO_SOCK_R       = 2.56;  // Ø 5.12 mm bottom stud socket (+0.16 mm radial FDM clearance)
-export const LEGO_SOCK_H       = 2.10;  // mm bottom socket depth on bricks/plates/slope45 (+0.35 mm clearance)
-export const LEGO_SLOPE_SOCK_H = 1.95;  // mm bottom socket depth on 6.4 mm low slopes (>= 1.17 mm solid roof)
-export const LEGO_SLOPE_TOE    = 2.40;  // mm vertical front toe lip on slopes
-export const LEGO_STUD_SEGS    = 12;
+export const LEGO_BRICK_PITCH       = 8.0;   // mm per stud (exact LEGO standard)
+export const LEGO_PLATE_H           = 3.2;   // mm per 1 LEGO plate (1/3 brick)
+export const LEGO_SLOPE2_H          = 6.4;   // mm per 2-plate low/cheese slope (2/3 brick)
+export const LEGO_BRICK_H           = 9.6;   // mm per 1 full LEGO brick (3 plates)
+export const LEGO_BRICK_INSET       = 0.10;  // mm per side (0.20 mm total gap between adjacent pieces)
+export const LEGO_STUD_DIAM_MIN     = 4.50;  // mm minimum shrinkage-compensated stud / anti-stud diameter
+export const LEGO_STUD_DIAM_MAX     = 5.00;  // mm maximum shrinkage-compensated stud / anti-stud diameter
+export const LEGO_STUD_DIAM_STEP    = 0.05;  // mm slider step
+export const LEGO_STUD_DIAM_DEFAULT = 4.80;  // mm default top stud diameter (exact LEGO standard)
+export const LEGO_SOCK_DIAM_DEFAULT = 4.90;  // mm default bottom anti-stud (socket) diameter (+0.10 mm clearance)
+export const LEGO_STUD_R            = LEGO_STUD_DIAM_DEFAULT / 2; // 2.40 mm
+export const LEGO_STUD_H            = 1.75;  // mm top stud height
+export const LEGO_SOCK_R            = LEGO_SOCK_DIAM_DEFAULT / 2; // 2.45 mm
+export const LEGO_SOCK_H            = 2.10;  // mm bottom socket depth on bricks/plates/slope45 (+0.35 mm clearance)
+export const LEGO_SLOPE_SOCK_H      = 1.95;  // mm bottom socket depth on 6.4 mm low slopes (>= 1.17 mm solid roof)
+export const LEGO_SLOPE_TOE         = 2.40;  // mm vertical front toe lip on slopes
+export const LEGO_STUD_SEGS         = 12;
+export const LEGO_CALIB_DIAMS       = [4.5, 4.6, 4.7, 4.8, 4.9, 5.0];
+
+export function normalizeLegoFit(opts = {}) {
+  const clampStep = (v, def) => {
+    const n = Number(v);
+    if (!Number.isFinite(n)) return def;
+    const snapped = Math.round(n / LEGO_STUD_DIAM_STEP) * LEGO_STUD_DIAM_STEP;
+    return +Math.max(LEGO_STUD_DIAM_MIN, Math.min(LEGO_STUD_DIAM_MAX, snapped)).toFixed(2);
+  };
+  const studDiamMm = clampStep(opts && opts.studDiamMm, LEGO_STUD_DIAM_DEFAULT);
+  const sockDiamMm = clampStep(opts && opts.sockDiamMm, LEGO_SOCK_DIAM_DEFAULT);
+  return {
+    studDiamMm,
+    sockDiamMm,
+    studR: studDiamMm / 2,
+    sockR: sockDiamMm / 2,
+  };
+}
 
 export const LEGALIZE_MAX_DENOM = 48;   // Allowed for all scales 1:48 and larger (scaleDenom <= 48, incl. custom)
 export const LEGALIZE_SCALES    = [48, 35]; // Legacy preset list kept for reference
@@ -86,11 +110,12 @@ function circleRing(cx, cy, r, segs) {
 
 /**
  * Build a single 100% watertight LEGO brick or plate (`sx × sy` studs, height `hMm`, Z = 0..hMm)
- * with true manifold top studs (Ø 4.80 × 1.75 mm) AND bottom stud sockets (Ø 5.12 × 2.10 mm).
+ * with true manifold top studs (Ø studDiamMm × 1.75 mm) AND bottom stud sockets (Ø sockDiamMm × 2.10 mm).
  * Coordinates are stored directly in MILLIMETERS (pass scaleFactor = 1.0 to meshToBinarySTL).
  */
-export function buildLegoBrickTemplateMm(sx, sy, hMm = LEGO_BRICK_H) {
-  const key = `box_${sx}x${sy}x${hMm.toFixed(2)}`;
+export function buildLegoBrickTemplateMm(sx, sy, hMm = LEGO_BRICK_H, fitOpts = {}) {
+  const { studDiamMm, sockDiamMm, studR, sockR } = normalizeLegoFit(fitOpts);
+  const key = `box_${sx}x${sy}x${hMm.toFixed(2)}_${studDiamMm.toFixed(2)}_${sockDiamMm.toFixed(2)}`;
   if (partTemplateCache.has(key)) return partTemplateCache.get(key);
 
   const mb = new MeshBuilder(1e-4);
@@ -110,11 +135,11 @@ export function buildLegoBrickTemplateMm(sx, sy, hMm = LEGO_BRICK_H) {
     for (let iy = 0; iy < sy; iy++) {
       const cx = (ix + 0.5) * LEGO_BRICK_PITCH;
       const cy = (iy + 0.5) * LEGO_BRICK_PITCH;
-      const stRaw = circleRing(cx, cy, LEGO_STUD_R, LEGO_STUD_SEGS);
+      const stRaw = circleRing(cx, cy, studR, LEGO_STUD_SEGS);
       studsCCW.push(ensureCCW(stRaw));
       topHolesCW.push(ensureCW(stRaw));
 
-      const skRaw = circleRing(cx, cy, LEGO_SOCK_R, LEGO_STUD_SEGS);
+      const skRaw = circleRing(cx, cy, sockR, LEGO_STUD_SEGS);
       const skCW = ensureCW(skRaw);
       socksCCW.push(ensureCCW(skRaw));
       socksCW.push(skCW);
@@ -154,8 +179,9 @@ export function buildLegoBrickTemplateMm(sx, sy, hMm = LEGO_BRICK_H) {
  *   - `kind === 'slope2'`:  6.4 mm tall (2 plates), 1 stud deep along slope, smooth angled top (cheese/roof slope).
  * `wStuds` is width along the ridge (1..4); `dir` is slope descent direction: '+y' | '-y' | '+x' | '-x'.
  */
-export function buildLegoSlopeTemplateMm(kind, wStuds, dir = '+y') {
-  const key = `${kind}_${wStuds}_${dir}`;
+export function buildLegoSlopeTemplateMm(kind, wStuds, dir = '+y', fitOpts = {}) {
+  const { studDiamMm, sockDiamMm, studR, sockR } = normalizeLegoFit(fitOpts);
+  const key = `${kind}_${wStuds}_${dir}_${studDiamMm.toFixed(2)}_${sockDiamMm.toFixed(2)}`;
   if (partTemplateCache.has(key)) return partTemplateCache.get(key);
 
   const is45 = kind === 'slope45';
@@ -183,7 +209,7 @@ export function buildLegoSlopeTemplateMm(kind, wStuds, dir = '+y') {
     for (let iy = 0; iy < dStuds; iy++) {
       const cx = (ix + 0.5) * LEGO_BRICK_PITCH;
       const cy = (iy + 0.5) * LEGO_BRICK_PITCH;
-      const skRaw = circleRing(cx, cy, LEGO_SOCK_R, LEGO_STUD_SEGS);
+      const skRaw = circleRing(cx, cy, sockR, LEGO_STUD_SEGS);
       const skCW = ensureCW(skRaw);
       socksCCW.push(ensureCCW(skRaw));
       socksCW.push(skCW);
@@ -230,7 +256,7 @@ export function buildLegoSlopeTemplateMm(kind, wStuds, dir = '+y') {
     for (let ix = 0; ix < wStuds; ix++) {
       const cx = (ix + 0.5) * LEGO_BRICK_PITCH;
       const cy = 0.5 * LEGO_BRICK_PITCH;
-      const stRaw = circleRing(cx, cy, LEGO_STUD_R, LEGO_STUD_SEGS);
+      const stRaw = circleRing(cx, cy, studR, LEGO_STUD_SEGS);
       studsCCW.push(ensureCCW(stRaw));
       topHolesCW.push(ensureCW(stRaw));
     }
@@ -285,11 +311,128 @@ export function buildLegoSlopeTemplateMm(kind, wStuds, dir = '+y') {
 /**
  * Unified template getter for ANY piece (`brick`, `plate`, `slope45`, `slope2`).
  */
-export function buildLegoPartTemplateMm(kind, sx, sy, dir = '+y') {
-  if (kind === 'brick') return buildLegoBrickTemplateMm(sx, sy, LEGO_BRICK_H);
-  if (kind === 'plate') return buildLegoBrickTemplateMm(sx, sy, LEGO_PLATE_H);
+export function buildLegoPartTemplateMm(kind, sx, sy, dir = '+y', fitOpts = {}) {
+  if (kind === 'brick') return buildLegoBrickTemplateMm(sx, sy, LEGO_BRICK_H, fitOpts);
+  if (kind === 'plate') return buildLegoBrickTemplateMm(sx, sy, LEGO_PLATE_H, fitOpts);
   const wStuds = (dir === '+y' || dir === '-y') ? sx : sy;
-  return buildLegoSlopeTemplateMm(kind, wStuds, dir || '+y');
+  return buildLegoSlopeTemplateMm(kind, wStuds, dir || '+y', fitOpts);
+}
+
+/**
+ * Build a single 2×2 calibration tile (15.80 × 15.80 × 3.20 mm) flat on Z=0 with a negative-deboss
+ * diameter label ("4,5".."5,0") recessed 0.45 mm on the bottom face:
+ *   - `kind === 'stud'`:     1.50 mm base + 2×2 top studs (Ø diamMm × 1.70 mm -> total height 3.20 mm).
+ *   - `kind === 'antistud'`: 3.20 mm solid tile with 2×2 top-opening blind holes (Ø diamMm × 2.00 mm deep,
+ *                            printed holes-UP -> 0.75 mm solid floor above the 0.45 mm bottom deboss).
+ */
+export function buildLegoCalibrationTileMm(kind, diamMm) {
+  const mb = new MeshBuilder(1e-4);
+  const x0 = LEGO_BRICK_INSET;
+  const y0 = LEGO_BRICK_INSET;
+  const x1 = 2 * LEGO_BRICK_PITCH - LEGO_BRICK_INSET; // 15.90 mm (width 15.80 mm)
+  const y1 = 2 * LEGO_BRICK_PITCH - LEGO_BRICK_INSET;
+  const outerCCW = ensureCCW([[x0, y0], [x1, y0], [x1, y1], [x0, y1]]);
+  const label = Number(diamMm).toFixed(1).replace('.', ',');
+  const r = diamMm / 2;
+  const segs = 24; // extra smooth circular tolerance gauge!
+
+  const isStud = kind === 'stud';
+  const bodyH = isStud ? 1.50 : 3.20;
+  const studH = 1.70;  // 1.50 + 1.70 = 3.20 mm total height
+  const holeDepth = 2.00; // z = 1.20..3.20 mm (> 1.75 mm stud height, leaves 0.75 mm floor over 0.45 mm text)
+
+  // Side walls (Z = 0 .. bodyH)
+  for (let i = 0; i < 4; i++) {
+    mb.addVerticalWall(outerCCW[i], outerCCW[(i + 1) % 4], 0, bodyH);
+  }
+
+  // Bottom face at Z = 0 with crisp negative deboss label ("4,5".."5,0") recessed upward 0.45 mm
+  addBottomCapWithStamp(mb, outerCCW, {
+    zBase: 0,
+    depthM: 0.45,
+    lines: [label],
+    lineWeights: [1.0],
+    centerX: (x0 + x1) / 2,
+    centerY: (y0 + y1) / 2,
+    maxWidthM: 12.2,
+    maxHeightM: 8.6,
+    marginM: 1.15,
+    cleanEps: 0.01,
+  });
+
+  // Top face at Z = bodyH with 2×2 studs (upward) OR 2×2 top-opening blind holes (downward)
+  const topHolesCW = [];
+  const ringsCCW = [];
+  const ringsCW = [];
+  for (let ix = 0; ix < 2; ix++) {
+    for (let iy = 0; iy < 2; iy++) {
+      const cx = (ix + 0.5) * LEGO_BRICK_PITCH;
+      const cy = (iy + 0.5) * LEGO_BRICK_PITCH;
+      const raw = circleRing(cx, cy, r, segs);
+      const ccw = ensureCCW(raw);
+      const cw = ensureCW(raw);
+      ringsCCW.push(ccw);
+      ringsCW.push(cw);
+      topHolesCW.push(cw);
+    }
+  }
+
+  mb.addHorizontalCap(outerCCW, topHolesCW, bodyH, true);
+
+  if (isStud) {
+    for (const stCCW of ringsCCW) {
+      for (let k = 0; k < stCCW.length; k++) {
+        mb.addVerticalWall(stCCW[k], stCCW[(k + 1) % stCCW.length], bodyH, bodyH + studH);
+      }
+      mb.addHorizontalCap(stCCW, [], bodyH + studH, true);
+    }
+  } else {
+    const zHoleBot = bodyH - holeDepth; // 1.20 mm
+    for (let s = 0; s < ringsCW.length; s++) {
+      const skCW = ringsCW[s];
+      const skCCW = ringsCCW[s];
+      // Inward-facing cylindrical hole wall (CW ring -> normal points inward toward hole center)
+      for (let k = 0; k < skCW.length; k++) {
+        mb.addVerticalWall(skCW[k], skCW[(k + 1) % skCW.length], zHoleBot, bodyH);
+      }
+      // Upward-facing blind hole floor at z = 1.20 mm
+      mb.addHorizontalCap(skCCW, [], zHoleBot, true);
+    }
+  }
+
+  return mb;
+}
+
+/**
+ * Build the complete 12-piece LEGO shrinkage calibration print plate (Z = 0, 100% watertight):
+ *   - Row 1 (y = 0):    6× 2×2 stud tiles (Ø 4.5..5.0 mm, 1.5 mm base + 1.7 mm studs = 3.2 mm), bottom-labeled "4,5".."5,0"
+ *   - Row 2 (y = 21mm): 6× 2×2 anti-stud tiles (Ø 4.5..5.0 mm holes UP, height 3.2 mm), bottom-labeled "4,5".."5,0"
+ */
+export function buildLegoCalibrationPlateMm(diameters = LEGO_CALIB_DIAMS) {
+  const mb = new MeshBuilder(1e-4);
+  const tileW = 2 * LEGO_BRICK_PITCH; // 16.0 mm nominal footprint
+  const gapX = 3.2;
+  const gapY = 5.0;
+  const pitchX = tileW + gapX; // 19.2 mm
+  const row2Y = tileW + gapY;  // 21.0 mm
+
+  for (let i = 0; i < diameters.length; i++) {
+    const d = diameters[i];
+    const xOff = i * pitchX;
+    appendTemplateTranslated(mb, buildLegoCalibrationTileMm('stud', d), xOff, 0, 0);
+    appendTemplateTranslated(mb, buildLegoCalibrationTileMm('antistud', d), xOff, row2Y, 0);
+  }
+
+  const widthMm = +((diameters.length - 1) * pitchX + tileW - 2 * LEGO_BRICK_INSET).toFixed(1);
+  const depthMm = +(row2Y + tileW - 2 * LEGO_BRICK_INSET).toFixed(1);
+  return {
+    mesh: mb,
+    widthMm,
+    depthMm,
+    heightMm: 3.2,
+    count: diameters.length * 2,
+    diameters: [...diameters],
+  };
 }
 
 function appendTemplateTranslated(dstMb, tplMb, dx, dy, dz) {
@@ -659,9 +802,10 @@ function packMultiLegoParts(voxels, nx, ny, nz) {
 }
 
 // ============================================================================
-// 5. MAIN ENTRY: legalizeModel(spec, parts)
+// 5. MAIN ENTRY: legalizeModel(spec, parts, fitOpts)
 // ============================================================================
-export function legalizeModel(spec, parts) {
+export function legalizeModel(spec, parts, fitOpts = {}) {
+  const fit = normalizeLegoFit(fitOpts);
   const groups = collectStructuralSubmeshes(spec, parts);
   const allArrs = [...groups.concrete, ...groups.metal, ...groups.grass];
   if (!allArrs.length) return null;
@@ -819,6 +963,8 @@ export function legalizeModel(spec, parts) {
   return {
     mode: 'bricks',
     spec,
+    studDiamMm: fit.studDiamMm,
+    sockDiamMm: fit.sockDiamMm,
     grid: { nx, ny, nz: nSteps, nzPlates, originX, originY, originZ, cxMm, cyMm },
     bricks,
     bomByMat,
@@ -834,22 +980,23 @@ export function legalizeModel(spec, parts) {
 // ============================================================================
 // 6. WATERTIGHT STL PLATE PACKERS, LAYER STLS, BOM & PURE-JS ZIP ARCHIVE
 // ============================================================================
-function canonicalPrintTpl(b) {
+function canonicalPrintTpl(b, fitOpts = {}) {
   if (b.kind === 'brick' || b.kind === 'plate') {
     const px = Math.max(b.sx, b.sy);
     const py = Math.min(b.sx, b.sy);
-    return { tpl: buildLegoPartTemplateMm(b.kind, px, py), wMm: px * LEGO_BRICK_PITCH, dMm: py * LEGO_BRICK_PITCH };
+    return { tpl: buildLegoPartTemplateMm(b.kind, px, py, '+y', fitOpts), wMm: px * LEGO_BRICK_PITCH, dMm: py * LEGO_BRICK_PITCH };
   }
   const wStuds = (b.dir === '+y' || b.dir === '-y') ? b.sx : b.sy;
   const dStuds = b.kind === 'slope45' ? 2 : 1;
-  return { tpl: buildLegoSlopeTemplateMm(b.kind, wStuds, '+y'), wMm: wStuds * LEGO_BRICK_PITCH, dMm: dStuds * LEGO_BRICK_PITCH };
+  return { tpl: buildLegoSlopeTemplateMm(b.kind, wStuds, '+y', fitOpts), wMm: wStuds * LEGO_BRICK_PITCH, dMm: dStuds * LEGO_BRICK_PITCH };
 }
 
-export function buildBrickPrintPlate(bricks, { gapMm = 2.2, maxRowWidthMm = 205 } = {}) {
+export function buildBrickPrintPlate(bricks, { gapMm = 2.2, maxRowWidthMm = 205, studDiamMm, sockDiamMm } = {}) {
+  const fitOpts = { studDiamMm, sockDiamMm };
   const sorted = [...bricks].sort((a, b) => (b.sx * b.sy) - (a.sx * a.sy) || (b.sh - a.sh));
   let totalArea = 0;
   for (const b of sorted) {
-    const { wMm, dMm } = canonicalPrintTpl(b);
+    const { wMm, dMm } = canonicalPrintTpl(b, fitOpts);
     totalArea += (wMm + gapMm) * (dMm + gapMm);
   }
   const targetW = Math.min(maxRowWidthMm, Math.max(72, Math.sqrt(totalArea * 1.18)));
@@ -857,7 +1004,7 @@ export function buildBrickPrintPlate(bricks, { gapMm = 2.2, maxRowWidthMm = 205 
   const mb = new MeshBuilder(1e-4);
   let curX = 0, curY = 0, rowH = 0, usedW = 0;
   for (const b of sorted) {
-    const { tpl, wMm, dMm } = canonicalPrintTpl(b);
+    const { tpl, wMm, dMm } = canonicalPrintTpl(b, fitOpts);
     if (curX > 0 && curX + wMm > targetW) {
       curX = 0;
       curY += rowH + gapMm;
@@ -877,7 +1024,8 @@ export function buildBrickPrintPlate(bricks, { gapMm = 2.2, maxRowWidthMm = 205 
   };
 }
 
-export function buildBrickPrintPlates(bricks, { gapMm = 2.2, maxW = 205, maxD = 205 } = {}) {
+export function buildBrickPrintPlates(bricks, { gapMm = 2.2, maxW = 205, maxD = 205, studDiamMm, sockDiamMm } = {}) {
+  const fitOpts = { studDiamMm, sockDiamMm };
   const sorted = [...bricks].sort((a, b) => (b.sx * b.sy) - (a.sx * a.sy) || (b.sh - a.sh));
   const plates = [];
   let mb = new MeshBuilder(1e-4);
@@ -891,7 +1039,7 @@ export function buildBrickPrintPlates(bricks, { gapMm = 2.2, maxW = 205, maxD = 
   };
 
   for (const b of sorted) {
-    const { tpl, wMm, dMm } = canonicalPrintTpl(b);
+    const { tpl, wMm, dMm } = canonicalPrintTpl(b, fitOpts);
     if (curX > 0 && curX + wMm > maxW) {
       curX = 0;
       curY += rowH + gapMm;
@@ -908,12 +1056,13 @@ export function buildBrickPrintPlates(bricks, { gapMm = 2.2, maxW = 205, maxD = 
   return plates;
 }
 
-export function buildBrickLayerMesh(kit, stepIdx) {
+export function buildBrickLayerMesh(kit, stepIdx, fitOpts = null) {
+  const fit = fitOpts || { studDiamMm: kit.studDiamMm, sockDiamMm: kit.sockDiamMm };
   const mb = new MeshBuilder(1e-4);
   let count = 0;
   for (const b of kit.bricks) {
     if (b.step !== stepIdx) continue;
-    const tpl = buildLegoPartTemplateMm(b.kind, b.sx, b.sy, b.dir);
+    const tpl = buildLegoPartTemplateMm(b.kind, b.sx, b.sy, b.dir, fit);
     appendTemplateTranslated(mb, tpl, b.xMm, b.yMm, 0);
     count++;
   }
@@ -923,12 +1072,14 @@ export function buildBrickLayerMesh(kit, stepIdx) {
 export function buildBomText(kit) {
   const s = kit.spec;
   const kc = kit.kindCounts || {};
+  const fit = normalizeLegoFit({ studDiamMm: kit.studDiamMm, sockDiamMm: kit.sockDiamMm });
   const lines = [];
   lines.push(`ŘOP2STL — LEGALIZUJ! (LEGO stavebnice 1:${s.scaleDenom})`);
   lines.push(`Objekt: ${s.name || s.id}`);
   lines.push(`Mřížka: ${kit.grid.nx} × ${kit.grid.ny} výstupků × ${kit.grid.nzPlates} destičkových vrstev (8,0 × 8,0 × 3,2 mm)`);
   lines.push(`Celkem dílků: ${kit.totalBricks} ks (${kc.brick || 0} kostek, ${kc.plate || 0} destiček, ${(kc.slope45 || 0) + (kc.slope2 || 0)} šikmin · ${kit.uniqueTypes.length} typů)`);
-  lines.push(`Kompatibilita: standardní LEGO rozteč 8,0 mm, kostka 9,6 mm, destička 3,2 mm, výstupek Ø 4,80 × 1,75 mm`);
+  lines.push(`Kompenzace smršťování: stud Ø ${fit.studDiamMm.toFixed(2).replace('.', ',')} × 1,75 mm · anti-stud (dírka) Ø ${fit.sockDiamMm.toFixed(2).replace('.', ',')} × 2,10 mm`);
+  lines.push(`Kompatibilita: standardní LEGO rozteč 8,0 mm, kostka 9,6 mm, destička 3,2 mm`);
   lines.push(`Web: https://klepeto.kuzelovi.cz/rop/`);
   lines.push('');
   lines.push('=== SOUPISKA DÍLKŮ PODLE BAREV (BOM) ===');
@@ -1049,11 +1200,12 @@ export function buildZipArchive(entries) {
 }
 
 export function buildLegalizeZip(kit, tag = 'rop2stl-lego') {
+  const fitOpts = { studDiamMm: kit.studDiamMm, sockDiamMm: kit.sockDiamMm };
   const entries = [];
   entries.push({ name: 'soupiska-a-navod-BOM.txt', data: buildBomText(kit) });
 
   // 1. Full build plate (all pieces flat on Z=0)
-  const fullPlate = buildBrickPrintPlate(kit.bricks);
+  const fullPlate = buildBrickPrintPlate(kit.bricks, fitOpts);
   entries.push({
     name: `desky/${tag}-deska-vse.stl`,
     data: meshToBinarySTL(fullPlate.mesh, 1.0, { headerText: `rop2stl legalizuj ${tag} plate-all (${fullPlate.count} pcs)` }),
@@ -1063,7 +1215,7 @@ export function buildLegalizeZip(kit, tag = 'rop2stl-lego') {
   for (const mKey of ['concrete', 'metal', 'grass']) {
     const sub = kit.bricks.filter(b => b.mat === mKey);
     if (!sub.length) continue;
-    const plates = buildBrickPrintPlates(sub, { maxW: 205, maxD: 205 });
+    const plates = buildBrickPrintPlates(sub, { maxW: 205, maxD: 205, ...fitOpts });
     for (let pi = 0; pi < plates.length; pi++) {
       const p = plates[pi];
       const suf = plates.length > 1 ? `-p${pi + 1}` : '';
@@ -1079,8 +1231,8 @@ export function buildLegalizeZip(kit, tag = 'rop2stl-lego') {
     const [kind, dims] = tk.split(':');
     const [w, l] = dims.split('x').map(Number);
     const tpl = (kind === 'brick' || kind === 'plate')
-      ? buildLegoPartTemplateMm(kind, l, w)
-      : buildLegoSlopeTemplateMm(kind, w, '+y');
+      ? buildLegoPartTemplateMm(kind, l, w, '+y', fitOpts)
+      : buildLegoSlopeTemplateMm(kind, w, '+y', fitOpts);
     const cnt = kit.bomTotal.get(tk) || 0;
     entries.push({
       name: `dily/${partFileSlug(tk)}_${cnt}ks.stl`,
@@ -1090,7 +1242,7 @@ export function buildLegalizeZip(kit, tag = 'rop2stl-lego') {
 
   // 4. Per-step STLs (each build step flat on Z=0)
   for (let st = 0; st < kit.grid.nz; st++) {
-    const layer = buildBrickLayerMesh(kit, st);
+    const layer = buildBrickLayerMesh(kit, st, fitOpts);
     if (!layer.count) continue;
     const n2 = String(st + 1).padStart(2, '0');
     entries.push({
