@@ -3,8 +3,9 @@
 Technická a uživatelská dokumentace funkce **🧱 Legalizuj!** v ŘOP2STL, která umožňuje libovolný pevnostní objekt z katalogu (LO vz. 37 A–E, Atypy, LO vz. 36, TO Sruby, Tvrze i konkrétní TO objekty) přeměnit přímo v prohlížeči na **100 % vodotěsnou zacvakávací stavebnici** s 3D rozstřelem, krokovým návodem, soupiskou dílků (BOM), tiskovými deskami STL (`Z = 0`) a kompletním ZIP archivem.
 
 - **Dostupnost:** všechna měřítka **1:48 a větší** (`scaleDenom <= 48`), tj. předvolby `1:48`, `1:35` i libovolné ručně zadané velké měřítko (`1:32`, `1:24`, `1:20`, `1:16`, …) — řízeno funkcí `isLegalizeScaleAllowed(scaleDenom)`.
-- **URL parametry:** `objekt.php?id=<id>&scale=48&legalizuj=1&legmode=bricks|slice&explode=0..100`
-- **Automatická QA:** `node tools/qa-legalize.mjs` (**140 / 140 PASS**).
+- **URL parametry:** `objekt.php?id=<id>&scale=48&legalizuj=1&legmode=bricks|slice&explode=0..100&stud=4.80&sock=4.90`
+- **Kompenzace smršťování materiálu & kalibrace:** dva posuvníky přímo na panelu (**Průměr studu `4,50–5,00 mm`**, výchozí `4,80 mm`; **Průměr anti-studu `4,50–5,00 mm`**, výchozí `4,90 mm`, krok `0,05 mm`, uložení v `localStorage`) + tlačítko **🧪 Kalibrační sada kostiček** (tiskový plát `111,8 × 36,8 × 3,2 mm` s 6 kostičkami `2×2` study `1,5 + 1,7 mm` a 6 protikusy `2×2` anti-study dírami nahoru `3,2 mm` pro `4,5–5,0 mm`, vše zespodu negativně značené `4,5`..`5,0`).
+- **Automatická QA:** `node tools/qa-legalize.mjs` (**214 / 214 PASS**).
 
 ---
 
@@ -23,9 +24,9 @@ Převádí přesnou 3D geometrii objektu na stavebnici z autentických dílků p
 | Výška nízké šikminy (`LEGO_SLOPE2_H`) | `6,40 mm` | 2 destičky (2/3 kostky) |
 | Výška plné kostky (`LEGO_BRICK_H`) | `9,60 mm` | 3 destičky |
 | Vůle po obvodu dílku (`LEGO_BRICK_INSET`) | `0,10 mm / strana` | Celková mezera `0,20 mm` mezi sousedními dílky |
-| Horní čep — samec (`LEGO_STUD_R`, `LEGO_STUD_H`) | `Ø 4,80 × 1,75 mm` | 12-úhelníkový vodotěsný válec |
-| Spodní otvor — samice (`LEGO_SOCK_R`, `LEGO_SOCK_H`) | `Ø 5,12 × 2,10 mm` | Radiální vůle `+0,16 mm`, svislá `+0,35 mm` pro FDM |
-| Spodní otvor u nízké šikminy (`LEGO_SLOPE_SOCK_H`) | `Ø 5,12 × 1,95 mm` | Ponechává `≥ 1,17 mm` plné stěny pod šikmým čelem |
+| Horní čep — samec (`LEGO_STUD_R`, `LEGO_STUD_H`) | `Ø 4,80 × 1,75 mm` *(nastavitelně `4,50–5,00 mm` po `0,05 mm`)* | 12-úhelníkový vodotěsný válec |
+| Spodní otvor — samice (`LEGO_SOCK_R`, `LEGO_SOCK_H`) | `Ø 4,90 × 2,10 mm` *(nastavitelně `4,50–5,00 mm` po `0,05 mm`)* | Výchozí vůle `+0,10 mm`, svislá `+0,35 mm` pro FDM |
+| Spodní otvor u nízké šikminy (`LEGO_SLOPE_SOCK_H`) | `Ø 4,90 × 1,95 mm` *(řízeno stejným posuvníkem)* | Ponechává `≥ 1,17 mm` plné stěny pod šikmým čelem |
 | Čelní hrana šikmin (`LEGO_SLOPE_TOE`) | `2,40 mm` | Realistická svislá patka LEGO šikminy |
 
 ### 1.2 Katalog podporovaných LEGO dílků

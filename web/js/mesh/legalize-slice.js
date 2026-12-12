@@ -17,8 +17,8 @@ import {
 import { meshToBinarySTL } from './stl-exporter.js?v=202612120001';
 import {
   LEGO_BRICK_PITCH, LEGO_STUD_R, LEGO_STUD_H, LEGO_SOCK_R, LEGO_SOCK_H, LEGO_STUD_SEGS,
-  buildZipArchive,
-} from './legalize.js?v=202612120003';
+  normalizeLegoFit, buildZipArchive,
+} from './legalize.js?v=202612120030';
 
 // ============================================================================
 // 1. 2D GEOMETRY & VERTICAL SOLIDITY HELPERS
@@ -135,9 +135,10 @@ function validateSeamJointPoints(
   rayBot, zLowBot, zSeamBot,
   rayTop, zSeamTop, zHighTop,
   bbox, originX, originY,
-  { thinDenseCore = false, avoidXCuts = [], avoidYCuts = [], minCutMargin = 3.15 } = {}
+  { thinDenseCore = false, avoidXCuts = [], avoidYCuts = [], minCutMargin = 3.15, studR = LEGO_STUD_R, sockR = LEGO_SOCK_R } = {}
 ) {
-  const rChk = LEGO_SOCK_R + 0.42; // 2.98 mm probe ring around Ø 5.12 mm socket
+  const maxJointR = Math.max(studR, sockR);
+  const rChk = maxJointR + 0.42; // probe ring around widest joint (stud or socket)
   const probeOffsets = [
     [0, 0],
     [+rChk, 0], [-rChk, 0], [0, +rChk], [0, -rChk],
@@ -627,10 +628,14 @@ export function clipMeshByPlane(mb, axis, rawVal, keepPositive, zJointOpts = nul
       }
     };
 
+    const studR = (zJointOpts && zJointOpts.studR) || LEGO_STUD_R;
+    const sockR = (zJointOpts && zJointOpts.sockR) || LEGO_SOCK_R;
+    const maxJointR = Math.max(studR, sockR);
+
     for (const g of groups) {
       let jointPts = [];
       if (axis === 2 && zJointOpts && zJointOpts.candidatePts && zJointOpts.candidatePts.length) {
-        const margin = LEGO_SOCK_R + 0.44;
+        const margin = maxJointR + 0.44;
         for (const [gx, gy] of zJointOpts.candidatePts) {
           if (!pointInPoly2D(gx, gy, g.outerCCW)) continue;
           if (distToPolyEdges2D(gx, gy, g.outerCCW) < margin) continue;
@@ -649,7 +654,7 @@ export function clipMeshByPlane(mb, axis, rawVal, keepPositive, zJointOpts = nul
         const studRingsCCW = [];
         const studHolesCW = [];
         for (const [gx, gy] of jointPts) {
-          const r = circleRing(gx, gy, LEGO_STUD_R, LEGO_STUD_SEGS);
+          const r = circleRing(gx, gy, studR, LEGO_STUD_SEGS);
           studRingsCCW.push(ensureCCW(r));
           studHolesCW.push(ensureCW(r));
           placedJoints.push([gx, gy, val]);
@@ -666,7 +671,7 @@ export function clipMeshByPlane(mb, axis, rawVal, keepPositive, zJointOpts = nul
         const sockRingsCCW = [];
         const sockHolesCW = [];
         for (const [gx, gy] of jointPts) {
-          const r = circleRing(gx, gy, LEGO_SOCK_R, LEGO_STUD_SEGS);
+          const r = circleRing(gx, gy, sockR, LEGO_STUD_SEGS);
           sockRingsCCW.push(ensureCCW(r));
           sockHolesCW.push(ensureCW(r));
           placedJoints.push([gx, gy, val]);
@@ -693,10 +698,12 @@ export function clipMeshByPlane(mb, axis, rawVal, keepPositive, zJointOpts = nul
  * Carve blind LEGO sockets directly into downward-facing (-Z) faces coplanar with `zPlane`,
  * preserving any hanging skirt/visor/drip-lip geometry extending below `zPlane` 100% intact & watertight!
  */
-function carveSocketsIntoCoplanarBottom(mb, zPlane, candidatePts) {
+function carveSocketsIntoCoplanarBottom(mb, zPlane, candidatePts, fit = null) {
   if (!mb || !mb.faces.length || !candidatePts || !candidatePts.length) {
     return { mesh: mb, studCount: 0, jointPts: [] };
   }
+  const sockR = (fit && fit.sockR) || LEGO_SOCK_R;
+  const maxJointR = Math.max((fit && fit.studR) || LEGO_STUD_R, sockR);
   const verts = mb.verts;
   const coplanar = [];
   const other = [];
@@ -723,7 +730,7 @@ function carveSocketsIntoCoplanarBottom(mb, zPlane, candidatePts) {
   if (!loops.length) return { mesh: mb, studCount: 0, jointPts: [] };
   const groups = buildPolygonHierarchy(loops, true);
 
-  const margin = LEGO_SOCK_R + 0.44;
+  const margin = maxJointR + 0.44;
   const groupJoints = [];
   let totalValid = 0;
   for (const g of groups) {
@@ -756,7 +763,7 @@ function carveSocketsIntoCoplanarBottom(mb, zPlane, candidatePts) {
     const sockRingsCCW = [];
     const sockHolesCW = [];
     for (const [gx, gy] of jointPts) {
-      const r = circleRing(gx, gy, LEGO_SOCK_R, LEGO_STUD_SEGS);
+      const r = circleRing(gx, gy, sockR, LEGO_STUD_SEGS);
       sockRingsCCW.push(ensureCCW(r));
       sockHolesCW.push(ensureCW(r));
       placedJoints.push([gx, gy, zPlane]);
@@ -1047,7 +1054,7 @@ export function analyzeMeshComponentsWithJoints(mb, botJointPts = [], topJointPt
   }
 
   const assignJoint = (gx, gy, gz, field) => {
-    const maxR2 = (LEGO_SOCK_R + 0.55) * (LEGO_SOCK_R + 0.55);
+    const maxR2 = (2.56 + 0.55) * (2.56 + 0.55);
     let bestRoot = -1;
     let bestD2 = Infinity;
     for (let i = 0; i < nV; i++) {
@@ -1236,7 +1243,7 @@ function thinSeamPointsUniform(pts, maxTotal = 260) {
  * When `preserveHangingBot = true`, carves sockets directly into the coplanar `zBotCut` bottom face without
  * truncating hanging skirts/visors/drip-lips below `zBotCut` (e.g. C-180 cantilevered 180° visor).
  */
-function clipBlockWithJoints(bandMb, xMin, xMax, yMin, yMax, zBotCut, zTopCut, botPts, topPts, preserveHangingBot = false) {
+function clipBlockWithJoints(bandMb, xMin, xMax, yMin, yMax, zBotCut, zTopCut, botPts, topPts, preserveHangingBot = false, fit = null) {
   let mb = bandMb;
   if (Number.isFinite(xMin)) mb = clipMeshByPlane(mb, 0, xMin, true).mesh;
   if (!mb.faces.length) return null;
@@ -1252,6 +1259,8 @@ function clipBlockWithJoints(bandMb, xMin, xMax, yMin, yMax, zBotCut, zTopCut, b
   let topStuds = 0;
   let botJointPts = [];
   let topJointPts = [];
+  const studR = (fit && fit.studR) || LEGO_STUD_R;
+  const sockR = (fit && fit.sockR) || LEGO_SOCK_R;
   const hadBotCut = zBotCut !== null && (preserveHangingBot ? (b0.minZ <= zBotCut + 0.08 && b0.maxZ > zBotCut + 0.5) : (b0.minZ < zBotCut - 0.02));
   const hadTopCut = zTopCut !== null && b0.maxZ > zTopCut + 0.02;
 
@@ -1260,8 +1269,8 @@ function clipBlockWithJoints(bandMb, xMin, xMax, yMin, yMax, zBotCut, zTopCut, b
       gx > b0.minX + 2.5 && gx < b0.maxX - 2.5 && gy > b0.minY + 2.5 && gy < b0.maxY - 2.5
     );
     const resB = preserveHangingBot
-      ? carveSocketsIntoCoplanarBottom(mb, zBotCut, subBot)
-      : clipMeshByPlane(mb, 2, zBotCut, true, { mode: 'sockets', candidatePts: subBot });
+      ? carveSocketsIntoCoplanarBottom(mb, zBotCut, subBot, { studR, sockR })
+      : clipMeshByPlane(mb, 2, zBotCut, true, { mode: 'sockets', candidatePts: subBot, studR, sockR });
     mb = resB.mesh;
     botSockets = resB.studCount;
     botJointPts = resB.jointPts || [];
@@ -1272,7 +1281,7 @@ function clipBlockWithJoints(bandMb, xMin, xMax, yMin, yMax, zBotCut, zTopCut, b
     const subTop = topPts.filter(([gx, gy]) =>
       gx > b0.minX + 2.5 && gx < b0.maxX - 2.5 && gy > b0.minY + 2.5 && gy < b0.maxY - 2.5
     );
-    const resT = clipMeshByPlane(mb, 2, zTopCut, false, { mode: 'studs', candidatePts: subTop });
+    const resT = clipMeshByPlane(mb, 2, zTopCut, false, { mode: 'studs', candidatePts: subTop, studR, sockR });
     mb = resT.mesh;
     topStuds = resT.studCount;
     topJointPts = resT.jointPts || [];
@@ -1292,7 +1301,7 @@ function clipBlockWithJoints(bandMb, xMin, xMax, yMin, yMax, zBotCut, zTopCut, b
  */
 function sliceBandGuaranteedConnected(
   bandMb, xCuts, yCuts, zBotCut, zTopCut, botPts, topPts,
-  requireBot, requireTop, preserveHangingBot = false
+  requireBot, requireTop, preserveHangingBot = false, fit = null
 ) {
   const xEdges = [-Infinity, ...xCuts, +Infinity];
   const yEdges = [-Infinity, ...yCuts, +Infinity];
@@ -1344,7 +1353,7 @@ function sliceBandGuaranteedConnected(
     const getYBlock = (y0, y1) => {
       const yk = `${y0}|${y1}`;
       if (yCache.has(yk)) return yCache.get(yk);
-      const res = clipBlockWithJoints(stripMb, -Infinity, +Infinity, y0, y1, zBotCut, zTopCut, botPts, topPts, preserveHangingBot);
+      const res = clipBlockWithJoints(stripMb, -Infinity, +Infinity, y0, y1, zBotCut, zTopCut, botPts, topPts, preserveHangingBot, fit);
       yCache.set(yk, res);
       return res;
     };
@@ -1401,7 +1410,8 @@ function sliceBandGuaranteedConnected(
  * Slice a built bunker model into interlocking exact-contour pieces connected by LEGO studs & sockets!
  * Works on BOTH interior and exterior modes, single-story and two-story bunkers, at all scales <= 1:48.
  */
-export function sliceModelIntoLegoPieces(spec, parts) {
+export function sliceModelIntoLegoPieces(spec, parts, fitOpts = {}) {
+  const fit = normalizeLegoFit(fitOpts);
   const mmPerM = spec.mmPerM;
   const centerXY = [0, -spec.dimsMm.dTotal / 2];
   const isExtMode = spec.opts.mode === 'exterior';
@@ -1557,7 +1567,7 @@ export function sliceModelIntoLegoPieces(spec, parts) {
         maxY: Math.min(lo.sh.bb.maxY, hi.sh.bb.maxY),
       },
       originX, originY,
-      { thinDenseCore: isExtMode, avoidXCuts: avoidX, avoidYCuts: avoidY, minCutMargin: 3.15 }
+      { thinDenseCore: isExtMode, avoidXCuts: avoidX, avoidYCuts: avoidY, minCutMargin: 3.15, studR: fit.studR, sockR: fit.sockR }
     );
     seamJoints.push(thinSeamPointsUniform(rawPts, 240));
   }
@@ -1575,7 +1585,7 @@ export function sliceModelIntoLegoPieces(spec, parts) {
       topConcreteLayer.sh.ray, zG - 2.0, zG - 0.08,
       grassShell.ray, zG + 0.08, zG + LEGO_SOCK_H + 0.7,
       grassShell.bb, originX, originY,
-      { thinDenseCore: false, avoidXCuts: [...layerXCuts[layers.length - 1], ...gXCuts], avoidYCuts: [...layerYCuts[layers.length - 1], ...gYCuts], minCutMargin: 3.15 }
+      { thinDenseCore: false, avoidXCuts: [...layerXCuts[layers.length - 1], ...gXCuts], avoidYCuts: [...layerYCuts[layers.length - 1], ...gYCuts], minCutMargin: 3.15, studR: fit.studR, sockR: fit.sockR }
     );
   }
 
@@ -1603,7 +1613,7 @@ export function sliceModelIntoLegoPieces(spec, parts) {
     const blocks = sliceBandGuaranteedConnected(
       bandMb, layerXCuts[iz], layerYCuts[iz],
       L.zBotCut, L.zTopCut, botPts, topPts,
-      requireBot, requireTop, L.preserveHangingBot
+      requireBot, requireTop, L.preserveHangingBot, fit
     );
 
     for (const blk of blocks) {
@@ -1640,7 +1650,7 @@ export function sliceModelIntoLegoPieces(spec, parts) {
     const gBlocks = sliceBandGuaranteedConnected(
       grassShell.mb, gXCuts, gYCuts,
       grassShell.bb.minZ + 0.08, null, grassSeamPts, [],
-      true, false
+      true, false, false, fit
     );
     // Add matching studs on top of top-layer concrete pieces where grass sits
     for (const p of pieces) {
@@ -1649,7 +1659,7 @@ export function sliceModelIntoLegoPieces(spec, parts) {
         gx > p.bbox.minX + 2.5 && gx < p.bbox.maxX - 2.5 && gy > p.bbox.minY + 2.5 && gy < p.bbox.maxY - 2.5
       );
       if (!subG.length) continue;
-      const resG = clipMeshByPlane(p.mesh, 2, grassShell.bb.minZ - 0.08, false, { mode: 'studs', candidatePts: subG });
+      const resG = clipMeshByPlane(p.mesh, 2, grassShell.bb.minZ - 0.08, false, { mode: 'studs', candidatePts: subG, studR: fit.studR, sockR: fit.sockR });
       if (resG.studCount > 0 && resG.mesh.verifyManifold().watertight) {
         p.mesh = resG.mesh;
         p.qa = resG.mesh.verifyManifold();
@@ -1696,6 +1706,8 @@ export function sliceModelIntoLegoPieces(spec, parts) {
   return {
     mode: 'slice',
     spec,
+    studDiamMm: fit.studDiamMm,
+    sockDiamMm: fit.sockDiamMm,
     pieces,
     nLayers: usedLayers.length,
     layerCounts,
@@ -1784,11 +1796,12 @@ export function buildSlicedLayerMesh(kit, iz) {
 
 export function buildSlicedBomText(kit) {
   const s = kit.spec;
+  const fit = normalizeLegoFit({ studDiamMm: kit.studDiamMm, sockDiamMm: kit.sockDiamMm });
   const lines = [];
   lines.push(`ŘOP2STL — LEGALIZUJ! (Přesný tvar rozřezaný na LEGO dílky · 1:${s.scaleDenom})`);
   lines.push(`Objekt: ${s.name || s.id}`);
   lines.push(`Vrstvy: ${kit.nLayers} (výška vrstvy ~${kit.dzMm} mm) · mřížka řezů ${kit.blockStepMm} mm na vazbu`);
-  lines.push(`Celkem dílků: ${kit.totalPieces} ks · zacvakávací LEGO spoje: ${kit.totalStuds} párů (Ø 4,80 / 5,12 mm)`);
+  lines.push(`Celkem dílků: ${kit.totalPieces} ks · zacvakávací LEGO spoje: ${kit.totalStuds} párů (stud Ø ${fit.studDiamMm.toFixed(2).replace('.', ',')} / anti-stud Ø ${fit.sockDiamMm.toFixed(2).replace('.', ',')} mm)`);
   lines.push(`Web: https://klepeto.kuzelovi.cz/rop/`);
   lines.push('');
   lines.push('=== PŘEHLED DÍLKŮ PO VRSTVÁCH ===');

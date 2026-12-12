@@ -4,6 +4,17 @@ Formát: každá tvarová i architektonická iterace modelu a generátoru = jede
 [docs/LEGALIZUJ.md](docs/LEGALIZUJ.md), [docs/PIPELINE-A-KVALITA.md](docs/PIPELINE-A-KVALITA.md),
 [docs/HISTORIE-MODELU-A-180.md](docs/HISTORIE-MODELU-A-180.md) a [specs/a-180-v16/spec.md](specs/a-180-v16/spec.md).
 
+## 12. 12. 2026 — Legalizuj!: kompenzace smršťování materiálu (posuvníky stud / anti-stud) + kalibrační sada kostiček
+- **Dva posuvníky na panelu „🧱 Legalizuj! — LEGO stavebnice“ (`web/objekt.php`, `web/js/app-object.js`):**
+  - **Průměr studu (čuplíku):** `4,50–5,00 mm` po `0,05 mm`, výchozí `4,80 mm`.
+  - **Průměr anti-studu (dírky):** `4,50–5,00 mm` po `0,05 mm`, výchozí `4,90 mm`.
+  - Okamžitý přepočet 3D náhledu i všech exportovaných STL desek, vrstev, dílků, BOM a ZIP v **Režimu 1** (`legalize.js`) i **Režimu 2** (`legalize-slice.js`); zvolené hodnoty se ukládají do `localStorage` (+ tlačítko resetu na `4,80 / 4,90 mm`).
+- **Tlačítko „🧪 Kalibrační sada kostiček“ (`buildLegoCalibrationPlateMm` v `web/js/mesh/legalize.js`):** generuje 100 % vodotěsný STL plát (`111,8 × 36,8 × 3,2 mm`, 12 kostiček `2×2` na `Z = 0`):
+  - řada 1: 6× kostička `2×2` se study `4,5–5,0 mm` (`1,5 mm` základna + `1,7 mm` stud = `3,2 mm`),
+  - řada 2: 6× protikus `2×2` s anti-study `4,5–5,0 mm` tištěnými **dírami nahoru** (`3,2 mm` výška, hloubka děr `2,0 mm`),
+  - každá z 12 kostiček je zespodu negativně označena vyraženým nápisem `4,5`..`5,0` (`0,45 mm`).
+- **QA (`tools/qa-legalize.mjs`):** přidána sekce 5 ověřující přesné průměry studů/děr, extrémní kombinace posuvníků i všech 12 kostiček + plát kalibrační sady.
+
 ## 12. 12. 2026 — Legalizuj! Režim 2: nulová tolerance převisů ve vzduchu (C-180 & všechny objekty)
 - **Skutečná styčná rovina pater (`findShellContactZ`) + vykrajování samic bez ořezu převislého kšiltu (`carveSocketsIntoCoplanarBottom`) v `web/js/mesh/legalize-slice.js`:** správně detekuje kontaktní rovinu `korpus ↔ strecha` i u objektů, jejichž stropnice převisá okapní hranou pod úložnou rovinu stěn (C-180 `1,84 m` vs. `1,90 m`).
 - **Invariant fyzické opory každé komponenty (`analyzeMeshComponentsWithJoints` + `adjustInternalZCutForOverhangs`):** každý dílek i každá jeho konstrukční komponenta nad vrstvou 1 musí mít zespodu alespoň 1 LEGO samici (žádné plovoucí dílky nad 180° štěrbinovou střílnou — vykonzolované nadpraží se automaticky sloučí do nosných bloků zakotvených na zadní/bočních stěnách); vnitřní horizontální řezy se vyhýbají odřezávání tenkých převislých okrajů.

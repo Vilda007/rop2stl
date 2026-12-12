@@ -9,13 +9,16 @@
 
 import {
   LEGO_PLATE_H, LEGO_SLOPE2_H, LEGO_BRICK_H, LEGO_STUD_H,
-  isLegalizeScaleAllowed,
+  LEGO_STUD_DIAM_DEFAULT, LEGO_SOCK_DIAM_DEFAULT, LEGO_CALIB_DIAMS,
+  isLegalizeScaleAllowed, normalizeLegoFit,
   buildLegoBrickTemplateMm, buildLegoSlopeTemplateMm,
-  legalizeModel, buildBrickPrintPlate, buildBrickLayerMesh, buildLegalizeZip,
+  buildLegoCalibrationTileMm, buildLegoCalibrationPlateMm,
+  legalizeModel, buildBrickPrintPlate, buildBrickLayerMesh, buildBomText, buildLegalizeZip,
 } from '../web/js/mesh/legalize.js';
 import {
-  sliceModelIntoLegoPieces, buildSlicedPrintPlate, buildSlicedLayerMesh, buildSlicedZip,
+  sliceModelIntoLegoPieces, buildSlicedPrintPlate, buildSlicedLayerMesh, buildSlicedBomText, buildSlicedZip,
 } from '../web/js/mesh/legalize-slice.js';
+import { meshToBinarySTL } from '../web/js/mesh/stl-exporter.js';
 import { computeA180Spec } from '../web/js/geometry/lo37-a.js';
 import { buildA180Model } from '../web/js/mesh/a180-builder.js';
 import { computeLO37DSpec, buildLO37DModel } from '../web/js/engines/lo37-d.js';
@@ -202,6 +205,83 @@ for (const [label, make] of testCases) {
     const eocdOk = zip[zip.length - 22] === 0x50 && zip[zip.length - 21] === 0x4b && zip[zip.length - 20] === 0x05 && zip[zip.length - 19] === 0x06;
     check(pkOk && eocdOk && zip.length > 50000, `${label}: sliced ZIP valid (${(zip.length / 1024).toFixed(1)} KB, PK/EOCD OK)`);
   }
+}
+
+console.log('\n=== 5. SHRINKAGE COMPENSATION SLIDERS (4.50..5.00 mm) & CALIBRATION PLATE ===');
+{
+  const defFit = normalizeLegoFit({});
+  check(defFit.studDiamMm === 4.80 && defFit.sockDiamMm === 4.90, `default fit = 4.80 / 4.90 mm (got ${defFit.studDiamMm} / ${defFit.sockDiamMm})`);
+  const clamped = normalizeLegoFit({ studDiamMm: 4.12, sockDiamMm: 5.42 });
+  check(clamped.studDiamMm === 4.50 && clamped.sockDiamMm === 5.00, `clamping [4.50..5.00] OK (${clamped.studDiamMm} / ${clamped.sockDiamMm})`);
+  const snapped = normalizeLegoFit({ studDiamMm: 4.73, sockDiamMm: 4.88 });
+  check(snapped.studDiamMm === 4.75 && snapped.sockDiamMm === 4.90, `0.05 mm step snapping OK (${snapped.studDiamMm} / ${snapped.sockDiamMm})`);
+
+  // Verify actual stud & socket cylinder radii change on generated bricks & slopes!
+  const measureRingDiam = (mb, cx, cy, zTarget) => {
+    let maxR = 0;
+    for (const v of mb.verts) {
+      if (Math.abs(v[2] - zTarget) < 0.02) {
+        const r = Math.hypot(v[0] - cx, v[1] - cy);
+        if (r > 1.5 && r < 3.0 && r > maxR) maxR = r;
+      }
+    }
+    return +(maxR * 2).toFixed(2);
+  };
+  for (const [stD, skD] of [[4.50, 4.65], [4.80, 4.90], [5.00, 4.50], [5.00, 5.00]]) {
+    const bm = buildLegoBrickTemplateMm(2, 2, LEGO_BRICK_H, { studDiamMm: stD, sockDiamMm: skD });
+    const bq = bm.verifyManifold();
+    const gotStud = measureRingDiam(bm, 4.0, 4.0, LEGO_BRICK_H + LEGO_STUD_H);
+    const gotSock = measureRingDiam(bm, 4.0, 4.0, 2.10);
+    check(
+      bq.watertight && Math.abs(gotStud - stD) < 0.02 && Math.abs(gotSock - skD) < 0.02,
+      `Brick 2×2 fit ${stD.toFixed(2)}/${skD.toFixed(2)} mm: watertight + exact measured Ø ${gotStud}/${gotSock} mm`
+    );
+    const sm = buildLegoSlopeTemplateMm('slope45', 2, '+y', { studDiamMm: stD, sockDiamMm: skD });
+    check(sm.verifyManifold().watertight, `Slope45 2×2 fit ${stD.toFixed(2)}/${skD.toFixed(2)} mm: watertight`);
+  }
+
+  // Verify Mode 2 exact slicer honors custom stud/anti-stud diameters and stays 100% watertight & supported!
+  const sC180 = computeLO37AtypSpec({ atypType: 'C-180', scaleDenom: 48, mode: 'interior' });
+  const bC180 = buildLO37AtypModel(sC180);
+  for (const [stD, skD] of [[4.60, 4.95], [5.00, 4.55]]) {
+    const kitC = sliceModelIntoLegoPieces(sC180, bC180.parts, { studDiamMm: stD, sockDiamMm: skD });
+    const allWt = kitC.pieces.every(p => p.qa.watertight);
+    const allSup = kitC.pieces.every(p => p.iz === 0 || (p.botSockets >= 1 && p.components.every(c => c.botSockets >= 1)));
+    const bom = buildSlicedBomText(kitC);
+    const hasBomFit = bom.includes(stD.toFixed(2).replace('.', ',')) && bom.includes(skD.toFixed(2).replace('.', ','));
+    check(allWt && allSup && hasBomFit, `Mode 2 C-180 custom fit ${stD.toFixed(2)}/${skD.toFixed(2)} mm: watertight, 100% supported, BOM updated`);
+  }
+
+  // Verify all 12 calibration tiles (6 stud + 6 anti-stud, 4.5..5.0 mm, height 3.2 mm, bottom negative text z=0.45 mm)
+  for (const d of LEGO_CALIB_DIAMS) {
+    const mStud = buildLegoCalibrationTileMm('stud', d);
+    const qStud = mStud.verifyManifold();
+    const gotDStud = measureRingDiam(mStud, 4.0, 4.0, 3.20);
+    const hasDebossS = mStud.verts.some(v => Math.abs(v[2] - 0.45) < 0.02);
+    const maxZS = Math.max(...mStud.verts.map(v => v[2]));
+    check(
+      qStud.watertight && Math.abs(gotDStud - d) < 0.02 && Math.abs(maxZS - 3.20) < 0.01 && hasDebossS,
+      `Calib stud 2×2 Ø ${d.toFixed(1)} mm: watertight, h=${maxZS.toFixed(2)} mm (1.5+1.7), measured Ø=${gotDStud} mm, bottom stamp OK`
+    );
+
+    const mAnti = buildLegoCalibrationTileMm('antistud', d);
+    const qAnti = mAnti.verifyManifold();
+    const gotDAnti = measureRingDiam(mAnti, 4.0, 4.0, 1.20); // top-opening hole floor at z = 3.20 - 2.00 = 1.20 mm!
+    const hasDebossA = mAnti.verts.some(v => Math.abs(v[2] - 0.45) < 0.02);
+    const maxZA = Math.max(...mAnti.verts.map(v => v[2]));
+    check(
+      qAnti.watertight && Math.abs(gotDAnti - d) < 0.02 && Math.abs(maxZA - 3.20) < 0.01 && hasDebossA,
+      `Calib anti-stud 2×2 Ø ${d.toFixed(1)} mm: watertight, h=${maxZA.toFixed(2)} mm (holes UP), measured Ø=${gotDAnti} mm, bottom stamp OK`
+    );
+  }
+
+  const calPlate = buildLegoCalibrationPlateMm();
+  const cpq = calPlate.mesh.verifyManifold();
+  const calStl = meshToBinarySTL(calPlate.mesh, 1.0);
+  check(
+    cpq.watertight && calPlate.count === 12 && calPlate.heightMm === 3.2 && calStl.byteLength > 100000,
+    `Calibration plate (12 pcs, ${calPlate.widthMm}×${calPlate.depthMm}×${calPlate.heightMm} mm): watertight (bnd=0 nm=0) & valid STL (${(calStl.byteLength / 1024).toFixed(1)} KB)`
+  );
 }
 
 console.log(`\nQA LEGALIZE: PASS=${pass} FAIL=${fail}`);
