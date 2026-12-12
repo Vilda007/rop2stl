@@ -264,8 +264,7 @@ $jUrl   = rop_json_str($ogUrl);
             <button type="button" id="leg-layer-next" style="padding:3px 9px">▶</button>
             <strong id="leg-layer-val" style="min-width:84px;text-align:right;font-family:var(--mono)">1 / 1</strong>
           </div>
-          <div id="leg-layer-info" class="legalize-layer-info"></div>
-          <div class="legalize-row">
+          <div id="leg-layer-info" class="legalize-layer-info"></div>          <div class="legalize-row">
             <span style="min-width:118px;font-weight:600">Rozstřel dílků:</span>
             <input type="range" id="leg-explode-slider" min="0" max="100" step="2" value="0">
             <strong id="leg-explode-val" style="min-width:44px;text-align:right;font-family:var(--mono)">0 %</strong>
