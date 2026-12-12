@@ -1,726 +1,1012 @@
 {
-  "id": "mos-modely-opevneni",
-  "label": "[MOS] Modely opevnění.cz — 3D tištěné modely LO vz. 37 typ A",
-  "role": "reference tvaru (ne primární rozměrový pramen — modely, ne výkresy)",
-  "source": {
-    "page": "https://www.modely-opevneni.cz/interaktivni-pruvodce-byberem/",
-    "wizard_js": "https://www.modely-opevneni.cz/user/documents/upload/lo-wizard.js",
-    "feeds": {
-      "products": "/heureka/export/products.xml",
-      "map": "/pruvodce.xml"
-    },
-    "fetched": "2026-12-08",
-    "note": "E-shop Modely opevnění (Shoptet) prodává FMD 3D tištěné modely řopíků. Průvodce filtruje kategorie LO37/LO36 per měřítko a odolnost; feed produkty s fotografiami."
+ "id": "mos-modely-opevneni",
+ "label": "[MOS] Modely opevnění.cz — 3D tištěné modely LO vz. 37 typ A",
+ "role": "reference tvaru (ne primární rozměrový pramen — modely, ne výkresy)",
+ "source": {
+  "page": "https://www.modely-opevneni.cz/interaktivni-pruvodce-byberem/",
+  "wizard_js": "https://www.modely-opevneni.cz/user/documents/upload/lo-wizard.js",
+  "feeds": {
+   "products": "/heureka/export/products.xml",
+   "map": "/pruvodce.xml"
   },
-  "items": [
-    {
-      "key": "atyp|A-120Z lomený vlevo",
-      "objekt": "A-120Z lomený vlevo",
-      "typ": "atyp",
-      "odolnost": "Z",
-      "source": {
-        "shop": "https://www.modely-opevneni.cz/",
-        "pruvodce": "https://www.modely-opevneni.cz/interaktivni-pruvodce-byberem/",
-        "img_by_scale": {
-          "120": {
-            "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/279-2_a-120-z-lomeny.jpg?6b0096d0",
-            "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-atypicky/?variantId=2298"
-          },
-          "144": {
-            "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/279-2_a-120-z-lomeny.jpg?6b0096d0",
-            "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-atypicky/?variantId=2301"
-          },
-          "16": {
-            "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/279-2_a-120-z-lomeny.jpg?6b0096d0",
-            "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-atypicky/?variantId=2304"
-          },
-          "35": {
-            "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/279-2_a-120-z-lomeny.jpg?6b0096d0",
-            "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-atypicky/?variantId=2289"
-          },
-          "43": {
-            "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/279-2_a-120-z-lomeny.jpg?6b0096d0",
-            "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-atypicky/?variantId=3259"
-          },
-          "48": {
-            "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/279-2_a-120-z-lomeny.jpg?6b0096d0",
-            "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-atypicky/?variantId=3256"
-          },
-          "72": {
-            "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/279-2_a-120-z-lomeny.jpg?6b0096d0",
-            "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-atypicky/?variantId=2292"
-          },
-          "87": {
-            "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/279-2_a-120-z-lomeny.jpg?6b0096d0",
-            "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-atypicky/?variantId=2295"
-          }
-        }
-      }
-    },
-    {
-      "key": "atyp|A-140Z VII/LI/27",
-      "objekt": "A-140Z VII/LI/27",
-      "typ": "atyp",
-      "odolnost": "Z",
-      "source": {
-        "shop": "https://www.modely-opevneni.cz/",
-        "pruvodce": "https://www.modely-opevneni.cz/interaktivni-pruvodce-byberem/",
-        "img_by_scale": {
-          "120": {
-            "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/279-9_a-140z-vii-li-27.jpg?6b0096d0",
-            "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-atypicky/?variantId=2352"
-          },
-          "144": {
-            "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/279-9_a-140z-vii-li-27.jpg?6b0096d0",
-            "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-atypicky/?variantId=2355"
-          },
-          "16": {
-            "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/279-9_a-140z-vii-li-27.jpg?6b0096d0",
-            "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-atypicky/?variantId=2358"
-          },
-          "35": {
-            "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/279-9_a-140z-vii-li-27.jpg?6b0096d0",
-            "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-atypicky/?variantId=2343"
-          },
-          "43": {
-            "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/279-10_a-140z-vii-li-27.jpg?6b0096d0",
-            "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-atypicky/?variantId=3277"
-          },
-          "48": {
-            "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/279-10_a-140z-vii-li-27.jpg?6b0096d0",
-            "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-atypicky/?variantId=3274"
-          },
-          "72": {
-            "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/279-9_a-140z-vii-li-27.jpg?6b0096d0",
-            "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-atypicky/?variantId=2346"
-          },
-          "87": {
-            "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/279-9_a-140z-vii-li-27.jpg?6b0096d0",
-            "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-atypicky/?variantId=2349"
-          }
-        }
-      }
-    },
-    {
-      "key": "atyp|A-160Z III/10/3114",
-      "objekt": "A-160Z III/10/3114",
-      "typ": "atyp",
-      "odolnost": "Z",
-      "source": {
-        "shop": "https://www.modely-opevneni.cz/",
-        "pruvodce": "https://www.modely-opevneni.cz/interaktivni-pruvodce-byberem/",
-        "img_by_scale": {
-          "120": {
-            "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/279-7_a-160z-iii-10-3114.jpg?6b0096d0",
-            "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-atypicky/?variantId=2334"
-          },
-          "144": {
-            "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/279-7_a-160z-iii-10-3114.jpg?6b0096d0",
-            "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-atypicky/?variantId=2337"
-          },
-          "16": {
-            "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/279-7_a-160z-iii-10-3114.jpg?6b0096d0",
-            "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-atypicky/?variantId=2340"
-          },
-          "35": {
-            "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/279-7_a-160z-iii-10-3114.jpg?6b0096d0",
-            "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-atypicky/?variantId=2325"
-          },
-          "43": {
-            "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/279-4_a-160z-iii-10-3114.jpg?6b0096d0",
-            "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-atypicky/?variantId=3271"
-          },
-          "48": {
-            "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/279-4_a-160z-iii-10-3114.jpg?6b0096d0",
-            "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-atypicky/?variantId=3268"
-          },
-          "72": {
-            "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/279-7_a-160z-iii-10-3114.jpg?6b0096d0",
-            "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-atypicky/?variantId=2328"
-          },
-          "87": {
-            "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/279-7_a-160z-iii-10-3114.jpg?6b0096d0",
-            "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-atypicky/?variantId=2331"
-          }
-        }
-      }
-    },
-    {
-      "key": "atyp|A-160Z XXXVI/41",
-      "objekt": "A-160Z XXXVI/41",
-      "typ": "atyp",
-      "odolnost": "Z",
-      "source": {
-        "shop": "https://www.modely-opevneni.cz/",
-        "pruvodce": "https://www.modely-opevneni.cz/interaktivni-pruvodce-byberem/",
-        "img_by_scale": {
-          "120": {
-            "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/279-3_a-160z-xxxvi-41.jpg?6b0096d0",
-            "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-atypicky/?variantId=2316"
-          },
-          "144": {
-            "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/279-3_a-160z-xxxvi-41.jpg?6b0096d0",
-            "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-atypicky/?variantId=2319"
-          },
-          "16": {
-            "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/279-3_a-160z-xxxvi-41.jpg?6b0096d0",
-            "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-atypicky/?variantId=2322"
-          },
-          "35": {
-            "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/279-3_a-160z-xxxvi-41.jpg?6b0096d0",
-            "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-atypicky/?variantId=2307"
-          },
-          "43": {
-            "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/279-3_a-160z-xxxvi-41.jpg?6b0096d0",
-            "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-atypicky/?variantId=3265"
-          },
-          "48": {
-            "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/279-3_a-160z-xxxvi-41.jpg?6b0096d0",
-            "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-atypicky/?variantId=3262"
-          },
-          "72": {
-            "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/279-3_a-160z-xxxvi-41.jpg?6b0096d0",
-            "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-atypicky/?variantId=2310"
-          },
-          "87": {
-            "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/279-3_a-160z-xxxvi-41.jpg?6b0096d0",
-            "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-atypicky/?variantId=2313"
-          }
-        }
-      }
-    },
-    {
-      "key": "standard|A-120|N",
-      "objekt": "A-120 (normální)",
-      "typ": "standard",
-      "odolnost": "N",
-      "source": {
-        "shop": "https://www.modely-opevneni.cz/",
-        "pruvodce": "https://www.modely-opevneni.cz/interaktivni-pruvodce-byberem/",
-        "img_by_scale": {
-          "120": {
-            "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77_a-120n.png?6b0096d0",
-            "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=245"
-          },
-          "144": {
-            "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77_a-120n.png?6b0096d0",
-            "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=248"
-          },
-          "16": {
-            "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77_a-120n.png?6b0096d0",
-            "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=602"
-          },
-          "35": {
-            "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77_a-120n.png?6b0096d0",
-            "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=236"
-          },
-          "43": {
-            "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77_a-120n.png?6b0096d0",
-            "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=3289"
-          },
-          "48": {
-            "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77_a-120n.png?6b0096d0",
-            "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=3286"
-          },
-          "72": {
-            "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77_a-120n.png?6b0096d0",
-            "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=239"
-          },
-          "87": {
-            "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77_a-120n.png?6b0096d0",
-            "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=242"
-          }
-        }
-      }
-    },
-    {
-      "key": "standard|A-120|Z",
-      "objekt": "A-120Z",
-      "typ": "standard",
-      "odolnost": "Z",
-      "source": {
-        "shop": "https://www.modely-opevneni.cz/",
-        "pruvodce": "https://www.modely-opevneni.cz/interaktivni-pruvodce-byberem/",
-        "img_by_scale": {
-          "120": {
-            "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-1_a-120z.png?6b0096d0",
-            "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=260"
-          },
-          "144": {
-            "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-1_a-120z.png?6b0096d0",
-            "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=263"
-          },
-          "16": {
-            "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-1_a-120z.png?6b0096d0",
-            "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=605"
-          },
-          "35": {
-            "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-1_a-120z.png?6b0096d0",
-            "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=251"
-          },
-          "43": {
-            "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-1_a-120z.png?6b0096d0",
-            "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=3295"
-          },
-          "48": {
-            "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-1_a-120z.png?6b0096d0",
-            "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=3292"
-          },
-          "72": {
-            "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-1_a-120z.png?6b0096d0",
-            "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=254"
-          },
-          "87": {
-            "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-1_a-120z.png?6b0096d0",
-            "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=257"
-          }
-        }
-      }
-    },
-    {
-      "key": "standard|A-140|N",
-      "objekt": "A-140 (normální)",
-      "typ": "standard",
-      "odolnost": "N",
-      "source": {
-        "shop": "https://www.modely-opevneni.cz/",
-        "pruvodce": "https://www.modely-opevneni.cz/interaktivni-pruvodce-byberem/",
-        "img_by_scale": {
-          "120": {
-            "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-2_a-140n.png?6b0096d0",
-            "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=275"
-          },
-          "144": {
-            "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-2_a-140n.png?6b0096d0",
-            "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=278"
-          },
-          "16": {
-            "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-2_a-140n.png?6b0096d0",
-            "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=614"
-          },
-          "35": {
-            "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-2_a-140n.png?6b0096d0",
-            "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=266"
-          },
-          "43": {
-            "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-2_a-140n.png?6b0096d0",
-            "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=3313"
-          },
-          "48": {
-            "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-2_a-140n.png?6b0096d0",
-            "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=3310"
-          },
-          "72": {
-            "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-2_a-140n.png?6b0096d0",
-            "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=269"
-          },
-          "87": {
-            "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-2_a-140n.png?6b0096d0",
-            "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=272"
-          }
-        }
-      }
-    },
-    {
-      "key": "standard|A-140|Z",
-      "objekt": "A-140Z",
-      "typ": "standard",
-      "odolnost": "Z",
-      "source": {
-        "shop": "https://www.modely-opevneni.cz/",
-        "pruvodce": "https://www.modely-opevneni.cz/interaktivni-pruvodce-byberem/",
-        "img_by_scale": {
-          "120": {
-            "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-3_a-140z.png?6b0096d0",
-            "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=290"
-          },
-          "144": {
-            "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-3_a-140z.png?6b0096d0",
-            "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=293"
-          },
-          "16": {
-            "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-3_a-140z.png?6b0096d0",
-            "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=617"
-          },
-          "35": {
-            "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-3_a-140z.png?6b0096d0",
-            "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=281"
-          },
-          "43": {
-            "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-3_a-140z.png?6b0096d0",
-            "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=3319"
-          },
-          "48": {
-            "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-3_a-140z.png?6b0096d0",
-            "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=3316"
-          },
-          "72": {
-            "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-3_a-140z.png?6b0096d0",
-            "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=284"
-          },
-          "87": {
-            "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-3_a-140z.png?6b0096d0",
-            "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=287"
-          }
-        }
-      }
-    },
-    {
-      "key": "standard|A-160|N",
-      "objekt": "A-160 (normální)",
-      "typ": "standard",
-      "odolnost": "N",
-      "source": {
-        "shop": "https://www.modely-opevneni.cz/",
-        "pruvodce": "https://www.modely-opevneni.cz/interaktivni-pruvodce-byberem/",
-        "img_by_scale": {
-          "120": {
-            "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-4_a-160n.png?6b0096d0",
-            "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=305"
-          },
-          "144": {
-            "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-4_a-160n.png?6b0096d0",
-            "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=308"
-          },
-          "16": {
-            "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-4_a-160n.png?6b0096d0",
-            "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=626"
-          },
-          "35": {
-            "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-4_a-160n.png?6b0096d0",
-            "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=296"
-          },
-          "43": {
-            "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-4_a-160n.png?6b0096d0",
-            "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=3337"
-          },
-          "48": {
-            "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-4_a-160n.png?6b0096d0",
-            "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=3334"
-          },
-          "72": {
-            "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-4_a-160n.png?6b0096d0",
-            "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=299"
-          },
-          "87": {
-            "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-4_a-160n.png?6b0096d0",
-            "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=302"
-          }
-        }
-      }
-    },
-    {
-      "key": "standard|A-160|Z",
-      "objekt": "A-160Z",
-      "typ": "standard",
-      "odolnost": "Z",
-      "source": {
-        "shop": "https://www.modely-opevneni.cz/",
-        "pruvodce": "https://www.modely-opevneni.cz/interaktivni-pruvodce-byberem/",
-        "img_by_scale": {
-          "120": {
-            "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-5_a-160z.png?6b0096d0",
-            "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=320"
-          },
-          "144": {
-            "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-5_a-160z.png?6b0096d0",
-            "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=323"
-          },
-          "16": {
-            "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-5_a-160z.png?6b0096d0",
-            "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=629"
-          },
-          "35": {
-            "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-5_a-160z.png?6b0096d0",
-            "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=311"
-          },
-          "43": {
-            "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-5_a-160z.png?6b0096d0",
-            "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=3343"
-          },
-          "48": {
-            "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-5_a-160z.png?6b0096d0",
-            "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=3340"
-          },
-          "72": {
-            "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-5_a-160z.png?6b0096d0",
-            "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=314"
-          },
-          "87": {
-            "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-5_a-160z.png?6b0096d0",
-            "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=317"
-          }
-        }
-      }
-    },
-    {
-      "key": "standard|A-180|N",
-      "objekt": "A-180 (normální)",
-      "typ": "standard",
-      "odolnost": "N",
-      "source": {
-        "shop": "https://www.modely-opevneni.cz/",
-        "pruvodce": "https://www.modely-opevneni.cz/interaktivni-pruvodce-byberem/",
-        "img_by_scale": {
-          "120": {
-            "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-6_a-180n.png?6b0096d0",
-            "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=335"
-          },
-          "144": {
-            "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-6_a-180n.png?6b0096d0",
-            "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=338"
-          },
-          "16": {
-            "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-6_a-180n.png?6b0096d0",
-            "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=638"
-          },
-          "35": {
-            "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-6_a-180n.png?6b0096d0",
-            "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=326"
-          },
-          "43": {
-            "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-6_a-180n.png?6b0096d0",
-            "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=3361"
-          },
-          "48": {
-            "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-6_a-180n.png?6b0096d0",
-            "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=3358"
-          },
-          "72": {
-            "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-6_a-180n.png?6b0096d0",
-            "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=329"
-          },
-          "87": {
-            "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-6_a-180n.png?6b0096d0",
-            "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=332"
-          }
-        }
-      }
-    },
-    {
-      "key": "standard|A-180|Z",
-      "objekt": "A-180Z",
-      "typ": "standard",
-      "odolnost": "Z",
-      "source": {
-        "shop": "https://www.modely-opevneni.cz/",
-        "pruvodce": "https://www.modely-opevneni.cz/interaktivni-pruvodce-byberem/",
-        "img_by_scale": {
-          "120": {
-            "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-7_a-180z.png?6b0096d0",
-            "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=350"
-          },
-          "144": {
-            "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-7_a-180z.png?6b0096d0",
-            "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=353"
-          },
-          "16": {
-            "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-7_a-180z.png?6b0096d0",
-            "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=641"
-          },
-          "35": {
-            "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-7_a-180z.png?6b0096d0",
-            "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=341"
-          },
-          "43": {
-            "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-7_a-180z.png?6b0096d0",
-            "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=3367"
-          },
-          "48": {
-            "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-7_a-180z.png?6b0096d0",
-            "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=3364"
-          },
-          "72": {
-            "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-7_a-180z.png?6b0096d0",
-            "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=344"
-          },
-          "87": {
-            "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-7_a-180z.png?6b0096d0",
-            "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=347"
-          }
-        }
-      }
-    },
-    {
-      "key": "standard|A-200|N",
-      "objekt": "A-200 (normální)",
-      "typ": "standard",
-      "odolnost": "N",
-      "source": {
-        "shop": "https://www.modely-opevneni.cz/",
-        "pruvodce": "https://www.modely-opevneni.cz/interaktivni-pruvodce-byberem/",
-        "img_by_scale": {
-          "120": {
-            "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-8_a-200n.png?6b0096d0",
-            "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=365"
-          },
-          "144": {
-            "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-8_a-200n.png?6b0096d0",
-            "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=368"
-          },
-          "16": {
-            "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-8_a-200n.png?6b0096d0",
-            "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=650"
-          },
-          "35": {
-            "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-8_a-200n.png?6b0096d0",
-            "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=356"
-          },
-          "43": {
-            "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-8_a-200n.png?6b0096d0",
-            "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=3385"
-          },
-          "48": {
-            "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-8_a-200n.png?6b0096d0",
-            "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=3382"
-          },
-          "72": {
-            "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-8_a-200n.png?6b0096d0",
-            "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=359"
-          },
-          "87": {
-            "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-8_a-200n.png?6b0096d0",
-            "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=362"
-          }
-        }
-      }
-    },
-    {
-      "key": "standard|A-200|Z",
-      "objekt": "A-200Z",
-      "typ": "standard",
-      "odolnost": "Z",
-      "source": {
-        "shop": "https://www.modely-opevneni.cz/",
-        "pruvodce": "https://www.modely-opevneni.cz/interaktivni-pruvodce-byberem/",
-        "img_by_scale": {
-          "120": {
-            "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-9_a-200z.png?6b0096d0",
-            "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=380"
-          },
-          "144": {
-            "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-9_a-200z.png?6b0096d0",
-            "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=383"
-          },
-          "16": {
-            "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-9_a-200z.png?6b0096d0",
-            "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=653"
-          },
-          "35": {
-            "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-9_a-200z.png?6b0096d0",
-            "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=371"
-          },
-          "43": {
-            "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-9_a-200z.png?6b0096d0",
-            "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=3391"
-          },
-          "48": {
-            "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-9_a-200z.png?6b0096d0",
-            "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=3388"
-          },
-          "72": {
-            "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-9_a-200z.png?6b0096d0",
-            "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=374"
-          },
-          "87": {
-            "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-9_a-200z.png?6b0096d0",
-            "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=377"
-          }
-        }
-      }
-    },
-    {
-      "key": "standard|A-220|N",
-      "objekt": "A-220 (normální)",
-      "typ": "standard",
-      "odolnost": "N",
-      "source": {
-        "shop": "https://www.modely-opevneni.cz/",
-        "pruvodce": "https://www.modely-opevneni.cz/interaktivni-pruvodce-byberem/",
-        "img_by_scale": {
-          "120": {
-            "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-10_a-220n.png?6b0096d0",
-            "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=395"
-          },
-          "144": {
-            "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-10_a-220n.png?6b0096d0",
-            "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=398"
-          },
-          "16": {
-            "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-10_a-220n.png?6b0096d0",
-            "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=662"
-          },
-          "35": {
-            "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-10_a-220n.png?6b0096d0",
-            "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=386"
-          },
-          "43": {
-            "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-10_a-220n.png?6b0096d0",
-            "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=3409"
-          },
-          "48": {
-            "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-10_a-220n.png?6b0096d0",
-            "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=3406"
-          },
-          "72": {
-            "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-10_a-220n.png?6b0096d0",
-            "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=389"
-          },
-          "87": {
-            "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-10_a-220n.png?6b0096d0",
-            "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=392"
-          }
-        }
-      }
-    },
-    {
-      "key": "standard|A-220|Z",
-      "objekt": "A-220Z",
-      "typ": "standard",
-      "odolnost": "Z",
-      "source": {
-        "shop": "https://www.modely-opevneni.cz/",
-        "pruvodce": "https://www.modely-opevneni.cz/interaktivni-pruvodce-byberem/",
-        "img_by_scale": {
-          "120": {
-            "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-11_a-220z.png?6b0096d0",
-            "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=410"
-          },
-          "144": {
-            "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-11_a-220z.png?6b0096d0",
-            "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=413"
-          },
-          "16": {
-            "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-11_a-220z.png?6b0096d0",
-            "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=665"
-          },
-          "35": {
-            "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-11_a-220z.png?6b0096d0",
-            "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=401"
-          },
-          "43": {
-            "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-11_a-220z.png?6b0096d0",
-            "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=3415"
-          },
-          "48": {
-            "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-11_a-220z.png?6b0096d0",
-            "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=3412"
-          },
-          "72": {
-            "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-11_a-220z.png?6b0096d0",
-            "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=404"
-          },
-          "87": {
-            "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-11_a-220z.png?6b0096d0",
-            "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=407"
-          }
-        }
-      }
+  "fetched": "2026-12-08",
+  "note": "E-shop Modely opevnění (Shoptet) prodává FMD 3D tištěné modely řopíků. Průvodce filtruje kategorie LO37/LO36 per měřítko a odolnost; feed produkty s fotografiami."
+ },
+ "items": [
+  {
+   "key": "atyp|A-120Z lomený vlevo",
+   "objekt": "A-120Z lomený vlevo",
+   "typ": "atyp",
+   "odolnost": "Z",
+   "source": {
+    "shop": "https://www.modely-opevneni.cz/",
+    "pruvodce": "https://www.modely-opevneni.cz/interaktivni-pruvodce-byberem/",
+    "img_by_scale": {
+     "120": {
+      "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/279-2_a-120-z-lomeny.jpg?6b0096d0",
+      "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-atypicky/?variantId=2298"
+     },
+     "144": {
+      "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/279-2_a-120-z-lomeny.jpg?6b0096d0",
+      "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-atypicky/?variantId=2301"
+     },
+     "16": {
+      "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/279-2_a-120-z-lomeny.jpg?6b0096d0",
+      "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-atypicky/?variantId=2304"
+     },
+     "35": {
+      "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/279-2_a-120-z-lomeny.jpg?6b0096d0",
+      "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-atypicky/?variantId=2289"
+     },
+     "43": {
+      "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/279-2_a-120-z-lomeny.jpg?6b0096d0",
+      "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-atypicky/?variantId=3259"
+     },
+     "48": {
+      "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/279-2_a-120-z-lomeny.jpg?6b0096d0",
+      "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-atypicky/?variantId=3256"
+     },
+     "72": {
+      "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/279-2_a-120-z-lomeny.jpg?6b0096d0",
+      "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-atypicky/?variantId=2292"
+     },
+     "87": {
+      "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/279-2_a-120-z-lomeny.jpg?6b0096d0",
+      "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-atypicky/?variantId=2295"
+     }
     }
+   },
+   "photos": [
+    {
+     "role": "fotografie modelu (3/4)",
+     "file": "mos-modely/279_a-120-z-lomeny.jpg",
+     "url": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/279_a-120-z-lomeny.jpg",
+     "view": "model-foto"
+    },
+    {
+     "role": "fotografie modelu (3/4)",
+     "file": "mos-modely/279-1_a-120-z-lomeny.jpg",
+     "url": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/279-1_a-120-z-lomeny.jpg",
+     "view": "model-foto"
+    },
+    {
+     "role": "fotografie modelu (3/4)",
+     "file": "mos-modely/279-2_a-120-z-lomeny.jpg",
+     "url": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/279-2_a-120-z-lomeny.jpg",
+     "view": "model-foto"
+    }
+   ],
+   "img_by_scale_note": "stejná foto pro všechna měřítka; plán z vrchu a foto modelu v photos"
+  },
+  {
+   "key": "atyp|A-140Z VII/LI/27",
+   "objekt": "A-140Z VII/LI/27",
+   "typ": "atyp",
+   "odolnost": "Z",
+   "source": {
+    "shop": "https://www.modely-opevneni.cz/",
+    "pruvodce": "https://www.modely-opevneni.cz/interaktivni-pruvodce-byberem/",
+    "img_by_scale": {
+     "120": {
+      "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/279-9_a-140z-vii-li-27.jpg?6b0096d0",
+      "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-atypicky/?variantId=2352"
+     },
+     "144": {
+      "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/279-9_a-140z-vii-li-27.jpg?6b0096d0",
+      "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-atypicky/?variantId=2355"
+     },
+     "16": {
+      "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/279-9_a-140z-vii-li-27.jpg?6b0096d0",
+      "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-atypicky/?variantId=2358"
+     },
+     "35": {
+      "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/279-9_a-140z-vii-li-27.jpg?6b0096d0",
+      "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-atypicky/?variantId=2343"
+     },
+     "43": {
+      "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/279-10_a-140z-vii-li-27.jpg?6b0096d0",
+      "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-atypicky/?variantId=3277"
+     },
+     "48": {
+      "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/279-10_a-140z-vii-li-27.jpg?6b0096d0",
+      "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-atypicky/?variantId=3274"
+     },
+     "72": {
+      "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/279-9_a-140z-vii-li-27.jpg?6b0096d0",
+      "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-atypicky/?variantId=2346"
+     },
+     "87": {
+      "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/279-9_a-140z-vii-li-27.jpg?6b0096d0",
+      "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-atypicky/?variantId=2349"
+     }
+    }
+   },
+   "photos": [
+    {
+     "role": "fotografie modelu (3/4)",
+     "file": "mos-modely/279-8_a-140z-vii-li-27.jpg",
+     "url": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/279-8_a-140z-vii-li-27.jpg",
+     "view": "model-foto"
+    },
+    {
+     "role": "fotografie modelu (3/4)",
+     "file": "mos-modely/279-9_a-140z-vii-li-27.jpg",
+     "url": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/279-9_a-140z-vii-li-27.jpg",
+     "view": "model-foto"
+    },
+    {
+     "role": "fotografie modelu (3/4)",
+     "file": "mos-modely/279-10_a-140z-vii-li-27.jpg",
+     "url": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/279-10_a-140z-vii-li-27.jpg",
+     "view": "model-foto"
+    },
+    {
+     "role": "fotografie modelu (3/4)",
+     "file": "mos-modely/279-11_a-140z-vii-li-27.jpg",
+     "url": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/279-11_a-140z-vii-li-27.jpg",
+     "view": "model-foto"
+    }
+   ],
+   "img_by_scale_note": "stejná foto pro všechna měřítka; plán z vrchu a foto modelu v photos"
+  },
+  {
+   "key": "atyp|A-160Z III/10/3114",
+   "objekt": "A-160Z III/10/3114",
+   "typ": "atyp",
+   "odolnost": "Z",
+   "source": {
+    "shop": "https://www.modely-opevneni.cz/",
+    "pruvodce": "https://www.modely-opevneni.cz/interaktivni-pruvodce-byberem/",
+    "img_by_scale": {
+     "120": {
+      "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/279-7_a-160z-iii-10-3114.jpg?6b0096d0",
+      "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-atypicky/?variantId=2334"
+     },
+     "144": {
+      "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/279-7_a-160z-iii-10-3114.jpg?6b0096d0",
+      "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-atypicky/?variantId=2337"
+     },
+     "16": {
+      "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/279-7_a-160z-iii-10-3114.jpg?6b0096d0",
+      "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-atypicky/?variantId=2340"
+     },
+     "35": {
+      "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/279-7_a-160z-iii-10-3114.jpg?6b0096d0",
+      "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-atypicky/?variantId=2325"
+     },
+     "43": {
+      "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/279-4_a-160z-iii-10-3114.jpg?6b0096d0",
+      "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-atypicky/?variantId=3271"
+     },
+     "48": {
+      "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/279-4_a-160z-iii-10-3114.jpg?6b0096d0",
+      "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-atypicky/?variantId=3268"
+     },
+     "72": {
+      "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/279-7_a-160z-iii-10-3114.jpg?6b0096d0",
+      "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-atypicky/?variantId=2328"
+     },
+     "87": {
+      "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/279-7_a-160z-iii-10-3114.jpg?6b0096d0",
+      "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-atypicky/?variantId=2331"
+     }
+    }
+   },
+   "photos": [
+    {
+     "role": "fotografie modelu (3/4)",
+     "file": "mos-modely/279-4_a-160z-iii-10-3114.jpg",
+     "url": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/279-4_a-160z-iii-10-3114.jpg",
+     "view": "model-foto"
+    },
+    {
+     "role": "fotografie modelu (3/4)",
+     "file": "mos-modely/279-5_a-160z-iii-10-3114.jpg",
+     "url": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/279-5_a-160z-iii-10-3114.jpg",
+     "view": "model-foto"
+    },
+    {
+     "role": "fotografie modelu (3/4)",
+     "file": "mos-modely/279-6_a-160z-iii-10-3114.jpg",
+     "url": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/279-6_a-160z-iii-10-3114.jpg",
+     "view": "model-foto"
+    },
+    {
+     "role": "fotografie modelu (3/4)",
+     "file": "mos-modely/279-7_a-160z-iii-10-3114.jpg",
+     "url": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/279-7_a-160z-iii-10-3114.jpg",
+     "view": "model-foto"
+    }
+   ],
+   "img_by_scale_note": "stejná foto pro všechna měřítka; plán z vrchu a foto modelu v photos"
+  },
+  {
+   "key": "atyp|A-160Z XXXVI/41",
+   "objekt": "A-160Z XXXVI/41",
+   "typ": "atyp",
+   "odolnost": "Z",
+   "source": {
+    "shop": "https://www.modely-opevneni.cz/",
+    "pruvodce": "https://www.modely-opevneni.cz/interaktivni-pruvodce-byberem/",
+    "img_by_scale": {
+     "120": {
+      "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/279-3_a-160z-xxxvi-41.jpg?6b0096d0",
+      "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-atypicky/?variantId=2316"
+     },
+     "144": {
+      "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/279-3_a-160z-xxxvi-41.jpg?6b0096d0",
+      "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-atypicky/?variantId=2319"
+     },
+     "16": {
+      "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/279-3_a-160z-xxxvi-41.jpg?6b0096d0",
+      "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-atypicky/?variantId=2322"
+     },
+     "35": {
+      "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/279-3_a-160z-xxxvi-41.jpg?6b0096d0",
+      "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-atypicky/?variantId=2307"
+     },
+     "43": {
+      "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/279-3_a-160z-xxxvi-41.jpg?6b0096d0",
+      "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-atypicky/?variantId=3265"
+     },
+     "48": {
+      "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/279-3_a-160z-xxxvi-41.jpg?6b0096d0",
+      "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-atypicky/?variantId=3262"
+     },
+     "72": {
+      "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/279-3_a-160z-xxxvi-41.jpg?6b0096d0",
+      "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-atypicky/?variantId=2310"
+     },
+     "87": {
+      "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/279-3_a-160z-xxxvi-41.jpg?6b0096d0",
+      "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-atypicky/?variantId=2313"
+     }
+    }
+   },
+   "photos": [
+    {
+     "role": "fotografie modelu (3/4)",
+     "file": "mos-modely/279-3_a-160z-xxxvi-41.jpg",
+     "url": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/279-3_a-160z-xxxvi-41.jpg",
+     "view": "model-foto"
+    }
+   ],
+   "img_by_scale_note": "stejná foto pro všechna měřítka; plán z vrchu a foto modelu v photos"
+  },
+  {
+   "key": "standard|A-120|N",
+   "objekt": "A-120 (normální)",
+   "typ": "standard",
+   "odolnost": "N",
+   "source": {
+    "shop": "https://www.modely-opevneni.cz/",
+    "pruvodce": "https://www.modely-opevneni.cz/interaktivni-pruvodce-byberem/",
+    "img_by_scale": {
+     "120": {
+      "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77_a-120n.png?6b0096d0",
+      "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=245"
+     },
+     "144": {
+      "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77_a-120n.png?6b0096d0",
+      "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=248"
+     },
+     "16": {
+      "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77_a-120n.png?6b0096d0",
+      "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=602"
+     },
+     "35": {
+      "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77_a-120n.png?6b0096d0",
+      "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=236"
+     },
+     "43": {
+      "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77_a-120n.png?6b0096d0",
+      "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=3289"
+     },
+     "48": {
+      "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77_a-120n.png?6b0096d0",
+      "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=3286"
+     },
+     "72": {
+      "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77_a-120n.png?6b0096d0",
+      "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=239"
+     },
+     "87": {
+      "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77_a-120n.png?6b0096d0",
+      "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=242"
+     }
+    }
+   },
+   "photos": [
+    {
+     "role": "plán z vrchu (ortografický)",
+     "file": "mos-modely/77_a-120n.png",
+     "url": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77_a-120n.png",
+     "view": "top"
+    },
+    {
+     "role": "fotografie modelu (3/4)",
+     "file": "mos-modely/77-4_model-bunkru-lehkeho-opevneni-vz37-typ-a120n-1-72-ropik-149376010.jpg",
+     "url": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-4_model-bunkru-lehkeho-opevneni-vz37-typ-a120n-1-72-ropik-149376010.jpg",
+     "view": "model-foto"
+    }
+   ],
+   "img_by_scale_note": "stejná foto pro všechna měřítka; plán z vrchu a foto modelu v photos"
+  },
+  {
+   "key": "standard|A-120|Z",
+   "objekt": "A-120Z",
+   "typ": "standard",
+   "odolnost": "Z",
+   "source": {
+    "shop": "https://www.modely-opevneni.cz/",
+    "pruvodce": "https://www.modely-opevneni.cz/interaktivni-pruvodce-byberem/",
+    "img_by_scale": {
+     "120": {
+      "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-1_a-120z.png?6b0096d0",
+      "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=260"
+     },
+     "144": {
+      "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-1_a-120z.png?6b0096d0",
+      "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=263"
+     },
+     "16": {
+      "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-1_a-120z.png?6b0096d0",
+      "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=605"
+     },
+     "35": {
+      "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-1_a-120z.png?6b0096d0",
+      "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=251"
+     },
+     "43": {
+      "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-1_a-120z.png?6b0096d0",
+      "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=3295"
+     },
+     "48": {
+      "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-1_a-120z.png?6b0096d0",
+      "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=3292"
+     },
+     "72": {
+      "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-1_a-120z.png?6b0096d0",
+      "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=254"
+     },
+     "87": {
+      "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-1_a-120z.png?6b0096d0",
+      "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=257"
+     }
+    }
+   },
+   "photos": [
+    {
+     "role": "plán z vrchu (ortografický)",
+     "file": "mos-modely/77-1_a-120z.png",
+     "url": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-1_a-120z.png",
+     "view": "top"
+    },
+    {
+     "role": "fotografie modelu (3/4)",
+     "file": "mos-modely/77-5_model-bunkru-lehkeho-opevneni-vz37-typ-a120z-1-72-ropik-161597352.jpg",
+     "url": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-5_model-bunkru-lehkeho-opevneni-vz37-typ-a120z-1-72-ropik-161597352.jpg",
+     "view": "model-foto"
+    },
+    {
+     "role": "fotografie modelu (3/4)",
+     "file": "mos-modely/77-6_model-bunkru-lehkeho-opevneni-vz37-typ-a120z-1-72-ropik-161597351.jpg",
+     "url": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-6_model-bunkru-lehkeho-opevneni-vz37-typ-a120z-1-72-ropik-161597351.jpg",
+     "view": "model-foto"
+    },
+    {
+     "role": "fotografie modelu (3/4)",
+     "file": "mos-modely/77-7_model-bunkru-lehkeho-opevneni-vz37-typ-a120z-1-72-ropik-161597350--1.jpg",
+     "url": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-7_model-bunkru-lehkeho-opevneni-vz37-typ-a120z-1-72-ropik-161597350--1.jpg",
+     "view": "model-foto"
+    }
+   ],
+   "img_by_scale_note": "stejná foto pro všechna měřítka; plán z vrchu a foto modelu v photos"
+  },
+  {
+   "key": "standard|A-140|N",
+   "objekt": "A-140 (normální)",
+   "typ": "standard",
+   "odolnost": "N",
+   "source": {
+    "shop": "https://www.modely-opevneni.cz/",
+    "pruvodce": "https://www.modely-opevneni.cz/interaktivni-pruvodce-byberem/",
+    "img_by_scale": {
+     "120": {
+      "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-2_a-140n.png?6b0096d0",
+      "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=275"
+     },
+     "144": {
+      "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-2_a-140n.png?6b0096d0",
+      "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=278"
+     },
+     "16": {
+      "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-2_a-140n.png?6b0096d0",
+      "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=614"
+     },
+     "35": {
+      "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-2_a-140n.png?6b0096d0",
+      "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=266"
+     },
+     "43": {
+      "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-2_a-140n.png?6b0096d0",
+      "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=3313"
+     },
+     "48": {
+      "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-2_a-140n.png?6b0096d0",
+      "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=3310"
+     },
+     "72": {
+      "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-2_a-140n.png?6b0096d0",
+      "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=269"
+     },
+     "87": {
+      "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-2_a-140n.png?6b0096d0",
+      "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=272"
+     }
+    }
+   },
+   "photos": [
+    {
+     "role": "plán z vrchu (ortografický)",
+     "file": "mos-modely/77-2_a-140n.png",
+     "url": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-2_a-140n.png",
+     "view": "top"
+    }
+   ],
+   "img_by_scale_note": "stejná foto pro všechna měřítka; plán z vrchu a foto modelu v photos"
+  },
+  {
+   "key": "standard|A-140|Z",
+   "objekt": "A-140Z",
+   "typ": "standard",
+   "odolnost": "Z",
+   "source": {
+    "shop": "https://www.modely-opevneni.cz/",
+    "pruvodce": "https://www.modely-opevneni.cz/interaktivni-pruvodce-byberem/",
+    "img_by_scale": {
+     "120": {
+      "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-3_a-140z.png?6b0096d0",
+      "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=290"
+     },
+     "144": {
+      "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-3_a-140z.png?6b0096d0",
+      "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=293"
+     },
+     "16": {
+      "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-3_a-140z.png?6b0096d0",
+      "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=617"
+     },
+     "35": {
+      "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-3_a-140z.png?6b0096d0",
+      "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=281"
+     },
+     "43": {
+      "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-3_a-140z.png?6b0096d0",
+      "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=3319"
+     },
+     "48": {
+      "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-3_a-140z.png?6b0096d0",
+      "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=3316"
+     },
+     "72": {
+      "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-3_a-140z.png?6b0096d0",
+      "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=284"
+     },
+     "87": {
+      "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-3_a-140z.png?6b0096d0",
+      "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=287"
+     }
+    }
+   },
+   "photos": [
+    {
+     "role": "plán z vrchu (ortografický)",
+     "file": "mos-modely/77-3_a-140z.png",
+     "url": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-3_a-140z.png",
+     "view": "top"
+    }
+   ],
+   "img_by_scale_note": "stejná foto pro všechna měřítka; plán z vrchu a foto modelu v photos"
+  },
+  {
+   "key": "standard|A-160|N",
+   "objekt": "A-160 (normální)",
+   "typ": "standard",
+   "odolnost": "N",
+   "source": {
+    "shop": "https://www.modely-opevneni.cz/",
+    "pruvodce": "https://www.modely-opevneni.cz/interaktivni-pruvodce-byberem/",
+    "img_by_scale": {
+     "120": {
+      "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-4_a-160n.png?6b0096d0",
+      "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=305"
+     },
+     "144": {
+      "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-4_a-160n.png?6b0096d0",
+      "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=308"
+     },
+     "16": {
+      "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-4_a-160n.png?6b0096d0",
+      "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=626"
+     },
+     "35": {
+      "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-4_a-160n.png?6b0096d0",
+      "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=296"
+     },
+     "43": {
+      "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-4_a-160n.png?6b0096d0",
+      "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=3337"
+     },
+     "48": {
+      "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-4_a-160n.png?6b0096d0",
+      "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=3334"
+     },
+     "72": {
+      "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-4_a-160n.png?6b0096d0",
+      "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=299"
+     },
+     "87": {
+      "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-4_a-160n.png?6b0096d0",
+      "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=302"
+     }
+    }
+   },
+   "photos": [
+    {
+     "role": "plán z vrchu (ortografický)",
+     "file": "mos-modely/77-4_a-160n.png",
+     "url": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-4_a-160n.png",
+     "view": "top"
+    }
+   ],
+   "img_by_scale_note": "stejná foto pro všechna měřítka; plán z vrchu a foto modelu v photos"
+  },
+  {
+   "key": "standard|A-160|Z",
+   "objekt": "A-160Z",
+   "typ": "standard",
+   "odolnost": "Z",
+   "source": {
+    "shop": "https://www.modely-opevneni.cz/",
+    "pruvodce": "https://www.modely-opevneni.cz/interaktivni-pruvodce-byberem/",
+    "img_by_scale": {
+     "120": {
+      "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-5_a-160z.png?6b0096d0",
+      "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=320"
+     },
+     "144": {
+      "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-5_a-160z.png?6b0096d0",
+      "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=323"
+     },
+     "16": {
+      "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-5_a-160z.png?6b0096d0",
+      "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=629"
+     },
+     "35": {
+      "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-5_a-160z.png?6b0096d0",
+      "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=311"
+     },
+     "43": {
+      "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-5_a-160z.png?6b0096d0",
+      "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=3343"
+     },
+     "48": {
+      "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-5_a-160z.png?6b0096d0",
+      "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=3340"
+     },
+     "72": {
+      "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-5_a-160z.png?6b0096d0",
+      "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=314"
+     },
+     "87": {
+      "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-5_a-160z.png?6b0096d0",
+      "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=317"
+     }
+    }
+   },
+   "photos": [
+    {
+     "role": "plán z vrchu (ortografický)",
+     "file": "mos-modely/77-5_a-160z.png",
+     "url": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-5_a-160z.png",
+     "view": "top"
+    }
+   ],
+   "img_by_scale_note": "stejná foto pro všechna měřítka; plán z vrchu a foto modelu v photos"
+  },
+  {
+   "key": "standard|A-180|N",
+   "objekt": "A-180 (normální)",
+   "typ": "standard",
+   "odolnost": "N",
+   "source": {
+    "shop": "https://www.modely-opevneni.cz/",
+    "pruvodce": "https://www.modely-opevneni.cz/interaktivni-pruvodce-byberem/",
+    "img_by_scale": {
+     "120": {
+      "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-6_a-180n.png?6b0096d0",
+      "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=335"
+     },
+     "144": {
+      "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-6_a-180n.png?6b0096d0",
+      "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=338"
+     },
+     "16": {
+      "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-6_a-180n.png?6b0096d0",
+      "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=638"
+     },
+     "35": {
+      "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-6_a-180n.png?6b0096d0",
+      "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=326"
+     },
+     "43": {
+      "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-6_a-180n.png?6b0096d0",
+      "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=3361"
+     },
+     "48": {
+      "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-6_a-180n.png?6b0096d0",
+      "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=3358"
+     },
+     "72": {
+      "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-6_a-180n.png?6b0096d0",
+      "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=329"
+     },
+     "87": {
+      "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-6_a-180n.png?6b0096d0",
+      "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=332"
+     }
+    }
+   },
+   "photos": [
+    {
+     "role": "plán z vrchu (ortografický)",
+     "file": "mos-modely/77-6_a-180n.png",
+     "url": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-6_a-180n.png",
+     "view": "top"
+    },
+    {
+     "role": "fotografie modelu (3/4)",
+     "file": "mos-modely/77-8_model-bunkru-lehkeho-opevneni-vz37-typ-a180n-1-72-ropik-162751607.jpg",
+     "url": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-8_model-bunkru-lehkeho-opevneni-vz37-typ-a180n-1-72-ropik-162751607.jpg",
+     "view": "model-foto"
+    },
+    {
+     "role": "fotografie modelu (3/4)",
+     "file": "mos-modely/77-9_model-bunkru-lehkeho-opevneni-vz37-typ-a180n-1-72-ropik-162751606.jpg",
+     "url": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-9_model-bunkru-lehkeho-opevneni-vz37-typ-a180n-1-72-ropik-162751606.jpg",
+     "view": "model-foto"
+    },
+    {
+     "role": "fotografie modelu (3/4)",
+     "file": "mos-modely/77-10_model-bunkru-lehkeho-opevneni-vz37-typ-a180n-1-72-ropik-162751605.jpg",
+     "url": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-10_model-bunkru-lehkeho-opevneni-vz37-typ-a180n-1-72-ropik-162751605.jpg",
+     "view": "model-foto"
+    }
+   ],
+   "img_by_scale_note": "stejná foto pro všechna měřítka; plán z vrchu a foto modelu v photos"
+  },
+  {
+   "key": "standard|A-180|Z",
+   "objekt": "A-180Z",
+   "typ": "standard",
+   "odolnost": "Z",
+   "source": {
+    "shop": "https://www.modely-opevneni.cz/",
+    "pruvodce": "https://www.modely-opevneni.cz/interaktivni-pruvodce-byberem/",
+    "img_by_scale": {
+     "120": {
+      "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-7_a-180z.png?6b0096d0",
+      "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=350"
+     },
+     "144": {
+      "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-7_a-180z.png?6b0096d0",
+      "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=353"
+     },
+     "16": {
+      "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-7_a-180z.png?6b0096d0",
+      "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=641"
+     },
+     "35": {
+      "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-7_a-180z.png?6b0096d0",
+      "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=341"
+     },
+     "43": {
+      "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-7_a-180z.png?6b0096d0",
+      "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=3367"
+     },
+     "48": {
+      "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-7_a-180z.png?6b0096d0",
+      "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=3364"
+     },
+     "72": {
+      "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-7_a-180z.png?6b0096d0",
+      "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=344"
+     },
+     "87": {
+      "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-7_a-180z.png?6b0096d0",
+      "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=347"
+     }
+    }
+   },
+   "photos": [
+    {
+     "role": "plán z vrchu (ortografický)",
+     "file": "mos-modely/77-7_a-180z.png",
+     "url": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-7_a-180z.png",
+     "view": "top"
+    }
+   ],
+   "img_by_scale_note": "stejná foto pro všechna měřítka; plán z vrchu a foto modelu v photos"
+  },
+  {
+   "key": "standard|A-200|N",
+   "objekt": "A-200 (normální)",
+   "typ": "standard",
+   "odolnost": "N",
+   "source": {
+    "shop": "https://www.modely-opevneni.cz/",
+    "pruvodce": "https://www.modely-opevneni.cz/interaktivni-pruvodce-byberem/",
+    "img_by_scale": {
+     "120": {
+      "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-8_a-200n.png?6b0096d0",
+      "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=365"
+     },
+     "144": {
+      "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-8_a-200n.png?6b0096d0",
+      "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=368"
+     },
+     "16": {
+      "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-8_a-200n.png?6b0096d0",
+      "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=650"
+     },
+     "35": {
+      "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-8_a-200n.png?6b0096d0",
+      "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=356"
+     },
+     "43": {
+      "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-8_a-200n.png?6b0096d0",
+      "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=3385"
+     },
+     "48": {
+      "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-8_a-200n.png?6b0096d0",
+      "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=3382"
+     },
+     "72": {
+      "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-8_a-200n.png?6b0096d0",
+      "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=359"
+     },
+     "87": {
+      "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-8_a-200n.png?6b0096d0",
+      "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=362"
+     }
+    }
+   },
+   "photos": [
+    {
+     "role": "plán z vrchu (ortografický)",
+     "file": "mos-modely/77-8_a-200n.png",
+     "url": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-8_a-200n.png",
+     "view": "top"
+    }
+   ],
+   "img_by_scale_note": "stejná foto pro všechna měřítka; plán z vrchu a foto modelu v photos"
+  },
+  {
+   "key": "standard|A-200|Z",
+   "objekt": "A-200Z",
+   "typ": "standard",
+   "odolnost": "Z",
+   "source": {
+    "shop": "https://www.modely-opevneni.cz/",
+    "pruvodce": "https://www.modely-opevneni.cz/interaktivni-pruvodce-byberem/",
+    "img_by_scale": {
+     "120": {
+      "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-9_a-200z.png?6b0096d0",
+      "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=380"
+     },
+     "144": {
+      "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-9_a-200z.png?6b0096d0",
+      "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=383"
+     },
+     "16": {
+      "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-9_a-200z.png?6b0096d0",
+      "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=653"
+     },
+     "35": {
+      "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-9_a-200z.png?6b0096d0",
+      "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=371"
+     },
+     "43": {
+      "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-9_a-200z.png?6b0096d0",
+      "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=3391"
+     },
+     "48": {
+      "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-9_a-200z.png?6b0096d0",
+      "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=3388"
+     },
+     "72": {
+      "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-9_a-200z.png?6b0096d0",
+      "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=374"
+     },
+     "87": {
+      "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-9_a-200z.png?6b0096d0",
+      "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=377"
+     }
+    }
+   },
+   "photos": [
+    {
+     "role": "plán z vrchu (ortografický)",
+     "file": "mos-modely/77-9_a-200z.png",
+     "url": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-9_a-200z.png",
+     "view": "top"
+    }
+   ],
+   "img_by_scale_note": "stejná foto pro všechna měřítka; plán z vrchu a foto modelu v photos"
+  },
+  {
+   "key": "standard|A-220|N",
+   "objekt": "A-220 (normální)",
+   "typ": "standard",
+   "odolnost": "N",
+   "source": {
+    "shop": "https://www.modely-opevneni.cz/",
+    "pruvodce": "https://www.modely-opevneni.cz/interaktivni-pruvodce-byberem/",
+    "img_by_scale": {
+     "120": {
+      "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-10_a-220n.png?6b0096d0",
+      "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=395"
+     },
+     "144": {
+      "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-10_a-220n.png?6b0096d0",
+      "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=398"
+     },
+     "16": {
+      "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-10_a-220n.png?6b0096d0",
+      "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=662"
+     },
+     "35": {
+      "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-10_a-220n.png?6b0096d0",
+      "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=386"
+     },
+     "43": {
+      "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-10_a-220n.png?6b0096d0",
+      "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=3409"
+     },
+     "48": {
+      "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-10_a-220n.png?6b0096d0",
+      "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=3406"
+     },
+     "72": {
+      "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-10_a-220n.png?6b0096d0",
+      "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=389"
+     },
+     "87": {
+      "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-10_a-220n.png?6b0096d0",
+      "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=392"
+     }
+    }
+   },
+   "photos": [
+    {
+     "role": "plán z vrchu (ortografický)",
+     "file": "mos-modely/77-10_a-220n.png",
+     "url": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-10_a-220n.png",
+     "view": "top"
+    }
+   ],
+   "img_by_scale_note": "stejná foto pro všechna měřítka; plán z vrchu a foto modelu v photos"
+  },
+  {
+   "key": "standard|A-220|Z",
+   "objekt": "A-220Z",
+   "typ": "standard",
+   "odolnost": "Z",
+   "source": {
+    "shop": "https://www.modely-opevneni.cz/",
+    "pruvodce": "https://www.modely-opevneni.cz/interaktivni-pruvodce-byberem/",
+    "img_by_scale": {
+     "120": {
+      "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-11_a-220z.png?6b0096d0",
+      "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=410"
+     },
+     "144": {
+      "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-11_a-220z.png?6b0096d0",
+      "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=413"
+     },
+     "16": {
+      "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-11_a-220z.png?6b0096d0",
+      "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=665"
+     },
+     "35": {
+      "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-11_a-220z.png?6b0096d0",
+      "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=401"
+     },
+     "43": {
+      "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-11_a-220z.png?6b0096d0",
+      "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=3415"
+     },
+     "48": {
+      "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-11_a-220z.png?6b0096d0",
+      "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=3412"
+     },
+     "72": {
+      "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-11_a-220z.png?6b0096d0",
+      "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=404"
+     },
+     "87": {
+      "img": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-11_a-220z.png?6b0096d0",
+      "url": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/?variantId=407"
+     }
+    }
+   },
+   "photos": [
+    {
+     "role": "plán z vrchu (ortografický)",
+     "file": "mos-modely/77-11_a-220z.png",
+     "url": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-11_a-220z.png",
+     "view": "top"
+    }
+   ],
+   "img_by_scale_note": "stejná foto pro všechna měřítka; plán z vrchu a foto modelu v photos"
+  }
+ ],
+ "zprava": [
+  "Pilotovali jsme v18 A-180N — pro porovnání lze použít A-180N/A-180Z foto",
+  "Lomenost: atypické modely A-120Z lomený vlevo + A-140Z VII/LI/27 + 2× A-160Z — reference zalomení objektu",
+  "Chybí: standardní lomené A-1xx (pokrytyjen atypicky), lomený pravý — pro ty zůstane [VUA] výkresy jako jediný pramen lomenosti"
+ ],
+ "aktualizace_20261212": {
+  "co": "stahují se modelové fotky typ A do data/mos-modely/ (34 souborů, necommitovat) + registr plánů z vrchu + study",
+  "fetched": "2026-12-12 10:40 CET",
+  "images_dir": "data/mos-modely/",
+  "plany_z_vrchu": {
+   "LO vz.37 typ A-120..220 n (standard)": "77-10_a-220n.png",
+   "LO vz.37 typ A-120..220 z (standard)": "77-11_a-220z.png"
+  },
+  "foto_modely_atyp": {
+   "atyp|A-120Z lomený vlevo": [
+    "279_a-120-z-lomeny.jpg",
+    "279-1_a-120-z-lomeny.jpg",
+    "279-2_a-120-z-lomeny.jpg"
+   ],
+   "atyp|A-140Z VII/LI/27": [
+    "279-8_a-140z-vii-li-27.jpg",
+    "279-9_a-140z-vii-li-27.jpg",
+    "279-10_a-140z-vii-li-27.jpg",
+    "279-11_a-140z-vii-li-27.jpg"
+   ],
+   "atyp|A-160Z III/10/3114": [
+    "279-4_a-160z-iii-10-3114.jpg",
+    "279-5_a-160z-iii-10-3114.jpg",
+    "279-6_a-160z-iii-10-3114.jpg",
+    "279-7_a-160z-iii-10-3114.jpg"
+   ],
+   "atyp|A-160Z XXXVI/41": [
+    "279-3_a-160z-xxxvi-41.jpg"
+   ]
+  },
+  "foto_modely_standard_172": {
+   "a-120n": [
+    "77-4_model-bunkru-lehkeho-opevneni-vz37-typ-a120n-1-72-ropik-149376010.jpg"
+   ],
+   "a-120z": [
+    "77-5_model-bunkru-lehkeho-opevneni-vz37-typ-a120z-1-72-ropik-161597352.jpg",
+    "77-6_model-bunkru-lehkeho-opevneni-vz37-typ-a120z-1-72-ropik-161597351.jpg",
+    "77-7_model-bunkru-lehkeho-opevneni-vz37-typ-a120z-1-72-ropik-161597350--1.jpg"
+   ],
+   "a-180n": [
+    "77-8_model-bunkru-lehkeho-opevneni-vz37-typ-a180n-1-72-ropik-162751607.jpg",
+    "77-9_model-bunkru-lehkeho-opevneni-vz37-typ-a180n-1-72-ropik-162751606.jpg",
+    "77-10_model-bunkru-lehkeho-opevneni-vz37-typ-a180n-1-72-ropik-162751605.jpg"
+   ]
+  },
+  "soubesne_foto": [
+   "77-1_1-35.jpg",
+   "77-2_1-35.jpg",
+   "77-3_435856869-981989230158701-3621248367635130007-n.jpg"
   ],
-  "zprava": [
-    "Pilotovali jsme v18 A-180N — pro porovnání lze použít A-180N/A-180Z foto",
-    "Lomenost: atypické modely A-120Z lomený vlevo + A-140Z VII/LI/27 + 2× A-160Z — reference zalomení objektu",
-    "Chybí: standardní lomené A-1xx (pokrytyjen atypicky), lomený pravý — pro ty zůstane [VUA] výkresy jako jediný pramen lomenosti"
-  ]
+  "pozn": "plány z vrchu ověřeny constrained-readem (77-6_a-180n.png = A: ortografický plán [medium]). Z (zesílené) = hrubší obrys stěn [≈] z montáže. Rozměrová kalibrace z fotek NELZE (různý zoom, role = reference tvaru."
+ }
 }
