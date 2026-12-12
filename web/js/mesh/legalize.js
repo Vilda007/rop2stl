@@ -506,9 +506,13 @@ function collectStructuralSubmeshes(spec, parts) {
   } else {
     addPart(parts.korpus);
     addPart(parts.horniPatro);
-    addPart(parts.strecha);
+    // Tráva (zához stropnice): enginy ji v interiéru vystavují DVAKRÁT — jako submesh
+    // uvnitř strecha PART i jako samostatný parts.grass attachedToRoof. Duplicitní plochy
+    // rozdvojí každý ray-hit (toggle ×4 → vždy „venku") a voxelfill tím celý dome zahodí.
+    // Proto grass ve strecha přeskočíme, když je k dispozici vlastní parts.grass, a jednou
+    // ho přidáme explicitně níže (Vilda 12.12.2026: zához legalizujeme VŽDY).
+    addPart(parts.strecha, parts.grass != null);
     addPart(parts.pancir);
-    // Vilda 12.12.2026: zához stropnice (tráva) legalizujeme VŽDY, i když je attachedToRoof.
     if (parts.grass) addPart(parts.grass);
     addPart(parts.mound);
   }
