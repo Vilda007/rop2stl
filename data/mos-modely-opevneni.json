@@ -328,6 +328,12 @@
      "file": "mos-modely/77-4_model-bunkru-lehkeho-opevneni-vz37-typ-a120n-1-72-ropik-149376010.jpg",
      "url": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77-4_model-bunkru-lehkeho-opevneni-vz37-typ-a120n-1-72-ropik-149376010.jpg",
      "view": "model-foto"
+    },
+    {
+     "role": "fotografie modelu (3/4)",
+     "file": "mos-modely/77_1-35.jpg",
+     "url": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/77_1-35.jpg",
+     "view": "model-foto"
     }
    ],
    "img_by_scale_note": "stejná foto pro všechna měřítka; plán z vrchu a foto modelu v photos"
@@ -1420,7 +1426,7 @@
   "Chybí: standardní lomené A-1xx (pokrytyjen atypicky), lomený pravý — pro ty zůstane [VUA] výkresy jako jediný pramen lomenosti"
  ],
  "aktualizace_20261212": {
-  "co": "stahují se modelové fotky typy A/C/D/E/B + LO vz.36 do data/mos-modely/ (70 souborů, necommitovat) + registr plánů z vrchu + study",
+  "co": "stahují se modelové fotky typy A/C/D/E/B + LO vz.36 do data/mos-modely/ (71 souborů, necommitovat) + registr plánů z vrchu + study",
   "fetched": "2026-12-12 10:40 CET",
   "images_dir": "data/mos-modely/",
   "plany_z_vrchu": {
@@ -1490,6 +1496,7 @@
   "soubesne_foto": [
    "77-1_1-35.jpg",
    "77-2_1-35.jpg",
+   "77_1-35.jpg",
    "77-3_435856869-981989230158701-3621248367635130007-n.jpg"
   ],
   "pozn": "plány z vrchu ověřeny constrained-readem (77-6_a-180n.png = A: ortografický plán [medium]). Z (zesílené) = hrubší obrys stěn [≈] z montáže. Rozměrová kalibrace z fotek NELZE (různý zoom, role = reference tvaru.",
@@ -1520,6 +1527,8 @@
    "83-1_ropik-model-bunkru-lehkeho-opevneni-vz37-typ-b-normalni-odolnost-1-72-174939981.jpg",
    "83_ropik-model-bunkru-lehkeho-opevneni-vz37-typ-b-normalni-odolnost-1-72-174939985.jpg"
   ],
-  "pozor_typ_b": "MOS typ B: B1 (80/90/100: N/Z kromě 100Z) + B2 (80 N/Z, 90/100 jen N) — 100Z v eshopu chybí; top plány = shape reference vs data/typ-b.json (B-80/90/100)."
+  "pozor_typ_b": "MOS typ B: B1 (80/90/100: N/Z kromě 100Z) + B2 (80 N/Z, 90/100 jen N) — 100Z v eshopu chybí; top plány = shape reference vs data/typ-b.json (B-80/90/100).",
+  "standard_typ_a_page": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/",
+  "atyp_typ_a_page": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-atypicky/"
  }
 }
