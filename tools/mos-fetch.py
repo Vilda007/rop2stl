@@ -39,6 +39,11 @@ FILES = [
     '270_model-bunkru-lehkeho-opevneni-vz37-typ-c1-1-72-ropik-174041982.jpg',
     '270-1_model-bunkru-lehkeho-opevneni-vz37-typ-c1-1-72-ropik-174041980.jpg',
     '270-2_model-bunkru-lehkeho-opevneni-vz37-typ-c1-1-72-ropik-174041979.jpg',
+    # LO vz. 36 (273-*) plány z vrchu + fotky modelů
+    '273-3_vz36-typ-a.png', '273-2_vz36-typ-b.png', '273-1_vz36-typ-c.png', '273_vz36-typ-e.png',
+    '273_model-bunkru-lehkeho-opevneni-vz36-typ-b-1-72-ropik-162386219--1.jpg',
+    '273-1_model-bunkru-lehkeho-opevneni-vz36-typ-e-1-72-ropik-162386635.jpg',
+    '273-2_model-bunkru-lehkeho-opevneni-vz36-typ-c-1-72-ropik-162386306.jpg',
 ]
 
 
