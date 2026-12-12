@@ -1,6 +1,6 @@
 {
  "id": "mos-modely-opevneni",
- "label": "[MOS] Modely opevnění.cz — 3D tištěné modely LO vz. 37 typy A/C/D/E/B + LO vz. 36",
+ "label": "[MOS] Modely opevnění.cz — 3D tištěné modely LO vz. 37 typy A/C/D/E/B + LO vz. 36 + těžké opevnění (TO)",
  "role": "reference tvaru (ne primární rozměrový pramen — modely, ne výkresy)",
  "source": {
   "page": "https://www.modely-opevneni.cz/interaktivni-pruvodce-byberem/",
@@ -1418,6 +1418,930 @@
      "view": "top"
     }
    ]
+  },
+  {
+   "key": "to|cvicny-delostrelecky-srub-ec",
+   "objekt": " Cvičný dělostřelecký srub EC",
+   "typ": "to",
+   "source": {
+    "shop": "https://www.modely-opevneni.cz/",
+    "kategorie": "https://www.modely-opevneni.cz/tezke-opevneni/",
+    "page": "https://www.modely-opevneni.cz/cvicny-delostrelecky-srub-ec/"
+   },
+   "photos": [
+    {
+     "role": "fotografie modelu (3/4)",
+     "file": "data/mos-modely/233-1_18a4d05a-7b69-4e5a-9ade-a6e2a2d43b1f.jpg",
+     "url": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/233-1_18a4d05a-7b69-4e5a-9ade-a6e2a2d43b1f.jpg?6b0096d0",
+     "view": "model-foto"
+    },
+    {
+     "role": "fotografie modelu (3/4)",
+     "file": "data/mos-modely/233-2_eacd5de9-60b1-48bc-ad57-a57408f725e6.jpg",
+     "url": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/233-2_eacd5de9-60b1-48bc-ad57-a57408f725e6.jpg?6b0096d0",
+     "view": "model-foto"
+    },
+    {
+     "role": "fotografie modelu (3/4)",
+     "file": "data/mos-modely/233-3_fd872d61-ade1-4ac7-9b4f-ea2305f0f598.jpg",
+     "url": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/233-3_fd872d61-ade1-4ac7-9b4f-ea2305f0f598.jpg?6b0096d0",
+     "view": "model-foto"
+    },
+    {
+     "role": "fotografie modelu (3/4)",
+     "file": "data/mos-modely/233-4_50ef64ed-02cd-4ec0-99e4-dee610e56c08.jpg",
+     "url": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/233-4_50ef64ed-02cd-4ec0-99e4-dee610e56c08.jpg?6b0096d0",
+     "view": "model-foto"
+    },
+    {
+     "role": "fotografie modelu (3/4)",
+     "file": "data/mos-modely/233_0e884177-0b82-4a4a-be94-9f9a2ff5020b.jpg",
+     "url": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/233_0e884177-0b82-4a4a-be94-9f9a2ff5020b.jpg?6b0096d0",
+     "view": "model-foto"
+    }
+   ]
+  },
+  {
+   "key": "to|cvicny-objekt-s1-zarovice",
+   "objekt": " Cvičný objekt S1 Žárovice",
+   "typ": "to",
+   "source": {
+    "shop": "https://www.modely-opevneni.cz/",
+    "kategorie": "https://www.modely-opevneni.cz/tezke-opevneni/",
+    "page": "https://www.modely-opevneni.cz/cvicny-objekt-s1-zarovice/"
+   },
+   "photos": [
+    {
+     "role": "plán z vrchu (ortografický)",
+     "file": "data/mos-modely/239_s1.png",
+     "url": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/239_s1.png?6b0096d0",
+     "view": "top"
+    }
+   ]
+  },
+  {
+   "key": "to|k-ba-s-22a-krok",
+   "objekt": " K-Ba-S 22a Krok",
+   "typ": "to",
+   "source": {
+    "shop": "https://www.modely-opevneni.cz/",
+    "kategorie": "https://www.modely-opevneni.cz/tezke-opevneni/",
+    "page": "https://www.modely-opevneni.cz/k-ba-s-22a-krok/"
+   },
+   "photos": [
+    {
+     "role": "fotografie modelu (3/4)",
+     "file": "data/mos-modely/65-1_480085978-933322548883809-3599462549184092294-n.jpg",
+     "url": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/65-1_480085978-933322548883809-3599462549184092294-n.jpg?6b0096d0",
+     "view": "model-foto"
+    },
+    {
+     "role": "fotografie modelu (3/4)",
+     "file": "data/mos-modely/65-2_480235352-635448095837811-6789282730560084614-n.jpg",
+     "url": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/65-2_480235352-635448095837811-6789282730560084614-n.jpg?6b0096d0",
+     "view": "model-foto"
+    },
+    {
+     "role": "fotografie modelu (3/4)",
+     "file": "data/mos-modely/65-3_475375664-485978294384462-8157247786628663807-n.jpg",
+     "url": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/65-3_475375664-485978294384462-8157247786628663807-n.jpg?6b0096d0",
+     "view": "model-foto"
+    },
+    {
+     "role": "fotografie modelu (3/4)",
+     "file": "data/mos-modely/65-4_476851686-2047365932435830-9023758194868341043-n.jpg",
+     "url": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/65-4_476851686-2047365932435830-9023758194868341043-n.jpg?6b0096d0",
+     "view": "model-foto"
+    },
+    {
+     "role": "fotografie modelu (3/4)",
+     "file": "data/mos-modely/65-5_475395897-1161782868622601-5395375103495232368-n.jpg",
+     "url": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/65-5_475395897-1161782868622601-5395375103495232368-n.jpg?6b0096d0",
+     "view": "model-foto"
+    },
+    {
+     "role": "fotografie modelu (3/4)",
+     "file": "data/mos-modely/65_477506468-1173276267632432-9180140067951950861-n.jpg",
+     "url": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/65_477506468-1173276267632432-9180140067951950861-n.jpg?6b0096d0",
+     "view": "model-foto"
+    },
+    {
+     "role": "plán z vrchu (ortografický)",
+     "file": "data/mos-modely/65_k22a.png",
+     "url": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/65_k22a.png?6b0096d0",
+     "view": "top"
+    }
+   ]
+  },
+  {
+   "key": "to|k-ba-s-23-teta",
+   "objekt": " K-Ba-S 23 Teta",
+   "typ": "to",
+   "source": {
+    "shop": "https://www.modely-opevneni.cz/",
+    "kategorie": "https://www.modely-opevneni.cz/tezke-opevneni/",
+    "page": "https://www.modely-opevneni.cz/k-ba-s-23-teta/"
+   },
+   "photos": [
+    {
+     "role": "fotografie modelu (3/4)",
+     "file": "data/mos-modely/98-1_98-1-k-ba-s-23-teta.jpg",
+     "url": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/98-1_98-1-k-ba-s-23-teta.jpg?6b0096d0",
+     "view": "model-foto"
+    },
+    {
+     "role": "fotografie modelu (3/4)",
+     "file": "data/mos-modely/98-2_98-2-k-ba-s-23-teta.jpg",
+     "url": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/98-2_98-2-k-ba-s-23-teta.jpg?6b0096d0",
+     "view": "model-foto"
+    },
+    {
+     "role": "fotografie modelu (3/4)",
+     "file": "data/mos-modely/98_98-k-ba-s-23-teta.jpg",
+     "url": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/98_98-k-ba-s-23-teta.jpg?6b0096d0",
+     "view": "model-foto"
+    },
+    {
+     "role": "plán z vrchu (ortografický)",
+     "file": "data/mos-modely/98_k23.png",
+     "url": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/98_k23.png?6b0096d0",
+     "view": "top"
+    }
+   ]
+  },
+  {
+   "key": "to|k-s-18-u-kostelicka",
+   "objekt": " K-S 18 U kostela",
+   "typ": "to",
+   "source": {
+    "shop": "https://www.modely-opevneni.cz/",
+    "kategorie": "https://www.modely-opevneni.cz/tezke-opevneni/",
+    "page": "https://www.modely-opevneni.cz/k-s-18-u-kostelicka/"
+   },
+   "photos": [
+    {
+     "role": "fotografie modelu (3/4)",
+     "file": "data/mos-modely/333-1_b6f9cc12-a324-45a7-b494-2191ad7f2181.jpg",
+     "url": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/333-1_b6f9cc12-a324-45a7-b494-2191ad7f2181.jpg?6b0096d0",
+     "view": "model-foto"
+    },
+    {
+     "role": "fotografie modelu (3/4)",
+     "file": "data/mos-modely/333-2_ebb47629-8bc1-4d34-8b2b-6dc802282264.jpg",
+     "url": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/333-2_ebb47629-8bc1-4d34-8b2b-6dc802282264.jpg?6b0096d0",
+     "view": "model-foto"
+    },
+    {
+     "role": "fotografie modelu (3/4)",
+     "file": "data/mos-modely/333-3_0aa2ddc8-c08a-448c-b9ed-7b8bbc013f7e.jpg",
+     "url": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/333-3_0aa2ddc8-c08a-448c-b9ed-7b8bbc013f7e.jpg?6b0096d0",
+     "view": "model-foto"
+    },
+    {
+     "role": "fotografie modelu (3/4)",
+     "file": "data/mos-modely/333-4_snimek-obrazovky-2025-12-06-183649.jpg",
+     "url": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/333-4_snimek-obrazovky-2025-12-06-183649.jpg?6b0096d0",
+     "view": "model-foto"
+    },
+    {
+     "role": "fotografie modelu (3/4)",
+     "file": "data/mos-modely/333_0b694ea5-a0ff-4b28-8653-1d8e5f796448.jpg",
+     "url": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/333_0b694ea5-a0ff-4b28-8653-1d8e5f796448.jpg?6b0096d0",
+     "view": "model-foto"
+    }
+   ]
+  },
+  {
+   "key": "to|k-s-49-petrovice",
+   "objekt": " K-S 49 Petrovice",
+   "typ": "to",
+   "source": {
+    "shop": "https://www.modely-opevneni.cz/",
+    "kategorie": "https://www.modely-opevneni.cz/tezke-opevneni/",
+    "page": "https://www.modely-opevneni.cz/k-s-49-petrovice/"
+   },
+   "photos": [
+    {
+     "role": "fotografie modelu (3/4)",
+     "file": "data/mos-modely/330-1_24d68bff-39e7-4a7f-ba2c-b0ebea4702a8.jpg",
+     "url": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/330-1_24d68bff-39e7-4a7f-ba2c-b0ebea4702a8.jpg?6b0096d0",
+     "view": "model-foto"
+    },
+    {
+     "role": "fotografie modelu (3/4)",
+     "file": "data/mos-modely/330-2_d0a18d92-57f0-4bb4-9ac9-d3582b5b9f54.jpg",
+     "url": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/330-2_d0a18d92-57f0-4bb4-9ac9-d3582b5b9f54.jpg?6b0096d0",
+     "view": "model-foto"
+    },
+    {
+     "role": "fotografie modelu (3/4)",
+     "file": "data/mos-modely/330-3_9d7a3c07-368f-41c9-985a-0645d6cc648a.jpg",
+     "url": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/330-3_9d7a3c07-368f-41c9-985a-0645d6cc648a.jpg?6b0096d0",
+     "view": "model-foto"
+    },
+    {
+     "role": "fotografie modelu (3/4)",
+     "file": "data/mos-modely/330-4_8f3cbb63-ba98-4ab3-af72-c7c6339d49db.jpg",
+     "url": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/330-4_8f3cbb63-ba98-4ab3-af72-c7c6339d49db.jpg?6b0096d0",
+     "view": "model-foto"
+    },
+    {
+     "role": "fotografie modelu (3/4)",
+     "file": "data/mos-modely/330-5_ff2f2793-67ba-45ed-95ad-4f933e4e8889.jpg",
+     "url": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/330-5_ff2f2793-67ba-45ed-95ad-4f933e4e8889.jpg?6b0096d0",
+     "view": "model-foto"
+    },
+    {
+     "role": "fotografie modelu (3/4)",
+     "file": "data/mos-modely/330_5d538b58-63ab-47c4-a08e-02b1f065eeb2.jpg",
+     "url": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/330_5d538b58-63ab-47c4-a08e-02b1f065eeb2.jpg?6b0096d0",
+     "view": "model-foto"
+    }
+   ]
+  },
+  {
+   "key": "to|k-s-53a-na-zebru",
+   "objekt": " K-S 53a Na žebru",
+   "typ": "to",
+   "source": {
+    "shop": "https://www.modely-opevneni.cz/",
+    "kategorie": "https://www.modely-opevneni.cz/tezke-opevneni/",
+    "page": "https://www.modely-opevneni.cz/k-s-53a-na-zebru/"
+   },
+   "photos": [
+    {
+     "role": "fotografie modelu (3/4)",
+     "file": "data/mos-modely/113-1_445894168-983058436755048-1835647144422290196-n.jpg",
+     "url": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/113-1_445894168-983058436755048-1835647144422290196-n.jpg?6b0096d0",
+     "view": "model-foto"
+    },
+    {
+     "role": "fotografie modelu (3/4)",
+     "file": "data/mos-modely/113-2_447786770-418740987814380-6608996988916313815-n.jpg",
+     "url": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/113-2_447786770-418740987814380-6608996988916313815-n.jpg?6b0096d0",
+     "view": "model-foto"
+    },
+    {
+     "role": "fotografie modelu (3/4)",
+     "file": "data/mos-modely/113-3_445873415-385476774538408-1752389970333539966-n.jpg",
+     "url": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/113-3_445873415-385476774538408-1752389970333539966-n.jpg?6b0096d0",
+     "view": "model-foto"
+    },
+    {
+     "role": "fotografie modelu (3/4)",
+     "file": "data/mos-modely/113_447909053-427926946801899-5667152081785287275-n.jpg",
+     "url": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/113_447909053-427926946801899-5667152081785287275-n.jpg?6b0096d0",
+     "view": "model-foto"
+    },
+    {
+     "role": "plán z vrchu (ortografický)",
+     "file": "data/mos-modely/113_k53a.png",
+     "url": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/113_k53a.png?6b0096d0",
+     "view": "top"
+    }
+   ]
+  },
+  {
+   "key": "to|k-s-53b-nad-rekou",
+   "objekt": " K-S 53b Nad řekou",
+   "typ": "to",
+   "source": {
+    "shop": "https://www.modely-opevneni.cz/",
+    "kategorie": "https://www.modely-opevneni.cz/tezke-opevneni/",
+    "page": "https://www.modely-opevneni.cz/k-s-53b-nad-rekou/"
+   },
+   "photos": [
+    {
+     "role": "fotografie modelu (3/4)",
+     "file": "data/mos-modely/62-1_479936108-2278432322537767-1428959351745141779-n.jpg",
+     "url": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/62-1_479936108-2278432322537767-1428959351745141779-n.jpg?6b0096d0",
+     "view": "model-foto"
+    },
+    {
+     "role": "fotografie modelu (3/4)",
+     "file": "data/mos-modely/62-2_476853940-1300988584471855-5812536273811196973-n.jpg",
+     "url": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/62-2_476853940-1300988584471855-5812536273811196973-n.jpg?6b0096d0",
+     "view": "model-foto"
+    },
+    {
+     "role": "fotografie modelu (3/4)",
+     "file": "data/mos-modely/62-3_581939581-25310784201850307-7800606142644993672-n.jpg",
+     "url": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/62-3_581939581-25310784201850307-7800606142644993672-n.jpg?6b0096d0",
+     "view": "model-foto"
+    },
+    {
+     "role": "fotografie modelu (3/4)",
+     "file": "data/mos-modely/62-4_580621861-25310784005183660-1704830440147050195-n.jpg",
+     "url": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/62-4_580621861-25310784005183660-1704830440147050195-n.jpg?6b0096d0",
+     "view": "model-foto"
+    },
+    {
+     "role": "fotografie modelu (3/4)",
+     "file": "data/mos-modely/62-5_580985362-25310783821850345-4621076446367381470-n.jpg",
+     "url": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/62-5_580985362-25310783821850345-4621076446367381470-n.jpg?6b0096d0",
+     "view": "model-foto"
+    },
+    {
+     "role": "fotografie modelu (3/4)",
+     "file": "data/mos-modely/62-6_582004242-25310783611850366-5943576374129144687-n.jpg",
+     "url": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/62-6_582004242-25310783611850366-5943576374129144687-n.jpg?6b0096d0",
+     "view": "model-foto"
+    },
+    {
+     "role": "fotografie modelu (3/4)",
+     "file": "data/mos-modely/62_479906395-640877515097299-7565128781524630022-n.jpg",
+     "url": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/62_479906395-640877515097299-7565128781524630022-n.jpg?6b0096d0",
+     "view": "model-foto"
+    },
+    {
+     "role": "plán z vrchu (ortografický)",
+     "file": "data/mos-modely/62_k53b.png",
+     "url": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/62_k53b.png?6b0096d0",
+     "view": "top"
+    }
+   ]
+  },
+  {
+   "key": "to|ko-s-1-nova-straz",
+   "objekt": " Ko-S 1 Nová stráž",
+   "typ": "to",
+   "source": {
+    "shop": "https://www.modely-opevneni.cz/",
+    "kategorie": "https://www.modely-opevneni.cz/tezke-opevneni/",
+    "page": "https://www.modely-opevneni.cz/ko-s-1-nova-straz/"
+   },
+   "photos": [
+    {
+     "role": "fotografie modelu (3/4)",
+     "file": "data/mos-modely/339-1_387c803a-d6e0-4f3a-9e87-6382b9a19d22.jpg",
+     "url": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/339-1_387c803a-d6e0-4f3a-9e87-6382b9a19d22.jpg?6b0096d0",
+     "view": "model-foto"
+    },
+    {
+     "role": "fotografie modelu (3/4)",
+     "file": "data/mos-modely/339-2_aa05a66e-8e50-40d5-899b-45b8213155b7.jpg",
+     "url": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/339-2_aa05a66e-8e50-40d5-899b-45b8213155b7.jpg?6b0096d0",
+     "view": "model-foto"
+    },
+    {
+     "role": "fotografie modelu (3/4)",
+     "file": "data/mos-modely/339-3_d2caee90-8346-4ce7-ac81-f32fe59ac283.jpg",
+     "url": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/339-3_d2caee90-8346-4ce7-ac81-f32fe59ac283.jpg?6b0096d0",
+     "view": "model-foto"
+    },
+    {
+     "role": "fotografie modelu (3/4)",
+     "file": "data/mos-modely/339-4_4d0cff62-a7d6-43e3-93f2-8829f88ceff8.jpg",
+     "url": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/339-4_4d0cff62-a7d6-43e3-93f2-8829f88ceff8.jpg?6b0096d0",
+     "view": "model-foto"
+    },
+    {
+     "role": "fotografie modelu (3/4)",
+     "file": "data/mos-modely/339-5_98be02d5-875c-4369-980d-fa7f500c5052.jpg",
+     "url": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/339-5_98be02d5-875c-4369-980d-fa7f500c5052.jpg?6b0096d0",
+     "view": "model-foto"
+    },
+    {
+     "role": "fotografie modelu (3/4)",
+     "file": "data/mos-modely/339_21c3474e-2326-4ab2-9d09-26e0b0b4f827.jpg",
+     "url": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/339_21c3474e-2326-4ab2-9d09-26e0b0b4f827.jpg?6b0096d0",
+     "view": "model-foto"
+    }
+   ]
+  },
+  {
+   "key": "to|n-s-82-brezinka-hotovy-model",
+   "objekt": " N-S 82 Březinka - hotový model 1/72",
+   "typ": "to",
+   "source": {
+    "shop": "https://www.modely-opevneni.cz/",
+    "kategorie": "https://www.modely-opevneni.cz/tezke-opevneni/",
+    "page": "https://www.modely-opevneni.cz/n-s-82-brezinka-hotovy-model/"
+   },
+   "photos": [
+    {
+     "role": "fotografie modelu (3/4)",
+     "file": "data/mos-modely/318-1_1cd564e8-9e1c-44e1-b803-f7c57f0125d0.jpg",
+     "url": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/318-1_1cd564e8-9e1c-44e1-b803-f7c57f0125d0.jpg?6b0096d0",
+     "view": "model-foto"
+    },
+    {
+     "role": "fotografie modelu (3/4)",
+     "file": "data/mos-modely/318-2_06ebdbff-0ebe-4c6b-8949-d2c32086941f.jpg",
+     "url": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/318-2_06ebdbff-0ebe-4c6b-8949-d2c32086941f.jpg?6b0096d0",
+     "view": "model-foto"
+    },
+    {
+     "role": "fotografie modelu (3/4)",
+     "file": "data/mos-modely/318-3_aaf14032-5557-4d14-8f42-3ebfc1db39ed.jpg",
+     "url": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/318-3_aaf14032-5557-4d14-8f42-3ebfc1db39ed.jpg?6b0096d0",
+     "view": "model-foto"
+    },
+    {
+     "role": "fotografie modelu (3/4)",
+     "file": "data/mos-modely/318-4_83d2ad9f-90d9-40ef-8d9f-544bf0d5a599.jpg",
+     "url": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/318-4_83d2ad9f-90d9-40ef-8d9f-544bf0d5a599.jpg?6b0096d0",
+     "view": "model-foto"
+    },
+    {
+     "role": "fotografie modelu (3/4)",
+     "file": "data/mos-modely/318-5_5f01c775-da3d-419a-8432-3607c8f1b899.jpg",
+     "url": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/318-5_5f01c775-da3d-419a-8432-3607c8f1b899.jpg?6b0096d0",
+     "view": "model-foto"
+    },
+    {
+     "role": "fotografie modelu (3/4)",
+     "file": "data/mos-modely/318-6_e0001a49-98cc-4e6d-878a-1b8d7ca06879.jpg",
+     "url": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/318-6_e0001a49-98cc-4e6d-878a-1b8d7ca06879.jpg?6b0096d0",
+     "view": "model-foto"
+    },
+    {
+     "role": "fotografie modelu (3/4)",
+     "file": "data/mos-modely/318-7_78b3baf1-3cc6-4b8a-b6fc-62f8c7d21b6b.jpg",
+     "url": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/318-7_78b3baf1-3cc6-4b8a-b6fc-62f8c7d21b6b.jpg?6b0096d0",
+     "view": "model-foto"
+    },
+    {
+     "role": "fotografie modelu (3/4)",
+     "file": "data/mos-modely/318_90a02f1a-5062-44e1-be06-9552088ffa30.jpg",
+     "url": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/318_90a02f1a-5062-44e1-be06-9552088ffa30.jpg?6b0096d0",
+     "view": "model-foto"
+    }
+   ]
+  },
+  {
+   "key": "to|op-s-10-na-krizovatce",
+   "objekt": " Op-S 10 Na křižovatce",
+   "typ": "to",
+   "source": {
+    "shop": "https://www.modely-opevneni.cz/",
+    "kategorie": "https://www.modely-opevneni.cz/tezke-opevneni/",
+    "page": "https://www.modely-opevneni.cz/op-s-10-na-krizovatce/"
+   },
+   "photos": [
+    {
+     "role": "fotografie modelu (3/4)",
+     "file": "data/mos-modely/364-1_pechotni-srub-op-s-10-na-krizovatce.jpg",
+     "url": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/364-1_pechotni-srub-op-s-10-na-krizovatce.jpg?6b0096d0",
+     "view": "model-foto"
+    },
+    {
+     "role": "fotografie modelu (3/4)",
+     "file": "data/mos-modely/364-4_pechotni-srub-op-s-10-na-krizovatce.jpg",
+     "url": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/364-4_pechotni-srub-op-s-10-na-krizovatce.jpg?6b0096d0",
+     "view": "model-foto"
+    },
+    {
+     "role": "fotografie modelu (3/4)",
+     "file": "data/mos-modely/364-5_pechotni-srub-op-s-10-na-krizovatce.jpg",
+     "url": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/364-5_pechotni-srub-op-s-10-na-krizovatce.jpg?6b0096d0",
+     "view": "model-foto"
+    },
+    {
+     "role": "plán z vrchu (ortografický)",
+     "file": "data/mos-modely/364_pechotni-srub-op-s-10-na-krizovatce.png",
+     "url": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/364_pechotni-srub-op-s-10-na-krizovatce.png?6b0096d0",
+     "view": "top"
+    }
+   ]
+  },
+  {
+   "key": "to|op-s-36a-dvojak-horni-1-72",
+   "objekt": " Op-S 36a Dvoják horní 1/72",
+   "typ": "to",
+   "source": {
+    "shop": "https://www.modely-opevneni.cz/",
+    "kategorie": "https://www.modely-opevneni.cz/tezke-opevneni/",
+    "page": "https://www.modely-opevneni.cz/op-s-36a-dvojak-horni-1-72/"
+   },
+   "photos": [
+    {
+     "role": "fotografie modelu (3/4)",
+     "file": "data/mos-modely/354_e77350f0-f9e1-4f9e-8ad2-b9decd291e56.jpg",
+     "url": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/354_e77350f0-f9e1-4f9e-8ad2-b9decd291e56.jpg?6b0096d0",
+     "view": "model-foto"
+    },
+    {
+     "role": "plán z vrchu (ortografický)",
+     "file": "data/mos-modely/354_op36a.png",
+     "url": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/354_op36a.png?6b0096d0",
+     "view": "top"
+    }
+   ]
+  },
+  {
+   "key": "to|r-s-54-na-potoku",
+   "objekt": " R-S 54 Na potoku",
+   "typ": "to",
+   "source": {
+    "shop": "https://www.modely-opevneni.cz/",
+    "kategorie": "https://www.modely-opevneni.cz/tezke-opevneni/",
+    "page": "https://www.modely-opevneni.cz/r-s-54-na-potoku/"
+   },
+   "photos": [
+    {
+     "role": "plán z vrchu (ortografický)",
+     "file": "data/mos-modely/116_r54.png",
+     "url": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/116_r54.png?6b0096d0",
+     "view": "top"
+    }
+   ]
+  },
+  {
+   "key": "to|r-s-56-na-krizovatce",
+   "objekt": " R-S 56 Na křižovatce",
+   "typ": "to",
+   "source": {
+    "shop": "https://www.modely-opevneni.cz/",
+    "kategorie": "https://www.modely-opevneni.cz/tezke-opevneni/",
+    "page": "https://www.modely-opevneni.cz/r-s-56-na-krizovatce/"
+   },
+   "photos": [
+    {
+     "role": "fotografie modelu (3/4)",
+     "file": "data/mos-modely/50-1_467472734-458288983952508-3715088914892657111-n.jpg",
+     "url": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/50-1_467472734-458288983952508-3715088914892657111-n.jpg?6b0096d0",
+     "view": "model-foto"
+    },
+    {
+     "role": "fotografie modelu (3/4)",
+     "file": "data/mos-modely/50-2_467473311-779461107670717-5669456833479452260-n.jpg",
+     "url": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/50-2_467473311-779461107670717-5669456833479452260-n.jpg?6b0096d0",
+     "view": "model-foto"
+    },
+    {
+     "role": "fotografie modelu (3/4)",
+     "file": "data/mos-modely/50-3_462562434-1010819990850888-1877129280439204114-n.jpg",
+     "url": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/50-3_462562434-1010819990850888-1877129280439204114-n.jpg?6b0096d0",
+     "view": "model-foto"
+    },
+    {
+     "role": "fotografie modelu (3/4)",
+     "file": "data/mos-modely/50-4_462586161-599408372430117-6334832089976348384-n.jpg",
+     "url": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/50-4_462586161-599408372430117-6334832089976348384-n.jpg?6b0096d0",
+     "view": "model-foto"
+    },
+    {
+     "role": "fotografie modelu (3/4)",
+     "file": "data/mos-modely/50-5_462551620-554061603932177-3613601835827518254-n.jpg",
+     "url": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/50-5_462551620-554061603932177-3613601835827518254-n.jpg?6b0096d0",
+     "view": "model-foto"
+    },
+    {
+     "role": "fotografie modelu (3/4)",
+     "file": "data/mos-modely/50_462584811-621440266874737-8514554828801230982-n.jpg",
+     "url": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/50_462584811-621440266874737-8514554828801230982-n.jpg?6b0096d0",
+     "view": "model-foto"
+    },
+    {
+     "role": "plán z vrchu (ortografický)",
+     "file": "data/mos-modely/50_r56.png",
+     "url": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/50_r56.png?6b0096d0",
+     "view": "top"
+    }
+   ]
+  },
+  {
+   "key": "to|r-s-57-u-studanky",
+   "objekt": " R-S 57 U studánky",
+   "typ": "to",
+   "source": {
+    "shop": "https://www.modely-opevneni.cz/",
+    "kategorie": "https://www.modely-opevneni.cz/tezke-opevneni/",
+    "page": "https://www.modely-opevneni.cz/r-s-57-u-studanky/"
+   },
+   "photos": [
+    {
+     "role": "fotografie modelu (3/4)",
+     "file": "data/mos-modely/122-1_445887518-387807463679783-5677886604960371722-n.jpg",
+     "url": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/122-1_445887518-387807463679783-5677886604960371722-n.jpg?6b0096d0",
+     "view": "model-foto"
+    },
+    {
+     "role": "fotografie modelu (3/4)",
+     "file": "data/mos-modely/122-2_441206823-974299807486933-1139075675704396129-n.jpg",
+     "url": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/122-2_441206823-974299807486933-1139075675704396129-n.jpg?6b0096d0",
+     "view": "model-foto"
+    },
+    {
+     "role": "fotografie modelu (3/4)",
+     "file": "data/mos-modely/122-3_447721172-428763203254023-1353779450900743858-n.jpg",
+     "url": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/122-3_447721172-428763203254023-1353779450900743858-n.jpg?6b0096d0",
+     "view": "model-foto"
+    },
+    {
+     "role": "fotografie modelu (3/4)",
+     "file": "data/mos-modely/122-4_447870456-1189645948870833-927241955708934140-n.jpg",
+     "url": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/122-4_447870456-1189645948870833-927241955708934140-n.jpg?6b0096d0",
+     "view": "model-foto"
+    },
+    {
+     "role": "fotografie modelu (3/4)",
+     "file": "data/mos-modely/122_446005444-3663513700556166-4399992511069301151-n.jpg",
+     "url": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/122_446005444-3663513700556166-4399992511069301151-n.jpg?6b0096d0",
+     "view": "model-foto"
+    },
+    {
+     "role": "plán z vrchu (ortografický)",
+     "file": "data/mos-modely/122_snimek-obrazovky-2025-02-21-212633.png",
+     "url": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/122_snimek-obrazovky-2025-02-21-212633.png?6b0096d0",
+     "view": "top"
+    }
+   ]
+  },
+  {
+   "key": "to|r-s-71-vysoka",
+   "objekt": " R-S 71 Vysoká",
+   "typ": "to",
+   "source": {
+    "shop": "https://www.modely-opevneni.cz/",
+    "kategorie": "https://www.modely-opevneni.cz/tezke-opevneni/",
+    "page": "https://www.modely-opevneni.cz/r-s-71-vysoka/"
+   },
+   "photos": [
+    {
+     "role": "fotografie modelu (3/4)",
+     "file": "data/mos-modely/134-1_model-bunkru-tezkeho-opevneni-r-s-71-vysoka-v-meritku-1-72-166666276.jpg",
+     "url": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/134-1_model-bunkru-tezkeho-opevneni-r-s-71-vysoka-v-meritku-1-72-166666276.jpg?6b0096d0",
+     "view": "model-foto"
+    },
+    {
+     "role": "fotografie modelu (3/4)",
+     "file": "data/mos-modely/134-2_model-bunkru-tezkeho-opevneni-r-s-71-vysoka-v-meritku-1-72-166666274.jpg",
+     "url": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/134-2_model-bunkru-tezkeho-opevneni-r-s-71-vysoka-v-meritku-1-72-166666274.jpg?6b0096d0",
+     "view": "model-foto"
+    },
+    {
+     "role": "fotografie modelu (3/4)",
+     "file": "data/mos-modely/134-3_model-bunkru-tezkeho-opevneni-r-s-71-vysoka-v-meritku-1-72-166666273.jpg",
+     "url": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/134-3_model-bunkru-tezkeho-opevneni-r-s-71-vysoka-v-meritku-1-72-166666273.jpg?6b0096d0",
+     "view": "model-foto"
+    },
+    {
+     "role": "fotografie modelu (3/4)",
+     "file": "data/mos-modely/134-4_2353f627-461e-45a0-9bca-267a518018a2.jpg",
+     "url": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/134-4_2353f627-461e-45a0-9bca-267a518018a2.jpg?6b0096d0",
+     "view": "model-foto"
+    },
+    {
+     "role": "fotografie modelu (3/4)",
+     "file": "data/mos-modely/134-5_3e50e50e-f501-4955-bbad-33c3358e3662.jpg",
+     "url": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/134-5_3e50e50e-f501-4955-bbad-33c3358e3662.jpg?6b0096d0",
+     "view": "model-foto"
+    },
+    {
+     "role": "fotografie modelu (3/4)",
+     "file": "data/mos-modely/134_model-bunkru-tezkeho-opevneni-r-s-71-vysoka-v-meritku-1-72-166666277.jpg",
+     "url": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/134_model-bunkru-tezkeho-opevneni-r-s-71-vysoka-v-meritku-1-72-166666277.jpg?6b0096d0",
+     "view": "model-foto"
+    },
+    {
+     "role": "plán z vrchu (ortografický)",
+     "file": "data/mos-modely/134_r71.png",
+     "url": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/134_r71.png?6b0096d0",
+     "view": "top"
+    }
+   ]
+  },
+  {
+   "key": "to|r-s-84-arnost",
+   "objekt": " R-S 84 Arnošt",
+   "typ": "to",
+   "source": {
+    "shop": "https://www.modely-opevneni.cz/",
+    "kategorie": "https://www.modely-opevneni.cz/tezke-opevneni/",
+    "page": "https://www.modely-opevneni.cz/r-s-84-arnost/"
+   },
+   "photos": [
+    {
+     "role": "fotografie modelu (3/4)",
+     "file": "data/mos-modely/149-1_410156535-6954068634714240-7592403738394711822-n.jpg",
+     "url": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/149-1_410156535-6954068634714240-7592403738394711822-n.jpg?6b0096d0",
+     "view": "model-foto"
+    },
+    {
+     "role": "fotografie modelu (3/4)",
+     "file": "data/mos-modely/149-2_410727807-1019740842447030-8470802661760368074-n.jpg",
+     "url": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/149-2_410727807-1019740842447030-8470802661760368074-n.jpg?6b0096d0",
+     "view": "model-foto"
+    },
+    {
+     "role": "fotografie modelu (3/4)",
+     "file": "data/mos-modely/149-3_409872639-908880307433750-7086929915762391719-n.jpg",
+     "url": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/149-3_409872639-908880307433750-7086929915762391719-n.jpg?6b0096d0",
+     "view": "model-foto"
+    },
+    {
+     "role": "fotografie modelu (3/4)",
+     "file": "data/mos-modely/149_368047703-1715621608848683-6398614581580532811-n.jpg",
+     "url": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/149_368047703-1715621608848683-6398614581580532811-n.jpg?6b0096d0",
+     "view": "model-foto"
+    },
+    {
+     "role": "plán z vrchu (ortografický)",
+     "file": "data/mos-modely/149_r84.png",
+     "url": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/149_r84.png?6b0096d0",
+     "view": "top"
+    }
+   ]
+  },
+  {
+   "key": "to|r-s-90-i-levy",
+   "objekt": " R-S 90/II Levý",
+   "typ": "to",
+   "source": {
+    "shop": "https://www.modely-opevneni.cz/",
+    "kategorie": "https://www.modely-opevneni.cz/tezke-opevneni/",
+    "page": "https://www.modely-opevneni.cz/r-s-90-i-levy/"
+   },
+   "photos": [
+    {
+     "role": "fotografie modelu (3/4)",
+     "file": "data/mos-modely/155-1_pechotni-srub-r-s-90-ii-pravy.jpg",
+     "url": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/155-1_pechotni-srub-r-s-90-ii-pravy.jpg?6b0096d0",
+     "view": "model-foto"
+    },
+    {
+     "role": "fotografie modelu (3/4)",
+     "file": "data/mos-modely/155-2_pechotni-srub-r-s-90-ii-pravy.jpg",
+     "url": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/155-2_pechotni-srub-r-s-90-ii-pravy.jpg?6b0096d0",
+     "view": "model-foto"
+    },
+    {
+     "role": "fotografie modelu (3/4)",
+     "file": "data/mos-modely/155-4_421606182-359847676991406-5210164966691521184-n.jpg",
+     "url": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/155-4_421606182-359847676991406-5210164966691521184-n.jpg?6b0096d0",
+     "view": "model-foto"
+    },
+    {
+     "role": "fotografie modelu (3/4)",
+     "file": "data/mos-modely/155_pechotni-srub-r-s-90-ii-pravy.jpg",
+     "url": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/155_pechotni-srub-r-s-90-ii-pravy.jpg?6b0096d0",
+     "view": "model-foto"
+    }
+   ]
+  },
+  {
+   "key": "to|t-pa-s-47",
+   "objekt": " T-Pa-S 47",
+   "typ": "to",
+   "source": {
+    "shop": "https://www.modely-opevneni.cz/",
+    "kategorie": "https://www.modely-opevneni.cz/tezke-opevneni/",
+    "page": "https://www.modely-opevneni.cz/t-pa-s-47/"
+   },
+   "photos": [
+    {
+     "role": "fotografie modelu (3/4)",
+     "file": "data/mos-modely/361-1_b5473c30-8aa7-4bb7-a225-2de2d7eac95d.jpg",
+     "url": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/361-1_b5473c30-8aa7-4bb7-a225-2de2d7eac95d.jpg?6b0096d0",
+     "view": "model-foto"
+    },
+    {
+     "role": "fotografie modelu (3/4)",
+     "file": "data/mos-modely/361-2_972772ed-7345-46fe-836a-18919b936910.jpg",
+     "url": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/361-2_972772ed-7345-46fe-836a-18919b936910.jpg?6b0096d0",
+     "view": "model-foto"
+    },
+    {
+     "role": "fotografie modelu (3/4)",
+     "file": "data/mos-modely/361-3_36cddaa2-4006-405b-8a98-edc276d9cb50.jpg",
+     "url": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/361-3_36cddaa2-4006-405b-8a98-edc276d9cb50.jpg?6b0096d0",
+     "view": "model-foto"
+    },
+    {
+     "role": "fotografie modelu (3/4)",
+     "file": "data/mos-modely/361-4_72256701-1f0e-40bf-9371-38bda42af534.jpg",
+     "url": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/361-4_72256701-1f0e-40bf-9371-38bda42af534.jpg?6b0096d0",
+     "view": "model-foto"
+    },
+    {
+     "role": "fotografie modelu (3/4)",
+     "file": "data/mos-modely/361-5_c0b64ee3-2f02-4775-8bf0-1a7995d99e61.jpg",
+     "url": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/361-5_c0b64ee3-2f02-4775-8bf0-1a7995d99e61.jpg?6b0096d0",
+     "view": "model-foto"
+    },
+    {
+     "role": "fotografie modelu (3/4)",
+     "file": "data/mos-modely/361_d4727c0c-9968-4b73-8c92-f11786c798d6.jpg",
+     "url": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/361_d4727c0c-9968-4b73-8c92-f11786c798d6.jpg?6b0096d0",
+     "view": "model-foto"
+    }
+   ]
+  },
+  {
+   "key": "to|t-s-19-turov",
+   "objekt": " T-S 19 Turov",
+   "typ": "to",
+   "source": {
+    "shop": "https://www.modely-opevneni.cz/",
+    "kategorie": "https://www.modely-opevneni.cz/tezke-opevneni/",
+    "page": "https://www.modely-opevneni.cz/t-s-19-turov/"
+   },
+   "photos": [
+    {
+     "role": "fotografie modelu (3/4)",
+     "file": "data/mos-modely/336-1_0e603856-eba3-4abe-b002-689e747da149.jpg",
+     "url": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/336-1_0e603856-eba3-4abe-b002-689e747da149.jpg?6b0096d0",
+     "view": "model-foto"
+    },
+    {
+     "role": "fotografie modelu (3/4)",
+     "file": "data/mos-modely/336-2_20b4bcf1-56bc-4095-8cf2-ec04264396db.jpg",
+     "url": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/336-2_20b4bcf1-56bc-4095-8cf2-ec04264396db.jpg?6b0096d0",
+     "view": "model-foto"
+    },
+    {
+     "role": "fotografie modelu (3/4)",
+     "file": "data/mos-modely/336-3_c8966093-25db-4e16-a4fe-3fb1b20304d6.jpg",
+     "url": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/336-3_c8966093-25db-4e16-a4fe-3fb1b20304d6.jpg?6b0096d0",
+     "view": "model-foto"
+    },
+    {
+     "role": "fotografie modelu (3/4)",
+     "file": "data/mos-modely/336-4_ad7603a3-4f09-4d17-9c5b-41359537abe7.jpg",
+     "url": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/336-4_ad7603a3-4f09-4d17-9c5b-41359537abe7.jpg?6b0096d0",
+     "view": "model-foto"
+    },
+    {
+     "role": "fotografie modelu (3/4)",
+     "file": "data/mos-modely/336-5_f112ea1b-d6ce-46dd-94ff-ce6acc2c53be.jpg",
+     "url": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/336-5_f112ea1b-d6ce-46dd-94ff-ce6acc2c53be.jpg?6b0096d0",
+     "view": "model-foto"
+    },
+    {
+     "role": "fotografie modelu (3/4)",
+     "file": "data/mos-modely/336-6_e53d3671-a02d-4a76-9592-80102883b269.jpg",
+     "url": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/336-6_e53d3671-a02d-4a76-9592-80102883b269.jpg?6b0096d0",
+     "view": "model-foto"
+    },
+    {
+     "role": "fotografie modelu (3/4)",
+     "file": "data/mos-modely/336_d334a5da-d48b-479f-bee9-d72107156945.jpg",
+     "url": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/336_d334a5da-d48b-479f-bee9-d72107156945.jpg?6b0096d0",
+     "view": "model-foto"
+    }
+   ]
+  },
+  {
+   "key": "to|t-s-19-turov-1-72",
+   "objekt": " T-S 19 Turov 1/72",
+   "typ": "to",
+   "source": {
+    "shop": "https://www.modely-opevneni.cz/",
+    "kategorie": "https://www.modely-opevneni.cz/tezke-opevneni/",
+    "page": "https://www.modely-opevneni.cz/t-s-19-turov-1-72/"
+   },
+   "photos": [
+    {
+     "role": "fotografie modelu (3/4)",
+     "file": "data/mos-modely/357_85b8913c-c28d-45e1-8ed9-7e9b2723ead1.jpg",
+     "url": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/357_85b8913c-c28d-45e1-8ed9-7e9b2723ead1.jpg?6b0096d0",
+     "view": "model-foto"
+    }
+   ]
+  },
+  {
+   "key": "to|t-s-59-u-brizy",
+   "objekt": " T-S 59 U břízy",
+   "typ": "to",
+   "source": {
+    "shop": "https://www.modely-opevneni.cz/",
+    "kategorie": "https://www.modely-opevneni.cz/tezke-opevneni/",
+    "page": "https://www.modely-opevneni.cz/t-s-59-u-brizy/"
+   },
+   "photos": [
+    {
+     "role": "fotografie modelu (3/4)",
+     "file": "data/mos-modely/342-1_deb2ac4b-6ec0-4357-8c3b-1ea4a74cc1bf.jpg",
+     "url": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/342-1_deb2ac4b-6ec0-4357-8c3b-1ea4a74cc1bf.jpg?6b0096d0",
+     "view": "model-foto"
+    },
+    {
+     "role": "fotografie modelu (3/4)",
+     "file": "data/mos-modely/342-2_b02ad233-d6a7-447f-b1fc-ba329fdd8492.jpg",
+     "url": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/342-2_b02ad233-d6a7-447f-b1fc-ba329fdd8492.jpg?6b0096d0",
+     "view": "model-foto"
+    },
+    {
+     "role": "fotografie modelu (3/4)",
+     "file": "data/mos-modely/342-3_095bc787-9cdd-4de0-abf0-09f5018b25c3.jpg",
+     "url": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/342-3_095bc787-9cdd-4de0-abf0-09f5018b25c3.jpg?6b0096d0",
+     "view": "model-foto"
+    },
+    {
+     "role": "fotografie modelu (3/4)",
+     "file": "data/mos-modely/342-4_5ffbd740-f317-4d0c-8206-1456c61d2862.jpg",
+     "url": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/342-4_5ffbd740-f317-4d0c-8206-1456c61d2862.jpg?6b0096d0",
+     "view": "model-foto"
+    },
+    {
+     "role": "fotografie modelu (3/4)",
+     "file": "data/mos-modely/342_9bc19c1d-7a1a-4fbe-a23b-0a2c7f170b8b.jpg",
+     "url": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/342_9bc19c1d-7a1a-4fbe-a23b-0a2c7f170b8b.jpg?6b0096d0",
+     "view": "model-foto"
+    }
+   ]
   }
  ],
  "zprava": [
@@ -1426,7 +2350,7 @@
   "Chybí: standardní lomené A-1xx (pokrytyjen atypicky), lomený pravý — pro ty zůstane [VUA] výkresy jako jediný pramen lomenosti"
  ],
  "aktualizace_20261212": {
-  "co": "stahují se modelové fotky typy A/C/D/E/B + LO vz.36 do data/mos-modely/ (71 souborů, necommitovat) + registr plánů z vrchu + study",
+  "co": "stahují se modelové fotky: LO vz.37 A/C/D/E/B + LO vz.36 + těžké opevnění (22 produktů, galerie celé) do data/mos-modely/ (181 souborů, necommitovat)",
   "fetched": "2026-12-12 10:40 CET",
   "images_dir": "data/mos-modely/",
   "plany_z_vrchu": {
@@ -1529,6 +2453,21 @@
   ],
   "pozor_typ_b": "MOS typ B: B1 (80/90/100: N/Z kromě 100Z) + B2 (80 N/Z, 90/100 jen N) — 100Z v eshopu chybí; top plány = shape reference vs data/typ-b.json (B-80/90/100).",
   "standard_typ_a_page": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-a-2/",
-  "atyp_typ_a_page": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-atypicky/"
+  "atyp_typ_a_page": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-atypicky/",
+  "plany_z_vrchu_tezke": {
+   "to|cvicny-objekt-s1-zarovice": "data/mos-modely/239_s1.png",
+   "to|k-ba-s-22a-krok": "data/mos-modely/65_k22a.png",
+   "to|k-ba-s-23-teta": "data/mos-modely/98_k23.png",
+   "to|k-s-53a-na-zebru": "data/mos-modely/113_k53a.png",
+   "to|k-s-53b-nad-rekou": "data/mos-modely/62_k53b.png",
+   "to|op-s-10-na-krizovatce": "data/mos-modely/364_pechotni-srub-op-s-10-na-krizovatce.png",
+   "to|op-s-36a-dvojak-horni-1-72": "data/mos-modely/354_op36a.png",
+   "to|r-s-54-na-potoku": "data/mos-modely/116_r54.png",
+   "to|r-s-56-na-krizovatce": "data/mos-modely/50_r56.png",
+   "to|r-s-57-u-studanky": "data/mos-modely/122_snimek-obrazovky-2025-02-21-212633.png",
+   "to|r-s-71-vysoka": "data/mos-modely/134_r71.png",
+   "to|r-s-84-arnost": "data/mos-modely/149_r84.png"
+  },
+  "pozor_tezke": "22 produktů pěchotních srubů (R-S-84 Arnošt! R-S-71/57/56/54/90-I, T-S-19 Turov + 1:72, T-S-59, T-PA-S-47, K-S 18/49/53a/53b, K-BA-S 22a/23, KO-S-1, OP-S-10/36a, N-S-82 hotový, cvičné EC + S1). R-S-84 Arnošt = tvrzový objekt; fotky/plány = shape reference pro TO vlákna (T-S 20 validace TODO, vnitřní ukázka docs/zdroje/to-vnitrni-ukazka/).ŽSV/ZS sety (ŽSV I-X, ŽS 21) = kategorie stránek s dalšími sruby — NEingestováno (mimo tezke-opevneni kategorii), doplnit dle potřeby."
  }
 }

@@ -72,6 +72,7 @@ FILES = [
 def main():
     os.makedirs(DEST, exist_ok=True)
     ok = 0
+    # 1) explicitní list LO rodiny (historická část, jen ověření existence)
     for name in FILES:
         path = os.path.join(DEST, name)
         if os.path.exists(path) and os.path.getsize(path) > 10_000:
@@ -86,7 +87,33 @@ def main():
             ok += 1
         except Exception as e:  # noqa: BLE001
             print(f'FAIL {name}: {e}')
-    print(f'done {ok}/{len(FILES)} -> {os.path.abspath(DEST)}')
+
+    # 2) registry-driven: vše z data/mos-modely-opevneni.json (photos[] každého itemu)
+    import json as _json
+    db_path = os.path.join(os.path.dirname(__file__), '..', 'data', 'mos-modely-opevneni.json')
+    with open(db_path, encoding='utf-8') as f:
+        db = _json.load(f)
+    urls = set()
+    for it in db['items']:
+        for ph in it.get('photos', []):
+            u = ph.get('url') or ph.get('img')
+            if u:
+                urls.add((u.replace('&amp;', '&'), ph['file']))
+    for u, rel in sorted(urls):
+        dest = os.path.join(os.path.dirname(__file__), '..', 'data', rel)
+        os.makedirs(os.path.dirname(dest), exist_ok=True)
+        if os.path.exists(dest) and os.path.getsize(dest) > 10_000:
+            ok += 1
+            continue
+        try:
+            req = urllib.request.Request(u, headers=UA)
+            data = urllib.request.urlopen(req, timeout=45).read()
+            with open(dest, 'wb') as f:
+                f.write(data)
+            ok += 1
+        except Exception as e:  # noqa: BLE001
+            print(f'FAIL {rel}: {e}')
+    print(f'done {ok} souborů (explicitní + registry) -> {os.path.abspath(DEST)}')
 
 
 if __name__ == '__main__':
