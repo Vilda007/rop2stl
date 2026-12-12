@@ -16,11 +16,11 @@ import {
   LEGO_STUD_DIAM_DEFAULT, LEGO_SOCK_DIAM_DEFAULT, normalizeLegoFit,
   buildLegoPartTemplateMm, buildLegoCalibrationPlateMm, formatPartLabel, sortTypeKeys, legalizeModel,
   buildBrickPrintPlate, buildBrickPrintPlates, buildBrickLayerMesh, buildLegalizeZip,
-} from './mesh/legalize.js?v=202612120040';
+} from './mesh/legalize.js?v=202612122300';
 import {
   sliceModelIntoLegoPieces, buildSlicedPrintPlate, buildSlicedPrintPlates,
   buildSlicedLayerMesh, buildSlicedZip,
-} from './mesh/legalize-slice.js?v=202612120040';
+} from './mesh/legalize-slice.js?v=202612122300';
 
 const STORAGE_KEY = 'rop2stl_custom_objects_v1';
 
@@ -485,7 +485,11 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
   });
   let legalizeStudDiamMm = initFit.studDiamMm;
   let legalizeSockDiamMm = initFit.sockDiamMm;
-  const getLegalizeFit = () => ({ studDiamMm: legalizeStudDiamMm, sockDiamMm: legalizeSockDiamMm });
+  // Volba "Study na střeše" (Vilda 12.12.2026) — vždy startuje vypnutá (žádný localStorage restore).
+  const legoRoofStudsInit = qp.get('legstudy') === '1';
+  let legoRoofStuds = legoRoofStudsInit;
+  const legoRoofStudsChk = document.getElementById('leg-roof-studs');
+  const getLegalizeFit = () => ({ studDiamMm: legalizeStudDiamMm, sockDiamMm: legalizeSockDiamMm, roofStuds: !!legoRoofStuds });
   const legoBrickGeomCache = new Map();
   const legalizeGroup = new THREE.Group();
 
@@ -1751,6 +1755,7 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
     if (legStudVal)    legStudVal.textContent = fCz(legalizeStudDiamMm);
     if (legSockSlider) legSockSlider.value = legalizeSockDiamMm.toFixed(2);
     if (legSockVal)    legSockVal.textContent = fCz(legalizeSockDiamMm);
+    if (legoRoofStudsChk) legoRoofStudsChk.checked = !!legoRoofStuds;
     if (legTolHint) {
       const diff = +(legalizeSockDiamMm - legalizeStudDiamMm).toFixed(2);
       const sign = diff >= 0 ? '+' : '−';
@@ -1807,6 +1812,13 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
   if (legSockSlider) {
     legSockSlider.addEventListener('input',  () => applyLegoTolChange(true));
     legSockSlider.addEventListener('change', () => applyLegoTolChange(false));
+  }
+  if (legoRoofStudsChk) {
+    legoRoofStudsChk.checked = legoRoofStudsInit;
+    legoRoofStudsChk.addEventListener('change', () => {
+      legoRoofStuds = legoRoofStudsChk.checked;
+      rebuildLegalizeSceneAndUI();
+    });
   }
   if (legTolReset) {
     legTolReset.onclick = () => {
