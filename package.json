@@ -5,6 +5,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "qa": "node tools/qa-a180.mjs"
+    "qa": "node tools/qa-a180.mjs",
+    "qa-viewer": "node tools/qa-viewer.mjs",
+    "qa-viewer-live": "node tools/qa-viewer.mjs --live"
   }
 }
