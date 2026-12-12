@@ -19,7 +19,7 @@ import {
   addRoofGrassCap, periscopeCutouts, computeRoofLegoStuds, addKorpusTopRimWithJoints, addRoofBottomWithJoints,
   addPeriscopesGeneric, addGunTableAndMG, addSoldier1938, addGenericBottomStamp,
   fmtM, fmtDual, ptsToPath, svgDefs, dimLineH, dimLineV,
-} from '../mesh/lo-shared.js?v=202612120001';
+} from '../mesh/lo-shared.js?v=202612122315';
 
 export const LO37_C_SWITCHERS = [
   {

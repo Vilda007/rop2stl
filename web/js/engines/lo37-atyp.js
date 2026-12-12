@@ -27,7 +27,7 @@ import {
   addPeriscopesGeneric, addGunTableAndMG, addSoldier1938, addGenericBottomStamp,
   computeDoorHingeMetrics, addRobustDoorHingeMount, buildGenericArticulatedDoors,
   fmtM, fmtDual, ptsToPath, svgDefs, dimLineH, dimLineV,
-} from '../mesh/lo-shared.js?v=202612120001';
+} from '../mesh/lo-shared.js?v=202612122315';
 import { addWallWithMultiOpenings } from './to-srub.js?v=202612120001';
 
 export const LO37_ATYP_SWITCHERS = [
