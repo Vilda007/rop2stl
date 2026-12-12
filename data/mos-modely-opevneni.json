@@ -1,6 +1,6 @@
 {
  "id": "mos-modely-opevneni",
- "label": "[MOS] Modely opevnění.cz — 3D tištěné modely LO vz. 37 typ A + C + D + LO vz. 36",
+ "label": "[MOS] Modely opevnění.cz — 3D tištěné modely LO vz. 37 typ A + C + D + E + LO vz. 36",
  "role": "reference tvaru (ne primární rozměrový pramen — modely, ne výkresy)",
  "source": {
   "page": "https://www.modely-opevneni.cz/interaktivni-pruvodce-byberem/",
@@ -1172,6 +1172,72 @@
      "view": "top"
     }
    ]
+  },
+  {
+   "key": "e|E1|N",
+   "objekt": "LO vz. 37 typ E1",
+   "typ": "e",
+   "source": {
+    "shop": "https://www.modely-opevneni.cz/",
+    "pruvodce": "https://www.modely-opevneni.cz/interaktivni-pruvodce-byberem/",
+    "page": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-e/"
+   },
+   "photos": [
+    {
+     "role": "plán z vrchu (ortografický)",
+     "file": "mos-modely/89-1_e1n.png",
+     "url": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/89-1_e1n.png",
+     "view": "top"
+    },
+    {
+     "role": "fotografie modelu (3/4)",
+     "file": "mos-modely/89-1_model-bunkru-lehkeho-opevneni-vz37-typ-e1n-1-72-ropik-149376240.jpg",
+     "url": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/89-1_model-bunkru-lehkeho-opevneni-vz37-typ-e1n-1-72-ropik-149376240.jpg",
+     "view": "model-foto"
+    }
+   ]
+  },
+  {
+   "key": "e|E1|Z",
+   "objekt": "LO vz. 37 typ E1 zesílený",
+   "typ": "e",
+   "source": {
+    "shop": "https://www.modely-opevneni.cz/",
+    "pruvodce": "https://www.modely-opevneni.cz/interaktivni-pruvodce-byberem/",
+    "page": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-e/"
+   },
+   "photos": [
+    {
+     "role": "plán z vrchu (ortografický)",
+     "file": "mos-modely/89-3_lehky-objekt-vzor-37-typ-e--meritko-1-43--odolnost-zesileny--e-e1.png",
+     "url": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/89-3_lehky-objekt-vzor-37-typ-e--meritko-1-43--odolnost-zesileny--e-e1.png",
+     "view": "top"
+    }
+   ]
+  },
+  {
+   "key": "e|E2|Z",
+   "objekt": "LO vz. 37 typ E2 zesílený",
+   "typ": "e",
+   "source": {
+    "shop": "https://www.modely-opevneni.cz/",
+    "pruvodce": "https://www.modely-opevneni.cz/interaktivni-pruvodce-byberem/",
+    "page": "https://www.modely-opevneni.cz/lehky-objekt-vzor-37-typ-e/"
+   },
+   "photos": [
+    {
+     "role": "plán z vrchu (ortografický)",
+     "file": "mos-modely/89_lehky-objekt-vzor-37-typ-e--meritko-1-43--odolnost-zesileny--e-e2.png",
+     "url": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/89_lehky-objekt-vzor-37-typ-e--meritko-1-43--odolnost-zesileny--e-e2.png",
+     "view": "top"
+    },
+    {
+     "role": "plán z vrchu (ortografický)",
+     "file": "mos-modely/89-2_lehky-objekt-vzor-37-typ-e--meritko-1-48--odolnost-zesileny--e-e2.png",
+     "url": "https://cdn.myshoptet.com/usr/www.modely-opevneni.cz/user/shop/orig/89-2_lehky-objekt-vzor-37-typ-e--meritko-1-48--odolnost-zesileny--e-e2.png",
+     "view": "top"
+    }
+   ]
   }
  ],
  "zprava": [
@@ -1180,7 +1246,7 @@
   "Chybí: standardní lomené A-1xx (pokrytyjen atypicky), lomený pravý — pro ty zůstane [VUA] výkresy jako jediný pramen lomenosti"
  ],
  "aktualizace_20261212": {
-  "co": "stahují se modelové fotky typ A + C + D + LO vz.36 do data/mos-modely/ (52 souborů, necommitovat) + registr plánů z vrchu + study",
+  "co": "stahují se modelové fotky typ A + C + D + E + LO vz.36 do data/mos-modely/ (59 souborů, necommitovat) + registr plánů z vrchu + study",
   "fetched": "2026-12-12 10:40 CET",
   "images_dir": "data/mos-modely/",
   "plany_z_vrchu": {
@@ -1195,7 +1261,11 @@
    "LO vz.37 typ D1 N": "86-3_lehky-objekt-vzor-37-typ-d--meritko-1-43--odolnost-normalni--d-d-1.png",
    "LO vz.37 typ D1 Z": "86-1_lehky-objekt-vzor-37-typ-d--meritko-1-43--odolnost-zesileny--d-d-1.png",
    "LO vz.37 typ D2 N": "86-2_lehky-objekt-vzor-37-typ-d--meritko-1-43--odolnost-normalni--d-d-2.png",
-   "LO vz.37 typ D2 Z": "86_lehky-objekt-vzor-37-typ-d--meritko-1-43--odolnost-zesileny--d-d-2.png"
+   "LO vz.37 typ D2 Z": "86_lehky-objekt-vzor-37-typ-d--meritko-1-43--odolnost-zesileny--d-d-2.png",
+   "LO vz.37 typ E1 N": "89-1_e1n.png",
+   "LO vz.37 typ E1 Z": "89-3_lehky-objekt-vzor-37-typ-e--meritko-1-43--odolnost-zesileny--e-e1.png",
+   "LO vz.37 typ E2 Z (43)": "89_lehky-objekt-vzor-37-typ-e--meritko-1-43--odolnost-zesileny--e-e2.png",
+   "LO vz.37 typ E2 Z (48)": "89-2_lehky-objekt-vzor-37-typ-e--meritko-1-48--odolnost-zesileny--e-e2.png"
   },
   "foto_modely_atyp": {
    "atyp|A-120Z lomený vlevo": [
@@ -1256,6 +1326,12 @@
    "86-1_model-bunkru-lehkeho-opevneni-vz37-typ-d1n-1-72-ropik-149375446.jpg",
    "86_model-bunkru-lehkeho-opevneni-vz37-typ-d1n-1-72-ropik-149375447.jpg"
   ],
-  "pozor_typ_d": "typ D D1/D2 modely z MOS = shape reference pro ZÁVAZNOU diagnózu (10fd0cb: náš D má střílnu čelní, má být BOČNÍ ~90° + ucho) — top plány D1/D2 ukazují ucho; použít pro implementaci lo37-d.js po pokynu Vildy"
+  "pozor_typ_d": "typ D D1/D2 modely z MOS = shape reference pro ZÁVAZNOU diagnózu (10fd0cb: náš D má střílnu čelní, má být BOČNÍ ~90° + ucho) — top plány D1/D2 ukazují ucho; použít pro implementaci lo37-d.js po pokynu Vildy",
+  "foto_modely_typ_e": [
+   "89-1_model-bunkru-lehkeho-opevneni-vz37-typ-e1n-1-72-ropik-149376240.jpg",
+   "89-2_model-bunkru-lehkeho-opevneni-vz37-typ-e1n-1-72-ropik-149376237.jpg",
+   "89_model-bunkru-lehkeho-opevneni-vz37-typ-e1n-1-72-ropik-149376239.jpg"
+  ],
+  "pozor_typ_e": "MOS má jen E1 N/Z + E2 Z (E2 N chybí); top plány E = shape reference pro typ E v katalogu (data/typ-e.json, VUA 587-04/05 = kartony E/Ez)"
  }
 }
