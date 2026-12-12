@@ -1678,6 +1678,8 @@ export function sliceModelIntoLegoPieces(spec, parts, fitOpts = {}) {
     for (const p of pieces) {
       if (p.iz !== topIz) continue;
       if (p.bbox.maxZ < roofTopZ - 0.6) continue; // jen díly s topem na hlavní střešní rovině
+      // Periskopy/věže sahající nad střešní rovinu nenechat amputovat carve-rovinou:
+      if (p.bbox.maxZ > roofTopZ + 0.5) continue;
       const sub = roofTopPts.filter(([gx, gy]) =>
         gx > p.bbox.minX + 2.5 && gx < p.bbox.maxX - 2.5 && gy > p.bbox.minY + 2.5 && gy < p.bbox.maxY - 2.5
       );
@@ -1707,6 +1709,9 @@ export function sliceModelIntoLegoPieces(spec, parts, fitOpts = {}) {
     // Add matching studs on top of top-layer concrete pieces where grass sits
     for (const p of pieces) {
       if (p.iz !== layers.length - 1) continue;
+      // Periskopy a jiné trubky prorážejí trávu nahoru (qa R7): díly, které sahají nad
+      // spodní rovinu trávy, NIKDY necarve pod trávou (amputovalo by to jejich horní část).
+      if (p.bbox.maxZ > grassShell.bb.minZ + 0.5) continue;
       const subG = grassSeamPts.filter(([gx, gy]) =>
         gx > p.bbox.minX + 2.5 && gx < p.bbox.maxX - 2.5 && gy > p.bbox.minY + 2.5 && gy < p.bbox.maxY - 2.5
       );
@@ -1728,7 +1733,7 @@ export function sliceModelIntoLegoPieces(spec, parts, fitOpts = {}) {
         const sub = roofTopPts.filter(([gx, gy]) =>
           gx > blk.bb.minX + 2.5 && gx < blk.bb.maxX - 2.5 && gy > blk.bb.minY + 2.5 && gy < blk.bb.maxY - 2.5
         );
-        if (sub.length) {
+        if (sub.length && blk.bb.maxZ <= roofTopZ + 0.5) {
           const resG2 = clipMeshByPlane(blk.mb, 2, roofTopZ, false, { mode: 'studs', candidatePts: sub, studR: fit.studR, sockR: fit.sockR });
           if (resG2.studCount > 0 && resG2.mesh.verifyManifold().watertight) {
             blk.mb = resG2.mesh;
