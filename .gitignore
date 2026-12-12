@@ -32,3 +32,6 @@ web/api/*.lock
 
 # Foto/modely z modely-opevneni.cz (autorská fotka eshopu) — jen index JSON v repu; obrázky stahuje tools/mos-fetch.py lokálně
 data/mos-modely/
+
+data/printables-modely/
+data/printables-modely-raw/
