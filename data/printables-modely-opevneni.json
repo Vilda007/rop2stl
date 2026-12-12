@@ -6,7 +6,7 @@
     "ingest_method": "web-search index enumeration (site:printables.com) — direct access BLOCKED (Cloudflare WAF: curl + managed browser i web_fetch = 403 'Attention Required'); cesty na další ingest: Wayback Machine per-model page, media.printables.com (bez CF, nástupní body neznámé bez page dat), search index snippets",
     "note": "Poznámky [?] = z search-snippetů, ověřit při detailním per-model ingestu. Typy: rop-lo (lehké ŘOP vz.36/37), rop-t (těžké opevnění), rop-atyp (atypické), rop-tvrz (dělostřelecká tvrz), rop-unbuilt (nerealizované projekty!), rop-scan (fotogrammetrický scan reálného objektu — nejvýhodnější pro mřížky/rozměry), vz36 (řopík starý model), terrain (gaming, spíš inspirace detailem), education (výukový projekt).",
     "detail_ingest": "2026-12-12 — CDP crawl přes Vildův Chromium (port 9222, přihlášen): 36/36 detailů (title/author/licence/photos), 35/36 \"All files\" zip staženo lokálně do data/printables-modely/ (12266 scan 581 MB stažen zvlášť; viz _meta.downloads). STL/fotky NEPUSHOVAT (gitignored), jen lokální analýza; autoři citovat.",
-    "downloads": "data/printables-modely/<id>/all-files.zip (35 zipů, 233 MB) + /tmp/one12266 → 12266",
+    "downloads": "data/printables-modely/<id>/ (43 zippů + 2 gapy ručně od Vildy 13.13): 12266 (texturedmesh.3mf 546 MB, ropik_repaired.stl 100 MB, base STL + gcode), 1620423 (dragon-tooth* + modular-base). Celkem ~1,1 GB lokální analýza.",
     "round2": "2026-12-12 — druhá vlna: search ingest (Maginot/Atlantický val/Westwall/ostatní). 16 modelů z 87 search hitů (keyword filtr). Maginot na Printables ~neexistuje (jen sci-fi USCSS Maginot); Atlantic Wall: normandy gun emplacement; Westwall: dragon teeth historically."
   },
   "items": [
@@ -22,7 +22,7 @@
       "license": "http://creativecommons.org/licenses/by-nd/4.0/",
       "photos_count": 20,
       "detail_collected": "2026-12-12T11:36:44.887Z",
-      "downloaded": false,
+      "downloaded": true,
       "printables_id": "12266"
     },
     {
@@ -732,7 +732,7 @@
       "license": "http://creativecommons.org/licenses/by-nc-sa/4.0/",
       "photos_count": 20,
       "detail_verified": true,
-      "downloaded": false,
+      "downloaded": true,
       "url": "https://www.printables.com/model/1620423-siegfried-line-dragons-teeth-westwall-historically",
       "collected": "2026-12-12",
       "note": "druhá vlna (Maginot/Atlantický val/Westwall/ostatní) — search ingest"
