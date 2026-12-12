@@ -6,12 +6,13 @@
 //   - Genuine LEGO Plates (3.2 mm = 1 plate):  1×1..1×8, 2×2..2×8, 4×4, 4×6.
 //   - Genuine LEGO 45° Roof Slopes (9.6 mm, 2 studs deep, top studs on ridge): 1×2..4×2 (4 orientations).
 //   - Genuine LEGO Low Slopes (6.4 mm = 2 plates, 1 stud deep): 1×1..1×4 (4 orientations).
-//   - Standard LEGO connections: stud Ø 4.80 × 1.75 mm, blind socket Ø 5.12 × 2.10 mm (1.95 mm on low slopes).
+//   - Standard LEGO connections: stud Ø 5.00 × 1.75 mm, blind socket Ø 5.20 × 2.10 mm (1.95 mm on low slopes).
+//     (defaults, LEGA 12.12.2026; adjustable 4.5–5.5 mm via Legalize panel sliders + 🧪 calibration kit!)
 //   - Automatic Z=0 print-plate shelf packer + zero-dependency pure-JS ZIP archive builder (plates + parts + layers + BOM).
 
-import { MeshBuilder, ensureCCW, ensureCW } from '../geometry/polygon-ops.js?v=202612120001';
-import { addBottomCapWithStamp } from '../geometry/bottom-stamp.js?v=202612120001';
-import { meshToBinarySTL } from './stl-exporter.js?v=202612120001';
+import { MeshBuilder, ensureCCW, ensureCW } from '../geometry/polygon-ops.js?v=202612120040';
+import { addBottomCapWithStamp } from '../geometry/bottom-stamp.js?v=202612120040';
+import { meshToBinarySTL } from './stl-exporter.js?v=202612120040';
 
 export const LEGO_BRICK_PITCH       = 8.0;   // mm per stud (exact LEGO standard)
 export const LEGO_PLATE_H           = 3.2;   // mm per 1 LEGO plate (1/3 brick)
@@ -19,10 +20,10 @@ export const LEGO_SLOPE2_H          = 6.4;   // mm per 2-plate low/cheese slope 
 export const LEGO_BRICK_H           = 9.6;   // mm per 1 full LEGO brick (3 plates)
 export const LEGO_BRICK_INSET       = 0.10;  // mm per side (0.20 mm total gap between adjacent pieces)
 export const LEGO_STUD_DIAM_MIN     = 4.50;  // mm minimum shrinkage-compensated stud / anti-stud diameter
-export const LEGO_STUD_DIAM_MAX     = 5.00;  // mm maximum shrinkage-compensated stud / anti-stud diameter
+export const LEGO_STUD_DIAM_MAX     = 5.50;  // mm maximum shrinkage-compensated stud / anti-stud diameter
 export const LEGO_STUD_DIAM_STEP    = 0.05;  // mm slider step
-export const LEGO_STUD_DIAM_DEFAULT = 4.80;  // mm default top stud diameter (exact LEGO standard)
-export const LEGO_SOCK_DIAM_DEFAULT = 4.90;  // mm default bottom anti-stud (socket) diameter (+0.10 mm clearance)
+export const LEGO_STUD_DIAM_DEFAULT = 5.00;  // mm default top stud diameter (LEGA samec, Vilda 12.12.2026)
+export const LEGO_SOCK_DIAM_DEFAULT = 5.20;  // mm default bottom anti-stud (socket) diameter (LEGA samice, +0.20 mm clearance)
 export const LEGO_STUD_R            = LEGO_STUD_DIAM_DEFAULT / 2; // 2.40 mm
 export const LEGO_STUD_H            = 1.75;  // mm top stud height
 export const LEGO_SOCK_R            = LEGO_SOCK_DIAM_DEFAULT / 2; // 2.45 mm
@@ -30,7 +31,7 @@ export const LEGO_SOCK_H            = 2.10;  // mm bottom socket depth on bricks
 export const LEGO_SLOPE_SOCK_H      = 1.95;  // mm bottom socket depth on 6.4 mm low slopes (>= 1.17 mm solid roof)
 export const LEGO_SLOPE_TOE         = 2.40;  // mm vertical front toe lip on slopes
 export const LEGO_STUD_SEGS         = 12;
-export const LEGO_CALIB_DIAMS       = [4.5, 4.6, 4.7, 4.8, 4.9, 5.0];
+export const LEGO_CALIB_DIAMS       = [4.5, 4.6, 4.7, 4.8, 4.9, 5.0, 5.1, 5.2, 5.3, 5.4, 5.5];
 
 export function normalizeLegoFit(opts = {}) {
   const clampStep = (v, def) => {
@@ -404,9 +405,9 @@ export function buildLegoCalibrationTileMm(kind, diamMm) {
 }
 
 /**
- * Build the complete 12-piece LEGO shrinkage calibration print plate (Z = 0, 100% watertight):
- *   - Row 1 (y = 0):    6× 2×2 stud tiles (Ø 4.5..5.0 mm, 1.5 mm base + 1.7 mm studs = 3.2 mm), bottom-labeled "4,5".."5,0"
- *   - Row 2 (y = 21mm): 6× 2×2 anti-stud tiles (Ø 4.5..5.0 mm holes UP, height 3.2 mm), bottom-labeled "4,5".."5,0"
+ * Build the complete 22-piece LEGO shrinkage calibration print plate (Z = 0, 100% watertight):
+ *   - Row 1 (y = 0):    11× 2×2 stud tiles (Ø 4.5..5.5 mm, 1.5 mm base + 1.7 mm studs = 3.2 mm), bottom-labeled "4,5".."5,5"
+ *   - Row 2 (y = 21mm): 11× 2×2 anti-stud tiles (Ø 4.5..5.5 mm holes UP, height 3.2 mm), bottom-labeled "4,5".."5,5"
  */
 export function buildLegoCalibrationPlateMm(diameters = LEGO_CALIB_DIAMS) {
   const mb = new MeshBuilder(1e-4);
