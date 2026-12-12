@@ -207,12 +207,12 @@ for (const [label, make] of testCases) {
   }
 }
 
-console.log('\n=== 5. SHRINKAGE COMPENSATION SLIDERS (4.50..5.00 mm) & CALIBRATION PLATE ===');
+console.log('\n=== 5. SHRINKAGE COMPENSATION SLIDERS (4.50..5.50 mm) & CALIBRATION PLATE ===');
 {
   const defFit = normalizeLegoFit({});
-  check(defFit.studDiamMm === 4.80 && defFit.sockDiamMm === 4.90, `default fit = 4.80 / 4.90 mm (got ${defFit.studDiamMm} / ${defFit.sockDiamMm})`);
-  const clamped = normalizeLegoFit({ studDiamMm: 4.12, sockDiamMm: 5.42 });
-  check(clamped.studDiamMm === 4.50 && clamped.sockDiamMm === 5.00, `clamping [4.50..5.00] OK (${clamped.studDiamMm} / ${clamped.sockDiamMm})`);
+  check(defFit.studDiamMm === 5.00 && defFit.sockDiamMm === 5.20, `default fit = 5.00 / 5.20 mm (got ${defFit.studDiamMm} / ${defFit.sockDiamMm})`);
+  const clamped = normalizeLegoFit({ studDiamMm: 4.12, sockDiamMm: 5.72 });
+  check(clamped.studDiamMm === 4.50 && clamped.sockDiamMm === 5.50, `clamping [4.50..5.50] OK (${clamped.studDiamMm} / ${clamped.sockDiamMm})`);
   const snapped = normalizeLegoFit({ studDiamMm: 4.73, sockDiamMm: 4.88 });
   check(snapped.studDiamMm === 4.75 && snapped.sockDiamMm === 4.90, `0.05 mm step snapping OK (${snapped.studDiamMm} / ${snapped.sockDiamMm})`);
 
@@ -227,7 +227,7 @@ console.log('\n=== 5. SHRINKAGE COMPENSATION SLIDERS (4.50..5.00 mm) & CALIBRATI
     }
     return +(maxR * 2).toFixed(2);
   };
-  for (const [stD, skD] of [[4.50, 4.65], [4.80, 4.90], [5.00, 4.50], [5.00, 5.00]]) {
+  for (const [stD, skD] of [[4.50, 4.65], [5.00, 5.20], [5.50, 4.50], [5.50, 5.50]]) {
     const bm = buildLegoBrickTemplateMm(2, 2, LEGO_BRICK_H, { studDiamMm: stD, sockDiamMm: skD });
     const bq = bm.verifyManifold();
     const gotStud = measureRingDiam(bm, 4.0, 4.0, LEGO_BRICK_H + LEGO_STUD_H);
@@ -243,7 +243,7 @@ console.log('\n=== 5. SHRINKAGE COMPENSATION SLIDERS (4.50..5.00 mm) & CALIBRATI
   // Verify Mode 2 exact slicer honors custom stud/anti-stud diameters and stays 100% watertight & supported!
   const sC180 = computeLO37AtypSpec({ atypType: 'C-180', scaleDenom: 48, mode: 'interior' });
   const bC180 = buildLO37AtypModel(sC180);
-  for (const [stD, skD] of [[4.60, 4.95], [5.00, 4.55]]) {
+  for (const [stD, skD] of [[4.60, 4.95], [5.00, 4.55], [5.30, 5.50]]) {
     const kitC = sliceModelIntoLegoPieces(sC180, bC180.parts, { studDiamMm: stD, sockDiamMm: skD });
     const allWt = kitC.pieces.every(p => p.qa.watertight);
     const allSup = kitC.pieces.every(p => p.iz === 0 || (p.botSockets >= 1 && p.components.every(c => c.botSockets >= 1)));
@@ -252,7 +252,7 @@ console.log('\n=== 5. SHRINKAGE COMPENSATION SLIDERS (4.50..5.00 mm) & CALIBRATI
     check(allWt && allSup && hasBomFit, `Mode 2 C-180 custom fit ${stD.toFixed(2)}/${skD.toFixed(2)} mm: watertight, 100% supported, BOM updated`);
   }
 
-  // Verify all 12 calibration tiles (6 stud + 6 anti-stud, 4.5..5.0 mm, height 3.2 mm, bottom negative text z=0.45 mm)
+  // Verify all calibration tiles (11 stud + 11 anti-stud, 4.5..5.5 mm, height 3.2 mm, bottom negative text z=0.45 mm)
   for (const d of LEGO_CALIB_DIAMS) {
     const mStud = buildLegoCalibrationTileMm('stud', d);
     const qStud = mStud.verifyManifold();
@@ -279,8 +279,8 @@ console.log('\n=== 5. SHRINKAGE COMPENSATION SLIDERS (4.50..5.00 mm) & CALIBRATI
   const cpq = calPlate.mesh.verifyManifold();
   const calStl = meshToBinarySTL(calPlate.mesh, 1.0);
   check(
-    cpq.watertight && calPlate.count === 12 && calPlate.heightMm === 3.2 && calStl.byteLength > 100000,
-    `Calibration plate (12 pcs, ${calPlate.widthMm}×${calPlate.depthMm}×${calPlate.heightMm} mm): watertight (bnd=0 nm=0) & valid STL (${(calStl.byteLength / 1024).toFixed(1)} KB)`
+    cpq.watertight && calPlate.count === LEGO_CALIB_DIAMS.length * 2 && calPlate.heightMm === 3.2 && calStl.byteLength > 100000,
+    `Calibration plate (${LEGO_CALIB_DIAMS.length * 2} pcs, ${calPlate.widthMm}×${calPlate.depthMm}×${calPlate.heightMm} mm): watertight (bnd=0 nm=0) & valid STL (${(calStl.byteLength / 1024).toFixed(1)} KB)`
   );
 }
 
