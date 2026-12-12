@@ -13,13 +13,14 @@ import { getEngine } from './engines/registry.js?v=202612120025';
 import { meshToBinarySTL, triggerDownload } from './mesh/stl-exporter.js?v=202612120001';
 import {
   isLegalizeScaleAllowed, LEGO_PALETTE, LEGO_PLATE_H,
-  buildLegoPartTemplateMm, formatPartLabel, sortTypeKeys, legalizeModel,
+  LEGO_STUD_DIAM_DEFAULT, LEGO_SOCK_DIAM_DEFAULT, normalizeLegoFit,
+  buildLegoPartTemplateMm, buildLegoCalibrationPlateMm, formatPartLabel, sortTypeKeys, legalizeModel,
   buildBrickPrintPlate, buildBrickPrintPlates, buildBrickLayerMesh, buildLegalizeZip,
-} from './mesh/legalize.js?v=202612120003';
+} from './mesh/legalize.js?v=202612120030';
 import {
   sliceModelIntoLegoPieces, buildSlicedPrintPlate, buildSlicedPrintPlates,
   buildSlicedLayerMesh, buildSlicedZip,
-} from './mesh/legalize-slice.js?v=202612120025';
+} from './mesh/legalize-slice.js?v=202612120030';
 
 const STORAGE_KEY = 'rop2stl_custom_objects_v1';
 
@@ -472,6 +473,22 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
   let legalizeLayerMax = 999;
   let legalizeExplodePct = qp.get('legalizuj') === '1' ? (Number(qp.get('explode')) || 0) : 0;
   let legalizeDistinctColors = true;
+  const loadSavedLegoDiam = (qpKey, lsKey, defVal) => {
+    const qv = qp.get(qpKey);
+    if (qv !== null && qv !== '') return Number(qv);
+    try {
+      const lv = window.localStorage.getItem(lsKey);
+      if (lv !== null && lv !== '') return Number(lv);
+    } catch (_) {}
+    return defVal;
+  };
+  const initFit = normalizeLegoFit({
+    studDiamMm: loadSavedLegoDiam('stud', 'rop2stl_lego_stud_mm', LEGO_STUD_DIAM_DEFAULT),
+    sockDiamMm: loadSavedLegoDiam('sock', 'rop2stl_lego_sock_mm', LEGO_SOCK_DIAM_DEFAULT),
+  });
+  let legalizeStudDiamMm = initFit.studDiamMm;
+  let legalizeSockDiamMm = initFit.sockDiamMm;
+  const getLegalizeFit = () => ({ studDiamMm: legalizeStudDiamMm, sockDiamMm: legalizeSockDiamMm });
   const legoBrickGeomCache = new Map();
   const legalizeGroup = new THREE.Group();
 
@@ -622,9 +639,9 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
   }
 
   function getSharedBrickGeom(b) {
-    const key = `${b.kind}_${b.sx}x${b.sy}_${b.dir || ''}`;
+    const key = `${b.kind}_${b.sx}x${b.sy}_${b.dir || ''}_${legalizeStudDiamMm.toFixed(2)}_${legalizeSockDiamMm.toFixed(2)}`;
     if (legoBrickGeomCache.has(key)) return legoBrickGeomCache.get(key);
-    const tpl = buildLegoPartTemplateMm(b.kind, b.sx, b.sy, b.dir);
+    const tpl = buildLegoPartTemplateMm(b.kind, b.sx, b.sy, b.dir, getLegalizeFit());
     const pos = tpl.toPositionArray(1.0);
     const geom = new THREE.BufferGeometry();
     geom.setAttribute('position', new THREE.BufferAttribute(pos, 3));
@@ -762,7 +779,8 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
 
     const { spec, parts } = currentBuild;
     const isSlice = legalizeMode === 'slice';
-    legalizeKit = isSlice ? sliceModelIntoLegoPieces(spec, parts) : legalizeModel(spec, parts);
+    const fitOpts = getLegalizeFit();
+    legalizeKit = isSlice ? sliceModelIntoLegoPieces(spec, parts, fitOpts) : legalizeModel(spec, parts, fitOpts);
     const hasItems = isSlice
       ? (legalizeKit && legalizeKit.totalPieces > 0)
       : (legalizeKit && legalizeKit.totalBricks > 0);
@@ -839,13 +857,14 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
 
     // Populate stats & BOM
     const statsEl = document.getElementById('legalize-stats');
+    const fitTag = `stud Ø ${legalizeStudDiamMm.toFixed(2).replace('.', ',')} / dírka Ø ${legalizeSockDiamMm.toFixed(2).replace('.', ',')} mm`;
     if (statsEl) {
       if (isSlice) {
-        statsEl.textContent = `${legalizeKit.totalPieces} dílků · ${nz} vrstev (~${legalizeKit.dzMm} mm) · ${legalizeKit.totalStuds} LEGO spojů (8 mm rozteč) · 100% vodotěsné`;
+        statsEl.textContent = `${legalizeKit.totalPieces} dílků · ${nz} vrstev (~${legalizeKit.dzMm} mm) · ${legalizeKit.totalStuds} LEGO spojů (${fitTag}) · 100% vodotěsné`;
       } else {
         const kc = legalizeKit.kindCounts || {};
         const slopes = (kc.slope45 || 0) + (kc.slope2 || 0);
-        statsEl.textContent = `${legalizeKit.totalBricks} dílků (${kc.brick || 0} kostek, ${kc.plate || 0} destiček, ${slopes} šikmin · ${legalizeKit.uniqueTypes.length} typů) · mřížka ${legalizeKit.grid.nx}×${legalizeKit.grid.ny}×${legalizeKit.grid.nzPlates} (3,2 mm)`;
+        statsEl.textContent = `${legalizeKit.totalBricks} dílků (${kc.brick || 0} kostek, ${kc.plate || 0} destiček, ${slopes} šikmin · ${legalizeKit.uniqueTypes.length} typů) · ${fitTag}`;
       }
     }
     const bomEl = document.getElementById('legalize-bom');
@@ -948,7 +967,7 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
           trackDl(spec, 'legalizuj-zip');
         };
         document.getElementById('dl-leg-plate-all').onclick = () => {
-          const plate = buildBrickPrintPlate(legalizeKit.bricks);
+          const plate = buildBrickPrintPlate(legalizeKit.bricks, getLegalizeFit());
           const stl = meshToBinarySTL(plate.mesh, 1.0, { headerText: `rop2stl legalizuj ${tag} plate-all (${plate.count} bricks)` });
           triggerDownload(stl, `${tag}-deska-vse.stl`);
           trackDl(spec, 'legalizuj-deska');
@@ -957,7 +976,7 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
           btn.onclick = () => {
             const mKey = btn.dataset.legMat;
             const sub = legalizeKit.bricks.filter(b => b.mat === mKey);
-            const plates = buildBrickPrintPlates(sub, { maxW: 205, maxD: 205 });
+            const plates = buildBrickPrintPlates(sub, { maxW: 205, maxD: 205, ...getLegalizeFit() });
             plates.forEach((p, idx) => {
               const suf = plates.length > 1 ? `-p${idx + 1}` : '';
               const stl = meshToBinarySTL(p.mesh, 1.0, { headerText: `rop2stl legalizuj ${tag} ${mKey}${suf}` });
@@ -968,7 +987,7 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
         });
         document.getElementById('dl-leg-layer').onclick = () => {
           const iz = legalizeLayerMax - 1;
-          const layer = buildBrickLayerMesh(legalizeKit, iz);
+          const layer = buildBrickLayerMesh(legalizeKit, iz, getLegalizeFit());
           if (!layer.count) return;
           const n2 = String(legalizeLayerMax).padStart(2, '0');
           const stl = meshToBinarySTL(layer.mesh, 1.0, { headerText: `rop2stl legalizuj ${tag} layer-${n2}` });
@@ -1718,6 +1737,98 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
       legalizeDistinctColors = legDistinctChk.checked;
       rebuildLegalizeSceneAndUI();
     });
+  }
+
+  // LEGO shrinkage-compensation sliders (stud & anti-stud diameters, 4.50..5.00 mm step 0.05 mm) + calibration plate
+  const legStudSlider = document.getElementById('leg-stud-slider');
+  const legStudVal    = document.getElementById('leg-stud-val');
+  const legSockSlider = document.getElementById('leg-sock-slider');
+  const legSockVal    = document.getElementById('leg-sock-val');
+  const legTolHint    = document.getElementById('leg-tol-hint');
+  const legTolReset   = document.getElementById('leg-tol-reset');
+  const legCalibBtn   = document.getElementById('btn-leg-calib');
+
+  const syncLegoTolUI = () => {
+    const fCz = v => `${v.toFixed(2).replace('.', ',')} mm`;
+    if (legStudSlider) legStudSlider.value = legalizeStudDiamMm.toFixed(2);
+    if (legStudVal)    legStudVal.textContent = fCz(legalizeStudDiamMm);
+    if (legSockSlider) legSockSlider.value = legalizeSockDiamMm.toFixed(2);
+    if (legSockVal)    legSockVal.textContent = fCz(legalizeSockDiamMm);
+    if (legTolHint) {
+      const diff = +(legalizeSockDiamMm - legalizeStudDiamMm).toFixed(2);
+      const sign = diff >= 0 ? '+' : '−';
+      const absStr = Math.abs(diff).toFixed(2).replace('.', ',');
+      legTolHint.textContent = `Kompenzace smršťování · vůle spoje (dírka − čuplík): ${sign}${absStr} mm` +
+        (diff <= 0 ? ' (těsný/přesahový spoj)' : '');
+      legTolHint.style.color = diff <= 0 ? '#f6ce74' : 'var(--text-dim)';
+    }
+  };
+  const saveLegoTol = () => {
+    try {
+      window.localStorage.setItem('rop2stl_lego_stud_mm', legalizeStudDiamMm.toFixed(2));
+      window.localStorage.setItem('rop2stl_lego_sock_mm', legalizeSockDiamMm.toFixed(2));
+    } catch (_) {}
+  };
+  const applyLegoTolChange = (fromInputEvent) => {
+    const next = normalizeLegoFit({
+      studDiamMm: legStudSlider ? legStudSlider.value : legalizeStudDiamMm,
+      sockDiamMm: legSockSlider ? legSockSlider.value : legalizeSockDiamMm,
+    });
+    legalizeStudDiamMm = next.studDiamMm;
+    legalizeSockDiamMm = next.sockDiamMm;
+    syncLegoTolUI();
+    saveLegoTol();
+    if (!legalizeActive || !legalizeKit) return;
+    // In Mode 1 (bricks), swap shared BufferGeometries live in <10 ms without re-voxelizing!
+    if (legalizeKit.mode === 'bricks') {
+      legalizeKit.studDiamMm = legalizeStudDiamMm;
+      legalizeKit.sockDiamMm = legalizeSockDiamMm;
+      for (const ch of legalizeGroup.children) {
+        if (ch.userData && ch.userData.brick) {
+          ch.geometry = getSharedBrickGeom(ch.userData.brick);
+        }
+      }
+      const statsEl = document.getElementById('legalize-stats');
+      if (statsEl) {
+        const kc = legalizeKit.kindCounts || {};
+        const slopes = (kc.slope45 || 0) + (kc.slope2 || 0);
+        const fitTag = `stud Ø ${legalizeStudDiamMm.toFixed(2).replace('.', ',')} / dírka Ø ${legalizeSockDiamMm.toFixed(2).replace('.', ',')} mm`;
+        statsEl.textContent = `${legalizeKit.totalBricks} dílků (${kc.brick || 0} kostek, ${kc.plate || 0} destiček, ${slopes} šikmin · ${legalizeKit.uniqueTypes.length} typů) · ${fitTag}`;
+      }
+      return;
+    }
+    // In Mode 2 (exact slice), re-slice on slider release (change) to keep dragging silky smooth
+    if (!fromInputEvent) {
+      rebuildLegalizeSceneAndUI();
+    }
+  };
+  syncLegoTolUI();
+  if (legStudSlider) {
+    legStudSlider.addEventListener('input',  () => applyLegoTolChange(true));
+    legStudSlider.addEventListener('change', () => applyLegoTolChange(false));
+  }
+  if (legSockSlider) {
+    legSockSlider.addEventListener('input',  () => applyLegoTolChange(true));
+    legSockSlider.addEventListener('change', () => applyLegoTolChange(false));
+  }
+  if (legTolReset) {
+    legTolReset.onclick = () => {
+      legalizeStudDiamMm = LEGO_STUD_DIAM_DEFAULT;
+      legalizeSockDiamMm = LEGO_SOCK_DIAM_DEFAULT;
+      syncLegoTolUI();
+      saveLegoTol();
+      if (legalizeActive) rebuildLegalizeSceneAndUI();
+    };
+  }
+  if (legCalibBtn) {
+    legCalibBtn.onclick = () => {
+      const plate = buildLegoCalibrationPlateMm();
+      const stl = meshToBinarySTL(plate.mesh, 1.0, {
+        headerText: `rop2stl LEGO calibration plate 2x2 studs+antistuds 4.5-5.0mm (${plate.count} pcs, h=3.2mm)`,
+      });
+      triggerDownload(stl, 'rop2stl-lego-kalibracni-sada-4_5-5_0mm.stl');
+      if (currentBuild && currentBuild.spec) trackDl(currentBuild.spec, 'legalizuj-kalibrace');
+    };
   }
 
   // Detail & equipment checkboxes
