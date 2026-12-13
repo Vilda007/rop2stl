@@ -73,6 +73,54 @@ Ponechává **100 % autentického realistického tvaru objektu** (zaoblené hran
 
 ---
 
+## 2.2 Stud na střeše a trávníku (volba „Study na střeše", od 13. 12. 2026)
+
+Volba `leg-roof-studs` (URL `&legstudy=1`) doplňuje stud i **nahoře** — na stropnici a na trávníku — nikoli jen
+do vnitřních spár. Implementace se v obou režimech liší podle tvaru povrchu:
+
+- **Stropnice bez trávy (slice):** studový kolík se **fusuje** (`addLimb` přes `polygon-ops`) do top dílku na bodech
+  globálního 8 mm LEGO gridu — kolík má zapuštění 1,0 mm a vystupuje 1,75 mm. Kandidát musí projet **prstencový test
+  9 paprsků** (`rChk = max(studR, sockR) + 0,42`): centrální sloupec i všechny prstencové sousedy musejí mít souvisle
+  pevné 2,0 mm pod svým topem a jejich povrchy se smí lišit max. ±0,3 mm — tak se přirozeně vyřadí šikmé svahy a
+  úzké trubky (periskopové věže, ventily). **Řezat se tady nesmí:** syntetický rovinný cut (zkoušená varianta
+  v = 202612131115) amputuje periskopové věže, které přesahují hlavní rovinu stropnice; fúze na povrch geometrii
+  zachová. Ploché terasy stropnice (obruba, zapuštěný vnitřní van, lokální terasy) dostanou stud na svém topu.
+- **Trávník (slice i bricks):** trávníkový dome má **sklonný** povrch — carvování v jedné rovině nečte nic; kolíky
+  jdou tedy opět po povrchu (`verticalRayHits` zhora = místní top + fúze). Trávník se legalizuje od **1,6 mm**
+  tloušťky (práh dřív 3,2 mm vypouštěl jednoplatový trávník na 1:87).
+- **Spodní stud (carve) zůstává pod trávou:** poslední betonová vrstva dostává na rovině `trava.minZ − 0,08`
+  klasicky odříznuté stud (`clipMeshByPlane`, mode `studs`), na kotvu trávníku se sedí antistudy.
+
+### 2.3 Striktní interlock audit (od 13. 12. 2026)
+
+Po sestavení kitu proběhne automatický **audit stud↔antistud napříč všemi spárami**: každý stud spodního dílku musí
+mít protější antistud na dílku nad sebou (stejná rovina spáry, `|z| ≤ 0,3 mm`, kolize v XY ≤ 0,4 mm). Chybějící
+antistudy se opraví carvem souběžných spodků (`carveSocketsIntoCoplanarBottom`) přímo v kitu; nezvládnutelné
+(nerovný spodek) se zveřejní: `kit.interlockAudit = {repaired, unresolved}` → červená hláška **⚠ interlock: N studů
+bez antistudu** ve stavovém řádku panelu a položka `interlock …` v diagnostice `?diag=1`. Na všech šesti
+konfiguracích (módy × 1:87/48/35, s trávou i bez) je výchozí stav `repaired = 0, unresolved = 0` (spáry se řežou z
+shodných bodů `seamJoints`, takže souosost je inherentní; audit je pojistkou proti budoucím regresím).
+
+### 2.4 Diagnostika kitu (od 13. 12. 2026)
+
+S `?diag=1` vypíše diag po sestavení kitu:
+`legalizace (slice): dílky=26 top-study=213, vrstvy=4, stud ✓, interlock ✓` — dílků, součet top-studů, počet vrstev,
+stav volby „Study na střeše“ a výsledek interlock auditu; v režimu bricks hlásí počet dílků a počet zelených
+(záhožkových) dílků. Odkopíruje se tlačítkem **Kopírovat**.
+
+Zážitky z ladení (pro budoucí ladení podobných věcí):
+
+- **Parita ray-hitů:** geometrie vystavená **dvakrát** (mesh přítomný jako submesh partu *i* jako samostatný part)
+  rozdvojí každý hit vertikálního paprsku → `isInsideSortedHits` (toggle po sudém počtu) vždy skončí „venku“ →
+  voxelfill zahodí celé těleso (na 1:48 interiér: trávníkový dome úplně mimo). Lék: dedup ve sběrači
+  (`addPart(parts.strecha, parts.grass != null)` — trávu brát jen jednou).
+- **Řez přesně v top rovině dílu je degenerovaní:** kolineární víko bez prstenčových ploch nevygeneruje žádný
+  stud; cut musí projít **skutečným profilem** (i 0,06 mm níže) nebo — na skloně — být nahrazen fúzí na povrch.
+- **Kandidáti spojů validovat proti dílku, ne proti plášti:** díl = řez pláště; body ověřené jen proti plášti
+  padají za křížem řezy dílku a margin-filtr `clipMeshByPlane` je zahodí.
+
+---
+
 ## Exporty (STL a čistě JS ZIP archiv)
 
 Oba režimy nabízejí v panelu `#legalize-panel` jednotné ovládání a exporty:
