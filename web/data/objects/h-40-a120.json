@@ -1,0 +1,75 @@
+{
+ "id": "h-40-a120",
+ "region": "cs-1935-1938",
+ "category": "atypy",
+ "engine": "lo37-atyp",
+ "status": "ready",
+ "title": "H-40/16/A-120 — řopík s přístupovou chodbičkou (Sušice–Kašperské Hory)",
+ "subtitle": "Dvoustřílnová pevnůstka v normální odolnosti · A-120 (120°) · atyp s přístupovou chodbičkou a poválečnou protiatomovou šachtou",
+ "tags": [
+  "atyp",
+  "LO vz. 37",
+  "A-120",
+  "chodbička",
+  "vstupní šachta",
+  "protiatomová úprava",
+  "Sušice",
+  "Kašperské Hory",
+  "rekonstruováno"
+ ],
+ "badge": "H-40/16",
+ "desc": "Atypický dvoustřílnový řopík (LO vz. 37, typ A-120 — úhel sevření střílen 120°, normální odolnost) vystavený na skále nad hlavní cestou ze Sušice do Kašperských Hor. Pro co nejlepší výstřel byl objekt přimknut k prudkému svahu — hrozilo ale při boji zasypání zeminou z týlu, proto byl objekt z týlové strany vybaven přístupovou chodbičkou. Těchto chodbiček je v rámci celé republiky jen několik — a jde o jediný rekonstruovaný řopík s přístupovou chodbičkou. Chodbička je zakončena poválečnou protiatomovou úpravou vchodu (vstupní šachta s ocelovými dveřmi a poklopem, větrací trubka — na objektu žlutá). Maskování na objektu je vytvořeno podle dochovaných dobových fotografií.",
+ "specs": [
+  {
+   "k": "Objekt",
+   "v": "H-40/16/A-120 · skála nad hlavní cestou Sušice–Kašperské Hory (Šumava)"
+  },
+  {
+   "k": "Typ / odolnost",
+   "v": "LO vz. 37 · dvoustřílnová pevnůstka · úhel střílen 120° · normální odolnost (N)"
+  },
+  {
+   "k": "Základní tvar",
+   "v": "A-120: čelo 6,40 m / hloubka 3,45 m / výška 3,10 m [DENK/KST]"
+  },
+  {
+   "k": "Přístupová chodbička",
+   "v": "tunel z týlního vchodu ven ~2,90 m · průchod 0,80×1,80 m · stěny 0,30 m [plán H-40/16 “štola 80/180” + ≈FOTO]"
+  },
+  {
+   "k": "Poválečná úprava vstupu",
+   "v": "vstupní šachta ~1,4×1,4×1,85 m, ocelové dveře + poklop, větrací trubka Ø 0,30 h~1,4 m [≈FOTO — poválečná, na plánu 1937 není]"
+  },
+  {
+   "k": "Maskování",
+   "v": "dle dochovaných dobových fotografií (nátěr objektu, není součástí 3D tisku)"
+  },
+  {
+   "k": "Unikátnost",
+   "v": "jediný rekonstruovaný řopík s přístupovou chodbičkou (vod. karet málo — pár objektů v ČR)"
+  }
+ ],
+ "variants": [
+  {
+   "code": "H-40/16/A-120",
+   "wN": "A-120 + chodbička ~3,0 m + šachta",
+   "note": "A-120 N + přístupová chodbička v týlu (poválečná protiatomová šachta)",
+   "active": true
+  }
+ ],
+ "provenance": "Objekt = A-120 dle SSOT [DENK 6,40 m / KST A120N/Z]. Chodbička: délka ~2,90 m a průchod 0,80×1,80 m dle ownerova plánu z r. 1937 (docs/plany/h-40/plan-rez-pudorys.png, „štola 80/180“, výkop max. 160 cm) + fotky [FOTO]; stěny chodbičky a celá poválečná vstupní šachta (dveře, poklop, trubka) = odhady z fotek [≈], na plánu z 1937 nejsou. Poloha dveří v týlní stěně = numericky z modelu A-120 (průchod 0,65×1,56 m [DENK dveří]).",
+ "links": [
+  {
+   "label": "ropiky.cz — typologie LO vz. 37 typ A",
+   "url": "https://www.ropiky.cz/typologie.html",
+   "desc": "Půdorysy a rozdělení variant typu A"
+  }
+ ],
+ "defaults": {
+  "atypType": "H-40-A120",
+  "provedeni": "N"
+ },
+ "hideSwitchers": [
+  "atypType"
+ ]
+}
