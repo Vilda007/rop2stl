@@ -90,7 +90,7 @@ web/
   api/stats.php                   — anonymní file-backed endpoint statistik (PHP 4.3.8)
   preview-a180.html               — celoobrazovkový 3D prohlížeč
   style.css                       — tmavý technický CAD vzhled
-  og-preview.png, podpora-qr.jpg  — náhled pro sociální sítě, favicony, QR podpora
+  og-preview.png, hero-preview.jpg, podpora-qr.jpg — náhledy, favicony, QR podpora
   data/
     catalog.json                  — katalog všech objektů (LO vz. 37, LO vz. 36, Atypy, TO)
     objects/*.json                — detailní karty, prameny, varianty a parametry objektů
