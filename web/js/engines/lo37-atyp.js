@@ -738,10 +738,10 @@ function buildH40ChodbičkaModel(spec) {
 
   // === šachta (desky zataženy po obvodu; stěny končí 60 mm v deskách) ===
   concrete.addBox(shX0r + IN, shYFront + 0.02, shZ0, shX1r - IN, shYOuter - IN, flTop + OV);       // podlaha
-  concrete.addBox(shX0r + IN, shYFront + IN, shZ1 - OV, shX1r - IN, shYOuter - IN, shZSlabTop + 0.01); // strop_deska
-  concrete.addBox(shX0r, shYFront - OV, shZ0 + 0.03, shX0, shYOuter, shZ1 + OV);                   // levá stěna
-  concrete.addBox(shX1, shYFront - OV, shZ0 + 0.03, shX1r, shYOuter, shZ1 + OV);                   // pravá stěna
-  concrete.addBox(shX0r + 0.02, shYBack - shWv - 0.02, shZ0 + 0.05, shX1r - 0.02, shYBack + 0.02, shZ1 - 0.02); // zadní
+  concrete.addBox(shX0r + IN, shYFront + IN, shZ1, shX1r - IN, shYOuter - IN, shZSlabTop); // strop_deska (bez klesání do bočních stěn)
+  concrete.addBox(shX0r, shYFront - OV, shZ0 + 0.03, shX0, shYOuter - 0.03, shZ1 + OV);            // levá stěna
+  concrete.addBox(shX1, shYFront - OV, shZ0 + 0.03, shX1r, shYOuter - 0.03, shZ1 + OV);            // pravá stěna
+  concrete.addBox(shX0r + 0.02, shYBack - shWv - 0.02, shZ0 + 0.05, shX1r - 0.02, shYBack - 0.03, shZ1 - 0.05); // zadní (top pod stropem)
   concrete.addBox(cx0 + J, shYFront + 0.04, clBot - 0.03, cx1 - J, shYFront - shWv + 0.08, shZ1 + 0.05);        // překlad (přední pásmo)
   concrete.addBox(shX0r + 0.03, shYFront + 0.02, shZ0 + 0.05, cx0 + J, shYFront - shWv + 0.1, shZ1 + 0.02);     // přední vlevo
   concrete.addBox(cx1 - J, shYFront + 0.02, shZ0 + 0.05, shX1r - 0.03, shYFront - shWv + 0.1, shZ1 + 0.02);     // přední vpravo

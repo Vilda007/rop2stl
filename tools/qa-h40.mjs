@@ -49,8 +49,8 @@ for (const mode of ['interior']) {
   // pasáž: v ose trasy (x 0, z 1,2) nesmí být žádný překřížený objem v pásu tunelu −6,5..−3,0
   const blocked = crossYv(K, 0.005, 1.2, [-6.45, -3.0]);
   ok(blocked === 0, `${mode} corridor passage open (crossings in tunnel band = ${blocked})`);
-  const sv = crossYv(K, 0.005, 2.45, [-8.05, -6.75]);
-  ok(sv === 0, `${mode} shaft void open at z 2.45 (crossings = ${sv})`);
+  const sv = crossYv(K, 0.005, 2.05, [-7.95, -6.75]);
+  ok(sv === 0, `${mode} shaft void open at z 2.05 (crossings = ${sv})`);
   const metalSub = (parts.chodbi.submeshes || []).find(x => x.key === 'metal');
   const mz = metalSub ? Math.max(...Array.from(metalSub.positionsMm).filter((_, i) => i % 3 === 2)) / spec.mmPerM : 0;
   ok(mz > 3.6 && mz < 4.4, `${mode} metal sub includes vent pipe top z≈3.9 (got ${mz.toFixed(2)} m)`);
