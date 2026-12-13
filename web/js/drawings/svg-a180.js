@@ -267,8 +267,8 @@ export function renderPlanSVG(spec) {
   elements.push(`<rect x="${r239MinX.toFixed(1)}" y="${r239Top.toFixed(1)}" width="${Math.abs(r239RawR - r239RawL).toFixed(1)}" height="${(r239Bot - r239Top).toFixed(1)}" fill="#171c24" stroke="#8a95a5" stroke-width="1"/>`);
   elements.push(`<line x1="${(r239RawL + 2 * doorSign).toFixed(1)}" y1="${r239Top.toFixed(1)}" x2="${(r239RawL + 2 * doorSign).toFixed(1)}" y2="${r239Bot.toFixed(1)}" stroke="#d9a441" stroke-width="1.4"/>`);
   const rInnerPx = doorInnerW * s;
-  elements.push(`<line x1="${r239RawR.toFixed(1)}" y1="${r239Top.toFixed(1)}" x2="${(r239RawR + doorSign * rInnerPx).toFixed(1)}" y2="${r239Top.toFixed(1)}" stroke="#e8e6e3" stroke-width="1.3"/>`);
-  elements.push(`<path d="M ${r239RawR.toFixed(1)},${r239Bot.toFixed(1)} A ${rInnerPx.toFixed(1)},${rInnerPx.toFixed(1)} 0 0,${isLP ? 1 : 0} ${(r239RawR + doorSign * rInnerPx).toFixed(1)},${r239Top.toFixed(1)}" fill="none" stroke="#e8e6e3" stroke-width="0.8" stroke-dasharray="3,2"/>`);
+  elements.push(`<line x1="${r239RawR.toFixed(1)}" y1="${r239Bot.toFixed(1)}" x2="${(r239RawR + doorSign * rInnerPx).toFixed(1)}" y2="${r239Bot.toFixed(1)}" stroke="#e8e6e3" stroke-width="1.3"/>`);
+  elements.push(`<path d="M ${r239RawR.toFixed(1)},${r239Top.toFixed(1)} A ${rInnerPx.toFixed(1)},${rInnerPx.toFixed(1)} 0 0,${isLP ? 0 : 1} ${(r239RawR + doorSign * rInnerPx).toFixed(1)},${r239Bot.toFixed(1)}" fill="none" stroke="#e8e6e3" stroke-width="0.8" stroke-dasharray="3,2"/>`);
 
   // Truly ASYMMETRIC stepped entrance embrasure R241A (RIGHT of baffle: right cheek straight, left cheek widely stepped!)
   const bafT = Math.abs(yBaffleFront - yVestFront);

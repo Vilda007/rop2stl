@@ -88,7 +88,7 @@ export function computeLO37ESpec(userOpts = {}) {
 
   const roomPolyCCW = ensureCCW([
     [xPierR, yRearIn],
-    [+halfWInt - 0.35, yRearIn],
+    [+halfWInt - 0.25, yRearIn],
     [+halfWInt, yRearIn + 0.45],
     [+halfWInt, yFrontIn],
     [-halfWInt, yFrontIn],
@@ -207,15 +207,16 @@ export function computeLO37ESpec(userOpts = {}) {
           closedAngle: 0,
           swingSign: +1,
         },
+        // R239 inner armored door: on RIGHT (+X) side of vestibule, hinges at REAR wall (u týlové stěny, yRearIn + wallClr), opens inward toward rear wall!
         r239Pivot: {
           x: xPierR + wallClr,
-          y: yVestFront - 0.056,
+          y: yRearIn + wallClr,
           zBot: doorInnerSillZ + 0.015,
           zTop: doorInnerSillZ + doorInnerH - 0.015,
-          anchorDir: [-1, 0],
+          anchorDir: [0, -1],
           anchorReach: wallClr + 0.08,
-          closedAngle: -Math.PI / 2,
-          swingSign: +1,
+          closedAngle: +Math.PI / 2,
+          swingSign: -1,
           handleSide: +1,
         },
       };
@@ -392,7 +393,7 @@ export function buildLO37EModel(spec) {
       eqMetal.addBox(-0.72, yb + 0.02, hFloor + 0.85, -0.46, yb + 0.22, hFloor + 1.15);
       eqMetal.addCylinder(-0.59, yb + 0.12, 0.085, hFloor + 1.14, hKorpus - 0.06, 12);
     }
-    if (equipment.crates) eqWood.addBox(spec.coords.halfWInt - 0.50, yRearIn + 0.15, hFloor - 0.005, spec.coords.halfWInt - 0.10, yRearIn + 0.45, hFloor + 0.34);
+    if (equipment.crates) eqWood.addBox(spec.coords.halfWInt - 0.50, yRearIn + 0.54, hFloor - 0.005, spec.coords.halfWInt - 0.10, yRearIn + 0.84, hFloor + 0.34);
     if (equipment.lining) {
       const plankT = Math.max(0.036, 0.5 / mmPerM);
       for (let z = hFloor + 0.05; z + 0.10 <= hKorpus - 0.04; z += 0.24) {
@@ -463,8 +464,8 @@ export function buildLO37EModel(spec) {
 export function renderLO37EPlanSVG(spec) {
   const W = 760, H = 470, s = 72, cx = W / 2 - 15, cyFront = 130;
   const map = (x, y) => [cx + x * s, cyFront - y * s];
-  const { wBody, dTotal, tFront, tSide, tRear } = spec.dimsM;
-  const { halfW, yFrontOut, yRearOut } = spec.coords;
+  const { wBody, dTotal, tFront, tSide, tRear, doorOuterW, doorInnerW } = spec.dimsM;
+  const { halfW, yFrontOut, yRearOut, yRearIn, yVestFront, xEntrCenter, xVestR, xPierR } = spec.coords;
   const el = [];
   el.push(`<rect width="${W}" height="${H}" fill="#12161c"/>`, `<rect width="${W}" height="${H}" fill="url(#grid-plan)"/>`);
   el.push(`<text x="18" y="24" fill="#e8e6e3" font-size="13" font-weight="600" font-family="Inter, sans-serif">PŮDORYS — ${spec.name}</text>`);
@@ -473,6 +474,21 @@ export function renderLO37EPlanSVG(spec) {
   el.push(`<path d="${ptsToPath(spec.outerRing, map)} ${ptsToPath(spec.roomPolyCCW, map)} ${ptsToPath(spec.vestPolyCCW, map)}" fill="url(#hatch-plan)" fill-rule="evenodd" stroke="#d9a441" stroke-width="1.8"/>`);
   el.push(`<path d="${ptsToPath(spec.roomPolyCCW, map)}" fill="#171c24" fill-opacity="0.78" stroke="#8a95a5" stroke-width="1.1"/>`);
   el.push(`<path d="${ptsToPath(spec.vestPolyCCW, map)}" fill="#171c24" fill-opacity="0.78" stroke="#8a95a5" stroke-width="1.1"/>`);
+
+  // Outer entrance R238 & inner armored door R239 (right side of vestibule, hinged at rear wall, opens toward rear wall)
+  const [dLx, dBot] = map(xEntrCenter - doorOuterW / 2, yRearOut);
+  const [dRx, dTop] = map(xEntrCenter + doorOuterW / 2, yRearIn);
+  const rOutPx = doorOuterW * s;
+  el.push(`<rect x="${dLx.toFixed(1)}" y="${dTop.toFixed(1)}" width="${(dRx - dLx).toFixed(1)}" height="${(dBot - dTop).toFixed(1)}" fill="#12161c" stroke="#8a95a5" stroke-width="1"/>`);
+  el.push(`<line x1="${dLx.toFixed(1)}" y1="${dTop.toFixed(1)}" x2="${dLx.toFixed(1)}" y2="${(dTop - rOutPx).toFixed(1)}" stroke="#e8e6e3" stroke-width="1.3"/>`);
+  el.push(`<path d="M ${dRx.toFixed(1)},${dTop.toFixed(1)} A ${rOutPx.toFixed(1)},${rOutPx.toFixed(1)} 0 0,0 ${dLx.toFixed(1)},${(dTop - rOutPx).toFixed(1)}" fill="none" stroke="#e8e6e3" stroke-width="0.8" stroke-dasharray="3,2"/>`);
+  const yDoorMid = (yRearIn + yVestFront) / 2;
+  const [iLx, iTop] = map(xVestR, yDoorMid + doorInnerW / 2);
+  const [iRx, iBot] = map(xPierR, yDoorMid - doorInnerW / 2);
+  const rInPx = doorInnerW * s;
+  el.push(`<rect x="${iLx.toFixed(1)}" y="${iTop.toFixed(1)}" width="${(iRx - iLx).toFixed(1)}" height="${(iBot - iTop).toFixed(1)}" fill="#171c24" stroke="#8a95a5" stroke-width="1"/>`);
+  el.push(`<line x1="${iRx.toFixed(1)}" y1="${iBot.toFixed(1)}" x2="${(iRx + rInPx).toFixed(1)}" y2="${iBot.toFixed(1)}" stroke="#e8e6e3" stroke-width="1.3"/>`);
+  el.push(`<path d="M ${iRx.toFixed(1)},${iTop.toFixed(1)} A ${rInPx.toFixed(1)},${rInPx.toFixed(1)} 0 0,1 ${(iRx + rInPx).toFixed(1)},${iBot.toFixed(1)}" fill="none" stroke="#e8e6e3" stroke-width="0.8" stroke-dasharray="3,2"/>`);
   const [ex, ey] = map(0, yFrontOut);
   const cL = 1.2 * s;
   el.push(`<path d="M ${ex.toFixed(1)},${ey.toFixed(1)} L ${(ex - cL * 0.5).toFixed(1)},${(ey - cL * 0.866).toFixed(1)} A ${cL.toFixed(1)},${cL.toFixed(1)} 0 0,1 ${(ex + cL * 0.5).toFixed(1)},${(ey - cL * 0.866).toFixed(1)} Z" fill="rgba(107,154,196,0.10)" stroke="#6b9ac4" stroke-width="1" stroke-dasharray="4,3"/>`);

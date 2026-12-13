@@ -11,6 +11,9 @@ import { computeTOKonkretniSpec, buildTOKonkretniModel, renderTOKonkretniPlanSVG
 import { addGunTableAndMG } from '../web/js/mesh/lo-shared.js';
 import { MeshBuilder } from '../web/js/geometry/polygon-ops.js';
 
+import { computeA180Spec } from '../web/js/geometry/lo37-a.js';
+import { buildA180Model } from '../web/js/mesh/a180-builder.js';
+
 let total = 0, fails = 0;
 
 function testOne(label, spec, buildFn, svgFns) {
@@ -199,7 +202,7 @@ function countVerticalHits(mesh, px, py) {
 }
 {
   const holeCases = [
-    ['LO37-B1', () => { const s = computeLO37BSpec({ side: 'B1', bAngle: 90, provedeni: 'N', mode: 'exterior', details: { grassMound: true, periscopes: true } }); const r = buildLO37BModel(s); return { grass: r.parts.grass, pts: s.periscopes.map(p => [-p.x, p.y]) }; }],
+    ['LO37-B1', () => { const s = computeLO37BSpec({ side: 'B1', bAngle: 90, provedeni: 'N', mode: 'exterior', details: { grassMound: true, periscopes: true } }); const r = buildLO37BModel(s); return { grass: r.parts.grass, pts: s.periscopes.map(p => [p.x, p.y]) }; }],
     ['LO37-B2', () => { const s = computeLO37BSpec({ side: 'B2', bAngle: 90, provedeni: 'N', mode: 'exterior', details: { grassMound: true, periscopes: true } }); const r = buildLO37BModel(s); return { grass: r.parts.grass, pts: s.periscopes.map(p => [p.x, p.y]) }; }],
     ['LO37-C-beton', () => { const s = computeLO37CSpec({ subVariant: 'C1', roofType: 'beton', mode: 'exterior', details: { grassMound: true, periscopes: true } }); const r = buildLO37CModel(s); return { grass: r.parts.grass, pts: s.periscopes.map(p => [p.x, p.y]) }; }],
     ['LO37-D1', () => { const s = computeLO37DSpec({ side: 'D1', provedeni: 'N', mode: 'exterior', details: { grassMound: true, periscopes: true } }); const r = buildLO37DModel(s); return { grass: r.parts.grass, pts: s.periscopes.map(p => [p.x, p.y]) }; }],
@@ -277,5 +280,60 @@ function countVerticalHits(mesh, px, py) {
   }
 }
 
-console.log(fails === 0 ? `ALL ${total} CONFIGURATIONS (LO vz. 37 C/B/D/E/Atypy + vz. 36 + TO Srub/Tvrze, vč. os hlavně a otvorů v trávě) PASS ✓` : `FAILED: ${fails}/${total}`);
+// 10. R239 Inner Armored Door Orientation & 0°/90° Swing Audit across ALL LO vz. 37 engines:
+//     When looking from outside into vestibule (+Y), R239 is on RIGHT (+X) [except left-only D2 / A-lp],
+//     hinged at REAR wall (u týlové stěny, y ≈ yRearIn), opening inward toward the rear wall!
+{
+  const r239Cases = [
+    ['A-180-N',       (d) => { const s = computeA180Spec({ angleDeg: 180, provedeni: 'N', mode: 'interior', scaleDenom: 48, details: { doorsGrille: true }, doorOpenDeg: d }); return { s, r: buildA180Model(s), expectRight: true }; }],
+    ['A-120-N',       (d) => { const s = computeA180Spec({ angleDeg: 120, provedeni: 'N', mode: 'interior', scaleDenom: 48, details: { doorsGrille: true }, doorOpenDeg: d }); return { s, r: buildA180Model(s), expectRight: true }; }],
+    ['A-220-Z',       (d) => { const s = computeA180Spec({ angleDeg: 220, provedeni: 'Z', mode: 'interior', scaleDenom: 48, details: { doorsGrille: true }, doorOpenDeg: d }); return { s, r: buildA180Model(s), expectRight: true }; }],
+    ['A-180-ll',      (d) => { const s = computeA180Spec({ angleDeg: 180, provedeni: 'N', slopeMode: 'lomeny_levy', mode: 'interior', scaleDenom: 48, details: { doorsGrille: true }, doorOpenDeg: d }); return { s, r: buildA180Model(s), expectRight: true }; }],
+    ['A-180-lp',      (d) => { const s = computeA180Spec({ angleDeg: 180, provedeni: 'N', slopeMode: 'lomeny_pravy', mode: 'interior', scaleDenom: 48, details: { doorsGrille: true }, doorOpenDeg: d }); return { s, r: buildA180Model(s), expectRight: false }; }],
+    ['ATYP-A-sikmy',  (d) => { const s = computeLO37AtypSpec({ atypType: 'A-sikmy', provedeni: 'N', mode: 'interior', scaleDenom: 48, details: { doorsGrille: true }, doorOpenDeg: d }); return { s, r: buildLO37AtypModel(s), expectRight: true }; }],
+    ['ATYP-H40-A120', (d) => { const s = computeLO37AtypSpec({ atypType: 'H-40-A120', provedeni: 'N', mode: 'interior', scaleDenom: 48, details: { doorsGrille: true }, doorOpenDeg: d }); return { s, r: buildLO37AtypModel(s), expectRight: true }; }],
+    ['ATYP-LI27',     (d) => { const s = computeLO37AtypSpec({ atypType: 'A-dvoupatrovy', provedeni: 'Z', mode: 'interior', scaleDenom: 48, details: { doorsGrille: true }, doorOpenDeg: d }); return { s, r: buildLO37AtypModel(s), expectRight: true }; }],
+    ['LO37-B1-90-N',  (d) => { const s = computeLO37BSpec({ side: 'B1', bAngle: 90, provedeni: 'N', mode: 'interior', scaleDenom: 48, details: { doorsGrille: true }, doorOpenDeg: d }); return { s, r: buildLO37BModel(s), expectRight: true }; }],
+    ['LO37-B2-90-N',  (d) => { const s = computeLO37BSpec({ side: 'B2', bAngle: 90, provedeni: 'N', mode: 'interior', scaleDenom: 48, details: { doorsGrille: true }, doorOpenDeg: d }); return { s, r: buildLO37BModel(s), expectRight: true }; }],
+    ['LO37-B1-80-Z',  (d) => { const s = computeLO37BSpec({ side: 'B1', bAngle: 80, provedeni: 'Z', mode: 'interior', scaleDenom: 48, details: { doorsGrille: true }, doorOpenDeg: d }); return { s, r: buildLO37BModel(s), expectRight: true }; }],
+    ['LO37-D1-N',     (d) => { const s = computeLO37DSpec({ side: 'D1', provedeni: 'N', mode: 'interior', scaleDenom: 48, details: { doorsGrille: true }, doorOpenDeg: d }); return { s, r: buildLO37DModel(s), expectRight: true }; }],
+    ['LO37-D2-N',     (d) => { const s = computeLO37DSpec({ side: 'D2', provedeni: 'N', mode: 'interior', scaleDenom: 48, details: { doorsGrille: true }, doorOpenDeg: d }); return { s, r: buildLO37DModel(s), expectRight: false }; }],
+    ['LO37-EN',       (d) => { const s = computeLO37ESpec({ provedeni: 'N', mode: 'interior', scaleDenom: 48, details: { doorsGrille: true }, doorOpenDeg: d }); return { s, r: buildLO37EModel(s), expectRight: true }; }],
+    ['LO37-EZ',       (d) => { const s = computeLO37ESpec({ provedeni: 'Z', mode: 'interior', scaleDenom: 48, details: { doorsGrille: true }, doorOpenDeg: d }); return { s, r: buildLO37EModel(s), expectRight: true }; }],
+  ];
+  for (const [label, fn] of r239Cases) {
+    total++;
+    const c0 = fn(0), c90 = fn(90);
+    const s = c0.s;
+    const p239 = s.doors.r239Pivot;
+    const xEntr = s.coords.xEntrCenter != null ? s.coords.xEntrCenter : 0;
+    const mirrorX = s.mirrored ? -1 : 1;
+    const pWorldX = mirrorX * p239.x;
+    const xEntrWorld = mirrorX * xEntr;
+    const yRearIn = s.coords.yRearIn;
+    const rightSideOk = c0.expectRight ? (pWorldX > xEntrWorld) : (pWorldX < xEntrWorld);
+    const rearHingeOk = Math.abs(p239.y - yRearIn) < 0.18;
+    const wtOk = c0.r.parts.doorsGrille?.qa?.watertight && c0.r.parts.doorsGrille?.assembledQa?.watertight
+              && c90.r.parts.doorsGrille?.qa?.watertight && c90.r.parts.doorsGrille?.assembledQa?.watertight
+              && (c0.r.parts.horniPatro || c0.r.parts.korpus).qa.watertight
+              && (c90.r.parts.horniPatro || c90.r.parts.korpus).qa.watertight;
+    // Check that 90°-opened leaf extends into the room along rear wall (x past hinge toward room, y near yRearIn)
+    const leafVerts90 = c90.r.parts.doorsGrille.assembledMesh.verts.filter(v =>
+      c0.expectRight ? (v[0] > pWorldX - 0.12) : (v[0] < pWorldX + 0.12)
+    );
+    const minY90 = Math.min(...leafVerts90.map(v => v[1]));
+    const maxY90 = Math.max(...leafVerts90.map(v => v[1]));
+    const maxX90 = c0.expectRight ? Math.max(...leafVerts90.map(v => v[0])) : Math.min(...leafVerts90.map(v => v[0]));
+    const spanXOk = c0.expectRight ? (maxX90 > pWorldX + 0.40) : (maxX90 < pWorldX - 0.40);
+    const flatRearOk = (maxY90 - minY90) < 0.25 && Math.abs(minY90 - yRearIn) < 0.20;
+    if (rightSideOk && rearHingeOk && wtOk && spanXOk && flatRearOk) {
+      console.log(`  ✓ R239 ${label}: panty u týlu (${p239.x.toFixed(2)}, ${p239.y.toFixed(2)}), 90° ke stěně OK`);
+    } else {
+      fails++;
+      console.log(`FAIL R239 ${label}: rightSide=${rightSideOk} rearHinge=${rearHingeOk} wt=${wtOk} spanX=${spanXOk} flatRear=${flatRearOk} (minY90=${minY90.toFixed(2)}, maxY90=${maxY90.toFixed(2)}, maxX90=${maxX90.toFixed(2)})`);
+    }
+  }
+}
+
+console.log(fails === 0 ? `ALL ${total} CONFIGURATIONS (LO vz. 37 C/B/D/E/Atypy + vz. 36 + TO Srub/Tvrze, vč. os hlavně, otvorů v trávě a dveří R239) PASS ✓` : `FAILED: ${fails}/${total}`);
 process.exit(fails === 0 ? 0 : 1);

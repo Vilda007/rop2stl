@@ -149,6 +149,7 @@ export function computeLO37DSpec(userOpts = {}) {
 
   const roomPolyD1 = ensureCCW([
     [xPierR, yRearIn],
+    [xPierR + 0.68, yRearIn],
     [sx(xIntR), yRearIn + 0.34],
     [sx(xIntR), yFrontIn],
     [sx(xIntL), yFrontIn],
@@ -304,13 +305,13 @@ export function computeLO37DSpec(userOpts = {}) {
           closedAngle: 0,
           swingSign: +1,
         },
-        // R239 inner armored door: on RIGHT (+X) vestibule wall, hinged on rear (-Y) jamb, swings inward (+X) into chamber
+        // R239 inner armored door: on RIGHT (+X) vestibule wall in D1, hinges at REAR wall (u týlové stěny, yRearIn + wallClr), opens inward toward rear wall!
         r239Pivot: {
           x: xPierR + wallClr,
-          y: yDoorMid - doorInnerW / 2 - 0.015,
+          y: yRearIn + wallClr,
           zBot: doorInnerSillZ + 0.015,
           zTop: doorInnerSillZ + doorInnerH - 0.015,
-          anchorDir: [-1, 0],
+          anchorDir: [0, -1],
           anchorReach: wallClr + 0.08,
           closedAngle: +Math.PI / 2,
           swingSign: -1,
@@ -617,8 +618,8 @@ export function renderLO37DPlanSVG(spec) {
   const W = 760, H = 470, s = 66, cx = W / 2, cyFront = 124;
   const mxSign = spec.mirrored ? -1 : 1;
   const map = (x, y) => [cx + (mxSign * x) * s, cyFront - y * s];
-  const { wEars, wBody, earProj, dTotal, tFront, tSideBlind, tSideEmbr, tRear } = spec.dimsM;
-  const { xBlindOut, xEmbrOut, xEarTip, yFrontOut, yRearOut } = spec.coords;
+  const { wEars, wBody, earProj, dTotal, tFront, tSideBlind, tSideEmbr, tRear, doorOuterW, doorInnerW } = spec.dimsM;
+  const { xBlindOut, xEmbrOut, xEarTip, yFrontOut, yRearOut, yRearIn, yVestFront, xEntrCenter, xVestR, xPierR } = spec.coords;
   const el = [];
   el.push(`<rect width="${W}" height="${H}" fill="#12161c"/>`, `<rect width="${W}" height="${H}" fill="url(#grid-plan)"/>`);
   el.push(`<text x="18" y="24" fill="#e8e6e3" font-size="13" font-weight="600" font-family="Inter, sans-serif">PŮDORYS — ${spec.name}</text>`);
@@ -627,6 +628,21 @@ export function renderLO37DPlanSVG(spec) {
   el.push(`<path d="${ptsToPath(spec.outerRingD1, map)} ${ptsToPath(spec.roomPolyD1, map)} ${ptsToPath(spec.vestPolyD1, map)}" fill="url(#hatch-plan)" fill-rule="evenodd" stroke="#d9a441" stroke-width="1.8"/>`);
   el.push(`<path d="${ptsToPath(spec.roomPolyD1, map)}" fill="#171c24" fill-opacity="0.78" stroke="#8a95a5" stroke-width="1.1"/>`);
   el.push(`<path d="${ptsToPath(spec.vestPolyD1, map)}" fill="#171c24" fill-opacity="0.78" stroke="#8a95a5" stroke-width="1.1"/>`);
+
+  // Outer entrance R238 & inner armored door R239 (hinged at rear wall, opens inward toward rear wall)
+  const [dRawL, dBot] = map(xEntrCenter - doorOuterW / 2, yRearOut);
+  const [dRawR, dTop] = map(xEntrCenter + doorOuterW / 2, yRearIn);
+  const rOutPx = doorOuterW * s;
+  el.push(`<rect x="${Math.min(dRawL, dRawR).toFixed(1)}" y="${dTop.toFixed(1)}" width="${Math.abs(dRawR - dRawL).toFixed(1)}" height="${(dBot - dTop).toFixed(1)}" fill="#12161c" stroke="#8a95a5" stroke-width="1"/>`);
+  el.push(`<line x1="${dRawL.toFixed(1)}" y1="${dTop.toFixed(1)}" x2="${dRawL.toFixed(1)}" y2="${(dTop - rOutPx).toFixed(1)}" stroke="#e8e6e3" stroke-width="1.3"/>`);
+  el.push(`<path d="M ${dRawR.toFixed(1)},${dTop.toFixed(1)} A ${rOutPx.toFixed(1)},${rOutPx.toFixed(1)} 0 0,${spec.mirrored ? 1 : 0} ${dRawL.toFixed(1)},${(dTop - rOutPx).toFixed(1)}" fill="none" stroke="#e8e6e3" stroke-width="0.8" stroke-dasharray="3,2"/>`);
+  const yDoorMid = (yRearIn + yVestFront) / 2;
+  const [iRawL, iTop] = map(xVestR, yDoorMid + doorInnerW / 2);
+  const [iRawR, iBot] = map(xPierR, yDoorMid - doorInnerW / 2);
+  const rInPx = doorInnerW * s;
+  el.push(`<rect x="${Math.min(iRawL, iRawR).toFixed(1)}" y="${iTop.toFixed(1)}" width="${Math.abs(iRawR - iRawL).toFixed(1)}" height="${(iBot - iTop).toFixed(1)}" fill="#171c24" stroke="#8a95a5" stroke-width="1"/>`);
+  el.push(`<line x1="${iRawR.toFixed(1)}" y1="${iBot.toFixed(1)}" x2="${(iRawR + mxSign * rInPx).toFixed(1)}" y2="${iBot.toFixed(1)}" stroke="#e8e6e3" stroke-width="1.3"/>`);
+  el.push(`<path d="M ${iRawR.toFixed(1)},${iTop.toFixed(1)} A ${rInPx.toFixed(1)},${rInPx.toFixed(1)} 0 0,${spec.mirrored ? 0 : 1} ${(iRawR + mxSign * rInPx).toFixed(1)},${iBot.toFixed(1)}" fill="none" stroke="#e8e6e3" stroke-width="0.8" stroke-dasharray="3,2"/>`);
 
   // Flanking 60° firing cone (+X in D1, -X in D2)
   const [ex, ey] = map(spec.embrasure.outXY[0], spec.embrasure.outXY[1]);
