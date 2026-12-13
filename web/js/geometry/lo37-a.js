@@ -728,18 +728,16 @@ export function computeA180Spec(userOpts = {}) {
           closedAngle: 0,
           swingSign: +1,
         },
-        // R239 inner armored door pivot on UPPER/FRONT jamb at ±r239RoomX, opening INWARD into upper (±0) room!
-        // Vilda 13.12.2026: panty R239 VPRAVO při pohledu z venku (= minusový x v modelu),
-        // dveře se otevírají dovnitř SMĚREM K TÝLOVÉ STĚNĚ (zavřené = napříč komorou, otevřené =
-        // list podél týlní stěny). Dřívější zrcadlení mělo panty vlevo a list proti zdi.
+        // R239 inner armored door: on RIGHT (+X) vestibule wall (LEFT -X only for lomený pravý lp where right room is -1,00 m),
+        // hinges on REAR jamb (u týlové stěny, yRearIn + wallClr), opening INWARD toward the rear wall!
         r239Pivot: {
-          x: isLP180 ? (r239RoomX + wallClr) : (-r239RoomX - wallClr),
-          y: yVestFront - 0.056,
+          x: isLP180 ? (-r239RoomX - wallClr) : (+r239RoomX + wallClr),
+          y: yRearIn + wallClr,
           zBot: doorInnerSillZ + 0.015,
           zTop: doorInnerSillZ + doorInnerH - 0.015,
-          anchorDir: [isLP180 ? -1 : +1, 0],
+          anchorDir: [0, -1],
           anchorReach: wallClr + 0.08,
-          closedAngle: 0,
+          closedAngle: +Math.PI / 2,
           swingSign: isLP180 ? +1 : -1,
           handleSide: isLP180 ? -1 : +1,
         },
@@ -1490,17 +1488,16 @@ function buildAngledLO37ASpec({
           closedAngle: 0,
           swingSign: +1,
         },
-        // Vilda 13.12.2026: panty R239 VPRAVO při pohledu z venku (= minusový x v modelu),
-        // dveře se otevírají dovnitř SMĚREM K TÝLOVÉ STĚNĚ (zavřené = napříč komorou, otevřené =
-        // list podél týlní stěny). Dřívější zrcadlení mělo panty vlevo a list proti zdi.
+        // R239 inner armored door: on RIGHT (+X) vestibule wall (LEFT -X only for lomený pravý lp where right room is -1,00 m),
+        // hinges on REAR jamb (u týlové stěny, yRearIn + wallClr), opening INWARD toward the rear wall!
         r239Pivot: {
-          x: isLP ? (r239RoomX + wallClr) : (-r239RoomX - wallClr),
-          y: yVestFront - 0.056,
+          x: isLP ? (-r239RoomX - wallClr) : (+r239RoomX + wallClr),
+          y: yRearIn + wallClr,
           zBot: doorInnerSillZ + 0.015,
           zTop: doorInnerSillZ + doorInnerH - 0.015,
-          anchorDir: [isLP ? -1 : +1, 0],
+          anchorDir: [0, -1],
           anchorReach: wallClr + 0.08,
-          closedAngle: 0,
+          closedAngle: +Math.PI / 2,
           swingSign: isLP ? +1 : -1,
           handleSide: isLP ? -1 : +1,
         },

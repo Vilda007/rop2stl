@@ -1041,6 +1041,17 @@ function addWallTimberLining(woodLiningMb, spec) {
       const du = (doorInnerW / 2 + 0.06) / len;
       cuts.push({ u0: u - du, u1: u + du, z0: doorInnerSillZ - 0.05, z1: doorInnerSillZ + doorInnerH + 0.06 });
     }
+    if (Math.abs(a[1] - yRearIn) < 0.02 && Math.abs(b[1] - yRearIn) < 0.02) {
+      const foldX0 = isLP ? (-spec.coords.r239RoomX - doorInnerW - 0.14) : spec.coords.r239RoomX;
+      const foldX1 = isLP ? -spec.coords.r239RoomX : (spec.coords.r239RoomX + doorInnerW + 0.14);
+      const u0 = (foldX0 - a[0]) / (b[0] - a[0]);
+      const u1 = (foldX1 - a[0]) / (b[0] - a[0]);
+      const uLo = Math.max(0, Math.min(u0, u1));
+      const uHi = Math.min(1, Math.max(u0, u1));
+      if (uHi > uLo + 0.02) {
+        cuts.push({ u0: uLo, u1: uHi, z0: doorInnerSillZ - 0.06, z1: doorInnerSillZ + doorInnerH + 0.08 });
+      }
+    }
     // Cutouts on left rear bevel (left exhaust vent + grenade chute C when !isLP)
     const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2;
     if (mx < -1.1 && my < yFrontIn - 1.3 && Math.abs(a[0] - b[0]) > 0.2) {

@@ -5,7 +5,7 @@
  "engine": "lo37-atyp",
  "status": "ready",
  "title": "H-40/16/A-120 — řopík s přístupovou chodbičkou (Sušice–Kašperské Hory)",
- "subtitle": "Dvoustřílnová pevnůstka v normální odolnosti · A-120 (120°) · atyp s přístupovou chodbičkou a poválečnou protiatomovou šachtou",
+ "subtitle": "Dvoustřílnová pevnůstka v normální odolnosti · A-120 (120°) · tříúseková štola 80/180 cm vpravo podél týlu a boku + výstupní šachta u pravé střílny",
  "tags": [
   "atyp",
   "LO vz. 37",
@@ -18,7 +18,7 @@
   "rekonstruováno"
  ],
  "badge": "H-40/16",
- "desc": "Atypický dvoustřílnový řopík (LO vz. 37, typ A-120 — úhel sevření střílen 120°, normální odolnost) vystavený na skále nad hlavní cestou ze Sušice do Kašperských Hor. Pro co nejlepší výstřel byl objekt přimknut k prudkému svahu — hrozilo ale při boji zasypání zeminou z týlu, proto byl objekt z týlové strany vybaven přístupovou chodbičkou. Těchto chodbiček je v rámci celé republiky jen několik — a jde o jediný rekonstruovaný řopík s přístupovou chodbičkou. Chodbička je zakončena poválečnou protiatomovou úpravou vchodu (vstupní šachta s ocelovými dveřmi a poklopem, větrací trubka — na objektu žlutá). Maskování na objektu je vytvořeno podle dochovaných dobových fotografií.",
+ "desc": "Atypický dvoustřílnový řopík (LO vz. 37, typ A-120 — úhel sevření střílen 120°, normální odolnost) vystavený na skále nad hlavní cestou ze Sušice do Kašperských Hor u Annína. Pro co nejlepší výstřel byl objekt přimknut k prudkému svahu — aby při boji nedošlo k zasypání týlového vchodu, navazuje na vchod R238 přístupová štola 80/180 cm vedená směrem doprava podél týlové stěny a pravého zkosení, která se stáčí podél pravého boku a ústí svislou výstupní šachtou (0,80 × 0,80 m) na povrch až vedle pravé střílny (mimo její 60° palebný vějíř). Těchto štol je v rámci celé republiky jen několik — a jde o jediný rekonstruovaný řopík s přístupovou štolou. Výstupní šachta je doplněna o poválečnou protiatomovou úpravu (žebřík, výlezový poklop, ocelové dveře a větrací trubka — na objektu žlutá). Maskování na objektu je vytvořeno podle dochovaných dobových fotografií.",
  "specs": [
   {
    "k": "Objekt",
@@ -33,12 +33,12 @@
    "v": "A-120: čelo 6,40 m / hloubka 3,45 m / výška 3,10 m [DENK/KST]"
   },
   {
-   "k": "Přístupová chodbička",
-   "v": "štola L: 2 úseky — odbočka u pravého roku týlní stěny, 1. úsek ven od objektu, 2. úsek po pravém boku objektu; průchod 0,80×1,80 m [plán H-40/16 „štola 80/180“ + anotace ownera 13.12.]"
+   "k": "Přístupová štola",
+   "v": "tříúseková štola 80/180 cm (světlá šířka 0,80 m · výška 1,80 m): od týlového vchodu R238 doprava podél týlu a pravého zkosení, poté vpřed podél pravého boku až k výstupní šachtě vedle pravé střílny [půdorys H-40/16 z r. 1937]"
   },
   {
-   "k": "Poválečná úprava vstupu",
-   "v": "vstupní šachta u pravé střílny (~0,5 m od roku objektu) · ~1,40×1,40×1,85 m, ocelové dveře + poklop, větrací trubka Ø 0,30 [≈FOTO — poválečná, na plánu 1937 není]"
+   "k": "Výstupní šachta a úprava",
+   "v": "svislá šachta 0,80 × 0,80 m vedle pravé střílny (mimo 60° palebný vějíř) + poválečný žebřík, poklop, ocelové dveře a větrací trubka Ø 0,30 m"
   },
   {
    "k": "Maskování",
@@ -52,12 +52,12 @@
  "variants": [
   {
    "code": "H-40/16/A-120",
-   "wN": "A-120 + chodbička ~3,0 m + šachta",
-   "note": "A-120 N + přístupová chodbička v týlu (poválečná protiatomová šachta)",
+   "wN": "A-120 + štola 80/180 + šachta u pravé střílny",
+   "note": "A-120 N + tříúseková přístupová štola 80/180 cm doprava podél týlu a boku → svislá šachta 80×80 cm vedle pravé střílny",
    "active": true
   }
  ],
- "provenance": "Objekt = A-120 dle SSOT [DENK 6,40 m / KST A120N/Z]. Chodbička: délka ~2,90 m a průchod 0,80×1,80 m dle ownerova plánu z r. 1937 (docs/plany/h-40/plan-rez-pudorys.png, „štola 80/180“, výkop max. 160 cm) + fotky [FOTO]; stěny chodbičky a celá poválečná vstupní šachta (dveře, poklop, trubka) = odhady z fotek [≈], na plánu z 1937 nejsou. Poloha dveří v týlní stěně = numericky z modelu A-120 (průchod 0,65×1,56 m [DENK dveří]).",
+ "provenance": "Objekt = A-120 dle SSOT [DENK 6,40 m / KST A120N/Z]. Štola 80/180: tříúseková trasa (od R238 doprava podél týlu, kolem pravého zkosení a podél pravého boku k šachtě 80×80 cm vedle pravé střílny) přesně dle dobového půdorysu H-40/16 z r. 1937 („štola 80/180“); poválečný žebřík, poklop, dveře a větrací trubka Ø 30 cm dle fotodokumentace objektu.",
  "links": [
   {
    "label": "ropiky.cz — typologie LO vz. 37 typ A",

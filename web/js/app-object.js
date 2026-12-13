@@ -8,8 +8,8 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
 
-import { SCALE_PRESETS, DEFAULT_OPTIONS } from './geometry/lo37-a.js?v=202612120040';
-import { getEngine } from './engines/registry.js?v=202612131730';
+import { SCALE_PRESETS, DEFAULT_OPTIONS } from './geometry/lo37-a.js?v=202612131815';
+import { getEngine } from './engines/registry.js?v=202612131815';
 import { meshToBinarySTL, triggerDownload } from './mesh/stl-exporter.js?v=202612120040';
 import {
   isLegalizeScaleAllowed, LEGO_PALETTE, LEGO_PLATE_H,
@@ -258,6 +258,10 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
           subtitle = `Konkrétní dvoupatrový inundační atyp LI/27/A-140Z (most přes Moravu · Devínská Nová Ves) · 4× střílna K · 3 díly (dolní + horní patro + stropnice) · ${provLabel}`;
           desc = `Jedinečný dvoupatrový objekt LO vz. 37 bez uší z inundačního území pod železničním mostem přes Moravu (zaměření T. Svoboda 1992). Vstup je výhradně v horním patře přes vysunutou inundační šachtu (130×135 cm): za mříží R238 (panty vlevo) leží vstupní chodbička s vchodovou střílnou R241A a nasáváním ventilátoru R244 naproti vchodu a pancéřovými dveřmi R239 vpravo (panty vpravo). Do dolního bojového patra (2× střílna K, bez vchodu) vede podlahový průlez 65×80 cm s ocelovým žebříkem v levé střelecké místnosti. Model se vertikálně dělí na 3 samostatné tiskové díly (1. dolní patro, 2. horní patro vč. mezipatrové desky, 3. stropnice).`;
           tags = ['LO vz. 37', 'LI/27/A-140Z (2 patra)', provLabel, '4× střílna K · 3 díly'];
+        } else if (spec.atypType === 'H-40-A120') {
+          subtitle = data.subtitle || 'A-120N (120°) · tříúseková štola 80/180 cm vpravo podél týlu a boku + výstupní šachta u pravé střílny';
+          desc = data.desc || 'Atypický dvoustřílnový řopík H-40/16/A-120 nad cestou ze Sušice do Kašperských Hor u Annína s tříúsekovou přístupovou štolou 80/180 cm vedenou od týlového vchodu doprava kolem pravého boku do výstupní šachty vedle pravé střílny.';
+          tags = Array.isArray(data.tags) && data.tags.length ? data.tags.slice() : ['LO vz. 37', 'H-40/16/A-120', 'Štola 80/180', 'Sušice–Kašperské Hory'];
         } else {
           subtitle = 'Atypická velitelská pozorovatelna LO · 3 široké pozorovací průzory (180°) · 2× periskop R246';
           desc = 'Pětiboký lehký objekt určený pro velitele úseku nebo dělostřeleckého pozorovatele v linii LO vz. 37. Místo kulometných střílen nese 3 široké stupňovité pozorovací průzory pokrývající 180° horizontu, dva stropní periskopy R246 a vnitřní mapový a pozorovací stolek.';
