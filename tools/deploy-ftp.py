@@ -69,6 +69,7 @@ DEFAULT_WEB_FILES = [
     'data/objects/lo37-d.json',
     'data/objects/lo37-e.json',
     'data/objects/lo37-atypy.json',
+    'data/objects/h-40-a120.json',
     'data/objects/lo-vz-36.json',
     'data/objects/to-pechotni-srub.json',
     'data/objects/to-tvrze-zvony.json',

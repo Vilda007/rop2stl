@@ -43,23 +43,10 @@ export const LO37_B_SWITCHERS = [
   },
 ];
 
-function mirrorRingX(ring) {
-  return ensureCCW(ring.map(p => [-p[0], p[1]]));
-}
-
-function mirrorMeshX(mb) {
-  if (!mb || !mb.faces.length) return mb;
-  const out = new MeshBuilder(mb.eps || 1e-5);
-  for (const [a, b, c] of mb.faces) {
-    const va = mb.verts[a], vb = mb.verts[b], vc = mb.verts[c];
-    out.addTri(out.addVertex(-va[0], va[1], va[2]), out.addVertex(-vc[0], vc[1], vc[2]), out.addVertex(-vb[0], vb[1], vb[2]));
-  }
-  return out;
-}
-
 export function computeLO37BSpec(userOpts = {}) {
   const side = userOpts.side === 'B2' ? 'B2' : 'B1';
-  const mirrored = side === 'B1'; // Base geometry built as B2 (flanking left, frontal right), mirrored for B1!
+  const dirSign = side === 'B1' ? -1 : +1; // B2: flanking -X / direct +X; B1: flanking +X / direct -X (vestibul se NEZRCADLÍ!)
+  const mirrored = false;
   const bAngle = [80, 90, 100].includes(Number(userOpts.bAngle)) ? Number(userOpts.bAngle) : 90;
   const isZ = userOpts.provedeni === 'Z';
   const scaleDenom = Math.max(5, Math.min(1000, Number(userOpts.scaleDenom) || 87));
@@ -113,8 +100,6 @@ export function computeLO37BSpec(userOpts = {}) {
   const yRearOut = yRearIn - tRear;
   const yVestFront = yRearIn + 0.70;
   const yBaffleFront = yVestFront + 0.45;
-  const vestHalfW = 0.45;
-  const pierHalfW = 0.88;
 
   // Flanking wing slant angle relative to horizontal (-10° for B-100, 0° for B-90, +10° for B-80)
   const betaDeg = 90 - bAngle; // +10° (B-80 forward), 0° (B-90), -10° (B-100 rearward)
@@ -122,54 +107,75 @@ export function computeLO37BSpec(userOpts = {}) {
   const flankNormal = [-Math.cos(betaRad), Math.sin(betaRad)]; // outward firing dir of flanking embrasure!
   const yEarTipShift = Math.tan(betaRad) * earProj * 0.45;
 
-  // Outer perimeter polygon (base B2: ear on LEFT -X, rounded direct-fire block on RIGHT +X!)
-  // Recenter X around 0 so the model sits cleanly centered on the 3D build plate!
+  // Outer perimeter polygon: B2 (ear on LEFT -X, direct-fire on RIGHT +X) / B1 (ear on RIGHT +X, direct-fire on LEFT -X).
+  // Entrance vestibule stays UN-MIRRORED in both B1 and B2 per archival plan lo37-typ-b.jpg!
   const xMid = (xEarTip + xDirectOut) / 2;
   const sx = (x) => x - xMid;
+  const mx = (x) => dirSign * sx(x);
 
   const earBackY = yFrontIn - 0.12 + yEarTipShift;
   const yFlankRearCorner = yRearIn + 0.35;
-  const rawOuterB2 = ensureCCW([
-    [sx(xFlankOut + 0.85), yRearOut],
-    [sx(xDirectOut - 0.90), yRearOut],
-    [sx(xDirectOut), yRearIn + 0.30],
-    [sx(xDirectOut), yFrontOut],
-    [sx(xEarTip), yFrontOut + yEarTipShift],
-    [sx(xEarTip), earBackY],
-    [sx(xFlankOut), earBackY],
-    [sx(xFlankOut), yFlankRearCorner],
-  ]);
-  const outerRadii = [0.22, 0.22, 0.25, 0.28, 0.34, 0.34, 0.08, 0.22];
+  const rawOuterBase = [
+    [mx(xFlankOut + 0.85), yRearOut],
+    [mx(xDirectOut - 0.90), yRearOut],
+    [mx(xDirectOut), yRearIn + 0.30],
+    [mx(xDirectOut), yFrontOut],
+    [mx(xEarTip), yFrontOut + yEarTipShift],
+    [mx(xEarTip), earBackY],
+    [mx(xFlankOut), earBackY],
+    [mx(xFlankOut), yFlankRearCorner],
+  ];
+  const baseOuterRadii = [0.22, 0.22, 0.25, 0.28, 0.34, 0.34, 0.08, 0.22];
+  const rawOuterB2 = dirSign > 0 ? rawOuterBase : [...rawOuterBase].reverse();
+  const outerRadii = dirSign > 0 ? baseOuterRadii : [...baseOuterRadii].reverse();
   const outerRingB2 = roundPolygonCorners(rawOuterB2, outerRadii, 4);
-  // Main body polygon (excluding the thin protruding concrete ear — ears stay exposed concrete, grass sits on main body roof!)
-  const rawBodyGrassB2 = ensureCCW([
-    [sx(xFlankOut + 0.85), yRearOut],
-    [sx(xDirectOut - 0.90), yRearOut],
-    [sx(xDirectOut), yRearIn + 0.30],
-    [sx(xDirectOut), yFrontOut],
-    [sx(xFlankOut), yFrontOut],
-    [sx(xFlankOut), yFlankRearCorner],
-  ]);
-  const bodyGrassRadii = [0.22, 0.22, 0.25, 0.28, 0.28, 0.22];
 
-  // Room interior polygon (CCW, around central vestibule U-block!)
-  const xVestL = sx(-vestHalfW - 0.35), xVestR = sx(+vestHalfW - 0.35);
-  const xPierL = sx(-pierHalfW - 0.35), xPierR = sx(+pierHalfW - 0.35);
-  const xR239 = sx(+vestHalfW - 0.35 + 0.30);
+  const rawBodyBase = [
+    [mx(xFlankOut + 0.85), yRearOut],
+    [mx(xDirectOut - 0.90), yRearOut],
+    [mx(xDirectOut), yRearIn + 0.30],
+    [mx(xDirectOut), yFrontOut],
+    [mx(xFlankOut), yFrontOut],
+    [mx(xFlankOut), yFlankRearCorner],
+  ];
+  const baseBodyRadii = [0.22, 0.22, 0.25, 0.28, 0.28, 0.22];
+  const rawBodyGrassB2 = dirSign > 0 ? rawBodyBase : [...rawBodyBase].reverse();
+  const bodyGrassRadii = dirSign > 0 ? baseBodyRadii : [...baseBodyRadii].reverse();
+
+  // Room interior polygon (CCW) around UN-MIRRORED central vestibule U-block (R239 ALWAYS on RIGHT +X)!
+  const vestHalfW = 0.38;
+  const pierHalfW = 0.80;
+  const xEntrCenter = dirSign > 0 ? sx(-0.35) : (-sx(-0.10));
+  const xVestL = xEntrCenter - vestHalfW, xVestR = xEntrCenter + vestHalfW;
+  const xPierL = xEntrCenter - pierHalfW, xPierR = xEntrCenter + pierHalfW;
+  const xR239 = xVestR + 0.22;
+
+  const roomRearSpan = dirSign > 0
+    ? [
+        [mx(xIntR - 0.55), yRearIn],
+        [mx(xIntR), yRearIn + 0.55],
+        [mx(xIntR), yFrontIn],
+        [mx(xIntL), yFrontIn],
+        [mx(xIntL), yRearIn + 0.62],
+        [mx(xIntL + 0.55), yRearIn],
+      ]
+    : [
+        [mx(xIntL + 0.55), yRearIn],
+        [mx(xIntL), yRearIn + 0.62],
+        [mx(xIntL), yFrontIn],
+        [mx(xIntR), yFrontIn],
+        [mx(xIntR), yRearIn + 0.55],
+        [mx(xIntR - 0.55), yRearIn],
+      ];
 
   const roomPolyB2 = ensureCCW([
-    [sx(xIntL + 0.72), yRearIn],
     [xPierL, yRearIn],
     [xPierL, yBaffleFront],
     [xPierR, yBaffleFront],
     [xPierR, yVestFront + 0.04],
     [xR239, yVestFront + 0.04],
     [xR239, yRearIn],
-    [sx(xIntR - 0.65), yRearIn],
-    [sx(xIntR), yRearIn + 0.55],
-    [sx(xIntR), yFrontIn],
-    [sx(xIntL), yFrontIn],
-    [sx(xIntL), yRearIn + 0.62],
+    ...roomRearSpan,
   ]);
 
   const vestPolyB2 = ensureCCW([
@@ -182,7 +188,7 @@ export function computeLO37BSpec(userOpts = {}) {
   // Two 5-step main embrasures R245!
   const zEmbrAxis = hFloor + 1.30;
   const yFlankEmbr = yFrontIn - 0.82;
-  const xDirectEmbr = sx(xIntR - 0.85);
+  const xDirectEmbr = mx(xIntR - 0.85);
   const steps5 = [
     { d: 0.00, w: 0.66, h: 0.50 },
     { d: 0.16, w: 0.52, h: 0.39 },
@@ -192,9 +198,9 @@ export function computeLO37BSpec(userOpts = {}) {
   ];
   const embrFlank = {
     name: 'boční',
-    outXY: [sx(xFlankOut), yFlankEmbr],
-    inXY:  [sx(xIntL), yFlankEmbr],
-    fireDir: flankNormal,
+    outXY: [mx(xFlankOut), yFlankEmbr],
+    inXY:  [mx(xIntL), yFlankEmbr],
+    fireDir: [dirSign * flankNormal[0], flankNormal[1]],
     wallT: tFlankSide,
     z: zEmbrAxis,
     concreteOuterW: 0.74, concreteOuterH: 0.58, innerW: 0.52, innerH: 0.44,
@@ -213,11 +219,10 @@ export function computeLO37BSpec(userOpts = {}) {
 
   const doorOuterW = 0.65, doorOuterH = 1.56, doorOuterSillZ = hFloor + 0.18;
   const doorInnerW = 0.60, doorInnerH = 1.50, doorInnerSillZ = hFloor + 0.14;
-  const xEntrCenter = (xVestL + xVestR) / 2;
 
   const periscopes = [
-    { x: sx(xIntL + 0.75), y: yFrontIn - 0.38, r: Math.max(0.075, 0.65 / mmPerM) },
-    { x: sx(xIntR - 0.55), y: yFrontIn - 0.65, r: Math.max(0.075, 0.65 / mmPerM) },
+    { x: mx(xIntL + 0.75), y: yFrontIn - 0.38, r: Math.max(0.075, 0.65 / mmPerM) },
+    { x: mx(xIntR - 0.55), y: yFrontIn - 0.65, r: Math.max(0.075, 0.65 / mmPerM) },
   ];
 
   const pins = {
@@ -226,20 +231,20 @@ export function computeLO37BSpec(userOpts = {}) {
     clearR: 0.28 / mmPerM,
     clearH: 0.32 / mmPerM,
     list: [
-      { x: sx(xFlankOut - 0.45), y: -tFront * 0.45 },
-      { x: sx(xDirectOut - 0.45), y: -tFront * 0.45 },
-      { x: sx(xFlankOut + 1.05), y: yRearOut + tRear * 0.48 },
-      { x: sx(xDirectOut - 1.05), y: yRearOut + tRear * 0.48 },
+      { x: mx(xFlankOut - 0.45), y: -tFront * 0.45 },
+      { x: mx(xDirectOut - 0.45), y: -tFront * 0.45 },
+      { x: mx(xFlankOut + 1.05), y: yRearOut + tRear * 0.48 },
+      { x: mx(xDirectOut - 1.05), y: yRearOut + tRear * 0.48 },
     ],
   };
 
   const crew = {
     count: 4,
     positions: [
-      { role: 'střelec boční R245', pose: 'gunner', x: sx(xIntL + 0.85), y: yFlankEmbr, facing: Math.PI },
+      { role: 'střelec boční R245', pose: 'gunner', x: mx(xIntL + 0.85), y: yFlankEmbr, facing: dirSign > 0 ? Math.PI : 0 },
       { role: 'střelec čelní R245', pose: 'gunner', x: xDirectEmbr, y: yFrontIn - 0.88, facing: Math.PI / 2 },
-      { role: 'velitel objektu', pose: 'commander', x: sx(-0.15), y: yFrontIn - 0.45, facing: Math.PI / 2 },
-      { role: 'obsluha ventilátoru', pose: 'loader', x: sx(-0.85), y: yFrontIn - 0.45, facing: -Math.PI / 2 },
+      { role: 'velitel objektu', pose: 'commander', x: mx(-0.15), y: yFrontIn - 0.45, facing: Math.PI / 2 },
+      { role: 'obsluha ventilátoru', pose: 'loader', x: mx(-0.85), y: yFrontIn - 0.45, facing: -Math.PI / 2 },
     ],
   };
 
@@ -281,8 +286,9 @@ export function computeLO37BSpec(userOpts = {}) {
       doorOuterH: +(doorOuterH * mmPerM).toFixed(1),
     },
     coords: {
-      xMid, xEarTip: sx(xEarTip), xFlankOut: sx(xFlankOut), xDirectOut: sx(xDirectOut),
-      xIntL: sx(xIntL), xIntR: sx(xIntR), yFrontOut, yFrontIn, yRearIn, yRearOut,
+      dirSign,
+      xMid, xEarTip: mx(xEarTip), xFlankOut: mx(xFlankOut), xDirectOut: mx(xDirectOut),
+      xIntL: mx(xIntL), xIntR: mx(xIntR), xDirectEmbr, yFrontOut, yFrontIn, yRearIn, yRearOut,
       yVestFront, yBaffleFront, xVestL, xVestR, xPierL, xPierR, xR239, xEntrCenter,
       yEarTipShift, earBackY,
     },
@@ -306,15 +312,16 @@ export function computeLO37BSpec(userOpts = {}) {
           closedAngle: 0,
           swingSign: +1,
         },
+        // R239 inner armored door: ALWAYS on RIGHT (+X) side of vestibule, hinges at REAR wall (u týlové stěny), opening inward toward rear wall!
         r239Pivot: {
           x: xR239 + wallClr,
-          y: yVestFront - 0.056,
+          y: yRearIn + wallClr,
           zBot: doorInnerSillZ + 0.015,
           zTop: doorInnerSillZ + doorInnerH - 0.015,
-          anchorDir: [-1, 0],
+          anchorDir: [0, -1],
           anchorReach: wallClr + 0.08,
-          closedAngle: -Math.PI / 2,
-          swingSign: +1,
+          closedAngle: +Math.PI / 2,
+          swingSign: -1,
           handleSide: +1,
         },
       };
@@ -326,9 +333,9 @@ export function computeLO37BSpec(userOpts = {}) {
 function addTypeBPartialFrontMound(moundMb, spec) {
   // Camouflage front mound on the FLANKING side ONLY (strictly clear of the direct-fire frontal embrasure's 60° cone!)
   const { hTotal, rRoof } = spec.dimsM;
-  const { xEarTip, xPierL, yEarTipShift } = spec.coords;
-  const xL = xEarTip + 0.08;
-  const xR = xPierL + 0.25; // safely left of direct-fire embrasure!
+  const { dirSign, xEarTip, xDirectEmbr, xPierL, xPierR, yEarTipShift } = spec.coords;
+  const xL = dirSign > 0 ? (xEarTip + 0.08) : Math.max(xDirectEmbr + 0.72, xPierR - 0.15);
+  const xR = dirSign > 0 ? Math.min(xDirectEmbr - 0.72, xPierL + 0.15) : (xEarTip - 0.08);
   const zMax = spec.opts.details.grassMound ? (hTotal + 0.08) : (hTotal - rRoof);
   const run = zMax * 1.75;
   const layers = 14;
@@ -337,10 +344,10 @@ function addTypeBPartialFrontMound(moundMb, spec) {
     const t = i / layers;
     const z = zMax * Math.sin(t * Math.PI * 0.5);
     const shrink = 0.25 * t;
-    const lx = xL + shrink * 0.6;
-    const rx = xR - shrink;
-    const yBackL = yEarTipShift + 0.02;
-    const yBackR = 0.02;
+    const lx = xL + shrink * (dirSign > 0 ? 0.6 : 1.0);
+    const rx = xR - shrink * (dirSign > 0 ? 1.0 : 0.6);
+    const yBackL = (dirSign > 0 ? yEarTipShift : 0) + 0.02;
+    const yBackR = (dirSign > 0 ? 0 : yEarTipShift) + 0.02;
     const yFwd = Math.max(0.18, run * Math.pow(1 - t, 1.15));
     const xm = (lx + rx) / 2;
     rings.push({
@@ -358,12 +365,11 @@ function addTypeBPartialFrontMound(moundMb, spec) {
 }
 
 export function buildLO37BModel(spec) {
-  const { mmPerM, mirrored } = spec;
+  const { mmPerM } = spec;
   const { hFloor, hKorpus, hTotal, rRoof, tRear, doorOuterW, doorOuterH, doorOuterSillZ, doorInnerW, doorInnerH, doorInnerSillZ } = spec.dimsM;
-  const { xEntrCenter, yRearOut, yRearIn, yVestFront, xVestR, xR239 } = spec.coords;
+  const { dirSign, xEntrCenter, yRearOut, yRearIn, yVestFront, xVestR, xR239 } = spec.coords;
   const { embrasures, details, equipment } = { embrasures: spec.embrasures, details: spec.opts.details, equipment: spec.opts.equipment };
   const outer = ensureCCW(spec.outerRingB2);
-  const maybeMirror = (mb) => (mirrored && mb ? mirrorMeshX(mb) : mb);
   const parts = {};
   const stampLabel = `LO vz. 37 — ${spec.side}-${spec.bAngle} - ${spec.isZ ? 'Z' : 'N'}`;
 
@@ -406,35 +412,30 @@ export function buildLO37BModel(spec) {
     const pCuts = periscopeCutouts(spec.periscopes, mmPerM, details.periscopes);
     const roofLegoPts = spec.opts.lego ? computeRoofLegoStuds(spec.rawBodyGrassB2, spec.bodyGrassRadii, rRoof, 0.08, 4, mmPerM, pCuts) : [];
     const roofLegoOpts = spec.opts.lego ? { lego: true, mmPerM, studPts: roofLegoPts } : null;
-    if (!mirrored) addGenericBottomStamp(concrete, outer, stampLabel, mmPerM, { centerX: 0.45, centerY: -1.65, maxWidthM: 3.4, maxHeightM: 1.25 });
+    addGenericBottomStamp(concrete, outer, stampLabel, mmPerM, { centerX: dirSign * 0.45, centerY: -1.65, maxWidthM: 3.4, maxHeightM: 1.25 });
     for (let i = 0; i < outer.length; i++) concrete.addVerticalWallWithOpenings(outer[i], outer[(i + 1) % outer.length], 0, zWallTop, ops.get(i));
     addRoundedRoofLoft(concrete, spec.rawOuterB2, spec.outerRadii, zWallTop, hTotal, rRoof, 8, 4, roofLegoOpts);
     if (details.periscopes) addPeriscopesGeneric(metal, spec.periscopes, hTotal, details.grassMound, roofLegoOpts);
 
-    const finalC = maybeMirror(concrete);
-    if (mirrored) addGenericBottomStamp(finalC, mirrorRingX(outer), stampLabel, mmPerM, { centerX: -0.45, centerY: -1.65, maxWidthM: 3.4, maxHeightM: 1.25 });
-    const finalM = maybeMirror(metal);
-    const printable = mergeAll([finalC, finalM]);
+    const printable = mergeAll([concrete, metal]);
     parts.exterior = {
       label: 'Exteriér (1 díl)',
       mesh: printable,
       qa: printable.verifyManifold(),
       submeshes: [
-        { key: 'concrete', color: MATERIAL_COLORS.concrete, positionsMm: finalC.toPositionArray(mmPerM) },
-        ...(finalM.faces.length ? [{ key: 'metal', color: MATERIAL_COLORS.metal, positionsMm: finalM.toPositionArray(mmPerM) }] : []),
+        { key: 'concrete', color: MATERIAL_COLORS.concrete, positionsMm: concrete.toPositionArray(mmPerM) },
+        ...(metal.faces.length ? [{ key: 'metal', color: MATERIAL_COLORS.metal, positionsMm: metal.toPositionArray(mmPerM) }] : []),
       ],
     };
     if (details.grassMound) {
       const grass = new MeshBuilder(1e-5);
       addRoofGrassCap(grass, spec.rawBodyGrassB2, spec.bodyGrassRadii, hTotal, rRoof, 0.08, 0.14, 4, pCuts, roofLegoOpts);
-      const fg = maybeMirror(grass);
-      parts.grass = { label: 'Terénní zához (tráva)', mesh: fg, qa: fg.verifyManifold(), submeshes: [{ key: 'grass', color: MATERIAL_COLORS.grass, positionsMm: fg.toPositionArray(mmPerM) }] };
+      parts.grass = { label: 'Terénní zához (tráva)', mesh: grass, qa: grass.verifyManifold(), submeshes: [{ key: 'grass', color: MATERIAL_COLORS.grass, positionsMm: grass.toPositionArray(mmPerM) }] };
     }
     if (details.earthMound) {
       const mound = new MeshBuilder(1e-5);
       addTypeBPartialFrontMound(mound, spec);
-      const fm = maybeMirror(mound);
-      parts.mound = { label: 'Přední zához boční strany (samostatný díl)', mesh: fm, qa: fm.verifyManifold(), submeshes: [{ key: 'grass', color: MATERIAL_COLORS.grass, positionsMm: fm.toPositionArray(mmPerM) }] };
+      parts.mound = { label: 'Přední zához boční strany (samostatný díl)', mesh: mound, qa: mound.verifyManifold(), submeshes: [{ key: 'grass', color: MATERIAL_COLORS.grass, positionsMm: mound.toPositionArray(mmPerM) }] };
     }
   } else {
     const korpC = new MeshBuilder(1e-5);
@@ -490,7 +491,7 @@ export function buildLO37BModel(spec) {
       korpC.addSteppedTunnel([rV, [rRRaw[1], rRRaw[0], rRRaw[3], rRRaw[2]]], false);
     }
 
-    if (!mirrored) addGenericBottomStamp(korpC, outer, stampLabel, mmPerM, { centerX: 0.45, centerY: -1.65, maxWidthM: 3.4, maxHeightM: 1.25 });
+    addGenericBottomStamp(korpC, outer, stampLabel, mmPerM, { centerX: dirSign * 0.45, centerY: -1.65, maxWidthM: 3.4, maxHeightM: 1.25 });
     addLegoFloorTop(korpC, ensureCCW(spec.roomPolyB2), [], hFloor, spec.opts.lego, spec.mmPerM);
     addLegoFloorTop(korpC, ensureCCW(spec.vestPolyB2), [], hFloor, spec.opts.lego, spec.mmPerM);
     const rimLegoPts = addKorpusTopRimWithJoints(korpC, outer, [holeRoom, holeVest], hKorpus, spec.dimsM.hRoof, spec);
@@ -504,7 +505,7 @@ export function buildLO37BModel(spec) {
     const eqLining = new MeshBuilder(1e-5);
     const eqCrew = new MeshBuilder(1e-5);
     if (equipment.tables) {
-      addGunTableAndMG(eqMetal, eqWood, embrasures[0].inXY, [-1, 0], hFloor, mmPerM, true, embrasures[0].z);
+      addGunTableAndMG(eqMetal, eqWood, embrasures[0].inXY, [dirSign * (-1), 0], hFloor, mmPerM, true, embrasures[0].z);
       addGunTableAndMG(eqMetal, eqWood, embrasures[1].inXY, [0, 1], hFloor, mmPerM, false, embrasures[1].z);
     }
     if (equipment.ventilator) {
@@ -514,12 +515,16 @@ export function buildLO37BModel(spec) {
       eqMetal.addCylinder(vx, yb + 0.14, 0.09, hFloor + 1.14, hKorpus - 0.06, 12);
     }
     if (equipment.crates) {
-      eqWood.addBox(spec.coords.xIntR - 0.50, yRearIn + 0.14, hFloor - 0.005, spec.coords.xIntR - 0.08, yRearIn + 0.44, hFloor + 0.34);
+      const xC0 = dirSign > 0 ? (spec.coords.xIntR - 0.50) : (spec.coords.xIntR + 0.08);
+      const xC1 = dirSign > 0 ? (spec.coords.xIntR - 0.08) : (spec.coords.xIntR + 0.50);
+      eqWood.addBox(xC0, yRearIn + 0.14, hFloor - 0.005, xC1, yRearIn + 0.44, hFloor + 0.34);
     }
     if (equipment.lining) {
       const plankT = Math.max(0.036, 0.5 / mmPerM);
+      const xL0 = dirSign > 0 ? (spec.coords.xIntR - plankT) : (spec.coords.xIntR + 0.005);
+      const xL1 = dirSign > 0 ? (spec.coords.xIntR - 0.005) : (spec.coords.xIntR + plankT);
       for (let z = hFloor + 0.05; z + 0.10 <= hKorpus - 0.04; z += 0.24) {
-        eqLining.addBox(spec.coords.xIntR - plankT, yRearIn + 0.58, z, spec.coords.xIntR - 0.005, spec.coords.yFrontIn - 0.05, Math.min(z + 0.21, hKorpus - 0.04));
+        eqLining.addBox(xL0, yRearIn + 0.58, z, xL1, spec.coords.yFrontIn - 0.05, Math.min(z + 0.21, hKorpus - 0.04));
       }
     }
     if (equipment.crew) {
@@ -554,44 +559,37 @@ export function buildLO37BModel(spec) {
       addRobustDoorHingeMount(korpC, spec.doors.r239Pivot, spec.doors.metrics, hFloor, hKorpus);
     }
 
-    const fKorpC = maybeMirror(korpC);
-    if (mirrored) addGenericBottomStamp(fKorpC, mirrorRingX(outer), stampLabel, mmPerM, { centerX: -0.45, centerY: -1.65, maxWidthM: 3.4, maxHeightM: 1.25 });
-    const fKorpM = maybeMirror(korpM);
-    const fEqM = maybeMirror(eqMetal), fEqW = maybeMirror(eqWood), fEqL = maybeMirror(eqLining), fEqCr = maybeMirror(eqCrew);
-    const fRoofC = maybeMirror(roofC), fRoofM = maybeMirror(roofM);
-    const fGrass = maybeMirror(roofGrass), fMound = maybeMirror(mound);
     let doorsObj = null;
     if (details.doorsGrille && spec.doorsRecommended && spec.doors) {
-      const dg = buildGenericArticulatedDoors(spec);
-      doorsObj = { assembled: maybeMirror(dg.assembled), printPlate: dg.printPlate };
+      doorsObj = buildGenericArticulatedDoors(spec);
     }
 
-    const korpusBare = mergeAll([fKorpC, fKorpM]);
-    const equipOnly  = mergeAll([fEqM, fEqW, fEqL, fEqCr]);
-    const korpusFull = mergeAll([fKorpC, fKorpM, fEqM, fEqW, fEqL, fEqCr]);
-    const roofFull   = mergeAll([fRoofC, fRoofM]);
+    const korpusBare = mergeAll([korpC, korpM]);
+    const equipOnly  = mergeAll([eqMetal, eqWood, eqLining, eqCrew]);
+    const korpusFull = mergeAll([korpC, korpM, eqMetal, eqWood, eqLining, eqCrew]);
+    const roofFull   = mergeAll([roofC, roofM]);
 
     parts.korpus = {
       label: 'Korpus (interiér)', mesh: korpusBare, combinedMesh: korpusFull,
       qa: korpusBare.verifyManifold(), combinedQa: korpusFull.verifyManifold(),
       submeshes: [
-        { key: 'concrete', color: MATERIAL_COLORS.concrete, positionsMm: fKorpC.toPositionArray(mmPerM) },
-        ...(fKorpM.faces.length ? [{ key: 'metal', color: MATERIAL_COLORS.metal, positionsMm: fKorpM.toPositionArray(mmPerM) }] : []),
+        { key: 'concrete', color: MATERIAL_COLORS.concrete, positionsMm: korpC.toPositionArray(mmPerM) },
+        ...(korpM.faces.length ? [{ key: 'metal', color: MATERIAL_COLORS.metal, positionsMm: korpM.toPositionArray(mmPerM) }] : []),
       ],
     };
     const eqSubs = [];
-    if (fEqL.faces.length)  eqSubs.push({ key: 'woodLining', color: MATERIAL_COLORS.woodLining, positionsMm: fEqL.toPositionArray(mmPerM) });
-    if (fEqW.faces.length)  eqSubs.push({ key: 'woodFurniture', color: MATERIAL_COLORS.woodFurniture, positionsMm: fEqW.toPositionArray(mmPerM) });
-    if (fEqM.faces.length)  eqSubs.push({ key: 'metal', color: MATERIAL_COLORS.metal, positionsMm: fEqM.toPositionArray(mmPerM) });
-    if (fEqCr.faces.length) eqSubs.push({ key: 'crew', color: MATERIAL_COLORS.crew, positionsMm: fEqCr.toPositionArray(mmPerM) });
+    if (eqLining.faces.length)  eqSubs.push({ key: 'woodLining', color: MATERIAL_COLORS.woodLining, positionsMm: eqLining.toPositionArray(mmPerM) });
+    if (eqWood.faces.length)    eqSubs.push({ key: 'woodFurniture', color: MATERIAL_COLORS.woodFurniture, positionsMm: eqWood.toPositionArray(mmPerM) });
+    if (eqMetal.faces.length)   eqSubs.push({ key: 'metal', color: MATERIAL_COLORS.metal, positionsMm: eqMetal.toPositionArray(mmPerM) });
+    if (eqCrew.faces.length)    eqSubs.push({ key: 'crew', color: MATERIAL_COLORS.crew, positionsMm: eqCrew.toPositionArray(mmPerM) });
     if (eqSubs.length) parts.equipment = { label: 'Vnitřní vybavení', mesh: equipOnly, qa: equipOnly.verifyManifold(), submeshes: eqSubs };
 
-    const roofSubs = [{ key: 'concreteRoof', color: MATERIAL_COLORS.concreteRoof, positionsMm: fRoofC.toPositionArray(mmPerM) }];
-    if (fRoofM.faces.length) roofSubs.push({ key: 'metal', color: MATERIAL_COLORS.metal, positionsMm: fRoofM.toPositionArray(mmPerM) });
-    if (fGrass) roofSubs.push({ key: 'grass', color: MATERIAL_COLORS.grass, positionsMm: fGrass.toPositionArray(mmPerM) });
+    const roofSubs = [{ key: 'concreteRoof', color: MATERIAL_COLORS.concreteRoof, positionsMm: roofC.toPositionArray(mmPerM) }];
+    if (roofM.faces.length) roofSubs.push({ key: 'metal', color: MATERIAL_COLORS.metal, positionsMm: roofM.toPositionArray(mmPerM) });
+    if (roofGrass) roofSubs.push({ key: 'grass', color: MATERIAL_COLORS.grass, positionsMm: roofGrass.toPositionArray(mmPerM) });
     parts.strecha = { label: 'Střecha (oddělávací)', mesh: roofFull, qa: roofFull.verifyManifold(), submeshes: roofSubs };
-    if (fGrass) parts.grass = { label: 'Trávník na stropnici', mesh: fGrass, qa: fGrass.verifyManifold(), attachedToRoof: true, submeshes: [{ key: 'grass', color: MATERIAL_COLORS.grass, positionsMm: fGrass.toPositionArray(mmPerM) }] };
-    if (fMound) parts.mound = { label: 'Přední zához boční strany (samostatný díl)', mesh: fMound, qa: fMound.verifyManifold(), submeshes: [{ key: 'grass', color: MATERIAL_COLORS.grass, positionsMm: fMound.toPositionArray(mmPerM) }] };
+    if (roofGrass) parts.grass = { label: 'Trávník na stropnici', mesh: roofGrass, qa: roofGrass.verifyManifold(), attachedToRoof: true, submeshes: [{ key: 'grass', color: MATERIAL_COLORS.grass, positionsMm: roofGrass.toPositionArray(mmPerM) }] };
+    if (mound) parts.mound = { label: 'Přední zához boční strany (samostatný díl)', mesh: mound, qa: mound.verifyManifold(), submeshes: [{ key: 'grass', color: MATERIAL_COLORS.grass, positionsMm: mound.toPositionArray(mmPerM) }] };
     if (doorsObj) {
       parts.doorsGrille = {
         label: 'Funkční mříž R238 + dveře R239 (vkládací čepy)',
@@ -607,10 +605,9 @@ export function buildLO37BModel(spec) {
 
 export function renderLO37BPlanSVG(spec) {
   const W = 760, H = 470, s = 54, cx = W / 2 - 10, cyFront = 126;
-  const mxSign = spec.mirrored ? -1 : 1;
-  const map = (x, y) => [cx + (mxSign * x) * s, cyFront - y * s];
-  const { wEars, dTotal, tFront, tSide, tRear } = spec.dimsM;
-  const { xEarTip, xDirectOut, yFrontOut, yRearOut } = spec.coords;
+  const map = (x, y) => [cx + x * s, cyFront - y * s];
+  const { wEars, dTotal, tFront, tSide, tRear, doorOuterW, doorInnerW } = spec.dimsM;
+  const { xEarTip, xDirectOut, yFrontOut, yRearOut, yRearIn, yVestFront, xEntrCenter, xVestR, xR239 } = spec.coords;
   const el = [];
   el.push(`<rect width="${W}" height="${H}" fill="#12161c"/>`, `<rect width="${W}" height="${H}" fill="url(#grid-plan)"/>`);
   el.push(`<text x="18" y="24" fill="#e8e6e3" font-size="13" font-weight="600" font-family="Inter, sans-serif">PŮDORYS — ${spec.name}</text>`);
@@ -621,11 +618,26 @@ export function renderLO37BPlanSVG(spec) {
   el.push(`<path d="${ptsToPath(spec.roomPolyB2, map)}" fill="#171c24" fill-opacity="0.78" stroke="#8a95a5" stroke-width="1.1"/>`);
   el.push(`<path d="${ptsToPath(spec.vestPolyB2, map)}" fill="#171c24" fill-opacity="0.78" stroke="#8a95a5" stroke-width="1.1"/>`);
 
+  // Outer entrance R238 (hinged left) & inner armored door R239 (right side of vestibule, hinged at rear wall, opens toward rear wall)
+  const [dLx, dBot] = map(xEntrCenter - doorOuterW / 2, yRearOut);
+  const [dRx, dTop] = map(xEntrCenter + doorOuterW / 2, yRearIn);
+  el.push(`<rect x="${dLx.toFixed(1)}" y="${dTop.toFixed(1)}" width="${(dRx - dLx).toFixed(1)}" height="${(dBot - dTop).toFixed(1)}" fill="#12161c" stroke="#8a95a5" stroke-width="1"/>`);
+  const rOutPx = doorOuterW * s;
+  el.push(`<line x1="${dLx.toFixed(1)}" y1="${dTop.toFixed(1)}" x2="${dLx.toFixed(1)}" y2="${(dTop - rOutPx).toFixed(1)}" stroke="#e8e6e3" stroke-width="1.3"/>`);
+  el.push(`<path d="M ${dRx.toFixed(1)},${dTop.toFixed(1)} A ${rOutPx.toFixed(1)},${rOutPx.toFixed(1)} 0 0,0 ${dLx.toFixed(1)},${(dTop - rOutPx).toFixed(1)}" fill="none" stroke="#e8e6e3" stroke-width="0.8" stroke-dasharray="3,2"/>`);
+  const yDoorMid = (yRearIn + yVestFront) / 2;
+  const [iLx, iTop] = map(xVestR, yDoorMid + doorInnerW / 2);
+  const [iRx, iBot] = map(xR239, yDoorMid - doorInnerW / 2);
+  el.push(`<rect x="${iLx.toFixed(1)}" y="${iTop.toFixed(1)}" width="${(iRx - iLx).toFixed(1)}" height="${(iBot - iTop).toFixed(1)}" fill="#171c24" stroke="#8a95a5" stroke-width="1"/>`);
+  const rInPx = doorInnerW * s;
+  el.push(`<line x1="${iRx.toFixed(1)}" y1="${iBot.toFixed(1)}" x2="${(iRx + rInPx).toFixed(1)}" y2="${iBot.toFixed(1)}" stroke="#e8e6e3" stroke-width="1.3"/>`);
+  el.push(`<path d="M ${iRx.toFixed(1)},${iTop.toFixed(1)} A ${rInPx.toFixed(1)},${rInPx.toFixed(1)} 0 0,1 ${(iRx + rInPx).toFixed(1)},${iBot.toFixed(1)}" fill="none" stroke="#e8e6e3" stroke-width="0.8" stroke-dasharray="3,2"/>`);
+
   // Firing cones (60° each)
   for (const em of spec.embrasures) {
     const [tx, ty] = map(em.outXY[0], em.outXY[1]);
     const coneLen = 1.65 * s;
-    const ang = Math.atan2(em.fireDir[1], mxSign * em.fireDir[0]);
+    const ang = Math.atan2(em.fireDir[1], em.fireDir[0]);
     const x1 = tx + coneLen * Math.cos(ang - Math.PI / 6), y1 = ty - coneLen * Math.sin(ang - Math.PI / 6);
     const x2 = tx + coneLen * Math.cos(ang + Math.PI / 6), y2 = ty - coneLen * Math.sin(ang + Math.PI / 6);
     el.push(`<path d="M ${tx.toFixed(1)},${ty.toFixed(1)} L ${x1.toFixed(1)},${y1.toFixed(1)} A ${coneLen.toFixed(1)},${coneLen.toFixed(1)} 0 0,0 ${x2.toFixed(1)},${y2.toFixed(1)} Z" fill="rgba(107,154,196,0.10)" stroke="#6b9ac4" stroke-width="0.95" stroke-dasharray="4,3"/>`);
@@ -646,8 +658,7 @@ export function renderLO37BPlanSVG(spec) {
 
 export function renderLO37BSection1SVG(spec) {
   const W = 760, H = 390, s = 54, cx = W / 2 - 15, yGround = 308;
-  const mxSign = spec.mirrored ? -1 : 1;
-  const map = (x, z) => [cx + (mxSign * x) * s, yGround - z * s];
+  const map = (x, z) => [cx + x * s, yGround - z * s];
   const { wEars, hFloor, hInt, hRoof, hKorpus, hTotal, rRoof } = spec.dimsM;
   const { xEarTip, xFlankOut, xDirectOut, xIntL, xIntR } = spec.coords;
   const el = [];

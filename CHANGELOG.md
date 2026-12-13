@@ -4,6 +4,22 @@ Formát: každá tvarová i architektonická iterace modelu a generátoru = jede
 [docs/LEGALIZUJ.md](docs/LEGALIZUJ.md), [docs/PIPELINE-A-KVALITA.md](docs/PIPELINE-A-KVALITA.md),
 [docs/HISTORIE-MODELU-A-180.md](docs/HISTORIE-MODELU-A-180.md) a [specs/a-180-v16/spec.md](specs/a-180-v16/spec.md).
 
+## 13. 12. 2026 — H-40/16/A-120: oprava trasy štoly 80/180 dle dobového půdorysu + svislá šachta u pravé střílny
+- **Oprava geometrie štoly 80/180 (`web/js/engines/lo37-atyp.js`):** podle archivního půdorysu H-40/16 z r. 1937
+  byla původní přímá chodbička dozadu (`−Y`) nahrazena věrnou **tříúsekovou štolou o světlém průřezu 0,80 × 1,80 m**:
+  1. úsek navazuje přímo na týlový vchod `R238` a vede doprava (`+X`) podél týlové stěny (`y = −3,45 m`),
+  2. úsek obchází pravé týlové zkosení (`+X, +Y`),
+  3. úsek vede rovně podél pravého boku až k **svislé výstupní šachtě `0,80 × 0,80 m` těsně vedle pravé střílny**
+  (zcela mimo její `60°` palebný vějíř). Monolitní 2-manifold polygonová skořepina (v režimu `interior` i `exterior`,
+  čisté *Legalizuj!* Režim 1 i Režim 2 s `unsup = 0, unresolved = 0`), svislý žebřík, otevřený poklop, protiatomové dveře a trubka `Ø 0,30 m`.
+- **Univerzální oprava pantů a otevírání vnitřních pancéřových dveří R239 napříč všemi ŘOPíky LO vz. 37 (`A-120..A-220`, `B1`/`B2`, `D1`/`D2`, `E`, `Atypy`):**
+  při pohledu z venku do chodbičky (směr k nepříteli) leží dveře R239 vpravo (`+X`), mají panty **u týlové stěny (`yRearIn + wallClr`)**
+  a otevírají se o 90° dovnitř **směrem k týlové stěně** (`closedAngle = +π/2`, `swingSign = -1`). U typu `B1` bylo odstraněno
+  zrcadlení vchodového jádra (odpovídá archivnímu plánu `lo37-typ-b.jpg`), u `D1`/`D2` doplněn rovný úsek zadní stěny pro sklopení
+  křídla, u `A-180` výřez výdřevy za dveřmi a sjednoceny půdorysy CAD SVG i nový 15-konfigurační audit `R239` v `tools/qa-lo-all.mjs`.
+- **Synchronizované 2D CAD výkresy SVG:** vlastní `renderH40PlanSVG`, `renderH40Section1SVG` a `renderH40Section2SVG`
+  zobrazující trasu štoly 80/180, šachtu `80×80` u pravé střílny i 60° palebné vějíře.
+
 ## 13. 12. 2026 — NOVÝ OBJEKT H-40/16/A-120 (Sušice–Kašperské Hory) + korekce pantů vnitřních dveří R239
 - **Nová karta / engine-varianta lo37-atyp → atypType H-40-A120:** atypický A-120 (dvoustřílnový, 120°, N)
   nad hlavní cestou Sušice–Kašperské Hory; A-120 base SSOT (angleDeg 120 [DENK/KST]) + **přístupová chodbička**
