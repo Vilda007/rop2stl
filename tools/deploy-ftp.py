@@ -56,6 +56,7 @@ DEFAULT_WEB_FILES = [
     'favicon-32x32.png',
     'apple-touch-icon.png',
     'og-preview.png',
+    'hero-preview.jpg',
     'podpora-qr.jpg',
     'data/catalog.json',
     'data/objects/a-120.json',
