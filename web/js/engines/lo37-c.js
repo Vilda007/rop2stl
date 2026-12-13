@@ -12,14 +12,14 @@
 //     and 4 descending concrete steps leading straight into the firing room (NO armored door, NO roof over stairwell!):
 //       C1 = left entrance stairwell (under bevel), C2 = right entrance stairwell.
 
-import { MeshBuilder, ensureCCW, ensureCW, addLegoFloorTop, LEGO_H, LEGO_SOCKET_CLEAR_H } from '../geometry/polygon-ops.js?v=202612120001';
+import { MeshBuilder, ensureCCW, ensureCW, addLegoFloorTop, LEGO_H, LEGO_SOCKET_CLEAR_H } from '../geometry/polygon-ops.js?v=202612132130';
 import {
   MATERIAL_COLORS, mergeAll, findSegmentContaining, openingRingOnSegment, centeredRectRing,
   insetPolygonCCW, roundPolygonCorners, addSteppedEmbrasureInsert, addRoundedRoofLoft,
   addRoofGrassCap, periscopeCutouts, computeRoofLegoStuds, addKorpusTopRimWithJoints, addRoofBottomWithJoints,
   addPeriscopesGeneric, addGunTableAndMG, addSoldier1938, addGenericBottomStamp,
   fmtM, fmtDual, ptsToPath, svgDefs, dimLineH, dimLineV,
-} from '../mesh/lo-shared.js?v=202612122315';
+} from '../mesh/lo-shared.js?v=202612132130';
 
 export const LO37_C_SWITCHERS = [
   {
@@ -299,6 +299,32 @@ function emitStripTube(mb, slices) {
  *  - Smooth barrel vault arching front-to-rear over the main firing chamber ONLY (leaving entrance stairwell open!)
  *  - Clips cleanly along the front-left beveled corner with slight overhang over the concrete walls
  */
+function corrugatedArchCrownProfile(s) {
+  const raw = 4 * s * (1 - s);
+  return Math.min(0.7696, raw) / 0.7696;
+}
+
+function corrugatedWaveFactor(s) {
+  if (s >= 0.26 && s <= 0.74) return 0;
+  if (s > 0.19 && s < 0.26) return 0.5 * (1 + Math.cos(Math.PI * (s - 0.19) / 0.07));
+  if (s > 0.74 && s < 0.81) return 0.5 * (1 - Math.cos(Math.PI * (s - 0.74) / 0.07));
+  return 1;
+}
+
+function buildArchSamples(baseSteps, extraPts = [0.26, 0.74]) {
+  const arr = [];
+  for (let i = 0; i <= baseSteps; i++) arr.push(i / baseSteps);
+  for (const p of extraPts) {
+    if (p > 0 && p < 1) arr.push(p);
+  }
+  arr.sort((a, b) => a - b);
+  const out = [arr[0]];
+  for (let i = 1; i < arr.length; i++) {
+    if (arr[i] - out[out.length - 1] > 1e-4) out.push(arr[i]);
+  }
+  return out;
+}
+
 function addCorrugatedArchRoof(metalMb, spec, zBase) {
   const { archRise, corWaves, corAmp, corThick } = spec.dimsM;
   const { yFrontOut, yRearBodyOut } = spec.coords;
@@ -306,14 +332,13 @@ function addCorrugatedArchRoof(metalMb, spec, zBase) {
   const y0 = yRearBodyOut - 0.04;
   const y1 = yFrontOut + 0.08;
   const ySpan = y1 - y0;
-  const steps = corWaves * 8; // 112 smooth sinusoidal strips
+  const samples = buildArchSamples(corWaves * 8);
   const slices = [];
 
-  for (let i = 0; i <= steps; i++) {
-    const s = i / steps;
+  for (const s of samples) {
     const y = y0 + s * ySpan;
-    const zArch = zBase + archRise * 4 * s * (1 - s);
-    const wave = corAmp * (0.5 - 0.5 * Math.cos(2 * Math.PI * corWaves * s));
+    const zArch = zBase + archRise * corrugatedArchCrownProfile(s);
+    const wave = corAmp * corrugatedWaveFactor(s) * (0.5 - 0.5 * Math.cos(2 * Math.PI * corWaves * s));
     const zBot = zArch + wave;
     const zTop = zBot + corThick;
     const [xL, xR] = bodyXSpanAtY(spec, y, ohSide);
@@ -337,15 +362,16 @@ function addConcreteArchGable(concreteMb, spec, zBase) {
   const y0 = yRearBodyOut + 0.01;
   const y1 = yFrontOut - 0.01;
   const ySpan = y1 - y0;
-  const steps = 20;
+  const ySpanRoof = (yFrontOut + 0.08) - (yRearBodyOut - 0.04);
+  const sC0 = Math.max(0.02, Math.min(0.98, (yRearBodyOut - 0.04 + 0.26 * ySpanRoof - y0) / ySpan));
+  const sC1 = Math.max(0.02, Math.min(0.98, (yRearBodyOut - 0.04 + 0.74 * ySpanRoof - y0) / ySpan));
+  const samples = buildArchSamples(20, [sC0, sC1]);
   const slices = [];
 
-  for (let i = 0; i <= steps; i++) {
-    const s = i / steps;
+  for (const s of samples) {
     const y = y0 + s * ySpan;
-    // Match exact arch height of corrugated sheet (slightly inset by 0.015 m from walls to avoid coplanar seams)
-    const sRoof = (y - (yRearBodyOut - 0.04)) / ((yFrontOut + 0.08) - (yRearBodyOut - 0.04));
-    const zTop = zBase + 0.02 + archRise * 4 * sRoof * (1 - sRoof);
+    const sRoof = (y - (yRearBodyOut - 0.04)) / ySpanRoof;
+    const zTop = zBase + 0.008 + archRise * corrugatedArchCrownProfile(sRoof);
     const [xL, xR] = bodyXSpanAtY(spec, y, -0.015);
     slices.push([
       [xL, y, zBase - 0.01],
@@ -366,20 +392,25 @@ function addArchedTurfCap(grassMb, spec, zBase) {
   const y0 = yRearBodyOut + 0.06;
   const y1 = yFrontOut - 0.06;
   const ySpan = y1 - y0;
-  const steps = 16;
+  const ySpanRoof = (yFrontOut + 0.08) - (yRearBodyOut - 0.04);
+  const sC0 = Math.max(0.02, Math.min(0.98, (yRearBodyOut - 0.04 + 0.26 * ySpanRoof - y0) / ySpan));
+  const sC1 = Math.max(0.02, Math.min(0.98, (yRearBodyOut - 0.04 + 0.74 * ySpanRoof - y0) / ySpan));
+  const samples = buildArchSamples(18, [sC0, sC1]);
+  const minCrownT = Math.max(0.18, 3.45 / (spec.mmPerM || 20.8333));
   const slices = [];
 
-  for (let i = 0; i <= steps; i++) {
-    const s = i / steps;
+  for (const s of samples) {
     const y = y0 + s * ySpan;
-    const sRoof = (y - (yRearBodyOut - 0.04)) / ((yFrontOut + 0.08) - (yRearBodyOut - 0.04));
-    const zArch = zBase + archRise * 4 * sRoof * (1 - sRoof) + corAmp * 0.5 + corThick;
-    const zCrown = zArch + 0.04 + 0.14 * Math.sin(Math.PI * s);
+    const sRoof = (y - (yRearBodyOut - 0.04)) / ySpanRoof;
+    const wf = corrugatedWaveFactor(sRoof);
+    const zArch = zBase + archRise * corrugatedArchCrownProfile(sRoof) + corAmp * 0.5 * wf + corThick;
+    const crownT = Math.max(0.04 + 0.14 * Math.sin(Math.PI * s), wf === 0 ? minCrownT : 0);
+    const zCrown = zArch + crownT;
     const ins = 0.06 + 0.06 * (1 - Math.sin(Math.PI * s));
     const [xL, xR] = bodyXSpanAtY(spec, y, -ins);
     slices.push([
-      [xL, y, zArch - 0.01],
-      [xR, y, zArch - 0.01],
+      [xL, y, zArch - 0.005],
+      [xR, y, zArch - 0.005],
       [xR, y, zCrown],
       [xL, y, zCrown],
     ]);
@@ -620,6 +651,25 @@ export function buildLO37CModel(spec) {
       centerX: 0.05, centerY: -1.25, maxWidthM: 1.95, maxHeightM: 0.90,
     });
     const effRoofThick = isCorrugated ? Math.max(0.04, (LEGO_H + LEGO_SOCKET_CLEAR_H + 0.65) / mmPerM) : spec.dimsM.hRoof;
+    let sliceShellMb = null;
+    if (isCorrugated) {
+      const sC = new MeshBuilder(1e-5);
+      for (const v of korpC.verts) sC.verts.push([v[0], v[1], v[2]]);
+      for (const f of korpC.faces) sC.faces.push([f[0], f[1], f[2]]);
+      const zSBase = hKorpus + (spec.opts.lego ? effRoofThick - 0.01 : 0.03);
+      addLegoFloorTop(sC, ensureCCW(spec.roomPolyCCW), [], hFloor, false, spec.mmPerM);
+      for (let i = 0; i < outer.length; i++) sC.addVerticalWallWithOpenings(outer[i], outer[(i + 1) % outer.length], 0, zSBase, outerOps.get(i));
+      for (let i = 0; i < holeRoom.length; i++) sC.addVerticalWallWithOpenings(holeRoom[i], holeRoom[(i + 1) % holeRoom.length], hFloor, hKorpus, roomOps.get(i));
+      sC.addHorizontalCap(ensureCCW(spec.roomPolyCCW), [], hKorpus, false);
+      sC.addHorizontalCap(outer, [], zSBase, true);
+      addConcreteArchGable(sC, spec, zSBase - 0.01);
+      addEntranceStairwell(sC, spec, hKorpus);
+      const sM = new MeshBuilder(1e-5);
+      for (const v of korpM.verts) sM.verts.push([v[0], v[1], v[2]]);
+      for (const f of korpM.faces) sM.faces.push([f[0], f[1], f[2]]);
+      addCorrugatedArchRoof(sM, spec, zSBase - 0.01);
+      sliceShellMb = mergeAll([sC, sM]);
+    }
     addLegoFloorTop(korpC, ensureCCW(spec.roomPolyCCW), [], hFloor, spec.opts.lego, spec.mmPerM);
     const rimLegoPts = addKorpusTopRimWithJoints(korpC, outer, [holeRoom], hKorpus, effRoofThick, spec);
     for (let i = 0; i < outer.length; i++) korpC.addVerticalWallWithOpenings(outer[i], outer[(i + 1) % outer.length], 0, hKorpus, outerOps.get(i));
@@ -737,6 +787,7 @@ export function buildLO37CModel(spec) {
     };
     if (roofGrass) parts.grass = { label: 'Trávník na střeše', mesh: roofGrass, qa: roofGrass.verifyManifold(), attachedToRoof: true, submeshes: [{ key: 'grass', color: MATERIAL_COLORS.grass, positionsMm: roofGrass.toPositionArray(mmPerM) }] };
     if (mound) parts.mound = { label: 'Boční zához zkosení (samostatný díl)', mesh: mound, qa: mound.verifyManifold(), submeshes: [{ key: 'grass', color: MATERIAL_COLORS.grass, positionsMm: mound.toPositionArray(mmPerM) }] };
+    if (sliceShellMb) Object.defineProperty(parts, 'sliceShell', { value: { mesh: sliceShellMb }, enumerable: false });
   }
 
   return { spec, parts };

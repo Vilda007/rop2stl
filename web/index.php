@@ -95,11 +95,11 @@
 <section class="hero">
   <div class="wrap">
     <h1>Generátor 3D modelů pevnostních objektů<br><em>pro modeláře v libovolném měřítku</em></h1>
-    <p class="lead">Databáze objektů meziválečného československého opevnění (LO vz. 36, LO vz. 37 A–E, atypy, těžké sruby a tvrze TO) s technickými výkresy SVG a online generátorem 100 % vodotěsných 3D STL modelů — jednodílný exteriér, 2dílný i 3dílný interiér s oddělávací střechou i funkce <strong>🧱 Legalizuj!</strong> (LEGO stavebnice a přesný řez na LEGO dílky).</p>
+    <p class="lead">Databáze objektů meziválečného československého opevnění (LO vz. 36, LO vz. 37 A–E, atypy, těžké sruby a tvrze TO) s technickými výkresy SVG a online generátorem 100 % vodotěsných 3D STL modelů — jednodílný exteriér, 2dílný i 3dílný interiér s oddělávací střechou i funkce <strong>🧱 Lečalizuj!</strong> (stavebnice LEČO a přesný řez na LEČO dílky).</p>
     <div class="hero-badges">
       <span class="badge">LO vz. 37 (A–E + Atypy) · LO vz. 36 · TO Sruby &amp; Tvrze</span>
       <span class="badge badge-blue">N (1:160) · TT (1:120) · H0 (1:87) · 1:72 · 1:48 · 1:35 · volné 1:X</span>
-      <span class="badge badge-dim">Exteriér / 2–3dílný interiér / 🧱 Legalizuj! (≤ 1:48)</span>
+      <span class="badge badge-dim">Exteriér / 2–3dílný interiér / 🧱 Lečalizuj! (≤ 1:48)</span>
     </div>
   </div>
 </section>
@@ -147,8 +147,8 @@
       <p>Rozměry a řezy vycházejí z originálních stavebních výkresů ŘOP 1:25 (KST archiv) a publikace <em>Denkschrift über die tschecho-slowakische Landesbefestigung</em> (1941). Jediný parametrický zdroj generuje 3D model i technické výkresy SVG.</p>
     </div>
     <div>
-      <h3>2. STL v libovolném měřítku &amp; 🧱 Legalizuj!</h3>
-      <p>Modeláři jedním klikem vygenerují vodotěsné STL pro <strong>N (1:160), 1:144, TT (1:120), H0 (1:87), 1:72, 1:48, 1:35</strong> i libovolné vlastní <code>1:X</code> — jako exteriér, 2dílný či 3dílný interiér, anebo v měřítku <strong>1:48 a větším</strong> přes <strong>Legalizuj!</strong> jako pravou LEGO stavebnici (kostky, destičky, šikminy) či přesný tvar rozřezaný na zacvakávací LEGO dílky.</p>
+      <h3>2. STL v libovolném měřítku &amp; 🧱 Lečalizuj!</h3>
+      <p>Modeláři jedním klikem vygenerují vodotěsné STL pro <strong>N (1:160), 1:144, TT (1:120), H0 (1:87), 1:72, 1:48, 1:35</strong> i libovolné vlastní <code>1:X</code> — jako exteriér, 2dílný či 3dílný interiér, anebo v měřítku <strong>1:48 a větším</strong> přes <strong>Lečalizuj!</strong> jako stavebnici LEČO (kostky, destičky, klíny) či přesný tvar rozřezaný na zacvakávací LEČO dílky.</p>
     </div>
     <div>
       <h3>3. Otevřená databáze lehkého i těžkého opevnění</h3>
@@ -210,7 +210,7 @@
 </footer>
 
 <script type="module">
-  import { initCatalog } from './js/app-catalog.js?v=202612112345';
+  import { initCatalog } from './js/app-catalog.js?v=202612132130';
   initCatalog();
 </script>
 </body>

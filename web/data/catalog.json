@@ -194,7 +194,18 @@
    "dataFile": "data/objects/h-40-a120.json",
    "badge": "H-40/16",
    "title": "H-40/16/A-120 — řopík s přístupovou štolou (Sušice–KaHory)",
-   "desc": "A-120N na skále nad cestou ze Sušice do Kašperských Hor — atyp s tříúsekovou přístupovou štolou 80/180 cm vedenou od týlového vchodu doprava kolem pravého boku do výstupní šachty vedle pravé střílny."
+   "desc": "A-120N na skále nad cestou ze Sušice do Kašperských Hor — původní provedení 1937 s tříúsekovou štolou 80/180 cm vedenou od týlového vchodu doprava podél boku až k prostému otvoru vedle pravé střílny."
+  },
+  {
+   "id": "h-40-a120-pao",
+   "region": "cs-1935-1938",
+   "category": "atypy",
+   "status": "ready",
+   "engine": "lo37-atyp",
+   "dataFile": "data/objects/h-40-a120-pao.json",
+   "badge": "H-40 PAO",
+   "title": "H-40/16/A-120 (Sušice–Kašperské Hory · štola 80/180) poválečná PAO",
+   "desc": "Poválečná úprava PAO objektu H-40/16/A-120: štola 80/180 cm zakončená svislou výstupní šachtou 80×80 cm s betonovým osazením a samostatným vodorovným ocelovým poklopem otevíratelným na 2 pantech."
   },
   {
    "id": "lo-vz-36",
