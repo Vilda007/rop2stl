@@ -7,8 +7,8 @@ Formát: každá tvarová i architektonická iterace modelu a generátoru = jede
 ## 13. 12. 2026 — NOVÝ OBJEKT H-40/16/A-120 (Sušice–Kašperské Hory) + korekce pantů vnitřních dveří R239
 - **Nová karta / engine-varianta lo37-atyp → atypType H-40-A120:** atypický A-120 (dvoustřílnový, 120°, N)
   nad hlavní cestou Sušice–Kašperské Hory; A-120 base SSOT (angleDeg 120 [DENK/KST]) + **přístupová chodbička**
-  (tunel z týlního vchodu ~2,90 m, průchod 0,80×1,80 m [plán H-40/16 „štola 80/180“]; stěny 0,30 [≈FOTO]) +
-  **poválečná protiatomová vstupní šachta** (1,40×1,40×1,85 [≈FOTO], ocelové dveře, poklop, žlutá větrací
+  (L-tvar dle anotovaného plánu ownera: odbočka u pravého roku týlní stěny → 1. úsek ven, 2. úsek podél pravého boku; průchod 0,80×1,80 m [plán H-40/16 „štola 80/180“]; stěny 0,30 [≈FOTO]) +
+  **poválečná protiatomová vstupní šachta u pravé střílny** (1,40×1,40×1,85 [≈FOTO], ocelové dveře, poklop, žlutá větrací
   trubka Ø 0,30 [≈FOTO]). Fúzovaný přístavek v jednom watertight korpusu (překrývací disciplina ≥5 cm,
   bez tečných/koplanárních ploch); QA nová sada tools/qa-h40.mjs (17/0 PASS) — pasáž, šachta, trubka,
   vodotěsnost dílu, plán/rezy. Plán 1937 + foto archivovány v docs/plany/h-40/. Karta
