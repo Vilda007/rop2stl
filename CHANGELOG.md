@@ -4,6 +4,23 @@ Formát: každá tvarová i architektonická iterace modelu a generátoru = jede
 [docs/LEGALIZUJ.md](docs/LEGALIZUJ.md), [docs/PIPELINE-A-KVALITA.md](docs/PIPELINE-A-KVALITA.md),
 [docs/HISTORIE-MODELU-A-180.md](docs/HISTORIE-MODELU-A-180.md) a [specs/a-180-v16/spec.md](specs/a-180-v16/spec.md).
 
+## 13. 12. 2026 — Legalizuj!: study na střeše a trávníku (po povrchu, fúzí) + striktní interlock audit
+- **Volba „Study na střeše" doplněna o top povrch:** study na stropnici (interiér) i na trávníku. Na sklonném
+  povrchu (trávníkový dome, betonové terasy) se kolíky **fusují addLimbem** na bodech globálního 8 mm gridu
+  (zapuštění 1,0 mm, výstupek 1,75 mm) s prstencovým testem 9 paprsků (same povrch ±0,3 mm, pevné 2,0 mm pod) —
+  vyřadí to svahy i periskopové věže bez jediného dalšího řezu objemu. Trávník se teď legalizuje od 1,6 mm
+  (1:87 dřív trávu vynechal úplně). Čísly: 1:87 +10/11, 1:48 +36/36, 1:35 +73/75 top-studů na střeše/trávě;
+  vol objemu = jen nové kolíky (věže vcelku).
+- **Striktní interlock audit:** každý stud spodního dílku musí mít protější antistud na díle nad sebou
+  (`kit.interlockAudit = {repaired, unresolved}`); chybějící se automaticky doružou carvem souběžného spodku,
+  nezvládnutelné = ⚠ hláška ve stavovém řádku panelu i v diagu. Stav na všech 6 konfiguracích: `0 neřešených`.
+- **Diagnostika kitu (?diag=1):** hláška `legalizace (slice): dílky=N top-study=M, vrstvy=K, stud ✓/✗, interlock ✓/⚠`
+  (v bricks módu počet zelených dílků) — snadné ověření stavu kitu přímo v mobilním 3D.
+- **Opravené regrese z tohoto dne:** duplicitní vystavení trávy (submesh partu i samostatný part) — sudá parita
+  ray-hitů zahodila voxelfill celého dome (díra uprostřed záhozu); stud kandidáti validovaní proti plášti místo
+  dílku + degenerovaný řez v top rovině (study na střeše = vždy 0); zkoumaná varianta syntetického top-řezu
+  amputovala periskopové věže (revert, fúze po povrchu). Podrobný rozbor: docs/LEGALIZUJ.md §2.2–2.4.
+
 ## 12. 12. 2026 — Legalizuj!: kompenzace smršťování materiálu (posuvníky stud / anti-stud) + kalibrační sada kostiček
 - **Dva posuvníky na panelu „🧱 Legalizuj! — LEGO stavebnice“ (`web/objekt.php`, `web/js/app-object.js`):**
   - **Průměr studu (čuplíku):** `4,50–5,00 mm` po `0,05 mm`, výchozí `4,80 mm`.
