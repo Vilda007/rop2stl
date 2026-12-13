@@ -14,12 +14,12 @@
 //   - [KST / ROPIKY.NET] Atypická velitelská pozorovatelna LO (pětiboký objekt se 3 pozorovacími průzory 180° + 2× R246)
 
 import {
-  MeshBuilder, ensureCCW, ensureCW, addLegoFloorTop,
+  MeshBuilder, ensureCCW, ensureCW, triangulatePolygon, addLegoFloorTop,
   computeLegoRimPoints, addLegoStudCap, addLegoSocketCap,
-} from '../geometry/polygon-ops.js?v=202612120001';
-import { computeA180Spec } from '../geometry/lo37-a.js?v=202612131815';
-import { buildA180Model } from '../mesh/a180-builder.js?v=202612131815';
-import { renderPlanSVG as renderA180PlanSVG, renderSection1SVG as renderA180Sec1SVG, renderSection2SVG as renderA180Sec2SVG } from '../drawings/svg-a180.js?v=202612131815';
+} from '../geometry/polygon-ops.js?v=202612132130';
+import { computeA180Spec } from '../geometry/lo37-a.js?v=202612132130';
+import { buildA180Model, buildKorpusGroups, splitMeshAtZPlanes } from '../mesh/a180-builder.js?v=202612132130';
+import { renderPlanSVG as renderA180PlanSVG, renderSection1SVG as renderA180Sec1SVG, renderSection2SVG as renderA180Sec2SVG } from '../drawings/svg-a180.js?v=202612132130';
 import {
   MATERIAL_COLORS, mergeAll, findSegmentContaining, openingRingOnSegment, centeredRectRing,
   insetPolygonCCW, roundPolygonCorners, addSteppedEmbrasureInsert, addRoundedRoofLoft,
@@ -27,8 +27,8 @@ import {
   addPeriscopesGeneric, addGunTableAndMG, addSoldier1938, addGenericBottomStamp,
   computeDoorHingeMetrics, addRobustDoorHingeMount, buildGenericArticulatedDoors,
   fmtM, fmtDual, ptsToPath, svgDefs, dimLineH, dimLineV,
-} from '../mesh/lo-shared.js?v=202612122315';
-import { addWallWithMultiOpenings } from './to-srub.js?v=202612120001';
+} from '../mesh/lo-shared.js?v=202612132130';
+import { addWallWithMultiOpenings } from './to-srub.js?v=202612132130';
 
 export const LO37_ATYP_SWITCHERS = [
   {
@@ -39,7 +39,8 @@ export const LO37_ATYP_SWITCHERS = [
       { value: 'C-180',          label: 'C-180 půlkruhový (Vranov · 180° štěrbinová střílna)' },
       { value: 'A-dvoupatrovy',  label: 'LI/27/A-140Z dvoupatrový (inundační · 4 střílny)' },
       { value: 'K-pozorovatelna', label: 'Pozorovatelna LO (3 průzory · 180°)' },
-      { value: 'H-40-A120',      label: 'H-40/16/A-120 (Sušice KaHory · chodbička + protiatomový vstup)' },
+      { value: 'H-40-A120',      label: 'H-40/16/A-120 (Sušice–Kašperské Hory · štola 80/180)' },
+      { value: 'H-40-A120-PAO',  label: 'H-40/16/A-120 (Sušice–Kašperské Hory · štola 80/180) poválečná PAO' },
     ],
   },
   {
@@ -51,21 +52,36 @@ export const LO37_ATYP_SWITCHERS = [
     ],
     showWhen: (st) => st.atypType === 'A-sikmy' || st.atypType === 'A-dvoupatrovy',
   },
+  {
+    key: 'hatchOpenDeg',
+    label: 'Poklop šachty PAO (otočný na 2 pantech)',
+    numeric: true,
+    options: [
+      { value: 0, label: 'Zavřený v osazení (0°)' },
+      { value: 55, label: 'Pootevřený (55°)' },
+      { value: 115, label: 'Otevřený (115°)' },
+    ],
+    showWhen: (st) => st.atypType === 'H-40-A120-PAO',
+  },
 ];
 
 // Volume-preserving 10% affine slope shear along X (for A-sikmy per KST 37-30984.pdf!)
 function shearMeshSlopeX(mb, slopeRatio, xMinRef, keepBottomFlat = false) {
   if (!mb || !mb.faces.length) return mb;
+  const work = keepBottomFlat ? splitMeshAtZPlanes(mb, [0.045, 0.32]) : mb;
   const out = new MeshBuilder(mb.eps || 1e-5);
   const mapV = ([x, y, z]) => {
     const dz = Math.max(0, (x - xMinRef) * slopeRatio);
-    // Keep ONLY the flat printing base (Z=0 + bottom stamp <= 0.12 m) flat on the bed;
-    // the interior floor (hFloor = 0.40 m) slopes smoothly at 10% WITH walls, tables & crew!
-    if (keepBottomFlat && z <= 0.12) return [x, y, z];
+    // Keep ONLY the flat printing base (Z=0 + bottom stamp <= 0.045 m) flat on the bed,
+    // ramping continuously across [0.045 .. 0.32] (strictly below floor 0.50 m) to prevent wall fold-overs!
+    if (keepBottomFlat) {
+      if (z <= 0.045) return [x, y, z];
+      if (z < 0.32) return [x, y, z + dz * ((z - 0.045) / (0.32 - 0.045))];
+    }
     return [x, y, z + dz];
   };
-  for (const [a, b, c] of mb.faces) {
-    const va = mapV(mb.verts[a]), vb = mapV(mb.verts[b]), vc = mapV(mb.verts[c]);
+  for (const [a, b, c] of work.faces) {
+    const va = mapV(work.verts[a]), vb = mapV(work.verts[b]), vc = mapV(work.verts[c]);
     out.addTri(out.addVertex(va[0], va[1], va[2]), out.addVertex(vb[0], vb[1], vb[2]), out.addVertex(vc[0], vc[1], vc[2]));
   }
   return out;
@@ -86,7 +102,7 @@ function liftMeshZ(mb, dz) {
 }
 
 export function computeLO37AtypSpec(userOpts = {}) {
-  const validTypes = ['A-sikmy', 'C-180', 'A-dvoupatrovy', 'K-pozorovatelna', 'H-40-A120'];
+  const validTypes = ['A-sikmy', 'C-180', 'A-dvoupatrovy', 'K-pozorovatelna', 'H-40-A120', 'H-40-A120-PAO'];
   const atypType = validTypes.includes(userOpts.atypType) ? userOpts.atypType : 'A-sikmy';
   const provedeni = userOpts.provedeni === 'Z' ? 'Z' : 'N';
   const scaleDenom = Math.max(5, Math.min(1000, Number(userOpts.scaleDenom) || 87));
@@ -139,16 +155,15 @@ export function computeLO37AtypSpec(userOpts = {}) {
     };
   }
 
-  // --- Branch 5: H-40/16/A-120 — atypický řopík nad cestou Sušice–Kašperské Hory (Annín / Rejštejn) ---
-  // Primární zdroj: archivní půdorys H-40/16 z r. 1937 (červeně štola 80/180, modře A-120N, zeleně šachta):
-  //   - Štola o světlém průřezu 0,80 × 1,80 m navazuje přímo u týlového vchodu R238 (x ∈ [-0,40 .. +1,72]),
-  //     pokračuje doprava (při pohledu na týl směrem k nepříteli = +X) podél týlové stěny,
-  //     zalomí se kolem pravého týlového zkosení (+X,+Y) až k pravému boku a ústí svislou šachtou
-  //     (0,80 × 0,80 m, zeleně) na povrch kousek vedle pravé střílny R245 (mimo její 60° palebný vějíř).
-  //   - Poválečná protiatomová úprava v šachtě/úseku 3: výlezový poklop, žebřík, dveře, větrací trubka Ø 30 cm.
-  if (atypType === 'H-40-A120') {
+  // --- Branch 5: H-40/16/A-120 — dvě varianty téhož atypu (původní 1937 s otevřeným portálem / poválečná PAO se šachtou a poklopem) ---
+  // Primární zdroj: archivní půdorys H-40/16 z r. 1937 (červeně štola 80/180, modře A-120N, zeleně ústí/šachta):
+  //   - Varianta H-40-A120 (1937): štola 0,80 × 1,80 m pokračuje plynule v celém průřezu až k prostému otvoru vedle pravé střílny.
+  //   - Varianta H-40-A120-PAO (poválečná PAO): končí svislou šachtou 80 × 80 cm zakrytou vodorovným ocelovým poklopem v osazení na 2 pantech.
+  if (atypType === 'H-40-A120' || atypType === 'H-40-A120-PAO') {
+    const isPao = atypType === 'H-40-A120-PAO';
+    const hatchOpenDeg = isPao ? Math.max(0, Math.min(130, Number(userOpts.hatchOpenDeg) || 0)) : 0;
     const baseSpec = computeA180Spec({
-      angleDeg: 120, provedeni, mode, scaleDenom,
+      angleDeg: 120, provedeni: 'N', mode, scaleDenom,
       details, equipment, lego: !!userOpts.lego,
       doorOpenDeg: userOpts.doorOpenDeg, grilleOpenDeg: userOpts.grilleOpenDeg,
     });
@@ -164,7 +179,6 @@ export function computeLO37AtypSpec(userOpts = {}) {
     const zShaftTop = 3.00;
     const yRear = yRearOut - gap;
 
-    // Najdi v outerRing pravý konec rovné týlové stěny a body po pravém zkosení až k vrcholu pravého boku
     let idxRearRight = -1;
     for (let i = 0; i < outer.length; i++) {
       if (outer[i][0] > 0 && Math.abs(outer[i][1] - yRearOut) < 1e-6) {
@@ -188,14 +202,15 @@ export function computeLO37AtypSpec(userOpts = {}) {
     const xS3In = +(xMaxFlank + 0.213).toFixed(3);    // 3.400
     const wR = baseSpec.variant.wings.right;
     const yThroat = wR.embrOutXY[1] - wR.u[1] * baseSpec.dimsM.tSide * baseSpec.embrasure.dThroat;
-    const yNorthOut = +(yThroat - 0.001).toFixed(3);  // -1.330 (přesně na 0° hraně vějíře pravé střílny!)
+    const yNorthOut = +(yThroat - 0.001).toFixed(3);  // -1.330 (strictly south of right embrasure 60deg firing fan)
     const yShaftN = +(yNorthOut - 0.22).toFixed(3);   // -1.550
     const yShaftS = +(yShaftN - voidW).toFixed(3);    // -2.350
     const yCollarS = +(yShaftS - wallT).toFixed(3);   // -2.590
 
     const contactPts = [[xStartOut, yRear]];
-    const I1 = [outer[idxRearRight][0], yRear];
-    contactPts.push(I1);
+    const C1 = [outer[idxRearRight][0], yRear];
+    contactPts.push(C1);
+    const I1 = [+(outer[idxRearRight][0] + 0.22).toFixed(4), yRear];
     for (const p of bevelPts) {
       const cdx = p[0], cdy = p[1] - (-1.80), cL = Math.hypot(cdx, cdy) || 1;
       contactPts.push([p[0] + (cdx / cL) * gap * 1.6, p[1] + (cdy / cL) * gap * 1.6]);
@@ -224,7 +239,40 @@ export function computeLO37AtypSpec(userOpts = {}) {
     const xOuterE = +(xS3In + voidW + wallT).toFixed(3); // 4.440
     const E_colS = [xOuterE, yCollarS];
     const O3 = [xOuterE, yNorthOut];
+    const portalNW = [xS3In, yNorthOut];
+    const portalNE = [xS3In + voidW, yNorthOut];
 
+    // Original 1937 open north portal polygons (constant 80×180 cross-section continuing straight out at yNorthOut!)
+    const outerOpenCCW = ensureCCW([
+      [xStartOut, yRear],
+      [xStartOut, yRear - voidW - wallT],
+      O1, O2, E_colS, O3,
+      portalNE, portalNW,
+      ...contactPts.slice(1).reverse(),
+      [xStartIn, yRear],
+    ]);
+    const voidOpenCCW = ensureCCW([
+      [xStartIn, yRear],
+      [xStartIn, yRear - voidW],
+      V1, V2, portalNE, portalNW,
+      I2, I1, C1,
+    ]);
+    const outerWallOpenCCW = ensureCCW([
+      [xStartOut, yRear],
+      [xStartOut, yRear - voidW - wallT],
+      O1, O2, E_colS, O3,
+      portalNE, V2, V1,
+      [xStartIn, yRear - voidW],
+      [xStartIn, yRear],
+    ]);
+    const innerWallOpenCCW = ensureCCW([
+      ...contactPts.slice(1),
+      portalNW,
+      I2,
+      I1,
+    ]);
+
+    // Postwar PAO vertical shaft polygons (with concrete rebate step + 2 east hinge pockets!)
     const outerCCW = ensureCCW([
       [xStartOut, yRear],
       [xStartOut, yRear - voidW - wallT],
@@ -236,13 +284,13 @@ export function computeLO37AtypSpec(userOpts = {}) {
       [xStartIn, yRear],
       [xStartIn, yRear - voidW],
       V1, V2, V_shS, V3,
-      I3, I2, I1,
+      I3, I2, I1, C1,
     ]);
     const tunnelVoidCCW = ensureCCW([
       [xStartIn, yRear],
       [xStartIn, yRear - voidW],
       V1, V2, V_shS,
-      I2, I1,
+      I2, I1, C1,
     ]);
     const shaftHoleCCW = ensureCCW([I2, V_shS, V3, I3]);
     const wallsCCW = ensureCCW([
@@ -250,7 +298,7 @@ export function computeLO37AtypSpec(userOpts = {}) {
       [xStartOut, yRear - voidW - wallT],
       O1, O2, E_colS, O3,
       ...contactPts.slice(1).reverse(),
-      I2, I3, V3, V_shS, V2, V1,
+      I1, I2, I3, V3, V_shS, V2, V1,
       [xStartIn, yRear - voidW],
       [xStartIn, yRear],
     ]);
@@ -271,7 +319,36 @@ export function computeLO37AtypSpec(userOpts = {}) {
       [xStartIn, yRear],
     ]);
 
+    // PAO recessed seat (rantl osazení) & 2 printable east hinges (stays strictly inside collarOuterCCW!)
+    const hatchThick = +Math.max(0.060, Math.min(0.088, 1.45 / mmPerM)).toFixed(4);
+    const rebateW = +Math.max(0.055, Math.min(0.075, 1.45 / mmPerM)).toFixed(4);
+    const zRebateSeat = +(zShaftTop - hatchThick).toFixed(4);
+    const pinR = +Math.max(0.022, Math.min(0.032, 0.45 / mmPerM)).toFixed(4);
+    const clearR = +Math.max(0.007, Math.min(0.014, 0.20 / mmPerM)).toFixed(4);
+    const clearXY = +Math.max(0.008, 0.28 / mmPerM).toFixed(4);
+    const boreR = +(pinR + clearR).toFixed(4);
+    const rx0 = +(xS3In - rebateW).toFixed(4);
+    const rx1 = +(xS3In + voidW + rebateW).toFixed(4);
+    const ry0 = +(yShaftS - rebateW).toFixed(4);
+    const ry1 = +(yShaftN + rebateW).toFixed(4);
+    const xHinge = +(rx1 + boreR * 1.25).toFixed(4);
+    const zHinge = +(zRebateSeat + hatchThick * 0.56).toFixed(4);
+    const pocketD = +Math.min(0.118, Math.max(0.078, boreR * 2.55)).toFixed(4);
+    const pHalfY = +Math.max(0.068, Math.min(0.088, 1.45 / mmPerM)).toFixed(4);
+    const hingeYs = [-2.14, -1.76];
+    const rebatePocketCCW = ensureCCW([
+      [rx0, ry0],
+      [rx1, ry0],
+      [rx1, hingeYs[0] - pHalfY], [rx1 + pocketD, hingeYs[0] - pHalfY],
+      [rx1 + pocketD, hingeYs[0] + pHalfY], [rx1, hingeYs[0] + pHalfY],
+      [rx1, hingeYs[1] - pHalfY], [rx1 + pocketD, hingeYs[1] - pHalfY],
+      [rx1 + pocketD, hingeYs[1] + pHalfY], [rx1, hingeYs[1] + pHalfY],
+      [rx1, ry1],
+      [rx0, ry1],
+    ]);
+
     const stola = {
+      isPao, hatchOpenDeg,
       gap, voidW, voidH, wallT,
       zFloor, zCeil, zRoof, zShaftTop,
       yRear, yRearOuter: +(yRear - voidW - wallT).toFixed(4),
@@ -280,22 +357,17 @@ export function computeLO37AtypSpec(userOpts = {}) {
       I0: [xStartIn, yRear], I1, I2, I3,
       V1, V2, V_shS, V3,
       O1, O2, E_colS, O3,
+      portalNW, portalNE,
+      outerOpenCCW, voidOpenCCW, outerWallOpenCCW, innerWallOpenCCW,
       outerCCW, voidFullCCW, tunnelVoidCCW, shaftHoleCCW,
       wallsCCW, collarOuterCCW, mainRoofTopCCW,
+      rebate: { rx0, rx1, ry0, ry1, rebateW, hatchThick, zRebateSeat, pinR, clearR, clearXY, xHinge, zHinge, pocketD, pHalfY, hingeYs, rebatePocketCCW },
       ventPipe: {
-        x: +(xOuterE - 0.12).toFixed(3),
-        y: +(yNorthOut - 0.11).toFixed(3),
-        r: 0.15,
+        x: +(xOuterE - 0.18).toFixed(3),
+        y: +(yCollarS + 0.12).toFixed(3),
+        r: 0.14,
         z0: zShaftTop + 0.002,
         z1: +(zShaftTop + 0.92).toFixed(3),
-      },
-      hatch: {
-        x0: +(xS3In - 0.01).toFixed(3),
-        x1: +(xS3In + voidW + 0.01).toFixed(3),
-        y0: +(yShaftN + 0.02).toFixed(3),
-        y1: +(yShaftN + 0.065).toFixed(3),
-        z0: zShaftTop + 0.002,
-        z1: +(zShaftTop + 0.78).toFixed(3),
       },
       door: {
         x0: +(xS3In + voidW - 0.075).toFixed(3),
@@ -305,24 +377,32 @@ export function computeLO37AtypSpec(userOpts = {}) {
         z0: zFloor + 0.002,
         z1: +(zFloor + 1.352).toFixed(3),
       },
-      centerline: [
+      centerline: isPao ? [
         [0, yRear + 0.10],
         [0, yRear - voidW / 2],
         [(I1[0] + V1[0]) / 2, yRear - voidW / 2],
         [xS3In + voidW / 2, (I2[1] + V2[1]) / 2],
         [xS3In + voidW / 2, (yShaftS + yShaftN) / 2],
+      ] : [
+        [0, yRear + 0.10],
+        [0, yRear - voidW / 2],
+        [(I1[0] + V1[0]) / 2, yRear - voidW / 2],
+        [xS3In + voidW / 2, (I2[1] + V2[1]) / 2],
+        [xS3In + voidW / 2, yNorthOut + 0.15],
       ],
     };
     return {
       ...baseSpec,
-      id: 'h-40-a120',
+      id: isPao ? 'h-40-a120-pao' : 'h-40-a120',
       engine: 'lo37-atyp',
       atypType,
       baseSpec,
       stola,
-      name: `H-40/16/A-120 (Sušice–Kašperské Hory · štola 80/180)`,
-      opts: { ...baseSpec.opts, atypType },
-      variant: { id: 'H-40/16/A-120', angleDeg: 120 },
+      name: isPao
+        ? `H-40/16/A-120 (Sušice–Kašperské Hory · štola 80/180) poválečná PAO`
+        : `H-40/16/A-120 (Sušice–Kašperské Hory · štola 80/180)`,
+      opts: { ...baseSpec.opts, atypType, hatchOpenDeg },
+      variant: { id: isPao ? 'H-40/16/A-120 PAO' : 'H-40/16/A-120', angleDeg: 120 },
     };
   }
 
@@ -842,6 +922,91 @@ export function computeLO37AtypSpec(userOpts = {}) {
  *    s mikroodstupem gap = 1,5 mm od vnějšího pláště A-120 (0 sloučených non-manifold hran, čisté Legalizuj!).
  *  - Ocelové prvky s odstupem ≥ 2 mm od betonu i mezi sebou (100% 2-manifold).
  */
+function buildH40PaoHatch(stola, mmPerM) {
+  const { rx0, rx1, ry0, ry1, hatchThick, zRebateSeat, pinR, clearR, clearXY, xHinge, zHinge, hingeYs } = stola.rebate;
+  const xPlateW = rx0 + clearXY;
+  const xPlateE = rx1 - clearXY * 0.6;
+  const yPlateS = ry0 + clearXY;
+  const yPlateN = ry1 - clearXY;
+  const zTopPlate = zRebateSeat + hatchThick;
+  const zBotPlate = zRebateSeat + Math.max(0.006, clearR * 0.8);
+  const armHalfY = +Math.max(0.018, pinR * 0.85).toFixed(4);
+  const pinHalfY = +Math.max(armHalfY + 0.022, pinR * 1.9).toFixed(4);
+  const handleLen = +(0.24).toFixed(3);
+  const handleBarR = +Math.max(0.012, 0.35 / mmPerM).toFixed(4);
+  const handleRise = +Math.max(0.036, handleBarR * 2.6).toFixed(4);
+
+  const emitHatchGeometry = (mb, xform) => {
+    const emitBox = (ax0, ay0, az0, ax1, ay1, az1) => {
+      const corners = [
+        xform(ax0, ay0, az0), xform(ax1, ay0, az0), xform(ax1, ay1, az0), xform(ax0, ay1, az0),
+        xform(ax0, ay0, az1), xform(ax1, ay0, az1), xform(ax1, ay1, az1), xform(ax0, ay1, az1),
+      ].map(p => mb.addVertex(p[0], p[1], p[2]));
+      mb.addQuadIdx(corners[0], corners[3], corners[2], corners[1]);
+      mb.addQuadIdx(corners[4], corners[5], corners[6], corners[7]);
+      mb.addQuadIdx(corners[0], corners[1], corners[5], corners[4]);
+      mb.addQuadIdx(corners[1], corners[2], corners[6], corners[5]);
+      mb.addQuadIdx(corners[2], corners[3], corners[7], corners[6]);
+      mb.addQuadIdx(corners[3], corners[0], corners[4], corners[7]);
+    };
+
+    // Main cover plate sitting flush in the concrete rebate seat
+    emitBox(xPlateW, yPlateS, zBotPlate, xPlateE, yPlateN, zTopPlate);
+
+    // 2 hinge arms + horizontal trunnion pins centered at (xHinge, zHinge)
+    const armZ0 = Math.max(zBotPlate, zHinge - pinR * 0.82);
+    const armZ1 = Math.min(zTopPlate, zHinge + pinR * 0.82);
+    const pinSegs = 12;
+    for (const hy of hingeYs) {
+      emitBox(xPlateE - 0.015, hy - armHalfY, armZ0, xHinge + pinR * 0.25, hy + armHalfY, armZ1);
+      // Horizontal cylindrical trunnion along Y from hy - pinHalfY .. hy + pinHalfY
+      const yA = hy - pinHalfY, yB = hy + pinHalfY;
+      const rA = [], rB = [];
+      for (let k = 0; k < pinSegs; k++) {
+        const ang = (2 * Math.PI * k) / pinSegs;
+        const px = xHinge + pinR * Math.cos(ang);
+        const pz = zHinge + pinR * Math.sin(ang);
+        const pa = xform(px, yA, pz), pb = xform(px, yB, pz);
+        rA.push(mb.addVertex(pa[0], pa[1], pa[2]));
+        rB.push(mb.addVertex(pb[0], pb[1], pb[2]));
+      }
+      for (let k = 0; k < pinSegs; k++) {
+        const kn = (k + 1) % pinSegs;
+        mb.addQuadIdx(rA[k], rB[k], rB[kn], rA[kn]);
+      }
+      for (let k = 1; k < pinSegs - 1; k++) {
+        mb.addTri(rA[0], rA[k], rA[k + 1]);
+        mb.addTri(rB[0], rB[k + 1], rB[k]);
+      }
+    }
+
+    // Top grab handle (madlo) on the western edge opposite the hinges
+    const hx0 = xPlateW + 0.045, hx1 = hx0 + handleBarR * 2;
+    const hYm = (yPlateS + yPlateN) / 2;
+    const hyS = hYm - handleLen / 2, hyN = hYm + handleLen / 2;
+    emitBox(hx0, hyS, zTopPlate - 0.005, hx1, hyS + handleBarR * 2, zTopPlate + handleRise);
+    emitBox(hx0, hyN - handleBarR * 2, zTopPlate - 0.005, hx1, hyN, zTopPlate + handleRise);
+    emitBox(hx0, hyS + handleBarR * 2 - 0.002, zTopPlate + handleRise - handleBarR * 2, hx1, hyN - handleBarR * 2 + 0.002, zTopPlate + handleRise);
+  };
+
+  // Flat printable orientation: plate bottom sits 100% flush on Z = 0, centered at (0, 0)
+  const flatMb = new MeshBuilder(1e-5);
+  const cxF = (xPlateW + xPlateE) / 2, cyF = (yPlateS + yPlateN) / 2;
+  emitHatchGeometry(flatMb, (x, y, z) => [x - cxF, y - cyF, Math.max(0, z - zBotPlate)]);
+
+  // Assembled world orientation rotated by hatchOpenDeg around east hinge axis (xHinge, zHinge)
+  const assembledMb = new MeshBuilder(1e-5);
+  const rad = (stola.hatchOpenDeg * Math.PI) / 180;
+  const ca = Math.cos(rad), sa = Math.sin(rad);
+  emitHatchGeometry(assembledMb, (x, y, z) => {
+    const dx = x - xHinge, dz = z - zHinge;
+    // Rotate so -X plate swings UP (+Z) toward +X as rad increases from 0 -> 115 deg!
+    return [xHinge + dx * ca + dz * sa, y, zHinge - dx * sa + dz * ca];
+  });
+
+  return { flatMb, assembledMb };
+}
+
 function buildH40ChodbičkaModel(spec) {
   const { baseSpec, stola, mmPerM } = spec;
   const built = buildA180Model(baseSpec);
@@ -851,75 +1016,153 @@ function buildH40ChodbičkaModel(spec) {
   if (!basePart) return built;
 
   const S = mmPerM;
-  const {
-    zFloor, zCeil, zRoof, zShaftTop,
-    xS3In, voidW, yShaftN,
-    outerCCW, voidFullCCW, tunnelVoidCCW, shaftHoleCCW,
-    wallsCCW, collarOuterCCW, mainRoofTopCCW,
-    ventPipe, hatch, door,
-  } = stola;
-
   const concrete = new MeshBuilder(1e-5);
-  const shaftCW = ensureCW(shaftHoleCCW);
-
-  // 1. Základová deska štoly (Z = 0..zFloor) — dokonale rovný spodek na tiskové podložce
-  concrete.addHorizontalCap(outerCCW, [], 0, false);
-  for (let i = 0; i < outerCCW.length; i++) {
-    concrete.addVerticalWall(outerCCW[i], outerCCW[(i + 1) % outerCCW.length], 0, zFloor);
-  }
-  concrete.addHorizontalCap(voidFullCCW, [], zFloor, true);
-
-  // 2. Obvodové stěny štoly (zFloor..zCeil) — u R238 (x = -0,40..+1,718) plně otevřeno k týlu řopíku
-  for (let i = 0; i < wallsCCW.length; i++) {
-    concrete.addVerticalWall(wallsCCW[i], wallsCCW[(i + 1) % wallsCCW.length], zFloor, zCeil);
-  }
-  concrete.addHorizontalCap(tunnelVoidCCW, [], zCeil, false);
-
-  // 3. Stropní deska štoly (zCeil..zRoof < hKorpus) s průchozím otvorem výstupní šachty 80×80 cm
-  for (let i = 0; i < outerCCW.length; i++) {
-    concrete.addVerticalWall(outerCCW[i], outerCCW[(i + 1) % outerCCW.length], zCeil, zRoof);
-  }
-  for (let i = 0; i < shaftCW.length; i++) {
-    concrete.addVerticalWall(shaftCW[i], shaftCW[(i + 1) % shaftCW.length], zCeil, zRoof);
-  }
-  concrete.addHorizontalCap(mainRoofTopCCW, [], zRoof, true);
-
-  // 4. Svislý krk výstupní šachty (zRoof..zShaftTop) vedle pravé střílny
-  for (let i = 0; i < collarOuterCCW.length; i++) {
-    concrete.addVerticalWall(collarOuterCCW[i], collarOuterCCW[(i + 1) % collarOuterCCW.length], zRoof, zShaftTop);
-  }
-  for (let i = 0; i < shaftCW.length; i++) {
-    concrete.addVerticalWall(shaftCW[i], shaftCW[(i + 1) % shaftCW.length], zRoof, zShaftTop);
-  }
-  concrete.addHorizontalCap(collarOuterCCW, [shaftCW], zShaftTop, true);
-
-  // === Poválečné ocelové prvky (každý s vůlí >= 2 mm pro 100% 2-manifold topologii) ===
   const metal = new MeshBuilder(1e-5);
-  // Otevřený poklop šachty na severním okraji (nezakrývá svislý průlez šachty)
-  metal.addBox(hatch.x0, hatch.y0, hatch.z0, hatch.x1, hatch.y1, hatch.z1);
-  // Žebřík v severní stěně šachty (2 postranice + 7 příček bez dotyku hran)
-  const ladX0 = xS3In + 0.16, ladX1 = xS3In + voidW - 0.16;
-  const ladY0 = yShaftN - 0.08, ladY1 = yShaftN - 0.045;
-  metal.addBox(ladX0, ladY0, zFloor + 0.002, ladX0 + 0.035, ladY1, zShaftTop - 0.06);
-  metal.addBox(ladX1 - 0.035, ladY0, zFloor + 0.002, ladX1, ladY1, zShaftTop - 0.06);
-  for (let rz = 0.85; rz <= 2.70; rz += 0.30) {
-    metal.addBox(ladX0 + 0.037, ladY0 + 0.004, rz, ladX1 - 0.037, ladY1 - 0.004, rz + 0.028);
+  let poklopPart = null;
+
+  if (!stola.isPao) {
+    // Varianta 1 (1937): prostý průchozí otvor 80 × 180 cm vedle pravé střílny (bez svislé šachty a bez prvků PAO)
+    const { zFloor, zCeil, zRoof, outerOpenCCW, voidOpenCCW, outerWallOpenCCW, innerWallOpenCCW } = stola;
+    concrete.addHorizontalCap(outerOpenCCW, [], 0, false);
+    for (let i = 0; i < outerOpenCCW.length; i++) {
+      concrete.addVerticalWall(outerOpenCCW[i], outerOpenCCW[(i + 1) % outerOpenCCW.length], 0, zFloor);
+    }
+    concrete.addHorizontalCap(voidOpenCCW, [], zFloor, true);
+
+    for (let i = 0; i < outerWallOpenCCW.length; i++) {
+      concrete.addVerticalWall(outerWallOpenCCW[i], outerWallOpenCCW[(i + 1) % outerWallOpenCCW.length], zFloor, zCeil);
+    }
+    for (let i = 0; i < innerWallOpenCCW.length; i++) {
+      concrete.addVerticalWall(innerWallOpenCCW[i], innerWallOpenCCW[(i + 1) % innerWallOpenCCW.length], zFloor, zCeil);
+    }
+
+    concrete.addHorizontalCap(voidOpenCCW, [], zCeil, false);
+    for (let i = 0; i < outerOpenCCW.length; i++) {
+      concrete.addVerticalWall(outerOpenCCW[i], outerOpenCCW[(i + 1) % outerOpenCCW.length], zCeil, zRoof);
+    }
+    concrete.addHorizontalCap(outerOpenCCW, [], zRoof, true);
+  } else {
+    // Varianta 2 (poválečná PAO): svislá šachta 80×80 cm se zapuštěným osazením + 2 lůžka pantů + samostatný otočný poklop!
+    const {
+      zFloor, zCeil, zRoof, zShaftTop,
+      xS3In, voidW, yShaftN,
+      outerCCW, voidFullCCW, tunnelVoidCCW, shaftHoleCCW,
+      wallsCCW, collarOuterCCW, mainRoofTopCCW,
+      rebate, ventPipe, door,
+    } = stola;
+    const { rx1, hatchThick, zRebateSeat, pinR, clearR, xHinge, zHinge, pocketD, pHalfY, hingeYs, rebatePocketCCW } = rebate;
+    const shaftCW = ensureCW(shaftHoleCCW);
+    const rebateCW = ensureCW(rebatePocketCCW);
+
+    concrete.addHorizontalCap(outerCCW, [], 0, false);
+    for (let i = 0; i < outerCCW.length; i++) {
+      concrete.addVerticalWall(outerCCW[i], outerCCW[(i + 1) % outerCCW.length], 0, zFloor);
+    }
+    concrete.addHorizontalCap(voidFullCCW, [], zFloor, true);
+
+    for (let i = 0; i < wallsCCW.length; i++) {
+      concrete.addVerticalWall(wallsCCW[i], wallsCCW[(i + 1) % wallsCCW.length], zFloor, zCeil);
+    }
+    concrete.addHorizontalCap(tunnelVoidCCW, [], zCeil, false);
+
+    for (let i = 0; i < outerCCW.length; i++) {
+      concrete.addVerticalWall(outerCCW[i], outerCCW[(i + 1) % outerCCW.length], zCeil, zRoof);
+    }
+    for (let i = 0; i < shaftCW.length; i++) {
+      concrete.addVerticalWall(shaftCW[i], shaftCW[(i + 1) % shaftCW.length], zCeil, zRoof);
+    }
+    concrete.addHorizontalCap(mainRoofTopCCW, [], zRoof, true);
+
+    // Spodní část krku šachty (zRoof .. zRebateSeat) + horní rantl osazení (zRebateSeat .. zShaftTop)
+    for (let i = 0; i < collarOuterCCW.length; i++) {
+      concrete.addVerticalWall(collarOuterCCW[i], collarOuterCCW[(i + 1) % collarOuterCCW.length], zRoof, zShaftTop);
+    }
+    for (let i = 0; i < shaftCW.length; i++) {
+      concrete.addVerticalWall(shaftCW[i], shaftCW[(i + 1) % shaftCW.length], zRoof, zRebateSeat);
+    }
+    concrete.addHorizontalCap(rebatePocketCCW, [shaftCW], zRebateSeat, true);
+    for (let i = 0; i < rebateCW.length; i++) {
+      concrete.addVerticalWall(rebateCW[i], rebateCW[(i + 1) % rebateCW.length], zRebateSeat, zShaftTop);
+    }
+    concrete.addHorizontalCap(collarOuterCCW, [rebateCW], zShaftTop, true);
+
+    // Ocelové prvky PAO (žebřík, dveře, větrací trubka + 2× C-lůžko pantu v východní stěně osazení)
+    const ladX0 = xS3In + 0.16, ladX1 = xS3In + voidW - 0.16;
+    const ladY0 = yShaftN - 0.08, ladY1 = yShaftN - 0.045;
+    metal.addBox(ladX0, ladY0, zFloor + 0.002, ladX0 + 0.035, ladY1, zRebateSeat - 0.04);
+    metal.addBox(ladX1 - 0.035, ladY0, zFloor + 0.002, ladX1, ladY1, zRebateSeat - 0.04);
+    for (let rz = 0.85; rz <= zRebateSeat - 0.25; rz += 0.30) {
+      metal.addBox(ladX0 + 0.037, ladY0 + 0.004, rz, ladX1 - 0.037, ladY1 - 0.004, rz + 0.028);
+    }
+    metal.addBox(door.x0, door.y0, door.z0, door.x1, door.y1, door.z1);
+    metal.addLimb([ventPipe.x, ventPipe.y, ventPipe.z0], [ventPipe.x, ventPipe.y, ventPipe.z1], ventPipe.r, ventPipe.r, 12);
+
+    // 2× C-lůžko pantu usazené v betonových kapsách východní stěny osazení (každé z 2 bočních čelistí kolem ramene)
+    const boreR = pinR + clearR;
+    const jMinX = Math.max(rx1 + 0.003, xHinge - boreR * 1.20);
+    const jMaxX = Math.min(rx1 + pocketD - 0.003, xHinge + boreR * 1.18);
+    const jMinZ = zRebateSeat + 0.004;
+    const jMaxZ = zShaftTop - 0.004;
+    const armHalfY = Math.max(0.018, pinR * 0.85);
+    const gapY = Math.max(0.008, clearR * 1.1);
+    const outerJHalfY = pHalfY - 0.004;
+    const innerCheekStart = armHalfY + gapY;
+    // Closed CCW cross-section in (x, z) wrapping lower & east side of (xHinge, zHinge), open at top-west [-X..+Z]
+    const arcPts = [];
+    const arcSteps = 10;
+    const aStart = (35 * Math.PI) / 180;
+    const aEnd = (-160 * Math.PI) / 180;
+    for (let s = 0; s <= arcSteps; s++) {
+      const a = aStart + (s / arcSteps) * (aEnd - aStart);
+      arcPts.push([xHinge + boreR * Math.cos(a), zHinge + boreR * Math.sin(a)]);
+    }
+    const cProfXZ = ensureCCW([
+      [jMinX, jMinZ],
+      [jMaxX, jMinZ],
+      [jMaxX, jMaxZ],
+      [Math.min(jMaxX - 0.004, xHinge + boreR * 0.82), jMaxZ],
+      ...arcPts,
+      [jMinX, Math.max(jMinZ + 0.008, zHinge - boreR * 0.35)],
+    ]);
+
+    for (const hy of hingeYs) {
+      for (const [cy0, cy1] of [[hy - outerJHalfY, hy - innerCheekStart], [hy + innerCheekStart, hy + outerJHalfY]]) {
+        if (cy1 - cy0 < 0.005) continue;
+        const idxA = cProfXZ.map(([x, z]) => metal.addVertex(x, cy0, z));
+        const idxB = cProfXZ.map(([x, z]) => metal.addVertex(x, cy1, z));
+        for (let k = 0; k < cProfXZ.length; k++) {
+          const kn = (k + 1) % cProfXZ.length;
+          metal.addQuadIdx(idxA[k], idxA[kn], idxB[kn], idxB[k]);
+        }
+        const { triangles } = triangulatePolygon(cProfXZ, []);
+        for (const [t0, t1, t2] of triangles) {
+          metal.addTri(idxA[t0], idxA[t2], idxA[t1]);
+          metal.addTri(idxB[t0], idxB[t1], idxB[t2]);
+        }
+      }
+    }
+
+    const { flatMb, assembledMb } = buildH40PaoHatch(stola, mmPerM);
+    poklopPart = {
+      label: 'Ocelový poklop šachty PAO (otočný na 2 pantech, tisk na plocho)',
+      mesh: flatMb,
+      qa: flatMb.verifyManifold(),
+      assembledMesh: assembledMb,
+      assembledQa: assembledMb.verifyManifold(),
+      submeshes: [{ key: 'metal', color: MATERIAL_COLORS.metal, positionsMm: assembledMb.toPositionArray(S) }],
+    };
   }
-  // Pootevřené protiatomové dveře u vchodu do úseku 3 (přilehlé ke stěně, neblokují průchod)
-  metal.addBox(door.x0, door.y0, door.z0, door.x1, door.y1, door.z1);
-  // Svislá větrací trubka Ø 30 cm na SV rohu límce šachty
-  metal.addLimb([ventPipe.x, ventPipe.y, ventPipe.z0], [ventPipe.x, ventPipe.y, ventPipe.z1], ventPipe.r, ventPipe.r, 12);
 
   const qaC = concrete.verifyManifold();
   const concretePositions = concrete.toPositionArray(S);
   const metalPositions = metal.toPositionArray(S);
-  const combined = mergeAll([concrete, metal]);
+  const combined = metal.faces.length ? mergeAll([concrete, metal]) : concrete;
   const combinedQa = combined.verifyManifold();
 
-  const mergedMesh = mergeAll([basePart.mesh, concrete, metal]);
+  const mergedMesh = metal.faces.length ? mergeAll([basePart.mesh, concrete, metal]) : mergeAll([basePart.mesh, concrete]);
   const mergedQa = mergedMesh.verifyManifold();
   const mergedCombined = basePart.combinedMesh
-    ? mergeAll([basePart.combinedMesh, concrete, metal])
+    ? (metal.faces.length ? mergeAll([basePart.combinedMesh, concrete, metal]) : mergeAll([basePart.combinedMesh, concrete]))
     : null;
   const mergedCombinedQa = mergedCombined ? mergedCombined.verifyManifold() : null;
 
@@ -932,7 +1175,7 @@ function buildH40ChodbičkaModel(spec) {
       out.set(concretePositions, prev.length);
       return { ...sm, positionsMm: out };
     }
-    if (sm.key === 'metal') {
+    if (sm.key === 'metal' && metalPositions.length > 0) {
       hasMetalSub = true;
       const prev = sm.positionsMm || new Float32Array(0);
       const out = new Float32Array(prev.length + metalPositions.length);
@@ -946,30 +1189,45 @@ function buildH40ChodbičkaModel(spec) {
     updatedSubs.push({ key: 'metal', color: MATERIAL_COLORS.metal, positionsMm: metalPositions });
   }
 
-  const label = 'Štola 80/180 + výstupní šachta u pravé střílny (plán 1937 + poválečná úprava)';
+  const label = stola.isPao
+    ? 'Štola 80/180 + šachta s osazením a 2 panty (poválečná PAO)'
+    : 'Štola 80/180 s vyústěním vedle pravé střílny (plán 1937)';
+  const outParts = {
+    ...built.parts,
+    [basePartKey]: {
+      ...basePart,
+      mesh: mergedMesh,
+      qa: mergedQa,
+      ...(mergedCombined ? { combinedMesh: mergedCombined, combinedQa: mergedCombinedQa } : {}),
+      submeshes: updatedSubs,
+    },
+    chodbi: {
+      label,
+      mesh: concrete,
+      qa: qaC,
+      combinedMesh: combined,
+      combinedQa,
+      submeshes: [
+        { key: 'concrete', color: MATERIAL_COLORS.concrete, positionsMm: concretePositions },
+        ...(metalPositions.length ? [{ key: 'metal', color: MATERIAL_COLORS.metal, positionsMm: metalPositions }] : []),
+      ],
+    },
+    ...(poklopPart ? { poklop: poklopPart } : {}),
+  };
+  if (!isExt) {
+    const sliceG = buildKorpusGroups(baseSpec, { unifiedRoof: true });
+    const sliceShell = metal.faces.length
+      ? mergeAll([sliceG.concrete, sliceG.metal, concrete, metal])
+      : mergeAll([sliceG.concrete, sliceG.metal, concrete]);
+    Object.defineProperty(outParts, 'sliceShell', {
+      value: { label: 'Monolitický plášť pro řezání', mesh: sliceShell, qa: sliceShell.verifyManifold() },
+      enumerable: false,
+      configurable: true,
+    });
+  }
   return {
     spec,
-    parts: {
-      ...built.parts,
-      [basePartKey]: {
-        ...basePart,
-        mesh: mergedMesh,
-        qa: mergedQa,
-        ...(mergedCombined ? { combinedMesh: mergedCombined, combinedQa: mergedCombinedQa } : {}),
-        submeshes: updatedSubs,
-      },
-      chodbi: {
-        label,
-        mesh: concrete,
-        qa: qaC,
-        combinedMesh: combined,
-        combinedQa,
-        submeshes: [
-          { key: 'concrete', color: MATERIAL_COLORS.concrete, positionsMm: concretePositions },
-          { key: 'metal', color: MATERIAL_COLORS.metal, positionsMm: metalPositions },
-        ],
-      },
-    },
+    parts: outParts,
   };
 }
 
@@ -1715,8 +1973,8 @@ function buildC180Model(spec) {
 
   // Build watertight D-shaped grass cap sitting cleanly on top of C-180 roof
   const addC180GrassCap = (mb, roofLegoPts) => {
-    const zBot = (spec.opts.lego || !details.roofCurb) ? hTotal : (hTotal - 0.08);
-    const minH = spec.opts.lego ? Math.max(0.14, 3.2 / mmPerM) : 0.14;
+    const zBot = (spec.opts.lego || !details.roofCurb) ? hTotal : (hTotal - 0.10);
+    const minH = Math.max(0.16, 3.25 / mmPerM);
     const zTop = zBot + minH;
     const botRing = spec.opts.lego
       ? dRingAtInset(rRoof)
@@ -2062,10 +2320,21 @@ export function buildLO37AtypModel(spec) {
         submeshes: newSubs,
       };
     }
+    if (spec.opts.mode === 'interior') {
+      const sliceG = buildKorpusGroups(spec.baseSpec, { unifiedRoof: true });
+      sliceG.concrete = shearMeshSlopeX(sliceG.concrete, slope, xMinRef, true);
+      sliceG.metal = shearMeshSlopeX(sliceG.metal, slope, xMinRef, false);
+      const sliceShell = mergeAll([sliceG.concrete, sliceG.metal]);
+      Object.defineProperty(outParts, 'sliceShell', {
+        value: { label: 'Monolitický plášť pro řezání', mesh: sliceShell, qa: sliceShell.verifyManifold() },
+        enumerable: false,
+        configurable: true,
+      });
+    }
     return { spec, parts: outParts };
   }
 
-  if (atypType === 'H-40-A120') {
+  if (atypType === 'H-40-A120' || atypType === 'H-40-A120-PAO') {
     return buildH40ChodbičkaModel(spec);
   }
   if (atypType === 'A-dvoupatrovy') {
@@ -2094,27 +2363,39 @@ function renderH40PlanSVG(spec) {
   const el = [];
   el.push(`<rect width="${W}" height="${H}" fill="#12161c"/>`, `<rect width="${W}" height="${H}" fill="url(#grid-plan)"/>`);
   el.push(`<text x="18" y="24" fill="#e8e6e3" font-size="13" font-weight="600" font-family="Inter, sans-serif">PŮDORYS — ${spec.name}</text>`);
-  el.push(`<text x="18" y="40" fill="#8f9aa8" font-size="10" font-family="JetBrains Mono, monospace">Měřítko 1:${spec.scaleDenom} · A-120N (120°) + štola 80/180 cm vpravo podél týlu a boku → šachta 80×80 cm u pravé střílny</text>`);
+  el.push(`<text x="18" y="40" fill="#8f9aa8" font-size="10" font-family="JetBrains Mono, monospace">Měřítko 1:${spec.scaleDenom} · A-120N (120°) + štola 80/180 cm · ${st.isPao ? 'šachta 80×80 s poklopem na 2 pantech (PAO)' : 'prostý otvor 80×180 vedle pravé střílny (1937)'}</text>`);
   el.push(`<text x="${cx}" y="62" text-anchor="middle" fill="#d97762" font-size="10.5" font-weight="600">▲ SMĚR K NEPŘÍTELI (ČELO) ▲</text>`);
 
-  // Betonové stěny A-120 + stěny štoly 80/180
   el.push(`<path d="${ptsToPath(b.outerRing, map)} ${ptsToPath(b.roomPolyCCW, map)} ${ptsToPath(b.vestibulePolyCCW, map)}" fill="url(#hatch-plan)" fill-rule="evenodd" stroke="#53a4c9" stroke-width="1.8" stroke-linejoin="round"/>`);
   el.push(`<path d="${ptsToPath(b.roomPolyCCW, map)}" fill="#171c24" fill-opacity="0.78" stroke="#8a95a5" stroke-width="1.1"/>`);
   el.push(`<path d="${ptsToPath(b.vestibulePolyCCW, map)}" fill="#171c24" fill-opacity="0.78" stroke="#8a95a5" stroke-width="1.1"/>`);
 
-  // Štola 80/180: obvodové stěny (červeno-oranžově) + světlý průchod + svislá výstupní šachta (zeleně)
-  el.push(`<path d="${ptsToPath(st.wallsCCW, map)}" fill="url(#hatch-plan)" stroke="#d96b38" stroke-width="1.7" stroke-linejoin="round"/>`);
-  el.push(`<path d="${ptsToPath(st.voidFullCCW, map)}" fill="#141a22" stroke="#d96b38" stroke-width="1.3"/>`);
-  el.push(`<path d="${ptsToPath(st.shaftHoleCCW, map)}" fill="rgba(76, 201, 112, 0.16)" stroke="#4cc970" stroke-width="2.0"/>`);
+  if (!st.isPao) {
+    el.push(`<path d="${ptsToPath(st.outerWallOpenCCW, map)}" fill="url(#hatch-plan)" stroke="#d96b38" stroke-width="1.7" stroke-linejoin="round"/>`);
+    el.push(`<path d="${ptsToPath(st.innerWallOpenCCW, map)}" fill="url(#hatch-plan)" stroke="#d96b38" stroke-width="1.7" stroke-linejoin="round"/>`);
+    el.push(`<path d="${ptsToPath(st.voidOpenCCW, map)}" fill="#141a22" stroke="#d96b38" stroke-width="1.3"/>`);
+    const [pL, pY] = map(st.portalNW[0], st.portalNW[1]);
+    const [pR] = map(st.portalNE[0], st.portalNE[1]);
+    el.push(`<line x1="${pL.toFixed(1)}" y1="${pY.toFixed(1)}" x2="${pR.toFixed(1)}" y2="${pY.toFixed(1)}" stroke="#4cc970" stroke-width="2.4" stroke-dasharray="4,2"/>`);
+  } else {
+    el.push(`<path d="${ptsToPath(st.wallsCCW, map)}" fill="url(#hatch-plan)" stroke="#d96b38" stroke-width="1.7" stroke-linejoin="round"/>`);
+    el.push(`<path d="${ptsToPath(st.voidFullCCW, map)}" fill="#141a22" stroke="#d96b38" stroke-width="1.3"/>`);
+    el.push(`<path d="${ptsToPath(st.shaftHoleCCW, map)}" fill="rgba(76, 201, 112, 0.16)" stroke="#4cc970" stroke-width="2.0"/>`);
+    const { rx0, rx1, ry0, ry1, hingeYs } = st.rebate;
+    const [rL, rT] = map(rx0, ry1), [rR, rB] = map(rx1, ry0);
+    el.push(`<rect x="${rL.toFixed(1)}" y="${rT.toFixed(1)}" width="${(rR - rL).toFixed(1)}" height="${(rB - rT).toFixed(1)}" fill="rgba(217,164,65,0.10)" stroke="#d9a441" stroke-width="1.1" stroke-dasharray="4,2"/>`);
+    for (const hy of hingeYs) {
+      const [hx, hpy] = map(rx1 + 0.03, hy);
+      el.push(`<circle cx="${hx.toFixed(1)}" cy="${hpy.toFixed(1)}" r="3.2" fill="#e8e6e3" stroke="#d9a441" stroke-width="1"/>`);
+    }
+  }
 
-  // Osa štoly s šipkou od R238 do šachty
   const clPts = st.centerline.map(([x, y]) => {
     const [px, py] = map(x, y);
     return `${px.toFixed(1)},${py.toFixed(1)}`;
   }).join(' ');
   el.push(`<polyline points="${clPts}" fill="none" stroke="#e07a5f" stroke-width="1.3" stroke-dasharray="5,3"/>`);
 
-  // 60° palebné vějíře obou střílen R245 (doklad volného výstřelu mimo šachtu!)
   for (const wg of [wL, wR]) {
     const thrXY = [wg.embrOutXY[0] - wg.u[0] * tSide * b.embrasure.dThroat, wg.embrOutXY[1] - wg.u[1] * tSide * b.embrasure.dThroat];
     const [ox, oy] = map(wg.embrOutXY[0], wg.embrOutXY[1]);
@@ -2127,7 +2408,6 @@ function renderH40PlanSVG(spec) {
     el.push(`<path d="M ${tx.toFixed(1)},${ty.toFixed(1)} L ${(tx + coneLen * Math.cos(a1)).toFixed(1)},${(ty - coneLen * Math.sin(a1)).toFixed(1)} A ${coneLen.toFixed(1)},${coneLen.toFixed(1)} 0 0,0 ${(tx + coneLen * Math.cos(a2)).toFixed(1)},${(ty - coneLen * Math.sin(a2)).toFixed(1)} Z" fill="rgba(107,154,196,0.08)" stroke="#6b9ac4" stroke-width="0.9" stroke-dasharray="4,3"/>`);
   }
 
-  // Vstupní otvor R238 + R239 (panty u týlové stěny, otevírání dovnitř k týlu) + R241A + periskopy
   const [dLx, dBot] = map(-doorOuterW / 2, yRearOut);
   const [dRx, dTop] = map(+doorOuterW / 2, yRearIn);
   const rOutPx = doorOuterW * s;
@@ -2149,16 +2429,19 @@ function renderH40PlanSVG(spec) {
     el.push(`<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="4.5" fill="none" stroke="#d9a441" stroke-width="1.2" stroke-dasharray="2,2"/>`);
   }
 
-  // Větrací trubka Ø 30 cm + popisky šachty a štoly
-  const [vpx, vpy] = map(st.ventPipe.x, st.ventPipe.y);
-  el.push(`<circle cx="${vpx.toFixed(1)}" cy="${vpy.toFixed(1)}" r="${(st.ventPipe.r * s).toFixed(1)}" fill="#d9a441" fill-opacity="0.35" stroke="#d9a441" stroke-width="1.3"/>`);
-  const [shMx, shMy] = map(st.xS3In + st.voidW / 2, (st.yShaftS + st.yShaftN) / 2);
-  el.push(`<text x="${shMx.toFixed(1)}" y="${(shMy - 2).toFixed(1)}" text-anchor="middle" fill="#7ce69b" font-size="8.2" font-weight="700" font-family="JetBrains Mono, monospace">ŠACHTA</text>`);
-  el.push(`<text x="${shMx.toFixed(1)}" y="${(shMy + 8).toFixed(1)}" text-anchor="middle" fill="#7ce69b" font-size="7.5" font-family="JetBrains Mono, monospace">80×80</text>`);
+  if (st.isPao) {
+    const [vpx, vpy] = map(st.ventPipe.x, st.ventPipe.y);
+    el.push(`<circle cx="${vpx.toFixed(1)}" cy="${vpy.toFixed(1)}" r="${(st.ventPipe.r * s).toFixed(1)}" fill="#d9a441" fill-opacity="0.35" stroke="#d9a441" stroke-width="1.3"/>`);
+    const [shMx, shMy] = map(st.xS3In + st.voidW / 2, (st.yShaftS + st.yShaftN) / 2);
+    el.push(`<text x="${shMx.toFixed(1)}" y="${(shMy - 3).toFixed(1)}" text-anchor="middle" fill="#7ce69b" font-size="7.8" font-weight="700" font-family="JetBrains Mono, monospace">ŠACHTA+POKLOP</text>`);
+    el.push(`<text x="${shMx.toFixed(1)}" y="${(shMy + 8).toFixed(1)}" text-anchor="middle" fill="#7ce69b" font-size="7.2" font-family="JetBrains Mono, monospace">80×80 (PAO)</text>`);
+  } else {
+    const [pMx, pMy] = map(st.xS3In + st.voidW / 2, st.yNorthOut);
+    el.push(`<text x="${pMx.toFixed(1)}" y="${(pMy - 8).toFixed(1)}" text-anchor="middle" fill="#7ce69b" font-size="7.8" font-weight="700" font-family="JetBrains Mono, monospace">OTVOR 80/180</text>`);
+  }
   const [stLblX, stLblY] = map(0.80, st.yRear - st.voidW / 2);
   el.push(`<text x="${stLblX.toFixed(1)}" y="${(stLblY + 3).toFixed(1)}" text-anchor="middle" fill="#e8e6e3" font-size="8.5" font-weight="600" font-family="JetBrains Mono, monospace">ŠTOLA 80/180 →</text>`);
 
-  // Kóty bez kolize se štolou a šachtou
   const [earL, frontY] = map(-halfWEars, yFrontOut);
   const [earR, rearY] = map(+halfWEars, yRearOut);
   const [, maxY] = map(0, 0.52);
@@ -2168,7 +2451,7 @@ function renderH40PlanSVG(spec) {
   el.push(dimLineH(earL, earR, maxY - 22, fmtDual(wEars, spec), maxY));
   el.push(dimLineV(earL - 28, frontY, rearY, `hloubka ${fmtDual(dTotal, spec)}`, earL, '#6b9ac4'));
   el.push(dimLineV(stL - 18, stInY, stOutY, `štola ${fmtM(st.voidW)} m`, stL, '#d96b38'));
-  el.push(dimLineH(earL, shOutR, stOutY + 34, `celková šířka vč. šachty ${fmtDual(halfWEars + st.xOuterE, spec)} · tělo ${fmtM(wBody)} m (${fmtM(wInt)} m int.)`, stOutY, '#d9a441'));
+  el.push(dimLineH(earL, shOutR, stOutY + 34, `celková šířka vč. štoly ${fmtDual(halfWEars + st.xOuterE, spec)} · tělo ${fmtM(wBody)} m (${fmtM(wInt)} m int.)`, stOutY, '#d9a441'));
 
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Půdorys ${spec.name}">${svgDefs('plan')}${el.join('\n')}</svg>`;
 }
@@ -2178,13 +2461,13 @@ function renderH40Section1SVG(spec) {
   const st = spec.stola;
   const W = 840, H = 410, s = 50, cx = 340, yGround = 326;
   const map = (x, z) => [cx + x * s, yGround - z * s];
-  const { wEars, wBody, wInt, hFloor, hInt, hRoof, hKorpus, hTotal, rRoof, zEmbrAxis } = b.dimsM;
+  const { wEars, wInt, hFloor, hRoof, hKorpus, hTotal, rRoof, zEmbrAxis } = b.dimsM;
   const { halfWEars, halfWBody, halfWInt } = b.coords;
   const el = [
     `<rect width="${W}" height="${H}" fill="#12161c"/>`,
     `<rect width="${W}" height="${H}" fill="url(#grid-sec1)"/>`,
     `<text x="18" y="24" fill="#e8e6e3" font-size="13" font-weight="600" font-family="Inter, sans-serif">PODÉLNÝ ŘEZ I–I' — ${spec.name}</text>`,
-    `<text x="18" y="40" fill="#8f9aa8" font-size="10" font-family="JetBrains Mono, monospace">A-120N (120°) + výstupní šachta u pravé střílny (0,80×0,80 m · žebřík, poklop, větrací trubka Ø 30 cm)</text>`,
+    `<text x="18" y="40" fill="#8f9aa8" font-size="10" font-family="JetBrains Mono, monospace">${st.isPao ? 'A-120N + šachta PAO s ocelovým poklopem v osazení (2 panty)' : 'A-120N + průchod štoly 80/180 cm až na čelo vedle pravé střílny (1937)'}</text>`,
     `<line x1="20" y1="${yGround}" x2="${W - 20}" y2="${yGround}" stroke="#4e5968" stroke-width="1" stroke-dasharray="6,3"/>`,
   ];
   const [eL, eTop] = map(-halfWEars, hTotal - rRoof), [eR] = map(+halfWEars, 0);
@@ -2195,30 +2478,39 @@ function renderH40Section1SVG(spec) {
   const [iL, yCeil] = map(-halfWInt, hKorpus), [iR, yFl] = map(+halfWInt, hFloor);
   el.push(`<rect x="${iL.toFixed(1)}" y="${yCeil.toFixed(1)}" width="${(iR - iL).toFixed(1)}" height="${(yFl - yCeil).toFixed(1)}" fill="#141920" stroke="#8a95a5" stroke-width="1.1"/>`);
 
-  // Výstupní šachta vpravo vedle pravé střílny
   const [shColL, yShTop] = map(st.xCollarW, st.zShaftTop);
   const [shOutR, yShRoof] = map(st.xOuterE, st.zRoof);
   const [shInL, yShFl] = map(st.xS3In, st.zFloor);
-  const [shInR] = map(st.xS3In + st.voidW, st.zFloor);
-  el.push(`<rect x="${shColL.toFixed(1)}" y="${yShRoof.toFixed(1)}" width="${(shOutR - shColL).toFixed(1)}" height="${(yGround - yShRoof).toFixed(1)}" fill="url(#hatch-sec1)" stroke="#d96b38" stroke-width="1.5"/>`);
-  el.push(`<rect x="${shColL.toFixed(1)}" y="${yShTop.toFixed(1)}" width="${(shOutR - shColL).toFixed(1)}" height="${(yShRoof - yShTop).toFixed(1)}" fill="url(#hatch-sec1)" stroke="#4cc970" stroke-width="1.6"/>`);
-  el.push(`<rect x="${shInL.toFixed(1)}" y="${yShTop.toFixed(1)}" width="${(shInR - shInL).toFixed(1)}" height="${(yShFl - yShTop).toFixed(1)}" fill="#141920" stroke="#4cc970" stroke-width="1.2"/>`);
-  for (let rz = 0.85; rz <= 2.70; rz += 0.30) {
-    const [, ry] = map(0, rz);
-    el.push(`<line x1="${(shInL + 6).toFixed(1)}" y1="${ry.toFixed(1)}" x2="${(shInR - 6).toFixed(1)}" y2="${ry.toFixed(1)}" stroke="#8a95a5" stroke-width="1.4"/>`);
+  const [shInR, yShCeil] = map(st.xS3In + st.voidW, st.zCeil);
+
+  if (!st.isPao) {
+    el.push(`<rect x="${shColL.toFixed(1)}" y="${yShRoof.toFixed(1)}" width="${(shOutR - shColL).toFixed(1)}" height="${(yGround - yShRoof).toFixed(1)}" fill="url(#hatch-sec1)" stroke="#d96b38" stroke-width="1.5"/>`);
+    el.push(`<rect x="${shInL.toFixed(1)}" y="${yShCeil.toFixed(1)}" width="${(shInR - shInL).toFixed(1)}" height="${(yShFl - yShCeil).toFixed(1)}" fill="#141920" stroke="#4cc970" stroke-width="1.3"/>`);
+    el.push(`<text x="${((shInL + shInR) / 2).toFixed(1)}" y="${(yShRoof - 10).toFixed(1)}" text-anchor="middle" fill="#7ce69b" font-size="8.2" font-weight="700" font-family="JetBrains Mono, monospace">ÚSTÍ 80/180</text>`);
+    el.push(dimLineV(shOutR + 24, yShCeil, yShFl, `otvor ${fmtM(st.voidH)} m`, shOutR, '#4cc970'));
+    el.push(dimLineH(eL, shOutR, yGround + 30, `šířka vč. štoly ${fmtDual(halfWEars + st.xOuterE, spec)} · A-120 ${fmtM(wEars)} m (int. ${fmtM(wInt)} m)`, yGround));
+  } else {
+    el.push(`<rect x="${shColL.toFixed(1)}" y="${yShRoof.toFixed(1)}" width="${(shOutR - shColL).toFixed(1)}" height="${(yGround - yShRoof).toFixed(1)}" fill="url(#hatch-sec1)" stroke="#d96b38" stroke-width="1.5"/>`);
+    el.push(`<rect x="${shColL.toFixed(1)}" y="${yShTop.toFixed(1)}" width="${(shOutR - shColL).toFixed(1)}" height="${(yShRoof - yShTop).toFixed(1)}" fill="url(#hatch-sec1)" stroke="#4cc970" stroke-width="1.6"/>`);
+    el.push(`<rect x="${shInL.toFixed(1)}" y="${yShTop.toFixed(1)}" width="${(shInR - shInL).toFixed(1)}" height="${(yShFl - yShTop).toFixed(1)}" fill="#141920" stroke="#4cc970" stroke-width="1.2"/>`);
+    for (let rz = 0.85; rz <= st.rebate.zRebateSeat - 0.25; rz += 0.30) {
+      const [, ry] = map(0, rz);
+      el.push(`<line x1="${(shInL + 6).toFixed(1)}" y1="${ry.toFixed(1)}" x2="${(shInR - 6).toFixed(1)}" y2="${ry.toFixed(1)}" stroke="#8a95a5" stroke-width="1.4"/>`);
+    }
+    const { rx0, rx1, zRebateSeat } = st.rebate;
+    const [rL, ySeat] = map(rx0, zRebateSeat), [rR] = map(rx1, zRebateSeat);
+    el.push(`<rect x="${rL.toFixed(1)}" y="${yShTop.toFixed(1)}" width="${(rR - rL).toFixed(1)}" height="${(ySeat - yShTop).toFixed(1)}" fill="rgba(217,164,65,0.45)" stroke="#e8e6e3" stroke-width="1.5"/>`);
+    const [vpL, yVpTop] = map(st.ventPipe.x - st.ventPipe.r, st.ventPipe.z1), [vpR] = map(st.ventPipe.x + st.ventPipe.r, st.ventPipe.z0);
+    el.push(`<rect x="${vpL.toFixed(1)}" y="${yVpTop.toFixed(1)}" width="${(vpR - vpL).toFixed(1)}" height="${(yShTop - yVpTop).toFixed(1)}" fill="#d9a441" fill-opacity="0.4" stroke="#d9a441" stroke-width="1.3"/>`);
+    el.push(`<text x="${((shInL + shInR) / 2).toFixed(1)}" y="${(yShTop - 10).toFixed(1)}" text-anchor="middle" fill="#7ce69b" font-size="8.2" font-weight="700" font-family="JetBrains Mono, monospace">POKLOP PAO</text>`);
+    el.push(dimLineV(shOutR + 24, yShTop, yShFl, `šachta ${fmtM(st.zShaftTop - st.zFloor)} m`, shOutR, '#4cc970'));
+    el.push(dimLineV(shOutR + 58, yVpTop, yGround, `trubka ${fmtM(st.ventPipe.z1)} m`, shOutR, '#d9a441'));
+    el.push(dimLineH(eL, shOutR, yGround + 30, `šířka vč. šachty ${fmtDual(halfWEars + st.xOuterE, spec)} · A-120 ${fmtM(wEars)} m (int. ${fmtM(wInt)} m)`, yGround));
   }
-  const [htL, yHtTop] = map(st.hatch.x0, st.hatch.z1), [htR] = map(st.hatch.x1, st.hatch.z0);
-  el.push(`<line x1="${htL.toFixed(1)}" y1="${yShTop.toFixed(1)}" x2="${htL.toFixed(1)}" y2="${yHtTop.toFixed(1)}" stroke="#e8e6e3" stroke-width="2.2"/>`);
-  const [vpL, yVpTop] = map(st.ventPipe.x - st.ventPipe.r, st.ventPipe.z1), [vpR] = map(st.ventPipe.x + st.ventPipe.r, st.ventPipe.z0);
-  el.push(`<rect x="${vpL.toFixed(1)}" y="${yVpTop.toFixed(1)}" width="${(vpR - vpL).toFixed(1)}" height="${(yShTop - yVpTop).toFixed(1)}" fill="#d9a441" fill-opacity="0.4" stroke="#d9a441" stroke-width="1.3"/>`);
-  el.push(`<text x="${((shInL + shInR) / 2).toFixed(1)}" y="${(yShTop - 10).toFixed(1)}" text-anchor="middle" fill="#7ce69b" font-size="8.5" font-weight="700" font-family="JetBrains Mono, monospace">ŠACHTA</text>`);
 
   const [, yEm] = map(0, zEmbrAxis);
   el.push(`<line x1="${(eL - 18).toFixed(1)}" y1="${yEm.toFixed(1)}" x2="${(bR + 14).toFixed(1)}" y2="${yEm.toFixed(1)}" stroke="#6b9ac4" stroke-width="0.9" stroke-dasharray="8,4,2,4"/>`);
   el.push(dimLineV(eL - 24, yTop, yGround, fmtDual(hTotal, spec), eL, '#d9a441'));
-  el.push(dimLineV(shOutR + 24, yShTop, yShFl, `šachta ${fmtM(st.zShaftTop - st.zFloor)} m`, shOutR, '#4cc970'));
-  el.push(dimLineV(shOutR + 58, yVpTop, yGround, `trubka ${fmtM(st.ventPipe.z1)} m`, shOutR, '#d9a441'));
-  el.push(dimLineH(eL, shOutR, yGround + 30, `šířka vč. šachty ${fmtDual(halfWEars + st.xOuterE, spec)} · A-120 ${fmtM(wEars)} m (int. ${fmtM(wInt)} m)`, yGround));
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Podélný řez I-I' ${spec.name}">${svgDefs('sec1')}${el.join('\n')}</svg>`;
 }
 
@@ -2269,7 +2561,7 @@ export function renderLO37AtypPlanSVG(spec) {
     const baseSvg = renderA180PlanSVG(spec.baseSpec);
     return baseSvg.replace(spec.baseSpec.name, spec.name);
   }
-  if (spec.atypType === 'H-40-A120') {
+  if (spec.atypType === 'H-40-A120' || spec.atypType === 'H-40-A120-PAO') {
     return renderH40PlanSVG(spec);
   }
   if (spec.atypType === 'A-dvoupatrovy') {
@@ -2442,7 +2734,7 @@ export function renderLO37AtypPlanSVG(spec) {
 }
 
 export function renderLO37AtypSection1SVG(spec) {
-  if (spec.atypType === 'H-40-A120') {
+  if (spec.atypType === 'H-40-A120' || spec.atypType === 'H-40-A120-PAO') {
     return renderH40Section1SVG(spec);
   }
   if (spec.atypType === 'A-sikmy') {
@@ -2587,7 +2879,7 @@ export function renderLO37AtypSection1SVG(spec) {
 }
 
 export function renderLO37AtypSection2SVG(spec) {
-  if (spec.atypType === 'H-40-A120') {
+  if (spec.atypType === 'H-40-A120' || spec.atypType === 'H-40-A120-PAO') {
     return renderH40Section2SVG(spec);
   }
   if (spec.atypType === 'A-sikmy') {

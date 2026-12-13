@@ -175,4 +175,7 @@ Při přidávání nové varianty nebo nového typu objektu (např. typ B, C, D,
 - **LO vz. 37 typ D (`D1`/`D2`):** Polovina typu A (jedna boční střílna s jedním uchem + zkrácený týl s vchodem).
 - **LO vz. 37 typ E:** Jedna čelní střílna přímo vpřed (`u = (0, +1)`), bez bočních uší, lomený vchod z týlu.
 - **LO vz. 37 typ C:** Jednoduchý objekt se 2 čelními střílnami bez lomeného vchodu a bez záhozu stropu (`Pril-37-detaily-a`: „neplatí pro typ C“).
+- **LO vz. 37 — Atyp `H-40/16/A-120` (Sušice–Kašperské Hory · štola 80/180):**
+  - **Původní varianta 1937 (`H-40-A120`):** od vstupu vede doprava (`+X`) podél týlové stěny, obejde pravé týlové zkosení a podél pravého boku pokračuje stále v průřezu `80 × 180 cm`, kde ústí **prostým vodorovným otvorem** vedle pravé střílny (`y = −1,330 m`, mimo `60°` vějíř) — bez šachty, žebříku a poklopu.
+  - **Poválečná úprava PAO (`H-40-A120-PAO`):** u pravé střílny ústí svislou výstupní šachtou `80 × 80 cm` se stupňovitým osazením, žebříkem, trubkou a samostatným sklopným ocelovým **poklopem na dvou pantech (`parts.poklop`, v Režimu 2 `PK01`)**, který se ukládá na `Z = 0` pro tisk bez podpor a v 3D prohlížeči jej lze plynule otevírat (`0° / 55° / 115°`).
 - **LO vz. 36 (`A`, `B`, `C`):** Bez ochranných uší a bez lomeného vchodu (přímý vstup v týlu), jednodušší lichoběžníkový půdorys se 2–3 čelními střílnami — stejný postup kroků 1–7.

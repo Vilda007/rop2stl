@@ -18,15 +18,15 @@ Every bunker type is driven by a **Single Source of Truth (SSOT)** module: one `
 3. The **UI metadata / dimensions table** (`web/js/app-object.js`).
 
 ### Key Directories & Files
-- `web/js/geometry/polygon-ops.js` — `MeshBuilder`, earcut triangulation, `ensureCCW`/`ensureCW`, LEGO stud/socket caps (`LEGO_PLATE_MIN_H = 3.2 mm`).
+- `web/js/geometry/polygon-ops.js` — `MeshBuilder`, earcut triangulation, `ensureCCW`/`ensureCW`, LEČO stud/socket caps (`LEGO_PLATE_MIN_H = 3.2 mm`).
 - `web/js/geometry/lo37-a.js` — SSOT for LO vz. 37 Type A family (`A-120..A-220`, `N`/`Z`, `rovny`/`ll`/`lp`, flat/stepped base).
-- `web/js/mesh/a180-builder.js` — 3D builder for LO vz. 37 Type A.
-- `web/js/mesh/lo-shared.js` — Shared watertight primitives: rounded roof lofts, perforated grass caps (`addLoftedCapWithHoles`), LEGO joints, roof bell shafts (`buildRoofBellShafts`), robust lift-and-drop door hinges (`computeDoorHingeMetrics`, `addRobustDoorHingeMount`, `buildGenericArticulatedDoors`), gun tables, crew figures, bottom stamps, SVG helpers.
-- `web/js/mesh/legalize.js` — **Legalizuj! Mode 1**: fine `8.0 × 8.0 × 3.2 mm` plate-grid voxelizer & 3D running-bond multi-part LEGO packer (Bricks `9.6 mm` `1×1..2×8`, Plates `3.2 mm` `1×1..4×6`, 45° Roof Slopes `9.6 mm` `1×2..4×2`, Low Slopes `6.4 mm` `1×1..4×1`), Z=0 print-plate shelf packer, pure-JS `STORE + CRC32` ZIP archive builder.
-- `web/js/mesh/legalize-slice.js` — **Legalizuj! Mode 2**: exact analytical half-space watertight mesh slicer with topological integer-ID edge chaining (`stitchDirectedLoopsById`), signed-area sub-shell classification (`buildPolygonHierarchy`), collinear-preserving cap triangulation (`triangulateCapWatertight`), unified multi-story seam alignment (`korpus → horniPatro → strecha`), thin-wall centerline connector fallback, and automatic sliver merging (`sliceBandGuaranteedConnected`).
+- `web/js/mesh/a180-builder.js` — 3D builder for LO vz. 37 Type A (incl. homeomorphic shear & `sliceShell` for Lečalizuj! Mode 2).
+- `web/js/mesh/lo-shared.js` — Shared watertight primitives: rounded roof lofts, perforated grass caps (`addLoftedCapWithHoles`), LEČO joints, roof bell shafts (`buildRoofBellShafts`), robust lift-and-drop door hinges (`computeDoorHingeMetrics`, `addRobustDoorHingeMount`, `buildGenericArticulatedDoors`), gun tables, crew figures, bottom stamps, SVG helpers.
+- `web/js/mesh/legalize.js` — **Lečalizuj! Mode 1**: fine `8.0 × 8.0 × 3.2 mm` plate-grid voxelizer & 3D running-bond multi-part LEČO packer (Bricks `9.6 mm`, Smooth Bricks, Plates `3.2 mm`, Tiles, 45° Slopes `9.6 mm` / Smooth, Low Slopes `6.4 mm`, Wedge Slopes `slope1` `3.2 mm`), constrained non-overhanging grass with periscope holes, Z=0 print-plate shelf packer, pure-JS `STORE + CRC32` ZIP archive builder.
+- `web/js/mesh/legalize-slice.js` — **Lečalizuj! Mode 2**: exact analytical half-space watertight mesh slicer with topological integer-ID edge chaining (`stitchDirectedLoopsById`), per-component plane capping, union-depth vertical ray casting, signed-area sub-shell classification (`buildPolygonHierarchy`), collinear-preserving cap triangulation (`triangulateCapWatertight` + chord-anchored `collapseCollinearRing`), unified multi-story seam alignment (`korpus → horniPatro → strecha`), 2D/3D stud & anti-stud containment, separate printable periscopes (`R246`) & PAO hatch (`PK01`), and zero-connection sliver merging.
 - `web/js/geometry/bottom-stamp.js` — 3-line 0.50 mm debossed Arial Black bottom stamp (`KLEPETO` / object label / `https://klepeto.kuzelovi.cz/rop/`).
 - `web/js/engines/` — Modular engines registered in `registry.js`:
-  - `lo37-b.js`, `lo37-c.js`, `lo37-d.js`, `lo37-e.js`, `lo36.js`, `lo37-atyp.js` (A-šikmý 10 %, C-180 Vranov, LI/27/A-140Z 2-story, K-pozorovatelna)
+  - `lo37-b.js`, `lo37-c.js`, `lo37-d.js`, `lo37-e.js`, `lo36.js`, `lo37-atyp.js` (A-šikmý 10 %, C-180 Vranov, LI/27/A-140Z 2-story, K-pozorovatelna, H-40-A120 1937 open 80/180 portal & H-40-A120-PAO shaft + hinged hatch `parts.poklop`)
   - `to-srub.js` (TO Samostatný pěchotní srub — grades I–III, oboustranný/pravostranný/levostranný, 2z/1z1k/2z1k)
   - `to-konkretni.js` (7 historical TO objects: `T-S 20`, `T-S 73`, `T-S 72`, `T-S 76a`, `T-S 80`, `MJ-S 13a`, `StM-S 33`)
   - `to-tvrz.js` (`vez-ro`, `del-srub`, `vchodovy`, `zvon`)
@@ -81,8 +81,8 @@ const q = mesh.verifyManifold();
   - **2 parts** in interior mode: `parts.korpus` + `parts.strecha`.
 - **ALL Two-story bunkers** (`to-srub.js`, `T-S 20`, `StM-S 33`, `LI/27/A-140Z`):
   - **TRUE 3-part vertical split** at `zSplit = zLowerTop - tSlabLow` (underside of the inter-floor slab!):
-    1. `parts.korpus` — **1. Dolní patro** (`zBaseBot .. zSplit`), open on top with alignment pins or LEGO studs. Contains lower walls, stairs/ladder stopping strictly below `zSplit`, and `parts.equipmentLower`.
-    2. `parts.horniPatro` — **2. Horní bojové patro** (`zSplit .. hKorpus`), with a **100% flat print-bed underside at `zSplit`** containing the inter-floor slab (ceiling of lower floor!) pierced by the exact stairwell/hatch opening + bottom pin/LEGO sockets, plus upper walls, embrasures, entrance, and `parts.equipment`.
+    1. `parts.korpus` — **1. Dolní patro** (`zBaseBot .. zSplit`), open on top with alignment pins or LEČO studs. Contains lower walls, stairs/ladder stopping strictly below `zSplit`, and `parts.equipmentLower`.
+    2. `parts.horniPatro` — **2. Horní bojové patro** (`zSplit .. hKorpus`), with a **100% flat print-bed underside at `zSplit`** containing the inter-floor slab (ceiling of lower floor!) pierced by the exact stairwell/hatch opening + bottom pin/LEČO sockets, plus upper walls, embrasures, entrance, and `parts.equipment`.
     3. `parts.strecha` — **3. Stropnice** (`hKorpus .. hTotal`), with roof bell shafts & optional removable armor sockets.
   - Why split at `zSplit` instead of `zLowerTop`? Lifting Part 2 reveals 100% of the lower floor interior AND Part 2 prints 100% flat on the build plate with ZERO overhang supports under the inter-floor slab!
   - `web/js/app-object.js` automatically shows `Horní patro na / Zvednuté horní patro / Bez horního patra / Rozstřel (3 díly)` and 3 separate STL download buttons whenever `parts.horniPatro` is present.
@@ -111,23 +111,29 @@ const q = mesh.verifyManifold();
 
 ---
 
-## 7. LEGO System (`opts.lego`) & „Legalizuj!“ Engines
+## 7. LEČO System (`opts.lego`) & „Lečalizuj!“ Engines
 
-### 7.1 In-Model LEGO Option (`opts.lego === true`)
+### 7.1 In-Model LEČO Option (`opts.lego === true`)
 - Floor studs (`addLegoFloorTop`), rim studs/sockets (`addKorpusTopRimWithJoints` / `addRoofBottomWithJoints` + `addLegoStudCap` / `addLegoSocketCap` between 1. and 2. floor), roof studs (`computeRoofLegoStuds`), and 3.2 mm-minimum grass plates (`LEGO_PLATE_MIN_H`) must ALL interlock cleanly.
 - Conflicting interior equipment is automatically suppressed when `lego === true`.
 - Stud exclusion cutouts (`cuts`) MUST include every periscope, vent, and armored bell/turret radius.
 
-### 7.2 „Legalizuj!“ (`legalize.js` & `legalize-slice.js`, see `docs/LEGALIZUJ.md`)
+### 7.2 „Lečalizuj!“ (`legalize.js` & `legalize-slice.js`, see `docs/LECALIZUJ.md`)
+- **Naming Policy**: Use **LEČO** / **Lečalizuj!** (`stavebnice LEČO`, `LEČO kostičky`) across all user-facing UI, BOMs, ZIPs, and docs; retain legacy JS filenames, internal symbols, and URL query fallbacks (`?legalizuj`/`?legmode`/`?legstudy`/`?lego`).
 - **Scale Gating**: Allowed for ALL scales `1:48` and larger via `isLegalizeScaleAllowed(scaleDenom)` (`scaleDenom > 0 && scaleDenom <= 48`, including custom manual scales such as `1:24`, `1:16`).
+- **Strict Interlock & Containment Invariants (Both Modes)**:
+  - Every generated piece MUST have `>= 1` (pref. `>= 2`) stud/anti-stud connection (`zeroConn === 0`).
+  - Every upper piece covering a lower stud MUST have a matching anti-stud (`unmatedCovered === 0`).
+  - Every stud's 2D base footprint MUST lie inside its piece surface (`outsideStuds === 0`), and every anti-stud's 3D cylinder MUST lie inside its piece solid volume (`exposedSockets === 0`).
+  - `grassMound` × `roofStuds` 4-state rules: smooth top when `roofStuds=false`; grass fits strictly over concrete without overhanging edges, mates via studs/anti-studs, and preserves open periscope holes.
 - **Mode 1 (`legalize.js`)**:
-  - Uses `8.0 × 8.0 × 3.2 mm` plate-grid voxelization with genuine LEGO Bricks (`9.6 mm`), Plates (`3.2 mm`), 45° Roof Slopes (`9.6 mm`), and 2-plate Low Slopes (`6.4 mm`, `LEGO_SLOPE_SOCK_H = 1.95 mm`, `LEGO_SLOPE_TOE = 2.40 mm` guaranteeing `≥ 1.17 mm` solid wall above sockets).
-  - Every canonical template (`brick`, `plate`, `slope45`, `slope2` in all 4 cardinal directions) MUST be 100% watertight (`bnd=0, nm=0`).
+  - Uses `8.0 × 8.0 × 3.2 mm` plate-grid voxelization with Bricks (`9.6 mm`), Smooth Bricks, Plates (`3.2 mm`), Tiles, 45° Roof Slopes (`9.6 mm`) / Smooth, Low Slopes (`6.4 mm`), and Wedge Slopes (`slope1`, `3.2 mm`, `LEGO_SLOPE_TOE = 2.40 mm`).
+  - Every canonical template (`brick`, `brick_smooth`, `plate`, `tile`, `slope45`, `slope45_smooth`, `slope2`, `slope1` in all 4 cardinal directions) MUST be 100% watertight (`bnd=0, nm=0`).
 - **Mode 2 (`legalize-slice.js`)**:
   - **NEVER** hash cut-plane loop endpoints with float rounding (`Math.round(x/eps)`) — ALWAYS cache cut vertices by canonical undirected edge `{min(ia,ib), max(ia,ib)}` and chain loops by exact integer vertex ID (`stitchDirectedLoopsById`).
-  - **NEVER** classify outer vs hole loops solely by nesting depth parity (`depth % 2`) — bunkers contain overlapping watertight sub-shells (embrasure frames, roof pins, periscope tubes); ALWAYS classify by true signed-area orientation (`keepPositive ? area < 0 : area > 0`).
-  - **ALWAYS** collapse & fan-restore collinear boundary vertices around `triangulatePolygon` (`triangulateCapWatertight`) so multi-plane cuts produce 0 T-junctions and preserve **95–105% volume** (zero holes!).
-  - **ALWAYS** align horizontal cuts to story/roof seams (`korpus → horniPatro → strecha`), detect main roof height by area (`findMainRoofTopZ`, ignoring periscopes & bells), supplement thin walls via centerline scan, and merge any edge sliver that violates `hadBotCut => botSockets >= 1` or `hadTopCut => topStuds >= 1`.
+  - **ALWAYS** cap per-component in `clipMeshByPlane` (`extractTriangleComponents`), classify loops by signed area (`keepPositive ? area < 0 : area > 0`), and use union-depth `verticalRayHits` so overlapping sub-shells never cancel out.
+  - **ALWAYS** use chord-anchored `collapseCollinearRing` (`epsDist = 1e-5`) & `triangulateCapWatertight`, plus `sliceShell` on sloped/stepped/corrugated variants (`A-180 ll/lp`, `A-sikmy`, `C1/C2-plech`) so multi-plane cuts preserve **95–105% volume** (zero holes!).
+  - **ALWAYS** export separate printable periscopes (`R246`, blind slot in roof concrete + peg `pegDiam < slotDiam < grassHoleDiam`) and PAO hatch (`PK01`), align horizontal cuts to story/roof seams (`korpus → horniPatro → strecha`), and merge any zero-connection sliver.
 
 ---
 
@@ -147,7 +153,7 @@ const q = mesh.verifyManifold();
 
 ## 9. Mandatory QA & Deployment Checklist
 
-Before EVERY commit and deployment, run ALL 6 QA suites and require **0 failures**:
+Before EVERY commit and deployment, run ALL 7 QA suites and require **0 failures**:
 ```bash
 node tools/qa-a180.mjs
 node tools/qa-lo-all.mjs
@@ -155,10 +161,11 @@ node tools/qa-to-srub.mjs
 node tools/qa-lego.mjs
 node tools/qa-bell-reachability.mjs
 node tools/qa-legalize.mjs
+node tools/qa-h40.mjs
 ```
 
 ### Git & FTP Deployment
 1. Never commit `.env.local`, temporary scratch/HTML files, or `data/vua/` PDFs.
-2. Verify any new web file is listed in `DEFAULT_WEB_FILES` in `tools/deploy-ftp.py` (including `js/mesh/legalize.js`, `js/mesh/legalize-slice.js`, `podpora-qr.jpg`).
+2. Verify any new web file is listed in `DEFAULT_WEB_FILES` in `tools/deploy-ftp.py` (including `js/mesh/legalize.js`, `js/mesh/legalize-slice.js`, `data/objects/h-40-a120-pao.json`, `podpora-qr.jpg`).
 3. Deploy via `python tools/deploy-ftp.py` (automatically creates remote backup in `../rop-ftp-backups/` and verifies uploaded `SIZE` byte-for-byte).
 4. Verify live HTTP 200 and live 3D rendering on updated pages (`index.php`, `objekt.php?id=...`, `statistiky.php`).

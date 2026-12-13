@@ -78,13 +78,21 @@ $maxCfg = 1; $maxPiece = 1; $maxModel = 1;
 $cfgAgg = array();
 $pieceAgg = array();
 $modelAgg = array();
+function rop_norm_leco($s) {
+    $s = str_replace('LEGO', 'LEČO', strval($s));
+    $s = str_replace('LECO', 'LEČO', $s);
+    $s = str_replace('Legalizuj', 'Lečalizuj', $s);
+    $s = str_replace('legalizuj', 'lecalizuj', $s);
+    return $s;
+}
 foreach ($dls as $k => $n) {
     $q = cfg_parts(strval($k));
-    $fullCfg = cfg_with_model($q['obj'], $q['cfg']);
+    $fullCfg = rop_norm_leco(cfg_with_model($q['obj'], $q['cfg']));
+    $pieceLbl = rop_norm_leco($q['piece']);
     $mSegs = explode('|', $fullCfg);
     $modelLbl = (count($mSegs) && $mSegs[0] !== '') ? $mSegs[0] : strtoupper($q['obj']);
     if (isset($cfgAgg[$fullCfg])) $cfgAgg[$fullCfg] = (int)$cfgAgg[$fullCfg] + (int)$n; else $cfgAgg[$fullCfg] = (int)$n;
-    if (isset($pieceAgg[$q['piece']])) $pieceAgg[$q['piece']] = (int)$pieceAgg[$q['piece']] + (int)$n; else $pieceAgg[$q['piece']] = (int)$n;
+    if (isset($pieceAgg[$pieceLbl])) $pieceAgg[$pieceLbl] = (int)$pieceAgg[$pieceLbl] + (int)$n; else $pieceAgg[$pieceLbl] = (int)$n;
     if (isset($modelAgg[$modelLbl])) $modelAgg[$modelLbl] = (int)$modelAgg[$modelLbl] + (int)$n; else $modelAgg[$modelLbl] = (int)$n;
 }
 arsort($cfgAgg);

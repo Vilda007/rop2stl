@@ -4,7 +4,7 @@
 
 [![License: CC BY-NC-SA 4.0](https://img.shields.io/badge/License-CC%20BY--NC--SA%204.0-lightgrey.svg)](https://creativecommons.org/licenses/by-nc-sa/4.0/)
 
-Otevřená databáze pevnostních objektů meziválečného československého opevnění (**LO vz. 37 typy A–E + Atypy**, **LO vz. 36**, **těžké opevnění TO — pěchotní sruby, dělostřelecké tvrze i konkrétní historické objekty**) spojená s **online parametrickým generátorem 100 % vodotěsných 3D STL modelů, LEGO stavebnic a technických CAD výkresů (SVG)** běžícím kompletně v prohlížeči.
+Otevřená databáze pevnostních objektů meziválečného československého opevnění (**LO vz. 37 typy A–E + Atypy**, **LO vz. 36**, **těžké opevnění TO — pěchotní sruby, dělostřelecké tvrze i konkrétní historické objekty**) spojená s **online parametrickým generátorem 100 % vodotěsných 3D STL modelů, stavebnic LEČO a technických CAD výkresů (SVG)** běžícím kompletně v prohlížeči.
 
 - **Živá webová aplikace:** https://klepeto.kuzelovi.cz/rop/
   - Databáze objektů: `https://klepeto.kuzelovi.cz/rop/index.php`
@@ -12,12 +12,12 @@ Otevřená databáze pevnostních objektů meziválečného československého o
   - Celoobrazovkový 3D prohlížeč: `https://klepeto.kuzelovi.cz/rop/preview-a180.html`
   - Veřejné statistiky stažení a návštěvnosti: `https://klepeto.kuzelovi.cz/rop/statistiky.php`
 - **Dokumentace a pravidla:**
-  - [docs/LEGALIZUJ.md](docs/LEGALIZUJ.md) — technická dokumentace funkce **🧱 Legalizuj!** (oba režimy, rozměry LEGO dílků, řezač bez děr, ZIP a QA)
+  - [docs/LECALIZUJ.md](docs/LECALIZUJ.md) — technická dokumentace funkce **🧱 Lečalizuj!** (oba režimy, rozměry LEČO dílků, řezač bez děr, samostatné periskopy, ZIP a QA)
   - [docs/PRAVIDLA-GEOMETRIE-OBJEKTU.md](docs/PRAVIDLA-GEOMETRIE-OBJEKTU.md) — obecná geometrická pravidla pro modelování objektů ŘOP
   - [docs/ANALYZA-A-typu.md](docs/ANALYZA-A-typu.md) — rozbor rodiny LO vz. 37 typ A (`A-120..A-220`, rovné i lomené)
   - [docs/ANALYZA-TO-INTERIERU.md](docs/ANALYZA-TO-INTERIERU.md) — rozbor dispozic, pater a pancéřových prvků TO
   - [docs/METODOLOGIE-A-PRAMENY.md](docs/METODOLOGIE-A-PRAMENY.md) — primární archivní prameny (`[VUA]`, `[KST]`, `[DENK]`, `[MOS]`) a provenience kót
-  - [docs/PIPELINE-A-KVALITA.md](docs/PIPELINE-A-KVALITA.md) — architektura motorů, 6 automatických QA sad a FTP nasazení
+  - [docs/PIPELINE-A-KVALITA.md](docs/PIPELINE-A-KVALITA.md) — architektura motorů, 7 automatických QA sad a FTP nasazení
   - [docs/HISTORIE-MODELU-A-180.md](docs/HISTORIE-MODELU-A-180.md) — vývoj pilotní geometrie A-180 (v1 → v20)
   - [CONTRIBUTING.md](CONTRIBUTING.md) — hlášení chyb, návrhy nových objektů a přispívání
   - [AGENTS.md](AGENTS.md) & [.agents/skills/rop2stl/SKILL.md](.agents/skills/rop2stl/SKILL.md) — inženýrský skill a neporušitelné invarianty pro AI agenty i vývojáře
@@ -35,7 +35,7 @@ Otevřená databáze pevnostních objektů meziválečného československého o
   - **Typ D (`lo37-d.js`):** `D1` / `D2` (`N`/`Z`) s autentickým bočním ochranným uchem podle měřítkových plánů.
   - **Typ E (`lo37-e.js`):** čelní objekt `EN` / `EZ`.
 - **LO vz. 36 (`lo36.js`):** typy `A`, `B`, `C`, třídy odolnosti `I` / `II`.
-- **Atypy LO vz. 37 (`lo37-atyp.js`):** `A-180 šikmý 10 %`, `C-180 Vranov` (TK vz. 7/24), **dvoupatrový `LI/27/A-140Z`** (vstup v horním patře, šachta do dolního patra, 3dílný rozstřel), `K-pozorovatelna`.
+- **Atypy LO vz. 37 (`lo37-atyp.js`):** `A-180 šikmý 10 %`, `C-180 Vranov` (TK vz. 7/24), **dvoupatrový `LI/27/A-140Z`** (vstup v horním patře, šachta do dolního patra, 3dílný rozstřel), `K-pozorovatelna`, **`H-40/16/A-120` (Sušice–Kašperské Hory · štola 80/180)** — původní varianta 1937 (průchozí štola končící prostým vodorovným portálem 80 × 180 cm vedle pravé střílny) i **poválečná PAO** (výstupní šachta 80 × 80 cm se zapuštěným sklopným ocelovým poklopem na pantech `parts.poklop`).
 - **Těžké opevnění TO (`to-srub.js`, `to-tvrz.js`, `to-konkretni.js`):**
   - **Samostatný pěchotní srub:** oboustranný / pravostranný / levostranný, odolnost `I–III`, kombinace zvonů `AJ/N` a kopulí `JA/M`.
   - **Dělostřelecké tvrze:** dělostřelecká otočná věž `RO`, dělostřelecký srub, vchodový objekt, samostatný zvon.
@@ -55,11 +55,11 @@ Otevřená databáze pevnostních objektů meziválečného československého o
   2. označení objektu (např. `LO vz. 37 — A-180 - N`)
   3. `https://klepeto.kuzelovi.cz/rop/`
 
-### 3. LEGO systém & funkce „🧱 Legalizuj!“
-- **LEGO podlahy a spoje dílů (`opts.lego`):** na všech objektech lze zapnout LEGO výstupky na podlahách, na spáře mezi korpusem/patry a stropnicí i nahoře na trávě (kompatibilní s minifigurkami a LEGO deskami).
-- **🧱 Legalizuj! (pro všechna měřítka `1:48` a větší, tj. `≤ 1:48` vč. ručně zadaných `1:24`, `1:16`…):** dva přepínatelné režimy přímo ve 3D náhledu s rozstřelem dílků, krokovým návodem po vrstvách, soupiskou (BOM), tiskovými deskami STL (`Z = 0`) a kompletním **ZIP archivem** (viz podrobně [docs/LEGALIZUJ.md](docs/LEGALIZUJ.md)):
-  - **Režim 1 — Pravé LEGO dílky (`legalize.js`):** jemná destičková mřížka `8,0 × 8,0 × 3,2 mm` kombinující reálné LEGO **kostky (`9,6 mm`, `1×1..2×8`)**, **destičky (`3,2 mm`, `1×1..4×6`)**, **45° šikminy (`9,6 mm`, `1×2..4×2`)** i **nízké šikminy (`6,4 mm`, `1×1..4×1`)**.
-  - **Režim 2 — Přesný tvar rozřezaný na LEGO dílky (`legalize-slice.js`):** zachová 100 % autentického tvaru objektu, rozřeže jej na vrstvy a na vazbu (včetně sjednocené spáry korpus/patro/stropnice) a doplní zacvakávací LEGO čepy a otvory — zaručeně **0 děr (99,1–99,7 % zachovaného objemu)** a **0 odpojených dílků** (každý dílek má povinné spodní/horní konektory).
+### 3. LEČO systém & funkce „🧱 Lečalizuj!“
+- **LEČO podlahy a spoje dílů (`opts.lego`):** na všech objektech lze zapnout LEČO výstupky na podlahách, na spáře mezi korpusem/patry a stropnicí i nahoře na záhozu (kompatibilní se systémem LEČO 8,0 mm).
+- **🧱 Lečalizuj! (pro všechna měřítka `1:48` a větší, tj. `≤ 1:48` vč. ručně zadaných `1:24`, `1:16`…):** dva přepínatelné režimy přímo ve 3D náhledu s rozstřelem dílků, krokovým návodem po vrstvách, soupiskou (BOM), tiskovými deskami STL (`Z = 0`), kalibračními posuvníky a kompletním **ZIP archivem** (viz podrobně [docs/LECALIZUJ.md](docs/LECALIZUJ.md)):
+  - **Režim 1 — Pravé LEČO dílky (`legalize.js`):** jemná destičková mřížka `8,0 × 8,0 × 3,2 mm` kombinující reálné LEČO **kostky (`9,6 mm`, `1×1..2×8`)**, **hladké kostky**, **destičky (`3,2 mm`)**, **hladké dlaždice**, **45° šikminy (`9,6 mm`)**, **nízké šikminy (`6,4 mm`)** i **mírné klíny (`3,2 mm`)**, včetně ne-přečnívajícího záhozu stropu s otvory na periskopy.
+  - **Režim 2 — Přesný tvar rozřezaný na LEČO dílky (`legalize-slice.js`):** zachová 95–105 % (typicky 99,2–100,3 %) autentického tvaru objektu včetně lomených, šikmých i vlnitých (`C1/C2-plech`) variant, rozřeže jej na vrstvy a na vazbu (včetně sjednocené spáry korpus/patro/stropnice), vygeneruje **samostatné tisknutelné periskopy `R246`** (a poklop `PK01` u `H-40-PAO`) a v každé spáře garantuje oboustranný spoj stud ↔ anti-stud (`0` děr a `0` odpojených dílků).
 
 ### 4. Živé 3D (Three.js r187), CAD výkresy SVG a anonymní statistiky
 - **Three.js 3D scéna** s kamerovými předvolbami, 3D kótami, rozstřelem pater/střechy/pancířů i bezpečným WebGL fallbackem pro mobilní zařízení.
@@ -85,7 +85,7 @@ Aplikace běží **100 % na straně klienta (čisté ES6 moduly)** — nevyžadu
 ```text
 web/
   index.php                       — katalog objektů s filtry, SEO a přidáváním karet
-  objekt.php                      — detail objektu, 3D náhled, generátor STL, Legalizuj!, SVG výkresy
+  objekt.php                      — detail objektu, 3D náhled, generátor STL, Lečalizuj!, SVG výkresy
   statistiky.php                  — veřejný přehled návštěvnosti a stažených konfigurací
   api/stats.php                   — anonymní file-backed endpoint statistik (PHP 4.3.8)
   preview-a180.html               — celoobrazovkový 3D prohlížeč
@@ -96,9 +96,9 @@ web/
     objects/*.json                — detailní karty, prameny, varianty a parametry objektů
   js/
     app-catalog.js                — katalog, filtry a formulář + Přidat objekt
-    app-object.js                 — Three.js scéna, přepínače, 3dílný rozstřel, Legalizuj!, STL/SVG/ZIP export
+    app-object.js                 — Three.js scéna, přepínače, 3dílný rozstřel, Lečalizuj!, STL/SVG/ZIP export
     geometry/
-      polygon-ops.js              — 2D triangulace s děrami, MeshBuilder, verifyManifold, LEGO podlahy/spoje
+      polygon-ops.js              — 2D triangulace s děrami, MeshBuilder, verifyManifold, LEČO podlahy/spoje
       font-arial-black.js         — vektorové glyphy Arial Black (103 znaků vč. české diakritiky)
       bottom-stamp.js             — 3řádkové spodní negativní razítko 0,50 mm (KLEPETO / typ / URL)
       lo37-a.js                   — SSOT rodiny LO vz. 37 typ A (A-120..A-220, N/Z, rovný/lomený)
@@ -106,8 +106,8 @@ web/
       a180-builder.js             — 3D builder rodiny LO vz. 37 typ A
       lo-shared.js                — sdílené 3D a SVG primitivy (střechy, otvory pro periskopy, panty dveří, šachty zvonů)
       stl-exporter.js             — binární STL serializér (automatické usazení na Z=0)
-      legalize.js                 — Legalizuj! Režim 1 (kostky, destičky, 45° a nízké šikminy, tiskové desky, čistě JS ZIP)
-      legalize-slice.js           — Legalizuj! Režim 2 (přesný kolineárně-bezpečný řezač s garantovanými LEGO spoji)
+      legalize.js                 — Lečalizuj! Režim 1 (kostky, destičky, hladké dílky, 45°/nízké/klínové šikminy, tiskové desky, čistě JS ZIP)
+      legalize-slice.js           — Lečalizuj! Režim 2 (přesný kolineárně-bezpečný řezač s garantovanými LEČO spoji a periskopy)
     drawings/
       svg-a180.js                 — CAD SVG výkresy rodiny A
     engines/
@@ -119,9 +119,10 @@ tools/
   qa-a180.mjs                     — QA rodiny A-180 (vodotěsnost, ray-casty R1–R7, posádka, násep, SVG)
   qa-lo-all.mjs                   — QA všech typů LO (A-120..220, lomené, B, C, D, E, vz. 36, Atypy)
   qa-to-srub.mjs                  — QA těžkých objektů TO (sruby, tvrze, konkrétní TO)
-  qa-lego.mjs                     — QA LEGO podlah, spojů pater a trávy napříč všemi motory
+  qa-lego.mjs                     — QA LEČO podlah, spojů pater a záhozu napříč všemi motory
   qa-bell-reachability.mjs        — BFS test dosažitelnosti všech zvonů/kopulí/věží + 3dílný split dvoupatrových objektů
-  qa-legalize.mjs                 — QA Legalizuj! (140/140: měřítka ≤1:48, šablony, oba režimy, objem 95–105 %, 0 odpojených dílků)
+  qa-legalize.mjs                 — QA Lečalizuj! (měřítka ≤1:48, všechny šablony, oba režimy, objem 95–105 %, 1:1 interlock, 0 děr)
+  qa-h40.mjs                      — QA atypu H-40/16/A-120 (1937 štola + poválečná PAO šachta se sklopným poklopem)
   deploy-ftp.py                   — rekurzivní bezpečný FTP deploy (záloha → STOR → SIZE kontrola)
 .agents/skills/rop2stl/SKILL.md   — komplexní inženýrský skill pro AI agenty
 docs/                             — technická dokumentace, analýzy plánů, metodologie a prameny
@@ -137,13 +138,14 @@ Požadavky: **Node.js 18+** (dev server a QA sady), **Python 3.10+** (FTP deploy
 # 1. Lokální náhled webu (http://127.0.0.1:8080/index.php)
 node tools/serve-web.mjs
 
-# 2. Spuštění všech 6 automatických QA sad (povinné před commitem)
+# 2. Spuštění všech 7 automatických QA sad (povinné před commitem)
 node tools/qa-a180.mjs
 node tools/qa-lo-all.mjs
 node tools/qa-to-srub.mjs
 node tools/qa-lego.mjs
 node tools/qa-bell-reachability.mjs
 node tools/qa-legalize.mjs
+node tools/qa-h40.mjs
 
 # 3. Kontrola souborů pro FTP nasazení bez nahrání
 python tools/deploy-ftp.py --dry-run
@@ -171,9 +173,9 @@ Při hlášení chyby prosím vždy uveďte:
 
 - [x] **LO vz. 37 — rodina typ A (`A-120` až `A-220`, `N`/`Z`, rovný i lomený `ll`/`lp`, jednotný/stupňovitý základ)** — sjednocená karta, 3D + STL + SVG + osádka + panty R238/R239 + zához s otvory pro periskopy.
 - [x] **LO vz. 37 typy B, C, D, E** a **LO vz. 36 (A, B, C)** — kompletní motory, autentické ucho u typu D, volba střechy u typu C.
-- [x] **Atypy LO vz. 37** (`A-180 šikmý 10 %`, `C-180 Vranov`, dvoupatrový `LI/27/A-140Z` s 3dílným rozstřelem, `K-pozorovatelna`).
+- [x] **Atypy LO vz. 37** (`A-180 šikmý 10 %`, `C-180 Vranov`, dvoupatrový `LI/27/A-140Z` s 3dílným rozstřelem, `K-pozorovatelna`, **`H-40/16/A-120` 1937 i poválečná PAO se sklopným poklopem**).
 - [x] **Těžké opevnění (TO)** — pěchotní sruby (`I–III`), dělostřelecké tvrze, konkrétní objekty (`T-S 20`, `T-S 73`, `T-S 72`, `T-S 76a`, `T-S 80`, `MJ-S 13a`, `StM-S 33`), 3dílný rozstřel, vytahovací pancíře a BFS test dosažitelnosti zvonů.
-- [x] **LEGO systém & „🧱 Legalizuj!“** — LEGO podlahy/spoje, režim pravých LEGO dílků (kostky, destičky, šikminy) i režim přesného rozřezání na dílky spojené LEGO spoji pro všechna měřítka `≤ 1:48`, čistě JS ZIP export.
+- [x] **LEČO systém & „🧱 Lečalizuj!“** — LEČO podlahy/spoje, režim pravých LEČO dílků (kostky, hladké dlaždice, 45°/nízké/klínové šikminy) i režim přesného rozřezání na dílky spojené LEČO spoji (vč. samostatných periskopů, záhozu stropu bez přesahů, šikmých/lomených/vlnitých variant) pro všechna měřítka `≤ 1:48`, čistě JS ZIP export.
 - [ ] Další zpřesňování vnitřních dispozic konkrétních objektů TO dle archivních plánů (Stachelberg, Dobrošov, Staré Město) a zahraniční pevnostní linie (Regelbau, Maginotova linie).
 ## Licence
 

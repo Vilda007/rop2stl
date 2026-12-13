@@ -9,7 +9,7 @@
 //       * Z: wEars 6.35 m (body 5.00 + ear 1.35), depth 4.15 m, height 3.50 m, walls 120 (front/blind) / 80 (embrasure/rear), roof 100 cm.
 //       * Interior: 3.00 × 2.15 × 2.00 m, baffled vestibule (R238 + R241A + R239), R244 ventilator, R246 periscope, grenade chute C.
 
-import { MeshBuilder, ensureCCW, ensureCW, addLegoFloorTop } from '../geometry/polygon-ops.js?v=202612120001';
+import { MeshBuilder, ensureCCW, ensureCW, addLegoFloorTop } from '../geometry/polygon-ops.js?v=202612132130';
 import {
   MATERIAL_COLORS, mergeAll, findSegmentContaining, openingRingOnSegment, centeredRectRing,
   roundPolygonCorners, addSteppedEmbrasureInsert, addRoundedRoofLoft, addRoofGrassCap,
@@ -17,7 +17,7 @@ import {
   computeDoorHingeMetrics, addRobustDoorHingeMount, buildGenericArticulatedDoors,
   addPeriscopesGeneric, addGunTableAndMG, addSoldier1938, addGenericBottomStamp,
   fmtM, fmtDual, ptsToPath, svgDefs, dimLineH, dimLineV,
-} from '../mesh/lo-shared.js?v=202612122315';
+} from '../mesh/lo-shared.js?v=202612132130';
 
 export const LO37_D_SWITCHERS = [
   {

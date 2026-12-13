@@ -251,6 +251,8 @@ function bridgeHole(outer, hole) {
     const ea = outer[bestEdgeIdx], eb = outer[(bestEdgeIdx + 1) % n];
     if (Math.abs(ea[1] - my) < 1e-9 && isBridgeClear(outer, bestEdgeIdx, mPt)) {
       chosenIdx = bestEdgeIdx;
+    } else if (Math.abs(eb[1] - my) < 1e-9 && isBridgeClear(outer, (bestEdgeIdx + 1) % n, mPt)) {
+      chosenIdx = (bestEdgeIdx + 1) % n;
     } else {
       const pIdx = Math.abs(ea[0] - eb[0]) < 1e-9
         ? (Math.abs(ea[1] - my) <= Math.abs(eb[1] - my) ? bestEdgeIdx : (bestEdgeIdx + 1) % n)

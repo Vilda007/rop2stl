@@ -1,8 +1,19 @@
 # Changelog — rop2stl
 
 Formát: každá tvarová i architektonická iterace modelu a generátoru = jeden záznam. Podrobnosti viz
-[docs/LEGALIZUJ.md](docs/LEGALIZUJ.md), [docs/PIPELINE-A-KVALITA.md](docs/PIPELINE-A-KVALITA.md),
+[docs/LECALIZUJ.md](docs/LECALIZUJ.md), [docs/PIPELINE-A-KVALITA.md](docs/PIPELINE-A-KVALITA.md),
 [docs/HISTORIE-MODELU-A-180.md](docs/HISTORIE-MODELU-A-180.md) a [specs/a-180-v16/spec.md](specs/a-180-v16/spec.md).
+
+## 13. 12. 2026 — Stavebnice LEČO & Lečalizuj! (přejmenování + striktní geometrické invarianty) + dvě varianty H-40/16/A-120 (1937 vs. PAO s poklopem)
+- **Odstranění ochranných známek (LEČO / Lečalizuj!):** veškeré uživatelské rozhraní, kusovníky (BOM), ZIP archivy, statistiky (`web/statistiky.php`), QA výpisy i dokumentace (`docs/LECALIZUJ.md`) používají výhradně pojmy **stavebnice LEČO / LEČO kostičky / LEČO systém / Lečalizuj!** (při zachování zpětné kompatibility starých URL parametrů `?legalizuj`/`?legmode`/`?legstudy` a názvů JS modulů).
+- **Garantované invarianty Lečalizuj! v obou režimech (`legalize.js`, `legalize-slice.js`, `polygon-ops.js`, `a180-builder.js`, `lo37-c.js`, `lo37-atyp.js`):**
+  - **Povinné propojení & 1:1 bijekce (`zeroConn = 0, unmatedCovered = 0`):** každý dílek má `≥ 1` spoj stud ↔ anti-stud; každý horní dílek pokrývající spodní stud má vyražený protějšek anti-stud; 2D půdorys všech studů leží uvnitř řezu paty dílku (`outsideStuds = 0`) a 3D objem anti-studů uvnitř tělesa (`exposedSockets = 0`).
+  - **Matice 4 stavů `Zához stropu` × `Study na střeše`:** zához stropu je generován i při Lečalizaci, sedí objemově přesně nad stropnicí (bez přesahů za okraje), zachovává otevřené otvory na periskopy a horní study vykreslí pouze při zapnuté volbě **Study na střeše** (jinak hladké horní plochy vč. hladkých dlaždic/kostek v Režimu 1).
+  - **Šikmé, lomené a vlnité varianty (`A-180 ll/lp`, `A-sikmy`, `C1/C2-plech`):** Režim 1 nasazuje mírné klínovité dílky `slope1` (`3,2 mm`) + utěsnění šikmých spár; Režim 2 zavádí homeomorfní shear a vodotěsné `sliceShell` s per-component víčkováním, union-depth ray-casty a tětivovým kolapsem `collapseCollinearRing` → **99,2–100,3 %** zachovaného objemu s `0` děr a `0` odpojených dílků.
+  - **Samostatné tisknutelné periskopy `R246` v Režimu 2:** stropnice dostane slepou šachtu, periskopy se exportují zvlášť se spodním čepem užším než otvor ve stropnici i v záhozu.
+- **Dvě varianty atypu `H-40/16/A-120 (Sušice–Kašperské Hory · štola 80/180)` (`lo37-atyp.js`, `h-40-a120.json`, `h-40-a120-pao.json`):**
+  - **1937 původní (`H-40-A120`):** štola `80 × 180 cm` neústí svislou šachtou, ale pokračuje v konstantním průřezu a končí **prostým vodorovným otvorem `80 × 180 cm`** vedle pravé střílny (mimo 60° vějíř).
+  - **Poválečná úprava PAO (`H-40-A120-PAO`):** varianta se svislou šachtou `80 × 80 cm`, stupňovitým betonovým osazením (rantlem) a **samostatně tisknutelným ocelovým poklopem na dvou pantech (`parts.poklop`, v Režimu 2 díl `PK01`)** uloženým naplocho na `Z = 0` a otevíratelným v 3D náhledu (`0° / 55° / 115°`).
 
 ## 13. 12. 2026 — H-40/16/A-120: oprava trasy štoly 80/180 dle dobového půdorysu + svislá šachta u pravé střílny
 - **Oprava geometrie štoly 80/180 (`web/js/engines/lo37-atyp.js`):** podle archivního půdorysu H-40/16 z r. 1937
@@ -11,7 +22,7 @@ Formát: každá tvarová i architektonická iterace modelu a generátoru = jede
   2. úsek obchází pravé týlové zkosení (`+X, +Y`),
   3. úsek vede rovně podél pravého boku až k **svislé výstupní šachtě `0,80 × 0,80 m` těsně vedle pravé střílny**
   (zcela mimo její `60°` palebný vějíř). Monolitní 2-manifold polygonová skořepina (v režimu `interior` i `exterior`,
-  čisté *Legalizuj!* Režim 1 i Režim 2 s `unsup = 0, unresolved = 0`), svislý žebřík, otevřený poklop, protiatomové dveře a trubka `Ø 0,30 m`.
+  čisté *Lečalizuj!* Režim 1 i Režim 2 s `unsup = 0, unresolved = 0`), svislý žebřík, otevřený poklop, protiatomové dveře a trubka `Ø 0,30 m`.
 - **Univerzální oprava pantů a otevírání vnitřních pancéřových dveří R239 napříč všemi ŘOPíky LO vz. 37 (`A-120..A-220`, `B1`/`B2`, `D1`/`D2`, `E`, `Atypy`):**
   při pohledu z venku do chodbičky (směr k nepříteli) leží dveře R239 vpravo (`+X`), mají panty **u týlové stěny (`yRearIn + wallClr`)**
   a otevírají se o 90° dovnitř **směrem k týlové stěně** (`closedAngle = +π/2`, `swingSign = -1`). U typu `B1` bylo odstraněno
@@ -35,25 +46,25 @@ Formát: každá tvarová i architektonická iterace modelu a generátoru = jede
   k týlové stěně** (swingSign −1 → 90° = list podél týlní stěny). Aplikováno v obou spec-cestách
   (baseline 180° i angled A-120..220); crew-collision PASS, qa-a180 ALL PASS, qa-viewer 25/0.
 
-## 13. 12. 2026 — Legalizuj!: study na střeše a trávníku (po povrchu, fúzí) + striktní interlock audit
-- **Volba „Study na střeše" doplněna o top povrch:** study na stropnici (interiér) i na trávníku. Na sklonném
+## 13. 12. 2026 — Lečalizuj!: study na střeše a záhozu (po povrchu, fúzí) + striktní interlock audit
+- **Volba „Study na střeše" doplněna o top povrch:** study na stropnici (interiér) i na záhozu. Na sklonném
   povrchu (trávníkový dome, betonové terasy) se kolíky **fusují addLimbem** na bodech globálního 8 mm gridu
   (zapuštění 1,0 mm, výstupek 1,75 mm) s prstencovým testem 9 paprsků (same povrch ±0,3 mm, pevné 2,0 mm pod) —
-  vyřadí to svahy i periskopové věže bez jediného dalšího řezu objemu. Trávník se teď legalizuje od 1,6 mm
+  vyřadí to svahy i periskopové věže bez jediného dalšího řezu objemu. Zához se teď lečalizuje od 1,6 mm
   (1:87 dřív trávu vynechal úplně). Čísly: 1:87 +10/11, 1:48 +36/36, 1:35 +73/75 top-studů na střeše/trávě;
   vol objemu = jen nové kolíky (věže vcelku).
 - **Striktní interlock audit:** každý stud spodního dílku musí mít protější antistud na díle nad sebou
   (`kit.interlockAudit = {repaired, unresolved}`); chybějící se automaticky doružou carvem souběžného spodku,
   nezvládnutelné = ⚠ hláška ve stavovém řádku panelu i v diagu. Stav na všech 6 konfiguracích: `0 neřešených`.
-- **Diagnostika kitu (?diag=1):** hláška `legalizace (slice): dílky=N top-study=M, vrstvy=K, stud ✓/✗, interlock ✓/⚠`
+- **Diagnostika kitu (?diag=1):** hláška `lecalizace (slice): dílky=N top-study=M, vrstvy=K, stud ✓/✗, interlock ✓/⚠`
   (v bricks módu počet zelených dílků) — snadné ověření stavu kitu přímo v mobilním 3D.
 - **Opravené regrese z tohoto dne:** duplicitní vystavení trávy (submesh partu i samostatný part) — sudá parita
   ray-hitů zahodila voxelfill celého dome (díra uprostřed záhozu); stud kandidáti validovaní proti plášti místo
   dílku + degenerovaný řez v top rovině (study na střeše = vždy 0); zkoumaná varianta syntetického top-řezu
-  amputovala periskopové věže (revert, fúze po povrchu). Podrobný rozbor: docs/LEGALIZUJ.md §2.2–2.4.
+  amputovala periskopové věže (revert, fúze po povrchu). Podrobný rozbor: docs/LECALIZUJ.md.
 
-## 12. 12. 2026 — Legalizuj!: kompenzace smršťování materiálu (posuvníky stud / anti-stud) + kalibrační sada kostiček
-- **Dva posuvníky na panelu „🧱 Legalizuj! — LEGO stavebnice“ (`web/objekt.php`, `web/js/app-object.js`):**
+## 12. 12. 2026 — Lečalizuj!: kompenzace smršťování materiálu (posuvníky stud / anti-stud) + kalibrační sada kostiček
+- **Dva posuvníky na panelu „🧱 Lečalizuj! — Stavebnice LEČO“ (`web/objekt.php`, `web/js/app-object.js`):**
   - **Průměr studu (čuplíku):** `4,50–5,00 mm` po `0,05 mm`, výchozí `4,80 mm`.
   - **Průměr anti-studu (dírky):** `4,50–5,00 mm` po `0,05 mm`, výchozí `4,90 mm`.
   - Okamžitý přepočet 3D náhledu i všech exportovaných STL desek, vrstev, dílků, BOM a ZIP v **Režimu 1** (`legalize.js`) i **Režimu 2** (`legalize-slice.js`); zvolené hodnoty se ukládají do `localStorage` (+ tlačítko resetu na `4,80 / 4,90 mm`).
@@ -63,9 +74,9 @@ Formát: každá tvarová i architektonická iterace modelu a generátoru = jede
   - každá z 12 kostiček je zespodu negativně označena vyraženým nápisem `4,5`..`5,0` (`0,45 mm`).
 - **QA (`tools/qa-legalize.mjs`):** přidána sekce 5 ověřující přesné průměry studů/děr, extrémní kombinace posuvníků i všech 12 kostiček + plát kalibrační sady.
 
-## 12. 12. 2026 — Legalizuj! Režim 2: nulová tolerance převisů ve vzduchu (C-180 & všechny objekty)
+## 12. 12. 2026 — Lečalizuj! Režim 2: nulová tolerance převisů ve vzduchu (C-180 & všechny objekty)
 - **Skutečná styčná rovina pater (`findShellContactZ`) + vykrajování samic bez ořezu převislého kšiltu (`carveSocketsIntoCoplanarBottom`) v `web/js/mesh/legalize-slice.js`:** správně detekuje kontaktní rovinu `korpus ↔ strecha` i u objektů, jejichž stropnice převisá okapní hranou pod úložnou rovinu stěn (C-180 `1,84 m` vs. `1,90 m`).
-- **Invariant fyzické opory každé komponenty (`analyzeMeshComponentsWithJoints` + `adjustInternalZCutForOverhangs`):** každý dílek i každá jeho konstrukční komponenta nad vrstvou 1 musí mít zespodu alespoň 1 LEGO samici (žádné plovoucí dílky nad 180° štěrbinovou střílnou — vykonzolované nadpraží se automaticky sloučí do nosných bloků zakotvených na zadní/bočních stěnách); vnitřní horizontální řezy se vyhýbají odřezávání tenkých převislých okrajů.
+- **Invariant fyzické opory každé komponenty (`analyzeMeshComponentsWithJoints` + `adjustInternalZCutForOverhangs`):** každý dílek i každá jeho konstrukční komponenta nad vrstvou 1 musí mít zespodu alespoň 1 LEČO samici (žádné plovoucí dílky nad 180° štěrbinovou střílnou — vykonzolované nadpraží se automaticky sloučí do nosných bloků zakotvených na zadní/bočních stěnách); vnitřní horizontální řezy se vyhýbají odřezávání tenkých převislých okrajů.
 - **C-180 betonová střelecká rampa (`web/js/engines/lo37-atyp.js`):** vetknuta `40 mm` do obvodového parapetu (`rIn + 0.04`) namísto 5 mm mezery, takže je s korpusem jednolitě spojena.
 - **QA (`tools/qa-legalize.mjs`):** doplněny testy C-180 (`1:48`, `1:35`, `1:24`, interiér i exteriér) a přísný invariant `unsup=0, unsupComp=0` (**188 / 188 PASS**).
 
@@ -77,18 +88,18 @@ Formát: každá tvarová i architektonická iterace modelu a generátoru = jede
   - **2dílný interiér:** `korpus` (`0..1,90 m`) + oddělávací stropnice s vykonzolovaným 180° nadpražím a obrubou střechy (`strecha`, `1,84/1,90..2,80 m`); synchronizované CAD SVG výkresy (*Půdorys*, *Řez I–I'*, *Řez II–II'*).
   - **QA (`tools/qa-lo-all.mjs`):** přidán 5-úhlový 3D ray-cast (`-75°..+75°`) ověřující volnou průstřelnost celé 180° štěrbiny (0 zásahů) + plné nadpraží a parapet.
 
-## 12. 12. 2026 — „🧱 Legalizuj!“ v2: 2 režimy (vícedílné LEGO + přesný LEGO řezač bez děr), měřítka ≤ 1:48
+## 12. 12. 2026 — „🧱 Lečalizuj!“ v2: 2 režimy (vícedílné LEČO + přesný LEČO řezač bez děr), měřítka ≤ 1:48
 - **Povoleno pro všechna měřítka `1:48` a větší (`scaleDenom <= 48`):** včetně ručně zadaných velkých měřítek (`1:32`, `1:24`, `1:16`…) přes `isLegalizeScaleAllowed()`.
-- **Režim 1 — Pravé LEGO dílky (`web/js/mesh/legalize.js`):** přechod na **3× jemnější destičkovou mřížku (`8,0 × 8,0 × 3,2 mm`)** s kompletní sadou autentických 100 % vodotěsných LEGO dílků:
+- **Režim 1 — Pravé LEČO dílky (`web/js/mesh/legalize.js`):** přechod na **3× jemnější destičkovou mřížku (`8,0 × 8,0 × 3,2 mm`)** s kompletní sadou autentických 100 % vodotěsných LEČO dílků:
   - kostky (`9,6 mm`): `1×1..1×8`, `2×2..2×8`,
   - destičky (`3,2 mm`): `1×1..1×8`, `2×2..2×8`, `4×4`, `4×6`,
   - 45° střešní šikminy (`9,6 mm`, hloubka 2 výstupky, horní výstupky na hřebeni): `1×2..4×2` ve všech 4 směrech,
   - nízké šikminy (`6,4 mm`, 2 destičky): `1×1..1×4` ve všech 4 směrech.
-- **Režim 2 — Přesný tvar rozřezaný na LEGO dílky (`web/js/mesh/legalize-slice.js`):**
+- **Režim 2 — Přesný tvar rozřezaný na LEČO dílky (`web/js/mesh/legalize-slice.js`):**
   - Topologický half-space řezač s cache hran `{min(ia,ib), max(ia,ib)}`, řetězením smyček podle celých ID vrcholů (`stitchDirectedLoopsById`), klasifikací vnořených pod-těles podle skutečného znaménka plochy (`buildPolygonHierarchy`) a kolineárně-bezpečnou triangulací vík (`triangulateCapWatertight`) → **0 T-spojů, 0 zahozených dílků, zachování objemu 99,1–99,7 %**.
-  - Jednotný stoh pater i stropnice (`korpus → horniPatro → strecha`) s přesnou souosou LEGO spárou pod stropnicí, plošná detekce hlavní výšky střechy (`findMainRoofTopZ`), doplnění konektorů na osu tenkých stěn a automatické slučování okrajových odřezků (`sliceBandGuaranteedConnected`) → **0 odpojených dílků (`noBot=0, noTop=0, floating=0`)**.
+  - Jednotný stoh pater i stropnice (`korpus → horniPatro → strecha`) s přesnou souosou LEČO spárou pod stropnicí, plošná detekce hlavní výšky střechy (`findMainRoofTopZ`), doplnění konektorů na osu tenkých stěn a automatické slučování okrajových odřezků (`sliceBandGuaranteedConnected`) → **0 odpojených dílků (`noBot=0, noTop=0, floating=0`)**.
 - **Exporty a UI (`app-object.js`, `objekt.php`):** přepínač režimů, 3D rozstřel, krokový návod, BOM s počtem samců/samic, tiskové desky STL na `Z=0` i čistě klientský ZIP archiv (`STORE + IEEE CRC32`).
-- **QA (`tools/qa-legalize.mjs`):** **140 / 140 PASS** napříč 7 objekty (`A-180 1:48/1:35/1:24`, `LO37-D1`, `LO37-C1`, `LI/27/A-140Z`, `TO-Srub`), CRC32 ověřeno přes Python `zipfile.testzip()`. Dokumentace v [docs/LEGALIZUJ.md](docs/LEGALIZUJ.md).
+- **QA (`tools/qa-legalize.mjs`):** **140 / 140 PASS** napříč 7 objekty (`A-180 1:48/1:35/1:24`, `LO37-D1`, `LO37-C1`, `LI/27/A-140Z`, `TO-Srub`), CRC32 ověřeno přes Python `zipfile.testzip()`. Dokumentace v [docs/LECALIZUJ.md](docs/LECALIZUJ.md).
 
 ## 11. 12. 2026 — Podpora vývoje (QR), typ D s uchem, 3. řádek URL na razítku, 3dílný split dvoupatrových objektů & AI skill
 - **Podpora vývoje:** přidán QR kód (`web/podpora-qr.jpg`) a text podpory do `web/objekt.php` a `README.md` (včetně zařazení do `tools/deploy-ftp.py`).
@@ -97,7 +108,7 @@ Formát: každá tvarová i architektonická iterace modelu a generátoru = jede
 - **3dílné vertikální dělení všech dvoupatrových objektů (`to-srub.js`, `to-konkretni.js`, `to-tvrz.js`, `lo37-atyp.js` `LI/27/A-140Z`):** řez na `zSplit = zLowerTop - tSlabLow` na `1. dolní patro`, `2. horní patro (vč. stropu dolního patra)` a `3. stropnici` + vytahovací pancíře (`parts.pancir`) + BFS test dosažitelnosti všech zvonů/kopulí/věží (`tools/qa-bell-reachability.mjs`, 101/101 PASS).
 - **Robustní panty dveří a mříže (`R238/R239`) integrované v korpusu**, statistiky stažení s prefixem modelu (`A-180|N|…`), oprava dispozice `LI/27/A-140Z`, kompletní sjednocení cache-busterů a vznik projektového AI skillu [`.agents/skills/rop2stl/SKILL.md`](.agents/skills/rop2stl/SKILL.md) + [`AGENTS.md`](AGENTS.md).
 
-## 11. 12. 2026 — LEGO varianta podlah (studs pro mini figurky) + statistiky návštěvnosti/stažení (všechny objekty)
+## 11. 12. 2026 — LEČO varianta podlah (studs pro figurky) + statistiky návštěvnosti/stažení (všechny objekty)
 - `web/js/geometry/polygon-ops.js`: `LEGO_PITCH=8`, `LEGO_R=2.4`, `LEGO_H=1.7`, `LEGO_MARGIN=4.0` a
   `addLegoFloorTop(mb, outerCCW, holeCWs, z, lego)` — výstupky na 8 mm mřížce, přeskakují se u stěn a otvorů
   (4 mm), kroužky studů vařené jako otvory do horní stěny podlahy (100% watertight).
@@ -105,7 +116,7 @@ Formát: každá tvarová i architektonická iterace modelu a generátoru = jede
   `addLegoFloorTop(..., spec.opts.lego)`; při `lego=true` se vybavení na podlaze (stoly/bedny/posádka/
   ventilátor/výdřeva) vypne (kolizní); cache-busting `?v=202612111322` na všech konzumentech.
 - QA: `tools/qa-lego.mjs` (nové) **70/70** watertight PASS (interior i exterior); regresní
-  `tools/qa-lo-all.mjs` **151/151** PASS. UI: checkbox „🧱 LEGO podlahy“ v `objekt.php` (interior-only),
+  `tools/qa-lo-all.mjs` **151/151** PASS. UI: checkbox „🧱 LEČO podlahy“ v `objekt.php` (interior-only),
   query param `lego=1`.
 - Statistiky: `web/api/stats.php` (`act=v|d|s|t`) + `web/statistiky.php` (TOP karty/díly/konfigurace s CSS
   bary, odkaz v patičce) — počítání anonymní sha1(IP+UA) s proxy-aware reálnou IP (X-Real-IP → XFF →
@@ -115,7 +126,7 @@ Formát: každá tvarová i architektonická iterace modelu a generátoru = jede
   ověřeno produkčním probe).
 - TO srub: pokračování regroupu „strop spodního patra se zvedá s bojovým patrem" (dno bojového patra =
   spodek stropu, `slabStairHole`, razítka) — WIP: horní díly zatím NEvodotěsné (QA 370/9), hotová větev
-  nese i LEGO podlahy; `tools/qa-to-srub.mjs` opraven broken řádek (missing comma).
+  nese i LEČO podlahy; `tools/qa-to-srub.mjs` opraven broken řádek (missing comma).
 
 ## 8. 12. 2026 — Lom čela dle rozevření [KST] implementován v SSOT (parametr angleDeg)
 - Sekce „Lom čela / rozevření v plánu [KST]" v docs/ANALYZA-A-typu.md: křídla čela se v půdorysu stáčí o
