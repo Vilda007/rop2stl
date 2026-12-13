@@ -460,7 +460,7 @@ openscad -o a180-h0.stl -D 'scale_denom=87' -D 'provedeni="N"' -D 'part="korpus"
 </footer>
 
 <script type="module">
-  import('./js/app-object.js?v=202612131115')
+  import('./js/app-object.js?v=202612131430')
     .then(m => m.initObjectPage())
     .catch(err => {
       console.error('ŘOP2STL 3D init error:', err);
