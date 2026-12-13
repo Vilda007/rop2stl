@@ -28,7 +28,7 @@
 <meta name="twitter:image" content="https://klepeto.kuzelovi.cz/rop/og-preview.png">
 <meta name="twitter:image:alt" content="ŘOP2STL — 3D model lehkého objektu LO vz. 37 A-180 s oddělávací střechou a interiérem">
 <meta name="theme-color" content="#11151b">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=202612132150">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" href="favicon-32x32.png" type="image/png" sizes="32x32">
@@ -93,14 +93,19 @@
 
 <main>
 <section class="hero">
-  <div class="wrap">
-    <h1>Generátor 3D modelů pevnostních objektů<br><em>pro modeláře v libovolném měřítku</em></h1>
-    <p class="lead">Databáze objektů meziválečného československého opevnění (LO vz. 36, LO vz. 37 A–E, atypy, těžké sruby a tvrze TO) s technickými výkresy SVG a online generátorem 100 % vodotěsných 3D STL modelů — jednodílný exteriér, 2dílný i 3dílný interiér s oddělávací střechou i funkce <strong>🧱 Lečalizuj!</strong> (stavebnice LEČO a přesný řez na LEČO dílky).</p>
-    <div class="hero-badges">
-      <span class="badge">LO vz. 37 (A–E + Atypy) · LO vz. 36 · TO Sruby &amp; Tvrze</span>
-      <span class="badge badge-blue">N (1:160) · TT (1:120) · H0 (1:87) · 1:72 · 1:48 · 1:35 · volné 1:X</span>
-      <span class="badge badge-dim">Exteriér / 2–3dílný interiér / 🧱 Lečalizuj! (≤ 1:48)</span>
+  <div class="wrap hero-inner">
+    <div class="hero-copy">
+      <h1>Generátor 3D modelů pevnostních objektů<br><em>pro modeláře v libovolném měřítku</em></h1>
+      <p class="lead">Databáze objektů meziválečného československého opevnění (LO vz. 36, LO vz. 37 A–E, atypy, těžké sruby a tvrze TO) s technickými výkresy SVG a online generátorem 100 % vodotěsných 3D STL modelů — jednodílný exteriér, 2dílný i 3dílný interiér s oddělávací střechou i funkce <strong>🧱 Lečalizuj!</strong> (stavebnice LEČO a přesný řez na LEČO dílky).</p>
+      <div class="hero-badges">
+        <span class="badge">LO vz. 37 (A–E + Atypy) · LO vz. 36 · TO Sruby &amp; Tvrze</span>
+        <span class="badge badge-blue">N (1:160) · TT (1:120) · H0 (1:87) · 1:72 · 1:48 · 1:35 · volné 1:X</span>
+        <span class="badge badge-dim">Exteriér / 2–3dílný interiér / 🧱 Lečalizuj! (≤ 1:48)</span>
+      </div>
     </div>
+    <a href="objekt.php?id=a-180" class="hero-media" title="Interaktivní 3D model LO vz. 37 — A-180">
+      <img src="hero-preview.jpg" alt="3D model řopíku LO vz. 37 s odklopenou stropnicí, interiérem, osádkou, periskopy a čelním záhozem" width="640" height="559" decoding="async">
+    </a>
   </div>
 </section>
 
