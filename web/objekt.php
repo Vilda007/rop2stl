@@ -454,7 +454,7 @@ openscad -o a180-h0.stl -D 'scale_denom=87' -D 'provedeni="N"' -D 'part="korpus"
 
 <footer class="site-footer">
   <div class="wrap">
-    <p>ŘOP2STL · <a href="index.php">Zpět do databáze</a> · <a href="statistiky.php">📊 Statistiky</a> · <a href="https://github.com/Vilda007/rop2stl" target="_blank" rel="noopener">GitHub</a></p>
+    <p>ŘOP2STL · <a href="index.php">Zpět do databáze</a> · <a href="statistiky.php">📊 Statistiky</a> · <a href="https://github.com/Vilda007/rop2stl" target="_blank" rel="noopener">GitHub</a> · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener" title="Creative Commons Attribution-NonCommercial-ShareAlike 4.0">CC BY-NC-SA 4.0</a></p>
     <p class="fine">Geometrie vychází z primárních pramenů Denkschrift OKH 1941 a KST archivu ŘOP 1937.</p>
   </div>
 </footer>

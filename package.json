@@ -8,5 +8,6 @@
     "qa": "node tools/qa-a180.mjs",
     "qa-viewer": "node tools/qa-viewer.mjs",
     "qa-viewer-live": "node tools/qa-viewer.mjs --live"
-  }
+  },
+  "license": "CC-BY-NC-SA-4.0"
 }

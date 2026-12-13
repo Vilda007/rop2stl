@@ -2,6 +2,8 @@
 
 ![ŘOP2STL — Databáze opevnění a parametrický generátor 3D STL modelů](web/og-preview.png)
 
+[![License: CC BY-NC-SA 4.0](https://img.shields.io/badge/License-CC%20BY--NC--SA%204.0-lightgrey.svg)](https://creativecommons.org/licenses/by-nc-sa/4.0/)
+
 Otevřená databáze pevnostních objektů meziválečného československého opevnění (**LO vz. 37 typy A–E + Atypy**, **LO vz. 36**, **těžké opevnění TO — pěchotní sruby, dělostřelecké tvrze i konkrétní historické objekty**) spojená s **online parametrickým generátorem 100 % vodotěsných 3D STL modelů, LEGO stavebnic a technických CAD výkresů (SVG)** běžícím kompletně v prohlížeči.
 
 - **Živá webová aplikace:** https://klepeto.kuzelovi.cz/rop/
@@ -173,3 +175,9 @@ Při hlášení chyby prosím vždy uveďte:
 - [x] **Těžké opevnění (TO)** — pěchotní sruby (`I–III`), dělostřelecké tvrze, konkrétní objekty (`T-S 20`, `T-S 73`, `T-S 72`, `T-S 76a`, `T-S 80`, `MJ-S 13a`, `StM-S 33`), 3dílný rozstřel, vytahovací pancíře a BFS test dosažitelnosti zvonů.
 - [x] **LEGO systém & „🧱 Legalizuj!“** — LEGO podlahy/spoje, režim pravých LEGO dílků (kostky, destičky, šikminy) i režim přesného rozřezání na dílky spojené LEGO spoji pro všechna měřítka `≤ 1:48`, čistě JS ZIP export.
 - [ ] Další zpřesňování vnitřních dispozic konkrétních objektů TO dle archivních plánů (Stachelberg, Dobrošov, Staré Město) a zahraniční pevnostní linie (Regelbau, Maginotova linie).
+## Licence
+
+Obsah repa (parametrické modely, generované výkresy, dokumentace webová aplikace) je licencován pod
+**Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International (CC BY-NC-SA 4.0)** —
+úplný text viz [LICENSE](LICENSE). Historické plány a fotografie třetích stran zůstávají pod svými licencemi;
+každá kota je v katalogu opatřena proveniencí [DENK]/[KST]/[VUA]/[FOTO]/[≈].
