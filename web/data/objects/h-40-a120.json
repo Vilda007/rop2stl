@@ -4,21 +4,18 @@
  "category": "atypy",
  "engine": "lo37-atyp",
  "status": "ready",
- "title": "H-40/16/A-120 — řopík s přístupovou chodbičkou (Sušice–Kašperské Hory)",
- "subtitle": "Dvoustřílnová pevnůstka v normální odolnosti · A-120 (120°) · tříúseková štola 80/180 cm vpravo podél týlu a boku + výstupní šachta u pravé střílny",
+ "title": "H-40/16/A-120 — řopík s přístupovou štolou (Sušice–Kašperské Hory)",
+ "subtitle": "Dvoustřílnová pevnůstka v normální odolnosti · A-120 (120°) · tříúseková štola 80/180 cm vpravo podél týlu a boku s vyústěním prostým otvorem vedle pravé střílny",
  "tags": [
   "atyp",
   "LO vz. 37",
   "A-120",
-  "chodbička",
-  "vstupní šachta",
-  "protiatomová úprava",
+  "štola 80/180",
   "Sušice",
-  "Kašperské Hory",
-  "rekonstruováno"
+  "Kašperské Hory"
  ],
  "badge": "H-40/16",
- "desc": "Atypický dvoustřílnový řopík (LO vz. 37, typ A-120 — úhel sevření střílen 120°, normální odolnost) vystavený na skále nad hlavní cestou ze Sušice do Kašperských Hor u Annína. Pro co nejlepší výstřel byl objekt přimknut k prudkému svahu — aby při boji nedošlo k zasypání týlového vchodu, navazuje na vchod R238 přístupová štola 80/180 cm vedená směrem doprava podél týlové stěny a pravého zkosení, která se stáčí podél pravého boku a ústí svislou výstupní šachtou (0,80 × 0,80 m) na povrch až vedle pravé střílny (mimo její 60° palebný vějíř). Těchto štol je v rámci celé republiky jen několik — a jde o jediný rekonstruovaný řopík s přístupovou štolou. Výstupní šachta je doplněna o poválečnou protiatomovou úpravu (žebřík, výlezový poklop, ocelové dveře a větrací trubka — na objektu žlutá). Maskování na objektu je vytvořeno podle dochovaných dobových fotografií.",
+ "desc": "Atypický dvoustřílnový řopík (LO vz. 37, typ A-120 — úhel sevření střílen 120°, normální odolnost) na skále nad hlavní cestou ze Sušice do Kašperských Hor u Annína. Proti zasypání týlového vchodu R238 na něj navazuje tříúseková přístupová štola o konstantním průřezu 80 × 180 cm vedená doprava podél týlové stěny a pravého zkosení, která pokračuje podél pravého boku a končí prostým vodorovným otvorem vedle pravé střílny (mimo její 60° palebný vějíř). K tomuto atypu existuje i přepínatelná poválečná varianta PAO se svislou šachtou a otočným ocelovým poklopem na 2 pantech.",
  "specs": [
   {
    "k": "Objekt",
@@ -33,31 +30,28 @@
    "v": "A-120: čelo 6,40 m / hloubka 3,45 m / výška 3,10 m [DENK/KST]"
   },
   {
-   "k": "Přístupová štola",
-   "v": "tříúseková štola 80/180 cm (světlá šířka 0,80 m · výška 1,80 m): od týlového vchodu R238 doprava podél týlu a pravého zkosení, poté vpřed podél pravého boku až k výstupní šachtě vedle pravé střílny [půdorys H-40/16 z r. 1937]"
+   "k": "Přístupová štola (1937)",
+   "v": "tříúseková štola 80/180 cm (světlá šířka 0,80 m · výška 1,80 m): od týlového vchodu R238 doprava podél týlu a pravého zkosení, poté vpřed až k prostému otvoru vedle pravé střílny"
   },
   {
-   "k": "Výstupní šachta a úprava",
-   "v": "svislá šachta 0,80 × 0,80 m vedle pravé střílny (mimo 60° palebný vějíř) + poválečný žebřík, poklop, ocelové dveře a větrací trubka Ø 0,30 m"
-  },
-  {
-   "k": "Maskování",
-   "v": "dle dochovaných dobových fotografií (nátěr objektu, není součástí 3D tisku)"
-  },
-  {
-   "k": "Unikátnost",
-   "v": "jediný rekonstruovaný řopík s přístupovou chodbičkou (vod. karet málo — pár objektů v ČR)"
+   "k": "Poválečná varianta",
+   "v": "přepínatelná též jako H-40/16/A-120 poválečná PAO se šachtou 80×80 cm a vodorovným ocelovým poklopem v osazení na 2 pantech"
   }
  ],
  "variants": [
   {
    "code": "H-40/16/A-120",
-   "wN": "A-120 + štola 80/180 + šachta u pravé střílny",
-   "note": "A-120 N + tříúseková přístupová štola 80/180 cm doprava podél týlu a boku → svislá šachta 80×80 cm vedle pravé střílny",
+   "wN": "A-120 + štola 80/180 (prostý otvor)",
+   "note": "Původní provedení 1937: A-120N + tříúseková štola 80/180 cm pokračující v celém průřezu až k prostému otvoru vedle pravé střílny",
    "active": true
+  },
+  {
+   "code": "H-40/16/A-120 PAO",
+   "wN": "A-120 + štola + šachta s poklopem (PAO)",
+   "note": "Poválečná úprava PAO: výstupní šachta 80×80 cm zakrytá vodorovným ocelovým poklopem zapuštěným v osazení na 2 pantech podél jedné stěny"
   }
  ],
- "provenance": "Objekt = A-120 dle SSOT [DENK 6,40 m / KST A120N/Z]. Štola 80/180: tříúseková trasa (od R238 doprava podél týlu, kolem pravého zkosení a podél pravého boku k šachtě 80×80 cm vedle pravé střílny) přesně dle dobového půdorysu H-40/16 z r. 1937 („štola 80/180“); poválečný žebřík, poklop, dveře a větrací trubka Ø 30 cm dle fotodokumentace objektu.",
+ "provenance": "Objekt = A-120 dle SSOT [DENK 6,40 m / KST A120N]. Štola 80/180: tříúseková trasa (od R238 doprava podél týlu, kolem pravého zkosení a podél pravého boku k vyústění 80×180 cm vedle pravé střílny) přesně dle dobového půdorysu H-40/16 z r. 1937; druhá varianta zachycuje poválečnou úpravu PAO s výstupní šachtou a otočným ocelovým poklopem.",
  "links": [
   {
    "label": "ropiky.cz — typologie LO vz. 37 typ A",
@@ -70,6 +64,12 @@
   "provedeni": "N"
  },
  "hideSwitchers": [
-  "atypType"
- ]
+  "provedeni"
+ ],
+ "allowedSwitcherValues": {
+  "atypType": [
+   "H-40-A120",
+   "H-40-A120-PAO"
+  ]
+ }
 }

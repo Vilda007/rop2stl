@@ -1,5 +1,5 @@
-// qa-lego.mjs — LEGO studs: počítadlo podlahových studs + watertightness pro celou rodinu (interior+exterior).
-// Ověřuje tři věci: (1) lego model je vodotěsný, (2) studs opravdu vzniknou (delta trojúhelníků korpusu), (3) vybavení se v LEGO režimu vypne.
+// qa-lego.mjs — LEČO studs: počítadlo podlahových studs + watertightness pro celou rodinu (interior+exterior).
+// Ověřuje tři věci: (1) LEČO model je vodotěsný, (2) studs opravdu vzniknou (delta trojúhelníků korpusu), (3) vybavení se v LEČO režimu vypne.
 import { computeLO37CSpec, buildLO37CModel } from '../web/js/engines/lo37-c.js';
 import { computeLO37BSpec, buildLO37BModel } from '../web/js/engines/lo37-b.js';
 import { computeLO37DSpec, buildLO37DModel } from '../web/js/engines/lo37-d.js';
@@ -48,22 +48,22 @@ function checkLego(label, args, computeFn, buildFn) {
       const eqLeft = Object.keys(lego).filter((k) => /equipment|vybaven/i.test(k) && eqLego > 0 && tri(lego[k].mesh) >= eqPlain && eqPlain > 0);
       if (eqLeft.length) { failAll++; console.log(`✗ ${label} — VYBAVENÍ NEBYLO SNÍŽENO (${eqLego} ≥ ${eqPlain} tris)`); return; }
       if (!isCorrugatedC && lego.grass && dg < 48) {
-        failAll++; console.log(`✗ ${label} — CHYBÍ LEGO spoje/výstupky na trávě (Δ tráva = ${dg})`); return;
+        failAll++; console.log(`✗ ${label} — CHYBÍ LEČO spoje/výstupky na trávě (Δ tráva = ${dg})`); return;
       }
       const ds = lego.strecha && plain.strecha ? (tri(lego.strecha.mesh) - tri(plain.strecha.mesh)) : 0;
       if (!isCorrugatedC && lego.strecha && ds < 24) {
-        failAll++; console.log(`✗ ${label} — CHYBÍ LEGO spoje na střeše (Δ střecha = ${ds})`); return;
+        failAll++; console.log(`✗ ${label} — CHYBÍ LEČO spoje na střeše (Δ střecha = ${ds})`); return;
       }
-      passAll++; console.log(`✓ ${label} — LEGO OK (Δ korpus ${dk}, Δ střecha ${ds}, Δ tráva ${dg})`); return;
+      passAll++; console.log(`✓ ${label} — LEČO OK (Δ korpus ${dk}, Δ střecha ${ds}, Δ tráva ${dg})`); return;
     }
     if (!isCorrugatedC && lego.grass && dg < 48) {
-      failAll++; console.log(`✗ ${label} — CHYBÍ LEGO spoje/výstupky na trávě v exteriéru (Δ tráva = ${dg})`); return;
+      failAll++; console.log(`✗ ${label} — CHYBÍ LEČO spoje/výstupky na trávě v exteriéru (Δ tráva = ${dg})`); return;
     }
     const de = lego.exterior && plain.exterior ? (tri(lego.exterior.mesh) - tri(plain.exterior.mesh)) : 0;
     if (!isCorrugatedC && de < 24) {
-      failAll++; console.log(`✗ ${label} — CHYBÍ LEGO výstupky na střeše v exteriéru (Δ ext = ${de})`); return;
+      failAll++; console.log(`✗ ${label} — CHYBÍ LEČO výstupky na střeše v exteriéru (Δ ext = ${de})`); return;
     }
-    passAll++; console.log(`✓ ${label} — exterior LEGO OK (Δ ext ${de}, Δ tráva ${dg})`);
+    passAll++; console.log(`✓ ${label} — exterior LEČO OK (Δ ext ${de}, Δ tráva ${dg})`);
   } catch (e) {
     failAll++; console.log(`✗ ${label} — EXC ${e.message}`);
   }
@@ -111,5 +111,5 @@ const DET_EQ_TO = { details: { ...fullDet, earthMound: true }, equipment: fullEq
 for (const toObject of ['ts-20', 'ts-73', 'ts-72', 'ts-76a', 'ts-80', 'mjs-13a', 'stm-s33']) for (const mode of ['interior', 'exterior'])
   checkLego(`TO-KONKRETNI-${toObject}-${mode} lego`, { toObject, mode, scaleDenom: 160, ...DET_EQ_TO }, computeTOKonkretniSpec, buildTOKonkretniModel);
 
-console.log(`\nQA LEGO: PASS=${passAll} FAIL=${failAll}`);
+console.log(`\nQA LEČO: PASS=${passAll} FAIL=${failAll}`);
 process.exit(failAll > 0 ? 1 : 0);

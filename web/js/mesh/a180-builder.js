@@ -16,11 +16,11 @@ import {
   MeshBuilder, ensureCCW, ensureCW, addLegoFloorTop,
   LEGO_R, LEGO_SOCKET_CLEAR_R, LEGO_RIM_MARGIN, LEGO_PLATE_MIN_H,
   computeLegoRimPoints, computeLegoRimDepths, addLegoStudCap, addLegoSocketCap,
-} from '../geometry/polygon-ops.js?v=202612120040';
-import { addBottomCapWithStamp, STAMP_URL } from '../geometry/bottom-stamp.js?v=202612120040';
+} from '../geometry/polygon-ops.js?v=202612132130';
+import { addBottomCapWithStamp, STAMP_URL } from '../geometry/bottom-stamp.js?v=202612132130';
 import {
   computeDoorHingeMetrics, addRobustDoorHingeMount, buildGenericArticulatedDoors,
-} from './lo-shared.js?v=202612122315';
+} from './lo-shared.js?v=202612132130';
 
 function lomenyExcludePred(spec) {
   const sl = spec.variant && spec.variant.slope;
@@ -185,15 +185,74 @@ function splitMeshAtXPlanes(mb, xCuts) {
   return out;
 }
 
+export function splitMeshAtZPlanes(mb, zCuts) {
+  if (!mb || !mb.faces.length || !zCuts.length) return mb;
+  const EPS = 1e-7;
+  let tris = mb.faces.map(([a, b, c]) => [mb.verts[a], mb.verts[b], mb.verts[c]]);
+
+  const interpEdgeZ = (p, q, zCut) => {
+    const [a, b] = p[2] <= q[2] ? [p, q] : [q, p];
+    const t = (zCut - a[2]) / (b[2] - a[2]);
+    return [a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1]), zCut];
+  };
+
+  for (const zCut of zCuts) {
+    const next = [];
+    for (const tri of tris) {
+      const d = [tri[0][2] - zCut, tri[1][2] - zCut, tri[2][2] - zCut].map(v => (Math.abs(v) < EPS ? 0 : v));
+      const allNeg = d[0] <= 0 && d[1] <= 0 && d[2] <= 0;
+      const allPos = d[0] >= 0 && d[1] >= 0 && d[2] >= 0;
+      if (allNeg || allPos) {
+        next.push(tri);
+        continue;
+      }
+      const negIdx = [], zeroIdx = [], posIdx = [];
+      for (let i = 0; i < 3; i++) {
+        if (d[i] < 0) negIdx.push(i);
+        else if (d[i] > 0) posIdx.push(i);
+        else zeroIdx.push(i);
+      }
+      if (zeroIdx.length === 1) {
+        const zI = zeroIdx[0];
+        const i1 = (zI + 1) % 3, i2 = (zI + 2) % 3;
+        const pMid = interpEdgeZ(tri[i1], tri[i2], zCut);
+        next.push([tri[zI], tri[i1], pMid]);
+        next.push([tri[zI], pMid, tri[i2]]);
+      } else {
+        const lone = negIdx.length === 1 ? negIdx[0] : posIdx[0];
+        const i1 = (lone + 1) % 3, i2 = (lone + 2) % 3;
+        const p1 = interpEdgeZ(tri[lone], tri[i1], zCut);
+        const p2 = interpEdgeZ(tri[lone], tri[i2], zCut);
+        next.push([tri[lone], p1, p2]);
+        next.push([p1, tri[i1], tri[i2]]);
+        next.push([p1, tri[i2], p2]);
+      }
+    }
+    tris = next;
+  }
+
+  const out = new MeshBuilder(mb.eps || 1e-5);
+  for (const [a, b, c] of tris) {
+    out.addTri(out.addVertex(a[0], a[1], a[2]), out.addVertex(b[0], b[1], b[2]), out.addVertex(c[0], c[1], c[2]));
+  }
+  return out;
+}
+
 function transformMeshLomeny(mb, sl, mode = 'full', zScaleRef = 3.10) {
   if (!mb || !mb.faces.length || !sl || !sl.isLomeny) return mb;
-  const split = splitMeshAtXPlanes(mb, [sl.xRampLow, sl.xRampHigh]);
+  let split = splitMeshAtXPlanes(mb, [sl.xRampLow, sl.xRampHigh]);
+  if (mode === 'keepBottom') {
+    split = splitMeshAtZPlanes(split, [0.045, 0.36]);
+  }
   const out = new MeshBuilder(mb.eps || 1e-5);
   const mapV = ([x, y, z]) => {
     const dz = zRampAtX(x, sl);
     if (mode === 'keepBottom') {
-      // Bottom face & debossed bottom stamp (z <= 0.40) remain flat on Z = 0 build plate!
-      return [x, y, z > 0.42 ? z + dz : z];
+      // Bottom face & debossed bottom stamp (z <= 0.045 m) stay strictly flat on Z = 0,
+      // while [0.045 .. 0.36] ramps continuously & monotonically up to full slope (hFloor = 0.50 m)!
+      if (z <= 0.045) return [x, y, z];
+      if (z < 0.36) return [x, y, z + dz * ((z - 0.045) / (0.36 - 0.045))];
+      return [x, y, z + dz];
     }
     if (mode === 'scaleFromZero') {
       // Smoothly scale height of front earth mound so base stays flat on Z = 0 and crest matches stepped roof!
@@ -1604,7 +1663,8 @@ export function buildExteriorGroups(spec) {
 /**
  * Build Part 1 (Interior Mode): KORPUS (concrete shell + dark-gray steel embrasure inserts & exterior exhaust vents!)
  */
-export function buildKorpusGroups(spec) {
+export function buildKorpusGroups(spec, opts = {}) {
+  const unifiedRoof = Boolean(opts && opts.unifiedRoof);
   const concrete = new MeshBuilder(1e-5);
   const metal = new MeshBuilder(1e-5);
   const { hFloor, hKorpus, yEmbrAxis, zEmbrAxis, doorOuterW, doorOuterH, doorOuterSillZ, doorInnerW, doorInnerH, doorInnerSillZ, tSide, tRear } = spec.dimsM;
@@ -1761,14 +1821,21 @@ export function buildKorpusGroups(spec) {
 
   // Main concrete shell (bottom cap at z = 0 with 0.5 mm Arial Black negative deboss stamp)
   addA180BottomStamp(concrete, outer, spec);
-  addLegoFloorTop(concrete, ensureCCW(spec.roomPolyCCW), [], hFloor, spec.opts.lego, spec.mmPerM);
-  addLegoFloorTop(concrete, ensureCCW(spec.vestibulePolyCCW), [], hFloor, spec.opts.lego, spec.mmPerM);
-  const rimLegoPts = computeA180RimLegoPts(spec);
-  if (rimLegoPts.length > 0) {
-    const { studHMm } = computeLegoRimDepths(spec.dimsM.hRoof, spec.mmPerM);
-    addLegoStudCap(concrete, outer, [holeRoom, holeVest], hKorpus, rimLegoPts, spec.mmPerM, studHMm);
+  addLegoFloorTop(concrete, ensureCCW(spec.roomPolyCCW), [], hFloor, unifiedRoof ? false : spec.opts.lego, spec.mmPerM);
+  addLegoFloorTop(concrete, ensureCCW(spec.vestibulePolyCCW), [], hFloor, unifiedRoof ? false : spec.opts.lego, spec.mmPerM);
+  let rimLegoPts = [];
+  if (unifiedRoof) {
+    concrete.addHorizontalCap(ensureCCW(spec.roomPolyCCW), [], hKorpus, false);
+    concrete.addHorizontalCap(ensureCCW(spec.vestibulePolyCCW), [], hKorpus, false);
+    addRoofShellWithRecessedBasin(concrete, { ...spec, opts: { ...spec.opts, lego: false } }, hKorpus, 10);
   } else {
-    concrete.addHorizontalCap(outer, [holeRoom, holeVest], hKorpus, true);
+    rimLegoPts = computeA180RimLegoPts(spec);
+    if (rimLegoPts.length > 0) {
+      const { studHMm } = computeLegoRimDepths(spec.dimsM.hRoof, spec.mmPerM);
+      addLegoStudCap(concrete, outer, [holeRoom, holeVest], hKorpus, rimLegoPts, spec.mmPerM, studHMm);
+    } else {
+      concrete.addHorizontalCap(outer, [holeRoom, holeVest], hKorpus, true);
+    }
   }
 
   let chuteRingOut = null, chuteRingIn = null;
@@ -1806,7 +1873,7 @@ export function buildKorpusGroups(spec) {
   }
 
   // 4 male alignment pins (samec) on top perimeter wall rim (replaced by LEGO studs when lego=true & rim fits)
-  if (details.roofPins && rimLegoPts.length === 0) {
+  if (!unifiedRoof && details.roofPins && rimLegoPts.length === 0) {
     const { list, r, h } = spec.pins;
     for (const p of list) {
       concrete.addFrustum(p.x, p.y, r, r * 0.84, hKorpus - 0.02, hKorpus + h, 14);
@@ -2046,6 +2113,19 @@ export function buildA180Model(spec) {
     const equipOnly  = mergeAll([eq.metal, eq.woodFurniture, eq.woodLining, eq.crew]);
     const korpusFull = mergeAll([korpusG.concrete, korpusG.metal, eq.metal, eq.woodFurniture, eq.woodLining, eq.crew]);
     const roofFull   = mergeAll([roofG.concrete, roofG.metal, roofG.woodLining]);
+
+    if (isLom) {
+      const sliceG = buildKorpusGroups(spec, { unifiedRoof: true });
+      sliceG.concrete = transformMeshLomeny(sliceG.concrete, sl, concreteLomMode);
+      addLomenyConcreteStairs(sliceG.concrete, spec);
+      sliceG.metal = transformMeshLomeny(sliceG.metal, sl, 'full');
+      const sliceShell = mergeAll([sliceG.concrete, sliceG.metal]);
+      Object.defineProperty(parts, 'sliceShell', {
+        value: { label: 'Monolitický plášť pro řezání', mesh: sliceShell, qa: sliceShell.verifyManifold() },
+        enumerable: false,
+        configurable: true,
+      });
+    }
 
     parts.korpus = {
       label: 'Korpus (interiér)',

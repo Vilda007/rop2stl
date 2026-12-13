@@ -64,7 +64,7 @@ Model **C-180** v [`web/js/engines/lo37-atyp.js`](../../../web/js/engines/lo37-a
 - **Plynulá 180° půlkruhová štěrbinová střílna (bez sloupků):** vnitřní výška `310 mm` (`z = 1,59..1,90 m`), spádované nadpraží s venkovní okapní hranou (`z = 1,84 m`, venkovní štěrbina `290 mm`), parapet s ozubem (`+340 mm` nad prkny, venkovní odskok `40 mm`).
 - **Vykonzolovaná půlkruhová střelecká rampa (`800 mm`, `rWell = 0,55..1,35 m`)** se zkoseným spodním náběhem a **18 segmentovými prkny (`50 mm`, `zTableTop = 1,25 m`)**.
 - **TK vz. 7/24 (Schwarzlose)** na polní trojnožce ve **STŘEDNÍ palebné výšce `450 mm`** (`zFireAxis = 1,70 m`) procházející středem štěrbiny.
-- **2dílný rozstřel (`interior`):** `korpus` (`0..1,90 m`) + oddělávací stropnice s vykonzolovaným 180° nadpražím (`strecha`, `1,84/1,90..2,80 m`) s obrubou střechy (`obruba`), 100 % vodotěsné i v režimech `exterior`, `LEGO`, `tráva` a `Legalizuj!`.
+- **2dílný rozstřel (`interior`):** `korpus` (`0..1,90 m`) + oddělávací stropnice s vykonzolovaným 180° nadpražím (`strecha`, `1,84/1,90..2,80 m`) s obrubou střechy (`obruba`), 100 % vodotěsné i v režimech `exterior`, `LEČO`, `tráva` a `Lečalizuj!`.
 - **QA ověření (`tools/qa-lo-all.mjs`):** 5-úhlový 3D ray-cast (`-75°`, `-45°`, `0°`, `+45°`, `+75°`) skrz nepřerušovanou 180° štěrbinu + kontrola nadpraží a parapetu.
 
 Aktualizováno 11.12.2026.
