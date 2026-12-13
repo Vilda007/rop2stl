@@ -1,7 +1,7 @@
 {
  "schemaVersion": 2,
  "title": "ŘOP2STL — Katalog a 3D generátor pevnostních objektů",
- "updated": "2026-12-11",
+ "updated": "2026-12-13",
  "regions": [
   {
    "id": "cs-1935-1938",
@@ -184,6 +184,15 @@
      "url": "https://www.ropiky.net/"
     }
    ]
+  },
+  {
+   "id": "h-40-a120",
+   "region": "cs-1935-1938",
+   "category": "atypy",
+   "status": "ready",
+   "badge": "H-40/16",
+   "title": "H-40/16/A-120 — řopík s přístupovou chodbičkou (Sušice–KaHory)",
+   "desc": "A-120 na skále nad hlavní cestou ze Sušice do Kašperských Hor — atyp s přístupovou chodbičkou z týlu (jediný rekonstruovaný) a poválečnou protiatomovou vstupní šachtou."
   },
   {
    "id": "lo-vz-36",
