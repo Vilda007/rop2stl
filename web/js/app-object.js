@@ -8,19 +8,19 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
 
-import { SCALE_PRESETS, DEFAULT_OPTIONS } from './geometry/lo37-a.js?v=202612131815';
-import { getEngine } from './engines/registry.js?v=202612131815';
-import { meshToBinarySTL, triggerDownload } from './mesh/stl-exporter.js?v=202612120040';
+import { SCALE_PRESETS, DEFAULT_OPTIONS } from './geometry/lo37-a.js?v=202612132130';
+import { getEngine } from './engines/registry.js?v=202612132130';
+import { meshToBinarySTL, triggerDownload } from './mesh/stl-exporter.js?v=202612132130';
 import {
   isLegalizeScaleAllowed, LEGO_PALETTE, LEGO_PLATE_H,
   LEGO_STUD_DIAM_DEFAULT, LEGO_SOCK_DIAM_DEFAULT, normalizeLegoFit,
   buildLegoPartTemplateMm, buildLegoCalibrationPlateMm, formatPartLabel, sortTypeKeys, legalizeModel,
   buildBrickPrintPlate, buildBrickPrintPlates, buildBrickLayerMesh, buildLegalizeZip,
-} from './mesh/legalize.js?v=202612131025';
+} from './mesh/legalize.js?v=202612132130';
 import {
   sliceModelIntoLegoPieces, buildSlicedPrintPlate, buildSlicedPrintPlates,
   buildSlicedLayerMesh, buildSlicedZip,
-} from './mesh/legalize-slice.js?v=202612131430';
+} from './mesh/legalize-slice.js?v=202612132130';
 
 const STORAGE_KEY = 'rop2stl_custom_objects_v1';
 
@@ -60,7 +60,7 @@ function statParams(spec, piece) {
     o.zvony || '',
     '1:' + (spec.scaleDenom || '?'),
     o.mode || 'interior',
-    o.lego ? 'LEGO' : '',
+    o.lego ? 'LECO' : '',
     d.removableArmor ? 'pancir' : '',
     (d.doorsGrille && spec.doorsRecommended && o.mode === 'interior') ? 'panty' : '',
   ].filter(Boolean);
@@ -258,10 +258,17 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
           subtitle = `Konkrétní dvoupatrový inundační atyp LI/27/A-140Z (most přes Moravu · Devínská Nová Ves) · 4× střílna K · 3 díly (dolní + horní patro + stropnice) · ${provLabel}`;
           desc = `Jedinečný dvoupatrový objekt LO vz. 37 bez uší z inundačního území pod železničním mostem přes Moravu (zaměření T. Svoboda 1992). Vstup je výhradně v horním patře přes vysunutou inundační šachtu (130×135 cm): za mříží R238 (panty vlevo) leží vstupní chodbička s vchodovou střílnou R241A a nasáváním ventilátoru R244 naproti vchodu a pancéřovými dveřmi R239 vpravo (panty vpravo). Do dolního bojového patra (2× střílna K, bez vchodu) vede podlahový průlez 65×80 cm s ocelovým žebříkem v levé střelecké místnosti. Model se vertikálně dělí na 3 samostatné tiskové díly (1. dolní patro, 2. horní patro vč. mezipatrové desky, 3. stropnice).`;
           tags = ['LO vz. 37', 'LI/27/A-140Z (2 patra)', provLabel, '4× střílna K · 3 díly'];
-        } else if (spec.atypType === 'H-40-A120') {
-          subtitle = data.subtitle || 'A-120N (120°) · tříúseková štola 80/180 cm vpravo podél týlu a boku + výstupní šachta u pravé střílny';
-          desc = data.desc || 'Atypický dvoustřílnový řopík H-40/16/A-120 nad cestou ze Sušice do Kašperských Hor u Annína s tříúsekovou přístupovou štolou 80/180 cm vedenou od týlového vchodu doprava kolem pravého boku do výstupní šachty vedle pravé střílny.';
-          tags = Array.isArray(data.tags) && data.tags.length ? data.tags.slice() : ['LO vz. 37', 'H-40/16/A-120', 'Štola 80/180', 'Sušice–Kašperské Hory'];
+        } else if (spec.atypType === 'H-40-A120' || spec.atypType === 'H-40-A120-PAO') {
+          const isPao = spec.atypType === 'H-40-A120-PAO';
+          subtitle = isPao
+            ? 'A-120N (120°) · štola 80/180 cm · svislá výstupní šachta PAO zakrytá otočným ocelovým poklopem na 2 pantech'
+            : (data.subtitle || 'A-120N (120°) · tříúseková štola 80/180 cm vpravo podél týlu a boku končí prostým otvorem vedle pravé střílny');
+          desc = isPao
+            ? 'Poválečná úprava (PAO) atypického objektu H-40/16/A-120 nad cestou ze Sušice do Kašperských Hor: štola 80/180 cm je zakončena svislou šachtou 80 × 80 cm u pravé střílny se zapuštěným betonovým osazením a samostatným vodorovným ocelovým poklopem otevíratelným na 2 pantech podél jedné stěny (plus žebřík, dveře a větrací trubka).'
+            : (data.desc || 'Atypický dvoustřílnový řopík H-40/16/A-120 nad cestou ze Sušice do Kašperských Hor u Annína s tříúsekovou přístupovou štolou 80/180 cm vedenou od týlového vchodu doprava podél týlu a pravého boku, která v celém průřezu 80 × 180 cm ústí prostým otvorem vedle pravé střílny.');
+          tags = isPao
+            ? ['LO vz. 37', 'H-40/16/A-120 PAO', 'Šachta + poklop na pantech', 'Sušice–Kašperské Hory']
+            : (Array.isArray(data.tags) && data.tags.length ? data.tags.slice() : ['LO vz. 37', 'H-40/16/A-120', 'Štola 80/180', 'Sušice–Kašperské Hory']);
         } else {
           subtitle = 'Atypická velitelská pozorovatelna LO · 3 široké pozorovací průzory (180°) · 2× periskop R246';
           desc = 'Pětiboký lehký objekt určený pro velitele úseku nebo dělostřeleckého pozorovatele v linii LO vz. 37. Místo kulometných střílen nese 3 široké stupňovité pozorovací průzory pokrývající 180° horizontu, dva stropní periskopy R246 a vnitřní mapový a pozorovací stolek.';
@@ -385,7 +392,16 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
   if (engine.defaults) Object.assign(state, structuredClone(engine.defaults));
   if (objData && objData.defaults) Object.assign(state, structuredClone(objData.defaults));
   const hiddenSwitchers = new Set(Array.isArray(objData && objData.hideSwitchers) ? objData.hideSwitchers : []);
-  const visibleSwitchers = (engine.switchers || []).filter(sw => !hiddenSwitchers.has(sw.key));
+  const allowedMap = (objData && objData.allowedSwitcherValues) || {};
+  const visibleSwitchers = (engine.switchers || [])
+    .filter(sw => !hiddenSwitchers.has(sw.key))
+    .map(sw => {
+      const allow = allowedMap[sw.key];
+      if (!Array.isArray(allow) || !allow.length) return sw;
+      const allowSet = new Set(allow.map(String));
+      return { ...sw, options: sw.options.filter(o => allowSet.has(String(o.value))) };
+    })
+    .filter(sw => sw.options.length > 0);
   state.details.earthMound = false;
   state.details.removableArmor = qp.get('pancir') === '1';
   state.angleDeg = 180;
@@ -397,7 +413,7 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
   if (qp.get('scale')) state.scaleDenom = Math.max(5, Number(qp.get('scale')) || 87);
   if (qp.get('prov') === 'Z') state.provedeni = 'Z';
   if (qp.get('mode') === 'exterior') state.mode = 'exterior';
-  state.lego = qp.get('lego') === '1'; // LEGO podlahy (studs pro mini figurky)
+  state.lego = (qp.get('leco') || qp.get('lego')) === '1'; // LEČO podlahy (studs pro figurky)
   const slopeParam = (qp.get('slope') || '').toLowerCase();
   state.slopeMode = (slopeParam === 'll' || slopeParam === 'lomeny_levy')
     ? 'lomeny_levy'
@@ -437,6 +453,15 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
   // Render dynamic variant switcher panel for non-A engines (C, B, D, E, vz. 36, TO)
   if (!isEngineA) {
     const swPanel = document.getElementById('variant-switcher-panel');
+    const syncConditionalSwitchers = () => {
+      if (!swPanel) return;
+      for (const sw of visibleSwitchers) {
+        const grp = swPanel.querySelector(`[data-sw-group="${sw.key}"]`);
+        if (grp && typeof sw.showWhen === 'function') {
+          grp.style.display = sw.showWhen(state) ? '' : 'none';
+        }
+      }
+    };
     if (swPanel && visibleSwitchers.length) {
       swPanel.innerHTML = `<div class="variant-switcher-grid">${visibleSwitchers.map(sw => `
         <div class="vs-group${sw.conditional ? ' vs-group-base' : ''}" data-sw-group="${esc(sw.key)}">
@@ -445,6 +470,7 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
             `<button type="button" data-sw-key="${esc(sw.key)}" data-sw-val="${esc(o.value)}"${String(state[sw.key]) === String(o.value) ? ' class="active"' : ''}>${esc(o.label)}</button>`
           ).join('')}</div>
         </div>`).join('')}</div>`;
+      syncConditionalSwitchers();
       swPanel.querySelectorAll('[data-sw-key]').forEach(btn => {
         btn.onclick = () => {
           const k = btn.dataset.swKey;
@@ -452,6 +478,7 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
           const swDef = visibleSwitchers.find(s => s.key === k);
           state[k] = (swDef && swDef.numeric) ? Number(raw) : raw;
           swPanel.querySelectorAll(`[data-sw-key="${k}"]`).forEach(b => b.classList.toggle('active', b === btn));
+          syncConditionalSwitchers();
           syncUrlParams();
           rebuildAll();
         };
@@ -470,27 +497,25 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
   let flipRoofForPrint = false;
   let currentBuild = null;
 
-  // "Legalizuj!" LEGO brickifier & exact LEGO slicer state (all scales <= 1:48, incl. custom!)
-  let legalizeActive = qp.get('legalizuj') === '1' && isLegalizeScaleAllowed(state.scaleDenom);
-  let legalizeMode = qp.get('legmode') === 'slice' ? 'slice' : 'bricks'; // 'bricks' | 'slice'
+  // "Lečalizuj!" stavebnice LEČO & přesný LEČO řez (všechna měřítka <= 1:48)
+  const lecalizParam = (qp.get('lecalizuj') || qp.get('legalizuj')) === '1';
+  const lecmodeParam = qp.get('lecmode') || qp.get('legmode');
+  const lecstudyParam = (qp.get('lecstudy') || qp.get('legstudy')) === '1';
+  let legalizeActive = lecalizParam && isLegalizeScaleAllowed(state.scaleDenom);
+  let legalizeMode = lecmodeParam === 'slice' ? 'slice' : 'bricks'; // 'bricks' | 'slice'
   let legalizeKit = null;
   let legalizeLayerMax = 999;
-  let legalizeExplodePct = qp.get('legalizuj') === '1' ? (Number(qp.get('explode')) || 0) : 0;
+  let legalizeExplodePct = lecalizParam ? (Number(qp.get('explode')) || 0) : 0;
   let legalizeDistinctColors = true;
-  // loadSavedLegoDiam odstraněno (Vilda 12.12.2026): Legalizuj vždy startuje 5,00/5,20,
-  // staré localStorage záznamy se neobnovují. saveLegoTol zůstává jen auditně neaktivní.
   const DEAD_loadSavedLegoDiam = null;
-  // ⚠️ Vilda 12.12.2026 19:00: „Legalizuj!" má VŽDY startovat study 5,00 / anti-study 5,20 mm.
-  // Nic se proto nerecovery ze starých localStorage záznamů (zastaralé 4,5–4,9 nezmění nové defaulty);
-  // výchozí rozměry jsou pouze z URL ?stud= / ?sock= (QA override), jinak pevné defaulty.
+  // Výchozí rozměry spojů LEČO: study 5,00 mm / anti-study 5,20 mm (volitelný override přes ?stud= / ?sock=).
   const initFit = normalizeLegoFit({
     studDiamMm: qp.get('stud'),
     sockDiamMm: qp.get('sock'),
   });
   let legalizeStudDiamMm = initFit.studDiamMm;
   let legalizeSockDiamMm = initFit.sockDiamMm;
-  // Volba "Study na střeše" (Vilda 12.12.2026) — vždy startuje vypnutá (žádný localStorage restore).
-  const legoRoofStudsInit = qp.get('legstudy') === '1';
+  const legoRoofStudsInit = lecstudyParam;
   let legoRoofStuds = legoRoofStudsInit;
   const legoRoofStudsChk = document.getElementById('leg-roof-studs');
   const getLegalizeFit = () => ({ studDiamMm: legalizeStudDiamMm, sockDiamMm: legalizeSockDiamMm, roofStuds: !!legoRoofStuds });
@@ -499,11 +524,11 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
   const legalizeReport = (kit, mode) => {
     if (!window.__ropDiag) return;
     const ia = kit.interlockAudit;
-    const iaTxt = mode === 'slice' && ia ? `, interlock ${ia.unresolved ? '⚠ ' + ia.unresolved + ' bez antistudu' : '✓' + (ia.repaired ? ' (' + ia.repaired + ' oprav)' : '')}` : '';
+    const iaTxt = mode === 'slice' && ia ? `, napojení ${ia.unresolved ? '⚠ ' + ia.unresolved : '✓' + (ia.repaired ? ' (' + ia.repaired + ' oprav)' : '')}` : '';
     const n = mode === 'slice'
       ? `dílky=${kit.totalPieces} top-study=${(kit.pieces || []).reduce((a, p) => a + (p.topStuds || 0), 0)}`
       : `dílků=${kit.totalBricks} zelených=${(kit.bricks || []).filter(b => b.mat === 'grass').length}`;
-    window.__ropDiag(`legalizace (${mode}): ${n}, vrstvy=${mode === 'slice' ? kit.nLayers : kit.grid.nz}, stud${mode === 'slice' ? (legoRoofStuds ? ' ✓' : ' ✗') : ' (bricks)'}${iaTxt}`);
+    window.__ropDiag(`lečalizace (${mode}): ${n}, vrstvy=${mode === 'slice' ? kit.nLayers : kit.grid.nz}, stud${mode === 'slice' ? (legoRoofStuds ? ' ✓' : ' ✗') : ' (stavebnice)'}${iaTxt}`);
   };
 
   // =====================================================================
@@ -687,7 +712,15 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
         const radialX = (p.cxMm - midX) * radScale;
         const radialY = (p.cyMm - midY) * radScale;
         const liftZ = p.iz * layerLift;
-        ch.position.set(-midX + radialX, -midY + radialY, -minZ + liftZ);
+        if (p.role === 'periscope' && p.periscopeWorldMm) {
+          const pw = p.periscopeWorldMm;
+          ch.position.set(pw.x - midX + radialX, pw.y - midY + radialY, (pw.zSlotTop - pw.pegLen) - minZ + liftZ);
+        } else if (p.role === 'hatch' && p.hatchWorldMm) {
+          const hw = p.hatchWorldMm;
+          ch.position.set(hw.x - midX + radialX, hw.y - midY + radialY, hw.zBot - minZ + liftZ);
+        } else {
+          ch.position.set(-midX + radialX, -midY + radialY, -minZ + liftZ);
+        }
         if (ch.material && ch.material.emissive) {
           const isCurrentStep = !showAllLayers && p.iz === activeLayer;
           ch.material.emissive.setHex(isCurrentStep ? 0x3b2c0c : 0x000000);
@@ -762,7 +795,7 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
       btnLeg.disabled = !allowed;
       btnLeg.classList.toggle('active', legalizeActive);
       btnLeg.title = allowed
-        ? 'Rozstřelit objekt na pravé LEGO dílky (kostky, destičky, šikminy) nebo rozřezat přesný tvar na dílky s LEGO spoji'
+        ? 'Převést objekt na stavebnici z LEČO dílků (kostky, destičky, klíny) nebo rozřezat přesný tvar na LEČO dílky'
         : 'Dostupné pro měřítka 1:48 a větší (≤ 1:48, vč. vlastního měřítka v panelu vpravo)';
     }
     document.querySelectorAll('[data-legmode]').forEach(b => {
@@ -872,16 +905,19 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
 
     // Populate stats & BOM
     const statsEl = document.getElementById('legalize-stats');
-    const fitTag = `stud Ø ${legalizeStudDiamMm.toFixed(2).replace('.', ',')} / dírka Ø ${legalizeSockDiamMm.toFixed(2).replace('.', ',')} mm`;
+    const fitTag = `stud Ø ${legalizeStudDiamMm.toFixed(2).replace('.', ',')} / anti-stud Ø ${legalizeSockDiamMm.toFixed(2).replace('.', ',')} mm`;
     if (statsEl) {
       if (isSlice) {
         const ia = legalizeKit.interlockAudit;
-        const iaTxt = ia && ia.unresolved ? ` · ⚠ interlock: ${ia.unresolved} studů bez antistudu` : ' · interlock ✓';
-        statsEl.textContent = `${legalizeKit.totalPieces} dílků · ${nz} vrstev (~${legalizeKit.dzMm} mm) · ${legalizeKit.totalStuds} LEGO spojů (${fitTag})${iaTxt} · 100% vodotěsné`;
+        const iaTxt = ia && ia.unresolved ? ` · ⚠ napojení: ${ia.unresolved}` : ' · napojení ✓';
+        const periTxt = legalizeKit.periscopeCount ? ` · ${legalizeKit.periscopeCount} samostatných periskopů` : '';
+        statsEl.textContent = `${legalizeKit.totalPieces} dílků · ${nz} vrstev (~${legalizeKit.dzMm} mm) · ${legalizeKit.totalStuds} LEČO spojů (${fitTag})${periTxt}${iaTxt} · 100% vodotěsné`;
       } else {
         const kc = legalizeKit.kindCounts || {};
-        const slopes = (kc.slope45 || 0) + (kc.slope2 || 0);
-        statsEl.textContent = `${legalizeKit.totalBricks} dílků (${kc.brick || 0} kostek, ${kc.plate || 0} destiček, ${slopes} šikmin · ${legalizeKit.uniqueTypes.length} typů) · ${fitTag}`;
+        const bricks = (kc.brick || 0) + (kc.brick_smooth || 0);
+        const plates = (kc.plate || 0) + (kc.tile || 0);
+        const slopes = (kc.slope45 || 0) + (kc.slope45_smooth || 0) + (kc.slope2 || 0) + (kc.slope1 || 0);
+        statsEl.textContent = `${legalizeKit.totalBricks} dílků (${bricks} kostek, ${plates} destiček, ${slopes} klínů · ${legalizeKit.uniqueTypes.length} typů) · ${fitTag}`;
       }
     }
     const bomEl = document.getElementById('legalize-bom');
@@ -918,15 +954,15 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
       }
     }
 
-    // Wire Legalizuj STL & ZIP downloads
+    // Wire Lečalizuj STL & ZIP downloads
     const dlBox = document.getElementById('legalize-downloads');
     if (dlBox) {
       const code = (spec.id || 'a-180').replace('-', '');
-      const tag = `${code}-${(spec.opts.provedeni || 'n').toLowerCase()}-1_${spec.scaleDenom}-${isSlice ? 'lego-rez' : 'legalizuj'}`;
+      const tag = `${code}-${(spec.opts.provedeni || 'n').toLowerCase()}-1_${spec.scaleDenom}-${isSlice ? 'leco-rez' : 'lecalizuj'}`;
       if (isSlice) {
         const activeMats = ['concrete', 'metal', 'grass'].filter(k => legalizeKit.pieces.some(p => p.mat === k));
         dlBox.innerHTML = `
-          <button class="btn-primary btn-amber" id="dl-leg-zip">⬇ Kompletní rozřezaná stavebnice ZIP (desky + všechny dílky + vrstvy + BOM)</button>
+          <button class="btn-primary btn-amber" id="dl-leg-zip">⬇ Kompletní rozřezaná LEČO stavebnice ZIP (desky + dílky + vrstvy + BOM)</button>
           <button class="btn-primary" id="dl-leg-plate-all">⬇ Tisková deska STL — všechny dílky na Z=0 (${legalizeKit.totalPieces} ks)</button>
           ${activeMats.length > 1 ? activeMats.map(mKey => {
             const cnt = legalizeKit.pieces.filter(p => p.mat === mKey).length;
@@ -937,13 +973,13 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
         document.getElementById('dl-leg-zip').onclick = () => {
           const zipBytes = buildSlicedZip(legalizeKit, tag);
           triggerDownload(zipBytes, `${tag}-stavebnice.zip`, 'application/zip');
-          trackDl(spec, 'legalizuj-rez-zip');
+          trackDl(spec, 'lecalizuj-rez-zip');
         };
         document.getElementById('dl-leg-plate-all').onclick = () => {
           const plate = buildSlicedPrintPlate(legalizeKit.pieces);
-          const stl = meshToBinarySTL(plate.mesh, 1.0, { headerText: `rop2stl legalizuj-slice ${tag} plate-all (${plate.count} pcs)` });
+          const stl = meshToBinarySTL(plate.mesh, 1.0, { headerText: `rop2stl lecalizuj-slice ${tag} plate-all (${plate.count} pcs)` });
           triggerDownload(stl, `${tag}-deska-vse.stl`);
-          trackDl(spec, 'legalizuj-rez-deska');
+          trackDl(spec, 'lecalizuj-rez-deska');
         };
         dlBox.querySelectorAll('[data-leg-mat]').forEach(btn => {
           btn.onclick = () => {
@@ -952,10 +988,10 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
             const plates = buildSlicedPrintPlates(sub, { maxW: 205, maxD: 205 });
             plates.forEach((p, idx) => {
               const suf = plates.length > 1 ? `-p${idx + 1}` : '';
-              const stl = meshToBinarySTL(p.mesh, 1.0, { headerText: `rop2stl legalizuj-slice ${tag} ${mKey}${suf}` });
+              const stl = meshToBinarySTL(p.mesh, 1.0, { headerText: `rop2stl lecalizuj-slice ${tag} ${mKey}${suf}` });
               triggerDownload(stl, `${tag}-deska-${LEGO_PALETTE[mKey].slug}${suf}.stl`);
             });
-            trackDl(spec, `legalizuj-rez-${LEGO_PALETTE[mKey].slug}`);
+            trackDl(spec, `lecalizuj-rez-${LEGO_PALETTE[mKey].slug}`);
           };
         });
         document.getElementById('dl-leg-layer').onclick = () => {
@@ -963,14 +999,14 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
           const layer = buildSlicedLayerMesh(legalizeKit, iz);
           if (!layer.count) return;
           const n2 = String(legalizeLayerMax).padStart(2, '0');
-          const stl = meshToBinarySTL(layer.mesh, 1.0, { headerText: `rop2stl legalizuj-slice ${tag} layer-${n2}` });
+          const stl = meshToBinarySTL(layer.mesh, 1.0, { headerText: `rop2stl lecalizuj-slice ${tag} layer-${n2}` });
           triggerDownload(stl, `${tag}-vrstva-${n2}.stl`);
-          trackDl(spec, `legalizuj-rez-vrstva-${n2}`);
+          trackDl(spec, `lecalizuj-rez-vrstva-${n2}`);
         };
       } else {
         const activeMats = ['concrete', 'metal', 'grass'].filter(k => legalizeKit.bomByMat[k] && legalizeKit.bomByMat[k].size);
         dlBox.innerHTML = `
-          <button class="btn-primary btn-amber" id="dl-leg-zip">⬇ Kompletní LEGO stavebnice ZIP (desky + dílky + vrstvy + BOM návod)</button>
+          <button class="btn-primary btn-amber" id="dl-leg-zip">⬇ Kompletní LEČO stavebnice ZIP (desky + dílky + vrstvy + BOM návod)</button>
           <button class="btn-primary" id="dl-leg-plate-all">⬇ Tisková deska STL — všechny kostky na Z=0 (${legalizeKit.totalBricks} ks)</button>
           ${activeMats.length > 1 ? activeMats.map(mKey => {
             const cnt = legalizeKit.bricks.filter(b => b.mat === mKey).length;
@@ -981,13 +1017,13 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
         document.getElementById('dl-leg-zip').onclick = () => {
           const zipBytes = buildLegalizeZip(legalizeKit, tag);
           triggerDownload(zipBytes, `${tag}-stavebnice.zip`, 'application/zip');
-          trackDl(spec, 'legalizuj-zip');
+          trackDl(spec, 'lecalizuj-zip');
         };
         document.getElementById('dl-leg-plate-all').onclick = () => {
           const plate = buildBrickPrintPlate(legalizeKit.bricks, getLegalizeFit());
-          const stl = meshToBinarySTL(plate.mesh, 1.0, { headerText: `rop2stl legalizuj ${tag} plate-all (${plate.count} bricks)` });
+          const stl = meshToBinarySTL(plate.mesh, 1.0, { headerText: `rop2stl lecalizuj ${tag} plate-all (${plate.count} bricks)` });
           triggerDownload(stl, `${tag}-deska-vse.stl`);
-          trackDl(spec, 'legalizuj-deska');
+          trackDl(spec, 'lecalizuj-deska');
         };
         dlBox.querySelectorAll('[data-leg-mat]').forEach(btn => {
           btn.onclick = () => {
@@ -996,10 +1032,10 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
             const plates = buildBrickPrintPlates(sub, { maxW: 205, maxD: 205, ...getLegalizeFit() });
             plates.forEach((p, idx) => {
               const suf = plates.length > 1 ? `-p${idx + 1}` : '';
-              const stl = meshToBinarySTL(p.mesh, 1.0, { headerText: `rop2stl legalizuj ${tag} ${mKey}${suf}` });
+              const stl = meshToBinarySTL(p.mesh, 1.0, { headerText: `rop2stl lecalizuj ${tag} ${mKey}${suf}` });
               triggerDownload(stl, `${tag}-deska-${LEGO_PALETTE[mKey].slug}${suf}.stl`);
             });
-            trackDl(spec, `legalizuj-${LEGO_PALETTE[mKey].slug}`);
+            trackDl(spec, `lecalizuj-${LEGO_PALETTE[mKey].slug}`);
           };
         });
         document.getElementById('dl-leg-layer').onclick = () => {
@@ -1007,9 +1043,9 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
           const layer = buildBrickLayerMesh(legalizeKit, iz, getLegalizeFit());
           if (!layer.count) return;
           const n2 = String(legalizeLayerMax).padStart(2, '0');
-          const stl = meshToBinarySTL(layer.mesh, 1.0, { headerText: `rop2stl legalizuj ${tag} layer-${n2}` });
+          const stl = meshToBinarySTL(layer.mesh, 1.0, { headerText: `rop2stl lecalizuj ${tag} layer-${n2}` });
           triggerDownload(stl, `${tag}-vrstva-${n2}.stl`);
-          trackDl(spec, `legalizuj-vrstva-${n2}`);
+          trackDl(spec, `lecalizuj-vrstva-${n2}`);
         };
       }
     }
@@ -1147,6 +1183,9 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
         }
       }
       applyRoofMode();
+    }
+    if (parts.poklop) {
+      meshGroup.add(makeThreeGroup(parts.poklop.submeshes, centerXY));
     }
     if (parts.grass && !parts.grass.attachedToRoof) {
       const grassGrp = makeThreeGroup(parts.grass.submeshes, centerXY);
@@ -1300,12 +1339,14 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
       const hasGrass = Boolean(parts.grass);
       const hasMound = Boolean(parts.mound);
       const hasDoors = Boolean(parts.doorsGrille);
+      const hasPoklop = Boolean(parts.poklop);
       const hasPancir = Boolean(parts.pancir);
       const hasUpper = Boolean(parts.horniPatro);
       const hasEquipLow = Boolean(parts.equipmentLower);
       if (spec.opts.mode === 'exterior') {
         dlEl.innerHTML = `
           <button class="btn-primary" id="dl-exterior">⬇ Stáhnout Exteriér STL (1 díl · ${spec.dimsMm.wEars}×${spec.dimsMm.dTotal} mm)</button>
+          ${hasPoklop ? `<button class="btn-secondary" id="dl-poklop">⬇ Ocelový poklop šachty PAO STL (otočný na 2 pantech, na plocho)</button>` : ''}
           ${hasPancir ? `<button class="btn-primary btn-amber" id="dl-pancir">⬇ Stáhnout Pancéřové prvky STL (zvony/kopule)</button>` : ''}
           ${hasGrass ? `<button class="btn-secondary" id="dl-grass">⬇ Stáhnout Zához / tráva STL</button>` : ''}
           ${hasMound ? `<button class="btn-secondary" id="dl-mound">⬇ Stáhnout Násep STL (oblý, samostatný díl)</button>` : ''}
@@ -1381,6 +1422,7 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
           ${hasStrechaP ? `<button class="btn-primary btn-amber" id="dl-strecha">⬇ Stáhnout Střecha STL${flipRoofForPrint ? ' (vzhůru nohama)' : ''}</button>` : ''}
           ${hasPancir ? `<button class="btn-secondary" id="dl-pancir">⬇ Stáhnout Pancéřové prvky STL (zvony/kopule)</button>` : ''}
           ${hasDoors ? `<button class="btn-secondary" id="dl-doors">⬇ Otočná mříž R238 + dveře R239 STL (na plocho)</button>` : ''}
+          ${hasPoklop ? `<button class="btn-secondary" id="dl-poklop">⬇ Ocelový poklop šachty PAO STL (otočný na 2 pantech, na plocho)</button>` : ''}
           ${hasEquip ? `<button class="btn-secondary" id="dl-equip">⬇ Vybavení zvlášť STL</button>` : ''}
           ${hasGrass ? `<button class="btn-secondary" id="dl-grass">⬇ Zához / tráva STL</button>` : ''}
           ${hasMound ? `<button class="btn-secondary" id="dl-mound">⬇ Stáhnout Násep STL (oblý, samostatný díl)</button>` : ''}
@@ -1421,6 +1463,18 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
             });
             triggerDownload(stl, `${tag}-mriz-dvere.stl`);
             trackDl(spec, 'mriz-dvere');
+          };
+        }
+      }
+      if (hasPoklop) {
+        const pkBtn = document.getElementById('dl-poklop');
+        if (pkBtn) {
+          pkBtn.onclick = () => {
+            const stl = meshToBinarySTL(parts.poklop.mesh, spec.mmPerM, {
+              headerText: `rop2stl ${varId} poklop-pao 1:${spec.scaleDenom}`,
+            });
+            triggerDownload(stl, `${tag}-poklop-pao.stl`);
+            trackDl(spec, 'poklop');
           };
         }
       }
@@ -1809,9 +1863,11 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
       const statsEl = document.getElementById('legalize-stats');
       if (statsEl) {
         const kc = legalizeKit.kindCounts || {};
-        const slopes = (kc.slope45 || 0) + (kc.slope2 || 0);
-        const fitTag = `stud Ø ${legalizeStudDiamMm.toFixed(2).replace('.', ',')} / dírka Ø ${legalizeSockDiamMm.toFixed(2).replace('.', ',')} mm`;
-        statsEl.textContent = `${legalizeKit.totalBricks} dílků (${kc.brick || 0} kostek, ${kc.plate || 0} destiček, ${slopes} šikmin · ${legalizeKit.uniqueTypes.length} typů) · ${fitTag}`;
+        const bricks = (kc.brick || 0) + (kc.brick_smooth || 0);
+        const plates = (kc.plate || 0) + (kc.tile || 0);
+        const slopes = (kc.slope45 || 0) + (kc.slope45_smooth || 0) + (kc.slope2 || 0) + (kc.slope1 || 0);
+        const fitTag = `stud Ø ${legalizeStudDiamMm.toFixed(2).replace('.', ',')} / anti-stud Ø ${legalizeSockDiamMm.toFixed(2).replace('.', ',')} mm`;
+        statsEl.textContent = `${legalizeKit.totalBricks} dílků (${bricks} kostek, ${plates} destiček, ${slopes} klínů · ${legalizeKit.uniqueTypes.length} typů) · ${fitTag}`;
       }
       return;
     }
@@ -1849,10 +1905,10 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
     legCalibBtn.onclick = () => {
       const plate = buildLegoCalibrationPlateMm();
       const stl = meshToBinarySTL(plate.mesh, 1.0, {
-        headerText: `rop2stl LEGO calibration plate 2x2 studs+antistuds 4.5-5.5mm (${plate.count} pcs, h=3.2mm)`,
+        headerText: `rop2stl LECO calibration plate 2x2 studs+antistuds 4.5-5.5mm (${plate.count} pcs, h=3.2mm)`,
       });
-      triggerDownload(stl, 'rop2stl-lego-kalibracni-sada-4_5-5_5mm.stl');
-      if (currentBuild && currentBuild.spec) trackDl(currentBuild.spec, 'legalizuj-kalibrace');
+      triggerDownload(stl, 'rop2stl-leco-kalibracni-sada-4_5-5_5mm.stl');
+      if (currentBuild && currentBuild.spec) trackDl(currentBuild.spec, 'lecalizuj-kalibrace');
     };
   }
 

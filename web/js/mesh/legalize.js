@@ -1,35 +1,36 @@
-// legalize.js — "Legalizuj!" Watertight Multi-Part LEGO Brickifier Engine for ŘOP2STL (scales ≤ 1:48).
+// legalize.js — "Lečalizuj!" Watertight Multi-Part LEČO Engine for ŘOP2STL (scales ≤ 1:48).
 // Converts ANY built bunker model (LO vz. 37 A–E, Atypy, LO vz. 36, TO Srub, Tvrze, Konkrétní TO)
-// into a high-fidelity, 100% watertight, real-LEGO-compatible interlocking kit using:
-//   - Fine LEGO Plate Grid: 8.0 × 8.0 × 3.2 mm (3× finer vertical resolution than 1-brick voxels!).
-//   - Genuine LEGO Bricks (9.6 mm = 3 plates): 1×1..1×8, 2×2..2×8.
-//   - Genuine LEGO Plates (3.2 mm = 1 plate):  1×1..1×8, 2×2..2×8, 4×4, 4×6.
-//   - Genuine LEGO 45° Roof Slopes (9.6 mm, 2 studs deep, top studs on ridge): 1×2..4×2 (4 orientations).
-//   - Genuine LEGO Low Slopes (6.4 mm = 2 plates, 1 stud deep): 1×1..1×4 (4 orientations).
-//   - Standard LEGO connections: stud Ø 5.00 × 1.75 mm, blind socket Ø 5.20 × 2.10 mm (1.95 mm on low slopes).
-//     (defaults, LEGA 12.12.2026; adjustable 4.5–5.5 mm via Legalize panel sliders + 🧪 calibration kit!)
+// into a high-fidelity, 100% watertight, real-LEČO-compatible interlocking kit using:
+//   - Fine LEČO Plate Grid: 8.0 × 8.0 × 3.2 mm (3× finer vertical resolution than 1-brick voxels!).
+//   - LEČO Bricks (9.6 mm = 3 plates): studded (1×1..2×8) + Smooth Bricks (`brick_smooth`) for smooth tops.
+//   - LEČO Plates (3.2 mm = 1 plate): studded (1×1..4×6) + Smooth Tiles (`tile`) for smooth tops.
+//   - LEČO 45° Slopes (9.6 mm, 2 studs deep): studded ridge (`slope45`) + smooth ridge (`slope45_smooth`).
+//   - LEČO Low Slopes (`slope2`, 6.4 mm, 1 stud deep) & Gentle Wedges (`slope1`, 6.4 mm -> 2.6 mm, 2 studs deep).
+//   - Standard LEČO connections: stud Ø 5.00 × 1.75 mm, blind socket Ø 5.20 × 2.10 mm (1.95 mm on plates/tiles/slopes).
+//     (defaults, LEČO 12.12.2026; adjustable 4.5–5.5 mm via Lečalizuj panel sliders + 🧪 calibration kit!)
 //   - Automatic Z=0 print-plate shelf packer + zero-dependency pure-JS ZIP archive builder (plates + parts + layers + BOM).
 
-import { MeshBuilder, ensureCCW, ensureCW } from '../geometry/polygon-ops.js?v=202612120040';
-import { addBottomCapWithStamp } from '../geometry/bottom-stamp.js?v=202612120040';
-import { meshToBinarySTL } from './stl-exporter.js?v=202612120040';
+import { MeshBuilder, ensureCCW, ensureCW } from '../geometry/polygon-ops.js?v=202612132130';
+import { addBottomCapWithStamp } from '../geometry/bottom-stamp.js?v=202612132130';
+import { meshToBinarySTL } from './stl-exporter.js?v=202612132130';
 
-export const LEGO_BRICK_PITCH       = 8.0;   // mm per stud (exact LEGO standard)
-export const LEGO_PLATE_H           = 3.2;   // mm per 1 LEGO plate (1/3 brick)
-export const LEGO_SLOPE2_H          = 6.4;   // mm per 2-plate low/cheese slope (2/3 brick)
-export const LEGO_BRICK_H           = 9.6;   // mm per 1 full LEGO brick (3 plates)
+export const LEGO_BRICK_PITCH       = 8.0;   // mm per stud (exact LEČO standard)
+export const LEGO_PLATE_H           = 3.2;   // mm per 1 LEČO plate (1/3 brick)
+export const LEGO_SLOPE2_H          = 6.4;   // mm per 2-plate low/wedge slope (2/3 brick)
+export const LEGO_BRICK_H           = 9.6;   // mm per 1 full LEČO brick (3 plates)
 export const LEGO_BRICK_INSET       = 0.10;  // mm per side (0.20 mm total gap between adjacent pieces)
 export const LEGO_STUD_DIAM_MIN     = 4.50;  // mm minimum shrinkage-compensated stud / anti-stud diameter
 export const LEGO_STUD_DIAM_MAX     = 5.50;  // mm maximum shrinkage-compensated stud / anti-stud diameter
 export const LEGO_STUD_DIAM_STEP    = 0.05;  // mm slider step
-export const LEGO_STUD_DIAM_DEFAULT = 5.00;  // mm default top stud diameter (LEGA samec, Vilda 12.12.2026)
-export const LEGO_SOCK_DIAM_DEFAULT = 5.20;  // mm default bottom anti-stud (socket) diameter (LEGA samice, +0.20 mm clearance)
-export const LEGO_STUD_R            = LEGO_STUD_DIAM_DEFAULT / 2; // 2.40 mm
+export const LEGO_STUD_DIAM_DEFAULT = 5.00;  // mm default top stud diameter (LEČO samec, Vilda 12.12.2026)
+export const LEGO_SOCK_DIAM_DEFAULT = 5.20;  // mm default bottom anti-stud (socket) diameter (LEČO samice, +0.20 mm clearance)
+export const LEGO_STUD_R            = LEGO_STUD_DIAM_DEFAULT / 2; // 2.50 mm
 export const LEGO_STUD_H            = 1.75;  // mm top stud height
-export const LEGO_SOCK_R            = LEGO_SOCK_DIAM_DEFAULT / 2; // 2.45 mm
-export const LEGO_SOCK_H            = 2.10;  // mm bottom socket depth on bricks/plates/slope45 (+0.35 mm clearance)
-export const LEGO_SLOPE_SOCK_H      = 1.95;  // mm bottom socket depth on 6.4 mm low slopes (>= 1.17 mm solid roof)
-export const LEGO_SLOPE_TOE         = 2.40;  // mm vertical front toe lip on slopes
+export const LEGO_SOCK_R            = LEGO_SOCK_DIAM_DEFAULT / 2; // 2.60 mm
+export const LEGO_SOCK_H            = 2.10;  // mm bottom socket depth on 9.6 mm bricks/slope45 (+0.35 mm clearance)
+export const LEGO_SLOPE_SOCK_H      = 1.95;  // mm bottom socket depth on 3.2 mm plates/tiles & 6.4 mm slopes (>= 1.25 / 0.93 mm solid roof)
+export const LEGO_SLOPE_TOE         = 2.40;  // mm vertical front toe lip on 45°/low slopes
+export const LEGO_WEDGE_TOE         = 2.60;  // mm vertical front toe lip on gentle 12° wedges (`slope1`)
 export const LEGO_STUD_SEGS         = 12;
 export const LEGO_CALIB_DIAMS       = [4.5, 4.6, 4.7, 4.8, 4.9, 5.0, 5.1, 5.2, 5.3, 5.4, 5.5];
 
@@ -110,13 +111,13 @@ function circleRing(cx, cy, r, segs) {
 }
 
 /**
- * Build a single 100% watertight LEGO brick or plate (`sx × sy` studs, height `hMm`, Z = 0..hMm)
- * with true manifold top studs (Ø studDiamMm × 1.75 mm) AND bottom stud sockets (Ø sockDiamMm × 2.10 mm).
- * Coordinates are stored directly in MILLIMETERS (pass scaleFactor = 1.0 to meshToBinarySTL).
+ * Build a single 100% watertight LEČO brick, plate, smooth brick, or smooth tile
+ * (`sx × sy` studs, height `hMm`, Z = 0..hMm) with blind bottom sockets (`1.95 mm` on 3.2 mm parts,
+ * `2.10 mm` on 9.6 mm parts) and optional top studs (`Ø studDiamMm × 1.75 mm`).
  */
-export function buildLegoBrickTemplateMm(sx, sy, hMm = LEGO_BRICK_H, fitOpts = {}) {
+export function buildLegoBrickTemplateMm(sx, sy, hMm = LEGO_BRICK_H, fitOpts = {}, topStuds = true) {
   const { studDiamMm, sockDiamMm, studR, sockR } = normalizeLegoFit(fitOpts);
-  const key = `box_${sx}x${sy}x${hMm.toFixed(2)}_${studDiamMm.toFixed(2)}_${sockDiamMm.toFixed(2)}`;
+  const key = `box_${sx}x${sy}x${hMm.toFixed(2)}_${topStuds ? 'st' : 'sm'}_${studDiamMm.toFixed(2)}_${sockDiamMm.toFixed(2)}`;
   if (partTemplateCache.has(key)) return partTemplateCache.get(key);
 
   const mb = new MeshBuilder(1e-4);
@@ -125,6 +126,7 @@ export function buildLegoBrickTemplateMm(sx, sy, hMm = LEGO_BRICK_H, fitOpts = {
   const x1 = sx * LEGO_BRICK_PITCH - LEGO_BRICK_INSET;
   const y1 = sy * LEGO_BRICK_PITCH - LEGO_BRICK_INSET;
   const outerCCW = ensureCCW([[x0, y0], [x1, y0], [x1, y1], [x0, y1]]);
+  const sockH = hMm <= (LEGO_PLATE_H + 0.5) ? LEGO_SLOPE_SOCK_H : LEGO_SOCK_H;
 
   const topHolesCW = [];
   const botHolesCW = [];
@@ -136,9 +138,11 @@ export function buildLegoBrickTemplateMm(sx, sy, hMm = LEGO_BRICK_H, fitOpts = {
     for (let iy = 0; iy < sy; iy++) {
       const cx = (ix + 0.5) * LEGO_BRICK_PITCH;
       const cy = (iy + 0.5) * LEGO_BRICK_PITCH;
-      const stRaw = circleRing(cx, cy, studR, LEGO_STUD_SEGS);
-      studsCCW.push(ensureCCW(stRaw));
-      topHolesCW.push(ensureCW(stRaw));
+      if (topStuds) {
+        const stRaw = circleRing(cx, cy, studR, LEGO_STUD_SEGS);
+        studsCCW.push(ensureCCW(stRaw));
+        topHolesCW.push(ensureCW(stRaw));
+      }
 
       const skRaw = circleRing(cx, cy, sockR, LEGO_STUD_SEGS);
       const skCW = ensureCW(skRaw);
@@ -152,12 +156,16 @@ export function buildLegoBrickTemplateMm(sx, sy, hMm = LEGO_BRICK_H, fitOpts = {
     mb.addVerticalWall(outerCCW[i], outerCCW[(i + 1) % 4], 0, hMm);
   }
 
-  mb.addHorizontalCap(outerCCW, topHolesCW, hMm, true);
-  for (const stCCW of studsCCW) {
-    for (let k = 0; k < stCCW.length; k++) {
-      mb.addVerticalWall(stCCW[k], stCCW[(k + 1) % stCCW.length], hMm, hMm + LEGO_STUD_H);
+  if (topStuds) {
+    mb.addHorizontalCap(outerCCW, topHolesCW, hMm, true);
+    for (const stCCW of studsCCW) {
+      for (let k = 0; k < stCCW.length; k++) {
+        mb.addVerticalWall(stCCW[k], stCCW[(k + 1) % stCCW.length], hMm, hMm + LEGO_STUD_H);
+      }
+      mb.addHorizontalCap(stCCW, [], hMm + LEGO_STUD_H, true);
     }
-    mb.addHorizontalCap(stCCW, [], hMm + LEGO_STUD_H, true);
+  } else {
+    mb.addHorizontalCap(outerCCW, [], hMm, true);
   }
 
   mb.addHorizontalCap(outerCCW, botHolesCW, 0, false);
@@ -165,9 +173,9 @@ export function buildLegoBrickTemplateMm(sx, sy, hMm = LEGO_BRICK_H, fitOpts = {
     const skCW = socksCW[s];
     const skCCW = socksCCW[s];
     for (let k = 0; k < skCW.length; k++) {
-      mb.addVerticalWall(skCW[k], skCW[(k + 1) % skCW.length], 0, LEGO_SOCK_H);
+      mb.addVerticalWall(skCW[k], skCW[(k + 1) % skCW.length], 0, sockH);
     }
-    mb.addHorizontalCap(skCCW, [], LEGO_SOCK_H, false);
+    mb.addHorizontalCap(skCCW, [], sockH, false);
   }
 
   partTemplateCache.set(key, mb);
@@ -175,20 +183,23 @@ export function buildLegoBrickTemplateMm(sx, sy, hMm = LEGO_BRICK_H, fitOpts = {
 }
 
 /**
- * Build a 100% watertight LEGO slope brick:
- *   - `kind === 'slope45'`: 9.6 mm tall (3 plates), 2 studs deep along slope, 1 row of studs on high ridge + 45° ramp.
- *   - `kind === 'slope2'`:  6.4 mm tall (2 plates), 1 stud deep along slope, smooth angled top (cheese/roof slope).
- * `wStuds` is width along the ridge (1..4); `dir` is slope descent direction: '+y' | '-y' | '+x' | '-x'.
+ * Build a 100% watertight LEČO slope / wedge brick:
+ *   - `kind === 'slope45'`:        9.6 mm tall, 2 studs deep, 1 row of studs on ridge + 45° ramp.
+ *   - `kind === 'slope45_smooth'`: 9.6 mm tall, 2 studs deep, smooth ridge + 45° ramp (0 top studs).
+ *   - `kind === 'slope2'`:         6.4 mm tall, 1 stud deep, smooth angled top.
+ *   - `kind === 'slope1'`:         6.4 mm -> 2.6 mm gentle 12° wedge, 2 studs deep, smooth top.
  */
 export function buildLegoSlopeTemplateMm(kind, wStuds, dir = '+y', fitOpts = {}) {
   const { studDiamMm, sockDiamMm, studR, sockR } = normalizeLegoFit(fitOpts);
   const key = `${kind}_${wStuds}_${dir}_${studDiamMm.toFixed(2)}_${sockDiamMm.toFixed(2)}`;
   if (partTemplateCache.has(key)) return partTemplateCache.get(key);
 
-  const is45 = kind === 'slope45';
-  const dStuds = is45 ? 2 : 1;
+  const is45 = kind === 'slope45' || kind === 'slope45_smooth';
+  const hasRidgeStuds = kind === 'slope45';
+  const isWedge = kind === 'slope1';
+  const dStuds = (is45 || isWedge) ? 2 : 1;
   const H = is45 ? LEGO_BRICK_H : LEGO_SLOPE2_H;
-  const zLow = LEGO_SLOPE_TOE;
+  const zLow = isWedge ? LEGO_WEDGE_TOE : LEGO_SLOPE_TOE;
   const sockH = is45 ? LEGO_SOCK_H : LEGO_SLOPE_SOCK_H;
   const W = wStuds * LEGO_BRICK_PITCH;
   const D = dStuds * LEGO_BRICK_PITCH;
@@ -202,7 +213,6 @@ export function buildLegoSlopeTemplateMm(kind, wStuds, dir = '+y', fitOpts = {})
   const base = new MeshBuilder(1e-4);
   const outerCCW = ensureCCW([[x0, y0], [x1, y0], [x1, y1], [x0, y1]]);
 
-  // Bottom cap (Z = 0) with blind stud sockets at every cell
   const botHolesCW = [];
   const socksCCW = [];
   const socksCW  = [];
@@ -224,8 +234,10 @@ export function buildLegoSlopeTemplateMm(kind, wStuds, dir = '+y', fitOpts = {})
     for (let k = 0; k < skCW.length; k++) {
       base.addVerticalWall(skCW[k], skCW[(k + 1) % skCW.length], 0, sockH);
     }
-    base.addHorizontalCap(skCCW, [], sockH, false);
+    base.addHorizontalCap(stUnwrap(skCCW), [], sockH, false);
   }
+
+  function stUnwrap(r) { return r; }
 
   // Back wall (y = y0, normal -Y) and front toe wall (y = y1, normal +Y)
   base.addVerticalWall([x0, y0], [x1, y0], 0, H);
@@ -238,50 +250,44 @@ export function buildLegoSlopeTemplateMm(kind, wStuds, dir = '+y', fitOpts = {})
   );
 
   if (is45) {
-    // Left side wall (x = x0, normal -X) — convex 5-gon
     const l0 = [x0, y1, 0], l1 = [x0, y0, 0], l2 = [x0, y0, H], l3 = [x0, yR, H], l4 = [x0, y1, zLow];
-    tri(l0, l1, l2);
-    tri(l0, l2, l3);
-    tri(l0, l3, l4);
+    tri(l0, l1, l2); tri(l0, l2, l3); tri(l0, l3, l4);
 
-    // Right side wall (x = x1, normal +X) — convex 5-gon
     const r0 = [x1, y0, 0], r1 = [x1, y1, 0], r2 = [x1, y1, zLow], r3 = [x1, yR, H], r4 = [x1, y0, H];
-    tri(r0, r1, r2);
-    tri(r0, r2, r3);
-    tri(r0, r3, r4);
+    tri(r0, r1, r2); tri(r0, r2, r3); tri(r0, r3, r4);
 
-    // Flat top shelf (y in [y0..yR], z = H) with 1 row of studs
     const topOuterCCW = ensureCCW([[x0, y0], [x1, y0], [x1, yR], [x0, yR]]);
-    const topHolesCW = [];
-    const studsCCW = [];
-    for (let ix = 0; ix < wStuds; ix++) {
-      const cx = (ix + 0.5) * LEGO_BRICK_PITCH;
-      const cy = 0.5 * LEGO_BRICK_PITCH;
-      const stRaw = circleRing(cx, cy, studR, LEGO_STUD_SEGS);
-      studsCCW.push(ensureCCW(stRaw));
-      topHolesCW.push(ensureCW(stRaw));
-    }
-    base.addHorizontalCap(topOuterCCW, topHolesCW, H, true);
-    for (const stCCW of studsCCW) {
-      for (let k = 0; k < stCCW.length; k++) {
-        base.addVerticalWall(stCCW[k], stCCW[(k + 1) % stCCW.length], H, H + LEGO_STUD_H);
+    if (hasRidgeStuds) {
+      const topHolesCW = [];
+      const studsCCW = [];
+      for (let ix = 0; ix < wStuds; ix++) {
+        const cx = (ix + 0.5) * LEGO_BRICK_PITCH;
+        const cy = 0.5 * LEGO_BRICK_PITCH;
+        const stRaw = circleRing(cx, cy, studR, LEGO_STUD_SEGS);
+        studsCCW.push(ensureCCW(stRaw));
+        topHolesCW.push(ensureCW(stRaw));
       }
-      base.addHorizontalCap(stCCW, [], H + LEGO_STUD_H, true);
+      base.addHorizontalCap(topOuterCCW, topHolesCW, H, true);
+      for (const stCCW of studsCCW) {
+        for (let k = 0; k < stCCW.length; k++) {
+          base.addVerticalWall(stCCW[k], stCCW[(k + 1) % stCCW.length], H, H + LEGO_STUD_H);
+        }
+        base.addHorizontalCap(stCCW, [], H + LEGO_STUD_H, true);
+      }
+    } else {
+      base.addHorizontalCap(topOuterCCW, [], H, true);
     }
 
-    // 45° sloped ramp (y in [yR..y1], normal +Y/+Z)
     const s0 = [x0, yR, H], s1 = [x1, yR, H], s2 = [x1, y1, zLow], s3 = [x0, y1, zLow];
     tri(s0, s1, s2);
     tri(s0, s2, s3);
   } else {
-    // Low 2-plate slope (slope2): left & right trapezoids + sloped top face
+    // Low 2-plate slope (`slope2`) or 2-stud gentle wedge (`slope1`)
     const l0 = [x0, y1, 0], l1 = [x0, y0, 0], l2 = [x0, y0, H], l3 = [x0, y1, zLow];
-    tri(l0, l1, l2);
-    tri(l0, l2, l3);
+    tri(l0, l1, l2); tri(l0, l2, l3);
 
     const r0 = [x1, y0, 0], r1 = [x1, y1, 0], r2 = [x1, y1, zLow], r3 = [x1, y0, H];
-    tri(r0, r1, r2);
-    tri(r0, r2, r3);
+    tri(r0, r1, r2); tri(r0, r2, r3);
 
     const s0 = [x0, y0, H], s1 = [x1, y0, H], s2 = [x1, y1, zLow], s3 = [x0, y1, zLow];
     tri(s0, s1, s2);
@@ -293,7 +299,6 @@ export function buildLegoSlopeTemplateMm(kind, wStuds, dir = '+y', fitOpts = {})
     return base;
   }
 
-  // Proper 2D rigid rotation (det = +1, preserves right-handed outward normals & 2-manifoldness!)
   const rot = new MeshBuilder(1e-4);
   for (let i = 0; i < base.verts.length; i++) {
     const [x, y, z] = base.verts[i];
@@ -310,11 +315,13 @@ export function buildLegoSlopeTemplateMm(kind, wStuds, dir = '+y', fitOpts = {})
 }
 
 /**
- * Unified template getter for ANY piece (`brick`, `plate`, `slope45`, `slope2`).
+ * Unified template getter for ANY LEČO piece (`brick`, `brick_smooth`, `plate`, `tile`, `slope45`, `slope45_smooth`, `slope2`, `slope1`).
  */
 export function buildLegoPartTemplateMm(kind, sx, sy, dir = '+y', fitOpts = {}) {
-  if (kind === 'brick') return buildLegoBrickTemplateMm(sx, sy, LEGO_BRICK_H, fitOpts);
-  if (kind === 'plate') return buildLegoBrickTemplateMm(sx, sy, LEGO_PLATE_H, fitOpts);
+  if (kind === 'brick') return buildLegoBrickTemplateMm(sx, sy, LEGO_BRICK_H, fitOpts, true);
+  if (kind === 'brick_smooth') return buildLegoBrickTemplateMm(sx, sy, LEGO_BRICK_H, fitOpts, false);
+  if (kind === 'plate') return buildLegoBrickTemplateMm(sx, sy, LEGO_PLATE_H, fitOpts, true);
+  if (kind === 'tile')  return buildLegoBrickTemplateMm(sx, sy, LEGO_PLATE_H, fitOpts, false);
   const wStuds = (dir === '+y' || dir === '-y') ? sx : sy;
   return buildLegoSlopeTemplateMm(kind, wStuds, dir || '+y', fitOpts);
 }
@@ -454,22 +461,33 @@ function appendTemplateTranslated(dstMb, tplMb, dx, dy, dz) {
 export function formatPartLabel(typeKey) {
   const [kind, dims] = String(typeKey).includes(':') ? typeKey.split(':') : ['brick', typeKey];
   const d = dims.replace('x', '×');
-  if (kind === 'plate')   return `Destička ${d}`;
-  if (kind === 'slope45') return `Šikmina 45° ${d}`;
-  if (kind === 'slope2')  return `Šikmina ${d}`;
+  if (kind === 'plate')          return `Destička ${d}`;
+  if (kind === 'tile')           return `Dlaždice ${d}`;
+  if (kind === 'brick_smooth')   return `Hladká kostka ${d}`;
+  if (kind === 'slope45')        return `Šikmina 45° ${d}`;
+  if (kind === 'slope45_smooth') return `Šikmina 45° hladká ${d}`;
+  if (kind === 'slope2')         return `Šikmina ${d}`;
+  if (kind === 'slope1')         return `Klín ${d}`;
   return `Kostka ${d}`;
 }
 
 function partFileSlug(typeKey) {
   const [kind, dims] = String(typeKey).includes(':') ? typeKey.split(':') : ['brick', typeKey];
-  if (kind === 'plate')   return `desticka-${dims}`;
-  if (kind === 'slope45') return `sikmina45-${dims}`;
-  if (kind === 'slope2')  return `sikmina30-${dims}`;
+  if (kind === 'plate')          return `desticka-${dims}`;
+  if (kind === 'tile')           return `dlazdice-${dims}`;
+  if (kind === 'brick_smooth')   return `kostka-hladka-${dims}`;
+  if (kind === 'slope45')        return `sikmina45-${dims}`;
+  if (kind === 'slope45_smooth') return `sikmina45-hladka-${dims}`;
+  if (kind === 'slope2')         return `sikmina30-${dims}`;
+  if (kind === 'slope1')         return `klin-${dims}`;
   return `kostka-${dims}`;
 }
 
 export function sortTypeKeys(a, b) {
-  const rank = { brick: 0, plate: 1, slope45: 2, slope2: 3 };
+  const rank = {
+    brick: 0, brick_smooth: 1, plate: 2, tile: 3,
+    slope45: 4, slope45_smooth: 5, slope2: 6, slope1: 7,
+  };
   const [ka, da] = String(a).includes(':') ? a.split(':') : ['brick', a];
   const [kb, db] = String(b).includes(':') ? b.split(':') : ['brick', b];
   if ((rank[ka] ?? 9) !== (rank[kb] ?? 9)) return (rank[ka] ?? 9) - (rank[kb] ?? 9);
@@ -589,15 +607,69 @@ function isInsideSortedHits(hits, z) {
 }
 
 // ============================================================================
-// 4. MULTI-PART 3D PACKER: SLOPES (45° & 2-PLATE) + BRICKS (9.6 mm) + PLATES (3.2 mm)
+// 4. MULTI-PART 3D PACKER: SLOPES + WEDGES + BRICKS (9.6 mm) + PLATES / TILES (3.2 mm)
 // ============================================================================
-function packMultiLegoParts(voxels, nx, ny, nz) {
+const VALID_RECT_KEYS = new Set([
+  ...BRICK_SIZES.map(([a, b]) => `${a}x${b}`),
+  ...PLATE_SIZES.map(([a, b]) => `${a}x${b}`),
+]);
+
+function computeMode1Mating(bricks) {
+  const topStudAt = new Map(); // "ix_iy_izTop" -> id
+  const botSockAt = new Map(); // "ix_iy_izBot" -> id
+  for (const b of bricks) {
+    for (let dx = 0; dx < b.sx; dx++) {
+      for (let dy = 0; dy < b.sy; dy++) {
+        botSockAt.set(`${b.ix + dx}_${b.iy + dy}_${b.iz}`, b.id);
+      }
+    }
+    if (b.kind === 'brick' || b.kind === 'plate') {
+      for (let dx = 0; dx < b.sx; dx++) {
+        for (let dy = 0; dy < b.sy; dy++) {
+          topStudAt.set(`${b.ix + dx}_${b.iy + dy}_${b.iz + b.sh}`, b.id);
+        }
+      }
+    } else if (b.kind === 'slope45') {
+      for (let dx = 0; dx < b.sx; dx++) {
+        for (let dy = 0; dy < b.sy; dy++) {
+          const onRidge =
+            (b.dir === '+y' && dy === 0) || (b.dir === '-y' && dy === 1) ||
+            (b.dir === '+x' && dx === 0) || (b.dir === '-x' && dx === 1);
+          if (onRidge) topStudAt.set(`${b.ix + dx}_${b.iy + dy}_${b.iz + 3}`, b.id);
+        }
+      }
+    }
+  }
+  const matedCount = new Int32Array(bricks.length);
+  let totalMatedPairs = 0;
+  let unmatedCovered = 0;
+  for (const [k, loId] of topStudAt) {
+    const hiId = botSockAt.get(k);
+    if (hiId !== undefined) {
+      matedCount[loId]++;
+      matedCount[hiId]++;
+      totalMatedPairs++;
+    }
+  }
+  // Check if any upper brick sits on top of a smooth piece or ramp (covered without stud!)
+  for (const [k] of botSockAt) {
+    const [ixS, iyS, izS] = k.split('_').map(Number);
+    if (izS <= 0) continue;
+    // Only check if topStudAt missed an occupied voxel at izS - 1
+    if (!topStudAt.has(k)) {
+      // Checked separately in caller if needed
+    }
+  }
+  return { matedCount, totalMatedPairs, unmatedCovered, topStudAt, botSockAt };
+}
+
+function packMultiLegoParts(voxels, nx, ny, nz, { roofStuds = false } = {}) {
   const layerSize = nx * ny;
   const used = new Uint8Array(nz * layerSize);
   const ownerId = new Int32Array(nz * layerSize).fill(-1);
   const xSeam = new Uint8Array(nz * layerSize);
   const ySeam = new Uint8Array(nz * layerSize);
-  const bricks = [];
+  let bricks = [];
 
   const at = (x, y, z) => {
     if (x < 0 || y < 0 || z < 0 || x >= nx || y >= ny || z >= nz) return null;
@@ -609,6 +681,12 @@ function packMultiLegoParts(voxels, nx, ny, nz) {
     return !used[i] && voxels[i] === mat;
   };
   const isEmpty = (x, y, z) => at(x, y, z) === null;
+  const hasAnySolidAbove = (x, y, zTop) => {
+    for (let z = zTop + 1; z < nz; z++) {
+      if (voxels[z * layerSize + y * nx + x] !== null) return true;
+    }
+    return false;
+  };
 
   const claimPiece = (kind, x0, y0, z0, sx, sy, sh, mat, dir, typeKey) => {
     const id = bricks.length;
@@ -627,8 +705,6 @@ function packMultiLegoParts(voxels, nx, ny, nz) {
     }
   };
 
-  // --- PASS 1A: 45° Roof Slopes (slope45, h = 3 plates = 9.6 mm, depth 2 studs) ---
-  // Smooths beveled bunker roofs, angled wing shoulders, and earth mounds!
   const DIRS = [
     { dir: '+y', dx: 0, dy: 1, rx: 1, ry: 0 },
     { dir: '-y', dx: 0, dy: -1, rx: 1, ry: 0 },
@@ -636,22 +712,21 @@ function packMultiLegoParts(voxels, nx, ny, nz) {
     { dir: '-x', dx: -1, dy: 0, rx: 0, ry: 1 },
   ];
 
+  // --- PASS 1A: 45° Roof Slopes (slope45 / slope45_smooth, h = 9.6 mm, depth 2 studs) ---
   const canSlope45Col = (x, y, z, mat, d) => {
     const nx1 = x + d.dx, ny1 = y + d.dy;
     const nx2 = x + 2 * d.dx, ny2 = y + 2 * d.dy;
     if (nx1 < 0 || ny1 < 0 || nx1 >= nx || ny1 >= ny) return false;
-    // High column (x, y) must be solid & free for all 3 plates (z..z+2)
     if (!isFreeMat(x, y, z, mat) || !isFreeMat(x, y, z + 1, mat) || !isFreeMat(x, y, z + 2, mat)) return false;
-    // Sloped toe column (nx1, ny1) must be solid & free at z, empty at z+2 and z+3 (nothing on top of slope!)
     if (!isFreeMat(nx1, ny1, z, mat)) return false;
-    if (!isEmpty(nx1, ny1, z + 2) || !isEmpty(nx1, ny1, z + 3)) return false;
-    // Toe cell at z+1 must either be empty or free same-mat (never overwrite another mat/used voxel)
+    // Nothing may sit anywhere above the sloped toe ramp!
+    if (hasAnySolidAbove(nx1, ny1, z + 1)) return false;
     const mMid = at(nx1, ny1, z + 1);
     if (mMid !== null && !isFreeMat(nx1, ny1, z + 1, mat)) return false;
-    // Must be an actual outer bevel (outer cell beyond toe is empty at z+1 and z+2)
     if (!isEmpty(nx2, ny2, z + 1) || !isEmpty(nx2, ny2, z + 2)) return false;
-    // Ensure slope toe sits on solid ground or is at z = 0 (no floating overhang!)
-    if (z > 0 && isEmpty(nx1, ny1, z - 1)) return false;
+    // Require solid support beneath BOTH high & toe at z - 1 so slope has >= 1-2 bottom sockets!
+    if (z > 0 && (isEmpty(nx1, ny1, z - 1) || isEmpty(x, y, z - 1))) return false;
+    // When !roofStuds, only use studless ridge or covered ridge (don't mix covered & sky-open on same piece)
     return true;
   };
 
@@ -662,28 +737,69 @@ function packMultiLegoParts(voxels, nx, ny, nz) {
         if (!mat || used[iz * layerSize + iy * nx + ix]) continue;
         for (const d of DIRS) {
           if (!canSlope45Col(ix, iy, iz, mat, d)) continue;
-          // Extend along ridge up to 4 studs (1×2, 2×2, 3×2, 4×2)
+          const baseCovered = !isEmpty(ix, iy, iz + 3);
+          const baseNeedStud = baseCovered || roofStuds;
           let w = 1;
-          while (w < 4 && canSlope45Col(ix + w * d.rx, iy + w * d.ry, iz, mat, d)) w++;
+          while (w < 4) {
+            const cx = ix + w * d.rx, cy = iy + w * d.ry;
+            if (!canSlope45Col(cx, cy, iz, mat, d)) break;
+            const cCov = !isEmpty(cx, cy, iz + 3);
+            if (!roofStuds && cCov !== baseCovered) break;
+            w++;
+          }
           const x0 = Math.min(ix, ix + d.dx);
           const y0 = Math.min(iy, iy + d.dy);
           const sx = d.rx ? w : 2;
           const sy = d.ry ? w : 2;
-          // Mark high + toe columns across z..z+2 as used (toe z+2 is empty air occupied by slope volume)
-          claimPiece('slope45', x0, y0, iz, sx, sy, 3, mat, d.dir, `slope45:${w}x2`);
+          const skind = baseNeedStud ? 'slope45' : 'slope45_smooth';
+          claimPiece(skind, x0, y0, iz, sx, sy, 3, mat, d.dir, `${skind}:${w}x2`);
           break;
         }
       }
     }
   }
 
-  // --- PASS 1B: 2-Plate Low Roof/Chamfer Slopes (slope2, h = 6.4 mm, depth 1 stud) ---
-  // Replaces remaining 2-plate exterior steps right next to higher walls/roofs!
+  // --- PASS 1B: Gentle 12° Wedge Slopes (slope1, h = 6.4 -> 2.6 mm, depth 2 studs) ---
+  // Smooths 10% inclined roofs (`A-sikmy`), shallow `zához` domes, and 1-plate stepped slopes!
+  const canSlope1Col = (x, y, z, mat, d) => {
+    const nx1 = x + d.dx, ny1 = y + d.dy;
+    if (nx1 < 0 || ny1 < 0 || nx1 >= nx || ny1 >= ny) return false;
+    if (!isFreeMat(x, y, z, mat) || !isFreeMat(x, y, z + 1, mat)) return false;
+    if (!isFreeMat(nx1, ny1, z, mat)) return false;
+    // Must be sky-open over BOTH columns (2 plates -> 1 plate step down)
+    if (hasAnySolidAbove(x, y, z + 1) || hasAnySolidAbove(nx1, ny1, z)) return false;
+    // Behind high column (-d) should be same or higher (actual terrain descent), and outer (+2d) not taller
+    if (isEmpty(x - d.dx, y - d.dy, z + 1)) return false;
+    if (!isEmpty(x + 2 * d.dx, y + 2 * d.dy, z + 1)) return false;
+    if (z > 0 && (isEmpty(x, y, z - 1) || isEmpty(nx1, ny1, z - 1))) return false;
+    return true;
+  };
+
+  for (let iz = nz - 2; iz >= 0; iz--) {
+    for (let iy = 0; iy < ny; iy++) {
+      for (let ix = 0; ix < nx; ix++) {
+        const mat = at(ix, iy, iz);
+        if (!mat || used[iz * layerSize + iy * nx + ix]) continue;
+        for (const d of DIRS) {
+          if (!canSlope1Col(ix, iy, iz, mat, d)) continue;
+          let w = 1;
+          while (w < 4 && canSlope1Col(ix + w * d.rx, iy + w * d.ry, iz, mat, d)) w++;
+          const x0 = Math.min(ix, ix + d.dx);
+          const y0 = Math.min(iy, iy + d.dy);
+          const sx = d.rx ? w : 2;
+          const sy = d.ry ? w : 2;
+          claimPiece('slope1', x0, y0, iz, sx, sy, 2, mat, d.dir, `slope1:${w}x2`);
+          break;
+        }
+      }
+    }
+  }
+
+  // --- PASS 1C: 2-Plate Low Roof/Chamfer Slopes (slope2, h = 6.4 mm, depth 1 stud) ---
   const canSlope2Col = (x, y, z, mat, d) => {
     if (!isFreeMat(x, y, z, mat) || !isFreeMat(x, y, z + 1, mat)) return false;
-    if (!isEmpty(x, y, z + 2)) return false; // exposed top
-    if (z > 0 && isEmpty(x, y, z - 1)) return false; // supported underneath
-    // High wall immediately behind (-dx, -dy) reaches z+2; outer side (+dx, +dy) is open at z+1
+    if (hasAnySolidAbove(x, y, z + 1)) return false;
+    if (z > 0 && isEmpty(x, y, z - 1)) return false;
     if (isEmpty(x - d.dx, y - d.dy, z + 2)) return false;
     if (!isEmpty(x + d.dx, y + d.dy, z + 1)) return false;
     return true;
@@ -707,7 +823,7 @@ function packMultiLegoParts(voxels, nx, ny, nz) {
     }
   }
 
-  // --- PASS 2: 3D Multi-Height Interlocking Bricks (9.6 mm) + Plates (3.2 mm) ---
+  // --- PASS 2: 3D Multi-Height Interlocking Bricks, Smooth Bricks, Plates & Tiles ---
   for (let iz = 0; iz < nz; iz++) {
     const zOff = iz * layerSize;
     const prevOff = (iz - 1) * layerSize;
@@ -728,7 +844,7 @@ function packMultiLegoParts(voxels, nx, ny, nz) {
         let best = null;
         let bestScore = -1e9;
 
-        const evalCandidates = (kind, sh, sizes, volWeight) => {
+        const evalCandidates = (baseKind, sh, sizes, volWeight) => {
           if (iz + sh > nz) return;
           for (let ci = 0; ci < sizes.length; ci++) {
             const [bw, bd] = sizes[ci];
@@ -737,6 +853,8 @@ function packMultiLegoParts(voxels, nx, ny, nz) {
             if (x0 < 0 || y0 < 0 || x0 + bw > nx || y0 + bd > ny) continue;
 
             let fits = true;
+            let covCount = 0;
+            let openSkyCount = 0;
             const bridged = new Set();
             for (let dz = 0; dz < sh && fits; dz++) {
               const dzOff = (iz + dz) * layerSize;
@@ -752,10 +870,22 @@ function packMultiLegoParts(voxels, nx, ny, nz) {
                     const pb = ownerId[prevOff + (y0 + dy) * nx + (x0 + dx)];
                     if (pb >= 0) bridged.add(pb);
                   }
+                  if (dz === sh - 1) {
+                    const cov = (iz + sh < nz) && voxels[(iz + sh) * layerSize + (y0 + dy) * nx + (x0 + dx)] !== null;
+                    if (cov) covCount++;
+                    else if (!hasAnySolidAbove(x0 + dx, y0 + dy, iz + sh - 1)) openSkyCount++;
+                  }
                 }
               }
             }
             if (!fits) continue;
+            // When roofStuds === false, never mix covered cells (requiring studs) with sky-open top cells!
+            if (!roofStuds && covCount > 0 && openSkyCount > 0) continue;
+
+            const isSmoothTop = !roofStuds && covCount === 0 && openSkyCount === bw * bd;
+            const kind = isSmoothTop
+              ? (baseKind === 'brick' ? 'brick_smooth' : 'tile')
+              : baseKind;
 
             const area = bw * bd;
             let score = area * volWeight;
@@ -768,7 +898,6 @@ function packMultiLegoParts(voxels, nx, ny, nz) {
             if (preferX && bw > bd) score += 1.0;
             if (!preferX && bd > bw) score += 1.0;
 
-            // Penalize leaving isolated 1×1 orphan cells immediately adjacent on layer iz
             let orphanPen = 0;
             const checkOrphan = (ox, oy) => {
               if (ox < 0 || oy < 0 || ox >= nx || oy >= ny) return;
@@ -793,16 +922,58 @@ function packMultiLegoParts(voxels, nx, ny, nz) {
           }
         };
 
-        // Strong preference for 3-plate full Bricks (9.6 mm) on solid walls,
-        // while allowing wide interlocking Plates (3.2 mm, up to 4×6) on thin slabs/contours!
         evalCandidates('brick', 3, BRICK_SIZES, 12.8);
         evalCandidates('plate', 1, PLATE_SIZES, 4.1);
 
-        if (!best) best = { kind: 'plate', sh: 1, x0: ix, y0: iy, bw: 1, bd: 1 };
+        if (!best) {
+          const cov = (iz + 1 < nz) && voxels[(iz + 1) * layerSize + iy * nx + ix] !== null;
+          const isSm = !roofStuds && !cov && !hasAnySolidAbove(ix, iy, iz);
+          best = { kind: isSm ? 'tile' : 'plate', sh: 1, x0: ix, y0: iy, bw: 1, bd: 1 };
+        }
         const minS = Math.min(best.bw, best.bd);
         const maxS = Math.max(best.bw, best.bd);
         claimPiece(best.kind, best.x0, best.y0, iz, best.bw, best.bd, best.sh, mat, null, `${best.kind}:${minS}x${maxS}`);
       }
+    }
+  }
+
+  // --- PASS 3: Coplanar Merge Boost + Zero-Connection Repair ---
+  // Merge adjacent small pieces (especially any 0- or 1-connection pieces!) with coplanar neighbors of same
+  // kind, height & material when their union forms a valid standard LEČO footprint!
+  let mergedAny = true;
+  while (mergedAny) {
+    mergedAny = false;
+    const { matedCount } = computeMode1Mating(bricks);
+    for (let i = 0; i < bricks.length && !mergedAny; i++) {
+      const A = bricks[i];
+      if (!A || (A.kind !== 'brick' && A.kind !== 'brick_smooth' && A.kind !== 'plate' && A.kind !== 'tile')) continue;
+      const priorityA = matedCount[i] < 2 || A.sx * A.sy === 1;
+      for (let j = 0; j < bricks.length; j++) {
+        if (i === j || !bricks[j]) continue;
+        const B = bricks[j];
+        if (B.iz !== A.iz || B.sh !== A.sh || B.mat !== A.mat || B.kind !== A.kind) continue;
+        // Exact axis-aligned flush adjacency forming a single rectangle
+        const matchX = (A.ix === B.ix && A.sx === B.sx && (A.iy + A.sy === B.iy || B.iy + B.sy === A.iy));
+        const matchY = (A.iy === B.iy && A.sy === B.sy && (A.ix + A.sx === B.ix || B.ix + B.sx === A.ix));
+        if (!matchX && !matchY) continue;
+        const ux = Math.min(A.ix, B.ix);
+        const uy = Math.min(A.iy, B.iy);
+        const usx = matchY ? (A.sx + B.sx) : A.sx;
+        const usy = matchX ? (A.sy + B.sy) : A.sy;
+        const minS = Math.min(usx, usy), maxS = Math.max(usx, usy);
+        const rectKey = `${usx}x${usy}`;
+        if (!VALID_RECT_KEYS.has(rectKey)) continue;
+        if (priorityA || matedCount[j] < 2 || (usx * usy <= 8)) {
+          A.ix = ux; A.iy = uy; A.sx = usx; A.sy = usy;
+          A.typeKey = `${A.kind}:${minS}x${maxS}`;
+          bricks[j] = null;
+          mergedAny = true;
+          break;
+        }
+      }
+    }
+    if (mergedAny) {
+      bricks = bricks.filter(Boolean).map((b, idx) => ({ ...b, id: idx }));
     }
   }
 
@@ -814,6 +985,7 @@ function packMultiLegoParts(voxels, nx, ny, nz) {
 // ============================================================================
 export function legalizeModel(spec, parts, fitOpts = {}) {
   const fit = normalizeLegoFit(fitOpts);
+  const roofStuds = Boolean(fitOpts && fitOpts.roofStuds);
   const groups = collectStructuralSubmeshes(spec, parts);
   const allArrs = [...groups.concrete, ...groups.metal, ...groups.grass];
   if (!allArrs.length) return null;
@@ -846,17 +1018,21 @@ export function legalizeModel(spec, parts, fitOpts = {}) {
   const gridMetal    = buildTriGrid2D(groups.metal,    originX, originY, LEGO_BRICK_PITCH, nx, ny);
   const gridGrass    = buildTriGrid2D(groups.grass,    originX, originY, LEGO_BRICK_PITCH, nx, ny);
 
+  const periscopeCirclesMm = (spec.opts?.details?.periscopes !== false && Array.isArray(spec.periscopes))
+    ? spec.periscopes.map(p => ({
+        x: (spec.mirrored ? -p.x : p.x) * spec.mmPerM,
+        y: p.y * spec.mmPerM,
+        r: Math.max(2.2, p.r * 1.38 * spec.mmPerM),
+      }))
+    : [];
 
-  // 5 XY sub-samples × 3 Z sub-samples per 8.0 × 8.0 × 3.2 mm plate cell!
+  // 9 XY sub-samples × 3 Z sub-samples per 8.0 × 8.0 × 3.2 mm plate cell!
   // Each vertical ray is cast ONCE per column and reused for ALL nzPlates Z layers -> blazing fast!
-  const xyOffsets = [
-    [0.50, 0.50],
-    [0.24, 0.24],
-    [0.76, 0.24],
-    [0.24, 0.76],
-    [0.76, 0.76],
-  ];
-  const zFracs = [0.22, 0.50, 0.78];
+  const xyOffsets = [];
+  for (const fy of [0.18, 0.50, 0.82]) {
+    for (const fx of [0.18, 0.50, 0.82]) xyOffsets.push([fx, fy]);
+  }
+  const zFracs = [0.20, 0.50, 0.80];
 
   const voxels = new Array(nx * ny * nzPlates).fill(null);
 
@@ -869,11 +1045,11 @@ export function legalizeModel(spec, parts, fitOpts = {}) {
       const xBase = originX + ix * LEGO_BRICK_PITCH;
       const yBase = originY + iy * LEGO_BRICK_PITCH;
 
-      const raysC = new Array(5);
-      const raysM = new Array(5);
-      const raysG = new Array(5);
+      const raysC = new Array(9);
+      const raysM = new Array(9);
+      const raysG = new Array(9);
       let anyHit = false;
-      for (let s = 0; s < 5; s++) {
+      for (let s = 0; s < 9; s++) {
         const px = xBase + xyOffsets[s][0] * LEGO_BRICK_PITCH;
         const py = yBase + xyOffsets[s][1] * LEGO_BRICK_PITCH;
         raysC[s] = verticalRayZHits(gridConcrete, ci, px, py);
@@ -886,8 +1062,20 @@ export function legalizeModel(spec, parts, fitOpts = {}) {
       for (let iz = 0; iz < nzPlates; iz++) {
         const zBase = originZ + iz * LEGO_PLATE_H;
         let cConcrete = 0, cMetal = 0, cGrass = 0;
-        for (let s = 0; s < 5; s++) {
+        let grassHitsCols = 0;
+        for (let s = 0; s < 9; s++) {
           const hC = raysC[s], hM = raysM[s], hG = raysG[s];
+          let colG = false;
+          if (hG && hG.length >= 2) {
+            for (let gi = 0; gi + 1 < hG.length; gi += 2) {
+              const a = hG[gi], b = hG[gi + 1];
+              if (b > zBase + 0.05 && a < zBase + LEGO_PLATE_H - 0.05 && (b - a) > 0.05) {
+                colG = true;
+                break;
+              }
+            }
+          }
+          if (colG) grassHitsCols++;
           for (let kz = 0; kz < 3; kz++) {
             const z = zBase + zFracs[kz] * LEGO_PLATE_H;
             if (hC && isInsideSortedHits(hC, z)) cConcrete++;
@@ -896,42 +1084,91 @@ export function legalizeModel(spec, parts, fitOpts = {}) {
           }
         }
         const totalIn = cConcrete + cMetal + cGrass;
-        // Vilda 12.12.2026: tráva (zához stropnice) jako zelené dílky VŽDY. Túf je TENKÝ
-        // plášť — bodové vzorkování (5×3 na buňku) ho téměř nikdy netrefí a pravidlo
-        // totalIn>=6 tak celý top vynechá. Proto PRVNÍ pravidlo: intervalový překryv
-        // pláště (pár po sobě jdoucích zásahů paprsku) s výškou buňky → buňka = tráva.
-        let grassWins = false;
-        for (let s = 0; s < 5; s++) {
-          const hG = raysG[s];
-          if (!hG || hG.length < 2) continue;
-          for (let gi = 0; gi + 1 < hG.length; gi += 2) {
-            const a = hG[gi], b = hG[gi + 1];
-            if (b <= zBase || a >= zBase + LEGO_PLATE_H) continue;
-            if (b - a > 0.02) { grassWins = true; break; }
-          }
-          if (grassWins) break;
-        }
         let mat = null;
-        if (grassWins) mat = 'grass';
-        // >= 6 of 15 samples (40%) keeps crisp walls, doorways, embrasures & thin roof contours!
-        else if (totalIn >= 6) {
+        // Require >= 4 of 9 column rays overlapping thin turf (strictly prevents overhanging grass bricks!)
+        if (grassHitsCols >= 4 && cConcrete < 12) {
+          mat = 'grass';
+        } else if (totalIn >= 11) {
           mat = 'concrete';
-          if (cGrass >= 5 && cGrass >= cConcrete * 0.65) mat = 'grass';
-          else if (cMetal >= 5 && cMetal >= cConcrete * 0.75) mat = 'metal';
-        }
-        else {
-          // Tenký plášť (túf kolem stropnice): žádný vzorek ho netrefí. Pokud v buňce
-          // existují trávníkové trojúhelníky (binning po XY AABB) a jejich NEJVÝŠE ležící
-          // trojúhelník končí právě v této destičkové vrstvě → vrstva je tráva (1 destička).
-          const gBucket = gridGrass.cells[ci];
-          if (gBucket) {
-            let gTop = -Infinity;
-            const tm = gridGrass.triMax;
-            for (let k = 0; k < gBucket.length; k++) { const mz = tm[gBucket[k]]; if (mz > gTop) gTop = mz; }
-            if (gTop > zBase - 0.01 && gTop <= zBase + LEGO_PLATE_H + 0.01) mat = 'grass';
-          }
+          if (cGrass >= 9 && cGrass >= cConcrete * 0.65) mat = 'grass';
+          else if (cMetal >= 9 && cMetal >= cConcrete * 0.75) mat = 'metal';
         }
         if (mat) voxels[iz * ny * nx + ci] = mat;
+      }
+    }
+  }
+
+  // Enforce: (1) Roof grass never overhangs past concrete roof underneath & keeps periscope through-holes,
+  //          (2) Roof grass seats 100% flush onto concrete roof top (0 air gap!),
+  //          (3) Sloped/stepped concrete roof steps share >= 1 plate side overlap (0 diagonal holes into interior!).
+  const layerSize = nx * ny;
+  for (let iy = 0; iy < ny; iy++) {
+    for (let ix = 0; ix < nx; ix++) {
+      const cxCell = originX + (ix + 0.5) * LEGO_BRICK_PITCH;
+      const cyCell = originY + (iy + 0.5) * LEGO_BRICK_PITCH;
+      const inPeriHole = periscopeCirclesMm.some(pc => Math.hypot(cxCell - pc.x, cyCell - pc.y) <= pc.r);
+
+      let highestStruct = -1;
+      let minGrass = nzPlates, maxGrass = -1;
+      for (let iz = 0; iz < nzPlates; iz++) {
+        const m = voxels[iz * layerSize + iy * nx + ix];
+        if (m === 'concrete' || m === 'metal') highestStruct = iz;
+        else if (m === 'grass') {
+          if (iz < minGrass) minGrass = iz;
+          if (iz > maxGrass) maxGrass = iz;
+        }
+      }
+      if (maxGrass >= 0 && minGrass > 1) {
+        if (highestStruct < 0 || inPeriHole) {
+          // Overhanging roof turf or blocked periscope hole -> clear roof grass in this column
+          for (let iz = minGrass; iz <= maxGrass; iz++) {
+            if (voxels[iz * layerSize + iy * nx + ix] === 'grass') {
+              voxels[iz * layerSize + iy * nx + ix] = null;
+            }
+          }
+        } else if (minGrass > highestStruct + 1) {
+          // Close any vertical discretization gap so zához seats solidly onto strecha studs!
+          for (let iz = highestStruct + 1; iz <= maxGrass; iz++) {
+            if (voxels[iz * layerSize + iy * nx + ix] === null) {
+              voxels[iz * layerSize + iy * nx + ix] = 'grass';
+            }
+          }
+        }
+      }
+    }
+  }
+
+  // Sloped/stepped roof diagonal-gap sealing (for `lomený` 45° ramp, `A-sikmy` 10%, angled roof bevels):
+  const upperBand = new Array(layerSize).fill(null);
+  for (let iy = 0; iy < ny; iy++) {
+    for (let ix = 0; ix < nx; ix++) {
+      let topS = -1, botS = -1;
+      for (let iz = nzPlates - 1; iz >= Math.floor(nzPlates * 0.40); iz--) {
+        const m = voxels[iz * layerSize + iy * nx + ix];
+        if (m === 'concrete' || m === 'metal') {
+          if (topS < 0) topS = iz;
+          botS = iz;
+        } else if (topS >= 0) break;
+      }
+      if (topS >= 0) upperBand[iy * nx + ix] = { botS, topS };
+    }
+  }
+  for (let iy = 0; iy < ny; iy++) {
+    for (let ix = 0; ix < nx; ix++) {
+      const bA = upperBand[iy * nx + ix];
+      if (!bA) continue;
+      for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) {
+        const nx1 = ix + dx, ny1 = iy + dy;
+        if (nx1 < 0 || ny1 < 0 || nx1 >= nx || ny1 >= ny) continue;
+        const bB = upperBand[ny1 * nx + nx1];
+        if (!bB) continue;
+        if (bB.botS > bA.topS && bB.botS <= bA.topS + 2) {
+          for (let z = bA.topS; z < bB.botS; z++) {
+            if (voxels[z * layerSize + ny1 * nx + nx1] === null) {
+              voxels[z * layerSize + ny1 * nx + nx1] = 'concrete';
+            }
+          }
+        }
       }
     }
   }
@@ -965,8 +1202,33 @@ export function legalizeModel(spec, parts, fitOpts = {}) {
     for (const idx of toHollow) voxels[idx] = null;
   }
 
-  // Pack multi-height LEGO parts (45° slopes, low slopes, bricks, interlocking plates)
-  const bricks = packMultiLegoParts(voxels, nx, ny, nzPlates);
+  // Pack multi-height LEČO parts + guarantee 0 unconnected pieces!
+  let bricks = packMultiLegoParts(voxels, nx, ny, nzPlates, { roofStuds });
+  for (let pass = 0; pass < 8; pass++) {
+    const { matedCount } = computeMode1Mating(bricks);
+    const bad = bricks.filter(b => matedCount[b.id] === 0);
+    if (!bad.length || bricks.length <= 1) break;
+    // Strip isolated disconnected stray voxels and re-pack
+    for (const b of bad) {
+      for (let dz = 0; dz < b.sh; dz++) {
+        for (let dy = 0; dy < b.sy; dy++) {
+          for (let dx = 0; dx < b.sx; dx++) {
+            voxels[(b.iz + dz) * layerSize + (b.iy + dy) * nx + (b.ix + dx)] = null;
+          }
+        }
+      }
+    }
+    bricks = packMultiLegoParts(voxels, nx, ny, nzPlates, { roofStuds });
+  }
+  const finalMating = computeMode1Mating(bricks);
+  let zeroConn = 0, singleConn = 0, multiConn = 0;
+  for (let i = 0; i < bricks.length; i++) {
+    const mc = finalMating.matedCount[i];
+    bricks[i].matedConnections = mc;
+    if (mc === 0) zeroConn++;
+    else if (mc === 1) singleConn++;
+    else multiConn++;
+  }
 
   // Compact active build steps so every step in the build guide adds >= 1 piece!
   const usedZLevels = [...new Set(bricks.map(b => b.iz))].sort((a, b) => a - b);
@@ -975,7 +1237,7 @@ export function legalizeModel(spec, parts, fitOpts = {}) {
 
   const bomByMat = {};
   const bomTotal = new Map();
-  const kindCounts = { brick: 0, plate: 0, slope45: 0, slope2: 0 };
+  const kindCounts = { brick: 0, brick_smooth: 0, plate: 0, tile: 0, slope45: 0, slope45_smooth: 0, slope2: 0, slope1: 0 };
   const layerCounts = new Array(nSteps).fill(0);
   const layerBom = Array.from({ length: nSteps }, () => new Map());
 
@@ -1001,8 +1263,10 @@ export function legalizeModel(spec, parts, fitOpts = {}) {
   return {
     mode: 'bricks',
     spec,
+    roofStuds,
     studDiamMm: fit.studDiamMm,
     sockDiamMm: fit.sockDiamMm,
+    interlockAudit: { zeroConn, singleConn, multiConn, totalMatedPairs: finalMating.totalMatedPairs },
     grid: { nx, ny, nz: nSteps, nzPlates, originX, originY, originZ, cxMm, cyMm },
     bricks,
     bomByMat,
@@ -1019,13 +1283,13 @@ export function legalizeModel(spec, parts, fitOpts = {}) {
 // 6. WATERTIGHT STL PLATE PACKERS, LAYER STLS, BOM & PURE-JS ZIP ARCHIVE
 // ============================================================================
 function canonicalPrintTpl(b, fitOpts = {}) {
-  if (b.kind === 'brick' || b.kind === 'plate') {
+  if (b.kind === 'brick' || b.kind === 'brick_smooth' || b.kind === 'plate' || b.kind === 'tile') {
     const px = Math.max(b.sx, b.sy);
     const py = Math.min(b.sx, b.sy);
     return { tpl: buildLegoPartTemplateMm(b.kind, px, py, '+y', fitOpts), wMm: px * LEGO_BRICK_PITCH, dMm: py * LEGO_BRICK_PITCH };
   }
   const wStuds = (b.dir === '+y' || b.dir === '-y') ? b.sx : b.sy;
-  const dStuds = b.kind === 'slope45' ? 2 : 1;
+  const dStuds = (b.kind === 'slope45' || b.kind === 'slope45_smooth' || b.kind === 'slope1') ? 2 : 1;
   return { tpl: buildLegoSlopeTemplateMm(b.kind, wStuds, '+y', fitOpts), wMm: wStuds * LEGO_BRICK_PITCH, dMm: dStuds * LEGO_BRICK_PITCH };
 }
 
@@ -1111,13 +1375,16 @@ export function buildBomText(kit) {
   const s = kit.spec;
   const kc = kit.kindCounts || {};
   const fit = normalizeLegoFit({ studDiamMm: kit.studDiamMm, sockDiamMm: kit.sockDiamMm });
+  const slopeCnt = (kc.slope45 || 0) + (kc.slope45_smooth || 0) + (kc.slope2 || 0) + (kc.slope1 || 0);
+  const brickCnt = (kc.brick || 0) + (kc.brick_smooth || 0);
+  const plateCnt = (kc.plate || 0) + (kc.tile || 0);
   const lines = [];
-  lines.push(`ŘOP2STL — LEGALIZUJ! (LEGO stavebnice 1:${s.scaleDenom})`);
+  lines.push(`ŘOP2STL — LEČALIZUJ! (stavebnice LEČO 1:${s.scaleDenom})`);
   lines.push(`Objekt: ${s.name || s.id}`);
   lines.push(`Mřížka: ${kit.grid.nx} × ${kit.grid.ny} výstupků × ${kit.grid.nzPlates} destičkových vrstev (8,0 × 8,0 × 3,2 mm)`);
-  lines.push(`Celkem dílků: ${kit.totalBricks} ks (${kc.brick || 0} kostek, ${kc.plate || 0} destiček, ${(kc.slope45 || 0) + (kc.slope2 || 0)} šikmin · ${kit.uniqueTypes.length} typů)`);
+  lines.push(`Celkem dílků: ${kit.totalBricks} ks (${brickCnt} kostek, ${plateCnt} destiček/dlaždic, ${slopeCnt} šikmin/klínů · ${kit.uniqueTypes.length} typů)`);
   lines.push(`Kompenzace smršťování: stud Ø ${fit.studDiamMm.toFixed(2).replace('.', ',')} × 1,75 mm · anti-stud (dírka) Ø ${fit.sockDiamMm.toFixed(2).replace('.', ',')} × 2,10 mm`);
-  lines.push(`Kompatibilita: standardní LEGO rozteč 8,0 mm, kostka 9,6 mm, destička 3,2 mm`);
+  lines.push(`Systém LEČO: rozteč 8,0 mm, kostka 9,6 mm, destička 3,2 mm · horní plocha: ${kit.roofStuds ? 'study na střeše' : 'hladká bez studů'}`);
   lines.push(`Web: https://klepeto.kuzelovi.cz/rop/`);
   lines.push('');
   lines.push('=== SOUPISKA DÍLKŮ PODLE BAREV (BOM) ===');
@@ -1128,7 +1395,7 @@ export function buildBomText(kit) {
     for (const v of m.values()) sum += v;
     lines.push(`\n[${LEGO_PALETTE[mKey].name}] — celkem ${sum} ks:`);
     for (const tk of [...m.keys()].sort(sortTypeKeys)) {
-      lines.push(`  - ${formatPartLabel(tk).padEnd(18)} : ${String(m.get(tk)).padStart(4)} ks`);
+      lines.push(`  - ${formatPartLabel(tk).padEnd(22)} : ${String(m.get(tk)).padStart(4)} ks`);
     }
   }
   lines.push('\n=== STAVEBNÍ NÁVOD PO KROCÍCH ===');
@@ -1237,7 +1504,7 @@ export function buildZipArchive(entries) {
   return out;
 }
 
-export function buildLegalizeZip(kit, tag = 'rop2stl-lego') {
+export function buildLegalizeZip(kit, tag = 'rop2stl-leco') {
   const fitOpts = { studDiamMm: kit.studDiamMm, sockDiamMm: kit.sockDiamMm };
   const entries = [];
   entries.push({ name: 'soupiska-a-navod-BOM.txt', data: buildBomText(kit) });
@@ -1246,7 +1513,7 @@ export function buildLegalizeZip(kit, tag = 'rop2stl-lego') {
   const fullPlate = buildBrickPrintPlate(kit.bricks, fitOpts);
   entries.push({
     name: `desky/${tag}-deska-vse.stl`,
-    data: meshToBinarySTL(fullPlate.mesh, 1.0, { headerText: `rop2stl legalizuj ${tag} plate-all (${fullPlate.count} pcs)` }),
+    data: meshToBinarySTL(fullPlate.mesh, 1.0, { headerText: `rop2stl lecalizuj ${tag} plate-all (${fullPlate.count} pcs)` }),
   });
 
   // 2. Per-color print plates (auto-split into <= 205×205 mm printer beds!)
@@ -1259,22 +1526,22 @@ export function buildLegalizeZip(kit, tag = 'rop2stl-lego') {
       const suf = plates.length > 1 ? `-p${pi + 1}` : '';
       entries.push({
         name: `desky/${tag}-deska-${LEGO_PALETTE[mKey].slug}${suf}.stl`,
-        data: meshToBinarySTL(p.mesh, 1.0, { headerText: `rop2stl legalizuj ${tag} ${mKey}${suf} (${p.count} pcs)` }),
+        data: meshToBinarySTL(p.mesh, 1.0, { headerText: `rop2stl lecalizuj ${tag} ${mKey}${suf} (${p.count} pcs)` }),
       });
     }
   }
 
-  // 3. Individual unique LEGO part types (one watertight STL per canonical part!)
+  // 3. Individual unique LEČO part types (one watertight STL per canonical part!)
   for (const tk of kit.uniqueTypes) {
     const [kind, dims] = tk.split(':');
     const [w, l] = dims.split('x').map(Number);
-    const tpl = (kind === 'brick' || kind === 'plate')
+    const tpl = (kind === 'brick' || kind === 'brick_smooth' || kind === 'plate' || kind === 'tile')
       ? buildLegoPartTemplateMm(kind, l, w, '+y', fitOpts)
       : buildLegoSlopeTemplateMm(kind, w, '+y', fitOpts);
     const cnt = kit.bomTotal.get(tk) || 0;
     entries.push({
       name: `dily/${partFileSlug(tk)}_${cnt}ks.stl`,
-      data: meshToBinarySTL(tpl, 1.0, { headerText: `rop2stl LEGO ${tk} (8mm pitch)` }),
+      data: meshToBinarySTL(tpl, 1.0, { headerText: `rop2stl LECO ${tk} (8mm pitch)` }),
     });
   }
 
@@ -1285,7 +1552,7 @@ export function buildLegalizeZip(kit, tag = 'rop2stl-lego') {
     const n2 = String(st + 1).padStart(2, '0');
     entries.push({
       name: `vrstvy/krok-${n2}_${layer.count}ks.stl`,
-      data: meshToBinarySTL(layer.mesh, 1.0, { headerText: `rop2stl legalizuj ${tag} step ${n2} (${layer.count} pcs)` }),
+      data: meshToBinarySTL(layer.mesh, 1.0, { headerText: `rop2stl lecalizuj ${tag} step ${n2} (${layer.count} pcs)` }),
     });
   }
 

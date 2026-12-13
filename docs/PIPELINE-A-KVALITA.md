@@ -1,13 +1,13 @@
 # Pipeline, architektura a kvalita ŘOP2STL
 
-Jak z jediného parametrického zdroje (SSOT) vznikají 100 % vodotěsné 3D modely (STL), LEGO stavebnice a ZIP archivy (*Legalizuj!*), živé CAD výkresy (SVG), jak probíhá 6 automatických QA sad a bezpečné nasazení na https://klepeto.kuzelovi.cz/rop/.
+Jak z jediného parametrického zdroje (SSOT) vznikají 100 % vodotěsné 3D modely (STL), stavebnice LEČO a ZIP archivy (*Lečalizuj!*), živé CAD výkresy (SVG), jak probíhá 7 automatických QA sad a bezpečné nasazení na https://klepeto.kuzelovi.cz/rop/.
 
 ## Architektura (čistě klientské ES6 moduly)
 
 ```text
 SSOT motory (web/js/geometry/lo37-a.js + web/js/engines/lo37-{b,c,d,e,atyp}.js, lo36.js, to-{srub,tvrz,konkretni}.js)
         │
-        ├──▶ web/js/geometry/polygon-ops.js       (earcut s děrami, MeshBuilder, verifyManifold, LEGO podlahy/spoje)
+        ├──▶ web/js/geometry/polygon-ops.js       (earcut s děrami, MeshBuilder, verifyManifold, LEČO podlahy/spoje)
         ├──▶ web/js/geometry/font-arial-black.js  (vektorové glyphy Arial Black, 103 znaků vč. české diakritiky)
         ├──▶ web/js/geometry/bottom-stamp.js      (3řádkové spodní negativní razítko 0,50 mm: KLEPETO / typ / URL)
         ├──▶ web/js/mesh/lo-shared.js             (sdílené střechy, otvory pro periskopy, panty dveří, šachty zvonů, osádka)
@@ -17,11 +17,11 @@ SSOT motory (web/js/geometry/lo37-a.js + web/js/engines/lo37-{b,c,d,e,atyp}.js, 
         │        │
         │        ├──▶ Three.js r187 3D scéna (web/js/app-object.js)
         │        ├──▶ web/js/mesh/stl-exporter.js    (binární STL na Z=0, volitelné otočení stropnice)
-        │        ├──▶ web/js/mesh/legalize.js        (Legalizuj! Režim 1: kostky, destičky, šikminy + ZIP)
-        │        └──▶ web/js/mesh/legalize-slice.js  (Legalizuj! Režim 2: přesný řezač s garantovanými LEGO spoji + ZIP)
+        │        ├──▶ web/js/mesh/legalize.js        (Lečalizuj! Režim 1: kostky, destičky, klíny/šikminy + ZIP)
+        │        └──▶ web/js/mesh/legalize-slice.js  (Lečalizuj! Režim 2: přesný řezač s garantovanými LEČO spoji + ZIP)
         │
         ├──▶ Živé CAD SVG výkresy (svg-a180.js + render*SVG v engines/*.js)
-        └──▶ 6 automatických QA sad (tools/qa-*.mjs)
+        └──▶ 7 automatických QA sad (tools/qa-*.mjs)
 ```
 
 Díky čistě klientskému provedení (bez serverového OpenSCADu či Node.js) běží celý generátor na běžném sdíleném **PHP 4.3.8** webhostingu i lokálně bez kompilace.
@@ -34,30 +34,32 @@ Díky čistě klientskému provedení (bez serverového OpenSCADu či Node.js) b
 | `tools/qa-a180.mjs` | QA rodiny A-180 (vodotěsnost N/Z, ray-casty `R1–R7` vč. periskopových otvorů v trávě a 0,50 mm razítka, kolize 7členné osádky, násep, SVG) | `node tools/qa-a180.mjs` |
 | `tools/qa-lo-all.mjs` | QA všech typů LO (`A-120..220`, lomené `ll/lp`, `B`, `C`, `D`, `E`, `LO vz. 36`, `Atypy` vč. `LI/27/A-140Z`), osy hlavní ve střílnách, tráva+periskopy | `node tools/qa-lo-all.mjs` |
 | `tools/qa-to-srub.mjs` | QA těžkých objektů TO (pěchotní sruby `I–III`, tvrze, konkrétní objekty, odnímatelné pancíře, SVG) | `node tools/qa-to-srub.mjs` |
-| `tools/qa-lego.mjs` | QA LEGO podlah, spojů korpus/patra/střecha i trávy napříč všemi motory | `node tools/qa-lego.mjs` |
+| `tools/qa-lego.mjs` | QA LEČO podlah, spojů korpus/patra/střecha i trávy napříč všemi motory | `node tools/qa-lego.mjs` |
 | `tools/qa-bell-reachability.mjs` | 2D BFS test vnitřní dosažitelnosti všech pancéřových zvonů/kopulí/věží z `E`/`Vý` + kontrola 3dílného rozstřelu všech dvoupatrových objektů | `node tools/qa-bell-reachability.mjs` |
-| `tools/qa-legalize.mjs` | QA funkce **🧱 Legalizuj!** (brána měřítek `≤ 1:48`, vodotěsnost všech šablon kostek/destiček/šikmin, oba režimy na 7 objektech vč. `1:24`, **zachování objemu 95–105 %**, **0 odpojených dílků**, validní ZIP) | `node tools/qa-legalize.mjs` |
+| `tools/qa-legalize.mjs` | QA funkce **🧱 Lečalizuj!** (brána měřítek `≤ 1:48`, vodotěsnost všech šablon vč. hladkých a klínů `slope1`, oba režimy vč. lomených/šikmých/vlnitých variant, **zachování objemu 95–105 %**, **0 odpojených dílků**, 1:1 stud↔anti-stud, samostatné periskopy, validní ZIP) | `node tools/qa-legalize.mjs` |
+| `tools/qa-h40.mjs` | QA atypu `H-40/16/A-120` — obě varianty: **1937** (průchozí štola 80/180 s rovným otvorem u střílny) i **PAO** (výstupní šachta + pantovaný ocelový poklop `PK01`), palebný vějíř a SVG | `node tools/qa-h40.mjs` |
 | `tools/deploy-ftp.py` | Rekurzivní bezpečný FTP deploy celého `web/` na `klepeto.kuzelovi.cz/rop/` (`MDTM` → `RETR` záloha → `STOR` → `SIZE` aserce) | `python tools/deploy-ftp.py [--dry-run]` |
 
 ---
 
 ## Povinné kvalitativní brány (před každým commitem)
 
-Každá změna musí projít všemi **6 QA sadami s 0 chybami**:
+Každá změna musí projít všemi **7 QA sadami s 0 chybami**:
 
-1. **100 % vodotěsná 2-manifold topologie (`verifyManifold()`):** každý díl (`exterior`, `korpus`, `horniPatro`, `strecha`, `pancir`, `equipment`, `equipmentLower`, `doorsGrille`, `grass`, `mound` i všechny dílky a tiskové desky v *Legalizuj!*) musí mít `watertight === true`, `boundaryEdges === 0` a `nonManifoldEdges === 0`.
+1. **100 % vodotěsná 2-manifold topologie (`verifyManifold()`):** každý díl (`exterior`, `korpus`, `horniPatro`, `strecha`, `pancir`, `poklop`, `equipment`, `equipmentLower`, `doorsGrille`, `grass`, `mound` i všechny dílky a tiskové desky v *Lečalizuj!*) musí mít `watertight === true`, `boundaryEdges === 0` a `nonManifoldEdges === 0`.
 2. **Skutečný 3dílný rozstřel dvoupatrových objektů (`TO` + `LI/27/A-140Z`):** řez na `zSplit = zLowerTop - tSlabLow` zajišťuje rovnou spodní plochu 2. patra (strop dolního patra se zvedá spolu s horním patrem).
 3. **BFS dosažitelnost pancířů TO:** ke každému zvonu, kopuli či věži musí vést volná průchozí cesta uvnitř objektu od vchodu `E` nebo schodišťové/výtahové šachty `Vý` (`qa-bell-reachability.mjs`: `101/101 PASS`).
-4. **Legalizuj! integrita (`qa-legalize.mjs`: `140/140 PASS`):**
-   - režim 1 (`legalize.js`): kombinace kostek (`9,6 mm`), destiček (`3,2 mm`) a 45°/nízkých šikmin, podíl vícevýstupkových dílků `≥ 55 %`,
-   - režim 2 (`legalize-slice.js`): **zachování objemu 95–105 %** (0 zahozených bloků / 0 děr) a **povinné konektory na každém dílku** (`noBot = 0, noTop = 0, floating = 0`).
+4. **Lečalizuj! integrita (`qa-legalize.mjs`):**
+   - oba režimy (`legalize.js`, `legalize-slice.js`): každý dílek má `≥ 1` aktivní spoj (`zeroConn = 0`), zakryté horní study mají protější anti-stud (`unmatedCovered = 0`), study leží v půdorysu dílku (`outsideStuds = 0`), anti-study uvnitř objemu (`exposedSockets = 0`), zához ctí volbu `Study na střeše` i otvory na periskopy,
+   - režim 1 (`legalize.js`): kombinace kostek (`9,6 mm`), destiček (`3,2 mm`), hladkých dílků a šikmin/klínů (`slope45`, `slope2`, `slope1`),
+   - režim 2 (`legalize-slice.js`): **zachování objemu 95–105 %** vč. lomených/šikmých/vlnitých variant + samostatné periskopy `R246` a poklop `PK01`.
 5. **PHP 4.3.8 kompatibilita a cache-busting:** všechny `web/*.php` a `web/api/*.php` bez PHP 5+/7+ syntaxe; při každé změně v `web/js/` sjednotit query parametr `?v=YYYYMMDDHHMM` u všech importů (jedna URL na sdílený modul).
 
 ---
 
 ## Bezpečný FTP deploy na produkční webhosting
 
-Skript [tools/deploy-ftp.py](../tools/deploy-ftp.py) nahrává kompletní klientskou aplikaci (`62` souborů v `DEFAULT_WEB_FILES` včetně všech motorů, dat karet, `legalize.js`, `legalize-slice.js`, `statistiky.php`, `api/stats.php` a `podpora-qr.jpg`):
+Skript [tools/deploy-ftp.py](../tools/deploy-ftp.py) nahrává kompletní klientskou aplikaci (včetně všech motorů, dat karet vč. `h-40-a120-pao.json`, `legalize.js`, `legalize-slice.js`, `statistiky.php`, `api/stats.php` a `podpora-qr.jpg`):
 
 1. **Dry-run kontrola:**
    ```bash

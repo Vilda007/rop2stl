@@ -240,21 +240,21 @@ $jUrl   = rop_json_str($ogUrl);
         <button type="button" data-cam="side">Z boku</button>
         <button type="button" id="cam-dims">Kóty</button>
         <span class="sep"></span>
-        <button type="button" id="btn-legalize" class="btn-legalize" disabled title="Dostupné pro měřítka 1:48 a větší (≤ 1:48, vč. vlastního)">🧱 Legalizuj!</button>
+        <button type="button" id="btn-legalize" class="btn-legalize" disabled title="Dostupné pro měřítka 1:48 a větší (≤ 1:48, vč. vlastního)">🧱 Lečalizuj!</button>
       </div>
 
       <div id="scene-3d"></div>
       <div id="legalize-panel" class="legalize-panel" style="display:none">
         <div class="legalize-head">
           <div>
-            <strong>🧱 Legalizuj! — LEGO stavebnice</strong>
+            <strong>🧱 Lečalizuj! — stavebnice LEČO</strong>
             <div id="legalize-stats" class="legalize-stats"></div>
           </div>
           <button type="button" id="btn-legalize-exit" class="btn-secondary" style="padding:5px 10px;font-size:.8rem">✕ Zpět na klasický model</button>
         </div>
         <div class="btn-row" id="legalize-mode-row" style="margin-bottom:10px">
-          <button type="button" data-legmode="bricks" class="active">🧱 Pravé LEGO dílky (kostky, destičky, šikminy)</button>
-          <button type="button" data-legmode="slice">✂ Přesný tvar rozřezaný na LEGO dílky</button>
+          <button type="button" data-legmode="bricks" class="active">🧱 Stavebnice LEČO (kostky, destičky, klíny)</button>
+          <button type="button" data-legmode="slice">✂ Přesný tvar rozřezaný na LEČO dílky</button>
         </div>
         <div class="legalize-controls">
           <div class="legalize-row">
@@ -281,7 +281,7 @@ $jUrl   = rop_json_str($ogUrl);
             </label>
           </div>
           <div class="legalize-row" style="border-top:1px dashed rgba(217,164,65,.28);padding-top:8px;margin-top:4px">
-            <span style="min-width:154px;font-weight:600" title="Kompenzace smršťování materiálu: průměr horního LEGO čuplíku (studu)">Průměr studu (čuplík):</span>
+            <span style="min-width:154px;font-weight:600" title="Kompenzace smršťování materiálu: průměr horního LEČO čuplíku (studu)">Průměr studu (čuplík):</span>
             <input type="range" id="leg-stud-slider" min="4.50" max="5.50" step="0.05" value="5.00">
             <strong id="leg-stud-val" style="min-width:64px;text-align:right;font-family:var(--mono)">5,00 mm</strong>
           </div>
@@ -294,7 +294,7 @@ $jUrl   = rop_json_str($ogUrl);
             <span id="leg-tol-hint" style="font-size:.78rem;color:var(--text-dim)">Kompenzace smršťování · vůle spoje (dírka − čuplík): +0,10 mm</span>
             <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
               <button type="button" id="leg-tol-reset" style="padding:4px 9px;font-size:.78rem" title="Vrátit výchozí průměry 5,00 / 5,20 mm">↺ Výchozí (5,00 / 5,20)</button>
-              <button type="button" id="btn-leg-calib" class="btn-secondary" style="padding:4px 10px;font-size:.8rem" title="Stáhnout zkušební plát 22 kostiček 2×2 (11× study + 11× anti-study Ø 4,5–5,5 mm, výška 3,2 mm, zespodu značené)">🧪 Kalibrační sada kostiček</button>
+              <button type="button" id="btn-leg-calib" class="btn-secondary" style="padding:4px 10px;font-size:.8rem" title="Stáhnout zkušební plát 22 LEČO kostiček 2×2 (11× study + 11× anti-study Ø 4,5–5,5 mm, výška 3,2 mm, zespodu značené)">🧪 Kalibrační LEČO sada kostiček</button>
             </div>
           </div>
         </div>
@@ -345,7 +345,7 @@ $jUrl   = rop_json_str($ogUrl);
           <label class="check-item interior-only"><input type="checkbox" id="det-pins" checked> 4 čepy stropnice (samec/samice)</label>
           <label class="check-item interior-only" id="det-doors-wrap"><input type="checkbox" id="det-doors"> Otočná mříž R238 + dveře R239 — robustní vkládací panty v korpusu (od 1:100 výše)</label>
           <label class="check-item" id="det-removable-armor-wrap" style="display:none"><input type="checkbox" id="det-removable-armor"> Oddělávací pancéřové prvky (vytahovací zvony / kopule do šachet ve stropnici)</label>
-          <label class="check-item" id="lego-studs-wrap"><input type="checkbox" id="lego-studs"> 🧱 LEGO systém — výstupky na podlahách, střeše i trávě + LEGO spoje korpus/střecha/tráva</label>
+          <label class="check-item" id="lego-studs-wrap"><input type="checkbox" id="lego-studs"> 🧱 LEČO systém — výstupky na podlahách, střeše i trávě + LEČO spoje korpus/střecha/tráva</label>
           <label class="check-item"><input type="checkbox" id="det-grass"> Zához (tráva) na stropu — v obou režimech; s náspem na něj vpředu navazuje</label>
           <label class="check-item"><input type="checkbox" id="det-mound"> Oblý oválný násep před čelem — samostatný díl pro tisk, v obou režimech</label>
           <label class="check-item"><input type="checkbox" id="det-minwall" checked> Ochrana min. tloušťky (N/TT)</label>
@@ -460,7 +460,7 @@ openscad -o a180-h0.stl -D 'scale_denom=87' -D 'provedeni="N"' -D 'part="korpus"
 </footer>
 
 <script type="module">
-  import('./js/app-object.js?v=202612131815')
+  import('./js/app-object.js?v=202612132130')
     .then(m => m.initObjectPage())
     .catch(err => {
       console.error('ŘOP2STL 3D init error:', err);

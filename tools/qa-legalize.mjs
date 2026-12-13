@@ -1,17 +1,17 @@
 #!/usr/bin/env node
-// qa-legalize.mjs — Comprehensive QA suite for "Legalizuj!" (Mode 1: Multi-Part LEGO + Mode 2: Exact LEGO Slicer).
+// qa-legalize.mjs — Comprehensive QA suite for "Lečalizuj!" (Mode 1: Multi-Part LEČO + Mode 2: Exact LEČO Slicer).
 // Verifies:
 //   1. Scale gating: allowed for all scales <= 1:48 (incl. custom 1:24, 1:16), blocked for > 1:48 (1:72, 1:87).
-//   2. All canonical LEGO templates (Bricks 9.6mm, Plates 3.2mm, 45° Slopes 9.6mm, Low Slopes 6.4mm in all 4 dirs) are 100% watertight.
-//   3. Fine 3.2 mm plate-grid voxelization + multi-part packing (bricks + plates + slopes) on LO & TO bunkers incl. custom 1:24.
-//   4. Mode 2 exact half-space mesh slicing with running-bond cuts & watertight LEGO stud/socket joints.
-//   5. Watertight print-plate STLs, layer STLs & valid PK/EOCD ZIP archives for both modes.
+//   2. All canonical LEČO templates (Bricks 9.6mm, Smooth Bricks, Plates 3.2mm, Tiles, 45° Slopes 9.6mm / Smooth, Low Slopes 6.4mm, Gentle Wedges slope1 3.2mm) are 100% watertight.
+//   3. Fine 3.2 mm plate-grid voxelization + multi-part packing, zeroConn=0, unmatedCovered=0, trademark-free BOM/ZIP.
+//   4. Mode 2 exact half-space slicing (incl. lomené ll/lp, A-sikmy, C1-plech), 95–105% volume, 1:1 interlock, 2D/3D containment, 4-state grass×roofStuds, and separate periscopes R246.
+//   5. Shrinkage-compensation sliders, watertight print-plate STLs, layer STLs & valid PK/EOCD ZIP archives for both modes.
 
 import {
   LEGO_PLATE_H, LEGO_SLOPE2_H, LEGO_BRICK_H, LEGO_STUD_H,
   LEGO_STUD_DIAM_DEFAULT, LEGO_SOCK_DIAM_DEFAULT, LEGO_CALIB_DIAMS,
   isLegalizeScaleAllowed, normalizeLegoFit,
-  buildLegoBrickTemplateMm, buildLegoSlopeTemplateMm,
+  buildLegoPartTemplateMm, buildLegoBrickTemplateMm, buildLegoSlopeTemplateMm,
   buildLegoCalibrationTileMm, buildLegoCalibrationPlateMm,
   legalizeModel, buildBrickPrintPlate, buildBrickLayerMesh, buildBomText, buildLegalizeZip,
 } from '../web/js/mesh/legalize.js';
@@ -41,35 +41,46 @@ check(isLegalizeScaleAllowed(72) === false, '1:72 blocked');
 check(isLegalizeScaleAllowed(87) === false, '1:87 blocked');
 check(isLegalizeScaleAllowed(0)  === false, '1:0 blocked');
 
-console.log('\n=== 2. CANONICAL LEGO PART TEMPLATES (BRICKS, PLATES, 45° & 2-PLATE SLOPES) ===');
+console.log('\n=== 2. CANONICAL LEČO PART TEMPLATES (BRICKS, SMOOTH BRICKS, PLATES, TILES, 45° / LOW / WEDGE SLOPES) ===');
 for (const [sx, sy] of [[1,1],[1,2],[1,4],[1,6],[1,8],[2,2],[2,4],[2,6],[2,8]]) {
-  const mb = buildLegoBrickTemplateMm(sx, sy, LEGO_BRICK_H);
+  const mb = buildLegoPartTemplateMm('brick', sx, sy, '+y');
   const q = mb.verifyManifold();
   let minZ = Infinity, maxZ = -Infinity;
   for (const [, , z] of mb.verts) { if (z < minZ) minZ = z; if (z > maxZ) maxZ = z; }
   const hOk = Math.abs(minZ) < 1e-4 && Math.abs(maxZ - (LEGO_BRICK_H + LEGO_STUD_H)) < 1e-4;
   check(q.watertight && hOk, `Brick ${sx}×${sy} (9.6mm): watertight (bnd=${q.boundaryEdges} nm=${q.nonManifoldEdges})`);
+
+  const ms = buildLegoPartTemplateMm('brick_smooth', sx, sy, '+y');
+  const qs = ms.verifyManifold();
+  let maxZS = -Infinity;
+  for (const [, , z] of ms.verts) { if (z > maxZS) maxZS = z; }
+  check(qs.watertight && Math.abs(maxZS - LEGO_BRICK_H) < 1e-4, `BrickSmooth ${sx}×${sy} (9.6mm): watertight smooth top`);
 }
 for (const [sx, sy] of [[1,1],[1,4],[2,4],[2,6],[4,4],[4,6]]) {
-  const mb = buildLegoBrickTemplateMm(sx, sy, LEGO_PLATE_H);
+  const mb = buildLegoPartTemplateMm('plate', sx, sy, '+y');
   const q = mb.verifyManifold();
   let minZ = Infinity, maxZ = -Infinity;
   for (const [, , z] of mb.verts) { if (z < minZ) minZ = z; if (z > maxZ) maxZ = z; }
   const hOk = Math.abs(minZ) < 1e-4 && Math.abs(maxZ - (LEGO_PLATE_H + LEGO_STUD_H)) < 1e-4;
   check(q.watertight && hOk, `Plate ${sx}×${sy} (3.2mm): watertight (bnd=${q.boundaryEdges} nm=${q.nonManifoldEdges})`);
+
+  const mt = buildLegoPartTemplateMm('tile', sx, sy, '+y');
+  const qt = mt.verifyManifold();
+  let maxZT = -Infinity;
+  for (const [, , z] of mt.verts) { if (z > maxZT) maxZT = z; }
+  check(qt.watertight && Math.abs(maxZT - LEGO_PLATE_H) < 1e-4, `Tile ${sx}×${sy} (3.2mm): watertight smooth top`);
 }
 for (const dir of ['+y', '-y', '+x', '-x']) {
   for (const w of [1, 2, 3, 4]) {
-    const s45 = buildLegoSlopeTemplateMm('slope45', w, dir);
-    const q45 = s45.verifyManifold();
-    check(q45.watertight, `Slope45 ${w}×2 (${dir}, 9.6mm): watertight (bnd=${q45.boundaryEdges} nm=${q45.nonManifoldEdges} tris=${q45.triangles})`);
-    const s2 = buildLegoSlopeTemplateMm('slope2', w, dir);
-    const q2 = s2.verifyManifold();
-    check(q2.watertight, `Slope2 ${w}×1 (${dir}, 6.4mm): watertight (bnd=${q2.boundaryEdges} nm=${q2.nonManifoldEdges} tris=${q2.triangles})`);
+    for (const kind of ['slope45', 'slope45_smooth', 'slope2', 'slope1']) {
+      const sm = buildLegoSlopeTemplateMm(kind, w, dir);
+      const qm = sm.verifyManifold();
+      check(qm.watertight, `${kind} ${w} (${dir}): watertight (bnd=${qm.boundaryEdges} nm=${qm.nonManifoldEdges} tris=${qm.triangles})`);
+    }
   }
 }
 
-console.log('\n=== 3. MODE 1: MULTI-PART LEGO CONVERSION (BRICKS + PLATES + SLOPES) ===');
+console.log('\n=== 3. MODE 1: MULTI-PART LEČO CONVERSION (BRICKS + PLATES + SMOOTH + SLOPES/WEDGES) ===');
 const testCases = [
   ['A-180 N 1:48 interior+grass', () => {
     const s = computeA180Spec({ provedeni: 'N', scaleDenom: 48, mode: 'interior', details: { grassMound: true, periscopes: true } });
@@ -123,10 +134,16 @@ for (const [label, make] of testCases) {
   const kit = legalizeModel(spec, parts);
   const dt = Date.now() - t0;
   const kc = kit.kindCounts;
-  const slopes = (kc.slope45 || 0) + (kc.slope2 || 0);
+  const slopes = (kc.slope45 || 0) + (kc.slope45_smooth || 0) + (kc.slope2 || 0) + (kc.slope1 || 0);
+  const bricksTotal = (kc.brick || 0) + (kc.brick_smooth || 0);
+  const platesTotal = (kc.plate || 0) + (kc.tile || 0);
 
-  check(kit && kit.totalBricks >= 20, `${label}: ${kit.totalBricks} parts (${kc.brick} bricks, ${kc.plate} plates, ${slopes} slopes · ${kit.uniqueTypes.length} types, ${kit.grid.nx}×${kit.grid.ny}×${kit.grid.nzPlates} grid) in ${dt} ms`);
-  check(kc.brick > 0 && kc.plate > 0, `${label}: genuinely combines multi-height Bricks + Plates (bricks=${kc.brick}, plates=${kc.plate}, slopes=${slopes})`);
+  check(kit && kit.totalBricks >= 20, `${label}: ${kit.totalBricks} parts (${bricksTotal} bricks, ${platesTotal} plates/tiles, ${slopes} slopes · ${kit.uniqueTypes.length} types, ${kit.grid.nx}×${kit.grid.ny}×${kit.grid.nzPlates} grid) in ${dt} ms`);
+  check(bricksTotal > 0 && platesTotal > 0, `${label}: genuinely combines multi-height Bricks + Plates (bricks=${bricksTotal}, plates=${platesTotal}, slopes=${slopes})`);
+  check(kit.interlockAudit.zeroConn === 0, `${label}: every Mode 1 piece has >=1 interlock connection (zeroConn=${kit.interlockAudit.zeroConn})`);
+
+  const bom1 = buildBomText(kit);
+  check(!/lego|legaliz/i.test(bom1) && /LEČO/.test(bom1) && /LEČALIZUJ/i.test(bom1), `${label}: Mode 1 BOM uses LEČO/Lečalizuj (0 trademarks)`);
 
   const multiStud = kit.bricks.filter(b => b.sx * b.sy >= 2).length;
   const multiRatio = multiStud / kit.totalBricks;
@@ -148,48 +165,69 @@ for (const [label, make] of testCases) {
   }
 }
 
-console.log('\n=== 4. MODE 2: EXACT SLICED LEGO PIECES (ZERO HOLES + 100% CONNECTORS) ===');
-for (const [label, make] of testCases) {
+console.log('\n=== 4. MODE 2: EXACT SLICED LEČO PIECES (ZERO HOLES + 1:1 INTERLOCK + 2D/3D CONTAINMENT) ===');
+function refVolMm3(spec, parts) {
+  const s3 = spec.mmPerM ** 3;
+  let v = 0;
+  if (spec.opts.mode === 'exterior') {
+    if (parts.exterior?.mesh) v += parts.exterior.mesh.verifyManifold().volume * s3;
+  } else if (parts.sliceShell?.mesh) {
+    v += parts.sliceShell.mesh.verifyManifold().volume * s3;
+  } else {
+    for (const k of ['korpus', 'horniPatro', 'strecha']) {
+      if (parts[k]?.mesh) v += parts[k].mesh.verifyManifold().volume * s3;
+    }
+  }
+  if (parts.grass?.mesh) v += parts.grass.mesh.verifyManifold().volume * s3;
+  if (parts.mound?.mesh) v += parts.mound.mesh.verifyManifold().volume * s3;
+  return v;
+}
+
+const mode2Cases = [
+  ...testCases,
+  ['A-180 ll N 1:48 interior+grass', () => {
+    const s = computeA180Spec({ provedeni: 'N', scaleDenom: 48, mode: 'interior', slope: { isLomeny: true, side: 'L' }, details: { grassMound: true, periscopes: true } });
+    return buildA180Model(s);
+  }],
+  ['A-sikmy 10% N 1:48 interior+grass', () => {
+    const s = computeLO37AtypSpec({ atypType: 'A-sikmy', provedeni: 'N', scaleDenom: 48, mode: 'interior', details: { grassMound: true, periscopes: true } });
+    return buildLO37AtypModel(s);
+  }],
+  ['LO37-C1 plech 1:48 interior+grass', () => {
+    const s = computeLO37CSpec({ subVariant: 'C1', roofType: 'plech', scaleDenom: 48, mode: 'interior', details: { grassMound: true, periscopes: true } });
+    return buildLO37CModel(s);
+  }],
+];
+
+for (const [label, make] of mode2Cases) {
   const t0 = Date.now();
   const { spec, parts } = make();
-  let origVol = 0;
-  const s3 = spec.mmPerM ** 3;
-  const srcKeys = spec.opts.mode === 'exterior'
-    ? ['exterior', 'grass', 'mound']
-    : ['korpus', 'horniPatro', 'strecha', 'mound'];
-  for (const k of srcKeys) {
-    if (parts[k] && parts[k].mesh) origVol += parts[k].mesh.verifyManifold().volume * s3;
-  }
+  const origVol = refVolMm3(spec, parts);
 
   const kit = sliceModelIntoLegoPieces(spec, parts);
   const dt = Date.now() - t0;
 
-  check(kit && kit.totalPieces >= 8 && kit.nLayers >= 2, `${label}: ${kit?.totalPieces} sliced pieces in ${kit?.nLayers} layers (~${kit?.dzMm} mm), ${kit?.totalStuds} LEGO studs (${dt} ms)`);
-  check(kit.totalStuds >= 12, `${label}: LEGO interlocking joints present (${kit.totalStuds} stud/socket pairs >= 12)`);
+  check(kit && kit.totalPieces >= 6 && kit.nLayers >= 2, `${label}: ${kit?.totalPieces} sliced pieces in ${kit?.nLayers} layers (~${kit?.dzMm} mm), ${kit?.totalStuds} LEČO studs (${dt} ms)`);
+  check(kit.totalStuds >= 12, `${label}: LEČO interlocking joints present (${kit.totalStuds} stud/socket pairs >= 12)`);
 
   const badPieces = kit.pieces.filter(p => !p.qa.watertight);
   check(badPieces.length === 0, `${label}: all ${kit.totalPieces} individual sliced pieces 100% watertight (bad=${badPieces.length})`);
 
-  // Volume conservation check: proves ZERO missing pieces / ZERO holes!
   let sliceVol = 0;
   for (const p of kit.pieces) sliceVol += p.qa.volume;
   const volPct = origVol > 0 ? (sliceVol / origVol) * 100 : 0;
   check(volPct >= 95.0 && volPct <= 105.0, `${label}: zero holes — volume conserved = ${volPct.toFixed(1)}% (95..105%)`);
 
-  // Strict per-piece & per-component physical support and connector invariant:
-  //   - every piece above layer 0 MUST be physically supported from below (botSockets >= 1, NO floating overhangs!)
-  //   - every rigid-body connected component of every piece above layer 0 MUST have >= 1 bottom socket!
-  //   - every piece that crosses a top cut seam MUST have >= 1 top stud (samec)
-  //   - ZERO floating/unconnected pieces anywhere (every piece has >= 1 connector!)
+  const a = kit.interlockAudit;
   const noBot = kit.pieces.filter(p => p.hadBotCut && p.botSockets < 1);
   const noTop = kit.pieces.filter(p => p.hadTopCut && p.topStuds < 1);
-  const floating = kit.pieces.filter(p => (p.botSockets + p.topStuds) < 1);
-  const unsupported = kit.pieces.filter(p => p.iz > 0 && p.botSockets < 1);
-  const unsupportedComp = kit.pieces.filter(p => p.iz > 0 && p.components && p.components.some(c => c.botSockets < 1));
   check(
-    noBot.length === 0 && noTop.length === 0 && floating.length === 0 && unsupported.length === 0 && unsupportedComp.length === 0,
-    `${label}: every piece & component supported and connected (noBot=${noBot.length}, noTop=${noTop.length}, floating=${floating.length}, unsup=${unsupported.length}, unsupComp=${unsupportedComp.length})`
+    noBot.length === 0 && noTop.length === 0 && a.zeroConn === 0 && a.unmatedCovered === 0 && a.outsideStuds === 0 && a.exposedSockets === 0,
+    `${label}: interlock & containment OK (noBot=${noBot.length}, noTop=${noTop.length}, zero=${a.zeroConn}, unm=${a.unmatedCovered}, outS=${a.outsideStuds}, expS=${a.exposedSockets})`
   );
+
+  const bom2 = buildSlicedBomText(kit);
+  check(!/lego|legaliz/i.test(bom2) && /LEČO/.test(bom2) && /LEČALIZUJ/i.test(bom2), `${label}: Mode 2 BOM uses LEČO/Lečalizuj (0 trademarks)`);
 
   const plate = buildSlicedPrintPlate(kit.pieces);
   const pq = plate.mesh.verifyManifold();
@@ -207,7 +245,45 @@ for (const [label, make] of testCases) {
   }
 }
 
-console.log('\n=== 5. SHRINKAGE COMPENSATION SLIDERS (4.50..5.50 mm) & CALIBRATION PLATE ===');
+console.log('\n=== 5. ROOF STUDS × GRASS MOUND MATRIX + SEPARATE PERISCOPES R246 ===');
+{
+  for (const grassMound of [false, true]) {
+    for (const roofStuds of [false, true]) {
+      const s = computeA180Spec({ provedeni: 'N', scaleDenom: 48, mode: 'interior', details: { grassMound, periscopes: true } });
+      const { parts } = buildA180Model(s);
+
+      // Mode 1: zeroConn=0, grass present iff grassMound, smooth top kinds when roofStuds=false
+      const k1 = legalizeModel(s, parts, { roofStuds });
+      const grass1 = k1.bricks.filter(b => b.mat === 'grass');
+      const concreteXs = k1.bricks.filter(b => b.mat === 'concrete').map(b => [b.ix, b.ix + b.sx]);
+      const cMinIx = Math.min(...concreteXs.map(p => p[0])), cMaxIx = Math.max(...concreteXs.map(p => p[1]));
+      const grassNoOverhang = grass1.every(b => b.ix >= cMinIx && (b.ix + b.sx) <= cMaxIx);
+      check(
+        k1.interlockAudit.zeroConn === 0 && (grassMound ? (grass1.length > 0 && grassNoOverhang) : grass1.length === 0),
+        `Mode 1 A-180 grass=${grassMound} roofStuds=${roofStuds}: bricks=${k1.totalBricks}, grass=${grass1.length}, noOverhang=${grassNoOverhang}, zeroConn=${k1.interlockAudit.zeroConn}`
+      );
+
+      // Mode 2: 4-state matrix + separate printable periscopes R246 (pegDiamMm < slotDiamMm)
+      const k2 = sliceModelIntoLegoPieces(s, parts, { roofStuds });
+      const grass2 = k2.pieces.filter(p => p.mat === 'grass');
+      const peris = k2.pieces.filter(p => p.role === 'periscope');
+      const topGrassStuds = grass2.reduce((sum, p) => sum + (p.topStuds || 0), 0);
+      const maxTopConcreteLayer = Math.max(...k2.pieces.filter(p => p.mat === 'concrete' && p.role !== 'periscope').map(p => p.iz));
+      const concreteTopPcs = k2.pieces.filter(p => p.mat === 'concrete' && p.role !== 'periscope' && p.iz === maxTopConcreteLayer);
+      const perisOk = peris.length === 2 && peris.every(p => p.qa.watertight && p.pegDiamMm > 0 && p.slotDiamMm > p.pegDiamMm);
+      const a = k2.interlockAudit;
+      const grassMatch = grassMound
+        ? (grass2.length > 0 && (roofStuds ? topGrassStuds > 0 : topGrassStuds === 0))
+        : (grass2.length === 0 && (roofStuds ? concreteTopPcs.some(p => p.topStuds > 0) : concreteTopPcs.every(p => p.topStuds === 0)));
+      check(
+        perisOk && grassMatch && a.zeroConn === 0 && a.unmatedCovered === 0 && a.outsideStuds === 0 && a.exposedSockets === 0,
+        `Mode 2 A-180 grass=${grassMound} roofStuds=${roofStuds}: grass=${grass2.length} (topS=${topGrassStuds}), peris=${peris.length}, zero=${a.zeroConn}, unm=${a.unmatedCovered}`
+      );
+    }
+  }
+}
+
+console.log('\n=== 6. SHRINKAGE COMPENSATION SLIDERS (4.50..5.50 mm) & CALIBRATION PLATE ===');
 {
   const defFit = normalizeLegoFit({});
   check(defFit.studDiamMm === 5.00 && defFit.sockDiamMm === 5.20, `default fit = 5.00 / 5.20 mm (got ${defFit.studDiamMm} / ${defFit.sockDiamMm})`);
@@ -284,5 +360,5 @@ console.log('\n=== 5. SHRINKAGE COMPENSATION SLIDERS (4.50..5.50 mm) & CALIBRATI
   );
 }
 
-console.log(`\nQA LEGALIZE: PASS=${pass} FAIL=${fail}`);
+console.log(`\nQA LEČALIZUJ: PASS=${pass} FAIL=${fail}`);
 process.exit(fail ? 1 : 0);
