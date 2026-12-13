@@ -14,6 +14,9 @@ Formát: každá tvarová i architektonická iterace modelu a generátoru = jede
 - **Dvě varianty atypu `H-40/16/A-120 (Sušice–Kašperské Hory · štola 80/180)` (`lo37-atyp.js`, `h-40-a120.json`, `h-40-a120-pao.json`):**
   - **1937 původní (`H-40-A120`):** štola `80 × 180 cm` neústí svislou šachtou, ale pokračuje v konstantním průřezu a končí **prostým vodorovným otvorem `80 × 180 cm`** vedle pravé střílny (mimo 60° vějíř).
   - **Poválečná úprava PAO (`H-40-A120-PAO`):** varianta se svislou šachtou `80 × 80 cm`, stupňovitým betonovým osazením (rantlem) a **samostatně tisknutelným ocelovým poklopem na dvou pantech (`parts.poklop`, v Režimu 2 díl `PK01`)** uloženým naplocho na `Z = 0` a otevíratelným v 3D náhledu (`0° / 55° / 115°`).
+- **Úvodní stránka & UI (`web/index.php`, `web/objekt.php`, `web/style.css`, `web/js/app-object.js`):**
+  - Do úvodního bloku vpravo vedle textu na `index.php` doplněn 3D náhled rozstřeleného řopíku (`web/hero-preview.jpg`, odkaz na kartu `A-180`).
+  - Tlačítko **🧱 Lečalizuj!** obaleno `#btn-legalize-wrap` (`pointer-events: none` na `:disabled`), aby spolehlivě zobrazovalo tooltip `"funguje pouze od měřítka 1:48 a výše"` i v neaktivním stavu.
 
 ## 13. 12. 2026 — H-40/16/A-120: oprava trasy štoly 80/180 dle dobového půdorysu + svislá šachta u pravé střílny
 - **Oprava geometrie štoly 80/180 (`web/js/engines/lo37-atyp.js`):** podle archivního půdorysu H-40/16 z r. 1937
