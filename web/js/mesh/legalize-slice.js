@@ -1291,7 +1291,7 @@ function clipBlockWithJoints(bandMb, xMin, xMax, yMin, yMax, zBotCut, zTopCut, b
   const bb = meshBBox(mb);
   const qa = mb.verifyManifold();
   const components = analyzeMeshComponentsWithJoints(mb, botJointPts, topJointPts);
-  return { mb, bb, qa, botSockets, topStuds, hadBotCut, hadTopCut, components };
+  return { mb, bb, qa, botSockets, topStuds, hadBotCut, hadTopCut, components, botJointPts, topJointPts };
 }
 
 /**
@@ -1492,7 +1492,6 @@ export function sliceModelIntoLegoPieces(spec, parts, fitOpts = {}) {
 
   // Build ordered list of horizontal layer specs across the unified concrete stack!
   const layers = [];
-  let lastSynthTopCut = null;
 
   for (let si = 0; si < concreteShells.length; si++) {
     const sh = concreteShells[si];
@@ -1529,20 +1528,15 @@ export function sliceModelIntoLegoPieces(spec, parts, fitOpts = {}) {
       const zBotCut = isFirstInShell ? (prevSh ? zStart : null) : internalCuts[ci - 1];
       const zTopCut = isLastInShell ? (nextSh ? zEnd : null) : internalCuts[ci];
 
-      // Volba "Study na střeše" (Vilda 13.12.): NEJDVYŘEŠENÍ vrchní vrstva posledního
-      // pláště (stropnice) = bez další vrstvy se top-study neřezaly (zTopCut=null). Synthetický
-      // top-cut 0,06 mm pod hlavní střešní rovinou → stud roste ze skutečného profilu střechy.
-      const synthTopCut = (isLastInShell && roofStudsOpt && !nextSh) ? (zEnd - 0.06) : null;
-      if (synthTopCut !== null) lastSynthTopCut = { sh, z: synthTopCut, zi: layers.length + (ci - 1) };
       layers.push({
         sh,
         zBotCut,
-        zTopCut: synthTopCut !== null ? synthTopCut : zTopCut,
+        zTopCut,
         preserveHangingBot: isFirstInShell && hasHangingBot,
         botMateSh: isFirstInShell ? prevSh : sh,
         topMateSh: isLastInShell ? nextSh : sh,
         botSeamZ: isFirstInShell && prevSh ? (prevContactZ - 0.08) : zBotCut,
-        topSeamZ: isLastInShell && nextSh ? (nextContactZ + 0.08) : (synthTopCut !== null ? synthTopCut : zTopCut),
+        topSeamZ: isLastInShell && nextSh ? (nextContactZ + 0.08) : zTopCut,
       });
     }
   }
@@ -1590,27 +1584,6 @@ export function sliceModelIntoLegoPieces(spec, parts, fitOpts = {}) {
   let grassSeamPts = [];
   let topConcreteLayer = layers[layers.length - 1];
 
-  // Volba "Study na střeše" bez trávy: studové body pro syntetický top-cut poslední vrstvy.
-  // Druhá strana (hi) = tentýž plášť s rangeem uvnitř tuhé desky (nad topem není žádný díl —
-  // stud zůstává volný; slouží jako západka/vizuální stud).
-  let topRoofSeamPts = [];
-  if (roofStudsOpt && !grassShell && lastSynthTopCut && topConcreteLayer && topConcreteLayer.zTopCut !== null) {
-    const shT = topConcreteLayer.sh;
-    const zT = lastSynthTopCut.z;
-    const rawRoofPts = validateSeamJointPoints(
-      shT.ray, zT - 2.0, zT - 0.08,
-      shT.ray, zT - 2.3, zT - 1.7,
-      {
-        minX: shT.bb.minX,
-        maxX: shT.bb.maxX,
-        minY: shT.bb.minY,
-        maxY: shT.bb.maxY,
-      },
-      originX, originY,
-      { thinDenseCore: isExtMode, avoidXCuts: layerXCuts[layers.length - 1], avoidYCuts: layerYCuts[layers.length - 1], minCutMargin: 3.15, studR: fit.studR, sockR: fit.sockR }
-    );
-    topRoofSeamPts = thinSeamPointsUniform(rawRoofPts, 240);
-  }
   if (grassShell && topConcreteLayer) {
     const zG = grassShell.bb.minZ;
     const gXCuts = buildGridCuts(grassShell.bb.minX, grassShell.bb.maxX, originX, targetBlockMm, 0, 20);
@@ -1622,6 +1595,7 @@ export function sliceModelIntoLegoPieces(spec, parts, fitOpts = {}) {
       { thinDenseCore: false, avoidXCuts: [...layerXCuts[layers.length - 1], ...gXCuts], avoidYCuts: [...layerYCuts[layers.length - 1], ...gYCuts], minCutMargin: 3.15, studR: fit.studR, sockR: fit.sockR }
     );
   }
+
 
   // Volba "Study na střeše" (Vilda 12.12.2026): top-study se carvují po jednotlivých
   // dílech na jejich VLASTNÍ top rovině (plochá střecha i lokální terasy) — shell s
@@ -1646,7 +1620,7 @@ export function sliceModelIntoLegoPieces(spec, parts, fitOpts = {}) {
     if (!bandMb.faces.length) continue;
 
     const botPts = iz > 0 ? seamJoints[iz - 1] : [];
-    const topPts = iz < layers.length - 1 ? seamJoints[iz] : (iz === layers.length - 1 && topRoofSeamPts.length ? topRoofSeamPts : []);
+    const topPts = iz < layers.length - 1 ? seamJoints[iz] : [];
     const requireBot = iz > 0 && botPts.length > 0;
     const requireTop = iz < layers.length - 1 && topPts.length > 0;
 
@@ -1668,6 +1642,8 @@ export function sliceModelIntoLegoPieces(spec, parts, fitOpts = {}) {
         bbox: blk.bb,
         botSockets: blk.botSockets,
         topStuds: blk.topStuds,
+        botJointPts: blk.botJointPts || [],
+        topJointPts: blk.topJointPts || [],
         hadBotCut: blk.hadBotCut,
         hadTopCut: blk.hadTopCut,
         components: blk.components,
@@ -1681,50 +1657,53 @@ export function sliceModelIntoLegoPieces(spec, parts, fitOpts = {}) {
     }
   }
 
-  // Volba "Study na střeše" — bez trávy: top-study na vlastním topu každého dílu poslední
-  // vrstvy (plochá střecha i lokální terasy); díly s výstupky nad střechou se nenechají
-  // amputovat (periskopy prorážejí střechu otvory).
-  if (roofStudsOpt && !grassShell && roofTopZ !== null && topConcreteLayer) {
-    const topIz = layers.length - 1;
+  // Volba "Study na střeše" bez trávy (Vilda 13.12. 13:31): studové kolíky PO POVRCHU
+  // top vrstvy — každá plochá terasa na SVÉM topu (střenka obruba, vnitřní vany i lokální
+  // terasy). Kandidát = bod globálního 8 mm LEGO gridu; kolonka musí mít na svém topu
+  // souvisle pevné 2,0 mm a všech 9 prstenčových probe (stud Ø5 ± 2,6 mm) dosedá na TENTÝŽ
+  // povrch (±0,3 mm) — přirozeně vyřadí úzké trubky/věže (žádné stud na periskopech) i svahy.
+  // Kolíky se FUSUJÍ addLimb (ŘEZE TADY NE: amputovalo by to věže nad rovinou!).
+  if (roofStudsOpt && !grassShell && pieces.length) {
+    const topIz = Math.max(...pieces.map(p => p.iz));
+    const rChk = Math.max(fit.studR, fit.sockR) + 0.42;
+    const offs = [
+      [0, 0],
+      [+rChk, 0], [-rChk, 0], [0, +rChk], [0, -rChk],
+      [+rChk * 0.72, +rChk * 0.72], [-rChk * 0.72, +rChk * 0.72],
+      [+rChk * 0.72, -rChk * 0.72], [-rChk * 0.72, -rChk * 0.72],
+    ];
     for (const p of pieces) {
       if (p.iz !== topIz) continue;
-      if (p.bbox.maxZ > roofTopZ + 0.5) continue; // periskopy/obruby výš než hlavní rovina
-      const pz = p.bbox.maxZ;
-      // Kandidáti MUSÍ patřit do tohoto dílu (ne do celého pláště!): střecha se řeže na
-      // mnoho dílků a body validované proti plášti padají mimo řezy dílu → margin filtr
-      // clipMeshByPlane je zahodí → studCount=0 (Vilda 13.12.: betonová střecha bez studů).
-      // Proto ray per dílu: sloupec musí dosahovat top dílu a být souvisle pevný 2 mm pod ním.
-      const nxP = Math.max(2, Math.ceil((p.bbox.maxX - p.bbox.minX) / 8.0) + 2);
-      const nyP = Math.max(2, Math.ceil((p.bbox.maxY - p.bbox.minY) / 8.0) + 2);
-      const pieceRay = buildVerticalRayIndex(p.mesh, p.bbox.minX, p.bbox.minY, 8.0, nxP, nyP);
-      const sub = [];
-      // inset MUSÍ být ≥ margin clipMeshByPlane (maxJointR + 0,44 ≈ 3,0), jinak jsou
-      // všechny kandidáty u okraje řezy a studCount=0 (druhá vrstva příčiny).
-      const inset = 3.6;
-      for (let ix = 0; ix <= nxP; ix++) {
-        for (let iy = 0; iy <= nyP; iy++) {
-          const gx = p.bbox.minX + ix * 8.0;
-          const gy = p.bbox.minY + iy * 8.0;
-          if (gx < p.bbox.minX + inset || gx > p.bbox.maxX - inset) continue;
-          if (gy < p.bbox.minY + inset || gy > p.bbox.maxY - inset) continue;
-          const h = verticalRayHits(pieceRay, gx, gy);
-          if (!h || !h.length || Math.abs(h[h.length - 1] - pz) > 0.25) continue;
-          if (!isContinuouslySolidZ(pieceRay, gx, gy, pz - 2.0, pz - 0.08)) continue;
-          sub.push([gx, gy]);
+      const nxP = Math.max(1, Math.ceil((p.bbox.maxX - p.bbox.minX) / LEGO_BRICK_PITCH) + 1);
+      const nyP = Math.max(1, Math.ceil((p.bbox.maxY - p.bbox.minY) / LEGO_BRICK_PITCH) + 1);
+      const pieceRay = buildVerticalRayIndex(p.mesh, p.bbox.minX - 1, p.bbox.minY - 1, LEGO_BRICK_PITCH, nxP, nyP);
+      let fused = 0;
+      const gx0 = originX + Math.round((p.bbox.minX + 2.8 - originX) / LEGO_BRICK_PITCH) * LEGO_BRICK_PITCH;
+      const gy0 = originY + Math.round((p.bbox.minY + 2.8 - originY) / LEGO_BRICK_PITCH) * LEGO_BRICK_PITCH;
+      for (let gx = gx0; gx <= p.bbox.maxX - 2.8; gx += LEGO_BRICK_PITCH) {
+        for (let gy = gy0; gy <= p.bbox.maxY - 2.8; gy += LEGO_BRICK_PITCH) {
+          const hits = verticalRayHits(pieceRay, gx, gy);
+          if (!hits || hits.length < 2 || hits.length % 2) continue;
+          const zS = hits[hits.length - 1];
+          let ok = true;
+          for (const [ox, oy] of offs) {
+            const hh = verticalRayHits(pieceRay, gx + ox, gy + oy);
+            if (!hh || hh.length < 2) { ok = false; break; }
+            const zT2 = hh[hh.length - 1];
+            if (Math.abs(zT2 - zS) > 0.3) { ok = false; break; }
+            if (!isContinuouslySolidZ(pieceRay, gx + ox, gy + oy, zS - 2.0, zS - 0.08)) { ok = false; break; }
+          }
+          if (!ok) continue;
+          p.mesh.addLimb([gx, gy, zS - 1.0], [gx, gy, zS + 1.75], fit.studR, fit.studR, 12);
+          if (!p.topJointPts) p.topJointPts = [];
+          p.topJointPts.push([gx, gy, zS]);
+          fused++;
         }
       }
-      if (!sub.length) continue;
-      // Cut o kousek POD top rovinou: řezy přesně v top rovině jsou degenerované (krychle
-      // = sliver loops → žádné stud), pár setin mm níže vytne reálný profil a stud roste
-      // z něj (výškově v praxi stejný top dílu).
-      const cutZ = pz - 0.06;
-      const resT = clipMeshByPlane(p.mesh, 2, cutZ, false, { mode: 'studs', candidatePts: sub, studR: fit.studR, sockR: fit.sockR });
-      if (resT.studCount > 0 && resT.mesh.verifyManifold().watertight) {
-        p.mesh = resT.mesh;
-        p.qa = resT.mesh.verifyManifold();
-        p.bbox = meshBBox(resT.mesh);
-        p.topStuds += resT.studCount;
-        totalStuds += resT.studCount;
+      if (fused > 0) {
+        p.topStuds += fused;
+        totalStuds += fused;
+        p.bbox = meshBBox(p.mesh);
       }
     }
   }
@@ -1811,6 +1790,51 @@ export function sliceModelIntoLegoPieces(spec, parts, fitOpts = {}) {
     }
   }
 
+  // STROPCÍ INTERLOCK AUDIT (Vilda 13.12. 13:31, striktní): každý stud spodního dílu
+  // musí mít protější antistud (slepou díru) na díle nad sebou. Chybějící = oprava carvem
+  // antistudu do rovného spodku nadzvednutého dílu; nezvládnutelné (nerovný spodek)
+  // = zpráva do auditu v kitu (ui/diag varuje).
+  const interlockIssues = [];
+  let interlockRepaired = 0;
+  const auditLayers = [...new Set(pieces.map(p => p.iz))].sort((a, b) => a - b);
+  for (let li = 0; li < auditLayers.length - 1; li++) {
+    const izLo = auditLayers[li], izHi = auditLayers[li + 1];
+    const lows = pieces.filter(p => p.iz === izLo && p.topJointPts && p.topJointPts.length);
+    const highs = pieces.filter(p => p.iz === izHi);
+    if (!lows.length || !highs.length) continue;
+    const zSeam = lows[0].topJointPts[0][2];
+    for (const q of highs) {
+      if (!(q.botSockets > 0)) { /* zcela bez antistudu */ }
+      const bbZOk = Math.abs(q.bbox.minZ - zSeam) < 0.15;
+      if (!bbZOk || !(q.hadBotCut || q.botSockets > 0)) continue;
+      if (!q.botJointPts) q.botJointPts = [];
+      const qRay = buildVerticalRayIndex(q.mesh, q.bbox.minX - 1, q.bbox.minY - 1, LEGO_BRICK_PITCH, Math.max(1, Math.ceil((q.bbox.maxX - q.bbox.minX + 2) / LEGO_BRICK_PITCH)), Math.max(1, Math.ceil((q.bbox.maxY - q.bbox.minY + 2) / LEGO_BRICK_PITCH)));
+      const missing = [];
+      for (const l of lows) {
+        for (const [sx, sy, sz] of (l.topJointPts || [])) {
+          if (Math.abs((sz === undefined ? zSeam : sz) - zSeam) > 0.3) continue;
+          if (sx < q.bbox.minX + 1.2 || sx > q.bbox.maxX - 1.2 || sy < q.bbox.minY + 1.2 || sy > q.bbox.maxY - 1.2) continue;
+          if (q.botJointPts.some(([ax, ay]) => Math.abs(ax - sx) < 0.4 && Math.abs(ay - sy) < 0.4)) continue;
+          const hh = verticalRayHits(qRay, sx, sy);
+          if (!hh || !hh.length || Math.abs(hh[0] - zSeam) > 0.3) continue;
+          missing.push([sx, sy]);
+        }
+      }
+      if (!missing.length) continue;
+      const resC = carveSocketsIntoCoplanarBottom(q.mesh, zSeam, missing, { studR: fit.studR, sockR: fit.sockR });
+      if (resC.studCount > 0 && resC.mesh.verifyManifold().watertight) {
+        q.mesh = resC.mesh;
+        q.qa = resC.mesh.verifyManifold();
+        q.botSockets = (q.botSockets || 0) + resC.studCount;
+        q.botJointPts = q.botJointPts.concat(resC.jointPts || []);
+        interlockRepaired += resC.studCount;
+      } else {
+        interlockIssues.push({ iz: izHi, id: q.id, missing: missing.length });
+      }
+    }
+  }
+  const interlockAudit = { repaired: interlockRepaired, unresolved: interlockIssues.length };
+
   // Re-index active layers cleanly
   const usedLayers = [...new Set(pieces.map(p => p.iz))].sort((a, b) => a - b);
   const layerRemap = new Map(usedLayers.map((oldIz, newIz) => [oldIz, newIz]));
@@ -1832,6 +1856,7 @@ export function sliceModelIntoLegoPieces(spec, parts, fitOpts = {}) {
     layerCounts,
     totalPieces: pieces.length,
     totalStuds,
+    interlockAudit,
     blockStepMm: targetBlockMm,
     dzMm: +dzAvg.toFixed(1),
     bbox: { minX: gMinX, maxX: gMaxX, minY: gMinY, maxY: gMaxY, minZ: gMinZ, maxZ: gMaxZ },
