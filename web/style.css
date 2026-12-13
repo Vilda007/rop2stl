@@ -460,10 +460,17 @@ table.variants tr.hl td:first-child { border-left: 3px solid var(--accent); font
   color: #11151b !important;
   border-color: var(--accent) !important;
 }
+.btn-legalize-wrap {
+  display: inline-flex;
+}
+.btn-legalize-wrap.is-disabled {
+  cursor: not-allowed;
+}
 .btn-legalize:disabled {
   opacity: .42 !important;
   cursor: not-allowed !important;
   filter: grayscale(.55);
+  pointer-events: none;
 }
 .legalize-panel {
   margin-top: 12px;

@@ -790,13 +790,17 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
     if (!allowed) legalizeActive = false;
 
     const btnLeg = document.getElementById('btn-legalize');
+    const btnLegWrap = document.getElementById('btn-legalize-wrap');
     const panelLeg = document.getElementById('legalize-panel');
+    const legTooltip = 'funguje pouze od měřítka 1:48 a výše';
     if (btnLeg) {
       btnLeg.disabled = !allowed;
       btnLeg.classList.toggle('active', legalizeActive);
-      btnLeg.title = allowed
-        ? 'Převést objekt na stavebnici z LEČO dílků (kostky, destičky, klíny) nebo rozřezat přesný tvar na LEČO dílky'
-        : 'Dostupné pro měřítka 1:48 a větší (≤ 1:48, vč. vlastního měřítka v panelu vpravo)';
+      btnLeg.title = legTooltip;
+    }
+    if (btnLegWrap) {
+      btnLegWrap.classList.toggle('is-disabled', !allowed);
+      btnLegWrap.title = legTooltip;
     }
     document.querySelectorAll('[data-legmode]').forEach(b => {
       b.classList.toggle('active', b.dataset.legmode === legalizeMode);
