@@ -15,14 +15,14 @@ Společné metrické konstanty jsou definovány v `web/js/geometry/polygon-ops.j
 | Rozteč sítě XY (`LEGO_PITCH` / `LEGO_BRICK_PITCH`) | `8,00 mm` | Základní rastr 1×1 jednotky LEČO |
 | Výška destičky (`LEGO_PLATE_H` / `LEGO_PLATE_MIN_H`) | `3,20 mm` | Výška 1 destičky (tile / plate) |
 | Výška kostky (`LEGO_BRICK_H`) | `9,60 mm` | `3 × 3,20 mm` |
-| Průměr studu (`LEGO_STUD_DIAM_DEFAULT`) | `4,90 mm` | Horní zacvakávací čep (posuvník `4,50–5,50 mm`, krok `0,05 mm`) |
+| Průměr studu (`LEGO_STUD_DIAM_DEFAULT`) | `5,00 mm` | Horní zacvakávací čep (posuvník `4,50–5,50 mm`, krok `0,05 mm`) |
 | Výška studu (`LEGO_STUD_H`) | `1,75 mm` | Výška válcového výstupku (nad podstavou) |
-| Průměr anti-studu (`LEGO_SOCK_DIAM_DEFAULT`) | `5,00 mm` | Spodní slepá dutina (posuvník `4,50–5,50 mm`, krok `0,05 mm`) |
-| Hloubka anti-studu (`LEGO_SOCKET_DEPTH`) | `1,95 mm` | Vnitřní slepá dutina s plným stropem nad ní (`≥ 1,17 mm` materiálu) |
+| Průměr anti-studu (`LEGO_SOCK_DIAM_DEFAULT`) | `5,20 mm` | Spodní slepá dutina (posuvník `4,50–5,50 mm`, krok `0,05 mm`, vůle `+0,20 mm`) |
+| Hloubka anti-studu (`LEGO_SOCK_H` / `LEGO_SLOPE_SOCK_H`) | `2,10 mm` / `1,95 mm` | Vnitřní slepá dutina (`2,10 mm` u kostek `9,6 mm`, `1,95 mm` u destiček/dlaždic/šikmin s plným stropem) |
 | Boční vůle dílků (`LEGO_BRICK_INSET`) | `0,10 mm` | Celková šířka 1×1 dílku = `7,80 mm` |
-| Boční hrana šikmin (`LEGO_SLOPE_TOE`) | `2,40 mm` | Svislá náběžná patka šikmin `slope45`, `slope45_smooth`, `slope2`, `slope1` |
+| Náběžná patka šikmin (`LEGO_SLOPE_TOE` / `LEGO_WEDGE_TOE`) | `2,40 mm` / `2,60 mm` | Svislá náběžná patka (`2,40 mm` u `slope45`/`slope2`, `2,60 mm` u klínu `slope1`) |
 
-Panel **Lečalizuj!** obsahuje **kalibrační posuvníky** pro průměr studu i anti-studu (ukládané do `localStorage`) a tlačítko **🧪 Kalibrační sada LEČO (deska)** (`buildLegoCalibrationPlateMm` — `111,8 × 36,8 × 3,2 mm`, 12 zkušebních kostiček `2×2` na `Z = 0`), na kterém lze před tiskem objektu rychle ověřit sevření spojů na konkrétním filamentu/tiskárně.
+Panel **Lečalizuj!** obsahuje **kalibrační posuvníky** pro průměr studu i anti-studu (ukládané do `localStorage`) a tlačítko **🧪 Kalibrační sada LEČO (deska)** (`buildLegoCalibrationPlateMm` — `207,8 × 36,8 × 3,2 mm`, `22` zkušebních kostiček `2×2` pro `4,5–5,5 mm` na `Z = 0`), na kterém lze před tiskem objektu rychle ověřit sevření spojů na konkrétním filamentu/tiskárně. Tlačítko **🧱 Lečalizuj!** je obalené prvkem `#btn-legalize-wrap` (`pointer-events: none` na `:disabled`), aby se i v menších měřítcích spolehlivě zobrazoval tooltip `"funguje pouze od měřítka 1:48 a výše"`.
 
 ---
 
@@ -60,7 +60,7 @@ Voxelizace do `8,0 × 8,0 × 3,2 mm` LEČO sítě s rozlišením materiálů (`c
   - **Hladké kostky (`brick_smooth`):** výška `9,6 mm`, spodní anti-study bez horních studů (pro horní hrany při vypnutých `roofStuds`).
   - **Destičky se study (`plate`):** výška `3,2 mm`, `1×1` až `4×6`.
   - **Hladké dlaždice (`tile`):** výška `3,2 mm`, spodní anti-study bez horních studů.
-  - **Šikminy 45° (`slope45` / `slope45_smooth`)** (`9,6 mm`, `1×2..4×2`), **nízké šikminy (`slope2`)** (`6,4 mm`, `1×1..4×1`) a **mírné klínovité šikminy (`slope1`)** (`3,2 mm`, `1×1..4×1` od patky `2,40 mm`) pro věrné navázání šikmých a lomených objektů bez děr v šikmých částech.
+  - **Šikminy 45° (`slope45` / `slope45_smooth`)** (`9,6 mm`, `1×2..4×2`), **nízké šikminy (`slope2`)** (`6,4 mm`, `1×1..4×1`) a **mírné klíny (`slope1`)** (`6,4 → 2,6 mm`, hloubka `2` výstupky, `1×2..4×2`) pro věrné navázání šikmých a lomených objektů bez děr v šikmých částech.
 - **Zához stropu a periskopy:** při `grassMound=true` je zához omezován na horní půdorys betonu (bez přesahů za okraje střechy), vyřezává průchozí otvory pro periskopy (`R246`), utěsňuje šikmé spáry střechy a předsazuje horní study betonu tak, aby měl zához spolehlivý interlock.
 - **Oprava osamocených dílků:** automatická fáze kontroly spojů opraví nebo spojí dílky bez kontaktu tak, aby každý výsledek měl `zeroConn === 0` a `unmatedCovered === 0`.
 

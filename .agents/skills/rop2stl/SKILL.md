@@ -120,14 +120,14 @@ const q = mesh.verifyManifold();
 
 ### 7.2 „Lečalizuj!“ (`legalize.js` & `legalize-slice.js`, see `docs/LECALIZUJ.md`)
 - **Naming Policy**: Use **LEČO** / **Lečalizuj!** (`stavebnice LEČO`, `LEČO kostičky`) across all user-facing UI, BOMs, ZIPs, and docs; retain legacy JS filenames, internal symbols, and URL query fallbacks (`?legalizuj`/`?legmode`/`?legstudy`/`?lego`).
-- **Scale Gating**: Allowed for ALL scales `1:48` and larger via `isLegalizeScaleAllowed(scaleDenom)` (`scaleDenom > 0 && scaleDenom <= 48`, including custom manual scales such as `1:24`, `1:16`).
+- **Scale Gating & Tooltip**: Allowed for ALL scales `1:48` and larger via `isLegalizeScaleAllowed(scaleDenom)` (`scaleDenom > 0 && scaleDenom <= 48`, including custom manual scales such as `1:24`, `1:16`). `#btn-legalize` is wrapped in `#btn-legalize-wrap` (`pointer-events: none` on `:disabled`) so the tooltip `"funguje pouze od měřítka 1:48 a výše"` remains visible even when disabled at smaller scales.
 - **Strict Interlock & Containment Invariants (Both Modes)**:
   - Every generated piece MUST have `>= 1` (pref. `>= 2`) stud/anti-stud connection (`zeroConn === 0`).
   - Every upper piece covering a lower stud MUST have a matching anti-stud (`unmatedCovered === 0`).
   - Every stud's 2D base footprint MUST lie inside its piece surface (`outsideStuds === 0`), and every anti-stud's 3D cylinder MUST lie inside its piece solid volume (`exposedSockets === 0`).
   - `grassMound` × `roofStuds` 4-state rules: smooth top when `roofStuds=false`; grass fits strictly over concrete without overhanging edges, mates via studs/anti-studs, and preserves open periscope holes.
 - **Mode 1 (`legalize.js`)**:
-  - Uses `8.0 × 8.0 × 3.2 mm` plate-grid voxelization with Bricks (`9.6 mm`), Smooth Bricks, Plates (`3.2 mm`), Tiles, 45° Roof Slopes (`9.6 mm`) / Smooth, Low Slopes (`6.4 mm`), and Wedge Slopes (`slope1`, `3.2 mm`, `LEGO_SLOPE_TOE = 2.40 mm`).
+  - Uses `8.0 × 8.0 × 3.2 mm` plate-grid voxelization with Bricks (`9.6 mm`), Smooth Bricks, Plates (`3.2 mm`), Tiles, 45° Roof Slopes (`9.6 mm`) / Smooth, Low Slopes (`6.4 mm`), and Gentle Wedge Slopes (`slope1`, `6.4 → 2.6 mm`, `LEGO_WEDGE_TOE = 2.60 mm`).
   - Every canonical template (`brick`, `brick_smooth`, `plate`, `tile`, `slope45`, `slope45_smooth`, `slope2`, `slope1` in all 4 cardinal directions) MUST be 100% watertight (`bnd=0, nm=0`).
 - **Mode 2 (`legalize-slice.js`)**:
   - **NEVER** hash cut-plane loop endpoints with float rounding (`Math.round(x/eps)`) — ALWAYS cache cut vertices by canonical undirected edge `{min(ia,ib), max(ia,ib)}` and chain loops by exact integer vertex ID (`stitchDirectedLoopsById`).
@@ -166,6 +166,6 @@ node tools/qa-h40.mjs
 
 ### Git & FTP Deployment
 1. Never commit `.env.local`, temporary scratch/HTML files, or `data/vua/` PDFs.
-2. Verify any new web file is listed in `DEFAULT_WEB_FILES` in `tools/deploy-ftp.py` (including `js/mesh/legalize.js`, `js/mesh/legalize-slice.js`, `data/objects/h-40-a120-pao.json`, `podpora-qr.jpg`).
+2. Verify any new web file is listed in `DEFAULT_WEB_FILES` in `tools/deploy-ftp.py` (including `js/mesh/legalize.js`, `js/mesh/legalize-slice.js`, `data/objects/h-40-a120-pao.json`, `hero-preview.jpg`, `podpora-qr.jpg`).
 3. Deploy via `python tools/deploy-ftp.py` (automatically creates remote backup in `../rop-ftp-backups/` and verifies uploaded `SIZE` byte-for-byte).
 4. Verify live HTTP 200 and live 3D rendering on updated pages (`index.php`, `objekt.php?id=...`, `statistiky.php`).
