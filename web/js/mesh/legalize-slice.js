@@ -1578,7 +1578,9 @@ export function sliceModelIntoLegoPieces(spec, parts, fitOpts = {}) {
 
   // Optional separate grass roof shell (in exterior mode when grass is separate from concrete):
   // Connect top concrete layer -> grass shell via concentric LEGO studs & sockets!
-  const grassShell = addonShells.find(s => s.role === 'grass' && (s.bb.maxZ - s.bb.minZ) >= 3.2);
+  // min. tloušťka trávníku pro legalizaci: 1,6 mm (tenké 1-destičkové turfí i na 1:87 —
+  // dřív 3.2 = na 1:87 tráva úplně vypadla a kit neměl žádné zelené díky).
+  const grassShell = addonShells.find(s => s.role === 'grass' && (s.bb.maxZ - s.bb.minZ) >= 1.6);
   let grassSeamPts = [];
   let topConcreteLayer = layers[layers.length - 1];
   if (grassShell && topConcreteLayer) {
@@ -1734,7 +1736,7 @@ export function sliceModelIntoLegoPieces(spec, parts, fitOpts = {}) {
             const hits = verticalRayHits(grassShell.ray, gx, gy);
             if (!hits || !hits.length) continue;
             const zS = hits[hits.length - 1];
-            if (zS < blk.bb.maxZ - 0.9 || zS > roofTopZ + 0.01) continue;
+            if (zS < blk.bb.minZ + 0.05 || zS > roofTopZ + 0.01) continue;
             blk.mb.addLimb([gx, gy, zS - 1.0], [gx, gy, zS + 1.75], fit.studR - 0.25, fit.studR - 0.25, 12);
             gStuds++;
             totalStuds++;
