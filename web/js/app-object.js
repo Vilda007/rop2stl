@@ -16,11 +16,11 @@ import {
   LEGO_STUD_DIAM_DEFAULT, LEGO_SOCK_DIAM_DEFAULT, normalizeLegoFit,
   buildLegoPartTemplateMm, buildLegoCalibrationPlateMm, formatPartLabel, sortTypeKeys, legalizeModel,
   buildBrickPrintPlate, buildBrickPrintPlates, buildBrickLayerMesh, buildLegalizeZip,
-} from './mesh/legalize.js?v=202612130008';
+} from './mesh/legalize.js?v=202612131025';
 import {
   sliceModelIntoLegoPieces, buildSlicedPrintPlate, buildSlicedPrintPlates,
   buildSlicedLayerMesh, buildSlicedZip,
-} from './mesh/legalize-slice.js?v=202612130008';
+} from './mesh/legalize-slice.js?v=202612131025';
 
 const STORAGE_KEY = 'rop2stl_custom_objects_v1';
 
