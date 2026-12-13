@@ -20,7 +20,7 @@ import {
 import {
   sliceModelIntoLegoPieces, buildSlicedPrintPlate, buildSlicedPrintPlates,
   buildSlicedLayerMesh, buildSlicedZip,
-} from './mesh/legalize-slice.js?v=202612131115';
+} from './mesh/legalize-slice.js?v=202612131430';
 
 const STORAGE_KEY = 'rop2stl_custom_objects_v1';
 
@@ -494,10 +494,12 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
   const legalizeGroup = new THREE.Group();
   const legalizeReport = (kit, mode) => {
     if (!window.__ropDiag) return;
+    const ia = kit.interlockAudit;
+    const iaTxt = mode === 'slice' && ia ? `, interlock ${ia.unresolved ? '⚠ ' + ia.unresolved + ' bez antistudu' : '✓' + (ia.repaired ? ' (' + ia.repaired + ' oprav)' : '')}` : '';
     const n = mode === 'slice'
       ? `dílky=${kit.totalPieces} top-study=${(kit.pieces || []).reduce((a, p) => a + (p.topStuds || 0), 0)}`
       : `dílků=${kit.totalBricks} zelených=${(kit.bricks || []).filter(b => b.mat === 'grass').length}`;
-    window.__ropDiag(`legalizace (${mode}): ${n}, vrstvy=${mode === 'slice' ? kit.nLayers : kit.grid.nz}, stud${mode === 'slice' ? (legoRoofStuds ? ' ✓' : ' ✗') : ' (bricks)'}`);
+    window.__ropDiag(`legalizace (${mode}): ${n}, vrstvy=${mode === 'slice' ? kit.nLayers : kit.grid.nz}, stud${mode === 'slice' ? (legoRoofStuds ? ' ✓' : ' ✗') : ' (bricks)'}${iaTxt}`);
   };
 
   // =====================================================================
@@ -869,7 +871,9 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
     const fitTag = `stud Ø ${legalizeStudDiamMm.toFixed(2).replace('.', ',')} / dírka Ø ${legalizeSockDiamMm.toFixed(2).replace('.', ',')} mm`;
     if (statsEl) {
       if (isSlice) {
-        statsEl.textContent = `${legalizeKit.totalPieces} dílků · ${nz} vrstev (~${legalizeKit.dzMm} mm) · ${legalizeKit.totalStuds} LEGO spojů (${fitTag}) · 100% vodotěsné`;
+        const ia = legalizeKit.interlockAudit;
+        const iaTxt = ia && ia.unresolved ? ` · ⚠ interlock: ${ia.unresolved} studů bez antistudu` : ' · interlock ✓';
+        statsEl.textContent = `${legalizeKit.totalPieces} dílků · ${nz} vrstev (~${legalizeKit.dzMm} mm) · ${legalizeKit.totalStuds} LEGO spojů (${fitTag})${iaTxt} · 100% vodotěsné`;
       } else {
         const kc = legalizeKit.kindCounts || {};
         const slopes = (kc.slope45 || 0) + (kc.slope2 || 0);
