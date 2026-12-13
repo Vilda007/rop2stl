@@ -20,7 +20,7 @@ import {
 import {
   sliceModelIntoLegoPieces, buildSlicedPrintPlate, buildSlicedPrintPlates,
   buildSlicedLayerMesh, buildSlicedZip,
-} from './mesh/legalize-slice.js?v=202612131025';
+} from './mesh/legalize-slice.js?v=202612131115';
 
 const STORAGE_KEY = 'rop2stl_custom_objects_v1';
 
@@ -492,6 +492,13 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
   const getLegalizeFit = () => ({ studDiamMm: legalizeStudDiamMm, sockDiamMm: legalizeSockDiamMm, roofStuds: !!legoRoofStuds });
   const legoBrickGeomCache = new Map();
   const legalizeGroup = new THREE.Group();
+  const legalizeReport = (kit, mode) => {
+    if (!window.__ropDiag) return;
+    const n = mode === 'slice'
+      ? `dílky=${kit.totalPieces} top-study=${(kit.pieces || []).reduce((a, p) => a + (p.topStuds || 0), 0)}`
+      : `dílků=${kit.totalBricks} zelených=${(kit.bricks || []).filter(b => b.mat === 'grass').length}`;
+    window.__ropDiag(`legalizace (${mode}): ${n}, vrstvy=${mode === 'slice' ? kit.nLayers : kit.grid.nz}, stud${mode === 'slice' ? (legoRoofStuds ? ' ✓' : ' ✗') : ' (bricks)'}`);
+  };
 
   // =====================================================================
   // THREE.JS 3D SCENE SETUP
@@ -782,6 +789,7 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
     const isSlice = legalizeMode === 'slice';
     const fitOpts = getLegalizeFit();
     legalizeKit = isSlice ? sliceModelIntoLegoPieces(spec, parts, fitOpts) : legalizeModel(spec, parts, fitOpts);
+    legalizeReport(legalizeKit, isSlice ? 'slice' : 'bricks');
     const hasItems = isSlice
       ? (legalizeKit && legalizeKit.totalPieces > 0)
       : (legalizeKit && legalizeKit.totalBricks > 0);
