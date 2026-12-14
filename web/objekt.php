@@ -255,8 +255,8 @@ $jUrl   = rop_json_str($ogUrl);
           <button type="button" id="btn-legalize-exit" class="btn-secondary" style="padding:5px 10px;font-size:.8rem">✕ Zpět na klasický model</button>
         </div>
         <div class="btn-row" id="legalize-mode-row" style="margin-bottom:10px">
-          <button type="button" data-legmode="bricks" class="active">🧱 Stavebnice LEČO (kostky, destičky, klíny)</button>
-          <button type="button" data-legmode="slice">✂ Přesný tvar rozřezaný na LEČO dílky</button>
+          <button type="button" data-legmode="slice" class="active">✂ Přesný tvar rozřezaný na LEČO dílky</button>
+          <button type="button" data-legmode="bricks">🧱 Stavebnice LEČO (kostky, destičky, klíny)</button>
         </div>
         <div class="legalize-controls">
           <div class="legalize-row">
@@ -479,7 +479,7 @@ openscad -o a180-h0.stl -D 'scale_denom=87' -D 'provedeni="N"' -D 'part="korpus"
 </dialog>
 
 <script type="module">
-  import('./js/app-object.js?v=202612141420')
+  import('./js/app-object.js?v=202612141430')
     .then(m => m.initObjectPage())
     .catch(err => {
       console.error('ŘOP2STL 3D init error:', err);
