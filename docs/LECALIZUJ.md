@@ -78,6 +78,8 @@ Zachovává **95–105 % autentického objemu objektu** (typicky **99,2–100,3 
    - Motory exportují uzavřené `sliceShell` skořepiny s homeomorfní geometrií, takže Režim 2 řeže bez děr i **lomené (`ll`/`lp`)**, **šikmé (`10 %`)** a **plechové vlnité (`C1/C2-plech`)** objekty a drží **99,2–100,3 %** objemu s plným interlockem (`zeroConn = 0`).
 3. **Samostatné periskopy `R246` v Režimu 2 (`extractActivePeriscopesMm` + `buildStandalonePeriscopeMm`):**
    - Periskopy se v Režimu 2 odříznou ze stropnice (`stripPeriscopesFromShell`), ve stropnici vznikne slepá zasouvací šachta a každý periskop (`R246`) se vygeneruje jako samostatný vodotěsný díl se spodním čepem (`pegDiam < slotDiam < grassHoleDiam`), takže po tisku projde otvorem v záhozu a zasune se do stropnice.
+4. **Negativní značení dopravním kuželem (`web/js/geometry/cone-logo.js`):**
+   - Každý konstrukční dílek v Režimu 2 dostane na svou spodní rovnou podstavu negativně vytlačené malé logo dopravního kuželu (`0,20 mm` do hloubky, jednotná velikost `3,60 × 4,80 mm`, nejužší prvek i mezera `≥ 0,42 mm`). Umístění je automaticky vyhledáno tak, aby se vešlo mezi `8,0mm` anti-study a nenarušilo 100% vodotěsnost dílku.
 4. **H-40/16/A-120 poválečná PAO — samostatný poklop (`PK01`):**
    - V režimu `H-40-A120-PAO` se sklopný ocelový poklop `parts.poklop` přibalí do dílků jako samostatný dílek `PK01` (na tiskové desce kovů na `Z = 0`), připravený k nasazení na panty v šachtě.
 5. **Kontrola 2D/3D uložení a 2-cestná synchronizace spár:**

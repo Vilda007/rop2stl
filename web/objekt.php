@@ -461,8 +461,25 @@ openscad -o a180-h0.stl -D 'scale_denom=87' -D 'provedeni="N"' -D 'part="korpus"
   </div>
 </footer>
 
+<dialog id="support-modal" class="support-modal">
+  <h3 style="margin:0 0 6px;color:#d9a441">Vidím, že vás aplikace zaujala!</h3>
+  <p style="margin:0;color:var(--text-dim);font-size:.92rem">Zvažte prosím podporu dalšího vývoje a provozu serveru ŘOP2STL dobrovolným příspěvkem.</p>
+  <div class="support-modal-body">
+    <img src="podpora-qr.jpg" alt="QR platba — podpora vývoje ŘOP2STL" width="140" height="165" style="border-radius:8px;flex-shrink:0">
+    <div style="font-size:.86rem;line-height:1.5">
+      <strong>CZK účet:</strong> <code>3301332010/3030</code> (Air Bank)<br>
+      <strong>IBAN:</strong> <code>CZ18 3030 0000 0033 0133 2010</code><br>
+      <strong>BIC:</strong> <code>AIRACZPP</code> · Zpráva: <code>ROP2STL</code>
+    </div>
+  </div>
+  <div class="modal-actions" style="display:flex;gap:10px;justify-content:flex-end;margin-top:12px">
+    <button type="button" id="support-no">Kašlu na to</button>
+    <button type="button" id="support-yes" class="btn-primary">Určitě přispěju</button>
+  </div>
+</dialog>
+
 <script type="module">
-  import('./js/app-object.js?v=202612132155')
+  import('./js/app-object.js?v=202612141420')
     .then(m => m.initObjectPage())
     .catch(err => {
       console.error('ŘOP2STL 3D init error:', err);
