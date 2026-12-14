@@ -91,6 +91,7 @@ DEFAULT_WEB_FILES = [
     'js/geometry/polygon-ops.js',
     'js/geometry/font-arial-black.js',
     'js/geometry/bottom-stamp.js',
+    'js/geometry/cone-logo.js',
     'js/geometry/lo37-a.js',
     'js/mesh/a180-builder.js',
     'js/mesh/lo-shared.js',

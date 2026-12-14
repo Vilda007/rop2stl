@@ -552,3 +552,29 @@ table.variants tr.hl td:first-child { border-left: 3px solid var(--accent); font
   color: var(--text-dim); font-size: .84rem;
 }
 .site-footer .fine { opacity: .6; font-size: .76rem; margin-top: .25rem; }
+
+dialog.support-modal {
+  position: fixed;
+  margin: auto;
+  max-width: 520px;
+  width: 92vw;
+  background: #171c24;
+  color: #e6edf3;
+  border: 1px solid rgba(217, 164, 65, 0.55);
+  border-radius: 12px;
+  padding: 22px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.65);
+}
+dialog.support-modal::backdrop {
+  background: rgba(5, 8, 12, 0.72);
+  backdrop-filter: blur(3px);
+}
+.support-modal-body {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+  margin: 14px 0;
+}
+@media (max-width: 520px) {
+  .support-modal-body { flex-direction: column; align-items: center; }
+}
