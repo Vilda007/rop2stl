@@ -212,8 +212,18 @@ function validateSeamJointPoints(
   }
 
   // Pass 2: Fast O(1)-hashed thin-wall centerline supplement (0.9 mm step) — fills thin walls/piers
-  // (e.g. 6.25..10.4 mm partition walls at 1:48) that fell between 8.0 mm grid lines, keeping >= 7.6 mm spacing!
+  // (e.g. 6.25..10.4 mm partition walls at 1:48) that fell between 8.0 mm grid lines, keeping >= 7.6 mm spacing
+  // between thin-wall points AND >= 10.8 mm clearance from Pass 1 (8mm LEGO grid) so symmetric thick slabs stay purely on-grid!
   {
+    const pass1Pts = pts.slice();
+    const minSepPass1Sq = 10.8 * 10.8;
+    const isNearPass1 = (x, y) => {
+      for (let i = 0; i < pass1Pts.length; i++) {
+        const dx = x - pass1Pts[i][0], dy = y - pass1Pts[i][1];
+        if (dx * dx + dy * dy < minSepPass1Sq) return true;
+      }
+      return false;
+    };
     const minSep = 7.6;
     const minSep2 = minSep * minSep;
     const hashCell = new Map();
@@ -242,7 +252,7 @@ function validateSeamJointPoints(
     const step = 0.9;
     for (let gy = bbox.minY + 3.0; gy <= bbox.maxY - 3.0; gy += step) {
       for (let gx = bbox.minX + 3.0; gx <= bbox.maxX - 3.0; gx += step) {
-        if (isNearExisting(gx, gy)) continue;
+        if (isNearPass1(gx, gy) || isNearExisting(gx, gy)) continue;
         if (isSolidPair(gx, gy)) {
           // Center locally across thin wall width in X and Y so joint sits right on the wall medial axis!
           let cx = gx, cy = gy;
@@ -254,7 +264,7 @@ function validateSeamJointPoints(
           while (yLo - 0.25 >= gy - 2.5 && isSolidPair(cx, yLo - 0.25)) yLo -= 0.25;
           while (yHi + 0.25 <= gy + 2.5 && isSolidPair(cx, yHi + 0.25)) yHi += 0.25;
           cy = 0.5 * (yLo + yHi);
-          if (!isNearExisting(cx, cy) && isSolidPair(cx, cy)) {
+          if (!isNearPass1(cx, cy) && !isNearExisting(cx, cy) && isSolidPair(cx, cy)) {
             pts.push([cx, cy]);
             addHash(cx, cy);
           } else {
@@ -730,6 +740,11 @@ export function clipMeshByPlane(mb, axis, rawVal, keepPositive, zJointOpts = nul
               if (pointInPoly2D(gx, gy, h) || distToPolyEdges2D(gx, gy, h) < margin) {
                 ok = false;
                 break;
+              }
+            }
+            if (ok && zJointOpts.mode === 'sockets' && zJointOpts.pieceRay) {
+              if (!isSocketContained3D(zJointOpts.pieceRay, null, null, gx, gy, val, sockR, sockH)) {
+                ok = false;
               }
             }
             if (ok) jointPts.push([gx, gy]);
@@ -2055,9 +2070,10 @@ function clipSingleBodyWithJoints(xyBodyMb, zBotCut, zTopCut, botPts, topPts, pr
     const subBot = botPts.filter(([gx, gy]) =>
       gx > b0.minX + 2.4 && gx < b0.maxX - 2.4 && gy > b0.minY + 2.4 && gy < b0.maxY - 2.4
     );
+    const botRay = (!preserveHangingBot && subBot.length > 0) ? buildPieceRay(mb, b0) : null;
     const resB = preserveHangingBot
       ? carveSocketsIntoCoplanarBottom(mb, zBotCut, subBot, { studR, sockR })
-      : clipMeshByPlane(mb, 2, zBotCut, true, { mode: 'sockets', candidatePts: subBot, studR, sockR });
+      : clipMeshByPlane(mb, 2, zBotCut, true, { mode: 'sockets', candidatePts: subBot, studR, sockR, pieceRay: botRay });
     mb = resB.mesh;
     botSockets = resB.studCount;
     botJointPts = resB.jointPts || [];
@@ -3510,13 +3526,20 @@ export function sliceModelIntoLegoPieces(spec, parts, fitOpts = {}) {
       if (matchedLo) matedBot++;
       else unmatedCovered++;
 
-      // Check 3D anti-stud containment against ray
-      const rWall = fit.sockR + 0.12;
+      // Check 3D anti-stud containment against ray (handles both horizontal and tilted e.g. 10% A-sikmy undersides!)
+      const rWall = fit.sockR + 0.14;
+      const zCheckBase = bz !== undefined ? bz : p.bbox.minZ;
+      const sockLen = p.mat === 'grass' ? LEGO_SLOPE_SOCK_H : fit.sockH;
       let sockOk = true;
       for (let k = 0; k < 8; k++) {
         const a = (k / 8) * Math.PI * 2;
-        const hh = verticalRayHits(ray, bx + rWall * Math.cos(a), by + rWall * Math.sin(a));
-        if (!hh || hh.length < 2) { sockOk = false; break; }
+        const px = bx + rWall * Math.cos(a), py = by + rWall * Math.sin(a);
+        const hh = verticalRayHits(ray, px, py);
+        if (!hh || hh.length < 2 || Math.abs(hh[0] - zCheckBase) > 0.90 ||
+            !isContinuouslySolidZ(ray, px, py, hh[0] + 0.06, hh[0] + sockLen + 0.12)) {
+          sockOk = false;
+          break;
+        }
       }
       if (!sockOk) exposedSockets++;
     }
