@@ -20,7 +20,7 @@ import {
 import {
   sliceModelIntoLegoPieces, buildSlicedPrintPlate, buildSlicedPrintPlates,
   buildSlicedLayerMesh, buildSlicedZip, buildSlicedPartsOnlyZip,
-} from './mesh/legalize-slice.js?v=202612141645';
+} from './mesh/legalize-slice.js?v=202612141720';
 
 const STORAGE_KEY = 'rop2stl_custom_objects_v1';
 
