@@ -15,12 +15,12 @@ import {
   isLegalizeScaleAllowed, LEGO_PALETTE, LEGO_PLATE_H,
   LEGO_STUD_DIAM_DEFAULT, LEGO_SOCK_DIAM_DEFAULT, normalizeLegoFit,
   buildLegoPartTemplateMm, buildLegoCalibrationPlateMm, formatPartLabel, sortTypeKeys, legalizeModel,
-  buildBrickPrintPlate, buildBrickPrintPlates, buildBrickLayerMesh, buildLegalizeZip,
-} from './mesh/legalize.js?v=202612132130';
+  buildBrickPrintPlate, buildBrickPrintPlates, buildBrickLayerMesh, buildLegalizeZip, buildPartsOnlyZip,
+} from './mesh/legalize.js?v=202612141425';
 import {
   sliceModelIntoLegoPieces, buildSlicedPrintPlate, buildSlicedPrintPlates,
-  buildSlicedLayerMesh, buildSlicedZip,
-} from './mesh/legalize-slice.js?v=202612141420';
+  buildSlicedLayerMesh, buildSlicedZip, buildSlicedPartsOnlyZip,
+} from './mesh/legalize-slice.js?v=202612141425';
 
 const STORAGE_KEY = 'rop2stl_custom_objects_v1';
 
@@ -997,8 +997,8 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
       if (isSlice) {
         const activeMats = ['concrete', 'metal', 'grass'].filter(k => legalizeKit.pieces.some(p => p.mat === k));
         dlBox.innerHTML = `
-          <button class="btn-primary btn-amber" id="dl-leg-zip">⬇ Kompletní rozřezaná LEČO stavebnice ZIP (desky + dílky + vrstvy + BOM)</button>
-          <button class="btn-primary" id="dl-leg-plate-all">⬇ Tisková deska STL — všechny dílky na Z=0 (${legalizeKit.totalPieces} ks)</button>
+          <button class="btn-primary btn-amber" id="dl-leg-zip">⬇ Kompletní rozřezaná LEČO stavebnice ZIP (desky 205×205 + dílky + vrstvy + BOM)</button>
+          <button class="btn-primary" id="dl-leg-parts-zip">⬇ Jednotlivé dílky zvlášť ZIP (${legalizeKit.totalPieces} samostatných STL)</button>
           ${activeMats.length > 1 ? activeMats.map(mKey => {
             const cnt = legalizeKit.pieces.filter(p => p.mat === mKey).length;
             return `<button class="btn-secondary" data-leg-mat="${mKey}">⬇ Deska: ${esc(LEGO_PALETTE[mKey].name)} (${cnt} ks)</button>`;
@@ -1010,11 +1010,10 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
           triggerDownload(zipBytes, `${tag}-stavebnice.zip`, 'application/zip');
           trackDl(spec, 'lecalizuj-rez-zip');
         };
-        document.getElementById('dl-leg-plate-all').onclick = () => {
-          const plate = buildSlicedPrintPlate(legalizeKit.pieces);
-          const stl = meshToBinarySTL(plate.mesh, 1.0, { headerText: `rop2stl lecalizuj-slice ${tag} plate-all (${plate.count} pcs)` });
-          triggerDownload(stl, `${tag}-deska-vse.stl`);
-          trackDl(spec, 'lecalizuj-rez-deska');
+        document.getElementById('dl-leg-parts-zip').onclick = () => {
+          const zipBytes = buildSlicedPartsOnlyZip(legalizeKit, tag);
+          triggerDownload(zipBytes, `${tag}-dily.zip`, 'application/zip');
+          trackDl(spec, 'lecalizuj-rez-dily-zip');
         };
         dlBox.querySelectorAll('[data-leg-mat]').forEach(btn => {
           btn.onclick = () => {
@@ -1041,8 +1040,8 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
       } else {
         const activeMats = ['concrete', 'metal', 'grass'].filter(k => legalizeKit.bomByMat[k] && legalizeKit.bomByMat[k].size);
         dlBox.innerHTML = `
-          <button class="btn-primary btn-amber" id="dl-leg-zip">⬇ Kompletní LEČO stavebnice ZIP (desky + dílky + vrstvy + BOM návod)</button>
-          <button class="btn-primary" id="dl-leg-plate-all">⬇ Tisková deska STL — všechny kostky na Z=0 (${legalizeKit.totalBricks} ks)</button>
+          <button class="btn-primary btn-amber" id="dl-leg-zip">⬇ Kompletní LEČO stavebnice ZIP (desky 205×205 + dílky + vrstvy + BOM návod)</button>
+          <button class="btn-primary" id="dl-leg-parts-zip">⬇ Jednotlivé díly zvlášť ZIP (${legalizeKit.uniqueTypes.length} typů STL · ${legalizeKit.totalBricks} ks)</button>
           ${activeMats.length > 1 ? activeMats.map(mKey => {
             const cnt = legalizeKit.bricks.filter(b => b.mat === mKey).length;
             return `<button class="btn-secondary" data-leg-mat="${mKey}">⬇ Deska: ${esc(LEGO_PALETTE[mKey].name)} (${cnt} ks)</button>`;
@@ -1054,11 +1053,10 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
           triggerDownload(zipBytes, `${tag}-stavebnice.zip`, 'application/zip');
           trackDl(spec, 'lecalizuj-zip');
         };
-        document.getElementById('dl-leg-plate-all').onclick = () => {
-          const plate = buildBrickPrintPlate(legalizeKit.bricks, getLegalizeFit());
-          const stl = meshToBinarySTL(plate.mesh, 1.0, { headerText: `rop2stl lecalizuj ${tag} plate-all (${plate.count} bricks)` });
-          triggerDownload(stl, `${tag}-deska-vse.stl`);
-          trackDl(spec, 'lecalizuj-deska');
+        document.getElementById('dl-leg-parts-zip').onclick = () => {
+          const zipBytes = buildPartsOnlyZip(legalizeKit, tag);
+          triggerDownload(zipBytes, `${tag}-dily.zip`, 'application/zip');
+          trackDl(spec, 'lecalizuj-dily-zip');
         };
         dlBox.querySelectorAll('[data-leg-mat]').forEach(btn => {
           btn.onclick = () => {
