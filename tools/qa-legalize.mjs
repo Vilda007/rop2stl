@@ -197,6 +197,14 @@ const mode2Cases = [
     const s = computeLO37CSpec({ subVariant: 'C1', roofType: 'plech', scaleDenom: 48, mode: 'interior', details: { grassMound: true, periscopes: true } });
     return buildLO37CModel(s);
   }],
+  ['A-180 N 1:35 interior+grass (no thin floor wafer)', () => {
+    const s = computeA180Spec({ provedeni: 'N', scaleDenom: 35, mode: 'interior', details: { grassMound: true, periscopes: true } });
+    return buildA180Model(s);
+  }],
+  ['A-180 Z 1:35 interior+grass (no thin floor wafer)', () => {
+    const s = computeA180Spec({ provedeni: 'Z', scaleDenom: 35, mode: 'interior', details: { grassMound: true, periscopes: true } });
+    return buildA180Model(s);
+  }],
 ];
 
 for (const [label, make] of mode2Cases) {
@@ -207,7 +215,7 @@ for (const [label, make] of mode2Cases) {
   const kit = sliceModelIntoLegoPieces(spec, parts);
   const dt = Date.now() - t0;
 
-  check(kit && kit.totalPieces >= 6 && kit.nLayers >= 2, `${label}: ${kit?.totalPieces} sliced pieces in ${kit?.nLayers} layers (~${kit?.dzMm} mm), ${kit?.totalStuds} LEČO studs (${dt} ms)`);
+  check(kit && kit.totalPieces >= 5 && kit.nLayers >= 2, `${label}: ${kit?.totalPieces} sliced pieces in ${kit?.nLayers} layers (~${kit?.dzMm} mm), ${kit?.totalStuds} LEČO studs (${dt} ms)`);
   check(kit.totalStuds >= 12, `${label}: LEČO interlocking joints present (${kit.totalStuds} stud/socket pairs >= 12)`);
 
   const badPieces = kit.pieces.filter(p => !p.qa.watertight);
