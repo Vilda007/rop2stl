@@ -198,8 +198,9 @@ for (const atypType of ['H-40-A120', 'H-40-A120-PAO']) {
     const a = k2.interlockAudit;
     const hasHatch = k2.pieces.some(p => p.role === 'hatch' && p.code === 'PK01' && p.qa.watertight);
     const hatchOk = atypType === 'H-40-A120-PAO' ? hasHatch : !hasHatch;
-    ok(badPieces === 0 && volPct >= 95 && volPct <= 105 && a.zeroConn === 0 && a.unmatedCovered === 0 && hatchOk,
-      `Lečalizuj Mode 2 (${atypType} ${mode} 1:48): pcs=${k2.totalPieces}, vol=${volPct.toFixed(1)}%, bad=${badPieces}, zero=${a.zeroConn}, unm=${a.unmatedCovered}, hatchOk=${hatchOk}`);
+    const structCount = k2.pieces.filter(p => p.role !== 'periscope' && p.role !== 'hatch').length;
+    ok(badPieces === 0 && volPct >= 95 && volPct <= 105 && a.zeroConn === 0 && a.unmatedCovered === 0 && hatchOk && k2.coneLogosPlaced === structCount,
+      `Lečalizuj Mode 2 (${atypType} ${mode} 1:48): pcs=${k2.totalPieces}, logos=${k2.coneLogosPlaced}/${structCount}, vol=${volPct.toFixed(1)}%, bad=${badPieces}, zero=${a.zeroConn}, unm=${a.unmatedCovered}, hatchOk=${hatchOk}`);
   }
 }
 
