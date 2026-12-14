@@ -219,11 +219,19 @@ for (const [label, make] of mode2Cases) {
   check(volPct >= 95.0 && volPct <= 105.0, `${label}: zero holes — volume conserved = ${volPct.toFixed(1)}% (95..105%)`);
 
   const a = kit.interlockAudit;
-  const noBot = kit.pieces.filter(p => p.hadBotCut && p.botSockets < 1);
-  const noTop = kit.pieces.filter(p => p.hadTopCut && p.topStuds < 1);
+  const structPieces = kit.pieces.filter(p => p.role !== 'periscope' && p.role !== 'hatch');
+  const noBot = structPieces.filter(p => p.hadBotCut && p.botSockets < 1);
+  const noTop = structPieces.filter(p => p.hadTopCut && p.topStuds < 1);
+  const noLogo = structPieces.filter(p => !p.coneLogo);
+  const multiBody = structPieces.filter(p => (p.components || []).length !== 1);
+  const thinPcs = structPieces.filter(p => Math.min(p.wMm, p.dMm) < 5.7 || Math.max(p.wMm, p.dMm) < 7.5 || p.hMm < 2.8);
   check(
     noBot.length === 0 && noTop.length === 0 && a.zeroConn === 0 && a.unmatedCovered === 0 && a.outsideStuds === 0 && a.exposedSockets === 0,
     `${label}: interlock & containment OK (noBot=${noBot.length}, noTop=${noTop.length}, zero=${a.zeroConn}, unm=${a.unmatedCovered}, outS=${a.outsideStuds}, expS=${a.exposedSockets})`
+  );
+  check(
+    noLogo.length === 0 && kit.coneLogosPlaced === structPieces.length && multiBody.length === 0 && thinPcs.length === 0,
+    `${label}: 100% Traffic Cone logos (${kit.coneLogosPlaced}/${structPieces.length}), single-body=${multiBody.length === 0}, min-dims OK (thin=${thinPcs.length})`
   );
 
   const bom2 = buildSlicedBomText(kit);
