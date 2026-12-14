@@ -15,7 +15,7 @@ import {
 } from '../geometry/polygon-ops.js?v=202612132130';
 import {
   findConeLogoPlacement, extrudeConeLogoRecesses, CONE_LOGO_DEPTH,
-} from '../geometry/cone-logo.js?v=202612141545';
+} from '../geometry/cone-logo.js?v=202612141645';
 import { meshToBinarySTL } from './stl-exporter.js?v=202612132130';
 import {
   LEGO_BRICK_PITCH, LEGO_PLATE_H, LEGO_STUD_R, LEGO_STUD_H, LEGO_SOCK_R, LEGO_SOCK_H, LEGO_SLOPE_SOCK_H, LEGO_STUD_SEGS,
@@ -719,7 +719,7 @@ export function clipMeshByPlane(mb, axis, rawVal, keepPositive, zJointOpts = nul
       for (const g of groups) {
         let jointPts = [];
         if (axis === 2 && zJointOpts && zJointOpts.candidatePts && zJointOpts.candidatePts.length) {
-          const margin = maxJointR + 0.35;
+          const margin = zJointOpts.mode === 'studs' ? (studR + 0.24) : (sockR + 0.26);
           for (const [gx, gy] of zJointOpts.candidatePts) {
             const pk = `${gx.toFixed(2)}_${gy.toFixed(2)}`;
             if (placedKeys.has(pk)) continue;
@@ -1402,23 +1402,27 @@ function findShellContactZ(loSh, hiSh) {
 }
 
 /**
- * Prevent an internal horizontal Z-cut inside a shell from slicing a paper-thin (< 5.0 mm) floating lip
- * off the bottom of a cantilevered visor/lintel/ceiling overhang!
- * Inspects actual downward-facing triangles (including narrow sloped visor soffits like C-180).
+ * Globally optimize horizontal Z-cut planes (and course count `nCand`, allowing slightly fewer taller
+ * or more shorter courses!) via 1D dynamic programming so NO cut ever creates:
+ *   - a paper-thin horizontal floor wafer (< 4.8 mm below an interior/exterior floor or terrace),
+ *   - a < 3.6 mm thin wall stub above a floor,
+ *   - a < 4.2 mm thin ceiling / overhang visor lip above a void/lintel/embrasure.
  */
-function adjustInternalZCutForOverhangs(sh, zCut, zLoLimit, zHiLimit) {
+function chooseOptimalZCutPlanes(sh, zStart, zEnd, targetDz, minCourseH = 6.4) {
+  const shSpan = zEnd - zStart;
+  if (shSpan < minCourseH * 2 - 0.05) return [];
+
   const verts = sh.mb.verts;
   const faces = sh.mb.faces;
-  let minHang = Infinity;
-  let hangArea = 0;
-  let minTerrace = Infinity;
-  let terraceArea = 0;
+  const upBins = new Map();
+  const downBins = new Map();
 
   for (let i = 0; i < faces.length; i++) {
     const [ia, ib, ic] = faces[i];
     const a = verts[ia], b = verts[ib], c = verts[ic];
     const zMinT = Math.min(a[2], b[2], c[2]);
     const zMaxT = Math.max(a[2], b[2], c[2]);
+    if (zMaxT <= zStart + 0.4 || zMinT >= zEnd - 0.4) continue;
 
     const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2];
     const vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
@@ -1428,39 +1432,175 @@ function adjustInternalZCutForOverhangs(sh, zCut, zLoLimit, zHiLimit) {
     const len = Math.hypot(nx, ny, nz);
     if (len < 1e-6) continue;
     const nzN = nz / len;
+    const area = 0.5 * len;
     const cx = (a[0] + b[0] + c[0]) / 3;
     const cy = (a[1] + b[1] + c[1]) / 3;
 
-    // 1. Downward soffit / visor / lintel underside just below zCut (< 5.0 mm)
-    if (zMinT > sh.bb.minZ + 4.0 && zMinT < zCut - 0.05 && (zCut - zMinT) <= 5.0 && nzN <= -0.15) {
+    if (nzN >= 0.78 && zMaxT < zEnd - 1.0) {
+      if (!isContinuouslySolidZ(sh.ray, cx, cy, zMaxT + 0.22, zMaxT + 2.0)) {
+        const bk = Math.round(zMaxT * 2) / 2;
+        upBins.set(bk, (upBins.get(bk) || 0) + area);
+      }
+    } else if (nzN <= -0.15 && zMinT > zStart + 1.5) {
       if (!isContinuouslySolidZ(sh.ray, cx, cy, zMinT - 1.5, zMinT - 0.15)) {
-        hangArea += 0.5 * len;
-        if (zMinT < minHang) minHang = zMinT;
-      }
-    }
-
-    // 2. Upward horizontal roof terrace just above zCut (< 3.85 mm roof thickness — too thin for blind sockets)
-    if (zMaxT > zCut + 0.05 && (zMaxT - zCut) <= 3.85 && nzN > 0.85) {
-      if (!isContinuouslySolidZ(sh.ray, cx, cy, zMaxT + 0.25, zMaxT + 2.0)) {
-        terraceArea += 0.5 * len;
-        if (zMaxT < minTerrace) minTerrace = zMaxT;
+        const bk = Math.round(zMinT * 2) / 2;
+        downBins.set(bk, (downBins.get(bk) || 0) + area);
       }
     }
   }
 
-  let cand = zCut;
-  if (hangArea > 2.0 && Number.isFinite(minHang)) {
-    const nudgedH = minHang - 0.9;
-    if (nudgedH < cand) cand = nudgedH;
+  const upSurfs = [...upBins.entries()].filter(([, area]) => area >= 8.0);
+  const downSurfs = [...downBins.entries()].filter(([, area]) => area >= 2.2);
+
+  const zCutPenalty = (z) => {
+    let pen = 0;
+    for (let i = 0; i < upSurfs.length; i++) {
+      const [zUp, area] = upSurfs[i];
+      if (z >= zUp - 4.8 && z <= zUp + 0.18) {
+        pen += area * 260 * (1 + (5.0 - Math.max(0, zUp - z)));
+      } else if (z >= zUp - 7.8 && z < zUp - 4.8 && area >= 350) {
+        pen += area * 6.0;
+      } else if (z > zUp + 0.18 && z < zUp + 3.8) {
+        pen += area * 120 * (4.0 - (z - zUp));
+      }
+    }
+    for (let i = 0; i < downSurfs.length; i++) {
+      const [zDn, area] = downSurfs[i];
+      if (z >= zDn - 0.18 && z <= zDn + 4.4) {
+        pen += area * 240 * (1 + (4.6 - Math.max(0, z - zDn)));
+      } else if (z >= zDn - 3.6 && z < zDn - 0.18) {
+        pen += area * 90 * (3.8 - (zDn - z));
+      }
+    }
+    return pen;
+  };
+
+  const maxCourses = Math.max(1, Math.min(8, Math.floor((shSpan + 0.05) / minCourseH)));
+  if (maxCourses <= 1) return [];
+  const baseN = Math.max(2, Math.min(maxCourses, Math.round(shSpan / targetDz)));
+  const minN = Math.max(2, baseN - 2);
+  const maxN = Math.min(maxCourses, baseN + 2);
+
+  const step = 0.4;
+  const zGrid = [zStart];
+  for (let z = zStart + step; z < zEnd - 0.15; z += step) zGrid.push(z);
+  zGrid.push(zEnd);
+  const G = zGrid.length;
+  const penGrid = zGrid.map((z, idx) => (idx === 0 || idx === G - 1) ? 0 : zCutPenalty(z));
+
+  let bestCost = Infinity;
+  let bestCuts = [];
+
+  for (let nCand = minN; nCand <= maxN; nCand++) {
+    const dp = Array.from({ length: nCand + 1 }, () => new Float64Array(G).fill(Infinity));
+    const prev = Array.from({ length: nCand + 1 }, () => new Int32Array(G).fill(-1));
+    dp[0][0] = 0;
+
+    for (let s = 1; s <= nCand; s++) {
+      const isLast = s === nCand;
+      const jMin = isLast ? G - 1 : 1;
+      const jMax = isLast ? G - 1 : G - 2;
+      for (let j = jMin; j <= jMax; j++) {
+        const zJ = zGrid[j];
+        if ((zEnd - zJ) < (nCand - s) * minCourseH - 0.05) continue;
+        const cutPen = isLast ? 0 : penGrid[j];
+        for (let i = 0; i < j; i++) {
+          const base = dp[s - 1][i];
+          if (!Number.isFinite(base)) continue;
+          const dz = zJ - zGrid[i];
+          if (dz < minCourseH - 0.02) break;
+          const regCost = (dz - targetDz) * (dz - targetDz) * 3.0;
+          const candCost = base + regCost + cutPen;
+          if (candCost < dp[s][j]) {
+            dp[s][j] = candCost;
+            prev[s][j] = i;
+          }
+        }
+      }
+    }
+
+    const totalCost = dp[nCand][G - 1] + Math.abs(nCand - baseN) * 45.0;
+    if (totalCost < bestCost) {
+      bestCost = totalCost;
+      const cuts = [];
+      let cur = G - 1;
+      for (let s = nCand; s >= 2; s--) {
+        cur = prev[s][cur];
+        if (cur <= 0) break;
+        cuts.push(zGrid[cur]);
+      }
+      cuts.reverse();
+      if (cuts.length === nCand - 1) bestCuts = cuts;
+    }
   }
-  if (terraceArea > 12.0 && Number.isFinite(minTerrace)) {
-    const nudgedT = minTerrace - 4.2;
-    if (nudgedT < cand) cand = nudgedT;
+
+  return bestCuts;
+}
+
+/**
+ * Nudge (or drop) vertical X/Y cut planes so they NEVER slice longitudinally within `< minClearMm`
+ * of a parallel vertical wall face (preventing 1..4 mm thin vertical wall laminates/fins!).
+ */
+function nudgeCutsAwayFromParallelWalls(cuts, axis, mb, minClearMm, minB, maxB, zRange = null) {
+  if (!cuts.length || !mb || !mb.faces.length) return cuts;
+  const verts = mb.verts;
+  const faces = mb.faces;
+  const zLo = zRange && zRange[0] !== null && zRange[0] !== undefined ? zRange[0] : -Infinity;
+  const zHi = zRange && zRange[1] !== null && zRange[1] !== undefined ? zRange[1] : +Infinity;
+  const bins = new Map();
+  for (let i = 0; i < faces.length; i++) {
+    const [ia, ib, ic] = faces[i];
+    const a = verts[ia], b = verts[ib], c = verts[ic];
+    if (Math.max(a[2], b[2], c[2]) <= zLo + 0.3 || Math.min(a[2], b[2], c[2]) >= zHi - 0.3) continue;
+    const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2];
+    const vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
+    const nx = uy * vz - uz * vy;
+    const ny = uz * vx - ux * vz;
+    const nz = ux * vy - uy * vx;
+    const len = Math.hypot(nx, ny, nz);
+    if (len < 1e-6) continue;
+    const nAxis = axis === 0 ? Math.abs(nx / len) : Math.abs(ny / len);
+    if (nAxis < 0.92 || Math.abs(nz / len) > 0.25) continue;
+    const coord = (a[axis] + b[axis] + c[axis]) / 3;
+    const bk = Math.round(coord * 4) / 4;
+    bins.set(bk, (bins.get(bk) || 0) + 0.5 * len);
   }
-  if (cand !== zCut && cand >= zLoLimit + 8.0 && cand <= zHiLimit - 8.0) {
-    return cand;
+  const wallCoords = [...bins.entries()].filter(([, area]) => area >= 14.0).map(([coord]) => coord);
+  if (!wallCoords.length) return cuts;
+
+  const isWallSafe = (x) => {
+    for (let i = 0; i < wallCoords.length; i++) {
+      const d = Math.abs(x - wallCoords[i]);
+      if (d > 0.18 && d < minClearMm) return false;
+    }
+    return true;
+  };
+
+  const out = [];
+  const minEdge = 14.0;
+  for (let ci = 0; ci < cuts.length; ci++) {
+    const c = cuts[ci];
+    if (isWallSafe(c) && (out.length === 0 || c - out[out.length - 1] >= minEdge)) {
+      out.push(c);
+      continue;
+    }
+    let picked = null;
+    for (let step = 0.8; step <= 10.4; step += 0.8) {
+      for (const sgn of [-1, +1]) {
+        const cand = c + sgn * step;
+        if (cand <= minB + minEdge || cand >= maxB - minEdge) continue;
+        if (out.length > 0 && cand - out[out.length - 1] < minEdge) continue;
+        if (ci + 1 < cuts.length && cuts[ci + 1] - cand < minEdge * 0.75) continue;
+        if (isWallSafe(cand)) {
+          picked = cand;
+          break;
+        }
+      }
+      if (picked !== null) break;
+    }
+    if (picked !== null) out.push(picked);
   }
-  return zCut;
+  return out;
 }
 
 /**
@@ -2266,17 +2406,9 @@ export function sliceModelIntoLegoPieces(spec, parts, fitOpts = {}) {
     const zEnd = nextSh ? (nextContactZ - 0.08) : findMainRoofTopZ(sh.ray, sh.bb);
     const shSpan = Math.max(1, zEnd - zStart);
 
-    const maxCourses = Math.max(1, Math.floor(shSpan / 11.0));
-    const nCourses = Math.max(1, Math.min(maxCourses, Math.min(6, Math.round(shSpan / targetDz))));
-    const dzLocal = shSpan / nCourses;
-
-    const internalCuts = [];
-    for (let ci = 1; ci < nCourses; ci++) {
-      const rawZ = zStart + ci * dzLocal;
-      const prevLim = ci === 1 ? zStart : internalCuts[ci - 2];
-      const nextLim = ci === nCourses - 1 ? zEnd : (zStart + (ci + 1) * dzLocal);
-      internalCuts.push(adjustInternalZCutForOverhangs(sh, rawZ, prevLim, nextLim));
-    }
+    const minCourseH = 9.6;
+    const internalCuts = chooseOptimalZCutPlanes(sh, zStart, zEnd, targetDz, minCourseH);
+    const nCourses = internalCuts.length + 1;
 
     for (let ci = 0; ci < nCourses; ci++) {
       const isFirstInShell = ci === 0;
@@ -2317,6 +2449,9 @@ export function sliceModelIntoLegoPieces(spec, parts, fitOpts = {}) {
         xc = nudgeCutsAwayFromPoints(xc, pXs, maxRSlot + 2.8, gMinX, gMaxX);
         yc = nudgeCutsAwayFromPoints(yc, pYs, maxRSlot + 2.8, gMinY, gMaxY);
       }
+      const Lsh = layers[iz].sh;
+      xc = nudgeCutsAwayFromParallelWalls(xc, 0, Lsh.mb, 5.8, Lsh.bb.minX, Lsh.bb.maxX, Lsh. role === 'strecha' ? null : [layers[iz].zBotCut, layers[iz].zTopCut]);
+      yc = nudgeCutsAwayFromParallelWalls(yc, 1, Lsh.mb, 5.8, Lsh.bb.minY, Lsh.bb.maxY, Lsh.role === 'strecha' ? null : [layers[iz].zBotCut, layers[iz].zTopCut]);
       layerXCuts.push(xc);
       layerYCuts.push(yc);
     }
@@ -2565,6 +2700,11 @@ export function sliceModelIntoLegoPieces(spec, parts, fitOpts = {}) {
     }
     for (const hr of highRays) {
       const hi = hr.p;
+      hr.keptBot = hr.keptBot.filter(([bx, by, bz]) =>
+        lowRays.some(lr => (lr.p.topJointPts || []).some(([tx, ty, tz]) =>
+          Math.abs(tx - bx) <= 0.45 && Math.abs(ty - by) <= 0.45 && Math.abs((tz ?? bz) - bz) <= 0.55
+        ))
+      );
       if (hr.keptBot.length < hi.botJointPts.length && hi._xyMb && hi.hadBotCut && hi.zBotCut !== null) {
         let mb = hi._xyMb;
         const resB = hi.preserveHangingBot
@@ -2590,16 +2730,22 @@ export function sliceModelIntoLegoPieces(spec, parts, fitOpts = {}) {
     }
   }
 
-  // Pass 2d: Direct local mated-pair repair for freestanding pillars / narrow walls that missed global seamJoints
-  // (e.g. standalone interior partition walls where global avoidXCuts/avoidYCuts weren't actually applied).
-  const tryCarveLocalMatedPair = (lo, hi) => {
+  // Pass 2d: Direct local mated-pair repair for freestanding pillars, narrow walls, detached cut-cap islands,
+  // and protruding T/L-wall peninsulas that missed global seamJoints!
+  const tryCarveLocalMatedPair = (lo, hi, restrictBox = null) => {
     if (!lo || !hi || lo === hi) return 0;
     if (lo.zTopCut === null || hi.zBotCut === null || Math.abs(lo.zTopCut - hi.zBotCut) > 0.35) return 0;
-    const minM = Math.max(fit.studR, fit.sockR) + 0.24;
-    const rawOx0 = Math.max(lo.bbox.minX, hi.bbox.minX);
-    const rawOx1 = Math.min(lo.bbox.maxX, hi.bbox.maxX);
-    const rawOy0 = Math.max(lo.bbox.minY, hi.bbox.minY);
-    const rawOy1 = Math.min(lo.bbox.maxY, hi.bbox.maxY);
+    const minM = Math.max(fit.studR, fit.sockR) + 0.22;
+    let rawOx0 = Math.max(lo.bbox.minX, hi.bbox.minX);
+    let rawOx1 = Math.min(lo.bbox.maxX, hi.bbox.maxX);
+    let rawOy0 = Math.max(lo.bbox.minY, hi.bbox.minY);
+    let rawOy1 = Math.min(lo.bbox.maxY, hi.bbox.maxY);
+    if (restrictBox) {
+      rawOx0 = Math.max(rawOx0, restrictBox.minX);
+      rawOx1 = Math.min(rawOx1, restrictBox.maxX);
+      rawOy0 = Math.max(rawOy0, restrictBox.minY);
+      rawOy1 = Math.min(rawOy1, restrictBox.maxY);
+    }
     const ox0 = rawOx0 + minM;
     const ox1 = rawOx1 - minM;
     const oy0 = rawOy0 + minM;
@@ -2626,8 +2772,8 @@ export function sliceModelIntoLegoPieces(spec, parts, fitOpts = {}) {
       const gy = Math.min(oy1, y);
       for (let x = ox0; x <= ox1 + 1e-6; x += step) {
         const gx = Math.min(ox1, x);
-        if ((lo.topJointPts || []).some(([tx, ty]) => Math.hypot(tx - gx, ty - gy) < 7.4)) continue;
-        if ((hi.botJointPts || []).some(([bx, by]) => Math.hypot(bx - gx, by - gy) < 7.4)) continue;
+        if ((lo.topJointPts || []).some(([tx, ty]) => Math.hypot(tx - gx, ty - gy) < 7.2)) continue;
+        if ((hi.botJointPts || []).some(([bx, by]) => Math.hypot(bx - gx, by - gy) < 7.2)) continue;
         let ringOk = true;
         for (let rk = 0; rk < ringOffs.length; rk++) {
           const px = gx + ringOffs[rk][0];
@@ -2671,6 +2817,7 @@ export function sliceModelIntoLegoPieces(spec, parts, fitOpts = {}) {
       lo.bbox = meshBBox(resS.mesh);
       lo.topStuds += 1;
       lo.topJointPts.push(...resS.jointPts.map(([x, y, z]) => [x, y, z]));
+      lo._xyMb = null;
       lo._ray = null;
 
       hi.mesh = resB.mesh;
@@ -2678,6 +2825,7 @@ export function sliceModelIntoLegoPieces(spec, parts, fitOpts = {}) {
       hi.bbox = meshBBox(resB.mesh);
       hi.botSockets += 1;
       hi.botJointPts = nextHiBot;
+      hi._xyMb = null;
       hi._ray = null;
 
       totalStuds += 1;
@@ -2707,6 +2855,55 @@ export function sliceModelIntoLegoPieces(spec, parts, fitOpts = {}) {
       );
       for (const hi of candHighs) {
         if (tryCarveLocalMatedPair(p, hi) > 0) break;
+      }
+    }
+  }
+
+  // Pass 2d-islands: Pin every unpinned top/bottom cut-cap island & protruding T-wall pier (>= 5.65 mm wide)!
+  for (const p of pieces) {
+    if (p.role === 'periscope' || p.role === 'hatch') continue;
+    if (p.zTopCut !== null) {
+      const tPatches = extractCoplanarZPatches(p.mesh, p.zTopCut, true);
+      const candHighs = pieces.filter(hi =>
+        hi !== p && hi.iz > p.iz && hi.zBotCut !== null && Math.abs(hi.zBotCut - p.zTopCut) <= 0.35
+      );
+      for (const tp of tPatches) {
+        if ((tp.maxX - tp.minX) < 5.65 || (tp.maxY - tp.minY) < 5.65 || tp.area < 30.0) continue;
+        const inPatch = (p.topJointPts || []).filter(([sx, sy]) =>
+          sx >= tp.minX - 0.3 && sx <= tp.maxX + 0.3 && sy >= tp.minY - 0.3 && sy <= tp.maxY + 0.3
+        );
+        if (inPatch.length === 0) {
+          for (const hi of candHighs) {
+            if (hi.bbox.maxX > tp.minX + 4.5 && hi.bbox.minX < tp.maxX - 4.5 &&
+                hi.bbox.maxY > tp.minY + 4.5 && hi.bbox.minY < tp.maxY - 4.5) {
+              if (tryCarveLocalMatedPair(p, hi, tp) > 0) break;
+            }
+          }
+        } else if (tp.area >= 120.0) {
+          // Check for any unpinned protruding peninsula/pier wing (> 18.5 mm from nearest stud on this patch)
+          let farPt = null, farDist = 18.5;
+          const stepF = Math.max(1, Math.floor(tp.faces.length / 40));
+          for (let fi = 0; fi < tp.faces.length; fi += stepF) {
+            const [ia, ib, ic] = p.mesh.faces[tp.faces[fi]];
+            const fx = (p.mesh.verts[ia][0] + p.mesh.verts[ib][0] + p.mesh.verts[ic][0]) / 3;
+            const fy = (p.mesh.verts[ia][1] + p.mesh.verts[ib][1] + p.mesh.verts[ic][1]) / 3;
+            let minD = Infinity;
+            for (const [sx, sy] of (p.topJointPts || [])) {
+              const d = Math.hypot(fx - sx, fy - sy);
+              if (d < minD) minD = d;
+            }
+            if (minD > farDist) { farDist = minD; farPt = [fx, fy]; }
+          }
+          if (farPt) {
+            const penBox = { minX: farPt[0] - 10.5, maxX: farPt[0] + 10.5, minY: farPt[1] - 10.5, maxY: farPt[1] + 10.5 };
+            for (const hi of candHighs) {
+              if (hi.bbox.maxX > penBox.minX + 4.5 && hi.bbox.minX < penBox.maxX - 4.5 &&
+                  hi.bbox.maxY > penBox.minY + 4.5 && hi.bbox.minY < penBox.maxY - 4.5) {
+                if (tryCarveLocalMatedPair(p, hi, penBox) > 0) break;
+              }
+            }
+          }
+        }
       }
     }
   }
@@ -3412,65 +3609,174 @@ export function sliceModelIntoLegoPieces(spec, parts, fitOpts = {}) {
   };
 }
 
-function weldZeroConnectorOrphans(pieces) {
-  const extractCoplanarZPatches = (mb, zApprox, wantPositiveNz) => {
-    const verts = mb.verts;
-    const cand = [];
-    for (let i = 0; i < mb.faces.length; i++) {
-      const [ia, ib, ic] = mb.faces[i];
-      const A = verts[ia], B = verts[ib], C = verts[ic];
-      if (Math.abs(A[2] - zApprox) > 0.08 || Math.abs(B[2] - zApprox) > 0.08 || Math.abs(C[2] - zApprox) > 0.08) continue;
-      const ux = B[0] - A[0], uy = B[1] - A[1], uz = B[2] - A[2];
-      const vx = C[0] - A[0], vy = C[1] - A[1], vz = C[2] - A[2];
-      const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
-      const len = Math.hypot(nx, ny, nz);
-      if (len < 1e-9) continue;
-      const uNz = nz / len;
-      if (wantPositiveNz ? (uNz < 0.995) : (uNz > -0.995)) continue;
-      cand.push({ fi: i, area: 0.5 * len, z: (A[2] + B[2] + C[2]) / 3 });
+function extractCoplanarZPatches(mb, zApprox, wantPositiveNz) {
+  const verts = mb.verts;
+  const cand = [];
+  for (let i = 0; i < mb.faces.length; i++) {
+    const [ia, ib, ic] = mb.faces[i];
+    const A = verts[ia], B = verts[ib], C = verts[ic];
+    if (Math.abs(A[2] - zApprox) > 0.12 || Math.abs(B[2] - zApprox) > 0.12 || Math.abs(C[2] - zApprox) > 0.12) continue;
+    const ux = B[0] - A[0], uy = B[1] - A[1], uz = B[2] - A[2];
+    const vx = C[0] - A[0], vy = C[1] - A[1], vz = C[2] - A[2];
+    const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+    const len = Math.hypot(nx, ny, nz);
+    if (len < 1e-9) continue;
+    const uNz = nz / len;
+    if (wantPositiveNz ? (uNz < 0.995) : (uNz > -0.995)) continue;
+    cand.push({ fi: i, area: 0.5 * len, z: (A[2] + B[2] + C[2]) / 3 });
+  }
+  if (!cand.length) return [];
+  const infoByFi = new Map(cand.map(c => [c.fi, c]));
+  const edgeMap = new Map();
+  for (const c of cand) {
+    const [ia, ib, ic] = mb.faces[c.fi];
+    for (const [u, v] of [[ia, ib], [ib, ic], [ic, ia]]) {
+      const ek = u < v ? `${u}_${v}` : `${v}_${u}`;
+      if (!edgeMap.has(ek)) edgeMap.set(ek, []);
+      edgeMap.get(ek).push(c.fi);
     }
-    if (!cand.length) return [];
-    const infoByFi = new Map(cand.map(c => [c.fi, c]));
-    const edgeMap = new Map();
-    for (const c of cand) {
-      const [ia, ib, ic] = mb.faces[c.fi];
+  }
+  const vis = new Set();
+  const patches = [];
+  for (const c of cand) {
+    if (vis.has(c.fi)) continue;
+    const q = [c.fi];
+    vis.add(c.fi);
+    const faces = [];
+    let area = 0, zSum = 0;
+    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+    while (q.length) {
+      const fi = q.pop();
+      faces.push(fi);
+      const ci = infoByFi.get(fi);
+      area += ci.area;
+      zSum += ci.z;
+      const [ia, ib, ic] = mb.faces[fi];
+      for (const vid of [ia, ib, ic]) {
+        const p = verts[vid];
+        if (p[0] < minX) minX = p[0]; if (p[0] > maxX) maxX = p[0];
+        if (p[1] < minY) minY = p[1]; if (p[1] > maxY) maxY = p[1];
+      }
       for (const [u, v] of [[ia, ib], [ib, ic], [ic, ia]]) {
         const ek = u < v ? `${u}_${v}` : `${v}_${u}`;
-        if (!edgeMap.has(ek)) edgeMap.set(ek, []);
-        edgeMap.get(ek).push(c.fi);
+        for (const nb of (edgeMap.get(ek) || [])) {
+          if (!vis.has(nb)) { vis.add(nb); q.push(nb); }
+        }
       }
     }
-    const vis = new Set();
-    const patches = [];
-    for (const c of cand) {
-      if (vis.has(c.fi)) continue;
-      const q = [c.fi];
-      vis.add(c.fi);
-      const faces = [];
-      let area = 0, zSum = 0;
-      let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
-      while (q.length) {
-        const fi = q.pop();
-        faces.push(fi);
-        const ci = infoByFi.get(fi);
-        area += ci.area;
-        zSum += ci.z;
-        const [ia, ib, ic] = mb.faces[fi];
-        for (const vid of [ia, ib, ic]) {
-          const p = verts[vid];
-          if (p[0] < minX) minX = p[0]; if (p[0] > maxX) maxX = p[0];
-          if (p[1] < minY) minY = p[1]; if (p[1] > maxY) maxY = p[1];
+    patches.push({ faces, area, zPlane: zSum / faces.length, minX, maxX, minY, maxY });
+  }
+  return patches;
+}
+
+function weldZeroConnectorOrphans(pieces) {
+  // Fallback B: Sub-patch hole weld when orphan's seam footprint lies strictly inside a larger flat cut patch on host!
+  const tryWeldSubPatchIntoHost = (host, orphan, oPatches, hPatches, orphanAboveHost) => {
+    if (oPatches.length !== 1) return false;
+    const op = oPatches[0];
+    const hp = hPatches.find(h =>
+      h.area > op.area + 0.3 &&
+      op.minX >= h.minX + 0.06 && op.maxX <= h.maxX - 0.06 &&
+      op.minY >= h.minY + 0.06 && op.maxY <= h.maxY - 0.06
+    );
+    if (!hp) return false;
+
+    const hSegs = [];
+    for (const fi of hp.faces) {
+      const [a, b, c] = host.mesh.faces[fi];
+      hSegs.push([a, b], [b, c], [c, a]);
+    }
+    const oSegs = [];
+    for (const fi of op.faces) {
+      const [a, b, c] = orphan.mesh.faces[fi];
+      oSegs.push([a, b], [b, c], [c, a]);
+    }
+    const hLoops = stitchDirectedLoopsById(hSegs, host.mesh.verts, 2);
+    const oLoops = stitchDirectedLoopsById(oSegs, orphan.mesh.verts, 2);
+    if (!hLoops.length || oLoops.length !== 1) return false;
+
+    const hGroups = buildPolygonHierarchy(hLoops, !orphanAboveHost);
+    const oGroups = buildPolygonHierarchy(oLoops, orphanAboveHost);
+    if (oGroups.length !== 1 || oGroups[0].holesCW.length !== 0) return false;
+    const oOuter = oGroups[0].outerCCW;
+
+    // Locate enclosing host polygon group and verify strict clearance from edges & stud/socket holes
+    let targetHg = null;
+    for (const hg of hGroups) {
+      let ok = true;
+      for (const [ox, oy] of oOuter) {
+        if (!pointInPoly2D(ox, oy, hg.outerCCW) || distToPolyEdges2D(ox, oy, hg.outerCCW) < 0.08) {
+          ok = false; break;
         }
-        for (const [u, v] of [[ia, ib], [ib, ic], [ic, ia]]) {
-          const ek = u < v ? `${u}_${v}` : `${v}_${u}`;
-          for (const nb of (edgeMap.get(ek) || [])) {
-            if (!vis.has(nb)) { vis.add(nb); q.push(nb); }
+        for (const hole of hg.holesCW) {
+          if (pointInPoly2D(ox, oy, hole) || distToPolyEdges2D(ox, oy, hole) < 0.12) {
+            ok = false; break;
           }
         }
+        if (!ok) break;
       }
-      patches.push({ faces, area, zPlane: zSum / faces.length, minX, maxX, minY, maxY });
+      if (ok) { targetHg = hg; break; }
     }
-    return patches;
+    if (!targetHg) return false;
+
+    const zWeld = hp.zPlane;
+    const out = new MeshBuilder(1e-4);
+    for (let i = 0; i < host.mesh.verts.length; i++) {
+      const v = host.mesh.verts[i];
+      out.verts.push([v[0], v[1], v[2]]);
+    }
+    const hDrop = new Set(hp.faces);
+    for (let i = 0; i < host.mesh.faces.length; i++) {
+      if (!hDrop.has(i)) {
+        const f = host.mesh.faces[i];
+        out.faces.push([f[0], f[1], f[2]]);
+      }
+    }
+
+    // Map orphan vertices into `out` (snapping seam boundary vertices to exact `zWeld`)
+    const oBndSet = new Set(oOuter.map(pt => pt[2]).filter(v => v !== undefined));
+    const oMap = new Int32Array(orphan.mesh.verts.length);
+    for (let i = 0; i < orphan.mesh.verts.length; i++) {
+      const v = orphan.mesh.verts[i];
+      const zVal = oBndSet.has(i) ? zWeld : v[2];
+      oMap[i] = out.verts.length;
+      out.verts.push([v[0], v[1], zVal]);
+    }
+
+    const holeRingCW = ensureCW(oOuter.map(pt => [pt[0], pt[1], oMap[pt[2]]]));
+    for (const hg of hGroups) {
+      const extra = hg === targetHg ? [holeRingCW] : [];
+      const { points, triangles } = triangulateCapWatertight(hg.outerCCW, [...hg.holesCW, ...extra]);
+      const vIdx = points.map((pt) => pt[2] !== undefined ? pt[2] : out.addVertex(pt[0], pt[1], zWeld));
+      for (const [t0, t1, t2] of triangles) {
+        if (orphanAboveHost) out.faces.push([vIdx[t0], vIdx[t1], vIdx[t2]]);
+        else out.faces.push([vIdx[t0], vIdx[t2], vIdx[t1]]);
+      }
+    }
+
+    const oDrop = new Set(op.faces);
+    for (let i = 0; i < orphan.mesh.faces.length; i++) {
+      if (!oDrop.has(i)) {
+        const [a, b, c] = orphan.mesh.faces[i];
+        out.faces.push([oMap[a], oMap[b], oMap[c]]);
+      }
+    }
+
+    const qa = out.verifyManifold();
+    if (!qa.watertight) return false;
+
+    host.mesh = out;
+    host.qa = qa;
+    host.bbox = meshBBox(out);
+    host.wMm = +(host.bbox.maxX - host.bbox.minX).toFixed(1);
+    host.dMm = +(host.bbox.maxY - host.bbox.minY).toFixed(1);
+    host.hMm = +(host.bbox.maxZ - host.bbox.minZ).toFixed(1);
+    host.cxMm = (host.bbox.minX + host.bbox.maxX) / 2;
+    host.cyMm = (host.bbox.minY + host.bbox.maxY) / 2;
+    host.czMm = (host.bbox.minZ + host.bbox.maxZ) / 2;
+    host._xyMb = null;
+    host._ray = null;
+    return true;
   };
 
   const tryWeldOrphanToHost = (host, orphan, zSeam, orphanAboveHost) => {
@@ -3480,6 +3786,7 @@ function weldZeroConnectorOrphans(pieces) {
 
     const matchedH = [];
     const matchedO = [];
+    let allCongruent = true;
     for (const op of oPatches) {
       const hp = hPatches.find(h =>
         !matchedH.includes(h) &&
@@ -3487,9 +3794,12 @@ function weldZeroConnectorOrphans(pieces) {
         Math.abs(h.minX - op.minX) <= 0.08 && Math.abs(h.maxX - op.maxX) <= 0.08 &&
         Math.abs(h.minY - op.minY) <= 0.08 && Math.abs(h.maxY - op.maxY) <= 0.08
       );
-      if (!hp) return false;
+      if (!hp) { allCongruent = false; break; }
       matchedO.push(op);
       matchedH.push(hp);
+    }
+    if (!allCongruent) {
+      return tryWeldSubPatchIntoHost(host, orphan, oPatches, hPatches, orphanAboveHost);
     }
 
     const zWeld = matchedH[0].zPlane;
