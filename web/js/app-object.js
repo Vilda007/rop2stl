@@ -533,7 +533,7 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
   const lecmodeParam = qp.get('lecmode') || qp.get('legmode');
   const lecstudyParam = (qp.get('lecstudy') || qp.get('legstudy')) === '1';
   let legalizeActive = lecalizParam && isLegalizeScaleAllowed(state.scaleDenom);
-  let legalizeMode = lecmodeParam === 'slice' ? 'slice' : 'bricks'; // 'bricks' | 'slice'
+  let legalizeMode = lecmodeParam === 'bricks' ? 'bricks' : 'slice'; // 'slice' | 'bricks'
   let legalizeKit = null;
   let legalizeLayerMax = 999;
   let legalizeExplodePct = lecalizParam ? (Number(qp.get('explode')) || 0) : 0;
