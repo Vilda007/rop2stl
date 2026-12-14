@@ -13,6 +13,9 @@
 import {
   MeshBuilder, signedArea, ensureCCW, ensureCW, triangulatePolygon,
 } from '../geometry/polygon-ops.js?v=202612132130';
+import {
+  findConeLogoPlacement, extrudeConeLogoRecesses, CONE_LOGO_DEPTH,
+} from '../geometry/cone-logo.js?v=202612141420';
 import { meshToBinarySTL } from './stl-exporter.js?v=202612132130';
 import {
   LEGO_BRICK_PITCH, LEGO_PLATE_H, LEGO_STUD_R, LEGO_STUD_H, LEGO_SOCK_R, LEGO_SOCK_H, LEGO_SLOPE_SOCK_H, LEGO_STUD_SEGS,
@@ -2798,6 +2801,21 @@ export function sliceModelIntoLegoPieces(spec, parts, fitOpts = {}) {
     }
   }
 
+  // Pass 6c: Carve constant-size 0.2 mm negative Traffic Cone logo on the underside of each structural piece
+  let coneLogosPlaced = 0;
+  for (const p of pieces) {
+    if (p.role === 'periscope' || p.role === 'hatch') continue;
+    const logoRes = carveConeLogoOnBottom(p.mesh, p.botJointPts || [], fit.sockR);
+    if (logoRes.placed) {
+      p.mesh = logoRes.mesh;
+      p.qa = logoRes.mesh.verifyManifold();
+      p.coneLogo = true;
+      coneLogosPlaced++;
+    } else {
+      p.coneLogo = false;
+    }
+  }
+
   // Pass 7: Strict Interlock, 2D Stud Footprint, and 3D Anti-Stud Containment Audit
   let zeroConn = 0;
   let unmatedCovered = 0;
@@ -2916,6 +2934,7 @@ export function sliceModelIntoLegoPieces(spec, parts, fitOpts = {}) {
     sockDiamMm: fit.sockDiamMm,
     pieces,
     periscopeCount: periscopePieces.length,
+    coneLogosPlaced,
     nLayers: totalLayerCount,
     layerCounts,
     totalPieces: pieces.length,
@@ -2925,6 +2944,111 @@ export function sliceModelIntoLegoPieces(spec, parts, fitOpts = {}) {
     dzMm: +dzAvg.toFixed(1),
     bbox: { minX: gMinX, maxX: gMaxX, minY: gMinY, maxY: gMaxY, minZ: gMinZ, maxZ: gMaxZ },
   };
+}
+
+function carveConeLogoOnBottom(mb, botJointPts = [], sockR = LEGO_SOCK_R) {
+  if (!mb || !mb.faces.length) return { mesh: mb, placed: false };
+  const bb = meshBBox(mb);
+  const zTarget = bb.minZ;
+  const verts = mb.verts;
+  const candIndices = [];
+
+  for (let i = 0; i < mb.faces.length; i++) {
+    const [ia, ib, ic] = mb.faces[i];
+    const A = verts[ia], B = verts[ib], C = verts[ic];
+    if (Math.abs(A[2] - zTarget) > 0.05 || Math.abs(B[2] - zTarget) > 0.05 || Math.abs(C[2] - zTarget) > 0.05) continue;
+    const ux = B[0] - A[0], uy = B[1] - A[1], uz = B[2] - A[2];
+    const vx = C[0] - A[0], vy = C[1] - A[1], vz = C[2] - A[2];
+    const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+    const len = Math.hypot(nx, ny, nz);
+    if (len < 1e-8 || (nz / len) > -0.98) continue;
+    candIndices.push(i);
+  }
+  if (!candIndices.length) return { mesh: mb, placed: false };
+
+  const edgeToFaces = new Map();
+  for (const fi of candIndices) {
+    const [ia, ib, ic] = mb.faces[fi];
+    for (const [u, v] of [[ia, ib], [ib, ic], [ic, ia]]) {
+      const ek = u < v ? `${u}_${v}` : `${v}_${u}`;
+      if (!edgeToFaces.has(ek)) edgeToFaces.set(ek, []);
+      edgeToFaces.get(ek).push(fi);
+    }
+  }
+  const visited = new Set();
+  const patches = [];
+  for (const startFi of candIndices) {
+    if (visited.has(startFi)) continue;
+    const q = [startFi];
+    visited.add(startFi);
+    const faces = [];
+    while (q.length) {
+      const fi = q.pop();
+      faces.push(fi);
+      const [ia, ib, ic] = mb.faces[fi];
+      for (const [u, v] of [[ia, ib], [ib, ic], [ic, ia]]) {
+        const ek = u < v ? `${u}_${v}` : `${v}_${u}`;
+        for (const nb of (edgeToFaces.get(ek) || [])) {
+          if (!visited.has(nb)) { visited.add(nb); q.push(nb); }
+        }
+      }
+    }
+    patches.push(faces);
+  }
+
+  for (const faces of patches) {
+    const segIds = [];
+    for (const fi of faces) {
+      const [ia, ib, ic] = mb.faces[fi];
+      segIds.push([ia, ib], [ib, ic], [ic, ia]);
+    }
+    const loops = stitchDirectedLoopsById(segIds, verts, 2);
+    if (!loops.length) continue;
+    const groups = buildPolygonHierarchy(loops, true);
+    for (const g of groups) {
+      const placement = findConeLogoPlacement(g.outerCCW, g.holesCW, botJointPts, sockR);
+      if (!placement) continue;
+
+      const ray = buildPieceRay(mb, bb);
+      let thickOk = true;
+      for (const sh of placement.shapes) {
+        for (const [px, py] of sh.ccw) {
+          const hh = verticalRayHits(ray, px, py);
+          if (!hh || hh.length < 2 || (hh[1] - hh[0]) < CONE_LOGO_DEPTH + 0.45) {
+            thickOk = false; break;
+          }
+        }
+        if (!thickOk) break;
+      }
+      if (!thickOk) continue;
+
+      const replaceSet = new Set(faces);
+      const out = new MeshBuilder(1e-5);
+      for (let i = 0; i < mb.faces.length; i++) {
+        if (replaceSet.has(i)) continue;
+        const [ia, ib, ic] = mb.faces[i];
+        const va = verts[ia], vb = verts[ib], vc = verts[ic];
+        out.addTri(
+          out.addVertex(va[0], va[1], va[2]),
+          out.addVertex(vb[0], vb[1], vb[2]),
+          out.addVertex(vc[0], vc[1], vc[2])
+        );
+      }
+      for (const og of groups) {
+        if (og === g) {
+          const logoHoles = placement.shapes.map(s => s.cw);
+          out.addHorizontalCap(og.outerCCW, [...og.holesCW, ...logoHoles], zTarget, false);
+          extrudeConeLogoRecesses(out, placement.shapes, zTarget, CONE_LOGO_DEPTH);
+        } else {
+          out.addHorizontalCap(og.outerCCW, og.holesCW, zTarget, false);
+        }
+      }
+      if (out.verifyManifold().watertight) {
+        return { mesh: out, placed: true };
+      }
+    }
+  }
+  return { mesh: mb, placed: false };
 }
 
 // ============================================================================

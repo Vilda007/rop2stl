@@ -10,7 +10,7 @@ import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer
 
 import { SCALE_PRESETS, DEFAULT_OPTIONS } from './geometry/lo37-a.js?v=202612132130';
 import { getEngine } from './engines/registry.js?v=202612132130';
-import { meshToBinarySTL, triggerDownload } from './mesh/stl-exporter.js?v=202612132130';
+import { meshToBinarySTL, triggerDownload as rawTriggerDownload } from './mesh/stl-exporter.js?v=202612132130';
 import {
   isLegalizeScaleAllowed, LEGO_PALETTE, LEGO_PLATE_H,
   LEGO_STUD_DIAM_DEFAULT, LEGO_SOCK_DIAM_DEFAULT, normalizeLegoFit,
@@ -20,9 +20,40 @@ import {
 import {
   sliceModelIntoLegoPieces, buildSlicedPrintPlate, buildSlicedPrintPlates,
   buildSlicedLayerMesh, buildSlicedZip,
-} from './mesh/legalize-slice.js?v=202612132130';
+} from './mesh/legalize-slice.js?v=202612141420';
 
 const STORAGE_KEY = 'rop2stl_custom_objects_v1';
+
+let pendingSupportDl = null;
+function triggerDownload(data, filename, mimeType = 'application/octet-stream') {
+  const modal = document.getElementById('support-modal');
+  if (modal && typeof modal.showModal === 'function') {
+    pendingSupportDl = () => rawTriggerDownload(data, filename, mimeType);
+    if (!modal.open) modal.showModal();
+    return;
+  }
+  rawTriggerDownload(data, filename, mimeType);
+}
+
+(function wireSupportModal() {
+  const modal = document.getElementById('support-modal');
+  if (!modal) return;
+  const finish = (choice) => {
+    try {
+      fetch(`api/stats.php?act=d&obj=support&piece=${choice}&cfg=popup`, { keepalive: true }).catch(() => {});
+    } catch (_) {}
+    if (modal.open) modal.close();
+    if (pendingSupportDl) {
+      const fn = pendingSupportDl;
+      pendingSupportDl = null;
+      fn();
+    }
+  };
+  const yesBtn = document.getElementById('support-yes');
+  const noBtn = document.getElementById('support-no');
+  if (yesBtn) yesBtn.addEventListener('click', () => finish('yes'));
+  if (noBtn) noBtn.addEventListener('click', () => finish('no'));
+})();
 
 // ==== Statistiky: počítadlo zobrazení karty + stažení STL/SVG (api/stats.php, file-backed, anonymní) ====
 const STATS_API = 'api/stats.php';
