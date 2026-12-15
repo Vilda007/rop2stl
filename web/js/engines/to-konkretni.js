@@ -746,28 +746,28 @@ export function computeTOKonkretniSpec(rawOpts = {}) {
     const zBaseBot = -(tBase + hLower + tSlabLow); // -3,45 m
     const zLowerBot = zBaseBot + tBase;            // -2,90 m
     const rawOuter = ensureCCW([
-      [-11.2, 0.0], [-14.1, -3.1], [-11.2, -6.3], [-8.8, -6.3], [-8.8, -12.6],
-      [-6.5, -12.6], [-6.5, -11.8], [-1.2, -11.8], [-1.2, -13.3], [+2.0, -13.3],
-      [+5.8, -15.4], [+7.4, -15.4], [+9.8, -9.9], [+11.0, -9.9], [+14.1, -7.2],
-      [+11.0, -2.7], [+4.9, 0.0],
+      [-11.2, 0.0], [-14.1, -3.1], [-11.5, -5.0], [-8.8, -6.4], [-8.8, -11.5],
+      [-3.9, -13.1], [-3.1, -12.2], [-1.0, -12.2], [-0.2, -13.1], [+5.6, -13.1],
+      [+8.4, -8.5], [+11.5, -8.8], [+14.1, -7.2], [+11.0, -2.7], [+4.9, 0.0],
     ]);
-    const cornerRadii = [1.5, 1.8, 1.4, 0.25, 0.35, 0.2, 0.2, 0.2, 0.25, 0.3, 0.35, 0.35, 0.25, 1.4, 1.8, 1.5, 0.5];
+    const cornerRadii = [1.5, 1.8, 1.3, 0.25, 0.35, 0.30, 0.20, 0.20, 0.30, 0.35, 0.25, 1.3, 1.8, 1.5, 0.5];
     const roomPolyCCW = ensureCCW([
-      [-7.5, -11.4], [-6.0, -10.6], [-1.8, -10.6], [+4.2, -13.2], [+6.5, -14.2], [+8.6, -9.4],
-      [+8.0, -8.2], [+11.6, -8.2], [+11.6, -6.2], [+8.0, -6.2], [+4.6, -2.7],
-      [-7.5, -2.7], [-11.8, -2.5], [-11.8, -5.2], [-7.5, -5.2],
+      [-7.5, -10.8], [-4.2, -11.7], [-3.1, -11.0], [-1.0, -11.0], [+0.2, -11.7],
+      [+4.8, -11.7], [+7.3, -7.9], [+11.4, -7.9], [+11.4, -6.1], [+7.8, -6.1],
+      [+4.6, -2.7], [-7.5, -2.7], [-11.5, -2.6], [-11.5, -4.6], [-7.5, -5.6],
     ]);
     const lowerRoomPolyCCW = ensureCCW([
-      [-7.5, -10.5], [+6.8, -13.0], [+7.9, -10.5], [+4.6, -2.7], [-7.5, -2.7],
+      [-7.5, -10.8], [+4.8, -11.7], [+7.3, -7.9], [+4.6, -2.7], [-7.5, -2.7],
     ]);
     const embrasures = [
-      makeEmbr('L1-L',  'L1', [-8.8, -8.2], [-7.5, -8.2], [-1, 0], hFloor + 1.28, 1.30),
-      makeEmbr('M-L',   'TK', [-8.8, -10.5], [-7.5, -10.5], [-1, 0], hFloor + 1.28, 1.30),
-      makeEmbr('LK-E',  'LK', [-4.8, -11.8], [-4.8, -10.6], [0, -1], hFloor + 1.28, 1.20),
-      makeEmbr('L1-R',  'L1', [+8.04, -13.94], [+6.85, -13.42], [+0.92, -0.40], hFloor + 1.28, 1.30),
-      makeEmbr('M-R',   'TK', [+8.60, -12.66], [+7.41, -12.14], [+0.92, -0.40], hFloor + 1.28, 1.30),
-      makeEmbr('LK-R2', 'LK', [+9.20, -11.28], [+8.01, -10.76], [+0.92, -0.40], hFloor + 1.05, 1.20),
-      makeEmbr('LK-R',  'LK', [+3.9, -14.35], [+4.51, -13.26], [-0.48, -0.88], hFloor + 1.28, 1.20),
+      makeEmbr('L1-L',  'L1', [-8.8, -8.0], [-7.5, -8.0], [-1, 0], hFloor + 1.28, 1.30),
+      makeEmbr('M-L',   'TK', [-8.8, -10.2], [-7.5, -10.2], [-1, 0], hFloor + 1.28, 1.30),
+      makeEmbr('LK-L0', 'LK', [-9.65, -5.96], [-9.05, -4.85], [-0.46, -0.89], hFloor + 1.08, 1.15),
+      makeEmbr('LK-L',  'LK', [-5.8, -12.48], [-5.4, -11.35], [-0.31, -0.95], hFloor + 1.28, 1.20),
+      makeEmbr('LK-R',  'LK', [+2.2, -13.1], [+2.2, -11.7], [0, -1], hFloor + 1.28, 1.20),
+      makeEmbr('M-R',   'TK', [+6.45, -11.70], [+5.35, -11.03], [+0.854, -0.520], hFloor + 1.28, 1.30),
+      makeEmbr('L1-R',  'L1', [+7.60, -9.81], [+6.50, -9.14], [+0.854, -0.520], hFloor + 1.28, 1.30),
+      makeEmbr('LK-R0', 'LK', [+9.35, -8.59], [+9.25, -7.90], [-0.096, -0.995], hFloor + 1.05, 1.15),
     ];
     const interiorWalls = [
       // Coaxial 1,00 m transverse load-bearing walls (corridor doorway at y = -5.95)
@@ -813,25 +813,34 @@ export function computeTOKonkretniSpec(rawOpts = {}) {
       },
       rawOuter, cornerRadii, roomPolyCCW, embrasures,
       interiorWalls, interiorRooms,
-      door: { outXY: [-2.6, -11.8], inXY: [-2.6, -10.5], w: 1.00, h: 1.90, sillZ: hFloor + 0.06, dir: [0, -1] },
+      door: { outXY: [-2.0, -12.2], inXY: [-2.0, -11.0], w: 1.00, h: 1.90, sillZ: hFloor + 0.06, dir: [0, -1] },
       bells: [
-        { kind: 'ZD (TK vz.37)', isCupola: false, x: -10.9, y: -3.65, rOuter: 1.08, rInner: 0.68, hExposed: 1.06 },
-        { kind: 'ZN (LK vz.26)', isCupola: false, x: +10.8, y: -7.20, rOuter: 1.04, rInner: 0.66, hExposed: 1.00 },
+        { kind: 'ZD (TK vz.37)', isCupola: false, x: -10.9, y: -3.55, rOuter: 1.08, rInner: 0.68, hExposed: 1.06 },
+        { kind: 'ZN (LK vz.26)', isCupola: false, x: +10.8, y: -7.00, rOuter: 1.04, rInner: 0.66, hExposed: 1.00 },
       ],
-      vents: [{ x: -2.4, y: -11.0 }, { x: +2.4, y: -11.0 }],
+      vents: [{ x: -2.4, y: -10.4 }, { x: +2.4, y: -10.4 }],
       overhangsX: [],
-      taperedOverhangs: [
-        // Left casemate krakorec: horizontal underside, tapered from 0.65m at rear to 1.90m toward ear
-        { pRear: [-8.8, -12.1], pFront: [-8.8, -7.0], nOut: [-1, 0], projRear: 0.65, projFront: 1.90 },
-        // Rear entrance krakorec over recessed E + LK bay with debossed "BYLI JSME A BUDEM!"
-        { pRear: [-6.4, -11.8], pFront: [-1.3, -11.8], nOut: [0, -1], projRear: 1.45, projFront: 1.45, text: 'BYLI JSME A BUDEM!' },
-        // Right casemate krakorec over 3 embrasures (L1, M, LK) & mortar G with debossed "VYTRVÁME!"
-        { pRear: [+7.56, -15.03], pFront: [+9.64, -10.27], nOut: [0.916, -0.400], projRear: 0.65, projFront: 1.90, text: 'VYTRVÁME!' },
+      krakorecPolys: [
+        // Left casemate horizontal tapered krakorec (wide at ZD ear/E, narrow at rear)
+        { pts: [[-11.4, -4.95], [-8.75, -6.35], [-8.75, -11.5], [-9.4, -11.5], [-10.7, -7.8], [-11.5, -5.0]] },
+        // Center-rear horizontal krakorec bridging across recessed E + SAS bay with debossed "BYLI JSME A BUDEM!"
+        { pts: [[-3.95, -13.1], [-3.1, -12.15], [-1.0, -12.15], [-0.15, -13.1]], textEdge: [3, 0], text: 'BYLI JSME A BUDEM!' },
+        // Right casemate horizontal tapered krakorec over 3 embrasures (M-R, L1-R, LK-R0) with debossed "VYTRVÁME!"
+        { pts: [[+5.6, -13.1], [+8.35, -8.45], [+11.2, -8.75], [+6.2, -13.4]], textEdge: [2, 3], text: 'VYTRVÁME!' },
+      ],
+      footingChain: [
+        [-8.8, -6.4], [-8.8, -11.5], [-3.9, -13.1], [-3.1, -12.2], [-1.0, -12.2], [-0.2, -13.1], [+5.6, -13.1], [+8.4, -8.5],
       ],
       ditchesX: [
-        { xWall: -8.8, side: -1, y1: -12.1, y2: -6.9, w: 1.70 },
+        { xWall: -8.8, side: -1, y1: -11.5, y2: -6.4, w: 1.90 },
       ],
-      pinsList: [{ x: -6.8, y: -1.4 }, { x: +4.0, y: -1.4 }, { x: -7.8, y: -12.0 }, { x: +4.8, y: -13.6 }],
+      angledDitches: [
+        {
+          pRear: [+5.6, -13.1], pFront: [+8.4, -8.5], nOut: [0.854, -0.520], w: 2.00,
+          mortarHood: { u0: 1.45, u1: 3.65, proj: 0.95 },
+        },
+      ],
+      pinsList: [{ x: -6.8, y: -1.4 }, { x: +4.0, y: -1.4 }, { x: -7.8, y: -11.3 }, { x: +4.8, y: -12.3 }],
       crew: [
         { x: -6.2, y: -8.2, facing: Math.PI, pose: 'gunner' },
         { x: +6.0, y: -11.2, facing: -0.4, pose: 'gunner' },
@@ -1033,25 +1042,24 @@ export function buildTOKonkretniModel(spec) {
     for (const oh of cfg.overhangsX || []) {
       addKrakorecOverhang(concreteMb, oh.xWall, oh.side, oh.y1, oh.y2, hKorpus, hTotal, oh.proj);
     }
-    for (const toh of cfg.taperedOverhangs || []) {
-      const nOut = toh.nOut;
-      const aIn = [toh.pRear[0] - nOut[0] * 0.04, toh.pRear[1] - nOut[1] * 0.04];
-      const bIn = [toh.pFront[0] - nOut[0] * 0.04, toh.pFront[1] - nOut[1] * 0.04];
-      const aOut = [toh.pRear[0] + nOut[0] * toh.projRear, toh.pRear[1] + nOut[1] * toh.projRear];
-      const bOut = [toh.pFront[0] + nOut[0] * toh.projFront, toh.pFront[1] + nOut[1] * toh.projFront];
-      const quad = ensureCCW([aIn, bIn, bOut, aOut]);
+    for (const kp of cfg.krakorecPolys || []) {
+      const pts = ensureCCW(kp.pts);
       const zBot = hKorpus;
       const zTop = hTotal - rRoof - 0.02;
-      concreteMb.addHorizontalCap(quad, [], zBot, false);
-      concreteMb.addHorizontalCap(quad, [], zTop, true);
-      for (let i = 0; i < 4; i++) {
-        const q0 = quad[i], q1 = quad[(i + 1) % 4];
-        const isOuter = (q0 === aOut && q1 === bOut) || (q0 === bOut && q1 === aOut);
-        if (isOuter && toh.text) {
-          addDebossedWallText(concreteMb, q0, q1, zBot, zTop, toh.text, { depthM: 0.05 });
-        } else {
-          concreteMb.addVerticalWall(q0, q1, zBot, zTop);
+      concreteMb.addHorizontalCap(pts, [], zBot, false);
+      concreteMb.addHorizontalCap(pts, [], zTop, true);
+      for (let i = 0; i < pts.length; i++) {
+        const q0 = pts[i], q1 = pts[(i + 1) % pts.length];
+        if (kp.text && kp.textEdge) {
+          const e0 = kp.pts[kp.textEdge[0]], e1 = kp.pts[kp.textEdge[1]];
+          const matchFwd = Math.hypot(q0[0] - e0[0], q0[1] - e0[1]) < 1e-3 && Math.hypot(q1[0] - e1[0], q1[1] - e1[1]) < 1e-3;
+          const matchRev = Math.hypot(q0[0] - e1[0], q0[1] - e1[1]) < 1e-3 && Math.hypot(q1[0] - e0[0], q1[1] - e0[1]) < 1e-3;
+          if (matchFwd || matchRev) {
+            addDebossedWallText(concreteMb, q0, q1, zBot, zTop, kp.text, { depthM: 0.05 });
+            continue;
+          }
         }
+        concreteMb.addVerticalWall(q0, q1, zBot, zTop);
       }
     }
     if (cfg.frontOverhangY) {
@@ -1087,6 +1095,66 @@ export function buildTOKonkretniModel(spec) {
     const zRim = zRimOverride != null ? zRimOverride : Math.max(zDitchBot + 0.35, hFloor - 0.06);
     for (const d of cfg.ditchesX || []) {
       addDiamondDitch(concreteMb, d.xWall, d.side, d.y1, d.y2, zDitchBot, zRim, d.w);
+    }
+    for (const ad of cfg.angledDitches || []) {
+      const dx = ad.pFront[0] - ad.pRear[0], dy = ad.pFront[1] - ad.pRear[1];
+      const len = Math.hypot(dx, dy);
+      const dirU = [dx / len, dy / len];
+      const nOut = ad.nOut;
+      const lipT = 0.42;
+      const zFloorD = zDitchBot + 0.30;
+      const mkBox = (u0, u1, w0, w1, za, zb) => {
+        const p = (u, w) => [ad.pRear[0] + dirU[0] * u + nOut[0] * w, ad.pRear[1] + dirU[1] * u + nOut[1] * w];
+        const ring = ensureCCW([p(u0, w0), p(u1, w0), p(u1, w1), p(u0, w1)]);
+        concreteMb.addHorizontalCap(ring, [], za, false);
+        concreteMb.addHorizontalCap(ring, [], zb, true);
+        for (let i = 0; i < 4; i++) concreteMb.addVerticalWall(ring[i], ring[(i + 1) % 4], za, zb);
+      };
+      mkBox(-0.1, len + 0.1, 0.0, ad.w, zDitchBot, zFloorD);
+      mkBox(-0.08, len + 0.08, ad.w - lipT, ad.w, zFloorD - 0.02, zRim);
+      mkBox(-0.1, -0.1 + lipT, 0.01, ad.w - lipT - 0.01, zFloorD - 0.02, zRim - 0.006);
+      mkBox(len + 0.1 - lipT, len + 0.1, 0.01, ad.w - lipT - 0.01, zFloorD - 0.02, zRim - 0.006);
+      if (ad.mortarHood) {
+        const mh = ad.mortarHood;
+        const zHoodTop = zRim + 0.22;
+        const zHoodBot = zRim - 0.12;
+        mkBox(mh.u0, mh.u1, -0.02, mh.proj, zHoodBot, zHoodTop);
+        mkBox(mh.u0, mh.u0 + 0.28, -0.02, mh.proj - 0.01, zFloorD - 0.02, zHoodBot + 0.01);
+        mkBox(mh.u1 - 0.28, mh.u1, -0.02, mh.proj - 0.01, zFloorD - 0.02, zHoodBot + 0.01);
+      }
+    }
+    if (cfg.footingChain && cfg.footingChain.length >= 2) {
+      const zF0 = Math.max(zDitchBot, hFloor);
+      const zF1 = zF0 + 0.40;
+      const proj = 0.42;
+      const ch = cfg.footingChain;
+      for (let i = 0; i < ch.length - 1; i++) {
+        const a = ch[i], b = ch[i + 1];
+        const dx = b[0] - a[0], dy = b[1] - a[1];
+        const len = Math.hypot(dx, dy);
+        if (len < 0.1) continue;
+        const nOut = [dy / len, -dx / len];
+        const aIn = [a[0] - nOut[0] * 0.02, a[1] - nOut[1] * 0.02];
+        const bIn = [b[0] - nOut[0] * 0.02, b[1] - nOut[1] * 0.02];
+        const aOut = [a[0] + nOut[0] * proj, a[1] + nOut[1] * proj];
+        const bOut = [b[0] + nOut[0] * proj, b[1] + nOut[1] * proj];
+        // Triangular prism: base [aIn, bIn, bOut, aOut] at zF0, top ridge [aIn, bIn] at zF1
+        const bot = ensureCCW([aIn, bIn, bOut, aOut]);
+        concreteMb.addHorizontalCap(bot, [], zF0, false);
+        const ia0 = concreteMb.addVertex(aIn[0], aIn[1], zF0);
+        const ib0 = concreteMb.addVertex(bIn[0], bIn[1], zF0);
+        const iaO = concreteMb.addVertex(aOut[0], aOut[1], zF0);
+        const ibO = concreteMb.addVertex(bOut[0], bOut[1], zF0);
+        const ia1 = concreteMb.addVertex(aIn[0], aIn[1], zF1);
+        const ib1 = concreteMb.addVertex(bIn[0], bIn[1], zF1);
+        // Back vertical face (facing inward)
+        concreteMb.addTri(ia0, ia1, ib1); concreteMb.addTri(ia0, ib1, ib0);
+        // Sloped front face (facing outward + up)
+        concreteMb.addTri(iaO, ibO, ib1); concreteMb.addTri(iaO, ib1, ia1);
+        // End triangles
+        concreteMb.addTri(ia0, iaO, ia1);
+        concreteMb.addTri(ib0, ib1, ibO);
+      }
     }
     if (cfg.frontDitchY) {
       const fd = cfg.frontDitchY;
