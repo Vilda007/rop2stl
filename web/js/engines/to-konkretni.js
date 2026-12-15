@@ -27,7 +27,7 @@ import {
   addInteriorWallWithDoors, addTwoFlightStaircase, addFortressShaftVy, renderInteriorWallsSVG,
 } from './to-srub.js?v=202612132130';
 import { addHowitzer10cm, addFrontKrakorecY } from './to-tvrz.js?v=202612132130';
-import { addDebossedWallText } from '../geometry/bottom-stamp.js?v=202612160025';
+import { addDebossedWallText } from '../geometry/bottom-stamp.js?v=202612160035';
 
 export const TO_KONKRETNI_SWITCHERS = [
   {
@@ -746,11 +746,12 @@ export function computeTOKonkretniSpec(rawOpts = {}) {
     const zBaseBot = -(tBase + hLower + tSlabLow); // -3,45 m
     const zLowerBot = zBaseBot + tBase;            // -2,90 m
     const rawOuter = ensureCCW([
-      [-11.2, 0.0], [-14.1, -3.1], [-11.5, -5.0], [-8.8, -6.4], [-8.8, -11.5],
+      [-11.2, 0.0], [-14.1, -3.1], [-11.5, -5.0], [-8.8, -6.4],
+      [-8.8, -7.22], [-8.45, -7.22], [-8.45, -8.78], [-8.8, -8.78], [-8.8, -11.5],
       [-4.2, -13.1], [-3.6, -12.2], [-0.9, -12.2], [-0.1, -13.1], [+5.6, -13.1],
       [+8.4, -8.5], [+11.5, -8.8], [+14.1, -7.2], [+11.0, -2.7], [+4.9, 0.0],
     ]);
-    const cornerRadii = [1.5, 1.8, 1.3, 0.25, 0.35, 0.30, 0.20, 0.20, 0.30, 0.35, 0.25, 1.3, 1.8, 1.5, 0.5];
+    const cornerRadii = [1.5, 1.8, 1.3, 0.25, 0.08, 0.08, 0.08, 0.08, 0.35, 0.30, 0.20, 0.20, 0.30, 0.35, 0.25, 1.3, 1.8, 1.5, 0.5];
     const roomPolyCCW = ensureCCW([
       [-7.5, -10.8], [-4.2, -11.7], [-3.6, -11.0], [-0.9, -11.0], [+0.2, -11.7],
       [+4.8, -11.7], [+7.3, -7.9], [+11.4, -7.9], [+11.4, -6.1], [+7.8, -6.1],
@@ -759,12 +760,21 @@ export function computeTOKonkretniSpec(rawOpts = {}) {
     const lowerRoomPolyCCW = ensureCCW([
       [-7.5, -10.8], [+4.8, -11.7], [+7.3, -7.9], [+4.6, -2.7], [-7.5, -2.7],
     ]);
+    const mkConcreteLK = (id, outXY, inXY, fireDir, z) => ({
+      ...makeEmbr(id, 'LK', outXY, inXY, fireDir, z, 1.15),
+      concreteOuterW: 0.88,
+      concreteOuterH: 0.64,
+      concreteSteps: true,
+      steps: [
+        [0.86, 0.62], [0.73, 0.52], [0.60, 0.43], [0.48, 0.34], [0.37, 0.26], [0.27, 0.20],
+      ],
+    });
     const embrasures = [
-      makeEmbr('L1-L',  'L1', [-8.8, -8.0], [-7.5, -8.0], [-1, 0], hFloor + 1.28, 1.30),
+      makeEmbr('L1-L',  'L1', [-8.45, -8.0], [-7.5, -8.0], [-1, 0], hFloor + 1.28, 0.95),
       makeEmbr('M-L',   'TK', [-8.8, -10.2], [-7.5, -10.2], [-1, 0], hFloor + 1.28, 1.30),
       makeEmbr('LK-L0', 'LK', [-9.65, -5.96], [-9.20, -5.18], [-0.46, -0.89], hFloor + 1.08, 1.15),
-      makeEmbr('LK-L',  'LK', [-3.05, -12.2], [-3.05, -11.0], [0, -1], hFloor + 1.28, 1.20),
-      makeEmbr('LK-R',  'LK', [-0.50, -12.65], [-0.50, -11.50], [-0.747, -0.664], hFloor + 1.28, 1.15),
+      mkConcreteLK('LK-L', [-3.05, -12.2], [-3.05, -11.0], [0, -1], hFloor + 1.28),
+      mkConcreteLK('LK-R', [-0.50, -12.65], [-0.50, -11.50], [-0.747, -0.664], hFloor + 1.28),
       makeEmbr('M-R',   'TK', [+6.45, -11.70], [+5.35, -11.03], [+0.854, -0.520], hFloor + 1.28, 1.30),
       makeEmbr('L1-R',  'L1', [+7.60, -9.81], [+6.50, -9.14], [+0.854, -0.520], hFloor + 1.28, 1.30),
       makeEmbr('LK-R0', 'LK', [+9.35, -8.59], [+9.25, -7.90], [-0.096, -0.995], hFloor + 1.05, 1.15),
@@ -813,7 +823,7 @@ export function computeTOKonkretniSpec(rawOpts = {}) {
       },
       rawOuter, cornerRadii, roomPolyCCW, embrasures,
       interiorWalls, interiorRooms,
-      door: { outXY: [-1.75, -12.2], inXY: [-1.75, -11.0], w: 1.00, h: 1.90, sillZ: hFloor + 0.06, dir: [0, -1], noWingWall: true },
+      door: { outXY: [-1.75, -12.2], inXY: [-1.75, -11.0], w: 1.00, h: 1.90, sillZ: hFloor + 0.06, dir: [0, -1], noWingWall: true, fullPorchApron: [-4.25, -13.15, -0.05, -12.16] },
       grenadeChute: { outXY: [-4.85, -12.87], inXY: [-4.85, -11.45], zOut: hFloor + 0.56, zIn: hFloor + 1.08, r: 0.105 },
       bells: [
         { kind: 'ZD (TK vz.37)', isCupola: false, x: -10.9, y: -3.55, rOuter: 1.08, rInner: 0.68, hExposed: 1.06 },
@@ -831,7 +841,10 @@ export function computeTOKonkretniSpec(rawOpts = {}) {
         { p0: [+5.6, -13.1], p1: [+11.5, -8.8], text: 'VYTRVÁME!' },
       ],
       footingChain: [
-        [-8.8, -6.4], [-8.8, -11.5], [-4.2, -13.1], [-3.6, -12.2], [-0.9, -12.2], [-0.1, -13.1], [+5.6, -13.1], [+8.4, -8.5],
+        [-8.8, -8.78], [-8.8, -11.5], [-4.2, -13.1], [-3.6, -12.2], [-0.9, -12.2], [-0.1, -13.1], [+5.6, -13.1], [+8.4, -8.5],
+      ],
+      lowerThickeningChain: [
+        [-8.8, -8.78], [-8.8, -11.5], [-4.2, -13.1], [-3.6, -12.2], [-0.9, -12.2], [-0.1, -13.1], [+5.6, -13.1],
       ],
       ditchesX: [],
       angledDitches: [
@@ -1185,6 +1198,25 @@ export function buildTOKonkretniModel(spec) {
         if (i === 0) concreteMb.addTri(ia0, iaO, ia1);
         if (i === ch.length - 2) concreteMb.addTri(ib0, ib1, ibO);
       }
+      if (cfg.lowerThickeningChain && cfg.lowerThickeningChain.length >= 2 && zDitchBot < hFloor - 0.05) {
+        const chL = cfg.lowerThickeningChain;
+        const inL = [], outL = [];
+        for (let i = 0; i < chL.length; i++) {
+          const prev = chL[Math.max(0, i - 1)], curr = chL[i], next = chL[Math.min(chL.length - 1, i + 1)];
+          let nx = 0, ny = 0;
+          if (i > 0) { const dx = curr[0] - prev[0], dy = curr[1] - prev[1], l = Math.hypot(dx, dy) || 1; nx += dy / l; ny += -dx / l; }
+          if (i < chL.length - 1) { const dx = next[0] - curr[0], dy = next[1] - curr[1], l = Math.hypot(dx, dy) || 1; nx += dy / l; ny += -dx / l; }
+          const nl = Math.hypot(nx, ny) || 1; nx /= nl; ny /= nl;
+          inL.push([curr[0] - nx * 0.02, curr[1] - ny * 0.02]);
+          outL.push([curr[0] + nx * proj, curr[1] + ny * proj]);
+        }
+        const thickPoly = ensureCCW([...inL, ...outL.slice().reverse()]);
+        concreteMb.addHorizontalCap(thickPoly, [], zDitchBot, false);
+        concreteMb.addHorizontalCap(thickPoly, [], hFloor - 0.005, true);
+        for (let i = 0; i < thickPoly.length; i++) {
+          concreteMb.addVerticalWall(thickPoly[i], thickPoly[(i + 1) % thickPoly.length], zDitchBot, hFloor - 0.005);
+        }
+      }
     }
     if (cfg.frontDitchY) {
       const fd = cfg.frontDitchY;
@@ -1199,7 +1231,12 @@ export function buildTOKonkretniModel(spec) {
   const addApron = (concreteMb, zApronBot = 0) => {
     if (cfg.door && cfg.door.dir[1] < -0.5) {
       const dx = cfg.door.outXY[0], dy = cfg.door.outXY[1];
-      concreteMb.addBox(dx - 1.10, dy - 1.15, zApronBot, dx + 1.10, dy + 0.04, hFloor + 0.04);
+      if (cfg.door.fullPorchApron) {
+        const [ax0, ay0, ax1, ay1] = cfg.door.fullPorchApron;
+        concreteMb.addBox(ax0, ay0, zApronBot, ax1, ay1, hFloor + 0.04);
+      } else {
+        concreteMb.addBox(dx - 1.10, dy - 1.15, zApronBot, dx + 1.10, dy + 0.04, hFloor + 0.04);
+      }
       if (!cfg.door.noWingWall) {
         concreteMb.addBox(dx + 1.02, dy - 1.12, zApronBot, dx + 1.38, dy + 0.06, cfg.door.sillZ + 1.15);
       }
@@ -1228,7 +1265,7 @@ export function buildTOKonkretniModel(spec) {
       const r1 = centeredRectRing(cXY, dirU, normalIn, em.wallT * 0.80, em.concreteOuterW - 0.02, em.z, em.concreteOuterH - 0.02);
       concrete.addSteppedTunnel([r0, r1], true);
       const steps = details.embrasureSteps ? em.steps : [em.steps[0], em.steps[em.steps.length - 1]];
-      addSteppedEmbrasureInsert(metal, cXY, dirU, normalIn, em.z, em.wallT, steps, em.concreteOuterW - 0.01, em.concreteOuterH - 0.01, true);
+      addSteppedEmbrasureInsert(em.concreteSteps ? concrete : metal, cXY, dirU, normalIn, em.z, em.wallT, steps, em.concreteOuterW - 0.01, em.concreteOuterH - 0.01, true);
     }
 
     if (cfg.door) {
@@ -1359,7 +1396,7 @@ export function buildTOKonkretniModel(spec) {
         const dirU = [dx / sOut.len, dy / sOut.len], normalIn = [-dy / sOut.len, dx / sOut.len];
         const cXY = [sOut.a[0] + sOut.u * dx, sOut.a[1] + sOut.u * dy];
         const steps = details.embrasureSteps ? em.steps : [em.steps[0], em.steps[em.steps.length - 1]];
-        addSteppedEmbrasureInsert(mMb, cXY, dirU, normalIn, em.z, em.wallT, steps, em.concreteOuterW - 0.01, em.concreteOuterH - 0.01, false);
+        addSteppedEmbrasureInsert(em.concreteSteps ? cMb : mMb, cXY, dirU, normalIn, em.z, em.wallT, steps, em.concreteOuterW - 0.01, em.concreteOuterH - 0.01, false);
       }
       if (cfg.door) {
         const dOut = findSegmentContaining(outer, cfg.door.outXY[0], cfg.door.outXY[1], 0.25);
