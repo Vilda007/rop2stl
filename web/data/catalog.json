@@ -285,6 +285,29 @@
    ]
   },
   {
+   "id": "to-ks-14",
+   "region": "cs-1935-1938",
+   "category": "to",
+   "badge": "K-S 14",
+   "title": "K-S 14 „U cihelny“ (Králíky)",
+   "subtitle": "Oboustranný pěchotní srub III. st. · zalomené pravé křídlo · 2 zvony (ZD, ZN)",
+   "desc": "Konkrétní historický srub z úseku ŽSV III. Králíky (dle plánů horního a dolního patra): dvoupatrový srub III. stupně odolnosti (2 110 m³ betonu) se zalomeným pravým křídlem, zvony ZD a ZN a výzbrojí 2× L1 + 2× M.",
+   "status": "ready",
+   "engine": "to-konkretni",
+   "dataFile": "data/objects/to-ks-14.json",
+   "meta": [
+    "28,3 × 15,4 × 4,9 m · odolnost III",
+    "2 zvony (ZD · ZN) · 6 střílen",
+    "Plány K-S 14 · STL + SVG"
+   ],
+   "links": [
+    {
+     "label": "Pražská čára — K-S 14",
+     "url": "https://www.prazskacara.cz/karta_to.php?id=16"
+    }
+   ]
+  },
+  {
    "id": "to-ts-20",
    "region": "cs-1935-1938",
    "category": "to",

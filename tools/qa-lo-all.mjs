@@ -119,6 +119,7 @@ for (const cfg of [
 // 5e. TO — Konkrétní historické objekty dle archivních plánů (16 configs)
 for (const cfg of [
   { toObject: 'ts-20' },
+  { toObject: 'ks-14' },
   { toObject: 'ts-73' },
   { toObject: 'ts-72', turretPos: 'vysunuta' },
   { toObject: 'ts-72', turretPos: 'zasunuta' },
