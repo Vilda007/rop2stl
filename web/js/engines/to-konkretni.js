@@ -27,7 +27,7 @@ import {
   addInteriorWallWithDoors, addTwoFlightStaircase, addFortressShaftVy, renderInteriorWallsSVG,
 } from './to-srub.js?v=202612132130';
 import { addHowitzer10cm, addFrontKrakorecY } from './to-tvrz.js?v=202612132130';
-import { addDebossedWallText } from '../geometry/bottom-stamp.js?v=202612160050';
+import { addDebossedWallText } from '../geometry/bottom-stamp.js?v=202612160100';
 
 export const TO_KONKRETNI_SWITCHERS = [
   {
@@ -762,22 +762,22 @@ export function computeTOKonkretniSpec(rawOpts = {}) {
     ]);
     const mkConcreteLK = (id, outXY, inXY, fireDir, z) => ({
       ...makeEmbr(id, 'LK', outXY, inXY, fireDir, z, 1.15),
-      concreteOuterW: 0.88,
-      concreteOuterH: 0.64,
+      concreteOuterW: 0.90,
+      concreteOuterH: 0.66,
       concreteSteps: true,
       steps: [
-        [0.86, 0.62], [0.73, 0.52], [0.60, 0.43], [0.48, 0.34], [0.37, 0.26], [0.27, 0.20],
+        [0.88, 0.64], [0.76, 0.55], [0.64, 0.46], [0.52, 0.38], [0.40, 0.29], [0.28, 0.21],
       ],
     });
     const embrasures = [
       makeEmbr('L1-L',  'L1', [-8.45, -8.0], [-7.5, -8.0], [-1, 0], hFloor + 1.28, 0.95),
       makeEmbr('M-L',   'TK', [-8.8, -10.2], [-7.5, -10.2], [-1, 0], hFloor + 1.28, 1.30),
-      makeEmbr('LK-L0', 'LK', [-9.65, -5.96], [-9.20, -5.18], [-0.46, -0.89], hFloor + 1.08, 1.15),
-      mkConcreteLK('LK-L', [-3.05, -12.2], [-3.05, -11.0], [0, -1], hFloor + 1.28),
-      mkConcreteLK('LK-R', [-0.50, -12.65], [-0.50, -11.50], [-0.747, -0.664], hFloor + 1.28),
+      mkConcreteLK('LK-L0', [-9.65, -5.96], [-9.20, -5.18], [-0.46, -0.89], hFloor + 1.23),
+      mkConcreteLK('LK-L',  [-3.05, -12.2], [-3.05, -11.0], [0, -1], hFloor + 1.43),
+      mkConcreteLK('LK-R',  [-0.50, -12.65], [-0.50, -11.50], [-0.747, -0.664], hFloor + 1.43),
       makeEmbr('M-R',   'TK', [+6.45, -11.70], [+5.35, -11.03], [+0.854, -0.520], hFloor + 1.28, 1.30),
       makeEmbr('L1-R',  'L1', [+7.60, -9.81], [+6.50, -9.14], [+0.854, -0.520], hFloor + 1.28, 1.30),
-      makeEmbr('LK-R0', 'LK', [+9.35, -8.59], [+9.25, -7.90], [-0.096, -0.995], hFloor + 1.05, 1.15),
+      mkConcreteLK('LK-R0', [+9.35, -8.59], [+9.25, -7.90], [-0.096, -0.995], hFloor + 1.20),
     ];
     const interiorWalls = [
       // Coaxial 1,00 m transverse load-bearing walls (corridor doorway at y = -5.95)
@@ -840,11 +840,13 @@ export function computeTOKonkretniSpec(rawOpts = {}) {
         { p0: [-4.2, -13.1], p1: [+5.6, -13.1], text: 'BYLI JSME A BUDEM!' },
         { p0: [+5.6, -13.1], p1: [+11.5, -8.8], text: 'VYTRVÁME!' },
       ],
-      footingChain: [
-        [-8.8, -8.78], [-8.8, -11.5], [-4.2, -13.1], [-3.6, -12.2], [-0.9, -12.2], [-0.1, -13.1], [+5.6, -13.1], [+8.4, -8.5],
+      footingChains: [
+        [[-8.8, -6.40], [-8.8, -7.22]],
+        [[-8.8, -8.78], [-8.8, -11.5], [-4.2, -13.1], [-3.6, -12.2], [-0.9, -12.2], [-0.1, -13.1], [+5.6, -13.1], [+8.4, -8.5]],
       ],
-      lowerThickeningChain: [
-        [-8.8, -8.78], [-8.8, -11.5], [-4.2, -13.1], [-3.6, -12.2], [-0.9, -12.2], [-0.1, -13.1], [+5.6, -13.1],
+      lowerThickeningChains: [
+        [[-8.8, -6.40], [-8.8, -7.22]],
+        [[-8.8, -8.78], [-8.8, -11.5], [-4.2, -13.1], [-3.6, -12.2], [-0.9, -12.2], [-0.1, -13.1], [+5.6, -13.1]],
       ],
       ditchesX: [],
       angledDitches: [
@@ -1191,11 +1193,13 @@ export function buildTOKonkretniModel(spec) {
         }
       }
     }
-    if (cfg.footingChain && cfg.footingChain.length >= 2) {
-      const zF0 = Math.max(zDitchBot, hFloor);
-      const zF1 = zF0 + 0.40;
-      const proj = 0.42;
-      const ch = cfg.footingChain;
+    const footChains = cfg.footingChains || (cfg.footingChain ? [cfg.footingChain] : []);
+    const thickChains = cfg.lowerThickeningChains || (cfg.lowerThickeningChain ? [cfg.lowerThickeningChain] : []);
+    const zF0 = Math.max(zDitchBot, hFloor);
+    const zF1 = zF0 + 0.40;
+    const proj = 0.42;
+    for (const ch of footChains) {
+      if (!ch || ch.length < 2) continue;
       // Build a single continuous watertight sloped footing ribbon with smooth mitered/rounded corners
       const inPts = [];
       const outPts = [];
@@ -1231,8 +1235,10 @@ export function buildTOKonkretniModel(spec) {
         if (i === 0) concreteMb.addTri(ia0, iaO, ia1);
         if (i === ch.length - 2) concreteMb.addTri(ib0, ib1, ibO);
       }
-      if (cfg.lowerThickeningChain && cfg.lowerThickeningChain.length >= 2 && zDitchBot < hFloor - 0.05) {
-        const chL = cfg.lowerThickeningChain;
+    }
+    if (zDitchBot < hFloor - 0.05) {
+      for (const chL of thickChains) {
+        if (!chL || chL.length < 2) continue;
         const inL = [], outL = [];
         for (let i = 0; i < chL.length; i++) {
           const prev = chL[Math.max(0, i - 1)], curr = chL[i], next = chL[Math.min(chL.length - 1, i + 1)];
