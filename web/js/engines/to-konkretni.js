@@ -27,7 +27,7 @@ import {
   addInteriorWallWithDoors, addTwoFlightStaircase, addFortressShaftVy, renderInteriorWallsSVG,
 } from './to-srub.js?v=202612132130';
 import { addHowitzer10cm, addFrontKrakorecY } from './to-tvrz.js?v=202612132130';
-import { addDebossedWallText } from '../geometry/bottom-stamp.js?v=202612160010';
+import { addDebossedWallText } from '../geometry/bottom-stamp.js?v=202612160025';
 
 export const TO_KONKRETNI_SWITCHERS = [
   {
@@ -762,7 +762,7 @@ export function computeTOKonkretniSpec(rawOpts = {}) {
     const embrasures = [
       makeEmbr('L1-L',  'L1', [-8.8, -8.0], [-7.5, -8.0], [-1, 0], hFloor + 1.28, 1.30),
       makeEmbr('M-L',   'TK', [-8.8, -10.2], [-7.5, -10.2], [-1, 0], hFloor + 1.28, 1.30),
-      makeEmbr('LK-L0', 'LK', [-9.65, -5.96], [-9.05, -4.85], [-0.46, -0.89], hFloor + 1.08, 1.15),
+      makeEmbr('LK-L0', 'LK', [-9.65, -5.96], [-9.20, -5.18], [-0.46, -0.89], hFloor + 1.08, 1.15),
       makeEmbr('LK-L',  'LK', [-3.05, -12.2], [-3.05, -11.0], [0, -1], hFloor + 1.28, 1.20),
       makeEmbr('LK-R',  'LK', [-0.50, -12.65], [-0.50, -11.50], [-0.747, -0.664], hFloor + 1.28, 1.15),
       makeEmbr('M-R',   'TK', [+6.45, -11.70], [+5.35, -11.03], [+0.854, -0.520], hFloor + 1.28, 1.30),
@@ -814,7 +814,7 @@ export function computeTOKonkretniSpec(rawOpts = {}) {
       rawOuter, cornerRadii, roomPolyCCW, embrasures,
       interiorWalls, interiorRooms,
       door: { outXY: [-1.75, -12.2], inXY: [-1.75, -11.0], w: 1.00, h: 1.90, sillZ: hFloor + 0.06, dir: [0, -1], noWingWall: true },
-      grenadeOutlet: { x: -4.18, y: -13.14, z: hFloor + 0.42 },
+      grenadeChute: { outXY: [-4.85, -12.87], inXY: [-4.85, -11.45], zOut: hFloor + 0.56, zIn: hFloor + 1.08, r: 0.105 },
       bells: [
         { kind: 'ZD (TK vz.37)', isCupola: false, x: -10.9, y: -3.55, rOuter: 1.08, rInner: 0.68, hExposed: 1.06 },
         { kind: 'ZN (LK vz.26)', isCupola: false, x: +10.8, y: -7.00, rOuter: 1.04, rInner: 0.66, hExposed: 1.00 },
@@ -822,13 +822,13 @@ export function computeTOKonkretniSpec(rawOpts = {}) {
       vents: [],
       overhangsX: [],
       roofRawOuter: ensureCCW([
-        [-11.2, 0.0], [-14.1, -3.1], [-11.5, -5.0], [-9.4, -11.5], [-4.2, -13.1],
-        [+5.6, -13.1], [+6.2, -13.4], [+11.5, -8.8], [+14.1, -7.2], [+11.0, -2.7], [+4.9, 0.0],
+        [-11.2, 0.0], [-14.1, -3.1], [-11.5, -5.0], [-8.8, -11.5], [-4.2, -13.1],
+        [+5.6, -13.1], [+11.5, -8.8], [+14.1, -7.2], [+11.0, -2.7], [+4.9, 0.0],
       ]),
-      roofCornerRadii: [1.5, 1.8, 1.3, 0.35, 0.30, 0.30, 0.25, 1.3, 1.8, 1.5, 0.5],
+      roofCornerRadii: [1.5, 1.8, 1.3, 0.35, 0.30, 0.35, 1.3, 1.8, 1.5, 0.5],
       roofWallTexts: [
         { p0: [-4.2, -13.1], p1: [+5.6, -13.1], text: 'BYLI JSME A BUDEM!' },
-        { p0: [+6.2, -13.4], p1: [+11.5, -8.8], text: 'VYTRVÁME!' },
+        { p0: [+5.6, -13.1], p1: [+11.5, -8.8], text: 'VYTRVÁME!' },
       ],
       footingChain: [
         [-8.8, -6.4], [-8.8, -11.5], [-4.2, -13.1], [-3.6, -12.2], [-0.9, -12.2], [-0.1, -13.1], [+5.6, -13.1], [+8.4, -8.5],
@@ -1109,10 +1109,6 @@ export function buildTOKonkretniModel(spec) {
         metalMb.addFrustum(v.x, v.y, 0.32, 0.11, hTotal + vh - 0.04, hTotal + vh + 0.14, 12);
       }
     }
-    if (cfg.grenadeOutlet) {
-      const go = cfg.grenadeOutlet;
-      metalMb.addCylinder(go.x, go.y - 0.04, 0.09, go.z - 0.08, go.z + 0.08, 10);
-    }
   };
 
   const addDitches = (concreteMb, zDitchBot = 0, zRimOverride = null) => {
@@ -1265,8 +1261,25 @@ export function buildTOKonkretniModel(spec) {
     });
     if (cfg.roofRawOuter) {
       // Lower body up to hKorpus, overlapped by seamless full-krakorec roof slab (hKorpus - 0.02 .. hTotal)
+      const gc = cfg.grenadeChute;
+      const segChute = gc ? findSegmentContaining(outer, gc.outXY[0], gc.outXY[1], 0.25) : null;
       for (let i = 0; i < outer.length; i++) {
-        addWallWithMultiOpenings(concrete, outer[i], outer[(i + 1) % outer.length], zExtBot, hKorpus, ops.get(i));
+        const a = outer[i], b = outer[(i + 1) % outer.length];
+        if (segChute && i === segChute.idx) {
+          const ringOut = concrete.addVerticalWallWithCircularOpening(
+            a, b, zExtBot, hKorpus, segChute.u, gc.zOut, gc.r / segChute.len, gc.r * 1.18, 12, ops.get(i)
+          );
+          const dx = b[0] - a[0], dy = b[1] - a[1], nIn = [-dy / segChute.len, dx / segChute.len];
+          const ringIn = ringOut.map(([x, y, z]) => [x + nIn[0] * 0.65, y + nIn[1] * 0.65, z + (gc.zIn - gc.zOut)]);
+          concrete.addPolyTunnel([ringOut, ringIn], false);
+          // Cap inner circular opening of blind chute pocket
+          const cIn = ringIn.reduce((acc, p) => [acc[0] + p[0] / ringIn.length, acc[1] + p[1] / ringIn.length, acc[2] + p[2] / ringIn.length], [0, 0, 0]);
+          const ic = concrete.addVertex(cIn[0], cIn[1], cIn[2]);
+          const ivs = ringIn.map(p => concrete.addVertex(p[0], p[1], p[2]));
+          for (let k = 0; k < ivs.length; k++) concrete.addTri(ivs[k], ivs[(k + 1) % ivs.length], ic);
+        } else {
+          addWallWithMultiOpenings(concrete, a, b, zExtBot, hKorpus, ops.get(i));
+        }
       }
       concrete.addHorizontalCap(outer, [], hKorpus, true);
       const zRoofBot = hKorpus - 0.02;
@@ -1458,10 +1471,38 @@ export function buildTOKonkretniModel(spec) {
         upC.addHorizontalCap(outer, [openCW], zSplit, false);
       }
 
-      for (let i = 0; i < outer.length; i++) addWallWithMultiOpenings(upC, outer[i], outer[(i + 1) % outer.length], zSplit, hKorpus, outerOps.get(i));
+      const gc = cfg.grenadeChute;
+      const segChuteOut = gc ? findSegmentContaining(outer, gc.outXY[0], gc.outXY[1], 0.25) : null;
+      const segChuteIn = gc ? findSegmentContaining(holeRoom, gc.inXY[0], gc.inXY[1], 0.35) : null;
+      let chuteRingOut = null, chuteRingIn = null;
+      for (let i = 0; i < outer.length; i++) {
+        const a = outer[i], b = outer[(i + 1) % outer.length];
+        if (segChuteOut && segChuteIn && i === segChuteOut.idx) {
+          chuteRingOut = upC.addVerticalWallWithCircularOpening(
+            a, b, zSplit, hKorpus, segChuteOut.u, gc.zOut, gc.r / segChuteOut.len, gc.r * 1.18, 12, outerOps.get(i)
+          );
+        } else {
+          addWallWithMultiOpenings(upC, a, b, zSplit, hKorpus, outerOps.get(i));
+        }
+      }
       for (let k = 0; k < openCW.length; k++) upC.addVerticalWall(openCW[k], openCW[(k + 1) % openCW.length], zSplit, hFloor);
       addLegoFloorTop(upC, ensureCCW(spec.roomPolyCCW), [openCW], hFloor, spec.opts.lego, spec.mmPerM);
-      for (let i = 0; i < holeRoom.length; i++) addWallWithMultiOpenings(upC, holeRoom[i], holeRoom[(i + 1) % holeRoom.length], hFloor, hKorpus, roomOps.get(i));
+      for (let i = 0; i < holeRoom.length; i++) {
+        const a = holeRoom[i], b = holeRoom[(i + 1) % holeRoom.length];
+        if (segChuteOut && segChuteIn && i === segChuteIn.idx) {
+          chuteRingIn = upC.addVerticalWallWithCircularOpening(
+            a, b, hFloor, hKorpus, segChuteIn.u, gc.zIn, gc.r / segChuteIn.len, gc.r * 1.18, 12, roomOps.get(i)
+          );
+        } else {
+          addWallWithMultiOpenings(upC, a, b, hFloor, hKorpus, roomOps.get(i));
+        }
+      }
+      if (chuteRingOut && chuteRingIn) {
+        const N = chuteRingIn.length;
+        const matchedIn = [];
+        for (let k = 0; k < N; k++) matchedIn.push(chuteRingIn[(N / 2 - k + N) % N]);
+        upC.addPolyTunnel([chuteRingOut, matchedIn], false);
+      }
       rimLegoPts = addKorpusTopRimWithJoints(upC, outer, [holeRoom], hKorpus, spec.dimsM.hRoof, spec);
 
       for (const w of cfg.interiorWalls || []) addInteriorWallWithDoors(upC, upM, w, hFloor, hKorpus, mmPerM);
