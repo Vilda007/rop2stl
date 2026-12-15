@@ -27,7 +27,7 @@ import {
   addInteriorWallWithDoors, addTwoFlightStaircase, addFortressShaftVy, renderInteriorWallsSVG,
 } from './to-srub.js?v=202612132130';
 import { addHowitzer10cm, addFrontKrakorecY } from './to-tvrz.js?v=202612132130';
-import { addDebossedWallText } from '../geometry/bottom-stamp.js?v=202612160005';
+import { addDebossedWallText } from '../geometry/bottom-stamp.js?v=202612160010';
 
 export const TO_KONKRETNI_SWITCHERS = [
   {
@@ -747,12 +747,12 @@ export function computeTOKonkretniSpec(rawOpts = {}) {
     const zLowerBot = zBaseBot + tBase;            // -2,90 m
     const rawOuter = ensureCCW([
       [-11.2, 0.0], [-14.1, -3.1], [-11.5, -5.0], [-8.8, -6.4], [-8.8, -11.5],
-      [-3.9, -13.1], [-3.1, -12.2], [-1.0, -12.2], [-0.2, -13.1], [+5.6, -13.1],
+      [-4.2, -13.1], [-3.6, -12.2], [-0.9, -12.2], [-0.1, -13.1], [+5.6, -13.1],
       [+8.4, -8.5], [+11.5, -8.8], [+14.1, -7.2], [+11.0, -2.7], [+4.9, 0.0],
     ]);
     const cornerRadii = [1.5, 1.8, 1.3, 0.25, 0.35, 0.30, 0.20, 0.20, 0.30, 0.35, 0.25, 1.3, 1.8, 1.5, 0.5];
     const roomPolyCCW = ensureCCW([
-      [-7.5, -10.8], [-4.2, -11.7], [-3.1, -11.0], [-1.0, -11.0], [+0.2, -11.7],
+      [-7.5, -10.8], [-4.2, -11.7], [-3.6, -11.0], [-0.9, -11.0], [+0.2, -11.7],
       [+4.8, -11.7], [+7.3, -7.9], [+11.4, -7.9], [+11.4, -6.1], [+7.8, -6.1],
       [+4.6, -2.7], [-7.5, -2.7], [-11.5, -2.6], [-11.5, -4.6], [-7.5, -5.6],
     ]);
@@ -763,8 +763,8 @@ export function computeTOKonkretniSpec(rawOpts = {}) {
       makeEmbr('L1-L',  'L1', [-8.8, -8.0], [-7.5, -8.0], [-1, 0], hFloor + 1.28, 1.30),
       makeEmbr('M-L',   'TK', [-8.8, -10.2], [-7.5, -10.2], [-1, 0], hFloor + 1.28, 1.30),
       makeEmbr('LK-L0', 'LK', [-9.65, -5.96], [-9.05, -4.85], [-0.46, -0.89], hFloor + 1.08, 1.15),
-      makeEmbr('LK-L',  'LK', [-5.8, -12.48], [-5.4, -11.35], [-0.31, -0.95], hFloor + 1.28, 1.20),
-      makeEmbr('LK-R',  'LK', [+2.2, -13.1], [+2.2, -11.7], [0, -1], hFloor + 1.28, 1.20),
+      makeEmbr('LK-L',  'LK', [-3.05, -12.2], [-3.05, -11.0], [0, -1], hFloor + 1.28, 1.20),
+      makeEmbr('LK-R',  'LK', [-0.50, -12.65], [-0.50, -11.50], [-0.747, -0.664], hFloor + 1.28, 1.15),
       makeEmbr('M-R',   'TK', [+6.45, -11.70], [+5.35, -11.03], [+0.854, -0.520], hFloor + 1.28, 1.30),
       makeEmbr('L1-R',  'L1', [+7.60, -9.81], [+6.50, -9.14], [+0.854, -0.520], hFloor + 1.28, 1.30),
       makeEmbr('LK-R0', 'LK', [+9.35, -8.59], [+9.25, -7.90], [-0.096, -0.995], hFloor + 1.05, 1.15),
@@ -813,7 +813,8 @@ export function computeTOKonkretniSpec(rawOpts = {}) {
       },
       rawOuter, cornerRadii, roomPolyCCW, embrasures,
       interiorWalls, interiorRooms,
-      door: { outXY: [-2.0, -12.2], inXY: [-2.0, -11.0], w: 1.00, h: 1.90, sillZ: hFloor + 0.06, dir: [0, -1] },
+      door: { outXY: [-1.75, -12.2], inXY: [-1.75, -11.0], w: 1.00, h: 1.90, sillZ: hFloor + 0.06, dir: [0, -1], noWingWall: true },
+      grenadeOutlet: { x: -4.18, y: -13.14, z: hFloor + 0.42 },
       bells: [
         { kind: 'ZD (TK vz.37)', isCupola: false, x: -10.9, y: -3.55, rOuter: 1.08, rInner: 0.68, hExposed: 1.06 },
         { kind: 'ZN (LK vz.26)', isCupola: false, x: +10.8, y: -7.00, rOuter: 1.04, rInner: 0.66, hExposed: 1.00 },
@@ -824,12 +825,12 @@ export function computeTOKonkretniSpec(rawOpts = {}) {
         // Left casemate horizontal tapered krakorec (wide at ZD ear/E, narrow at rear)
         { pts: [[-11.4, -4.95], [-8.75, -6.35], [-8.75, -11.5], [-9.4, -11.5], [-10.7, -7.8], [-11.5, -5.0]] },
         // Center-rear horizontal krakorec bridging across recessed E + SAS bay & continuing flush along rear wall for full-size "BYLI JSME A BUDEM!"
-        { pts: [[-3.95, -13.14], [-3.1, -12.15], [-1.0, -12.15], [-0.15, -13.04], [+5.55, -13.04], [+5.55, -13.14]], textEdge: [5, 0], text: 'BYLI JSME A BUDEM!' },
+        { pts: [[-4.25, -13.14], [-3.6, -12.15], [-0.9, -12.15], [-0.10, -13.04], [+5.55, -13.04], [+5.55, -13.14]], textEdge: [5, 0], text: 'BYLI JSME A BUDEM!' },
         // Right casemate horizontal tapered krakorec over 3 embrasures (M-R, L1-R, LK-R0) with debossed "VYTRVÁME!"
         { pts: [[+5.6, -13.1], [+8.35, -8.45], [+11.2, -8.75], [+6.2, -13.4]], textEdge: [2, 3], text: 'VYTRVÁME!' },
       ],
       footingChain: [
-        [-8.8, -6.4], [-8.8, -11.5], [-3.9, -13.1], [-3.1, -12.2], [-1.0, -12.2], [-0.2, -13.1], [+5.6, -13.1], [+8.4, -8.5],
+        [-8.8, -6.4], [-8.8, -11.5], [-4.2, -13.1], [-3.6, -12.2], [-0.9, -12.2], [-0.1, -13.1], [+5.6, -13.1], [+8.4, -8.5],
       ],
       ditchesX: [],
       angledDitches: [
@@ -1092,6 +1093,10 @@ export function buildTOKonkretniModel(spec) {
         metalMb.addFrustum(v.x, v.y, 0.32, 0.11, hTotal + vh - 0.04, hTotal + vh + 0.14, 12);
       }
     }
+    if (cfg.grenadeOutlet) {
+      const go = cfg.grenadeOutlet;
+      metalMb.addCylinder(go.x, go.y - 0.04, 0.09, go.z - 0.08, go.z + 0.08, 10);
+    }
   };
 
   const addDitches = (concreteMb, zDitchBot = 0, zRimOverride = null) => {
@@ -1183,7 +1188,9 @@ export function buildTOKonkretniModel(spec) {
     if (cfg.door && cfg.door.dir[1] < -0.5) {
       const dx = cfg.door.outXY[0], dy = cfg.door.outXY[1];
       concreteMb.addBox(dx - 1.10, dy - 1.15, zApronBot, dx + 1.10, dy + 0.04, hFloor + 0.04);
-      concreteMb.addBox(dx + 1.02, dy - 1.12, zApronBot, dx + 1.38, dy + 0.06, cfg.door.sillZ + 1.15);
+      if (!cfg.door.noWingWall) {
+        concreteMb.addBox(dx + 1.02, dy - 1.12, zApronBot, dx + 1.38, dy + 0.06, cfg.door.sillZ + 1.15);
+      }
     }
   };
 
