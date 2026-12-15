@@ -4,6 +4,10 @@ Formát: každá tvarová i architektonická iterace modelu a generátoru = jede
 [docs/LECALIZUJ.md](docs/LECALIZUJ.md), [docs/PIPELINE-A-KVALITA.md](docs/PIPELINE-A-KVALITA.md),
 [docs/HISTORIE-MODELU-A-180.md](docs/HISTORIE-MODELU-A-180.md) a [specs/a-180-v16/spec.md](specs/a-180-v16/spec.md).
 
+## 15. 12. 2026 — v1.0.0 — první veřejné vydání (git tag + GitHub Release) a notarizace DeusProof
+- Git tag **v1.0.0** (commit `2fb0da6`) a GitHub Release s assetem `rop2stl-1.0.0.tar.gz` — SHA-256 `788ac72fdbb10784c24f000a408726ad1ac29497455275de5c7cb8445ea6eafe`.
+- Notarizace **DeusProof** (proof of existence, hash-only — obsah nikdy neodešel z počítače): certifikát [`07bf3393-abfe-4114-984f-7810b52ed93c`](https://deusproof.com/verify/07bf3393-abfe-4114-984f-7810b52ed93c) (handle Klepeto; RFC 3161 podpis, Bitcoin anchor usadí v horách hodin).
+- STL2LEČO (samostatný projekt z jádra ŘOP2STL) vydává v1.0.0 paralelně, viz [Vilda007/stl2leco](https://github.com/Vilda007/stl2leco).
 ## 13. 12. 2026 — Stavebnice LEČO & Lečalizuj! (přejmenování + striktní geometrické invarianty) + dvě varianty H-40/16/A-120 (1937 vs. PAO s poklopem)
 - **Odstranění ochranných známek (LEČO / Lečalizuj!):** veškeré uživatelské rozhraní, kusovníky (BOM), ZIP archivy, statistiky (`web/statistiky.php`), QA výpisy i dokumentace (`docs/LECALIZUJ.md`) používají výhradně pojmy **stavebnice LEČO / LEČO kostičky / LEČO systém / Lečalizuj!** (při zachování zpětné kompatibility starých URL parametrů `?legalizuj`/`?legmode`/`?legstudy` a názvů JS modulů).
 - **Garantované invarianty Lečalizuj! v obou režimech (`legalize.js`, `legalize-slice.js`, `polygon-ops.js`, `a180-builder.js`, `lo37-c.js`, `lo37-atyp.js`):**
