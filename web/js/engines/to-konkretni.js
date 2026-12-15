@@ -27,6 +27,7 @@ import {
   addInteriorWallWithDoors, addTwoFlightStaircase, addFortressShaftVy, renderInteriorWallsSVG,
 } from './to-srub.js?v=202612132130';
 import { addHowitzer10cm, addFrontKrakorecY } from './to-tvrz.js?v=202612132130';
+import { addDebossedWallText } from '../geometry/bottom-stamp.js?v=202612152335';
 
 export const TO_KONKRETNI_SWITCHERS = [
   {
@@ -746,25 +747,27 @@ export function computeTOKonkretniSpec(rawOpts = {}) {
     const zLowerBot = zBaseBot + tBase;            // -2,90 m
     const rawOuter = ensureCCW([
       [-11.2, 0.0], [-14.1, -3.1], [-11.2, -6.3], [-8.8, -6.3], [-8.8, -12.6],
-      [-5.0, -13.9], [-2.0, -13.3], [+2.0, -13.3], [+5.8, -15.4], [+7.4, -15.4],
-      [+9.8, -9.9], [+11.0, -9.9], [+14.1, -7.2], [+11.0, -2.7], [+4.9, 0.0],
+      [-6.5, -12.6], [-6.5, -11.8], [-1.2, -11.8], [-1.2, -13.3], [+2.0, -13.3],
+      [+5.8, -15.4], [+7.4, -15.4], [+9.8, -9.9], [+11.0, -9.9], [+14.1, -7.2],
+      [+11.0, -2.7], [+4.9, 0.0],
     ]);
-    const cornerRadii = [1.5, 1.8, 1.4, 0.25, 0.35, 0.35, 0.3, 0.3, 0.35, 0.35, 0.25, 1.4, 1.8, 1.5, 0.5];
+    const cornerRadii = [1.5, 1.8, 1.4, 0.25, 0.35, 0.2, 0.2, 0.2, 0.25, 0.3, 0.35, 0.35, 0.25, 1.4, 1.8, 1.5, 0.5];
     const roomPolyCCW = ensureCCW([
-      [-7.5, -11.4], [-4.2, -12.3], [+4.4, -12.8], [+6.8, -13.4], [+8.0, -10.8],
+      [-7.5, -11.4], [-6.0, -10.6], [-1.8, -10.6], [+4.2, -13.2], [+6.5, -14.2], [+8.6, -9.4],
       [+8.0, -8.2], [+11.6, -8.2], [+11.6, -6.2], [+8.0, -6.2], [+4.6, -2.7],
       [-7.5, -2.7], [-11.8, -2.5], [-11.8, -5.2], [-7.5, -5.2],
     ]);
     const lowerRoomPolyCCW = ensureCCW([
-      [-7.5, -11.4], [+6.8, -13.0], [+7.9, -10.5], [+4.6, -2.7], [-7.5, -2.7],
+      [-7.5, -10.5], [+6.8, -13.0], [+7.9, -10.5], [+4.6, -2.7], [-7.5, -2.7],
     ]);
     const embrasures = [
-      makeEmbr('L1-L', 'L1', [-8.8, -8.2], [-7.5, -8.2], [-1, 0], hFloor + 1.28, 1.30),
-      makeEmbr('M-L',  'TK', [-8.8, -10.5], [-7.5, -10.5], [-1, 0], hFloor + 1.28, 1.30),
-      makeEmbr('L1-R', 'L1', [+8.96, -11.82], [+7.77, -11.30], [+0.92, -0.40], hFloor + 1.28, 1.30),
-      makeEmbr('M-R',  'TK', [+8.12, -13.75], [+6.93, -13.23], [+0.92, -0.40], hFloor + 1.28, 1.30),
-      makeEmbr('LK-L', 'LK', [-3.5, -13.6], [-3.74, -12.37], [+0.20, -0.98], hFloor + 1.28, 1.20),
-      makeEmbr('LK-R', 'LK', [+3.9, -14.35], [+4.51, -13.26], [-0.48, -0.88], hFloor + 1.28, 1.20),
+      makeEmbr('L1-L',  'L1', [-8.8, -8.2], [-7.5, -8.2], [-1, 0], hFloor + 1.28, 1.30),
+      makeEmbr('M-L',   'TK', [-8.8, -10.5], [-7.5, -10.5], [-1, 0], hFloor + 1.28, 1.30),
+      makeEmbr('LK-E',  'LK', [-4.8, -11.8], [-4.8, -10.6], [0, -1], hFloor + 1.28, 1.20),
+      makeEmbr('L1-R',  'L1', [+8.04, -13.94], [+6.85, -13.42], [+0.92, -0.40], hFloor + 1.28, 1.30),
+      makeEmbr('M-R',   'TK', [+8.60, -12.66], [+7.41, -12.14], [+0.92, -0.40], hFloor + 1.28, 1.30),
+      makeEmbr('LK-R2', 'LK', [+9.20, -11.28], [+8.01, -10.76], [+0.92, -0.40], hFloor + 1.05, 1.20),
+      makeEmbr('LK-R',  'LK', [+3.9, -14.35], [+4.51, -13.26], [-0.48, -0.88], hFloor + 1.28, 1.20),
     ];
     const interiorWalls = [
       // Coaxial 1,00 m transverse load-bearing walls (corridor doorway at y = -5.95)
@@ -810,19 +813,25 @@ export function computeTOKonkretniSpec(rawOpts = {}) {
       },
       rawOuter, cornerRadii, roomPolyCCW, embrasures,
       interiorWalls, interiorRooms,
-      door: { outXY: [-10.0, -6.3], inXY: [-10.0, -5.0], w: 1.00, h: 1.90, sillZ: hFloor + 0.06, dir: [0, -1] },
+      door: { outXY: [-2.6, -11.8], inXY: [-2.6, -10.5], w: 1.00, h: 1.90, sillZ: hFloor + 0.06, dir: [0, -1] },
       bells: [
         { kind: 'ZD (TK vz.37)', isCupola: false, x: -10.9, y: -3.65, rOuter: 1.08, rInner: 0.68, hExposed: 1.06 },
         { kind: 'ZN (LK vz.26)', isCupola: false, x: +10.8, y: -7.20, rOuter: 1.04, rInner: 0.66, hExposed: 1.00 },
       ],
       vents: [{ x: -2.4, y: -11.0 }, { x: +2.4, y: -11.0 }],
-      overhangsX: [
-        { xWall: -8.8, side: -1, y1: -12.0, y2: -7.0, proj: 1.25 },
+      overhangsX: [],
+      taperedOverhangs: [
+        // Left casemate krakorec: horizontal underside, tapered from 0.65m at rear to 1.90m toward ear
+        { pRear: [-8.8, -12.1], pFront: [-8.8, -7.0], nOut: [-1, 0], projRear: 0.65, projFront: 1.90 },
+        // Rear entrance krakorec over recessed E + LK bay with debossed "BYLI JSME A BUDEM!"
+        { pRear: [-6.4, -11.8], pFront: [-1.3, -11.8], nOut: [0, -1], projRear: 1.45, projFront: 1.45, text: 'BYLI JSME A BUDEM!' },
+        // Right casemate krakorec over 3 embrasures (L1, M, LK) & mortar G with debossed "VYTRVÁME!"
+        { pRear: [+7.56, -15.03], pFront: [+9.64, -10.27], nOut: [0.916, -0.400], projRear: 0.65, projFront: 1.90, text: 'VYTRVÁME!' },
       ],
       ditchesX: [
         { xWall: -8.8, side: -1, y1: -12.1, y2: -6.9, w: 1.70 },
       ],
-      pinsList: [{ x: -6.8, y: -1.4 }, { x: +4.0, y: -1.4 }, { x: -4.2, y: -12.8 }, { x: +4.8, y: -13.6 }],
+      pinsList: [{ x: -6.8, y: -1.4 }, { x: +4.0, y: -1.4 }, { x: -7.8, y: -12.0 }, { x: +4.8, y: -13.6 }],
       crew: [
         { x: -6.2, y: -8.2, facing: Math.PI, pose: 'gunner' },
         { x: +6.0, y: -11.2, facing: -0.4, pose: 'gunner' },
@@ -1023,6 +1032,27 @@ export function buildTOKonkretniModel(spec) {
     }
     for (const oh of cfg.overhangsX || []) {
       addKrakorecOverhang(concreteMb, oh.xWall, oh.side, oh.y1, oh.y2, hKorpus, hTotal, oh.proj);
+    }
+    for (const toh of cfg.taperedOverhangs || []) {
+      const nOut = toh.nOut;
+      const aIn = [toh.pRear[0] - nOut[0] * 0.04, toh.pRear[1] - nOut[1] * 0.04];
+      const bIn = [toh.pFront[0] - nOut[0] * 0.04, toh.pFront[1] - nOut[1] * 0.04];
+      const aOut = [toh.pRear[0] + nOut[0] * toh.projRear, toh.pRear[1] + nOut[1] * toh.projRear];
+      const bOut = [toh.pFront[0] + nOut[0] * toh.projFront, toh.pFront[1] + nOut[1] * toh.projFront];
+      const quad = ensureCCW([aIn, bIn, bOut, aOut]);
+      const zBot = hKorpus;
+      const zTop = hTotal - rRoof - 0.02;
+      concreteMb.addHorizontalCap(quad, [], zBot, false);
+      concreteMb.addHorizontalCap(quad, [], zTop, true);
+      for (let i = 0; i < 4; i++) {
+        const q0 = quad[i], q1 = quad[(i + 1) % 4];
+        const isOuter = (q0 === aOut && q1 === bOut) || (q0 === bOut && q1 === aOut);
+        if (isOuter && toh.text) {
+          addDebossedWallText(concreteMb, q0, q1, zBot, zTop, toh.text, { depthM: 0.05 });
+        } else {
+          concreteMb.addVerticalWall(q0, q1, zBot, zTop);
+        }
+      }
     }
     if (cfg.frontOverhangY) {
       const fo = cfg.frontOverhangY;

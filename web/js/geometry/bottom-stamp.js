@@ -295,3 +295,51 @@ export function addBottomCapWithStamp(meshBuilder, outerRing, opts = {}) {
     }
   }
 }
+
+/**
+ * Replace a vertical wall quad (p0 -> p1 in CCW outer ring order, z0 -> z1) with a
+ * watertight negative-debossed text panel recessed inward by depthM.
+ * Falls back to plain addVerticalWall if text does not fit.
+ */
+export function addDebossedWallText(meshBuilder, p0, p1, z0, z1, text, opts = {}) {
+  const dx = p1[0] - p0[0], dy = p1[1] - p0[1];
+  const len = Math.hypot(dx, dy);
+  const h = z1 - z0;
+  const depthM = opts.depthM ?? 0.05;
+  if (len < 0.2 || h < 0.2 || !text || depthM <= 1e-5) {
+    meshBuilder.addVerticalWall(p0, p1, z0, z1);
+    return;
+  }
+  const dirU = [dx / len, dy / len];
+  const nOut = [dirU[1], -dirU[0]];
+
+  const tmp = new MeshBuilder(meshBuilder.eps || 1e-5);
+  const rect = [[0, z0], [len, z0], [len, z1], [0, z1]];
+  addBottomCapWithStamp(tmp, rect, {
+    zBase: 0,
+    depthM,
+    lines: [String(text)],
+    centerX: opts.centerU !== undefined ? (len - opts.centerU) : len / 2,
+    centerY: (z0 + z1) / 2,
+    maxWidthM: opts.maxWidthM ?? len * 0.86,
+    maxHeightM: opts.maxHeightM ?? h * 0.62,
+    lineWeights: [1.0],
+    marginM: opts.marginM ?? Math.min(0.08, h * 0.12),
+    tracking: opts.tracking ?? 0.04,
+  });
+
+  // Orientation-preserving transform from tmp (x, y, z) -> world (X, Y, Z)
+  const vMap = new Array(tmp.verts.length);
+  for (let i = 0; i < tmp.verts.length; i++) {
+    const [tx, ty, tz] = tmp.verts[i];
+    const u = len - tx;
+    vMap[i] = meshBuilder.addVertex(
+      p0[0] + dirU[0] * u - nOut[0] * tz,
+      p0[1] + dirU[1] * u - nOut[1] * tz,
+      ty
+    );
+  }
+  for (const [i0, i1, i2] of tmp.faces) {
+    meshBuilder.addTri(vMap[i0], vMap[i1], vMap[i2]);
+  }
+}
