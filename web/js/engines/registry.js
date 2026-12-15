@@ -46,7 +46,7 @@ import {
 import {
   TO_KONKRETNI_SWITCHERS, computeTOKonkretniSpec, buildTOKonkretniModel,
   renderTOKonkretniPlanSVG, renderTOKonkretniSection1SVG, renderTOKonkretniSection2SVG,
-} from './to-konkretni.js?v=202612132130';
+} from './to-konkretni.js?v=202612152305';
 
 export const ENGINE_REGISTRY = {
   'lo37-a': {

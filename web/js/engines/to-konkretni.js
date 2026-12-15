@@ -7,6 +7,7 @@
 //   5. ts-80   — T-S 80 (Stachelberg · IV. st. · minometná kopule G/JA 2× 120 mm B-12 + šachta Vý + SAS + Zlk)
 //   6. mjs-13a — MJ-S 13a „Hrádek“ (Šatov · III. st. · otevřená dělová hala 3× Y + 1,0 m podélná zeď se 3 dveřmi + L1 + schodiště)
 //   7. stm-s33 — StM-S 33 „Lesík“ (Staré Město · arab 2 · dvoupatrový s ocelovým žebříkem · 490 m³ · 0,8 m zdi bez chodeb)
+//   8. ks-14   — K-S 14 „U cihelny“ (Králíky · III. st. · zalomené pravé křídlo, 2× L1 + 2× M + 4× LK + ZD + ZN, 2 patra)
 
 import {
   MeshBuilder, ensureCCW, ensureCW, addLegoFloorTop, LEGO_PLATE_MIN_H,
@@ -39,6 +40,7 @@ export const TO_KONKRETNI_SWITCHERS = [
       { value: 'ts-80',   label: 'T-S 80 Minometná G/JA (IV)' },
       { value: 'mjs-13a', label: 'MJ-S 13a „Hrádek“ (III · 3× Y + L1)' },
       { value: 'stm-s33', label: 'StM-S 33 „Lesík“ (arab 2 · žebřík)' },
+      { value: 'ks-14',   label: 'K-S 14 „U cihelny“ (III · 2 zvony)' },
     ],
   },
   {
@@ -190,7 +192,7 @@ function makeEmbr(id, kind, outXY, inXY, fireDir, z, wallT) {
 // SSOT SPEC COMPUTATION FOR ALL 7 CONCRETE HISTORICAL TO OBJECTS
 // ============================================================================
 export function computeTOKonkretniSpec(rawOpts = {}) {
-  const validIds = ['ts-20', 'ts-73', 'ts-72', 'ts-76a', 'ts-80', 'mjs-13a', 'stm-s33'];
+  const validIds = ['ts-20', 'ts-73', 'ts-72', 'ts-76a', 'ts-80', 'mjs-13a', 'stm-s33', 'ks-14'];
   const toObject = validIds.includes(rawOpts.toObject) ? rawOpts.toObject : 'ts-20';
   const turretPos = rawOpts.turretPos === 'zasunuta' ? 'zasunuta' : 'vysunuta';
   const isRaised = turretPos === 'vysunuta';
@@ -735,6 +737,98 @@ export function computeTOKonkretniSpec(rawOpts = {}) {
       ],
       stampCenter: [0, -7.2], stampBox: [13.0, 2.5],
       frontHeroCamera: true,
+    };
+  } else if (toObject === 'ks-14') {
+    // K-S 14 „U cihelny“ — docs/plany/k-s-14/{horni-patro.jpg, dolni-patro.jpg, strecha.jpg} (odolnost III, 28,3 × 15,4 m, 2 patra, 2 zvony: ZD + ZN)
+    const hFloor = 0.00, hInt = 2.40, hKorpus = 2.40, hRoof = 2.50, hTotal = 4.90, rRoof = 0.40;
+    const tBase = 0.55, hLower = 2.40, tSlabLow = 0.50;
+    const zBaseBot = -(tBase + hLower + tSlabLow); // -3,45 m
+    const zLowerBot = zBaseBot + tBase;            // -2,90 m
+    const rawOuter = ensureCCW([
+      [-11.2, 0.0], [-14.1, -3.1], [-11.2, -6.3], [-8.8, -6.3], [-8.8, -12.6],
+      [-5.0, -13.9], [-2.0, -13.3], [+2.0, -13.3], [+5.8, -15.4], [+7.4, -15.4],
+      [+9.8, -9.9], [+11.0, -9.9], [+14.1, -7.2], [+11.0, -2.7], [+4.9, 0.0],
+    ]);
+    const cornerRadii = [1.5, 1.8, 1.4, 0.25, 0.35, 0.35, 0.3, 0.3, 0.35, 0.35, 0.25, 1.4, 1.8, 1.5, 0.5];
+    const roomPolyCCW = ensureCCW([
+      [-7.5, -11.4], [-4.2, -12.3], [+4.4, -12.8], [+6.8, -13.4], [+8.0, -10.8],
+      [+8.0, -8.2], [+11.6, -8.2], [+11.6, -6.2], [+8.0, -6.2], [+4.6, -2.7],
+      [-7.5, -2.7], [-11.8, -2.5], [-11.8, -5.2], [-7.5, -5.2],
+    ]);
+    const lowerRoomPolyCCW = ensureCCW([
+      [-7.5, -11.4], [+6.8, -13.0], [+7.9, -10.5], [+4.6, -2.7], [-7.5, -2.7],
+    ]);
+    const embrasures = [
+      makeEmbr('L1-L', 'L1', [-8.8, -8.2], [-7.5, -8.2], [-1, 0], hFloor + 1.28, 1.30),
+      makeEmbr('M-L',  'TK', [-8.8, -10.5], [-7.5, -10.5], [-1, 0], hFloor + 1.28, 1.30),
+      makeEmbr('L1-R', 'L1', [+8.96, -11.82], [+7.77, -11.30], [+0.92, -0.40], hFloor + 1.28, 1.30),
+      makeEmbr('M-R',  'TK', [+8.12, -13.75], [+6.93, -13.23], [+0.92, -0.40], hFloor + 1.28, 1.30),
+      makeEmbr('LK-L', 'LK', [-3.5, -13.6], [-3.74, -12.37], [+0.20, -0.98], hFloor + 1.28, 1.20),
+      makeEmbr('LK-R', 'LK', [+3.9, -14.35], [+4.51, -13.26], [-0.48, -0.88], hFloor + 1.28, 1.20),
+    ];
+    const interiorWalls = [
+      // Coaxial 1,00 m transverse load-bearing walls (corridor doorway at y = -5.95)
+      { x0: -3.80, y0: -12.00, x1: -3.80, y1: -2.75, t: 1.00, kind: 'load', doors: [{ s: 6.05, w: 0.90, h: 2.00 }] },
+      { x0: +3.30, y0: -12.50, x1: +3.30, y1: -2.75, t: 1.00, kind: 'load', doors: [{ s: 6.55, w: 0.90, h: 2.00 }] },
+      // Longitudinal corridor walls separating front utility rooms from rear casemates & SAS/Vý
+      { x0: -7.45, y0: -6.55, x1: -4.30, y1: -6.55, t: 0.60, kind: 'secondary', doors: [{ s: 1.85, w: 0.85, h: 2.00 }] },
+      { x0: -3.30, y0: -6.55, x1: +2.80, y1: -6.55, t: 0.55, kind: 'secondary', doors: [{ s: 3.05, w: 0.90, h: 2.00, armored: true }] },
+      { x0: +3.80, y0: -6.55, x1: +7.80, y1: -8.30, t: 0.60, kind: 'secondary', doors: [{ s: 2.15, w: 0.85, h: 2.00 }] },
+      // Front corridor partitions (WC/Umývárna/Mk | Sklad proviantu/Schody | T/SV/Md4)
+      { x0: -7.45, y0: -5.30, x1: -4.30, y1: -5.30, t: 0.15, kind: 'partition', doors: [{ s: 1.60, w: 0.75, h: 1.95 }] },
+      { x0: -3.30, y0: -5.30, x1: -0.70, y1: -5.30, t: 0.15, kind: 'partition', doors: [{ s: 1.30, w: 0.75, h: 1.95 }] },
+      { x0: +1.40, y0: -5.30, x1: +2.80, y1: -5.30, t: 0.15, kind: 'partition', doors: [{ s: 0.70, w: 0.75, h: 1.95 }] },
+      // Rear SAS & Vý divider walls
+      { x0: -0.95, y0: -12.30, x1: -0.95, y1: -6.85, t: 0.40, kind: 'secondary', doors: [{ s: 3.20, w: 0.80, h: 1.95 }] },
+      { x0: +1.45, y0: -12.50, x1: +1.45, y1: -6.85, t: 0.40, kind: 'secondary', doors: [{ s: 3.20, w: 0.80, h: 1.95 }] },
+    ];
+    const lowerWalls = [
+      { x0: -3.80, y0: -11.80, x1: -3.80, y1: -2.75, t: 1.00, kind: 'load', doors: [{ s: 5.85, w: 0.90, h: 2.00 }] },
+      { x0: +3.30, y0: -12.30, x1: +3.30, y1: -2.75, t: 1.00, kind: 'load', doors: [{ s: 6.35, w: 0.90, h: 2.00 }] },
+      { x0: -7.45, y0: -6.55, x1: +2.80, y1: -6.55, t: 0.50, kind: 'secondary', doors: [{ s: 2.10, w: 0.80, h: 1.95 }, { s: 6.90, w: 0.80, h: 1.95 }] },
+      { x0: +3.80, y0: -6.55, x1: +7.40, y1: -8.10, t: 0.50, kind: 'secondary', doors: [{ s: 1.95, w: 0.80, h: 1.95 }] },
+    ];
+    const interiorRooms = [
+      { code: 'S', sub: 'L1+M', x: -5.8, y: -9.3, size: 9.5 },
+      { code: 'S', sub: 'L1+M', x: +5.6, y: -10.5, size: 9.5 },
+      { code: 'SAS·Vý', x: +0.25, y: -9.6, color: '#e6b85c' },
+      { code: 'E', x: -9.8, y: -4.2, color: '#f09579' },
+      { code: 'WC·Mk', x: -5.8, y: -4.0 },
+      { code: 'Prov.', x: -2.0, y: -4.0 },
+      { code: 'Schody', x: +0.35, y: -3.9, color: '#d9a441' },
+      { code: 'T·SV', x: +5.2, y: -4.8 },
+    ];
+    cfg = {
+      id: 'to-ks-14', code: 'K-S 14', shortStamp: 'K-S 14 Cihelna III',
+      name: 'TO — K-S 14 „U cihelny“ (Králíky · 2 patra · odolnost III)',
+      odolnost: 'III', tFront: 2.75, tSide: 1.30, tRear: 1.25,
+      hFloor, hInt, hKorpus, hRoof, hTotal, rRoof,
+      twoStory: {
+        kind: 'stairs', tBase, hLower, tSlabLow, zBaseBot, zLowerBot,
+        opening: { x0: -0.60, y0: -4.90, x1: +1.30, y1: -2.85 },
+        lowerRoomPolyCCW, lowerWalls,
+      },
+      rawOuter, cornerRadii, roomPolyCCW, embrasures,
+      interiorWalls, interiorRooms,
+      door: { outXY: [-10.0, -6.3], inXY: [-10.0, -5.0], w: 1.00, h: 1.90, sillZ: hFloor + 0.06, dir: [0, -1] },
+      bells: [
+        { kind: 'ZD (TK vz.37)', isCupola: false, x: -10.9, y: -3.65, rOuter: 1.08, rInner: 0.68, hExposed: 1.06 },
+        { kind: 'ZN (LK vz.26)', isCupola: false, x: +10.8, y: -7.20, rOuter: 1.04, rInner: 0.66, hExposed: 1.00 },
+      ],
+      vents: [{ x: -2.4, y: -11.0 }, { x: +2.4, y: -11.0 }],
+      overhangsX: [
+        { xWall: -8.8, side: -1, y1: -12.0, y2: -7.0, proj: 1.25 },
+      ],
+      ditchesX: [
+        { xWall: -8.8, side: -1, y1: -12.1, y2: -6.9, w: 1.70 },
+      ],
+      pinsList: [{ x: -6.8, y: -1.4 }, { x: +4.0, y: -1.4 }, { x: -4.2, y: -12.8 }, { x: +4.8, y: -13.6 }],
+      crew: [
+        { x: -6.2, y: -8.2, facing: Math.PI, pose: 'gunner' },
+        { x: +6.0, y: -11.2, facing: -0.4, pose: 'gunner' },
+        { x: -2.0, y: -5.9, facing: Math.PI / 2, pose: 'commander' },
+      ],
+      stampCenter: [-0.5, -7.8], stampBox: [11.5, 2.4],
     };
   } else {
     // StM-S 33 „Lesík“ — opevneni-stm.cz & NPÚ (arab 2 · DVOUPATROVÝ s ocelovým žebříkem · 490 m³ · 0,80 m zdi bez chodeb!)
