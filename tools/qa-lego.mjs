@@ -108,7 +108,7 @@ for (const tvrzObject of ['vez-ro', 'del-srub', 'vchodovy']) for (const mode of 
   checkLego(`TO-TVRZ-${tvrzObject}-${mode} lego`, { tvrzObject, mode, ...DET_EQ }, computeTOTvrzSpec, buildTOTvrzModel);
 // TO Konkrétní historické objekty (všech 7 dle dokumentace · 1:160 s trávou)
 const DET_EQ_TO = { details: { ...fullDet, earthMound: true }, equipment: fullEq };
-for (const toObject of ['ts-20', 'ts-73', 'ts-72', 'ts-76a', 'ts-80', 'mjs-13a', 'stm-s33']) for (const mode of ['interior', 'exterior'])
+for (const toObject of ['ts-20', 'ts-73', 'ts-72', 'ts-76a', 'ts-80', 'mjs-13a', 'stm-s33', 'ks-14']) for (const mode of ['interior', 'exterior'])
   checkLego(`TO-KONKRETNI-${toObject}-${mode} lego`, { toObject, mode, scaleDenom: 160, ...DET_EQ_TO }, computeTOKonkretniSpec, buildTOKonkretniModel);
 
 console.log(`\nQA LEČO: PASS=${passAll} FAIL=${failAll}`);

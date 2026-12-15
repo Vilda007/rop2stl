@@ -1,0 +1,33 @@
+{
+  "id": "to-ks-14",
+  "category": "to",
+  "engine": "to-konkretni",
+  "preserveMetadata": true,
+  "defaults": { "toObject": "ks-14", "scaleDenom": 160 },
+  "hideSwitchers": ["toObject", "turretPos"],
+  "title": "TO — K-S 14 „U cihelny“ (Králíky)",
+  "subtitle": "Samostatný oboustranný pěchotní srub · III. stupeň odolnosti · 28,3 × 15,4 m · 2 pancéřové zvony (ZD, ZN)",
+  "status": "ready",
+  "provenance": "Geometrie půdorysu, zalomeného pravého křídla (~24°), křídlových uší se zvony ZD a ZN, rozmístění 6 střílen (2× L1, 2× M, 2× LK) i dvoupatrové dispozice vychází z plánů v docs/plany/k-s-14/ (horni-patro.jpg, dolni-patro.jpg, strecha.jpg).",
+  "desc": "Samostatný oboustranný dvoukřídlý pěchotní srub K-S 14 „U cihelny“ v úseku ŽSV III. Králíky (podúsek Boříkovice), dnes přístupný jako Muzeum československého opevnění. Objekt III. stupně odolnosti (2 110 m³ betonu, čelní stěna 2,75 m, stropnice 2,50 m) má výrazně dozadu zalomené pravé křídlo a nese dvojici pancéřových zvonů ZD (TK vz. 37) a ZN (LK vz. 26). Hlavní výzbroj tvořily dvě smíšené zbraně L1 (47mm kanón vz. 36 + TK vz. 37) a dvě dvojčata TK vz. 37 (M).",
+  "tags": [
+    "TO",
+    "K-S 14 U cihelny",
+    "Odolnost III",
+    "2 zvony (ZD · ZN)",
+    "2× L1 + 2× M + 2× LK"
+  ],
+  "specs": [
+    { "k": "Stavební úsek", "v": "ŽSV III. Králíky · Boříkovice (samostatný srub TO)" },
+    { "k": "Odolnost ŘOP", "v": "III. stupeň (čelo 2,75 m · stropnice 2,50 m · ~2 110 m³ betonu)" },
+    { "k": "Půdorys (reál)", "v": "28,30 × 15,40 m · 4,90 m nad základem (+ zvony)" },
+    { "k": "Výzbroj & pancíře", "v": "2× L1 + 2× M + 4× LK · zvony ZD (vlevo, 41,4 t) a ZN (vpravo, 39,7 t)" }
+  ],
+  "variants": [
+    { "code": "K-S 14", "wN": "28,3 × 15,4 × 4,9 m", "note": "Oboustranný pěchotní srub III. st. se zalomeným pravým křídlem a 2 zvony (ZD, ZN)", "active": true }
+  ],
+  "links": [
+    { "label": "Pražská čára — karta objektu K-S 14", "url": "https://www.prazskacara.cz/karta_to.php?id=16", "desc": "Technické údaje, výzbroj, půdorysy obou pater a fotodokumentace K-S 14 „U cihelny“" },
+    { "label": "Muzeum opevnění K-S 14", "url": "https://www.bunkry.cz/", "desc": "Informace o expozici a historii pěchotního srubu K-S 14 u Králík" }
+  ]
+}
