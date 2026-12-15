@@ -840,7 +840,7 @@ export function computeTOKonkretniSpec(rawOpts = {}) {
         {
           pRear: [+5.6, -13.1], pFront: [+9.0, -7.5], nOut: [0.854, -0.520], w: 2.00,
           noFrontLip: true,
-          mortarHood: { u0: 0.35, u1: 2.15, proj: 0.72 },
+          mortarHood: { u0: 1.85, u1: 4.05, proj: 0.72 },
         },
       ],
       pinsList: [{ x: -6.8, y: -1.4 }, { x: +4.0, y: -1.4 }, { x: -7.8, y: -11.3 }, { x: +4.8, y: -12.3 }],
