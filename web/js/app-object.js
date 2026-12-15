@@ -9,7 +9,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
 
 import { SCALE_PRESETS, DEFAULT_OPTIONS } from './geometry/lo37-a.js?v=202612132130';
-import { getEngine } from './engines/registry.js?v=202612160035';
+import { getEngine } from './engines/registry.js?v=202612160050';
 import { meshToBinarySTL, triggerDownload as rawTriggerDownload } from './mesh/stl-exporter.js?v=202612132130';
 import {
   isLegalizeScaleAllowed, LEGO_PALETTE, LEGO_PLATE_H,
