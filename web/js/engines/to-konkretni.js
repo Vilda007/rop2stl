@@ -819,15 +819,16 @@ export function computeTOKonkretniSpec(rawOpts = {}) {
         { kind: 'ZD (TK vz.37)', isCupola: false, x: -10.9, y: -3.55, rOuter: 1.08, rInner: 0.68, hExposed: 1.06 },
         { kind: 'ZN (LK vz.26)', isCupola: false, x: +10.8, y: -7.00, rOuter: 1.04, rInner: 0.66, hExposed: 1.00 },
       ],
-      vents: [{ x: -2.4, y: -10.4 }, { x: +2.4, y: -10.4 }],
+      vents: [],
       overhangsX: [],
-      krakorecPolys: [
-        // Left casemate horizontal tapered krakorec (wide at ZD ear/E, narrow at rear)
-        { pts: [[-11.4, -4.95], [-8.75, -6.35], [-8.75, -11.5], [-9.4, -11.5], [-10.7, -7.8], [-11.5, -5.0]] },
-        // Center-rear horizontal krakorec bridging across recessed E + SAS bay & continuing flush along rear wall for full-size "BYLI JSME A BUDEM!"
-        { pts: [[-4.25, -13.14], [-3.6, -12.15], [-0.9, -12.15], [-0.10, -13.04], [+5.55, -13.04], [+5.55, -13.14]], textEdge: [5, 0], text: 'BYLI JSME A BUDEM!' },
-        // Right casemate horizontal tapered krakorec over 3 embrasures (M-R, L1-R, LK-R0) with debossed "VYTRVÁME!"
-        { pts: [[+5.6, -13.1], [+8.35, -8.45], [+11.2, -8.75], [+6.2, -13.4]], textEdge: [2, 3], text: 'VYTRVÁME!' },
+      roofRawOuter: ensureCCW([
+        [-11.2, 0.0], [-14.1, -3.1], [-11.5, -5.0], [-9.4, -11.5], [-4.2, -13.1],
+        [+5.6, -13.1], [+6.2, -13.4], [+11.5, -8.8], [+14.1, -7.2], [+11.0, -2.7], [+4.9, 0.0],
+      ]),
+      roofCornerRadii: [1.5, 1.8, 1.3, 0.35, 0.30, 0.30, 0.25, 1.3, 1.8, 1.5, 0.5],
+      roofWallTexts: [
+        { p0: [-4.2, -13.1], p1: [+5.6, -13.1], text: 'BYLI JSME A BUDEM!' },
+        { p0: [+6.2, -13.4], p1: [+11.5, -8.8], text: 'VYTRVÁME!' },
       ],
       footingChain: [
         [-8.8, -6.4], [-8.8, -11.5], [-4.2, -13.1], [-3.6, -12.2], [-0.9, -12.2], [-0.1, -13.1], [+5.6, -13.1], [+8.4, -8.5],
@@ -1029,6 +1030,21 @@ export function buildTOKonkretniModel(spec) {
   };
 
   const removableArmor = Boolean(details.removableArmor);
+  const addWallWithTexts = (mb, a, b, z0, z1) => {
+    const segLen = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    if (segLen > 1.5 && cfg.roofWallTexts) {
+      for (const wt of cfg.roofWallTexts) {
+        const dx = wt.p1[0] - wt.p0[0], dy = wt.p1[1] - wt.p0[1], l2 = dx * dx + dy * dy;
+        const proj = (p) => ((p[0] - wt.p0[0]) * dx + (p[1] - wt.p0[1]) * dy) / l2;
+        const dist = (p) => Math.abs((p[0] - wt.p0[0]) * dy - (p[1] - wt.p0[1]) * dx) / Math.sqrt(l2);
+        if (dist(a) < 0.05 && dist(b) < 0.05 && proj(a) > -0.05 && proj(b) < 1.05 && proj(b) > proj(a)) {
+          addDebossedWallText(mb, a, b, z0, z1, wt.text, { depthM: 0.05 });
+          return;
+        }
+      }
+    }
+    mb.addVerticalWall(a, b, z0, z1);
+  };
   const twoS = cfg.twoStory || null;
 
   const addRoofSpecialFeatures = (concreteMb, metalMb, pancirMb = null, zLedge = null) => {
@@ -1237,15 +1253,31 @@ export function buildTOKonkretniModel(spec) {
     }
 
     const cuts = roofGrassCutouts();
+    const roofRawOuter = cfg.roofRawOuter || spec.rawOuter;
+    const roofCornerRadii = cfg.roofCornerRadii || spec.cornerRadii;
+    const roofOuter = cfg.roofRawOuter ? roundPolygonCorners(roofRawOuter, roofCornerRadii, 2) : outer;
     const roofLegoOpts = spec.opts.lego
-      ? { lego: true, mmPerM, studPts: computeRoofLegoStuds(spec.rawOuter, spec.cornerRadii, rRoof, 0.14, 2, mmPerM, cuts) }
+      ? { lego: true, mmPerM, studPts: computeRoofLegoStuds(roofRawOuter, roofCornerRadii, rRoof, 0.14, 2, mmPerM, cuts) }
       : null;
 
     addGenericBottomStamp(concrete, outer, cfg.shortStamp, mmPerM, {
       centerX: cfg.stampCenter[0], centerY: cfg.stampCenter[1], maxWidthM: cfg.stampBox[0], maxHeightM: cfg.stampBox[1], zBase: zExtBot,
     });
-    for (let i = 0; i < outer.length; i++) {
-      addWallWithMultiOpenings(concrete, outer[i], outer[(i + 1) % outer.length], zExtBot, zWallTop, ops.get(i));
+    if (cfg.roofRawOuter) {
+      // Lower body up to hKorpus, overlapped by seamless full-krakorec roof slab (hKorpus - 0.02 .. hTotal)
+      for (let i = 0; i < outer.length; i++) {
+        addWallWithMultiOpenings(concrete, outer[i], outer[(i + 1) % outer.length], zExtBot, hKorpus, ops.get(i));
+      }
+      concrete.addHorizontalCap(outer, [], hKorpus, true);
+      const zRoofBot = hKorpus - 0.02;
+      for (let i = 0; i < roofOuter.length; i++) {
+        addWallWithTexts(concrete, roofOuter[i], roofOuter[(i + 1) % roofOuter.length], zRoofBot, zWallTop);
+      }
+      concrete.addHorizontalCap(roofOuter, [], zRoofBot, false);
+    } else {
+      for (let i = 0; i < outer.length; i++) {
+        addWallWithMultiOpenings(concrete, outer[i], outer[(i + 1) % outer.length], zExtBot, zWallTop, ops.get(i));
+      }
     }
     let extTopHolesCW = [], extZLedge = null;
     if (removableArmor) {
@@ -1262,7 +1294,7 @@ export function buildTOKonkretniModel(spec) {
         concrete.addHorizontalCap(ensureCCW(pts), [], extZLedge, true);
       }
     }
-    addRoundedRoofLoft(concrete, spec.rawOuter, spec.cornerRadii, zWallTop, hTotal, rRoof, 6, 2, roofLegoOpts, extTopHolesCW);
+    addRoundedRoofLoft(concrete, roofRawOuter, roofCornerRadii, zWallTop, hTotal, rRoof, 6, 2, roofLegoOpts, extTopHolesCW);
     addDitches(concrete, zExtBot);
     addApron(concrete, zExtBot);
     addRoofSpecialFeatures(concrete, metal, pancirM, extZLedge);
@@ -1286,7 +1318,7 @@ export function buildTOKonkretniModel(spec) {
 
     if (details.earthMound && !cfg.steppedUpperTier) {
       const grass = new MeshBuilder(1e-5);
-      addRoofGrassCap(grass, spec.rawOuter, spec.cornerRadii, hTotal, rRoof, 0.14, 0.24, 2, cuts, roofLegoOpts);
+      addRoofGrassCap(grass, roofRawOuter, roofCornerRadii, hTotal, rRoof, 0.14, 0.24, 2, cuts, roofLegoOpts);
       parts.grass = {
         label: 'Terénní zához na stropnici (tráva)',
         mesh: grass, qa: grass.verifyManifold(),
@@ -1540,23 +1572,26 @@ export function buildTOKonkretniModel(spec) {
 
     // --- STROPNICE (3. díl u dvoupatrových / 2. díl u jednopatrových) + válcové šachty zvonů + volitelné vytahovací pancíře ---
     const cuts = roofGrassCutouts();
+    const roofRawOuter = cfg.roofRawOuter || spec.rawOuter;
+    const roofCornerRadii = cfg.roofCornerRadii || spec.cornerRadii;
+    const roofOuter = cfg.roofRawOuter ? roundPolygonCorners(roofRawOuter, roofCornerRadii, 2) : outer;
     const roofLegoOpts = spec.opts.lego
-      ? { lego: true, mmPerM, studPts: computeRoofLegoStuds(spec.rawOuter, spec.cornerRadii, rRoof, 0.14, 2, mmPerM, cuts) }
+      ? { lego: true, mmPerM, studPts: computeRoofLegoStuds(roofRawOuter, roofCornerRadii, rRoof, 0.14, 2, mmPerM, cuts) }
       : null;
     const roofC = new MeshBuilder(1e-5);
     const roofM = new MeshBuilder(1e-5);
     const pancirM = removableArmor ? new MeshBuilder(1e-5) : null;
     const zFillet = hTotal - rRoof;
-    for (let i = 0; i < outer.length; i++) roofC.addVerticalWall(outer[i], outer[(i + 1) % outer.length], hKorpus, zFillet);
+    for (let i = 0; i < roofOuter.length; i++) addWallWithTexts(roofC, roofOuter[i], roofOuter[(i + 1) % roofOuter.length], hKorpus, zFillet);
     const { bottomHolesCW, topHolesCW, zLedge } = buildRoofBellShafts(roofC, bells, hKorpus, hTotal, mmPerM, removableArmor);
-    addRoundedRoofLoft(roofC, spec.rawOuter, spec.cornerRadii, zFillet, hTotal, rRoof, 6, 2, roofLegoOpts, topHolesCW);
-    addRoofBottomWithJoints(roofC, outer, hKorpus, spec.dimsM.hRoof, spec, rimLegoPts, spec.pins, bottomHolesCW);
+    addRoundedRoofLoft(roofC, roofRawOuter, roofCornerRadii, zFillet, hTotal, rRoof, 6, 2, roofLegoOpts, topHolesCW);
+    addRoofBottomWithJoints(roofC, roofOuter, hKorpus, spec.dimsM.hRoof, spec, rimLegoPts, spec.pins, bottomHolesCW);
     addRoofSpecialFeatures(roofC, roofM, pancirM, zLedge);
 
     let roofGrass = null;
     if (details.earthMound && !cfg.steppedUpperTier) {
       roofGrass = new MeshBuilder(1e-5);
-      addRoofGrassCap(roofGrass, spec.rawOuter, spec.cornerRadii, hTotal, rRoof, 0.14, 0.24, 2, cuts, roofLegoOpts);
+      addRoofGrassCap(roofGrass, roofRawOuter, roofCornerRadii, hTotal, rRoof, 0.14, 0.24, 2, cuts, roofLegoOpts);
     }
 
     const roofFull = mergeAll([roofC, roofM]);
