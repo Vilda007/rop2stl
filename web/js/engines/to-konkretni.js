@@ -831,12 +831,15 @@ export function computeTOKonkretniSpec(rawOpts = {}) {
       footingChain: [
         [-8.8, -6.4], [-8.8, -11.5], [-3.9, -13.1], [-3.1, -12.2], [-1.0, -12.2], [-0.2, -13.1], [+5.6, -13.1], [+8.4, -8.5],
       ],
-      ditchesX: [
-        { xWall: -8.8, side: -1, y1: -11.5, y2: -6.4, w: 1.90 },
-      ],
+      ditchesX: [],
       angledDitches: [
         {
-          pRear: [+5.6, -13.1], pFront: [+8.4, -8.5], nOut: [0.854, -0.520], w: 2.00,
+          pRear: [-8.8, -11.5], pFront: [-8.8, -5.7], nOut: [-1, 0], w: 1.95,
+          noFrontLip: true,
+        },
+        {
+          pRear: [+5.6, -13.1], pFront: [+9.0, -7.5], nOut: [0.854, -0.520], w: 2.00,
+          noFrontLip: true,
           mortarHood: { u0: 0.35, u1: 2.15, proj: 0.72 },
         },
       ],
@@ -1113,7 +1116,9 @@ export function buildTOKonkretniModel(spec) {
       mkBox(-0.1, len + 0.1, 0.0, ad.w, zDitchBot, zFloorD);
       mkBox(-0.08, len + 0.08, ad.w - lipT, ad.w, zFloorD - 0.02, zRim);
       mkBox(-0.1, -0.1 + lipT, 0.01, ad.w - lipT - 0.01, zFloorD - 0.02, zRim - 0.006);
-      mkBox(len + 0.1 - lipT, len + 0.1, 0.01, ad.w - lipT - 0.01, zFloorD - 0.02, zRim - 0.006);
+      if (!ad.noFrontLip) {
+        mkBox(len + 0.1 - lipT, len + 0.1, 0.01, ad.w - lipT - 0.01, zFloorD - 0.02, zRim - 0.006);
+      }
       if (ad.mortarHood) {
         const mh = ad.mortarHood;
         const zHoodTop = zRim + 0.22;
