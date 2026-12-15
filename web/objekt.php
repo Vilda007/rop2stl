@@ -93,7 +93,7 @@ $jUrl   = rop_json_str($ogUrl);
 <meta name="twitter:image" content="https://klepeto.kuzelovi.cz/rop/og-preview.png">
 <meta name="twitter:image:alt" content="<?php echo htmlspecialchars($baseTitle . ' — 3D STL model a technické výkresy ŘOP2STL', ENT_QUOTES); ?>">
 <meta name="theme-color" content="#11151b">
-<link rel="stylesheet" href="style.css?v=202612132155">
+<link rel="stylesheet" href="style.css?v=202612152245">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" href="favicon-32x32.png" type="image/png" sizes="32x32">
@@ -243,6 +243,7 @@ $jUrl   = rop_json_str($ogUrl);
         <span id="btn-legalize-wrap" class="btn-legalize-wrap is-disabled" title="funguje pouze od měřítka 1:48 a výše">
           <button type="button" id="btn-legalize" class="btn-legalize" disabled title="funguje pouze od měřítka 1:48 a výše">🧱 Lečalizuj!</button>
         </span>
+        <button type="button" id="btn-wide-viewer" title="Zvětšit 3D prohlížeč na celou šířku stránky">⤢ Celá šířka</button>
       </div>
 
       <div id="scene-3d"></div>
@@ -479,7 +480,7 @@ openscad -o a180-h0.stl -D 'scale_denom=87' -D 'provedeni="N"' -D 'part="korpus"
 </dialog>
 
 <script type="module">
-  import('./js/app-object.js?v=202612141720')
+  import('./js/app-object.js?v=202612152245')
     .then(m => m.initObjectPage())
     .catch(err => {
       console.error('ŘOP2STL 3D init error:', err);
