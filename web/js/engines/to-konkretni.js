@@ -823,8 +823,8 @@ export function computeTOKonkretniSpec(rawOpts = {}) {
       krakorecPolys: [
         // Left casemate horizontal tapered krakorec (wide at ZD ear/E, narrow at rear)
         { pts: [[-11.4, -4.95], [-8.75, -6.35], [-8.75, -11.5], [-9.4, -11.5], [-10.7, -7.8], [-11.5, -5.0]] },
-        // Center-rear horizontal krakorec bridging across recessed E + SAS bay with debossed "BYLI JSME A BUDEM!"
-        { pts: [[-3.95, -13.1], [-3.1, -12.15], [-1.0, -12.15], [-0.15, -13.1]], textEdge: [3, 0], text: 'BYLI JSME A BUDEM!' },
+        // Center-rear horizontal krakorec bridging across recessed E + SAS bay & continuing flush along rear wall for full-size "BYLI JSME A BUDEM!"
+        { pts: [[-3.95, -13.14], [-3.1, -12.15], [-1.0, -12.15], [-0.15, -13.04], [+5.55, -13.04], [+5.55, -13.14]], textEdge: [5, 0], text: 'BYLI JSME A BUDEM!' },
         // Right casemate horizontal tapered krakorec over 3 embrasures (M-R, L1-R, LK-R0) with debossed "VYTRVÁME!"
         { pts: [[+5.6, -13.1], [+8.35, -8.45], [+11.2, -8.75], [+6.2, -13.4]], textEdge: [2, 3], text: 'VYTRVÁME!' },
       ],
@@ -1133,32 +1133,40 @@ export function buildTOKonkretniModel(spec) {
       const zF1 = zF0 + 0.40;
       const proj = 0.42;
       const ch = cfg.footingChain;
+      // Build a single continuous watertight sloped footing ribbon with smooth mitered/rounded corners
+      const inPts = [];
+      const outPts = [];
+      for (let i = 0; i < ch.length; i++) {
+        const prev = ch[Math.max(0, i - 1)];
+        const curr = ch[i];
+        const next = ch[Math.min(ch.length - 1, i + 1)];
+        let nx = 0, ny = 0;
+        if (i > 0) {
+          const dx = curr[0] - prev[0], dy = curr[1] - prev[1], l = Math.hypot(dx, dy) || 1;
+          nx += dy / l; ny += -dx / l;
+        }
+        if (i < ch.length - 1) {
+          const dx = next[0] - curr[0], dy = next[1] - curr[1], l = Math.hypot(dx, dy) || 1;
+          nx += dy / l; ny += -dx / l;
+        }
+        const nl = Math.hypot(nx, ny) || 1;
+        nx /= nl; ny /= nl;
+        inPts.push([curr[0] - nx * 0.02, curr[1] - ny * 0.02]);
+        outPts.push([curr[0] + nx * proj, curr[1] + ny * proj]);
+      }
+      const botPoly = ensureCCW([...inPts, ...outPts.slice().reverse()]);
+      concreteMb.addHorizontalCap(botPoly, [], zF0, false);
       for (let i = 0; i < ch.length - 1; i++) {
-        const a = ch[i], b = ch[i + 1];
-        const dx = b[0] - a[0], dy = b[1] - a[1];
-        const len = Math.hypot(dx, dy);
-        if (len < 0.1) continue;
-        const nOut = [dy / len, -dx / len];
-        const aIn = [a[0] - nOut[0] * 0.02, a[1] - nOut[1] * 0.02];
-        const bIn = [b[0] - nOut[0] * 0.02, b[1] - nOut[1] * 0.02];
-        const aOut = [a[0] + nOut[0] * proj, a[1] + nOut[1] * proj];
-        const bOut = [b[0] + nOut[0] * proj, b[1] + nOut[1] * proj];
-        // Triangular prism: base [aIn, bIn, bOut, aOut] at zF0, top ridge [aIn, bIn] at zF1
-        const bot = ensureCCW([aIn, bIn, bOut, aOut]);
-        concreteMb.addHorizontalCap(bot, [], zF0, false);
-        const ia0 = concreteMb.addVertex(aIn[0], aIn[1], zF0);
-        const ib0 = concreteMb.addVertex(bIn[0], bIn[1], zF0);
-        const iaO = concreteMb.addVertex(aOut[0], aOut[1], zF0);
-        const ibO = concreteMb.addVertex(bOut[0], bOut[1], zF0);
-        const ia1 = concreteMb.addVertex(aIn[0], aIn[1], zF1);
-        const ib1 = concreteMb.addVertex(bIn[0], bIn[1], zF1);
-        // Back vertical face (facing inward)
+        const ia0 = concreteMb.addVertex(inPts[i][0], inPts[i][1], zF0);
+        const ib0 = concreteMb.addVertex(inPts[i + 1][0], inPts[i + 1][1], zF0);
+        const iaO = concreteMb.addVertex(outPts[i][0], outPts[i][1], zF0);
+        const ibO = concreteMb.addVertex(outPts[i + 1][0], outPts[i + 1][1], zF0);
+        const ia1 = concreteMb.addVertex(inPts[i][0], inPts[i][1], zF1);
+        const ib1 = concreteMb.addVertex(inPts[i + 1][0], inPts[i + 1][1], zF1);
         concreteMb.addTri(ia0, ia1, ib1); concreteMb.addTri(ia0, ib1, ib0);
-        // Sloped front face (facing outward + up)
         concreteMb.addTri(iaO, ibO, ib1); concreteMb.addTri(iaO, ib1, ia1);
-        // End triangles
-        concreteMb.addTri(ia0, iaO, ia1);
-        concreteMb.addTri(ib0, ib1, ibO);
+        if (i === 0) concreteMb.addTri(ia0, iaO, ia1);
+        if (i === ch.length - 2) concreteMb.addTri(ib0, ib1, ibO);
       }
     }
     if (cfg.frontDitchY) {
