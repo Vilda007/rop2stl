@@ -27,7 +27,7 @@ import {
   addInteriorWallWithDoors, addTwoFlightStaircase, addFortressShaftVy, renderInteriorWallsSVG,
 } from './to-srub.js?v=202612132130';
 import { addHowitzer10cm, addFrontKrakorecY } from './to-tvrz.js?v=202612132130';
-import { addDebossedWallText } from '../geometry/bottom-stamp.js?v=202612160035';
+import { addDebossedWallText } from '../geometry/bottom-stamp.js?v=202612160050';
 
 export const TO_KONKRETNI_SWITCHERS = [
   {
@@ -849,12 +849,13 @@ export function computeTOKonkretniSpec(rawOpts = {}) {
       ditchesX: [],
       angledDitches: [
         {
-          pRear: [-8.8, -11.5], pFront: [-8.8, -5.7], nOut: [-1, 0], w: 1.95,
-          noFrontLip: true,
+          pRear: [-8.8, -11.5], pFront: [-8.8, -5.7], nOut: [-1, 0], w: 2.15, lipT: 0.95, chamfer: 0.36,
+          noFrontLip: true, zRimOverride: hFloor,
+          l1Recess: { y0: -8.78, y1: -7.22, xOut: -8.80, xIn: -8.43, zBot: hFloor - 0.35, zTop: hFloor + 1.88 },
         },
         {
-          pRear: [+5.6, -13.1], pFront: [+9.0, -7.5], nOut: [0.854, -0.520], w: 2.00,
-          noFrontLip: true,
+          pRear: [+5.6, -13.1], pFront: [+9.0, -7.5], nOut: [0.854, -0.520], w: 2.20, lipT: 0.95, chamfer: 0.36,
+          noFrontLip: true, zRimOverride: hFloor,
           mortarHood: { u0: 1.85, u1: 4.05, proj: 0.72 },
         },
       ],
@@ -1134,28 +1135,60 @@ export function buildTOKonkretniModel(spec) {
       const len = Math.hypot(dx, dy);
       const dirU = [dx / len, dy / len];
       const nOut = ad.nOut;
-      const lipT = 0.42;
+      const lipT = ad.lipT || 0.42;
+      const ch = ad.chamfer || 0;
+      const zRimAd = ad.zRimOverride != null ? ad.zRimOverride : zRim;
       const zFloorD = zDitchBot + 0.30;
-      const mkBox = (u0, u1, w0, w1, za, zb) => {
-        const p = (u, w) => [ad.pRear[0] + dirU[0] * u + nOut[0] * w, ad.pRear[1] + dirU[1] * u + nOut[1] * w];
-        const ring = ensureCCW([p(u0, w0), p(u1, w0), p(u1, w1), p(u0, w1)]);
+      const p = (u, w) => [ad.pRear[0] + dirU[0] * u + nOut[0] * w, ad.pRear[1] + dirU[1] * u + nOut[1] * w];
+      const addPrism = (ptsUW, za, zb) => {
+        const ring = ensureCCW(ptsUW.map(([u, w]) => p(u, w)));
         concreteMb.addHorizontalCap(ring, [], za, false);
         concreteMb.addHorizontalCap(ring, [], zb, true);
-        for (let i = 0; i < 4; i++) concreteMb.addVerticalWall(ring[i], ring[(i + 1) % 4], za, zb);
+        for (let i = 0; i < ring.length; i++) concreteMb.addVerticalWall(ring[i], ring[(i + 1) % ring.length], za, zb);
       };
-      mkBox(-0.1, len + 0.1, 0.0, ad.w, zDitchBot, zFloorD);
-      mkBox(-0.08, len + 0.08, ad.w - lipT, ad.w, zFloorD - 0.02, zRim);
-      mkBox(-0.1, -0.1 + lipT, 0.01, ad.w - lipT - 0.01, zFloorD - 0.02, zRim - 0.006);
+      const mkBox = (u0, u1, w0, w1, za, zb) => addPrism([[u0, w0], [u1, w0], [u1, w1], [u0, w1]], za, zb);
+
+      // Ditch floor (with 45° outer rear chamfer if configured)
+      const floorUW = ch > 0
+        ? [[-0.1, 0.0], [len + 0.1, 0.0], [len + 0.1, ad.w], [-0.1 + ch, ad.w], [-0.1, ad.w - ch]]
+        : [[-0.1, 0.0], [len + 0.1, 0.0], [len + 0.1, ad.w], [-0.1, ad.w]];
+      addPrism(floorUW, zDitchBot, zFloorD);
+
+      // Single continuous L/U-shaped retaining wall (0.95 m thick inward, 45° chamfer at outer rear corner)
+      const wallUW = [];
+      wallUW.push([-0.1, 0.01]);
+      wallUW.push([-0.1 + lipT, 0.01]);
+      wallUW.push([-0.1 + lipT, ad.w - lipT]);
+      wallUW.push([len + 0.08, ad.w - lipT]);
+      wallUW.push([len + 0.08, ad.w]);
+      if (ch > 0) {
+        wallUW.push([-0.1 + ch, ad.w]);
+        wallUW.push([-0.1, ad.w - ch]);
+      } else {
+        wallUW.push([-0.1, ad.w]);
+      }
+      addPrism(wallUW, zFloorD - 0.02, zRimAd);
+
       if (!ad.noFrontLip) {
-        mkBox(len + 0.1 - lipT, len + 0.1, 0.01, ad.w - lipT - 0.01, zFloorD - 0.02, zRim - 0.006);
+        mkBox(len + 0.1 - lipT, len + 0.1, 0.01, ad.w - lipT - 0.01, zFloorD - 0.02, zRimAd - 0.006);
       }
       if (ad.mortarHood) {
         const mh = ad.mortarHood;
-        const zHoodTop = zRim + 0.22;
-        const zHoodBot = zRim - 0.12;
+        const zHoodTop = zRimAd + 0.22;
+        const zHoodBot = zRimAd - 0.12;
         mkBox(mh.u0, mh.u1, -0.02, mh.proj, zHoodBot, zHoodTop);
         mkBox(mh.u0, mh.u0 + 0.28, -0.02, mh.proj - 0.01, zFloorD - 0.02, zHoodBot + 0.01);
         mkBox(mh.u1 - 0.28, mh.u1, -0.02, mh.proj - 0.01, zFloorD - 0.02, zHoodBot + 0.01);
+      }
+      if (ad.l1Recess) {
+        const lr = ad.l1Recess;
+        // Fill above recess (zTop..hKorpus) and below recess (zDitchBot..zBot) flush with xOut
+        if (zDitchBot < lr.zBot - 0.01) {
+          concreteMb.addBox(lr.xOut, lr.y0, zDitchBot, lr.xIn, lr.y1, lr.zBot);
+        }
+        if (zRimOverride == null && zDitchBot >= hFloor - 0.55) {
+          concreteMb.addBox(lr.xOut, lr.y0, lr.zTop, lr.xIn, lr.y1, hKorpus);
+        }
       }
     }
     if (cfg.footingChain && cfg.footingChain.length >= 2) {
