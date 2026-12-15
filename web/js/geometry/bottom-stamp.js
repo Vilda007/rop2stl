@@ -14,7 +14,7 @@
 //     y = yBaseline + v
 //   so the debossed text reads normally LEFT-TO-RIGHT without mirroring!
 
-import { ARIAL_BLACK_GLYPHS } from './font-arial-black.js?v=202612132130';
+import { ARIAL_BLACK_GLYPHS } from './font-arial-black.js?v=202612160005';
 import { MeshBuilder, cleanRing, ensureCCW, ensureCW } from './polygon-ops.js?v=202612132130';
 
 export const STAMP_URL = 'https://klepeto.kuzelovi.cz/rop/';
