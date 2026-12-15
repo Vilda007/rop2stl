@@ -28,7 +28,7 @@
 <meta name="twitter:image" content="https://klepeto.kuzelovi.cz/rop/og-preview.png">
 <meta name="twitter:image:alt" content="ŘOP2STL — 3D model lehkého objektu LO vz. 37 A-180 s oddělávací střechou a interiérem">
 <meta name="theme-color" content="#11151b">
-<link rel="stylesheet" href="style.css?v=202612132155">
+<link rel="stylesheet" href="style.css?v=202612152245">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" href="favicon-32x32.png" type="image/png" sizes="32x32">

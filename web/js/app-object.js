@@ -639,12 +639,18 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
   }
   // Ochrana proti patologickému dolly (Chrome/pointer quirky): kamera nesmí
   // vlézt dovnitř modelu ani odletět do nezmizitelné dálky.
+  let lastOrbitSpan = 0;
   const clampOrbitDistance = () => {
     if (!currentBuild || !controls) return;
     const s = currentBuild.spec.dimsMm;
-    const span = Math.max(s.wEars, s.dTotal, s.hTotal);
-    controls.minDistance = span * 0.45;
-    controls.maxDistance = span * 4.5;
+    const span = Math.max(s.wEars, s.dTotal, s.hTotal, 1);
+    controls.minDistance = Math.max(8, span * 0.25);
+    controls.maxDistance = Math.max(span * 14, 2500);
+    const neededFar = Math.max(10000, span * 30);
+    if (camera.far !== neededFar) {
+      camera.far = neededFar;
+      camera.updateProjectionMatrix();
+    }
   };
 
   // Root holds model in Z-up architectural coordinates, rotated -90 deg around X into Three.js Y-up
@@ -1261,9 +1267,21 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
     );
     applyDimsVisibility();
 
+    const newSpan = Math.max(spec.dimsMm.wEars, spec.dimsMm.dTotal, spec.dimsMm.hTotal, 1);
     if (!cameraInitialized) {
       setCameraPreset(qp.get('view') || '3d');
       cameraInitialized = true;
+      lastOrbitSpan = newSpan;
+    } else {
+      clampOrbitDistance();
+      if (controls && lastOrbitSpan > 0 && Math.abs(newSpan - lastOrbitSpan) / lastOrbitSpan > 0.01) {
+        const ratio = newSpan / lastOrbitSpan;
+        const offset = camera.position.clone().sub(controls.target).multiplyScalar(ratio);
+        controls.target.y = spec.dimsMm.hTotal * 0.45;
+        camera.position.copy(controls.target).add(offset);
+        controls.update();
+      }
+      lastOrbitSpan = newSpan;
     }
 
     // 2. Update QA & Size Readout + Printability Warnings
@@ -1765,6 +1783,18 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
       applyDimsVisibility();
     };
   }
+  const wideBtn = document.getElementById('btn-wide-viewer');
+  if (wideBtn) {
+    wideBtn.onclick = () => {
+      const isWide = document.body.classList.toggle('viewer-wide');
+      wideBtn.classList.toggle('active', isWide);
+      wideBtn.textContent = isWide ? '⤡ Normální šířka' : '⤢ Celá šířka';
+      wideBtn.title = isWide
+        ? 'Vrátit 3D prohlížeč do standardního dvousloupcového rozložení'
+        : 'Zvětšit 3D prohlížeč na celou šířku stránky';
+      onResize();
+    };
+  }
 
   // "Legalizuj!" toolbar & panel controls (all scales <= 1:48, incl. custom)
   const legBtn = document.getElementById('btn-legalize');
@@ -2045,6 +2075,9 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
     labelRenderer.setSize(w, h);
   };
   window.addEventListener('resize', onResize);
+  if (typeof ResizeObserver !== 'undefined') {
+    new ResizeObserver(onResize).observe(sceneBox);
+  }
 
   function animate() {
     if (!renderer) return; // no WebGL: fallback UI stays, render loop not needed
