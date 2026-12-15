@@ -27,7 +27,7 @@ import {
   addInteriorWallWithDoors, addTwoFlightStaircase, addFortressShaftVy, renderInteriorWallsSVG,
 } from './to-srub.js?v=202612132130';
 import { addHowitzer10cm, addFrontKrakorecY } from './to-tvrz.js?v=202612132130';
-import { addDebossedWallText } from '../geometry/bottom-stamp.js?v=202612152335';
+import { addDebossedWallText } from '../geometry/bottom-stamp.js?v=202612160005';
 
 export const TO_KONKRETNI_SWITCHERS = [
   {
