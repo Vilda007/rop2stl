@@ -785,7 +785,12 @@ export function computeTOKonkretniSpec(rawOpts = {}) {
       concreteOuterH: 0.66,
       concreteSteps: true,
       steps: [
-        [0.88, 0.64], [0.76, 0.55], [0.64, 0.46], [0.52, 0.38], [0.40, 0.29], [0.28, 0.21],
+        { d: 0.08, w: 0.88, h: 0.64 },
+        { d: 0.16, w: 0.76, h: 0.55 },
+        { d: 0.24, w: 0.64, h: 0.46 },
+        { d: 0.32, w: 0.52, h: 0.38 },
+        { d: 0.40, w: 0.40, h: 0.29 },
+        { d: 0.48, w: 0.28, h: 0.21 },
       ],
     });
     const embrasures = [
@@ -884,9 +889,9 @@ export function computeTOKonkretniSpec(rawOpts = {}) {
           l1Recess: { y0: -8.78, y1: -7.22, xOut: -8.80, xIn: -8.43, zBot: hFloor - 0.35, zTop: hFloor + 1.88 },
         },
         {
-          pRear: [+2.8, -13.1], pFront: [+8.4, -8.5], nOut: [0.635, -0.773], w: 3.30, lipT: 0.95, chamfer: 0.36,
-          noFrontLip: true, zRimOverride: hFloor,
-          mortarHood: { u0: 1.40, u1: 3.60, proj: 0.72 },
+          pRear: [+2.8, -13.1], pFront: [+8.4, -8.5], nOut: [0.635, -0.773], w: 3.15, lipT: 0.95, chamfer: 0.36,
+          noFrontLip: true, zRimOverride: hFloor, frontWallExtend: 1.45,
+          mortarHood: { u0: 2.30, u1: 4.50, proj: 0.72 },
         },
       ],
       pinsList: [{ x: -6.8, y: -1.4 }, { x: +4.0, y: -1.4 }, { x: -7.8, y: -11.3 }, { x: +2.0, y: -12.3 }],
@@ -1185,12 +1190,13 @@ export function buildTOKonkretniModel(spec) {
       addPrism(floorUW, zDitchBot, zFloorD);
 
       // Single continuous L/U-shaped retaining wall (0.95 m thick inward, 45° chamfer at outer rear corner)
+      const extF = ad.frontWallExtend || 0;
       const wallUW = [];
       wallUW.push([-0.1, 0.01]);
       wallUW.push([-0.1 + lipT, 0.01]);
       wallUW.push([-0.1 + lipT, ad.w - lipT]);
-      wallUW.push([len + 0.08, ad.w - lipT]);
-      wallUW.push([len + 0.08, ad.w]);
+      wallUW.push([len + 0.08 + extF, ad.w - lipT]);
+      wallUW.push([len + 0.08 + extF, ad.w]);
       if (ch > 0) {
         wallUW.push([-0.1 + ch, ad.w]);
         wallUW.push([-0.1, ad.w - ch]);
