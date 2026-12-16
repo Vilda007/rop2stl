@@ -184,3 +184,6 @@ Obsah repa (parametrické modely, generované výkresy, dokumentace webová apli
 **Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International (CC BY-NC-SA 4.0)** —
 úplný text viz [LICENSE](LICENSE). Historické plány a fotografie třetích stran zůstávají pod svými licencemi;
 každá kota je v katalogu opatřena proveniencí [DENK]/[KST]/[VUA]/[FOTO]/[≈].
+
+Související projekt: **[STL2LEČO](https://github.com/Vilda007/stl2leco)** — online převodník STL/OBJ/3MF
+na stavebnici LEČO (web <https://klepeto.kuzelovi.cz/leco/>), postavený na jádru tohoto projektu.
