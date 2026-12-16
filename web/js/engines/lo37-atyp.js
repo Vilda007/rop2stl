@@ -1956,8 +1956,26 @@ function buildA160XModel(spec) {
 
   const pCuts = periscopeCutouts(spec.periscopes, mmPerM, details.periscopes);
   if (!spec.opts.lego) {
-    for (const fx of [-0.18, +0.16, +0.50]) pCuts.push({ x: fx, y: -1.35, r: 0.14 });
+    for (const fx of [-0.22, +0.16, +0.54]) pCuts.push({ x: fx, y: -1.62, r: 0.16 });
   }
+
+  const addRoofChimneyHood = (cMb, mMb) => {
+    // Hlava komínku nad stropnicí (+0,25 m): plná šířka i hloubka komínku, nahoře zaslepená, otevřená do týla se svislou mříží
+    const zBase = hTotal - 0.002;
+    const zCapBot = hTotal + 0.17;
+    const zTop = hTotal + 0.25;
+    cMb.addBox(-0.60, -1.55, zBase, -0.35, -1.15, zCapBot);
+    cMb.addBox(+0.68, -1.55, zBase, +0.93, -1.15, zCapBot);
+    cMb.addBox(-0.352, -1.25, zBase, +0.682, -1.15, zCapBot);
+    cMb.addBox(-0.60, -1.55, zCapBot - 0.002, +0.93, -1.15, zTop);
+    const nBars = mmPerM < 15 ? 11 : 17;
+    const barW = Math.max(0.016, 0.45 / mmPerM);
+    const barD = Math.max(0.016, 0.45 / mmPerM);
+    for (let i = 1; i <= nBars; i++) {
+      const bx = -0.35 + (1.03 * i) / (nBars + 1);
+      mMb.addBox(bx - barW / 2, -1.52 - barD / 2, zBase, bx + barW / 2, -1.52 + barD / 2, zCapBot + 0.002);
+    }
+  };
 
   const addFlushExhaustOutlets = (cMb, mMb, outerOpsMap) => {
     for (const ev of exhaustVents) {
@@ -2040,6 +2058,7 @@ function buildA160XModel(spec) {
     if (!spec.opts.lego) {
       for (let k = 0; k < flueCW.length; k++) concrete.addVerticalWall(flueCW[k], flueCW[(k + 1) % flueCW.length], hKorpus, hTotal);
       concrete.addHorizontalCap(flueCW, [], hKorpus, true);
+      addRoofChimneyHood(concrete, metal);
     }
     if (details.periscopes) addPeriscopesGeneric(metal, spec.periscopes, hTotal, details.grassMound, roofLegoOpts);
 
@@ -2230,7 +2249,7 @@ function buildA160XModel(spec) {
       for (const p of spec.crew.positions.filter(c => c.z >= zSplit)) addSoldier1938(eqUpCrew, p.x, p.y, p.facing, p.z, p.pose);
     }
 
-    // --- PART 3: 3. STROPNICE 0,40 m s 2× R246 + PRŮCHOZÍ DÍRA KOMÍNKU (BEZ NÁSTAVBY NA STŘEŠE) ---
+    // --- PART 3: 3. STROPNICE 0,40 m s 2× R246 + PRŮCHOZÍ DÍRA KOMÍNKU + HLAVA NAD STROPNICÍ ---
     const roofLegoPts = spec.opts.lego ? computeRoofLegoStuds(spec.rawBodyOuter, spec.bodyCornerRadii, rRoof, 0.06, 3, mmPerM, pCuts) : [];
     const roofLegoOpts = spec.opts.lego ? { lego: true, mmPerM, studPts: roofLegoPts } : null;
     const roofC = new MeshBuilder(1e-5);
@@ -2241,6 +2260,7 @@ function buildA160XModel(spec) {
     addRoofBottomWithJoints(roofC, outer, hKorpus, hRoof, spec, rimLegoPts, spec.pins, spec.opts.lego ? [] : [flueCW]);
     if (!spec.opts.lego) {
       for (let k = 0; k < flueCW.length; k++) roofC.addVerticalWall(flueCW[k], flueCW[(k + 1) % flueCW.length], hKorpus, hTotal);
+      addRoofChimneyHood(roofC, roofM);
     }
     if (details.periscopes) addPeriscopesGeneric(roofM, spec.periscopes, hTotal, details.grassMound, roofLegoOpts);
 
@@ -3452,7 +3472,9 @@ export function renderLO37AtypSection1SVG(spec) {
       const [, ry] = map(0, zLowerFloor + 0.26 + r * 0.30);
       el.push(`<line x1="${(hR - 22).toFixed(1)}" y1="${ry.toFixed(1)}" x2="${(hR - 4).toFixed(1)}" y2="${ry.toFixed(1)}" stroke="#d9a441" stroke-width="1.5"/>`);
     }
-    // No roof hood on top — flush chimney opening through roof slab
+    // Hlava komínku sání vzduchu nad stropnicí (+0,25 m)
+    const [chL] = map(-0.60, 0), [chR] = map(+0.93, 0), [, yChTop] = map(0, hTotal + 0.25);
+    el.push(`<rect x="${chL.toFixed(1)}" y="${yChTop.toFixed(1)}" width="${(chR - chL).toFixed(1)}" height="${(yTop - yChTop).toFixed(1)}" fill="url(#hatch-sec1)" stroke="#d9a441" stroke-width="1.3"/>`);
     const [, ye] = map(0, zEmbrUpper);
     el.push(`<line x1="${(bL - 26).toFixed(1)}" y1="${ye.toFixed(1)}" x2="${(iL + 10).toFixed(1)}" y2="${ye.toFixed(1)}" stroke="#6b9ac4" stroke-width="1.3" stroke-dasharray="5,3"/>`);
     el.push(`<line x1="${(iR - 10).toFixed(1)}" y1="${ye.toFixed(1)}" x2="${(bR + 26).toFixed(1)}" y2="${ye.toFixed(1)}" stroke="#6b9ac4" stroke-width="1.3" stroke-dasharray="5,3"/>`);
@@ -3630,7 +3652,15 @@ export function renderLO37AtypSection2SVG(spec) {
     el.push(`<rect x="${xChim0.toFixed(1)}" y="${yU1.toFixed(1)}" width="${(xChim1 - xChim0).toFixed(1)}" height="${(yU0 - yU1).toFixed(1)}" fill="url(#hatch-sec2)" stroke="#c5d0dc" stroke-width="1.1"/>`);
     const [xK] = map(-2.35, 0);
     el.push(`<text x="${xK.toFixed(1)}" y="${((yL0 + yL1) / 2).toFixed(1)}" text-anchor="middle" fill="#8fb8d8" font-size="9.5" font-weight="700">"K"</text>`);
-    // No roof hood on top — flush chimney opening through roof slab
+    // Hlava komínku sání vzduchu nad stropnicí (+0,25 m, nahoře zaslepená, otevřená do týla se svislou mříží)
+    const [, yChTop] = map(0, hTotal + 0.25), [, yChCapBot] = map(0, hTotal + 0.17);
+    const [xFlue0] = map(-1.25, 0), [xFlue1] = map(-1.45, 0);
+    el.push(`<rect x="${xFlue0.toFixed(1)}" y="${yChCapBot.toFixed(1)}" width="${(xFlue1 - xFlue0).toFixed(1)}" height="${(yU0 - yChCapBot).toFixed(1)}" fill="#141920" stroke="#8a95a5" stroke-width="1.0"/>`);
+    el.push(`<rect x="${xChim0.toFixed(1)}" y="${yChTop.toFixed(1)}" width="${(xChim1 - xChim0).toFixed(1)}" height="${(yChCapBot - yChTop).toFixed(1)}" fill="url(#hatch-sec2)" stroke="#d9a441" stroke-width="1.3"/>`);
+    el.push(`<rect x="${xChim0.toFixed(1)}" y="${yChCapBot.toFixed(1)}" width="${(xFlue0 - xChim0).toFixed(1)}" height="${(yTop - yChCapBot).toFixed(1)}" fill="url(#hatch-sec2)" stroke="#d9a441" stroke-width="1.3"/>`);
+    el.push(`<rect x="${xFlue1.toFixed(1)}" y="${yChCapBot.toFixed(1)}" width="${(xChim1 - xFlue1).toFixed(1)}" height="${(yTop - yChCapBot).toFixed(1)}" fill="#141920" stroke="#8a95a5" stroke-width="1.0"/>`);
+    const [xGr] = map(-1.52, 0);
+    el.push(`<line x1="${xGr.toFixed(1)}" y1="${yChCapBot.toFixed(1)}" x2="${xGr.toFixed(1)}" y2="${yTop.toFixed(1)}" stroke="#d9a441" stroke-width="2.0"/>`);
     el.push(dimLineH(xFront, xRearB, yGround + 30, `hloubka ${fmtDual(dTotal, spec)}`, yGround, '#d9a441'));
     el.push(dimLineV(xRearB + 26, yTop, yGround, fmtDual(hTotal, spec), xRearB, '#d9a441'));
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Řez B-B' ${spec.name}">${svgDefs('sec2')}${el.join('\n')}</svg>`;

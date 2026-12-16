@@ -10,6 +10,7 @@ Zdroje: ropiky.net karta https://www.ropiky.net/dbase_objekt.php?id=1075726535
 - `imgy/plany/1548010833.jpg` — dobový plán objektu (pln_images, autor **Ivo Vondrovský**, 20.1.2019).
 - `imgy/fotky/` — **47 fotografií plného rozlišení** (`dbf_images/<id>.jpg`, staženo 16.12.2026): Miloš Doležal ×14, Vladimír Sýkora ×14, Tomáš Svoboda ×9, Jiří Hrabák ×6, Libor Martinů ×3. Fotografie © jejich autoři (výjimka v LICENSE).
 - `imgy/fotokatalog.json` — strojový přehled fotokomentace (id, datum/výslílek, autor, soubor, zdrojový URL).
+- `imgy/vydech-kominku-stropnice.jpg` — fotografie vyústění komínku sání vzduchu nad stropnicí (nástavba ~25 cm nad stropnicí, nahoře zaslepená, otevřená do týla se svislou mříží).
 - Nákres re-poslán 16.12.2026 — obsahově totožný s uloženým (RMS ~2,6/255, WhatsApp re-encode); uložený soubor zůstává kanonický.
 
 ## Identifikace
@@ -53,4 +54,4 @@ levá/pravá: 111 / 271 (Špinar 7.12.2015) · 120 / 280 (Hanáček 18.12.2008, 
   - Zeslabené A-160 (7,15 × 3,20 × 4,79 m; čelo 0,50 m, boky 0,55 m, týl 0,40 m, strop 0,40 m).
   - Pravý 3dílný rozstřel (`korpus` dolní patro 1,90 m + `horniPatro` vč. 19 cm mezipatrové desky a 2,00 m horního patra + `strecha` 0,40 m).
   - Dolní patro: přímá kvádrová chodbička 65 cm od levého vstupu pod střílnou do šachty (127 × 65 cm u čelní zdi), otočná vstupní mříž + pancéřové dveře před šachtou s 15 cm prahem a překladem (`attachedToLower: true`), kramle na čelní zdi do 40 % výšky horního patra + kramle v dolním patře naproti vstupu.
-  - Horní patro: 2× střílna 160° pro lafetu 38, 2× R246, 2× jímka, 7členná osádka, oba zadní výdechy ventilace a lapače zplodin, široký dutý komínek sání vzduchu (103 × 20 cm) procházející svisle až skrz stropnici bez nástavby na střeše.
+  - Horní patro: 2× střílna 160° pro lafetu 38, 2× R246, 2× jímka, 7členná osádka, oba zadní výdechy ventilace a lapače zplodin, široký dutý komínek sání vzduchu (103 × 20 cm) procházející svisle skrz stropnici do nástavby nad stropnicí (cca 25 cm vysoká, nahoře zaslepená, otevřená směrem do týla se svislou mříží).
