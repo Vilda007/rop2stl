@@ -35,3 +35,7 @@ data/mos-modely/
 
 data/printables-modely/
 data/printables-modely-raw/
+
+# Dokumentační obrázky docs/zdroje (výkresy/fotky primárních zdrojů) — tracked, © citace v provenienci
+!docs/zdroje/**/*.png
+!docs/zdroje/**/*.jpg

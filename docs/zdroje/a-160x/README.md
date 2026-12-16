@@ -7,7 +7,10 @@ Zdroje: ropiky.net karta https://www.ropiky.net/dbase_objekt.php?id=1075726535
 - `imgy/nakres-a-160x.png` — nákres zaslaný Vildou (849×627): půdorys bojového patra, Řez B-B',
   Částečný řez A-A' (vstupní šachta), Pohled „P“ (exteriér).
 - `imgy/plan-a-160x.png` — miniatura půdorysu z ropiky.net (320×240, pův. soubor `draws/a-160x.png`).
-- Fotokumentace: na kartě ropiky.net je 50+ fotografií (dbf_thumbs/*.jpg), NESTAŽENY — stahovat jednotlivě jen dle potřeby.
+- `imgy/plany/1548010833.jpg` — dobový plán objektu (pln_images, autor **Ivo Vondrovský**, 20.1.2019).
+- `imgy/fotky/` — **47 fotografií plného rozlišení** (`dbf_images/<id>.jpg`, staženo 16.12.2026): Miloš Doležal ×14, Vladimír Sýkora ×14, Tomáš Svoboda ×9, Jiří Hrabák ×6, Libor Martinů ×3. Fotografie © jejich autoři (výjimka v LICENSE).
+- `imgy/fotokatalog.json` — strojový přehled fotokomentace (id, datum/výslílek, autor, soubor, zdrojový URL).
+- Nákres re-poslán 16.12.2026 — obsahově totožný s uloženým (RMS ~2,6/255, WhatsApp re-encode); uložený soubor zůstává kanonický.
 
 ## Identifikace
 - Sbor: III. sbor · **stavební úsek 5 = Vranov [nad Dyjí]** (okraj I. zóny NP Podyjí, pod Vranovským zámkem, prudký svah — Jallitsch)
@@ -47,4 +50,4 @@ levá/pravá: 111 / 271 (Špinar 7.12.2015) · 120 / 280 (Hanáček 18.12.2008, 
 1) A-160X jako **nová A-family varianta** (jako A-120..A-220) — dle karty: zeslabená odolnost,
    **jímky v obou střeleckých místnostech**, **bez vchodové střílny**, sání ventilátoru na stropnici.
    Vyžaduje: ruční vyčtení rozměrů z nákresu/vektorového plánu nebo Vildovy lepší podklady.
-2) Stáhnout plnou fotodokumentaci (když bude potřeba pro model).
+2) ~~Stáhnout plnou fotodokumentaci~~ — HOTOVO 16.12.2026 (`imgy/fotky/` 47 fotek + `imgy/plany/` dobový plán + `imgy/fotokatalog.json`).
