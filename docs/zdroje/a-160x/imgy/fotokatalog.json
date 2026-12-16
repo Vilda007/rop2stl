@@ -1,0 +1,406 @@
+{
+ "fotky": [
+  {
+   "id": "1601493116",
+   "datum": "Září 2020",
+   "autor": "Tomáš Svoboda  (30.9.2020)",
+   "thumb": "https://www.ropiky.net/dbf_thumbs/1601493116.jpg",
+   "full": "https://www.ropiky.net/dbf_images/1601493116.jpg",
+   "soubor": "docs/zdroje/a-160x/imgy/fotky/1601493116.jpg"
+  },
+  {
+   "id": "1601493115",
+   "datum": "Září 2020",
+   "autor": "Tomáš Svoboda  (30.9.2020)",
+   "thumb": "https://www.ropiky.net/dbf_thumbs/1601493115.jpg",
+   "full": "https://www.ropiky.net/dbf_images/1601493115.jpg",
+   "soubor": "docs/zdroje/a-160x/imgy/fotky/1601493115.jpg"
+  },
+  {
+   "id": "1574599714",
+   "datum": "Únor 1997",
+   "autor": "Tomáš Svoboda  (24.11.2019)",
+   "thumb": "https://www.ropiky.net/dbf_thumbs/1574599714.jpg",
+   "full": "https://www.ropiky.net/dbf_images/1574599714.jpg",
+   "soubor": "docs/zdroje/a-160x/imgy/fotky/1574599714.jpg"
+  },
+  {
+   "id": "1574599422",
+   "datum": "Únor 1997",
+   "autor": "Tomáš Svoboda  (24.11.2019)",
+   "thumb": "https://www.ropiky.net/dbf_thumbs/1574599422.jpg",
+   "full": "https://www.ropiky.net/dbf_images/1574599422.jpg",
+   "soubor": "docs/zdroje/a-160x/imgy/fotky/1574599422.jpg"
+  },
+  {
+   "id": "1574599365",
+   "datum": "Únor 1997",
+   "autor": "Tomáš Svoboda  (24.11.2019)",
+   "thumb": "https://www.ropiky.net/dbf_thumbs/1574599365.jpg",
+   "full": "https://www.ropiky.net/dbf_images/1574599365.jpg",
+   "soubor": "docs/zdroje/a-160x/imgy/fotky/1574599365.jpg"
+  },
+  {
+   "id": "1574599299",
+   "datum": "Únor 1997",
+   "autor": "Tomáš Svoboda  (24.11.2019)",
+   "thumb": "https://www.ropiky.net/dbf_thumbs/1574599299.jpg",
+   "full": "https://www.ropiky.net/dbf_images/1574599299.jpg",
+   "soubor": "docs/zdroje/a-160x/imgy/fotky/1574599299.jpg"
+  },
+  {
+   "id": "1574546225",
+   "datum": "Únor 1997",
+   "autor": "Tomáš Svoboda  (23.11.2019)",
+   "thumb": "https://www.ropiky.net/dbf_thumbs/1574546225.jpg",
+   "full": "https://www.ropiky.net/dbf_images/1574546225.jpg",
+   "soubor": "docs/zdroje/a-160x/imgy/fotky/1574546225.jpg"
+  },
+  {
+   "id": "1574545964",
+   "datum": "Únor 1997",
+   "autor": "Tomáš Svoboda  (23.11.2019)",
+   "thumb": "https://www.ropiky.net/dbf_thumbs/1574545964.jpg",
+   "full": "https://www.ropiky.net/dbf_images/1574545964.jpg",
+   "soubor": "docs/zdroje/a-160x/imgy/fotky/1574545964.jpg"
+  },
+  {
+   "id": "1524726144",
+   "datum": "objekt zleva z týlu z nadhledu (foceno 18/04/13)",
+   "autor": "Jiří Hrabák  (26.4.2018)",
+   "thumb": "https://www.ropiky.net/dbf_thumbs/1524726144.jpg",
+   "full": "https://www.ropiky.net/dbf_images/1524726144.jpg",
+   "soubor": "docs/zdroje/a-160x/imgy/fotky/1524726144.jpg"
+  },
+  {
+   "id": "1524726143",
+   "datum": "levá strana stropnice (foceno 18/04/13)",
+   "autor": "Jiří Hrabák  (26.4.2018)",
+   "thumb": "https://www.ropiky.net/dbf_thumbs/1524726143.jpg",
+   "full": "https://www.ropiky.net/dbf_images/1524726143.jpg",
+   "soubor": "docs/zdroje/a-160x/imgy/fotky/1524726143.jpg"
+  },
+  {
+   "id": "1524726142",
+   "datum": "levá střelecká místnost (foceno 18/04/13)",
+   "autor": "Jiří Hrabák  (26.4.2018)",
+   "thumb": "https://www.ropiky.net/dbf_thumbs/1524726142.jpg",
+   "full": "https://www.ropiky.net/dbf_images/1524726142.jpg",
+   "soubor": "docs/zdroje/a-160x/imgy/fotky/1524726142.jpg"
+  },
+  {
+   "id": "1524726141",
+   "datum": "jímka v levé střelecké místnosti (foceno 18/04/13)",
+   "autor": "Jiří Hrabák  (26.4.2018)",
+   "thumb": "https://www.ropiky.net/dbf_thumbs/1524726141.jpg",
+   "full": "https://www.ropiky.net/dbf_images/1524726141.jpg",
+   "soubor": "docs/zdroje/a-160x/imgy/fotky/1524726141.jpg"
+  },
+  {
+   "id": "1524726140",
+   "datum": "objekt z týlu z nadhledu (foceno 18/04/13)",
+   "autor": "Jiří Hrabák  (26.4.2018)",
+   "thumb": "https://www.ropiky.net/dbf_thumbs/1524726140.jpg",
+   "full": "https://www.ropiky.net/dbf_images/1524726140.jpg",
+   "soubor": "docs/zdroje/a-160x/imgy/fotky/1524726140.jpg"
+  },
+  {
+   "id": "1524726139",
+   "datum": "celkový pohled na objekt z týlu z nadhledu od turistické trasy s viditelnou vyšlapanou pěšinkou (foceno 18/04/13)",
+   "autor": "Jiří Hrabák  (26.4.2018)",
+   "thumb": "https://www.ropiky.net/dbf_thumbs/1524726139.jpg",
+   "full": "https://www.ropiky.net/dbf_images/1524726139.jpg",
+   "soubor": "docs/zdroje/a-160x/imgy/fotky/1524726139.jpg"
+  },
+  {
+   "id": "1505918744",
+   "datum": "",
+   "autor": "Miloš Doležal  (20.9.2017)",
+   "thumb": "https://www.ropiky.net/dbf_thumbs/1505918744.jpg",
+   "full": "https://www.ropiky.net/dbf_images/1505918744.jpg",
+   "soubor": "docs/zdroje/a-160x/imgy/fotky/1505918744.jpg"
+  },
+  {
+   "id": "1505918743",
+   "datum": "",
+   "autor": "Miloš Doležal  (20.9.2017)",
+   "thumb": "https://www.ropiky.net/dbf_thumbs/1505918743.jpg",
+   "full": "https://www.ropiky.net/dbf_images/1505918743.jpg",
+   "soubor": "docs/zdroje/a-160x/imgy/fotky/1505918743.jpg"
+  },
+  {
+   "id": "1505918742",
+   "datum": "",
+   "autor": "Miloš Doležal  (20.9.2017)",
+   "thumb": "https://www.ropiky.net/dbf_thumbs/1505918742.jpg",
+   "full": "https://www.ropiky.net/dbf_images/1505918742.jpg",
+   "soubor": "docs/zdroje/a-160x/imgy/fotky/1505918742.jpg"
+  },
+  {
+   "id": "1505918741",
+   "datum": "",
+   "autor": "Miloš Doležal  (20.9.2017)",
+   "thumb": "https://www.ropiky.net/dbf_thumbs/1505918741.jpg",
+   "full": "https://www.ropiky.net/dbf_images/1505918741.jpg",
+   "soubor": "docs/zdroje/a-160x/imgy/fotky/1505918741.jpg"
+  },
+  {
+   "id": "1505918740",
+   "datum": "",
+   "autor": "Miloš Doležal  (20.9.2017)",
+   "thumb": "https://www.ropiky.net/dbf_thumbs/1505918740.jpg",
+   "full": "https://www.ropiky.net/dbf_images/1505918740.jpg",
+   "soubor": "docs/zdroje/a-160x/imgy/fotky/1505918740.jpg"
+  },
+  {
+   "id": "1505918739",
+   "datum": "",
+   "autor": "Miloš Doležal  (20.9.2017)",
+   "thumb": "https://www.ropiky.net/dbf_thumbs/1505918739.jpg",
+   "full": "https://www.ropiky.net/dbf_images/1505918739.jpg",
+   "soubor": "docs/zdroje/a-160x/imgy/fotky/1505918739.jpg"
+  },
+  {
+   "id": "1505918719",
+   "datum": "",
+   "autor": "Miloš Doležal  (20.9.2017)",
+   "thumb": "https://www.ropiky.net/dbf_thumbs/1505918719.jpg",
+   "full": "https://www.ropiky.net/dbf_images/1505918719.jpg",
+   "soubor": "docs/zdroje/a-160x/imgy/fotky/1505918719.jpg"
+  },
+  {
+   "id": "1505918718",
+   "datum": "",
+   "autor": "Miloš Doležal  (20.9.2017)",
+   "thumb": "https://www.ropiky.net/dbf_thumbs/1505918718.jpg",
+   "full": "https://www.ropiky.net/dbf_images/1505918718.jpg",
+   "soubor": "docs/zdroje/a-160x/imgy/fotky/1505918718.jpg"
+  },
+  {
+   "id": "1505918717",
+   "datum": "",
+   "autor": "Miloš Doležal  (20.9.2017)",
+   "thumb": "https://www.ropiky.net/dbf_thumbs/1505918717.jpg",
+   "full": "https://www.ropiky.net/dbf_images/1505918717.jpg",
+   "soubor": "docs/zdroje/a-160x/imgy/fotky/1505918717.jpg"
+  },
+  {
+   "id": "1505918716",
+   "datum": "",
+   "autor": "Miloš Doležal  (20.9.2017)",
+   "thumb": "https://www.ropiky.net/dbf_thumbs/1505918716.jpg",
+   "full": "https://www.ropiky.net/dbf_images/1505918716.jpg",
+   "soubor": "docs/zdroje/a-160x/imgy/fotky/1505918716.jpg"
+  },
+  {
+   "id": "1505918715",
+   "datum": "",
+   "autor": "Miloš Doležal  (20.9.2017)",
+   "thumb": "https://www.ropiky.net/dbf_thumbs/1505918715.jpg",
+   "full": "https://www.ropiky.net/dbf_images/1505918715.jpg",
+   "soubor": "docs/zdroje/a-160x/imgy/fotky/1505918715.jpg"
+  },
+  {
+   "id": "1505918714",
+   "datum": "",
+   "autor": "Miloš Doležal  (20.9.2017)",
+   "thumb": "https://www.ropiky.net/dbf_thumbs/1505918714.jpg",
+   "full": "https://www.ropiky.net/dbf_images/1505918714.jpg",
+   "soubor": "docs/zdroje/a-160x/imgy/fotky/1505918714.jpg"
+  },
+  {
+   "id": "1505918713",
+   "datum": "",
+   "autor": "Miloš Doležal  (20.9.2017)",
+   "thumb": "https://www.ropiky.net/dbf_thumbs/1505918713.jpg",
+   "full": "https://www.ropiky.net/dbf_images/1505918713.jpg",
+   "soubor": "docs/zdroje/a-160x/imgy/fotky/1505918713.jpg"
+  },
+  {
+   "id": "1505918712",
+   "datum": "",
+   "autor": "Miloš Doležal  (20.9.2017)",
+   "thumb": "https://www.ropiky.net/dbf_thumbs/1505918712.jpg",
+   "full": "https://www.ropiky.net/dbf_images/1505918712.jpg",
+   "soubor": "docs/zdroje/a-160x/imgy/fotky/1505918712.jpg"
+  },
+  {
+   "id": "1426405716",
+   "datum": "leden 1994",
+   "autor": "Tomáš Svoboda  (15.3.2015)",
+   "thumb": "https://www.ropiky.net/dbf_thumbs/1426405716.jpg",
+   "full": "https://www.ropiky.net/dbf_images/1426405716.jpg",
+   "soubor": "docs/zdroje/a-160x/imgy/fotky/1426405716.jpg"
+  },
+  {
+   "id": "1426368322",
+   "datum": "1994",
+   "autor": "Tomáš Svoboda  (14.3.2015)",
+   "thumb": "https://www.ropiky.net/dbf_thumbs/1426368322.jpg",
+   "full": "https://www.ropiky.net/dbf_images/1426368322.jpg",
+   "soubor": "docs/zdroje/a-160x/imgy/fotky/1426368322.jpg"
+  },
+  {
+   "id": "1115988356",
+   "datum": "",
+   "autor": "Vladimír Sýkora  (13.5.2005)",
+   "thumb": "https://www.ropiky.net/dbf_thumbs/1115988356.jpg",
+   "full": "https://www.ropiky.net/dbf_images/1115988356.jpg",
+   "soubor": "docs/zdroje/a-160x/imgy/fotky/1115988356.jpg"
+  },
+  {
+   "id": "1115988355",
+   "datum": "",
+   "autor": "Vladimír Sýkora  (13.5.2005)",
+   "thumb": "https://www.ropiky.net/dbf_thumbs/1115988355.jpg",
+   "full": "https://www.ropiky.net/dbf_images/1115988355.jpg",
+   "soubor": "docs/zdroje/a-160x/imgy/fotky/1115988355.jpg"
+  },
+  {
+   "id": "1115988354",
+   "datum": "",
+   "autor": "Vladimír Sýkora  (13.5.2005)",
+   "thumb": "https://www.ropiky.net/dbf_thumbs/1115988354.jpg",
+   "full": "https://www.ropiky.net/dbf_images/1115988354.jpg",
+   "soubor": "docs/zdroje/a-160x/imgy/fotky/1115988354.jpg"
+  },
+  {
+   "id": "1115988353",
+   "datum": "",
+   "autor": "Vladimír Sýkora  (13.5.2005)",
+   "thumb": "https://www.ropiky.net/dbf_thumbs/1115988353.jpg",
+   "full": "https://www.ropiky.net/dbf_images/1115988353.jpg",
+   "soubor": "docs/zdroje/a-160x/imgy/fotky/1115988353.jpg"
+  },
+  {
+   "id": "1115988352",
+   "datum": "",
+   "autor": "Vladimír Sýkora  (13.5.2005)",
+   "thumb": "https://www.ropiky.net/dbf_thumbs/1115988352.jpg",
+   "full": "https://www.ropiky.net/dbf_images/1115988352.jpg",
+   "soubor": "docs/zdroje/a-160x/imgy/fotky/1115988352.jpg"
+  },
+  {
+   "id": "1115988351",
+   "datum": "",
+   "autor": "Vladimír Sýkora  (13.5.2005)",
+   "thumb": "https://www.ropiky.net/dbf_thumbs/1115988351.jpg",
+   "full": "https://www.ropiky.net/dbf_images/1115988351.jpg",
+   "soubor": "docs/zdroje/a-160x/imgy/fotky/1115988351.jpg"
+  },
+  {
+   "id": "1115988350",
+   "datum": "",
+   "autor": "Vladimír Sýkora  (13.5.2005)",
+   "thumb": "https://www.ropiky.net/dbf_thumbs/1115988350.jpg",
+   "full": "https://www.ropiky.net/dbf_images/1115988350.jpg",
+   "soubor": "docs/zdroje/a-160x/imgy/fotky/1115988350.jpg"
+  },
+  {
+   "id": "1115988273",
+   "datum": "",
+   "autor": "Vladimír Sýkora  (13.5.2005)",
+   "thumb": "https://www.ropiky.net/dbf_thumbs/1115988273.jpg",
+   "full": "https://www.ropiky.net/dbf_images/1115988273.jpg",
+   "soubor": "docs/zdroje/a-160x/imgy/fotky/1115988273.jpg"
+  },
+  {
+   "id": "1115988272",
+   "datum": "",
+   "autor": "Vladimír Sýkora  (13.5.2005)",
+   "thumb": "https://www.ropiky.net/dbf_thumbs/1115988272.jpg",
+   "full": "https://www.ropiky.net/dbf_images/1115988272.jpg",
+   "soubor": "docs/zdroje/a-160x/imgy/fotky/1115988272.jpg"
+  },
+  {
+   "id": "1115988271",
+   "datum": "",
+   "autor": "Vladimír Sýkora  (13.5.2005)",
+   "thumb": "https://www.ropiky.net/dbf_thumbs/1115988271.jpg",
+   "full": "https://www.ropiky.net/dbf_images/1115988271.jpg",
+   "soubor": "docs/zdroje/a-160x/imgy/fotky/1115988271.jpg"
+  },
+  {
+   "id": "1115988270",
+   "datum": "",
+   "autor": "Vladimír Sýkora  (13.5.2005)",
+   "thumb": "https://www.ropiky.net/dbf_thumbs/1115988270.jpg",
+   "full": "https://www.ropiky.net/dbf_images/1115988270.jpg",
+   "soubor": "docs/zdroje/a-160x/imgy/fotky/1115988270.jpg"
+  },
+  {
+   "id": "1115988269",
+   "datum": "",
+   "autor": "Vladimír Sýkora  (13.5.2005)",
+   "thumb": "https://www.ropiky.net/dbf_thumbs/1115988269.jpg",
+   "full": "https://www.ropiky.net/dbf_images/1115988269.jpg",
+   "soubor": "docs/zdroje/a-160x/imgy/fotky/1115988269.jpg"
+  },
+  {
+   "id": "1115988268",
+   "datum": "",
+   "autor": "Vladimír Sýkora  (13.5.2005)",
+   "thumb": "https://www.ropiky.net/dbf_thumbs/1115988268.jpg",
+   "full": "https://www.ropiky.net/dbf_images/1115988268.jpg",
+   "soubor": "docs/zdroje/a-160x/imgy/fotky/1115988268.jpg"
+  },
+  {
+   "id": "1115988267",
+   "datum": "",
+   "autor": "Vladimír Sýkora  (13.5.2005)",
+   "thumb": "https://www.ropiky.net/dbf_thumbs/1115988267.jpg",
+   "full": "https://www.ropiky.net/dbf_images/1115988267.jpg",
+   "soubor": "docs/zdroje/a-160x/imgy/fotky/1115988267.jpg"
+  },
+  {
+   "id": "1070298638",
+   "datum": "foto 20.7.2002",
+   "autor": "Libor Martinů  (1.12.2003)",
+   "thumb": "https://www.ropiky.net/dbf_thumbs/1070298638.jpg",
+   "full": "https://www.ropiky.net/dbf_images/1070298638.jpg",
+   "soubor": "docs/zdroje/a-160x/imgy/fotky/1070298638.jpg"
+  },
+  {
+   "id": "1070298621",
+   "datum": "foto 20.7.2002",
+   "autor": "Libor Martinů  (1.12.2003)",
+   "thumb": "https://www.ropiky.net/dbf_thumbs/1070298621.jpg",
+   "full": "https://www.ropiky.net/dbf_images/1070298621.jpg",
+   "soubor": "docs/zdroje/a-160x/imgy/fotky/1070298621.jpg"
+  },
+  {
+   "id": "1070298534",
+   "datum": "foto 20.7.2002 vstup do horního patra",
+   "autor": "Libor Martinů  (1.12.2003)",
+   "thumb": "https://www.ropiky.net/dbf_thumbs/1070298534.jpg",
+   "full": "https://www.ropiky.net/dbf_images/1070298534.jpg",
+   "soubor": "docs/zdroje/a-160x/imgy/fotky/1070298534.jpg"
+  }
+ ],
+ "plany": [
+  {
+   "id": "1548010833",
+   "datum": "",
+   "autor": "Ivo Vondrovský (20.1.2019)",
+   "thumb": "https://www.ropiky.net/pln_thumb/1548010833.jpg",
+   "full": "https://www.ropiky.net/pln_images/1548010833.jpg",
+   "soubor": "docs/zdroje/a-160x/imgy/plany/1548010833.jpg"
+  }
+ ],
+ "meta": {
+  "objekt": "5/1242/A-160X",
+  "ropiky_id": "1075726535",
+  "karta": "https://www.ropiky.net/dbase_objekt.php?id=1075726535",
+  "sbor": "III. sbor",
+  "usek": "5 — Vranov nad Dyjí",
+  "soucasti": [
+   "imgy/nakres-a-160x.png (Vilda, Ludvík & Špinar 1991 scan, III/5/1242)",
+   "imgy/plan-a-160x.png (draws/a-160x.png miniatura)",
+   "imgy/plany/1548010833.jpg (doč. plán, Ivo Vondrovský 20.1.2019)",
+   "imgy/fotky/*.jpg (47×, dbf_images, plné rozlišení)"
+  ],
+  "stazeno": "2026-12-16",
+  "zdroj": "ropiky.net — fotografie © jejich autoři (uvedeno per fotka); Licence viz LICENSE (výjimka archivních fotek)",
+  "poznamka": "Dobové fotografie (dobovka) na kartě nejsou; galerie = fotokomentace 47 + 1 doč. plán."
+ }
+}
