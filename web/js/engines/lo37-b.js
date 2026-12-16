@@ -168,15 +168,33 @@ export function computeLO37BSpec(userOpts = {}) {
         [mx(xIntR - 0.55), yRearIn],
       ];
 
-  const roomPolyB2 = ensureCCW([
-    [xPierL, yRearIn],
-    [xPierL, yBaffleFront],
-    [xPierR, yBaffleFront],
-    [xPierR, yVestFront + 0.04],
-    [xR239, yVestFront + 0.04],
-    [xR239, yRearIn],
-    ...roomRearSpan,
-  ]);
+  const yWingFront = yBaffleFront + 0.35;
+  const wingCheekW = 0.26;
+  const roomPolyB2 = ensureCCW(
+    dirSign > 0
+      ? [
+          [xPierL, yRearIn],
+          [xPierL, yWingFront],
+          [xPierL + wingCheekW, yWingFront],
+          [xPierL + wingCheekW, yBaffleFront],
+          [xPierR, yBaffleFront],
+          [xPierR, yVestFront + 0.04],
+          [xR239, yVestFront + 0.04],
+          [xR239, yRearIn],
+          ...roomRearSpan,
+        ]
+      : [
+          [xPierL, yRearIn],
+          [xPierL, yBaffleFront],
+          [xPierR - wingCheekW, yBaffleFront],
+          [xPierR - wingCheekW, yWingFront],
+          [xPierR, yWingFront],
+          [xPierR, yVestFront + 0.04],
+          [xR239, yVestFront + 0.04],
+          [xR239, yRearIn],
+          ...roomRearSpan,
+        ]
+  );
 
   const vestPolyB2 = ensureCCW([
     [xVestL, yRearIn],

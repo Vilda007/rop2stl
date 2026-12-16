@@ -1,5 +1,5 @@
 // registry.js — Unified parametric engine registry for ŘOP2STL (LO vz. 37 A/B/C/D/E + Atypy + LO vz. 36 + TO Srub & Tvrze).
-import { computeA180Spec } from '../geometry/lo37-a.js?v=202612132130';
+import { computeA180Spec } from '../geometry/lo37-a.js?v=202612162300';
 import { buildA180Model } from '../mesh/a180-builder.js?v=202612132130';
 import { renderPlanSVG, renderSection1SVG, renderSection2SVG } from '../drawings/svg-a180.js?v=202612132130';
 
@@ -11,7 +11,7 @@ import {
 import {
   LO37_B_SWITCHERS, computeLO37BSpec, buildLO37BModel,
   renderLO37BPlanSVG, renderLO37BSection1SVG, renderLO37BSection2SVG,
-} from './lo37-b.js?v=202612132130';
+} from './lo37-b.js?v=202612162300';
 
 import {
   LO37_D_SWITCHERS, computeLO37DSpec, buildLO37DModel,
@@ -31,7 +31,7 @@ import {
 import {
   LO37_ATYP_SWITCHERS, computeLO37AtypSpec, buildLO37AtypModel,
   renderLO37AtypPlanSVG, renderLO37AtypSection1SVG, renderLO37AtypSection2SVG,
-} from './lo37-atyp.js?v=202612132130';
+} from './lo37-atyp.js?v=202612170008';
 
 import {
   TO_SRUB_SWITCHERS, computeTOSrubSpec, buildTOSrubModel,
