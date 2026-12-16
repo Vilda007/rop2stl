@@ -96,7 +96,7 @@ for (const provedeni of ['N', 'Z']) for (const mode of ['interior', 'exterior'])
 for (const vz36Type of ['I', 'II']) for (const mode of ['interior', 'exterior'])
   checkLego(`LO36-${vz36Type}-${mode} lego`, { vz36Type, mode, ...DET_EQ }, computeLO36Spec, buildLO36Model);
 // Atypy (všechny 4 reálné varianty!)
-for (const atypType of ['A-sikmy', 'A-dvoupatrovy', 'C-180', 'K-pozorovatelna']) for (const mode of ['interior', 'exterior'])
+for (const atypType of ['A-sikmy', 'A-dvoupatrovy', 'A-160X', 'C-180', 'K-pozorovatelna']) for (const mode of ['interior', 'exterior'])
   checkLego(`ATYP-${atypType}-${mode} lego`, { atypType, mode, ...DET_EQ }, computeLO37AtypSpec, buildLO37AtypModel);
 // TO Srub (všechny 3 layouty × odolnosti I/II + rozdělená patra dolni/horni)
 for (const layout of ['oboustranny', 'levostranny', 'pravostranny']) for (const odolnost of ['I', 'II']) for (const mode of ['interior', 'exterior'])

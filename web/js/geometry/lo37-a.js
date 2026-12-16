@@ -1150,31 +1150,60 @@ function buildAngledLO37ASpec({
   // Room polygon CCW (follows angled front wings for A-200/A-220 and angled side walls for ALL!)
   // R239 doorway alcove opens into the UPPER (±0) chamber (left for lp, right for rovny/ll per KST A200N_lp!)
   const isLP = Boolean(slopeSpec && slopeSpec.isLP);
+  const isA120Baffle = angleDeg <= 125; // KST A120N: bez pravého křidélka na příčce, se zarážkou 20×40 cm na čelní stěně!
   const coreNicheAngled = isLP
-    ? [
-        [-r239RoomX, yRearIn],
-        [-r239RoomX, yVestFront + 0.02],
-        [-pierHalfW, yVestFront + 0.02],
-        [-pierHalfW, yWingFront],
-        [-nicheHalfW, yWingFront],
-        [-nicheHalfW, yBaffleFront],
-        [+nicheHalfW, yBaffleFront],
-        [+nicheHalfW, yWingFront],
-        [+pierHalfW, yWingFront],
-        [+pierHalfW, yRearIn],
-      ]
-    : [
-        [-pierHalfW, yRearIn],
-        [-pierHalfW, yWingFront],
-        [-nicheHalfW, yWingFront],
-        [-nicheHalfW, yBaffleFront],
-        [+nicheHalfW, yBaffleFront],
-        [+nicheHalfW, yWingFront],
-        [+pierHalfW, yWingFront],
-        [+pierHalfW, yVestFront + 0.02],
-        [+r239RoomX, yVestFront + 0.02],
-        [+r239RoomX, yRearIn],
-      ];
+    ? (isA120Baffle
+      ? [
+          [-r239RoomX, yRearIn],
+          [-r239RoomX, yVestFront + 0.02],
+          [-pierHalfW, yVestFront + 0.02],
+          [-pierHalfW, yBaffleFront],
+          [+nicheHalfW, yBaffleFront],
+          [+nicheHalfW, yWingFront],
+          [+pierHalfW, yWingFront],
+          [+pierHalfW, yRearIn],
+        ]
+      : [
+          [-r239RoomX, yRearIn],
+          [-r239RoomX, yVestFront + 0.02],
+          [-pierHalfW, yVestFront + 0.02],
+          [-pierHalfW, yWingFront],
+          [-nicheHalfW, yWingFront],
+          [-nicheHalfW, yBaffleFront],
+          [+nicheHalfW, yBaffleFront],
+          [+nicheHalfW, yWingFront],
+          [+pierHalfW, yWingFront],
+          [+pierHalfW, yRearIn],
+        ])
+    : (isA120Baffle
+      ? [
+          [-pierHalfW, yRearIn],
+          [-pierHalfW, yWingFront],
+          [-nicheHalfW, yWingFront],
+          [-nicheHalfW, yBaffleFront],
+          [+pierHalfW, yBaffleFront],
+          [+pierHalfW, yVestFront + 0.02],
+          [+r239RoomX, yVestFront + 0.02],
+          [+r239RoomX, yRearIn],
+        ]
+      : [
+          [-pierHalfW, yRearIn],
+          [-pierHalfW, yWingFront],
+          [-nicheHalfW, yWingFront],
+          [-nicheHalfW, yBaffleFront],
+          [+nicheHalfW, yBaffleFront],
+          [+nicheHalfW, yWingFront],
+          [+pierHalfW, yWingFront],
+          [+pierHalfW, yVestFront + 0.02],
+          [+r239RoomX, yVestFront + 0.02],
+          [+r239RoomX, yRearIn],
+        ]);
+  // KST A120N: krátká betonová zarážka (20 × 40 cm) vystupující z čelní vnitřní stěny dozadu do chodbičky
+  const frontStubA120 = isA120Baffle
+    ? (isLP
+      ? [[-0.40, yFrontIn], [-0.40, yFrontIn - 0.40], [-0.60, yFrontIn - 0.40], [-0.60, yFrontIn]]
+      : [[+0.60, yFrontIn], [+0.60, yFrontIn - 0.40], [+0.40, yFrontIn - 0.40], [+0.40, yFrontIn]])
+    : [];
   const roomPolyCCW = frontMode === 'wings_back'
     ? [
         pKneeInL,
@@ -1195,6 +1224,7 @@ function buildAngledLO37ASpec({
         rightBevelInEnd,
         rightBevelInStart,
         pFrontInR,
+        ...frontStubA120,
       ];
 
   const vestibulePolyCCW = [
