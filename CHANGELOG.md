@@ -4,6 +4,10 @@ Formát: každá tvarová i architektonická iterace modelu a generátoru = jede
 [docs/LECALIZUJ.md](docs/LECALIZUJ.md), [docs/PIPELINE-A-KVALITA.md](docs/PIPELINE-A-KVALITA.md),
 [docs/HISTORIE-MODELU-A-180.md](docs/HISTORIE-MODELU-A-180.md) a [specs/a-180-v16/spec.md](specs/a-180-v16/spec.md).
 
+## 16. 12. 2026 — Cross-link STL2LEČO ( reciproční link dle STL2LEČO webu)
+- Hlavička (`nav.main-nav`) a patička webu doplněny o odkaz na samostatný projekt **[STL2LEČO](https://github.com/Vilda007/stl2leco)** (`https://klepeto.kuzelovi.cz/leco/`) — zrcadlo linku na ŘOP2STL, který STL2LEČO web nese v hlavičce i patičce (Vilda 16.12.).
+- README: řádek `Související projekt` v sekci Licence.
+
 ## 15. 12. 2026 — v1.0.0 — první veřejné vydání (git tag + GitHub Release) a notarizace DeusProof
 - Git tag **v1.0.0** (commit `2fb0da6`) a GitHub Release s assetem `rop2stl-1.0.0.tar.gz` — SHA-256 `788ac72fdbb10784c24f000a408726ad1ac29497455275de5c7cb8445ea6eafe`.
 - Notarizace **DeusProof** (proof of existence, hash-only — obsah nikdy neodešel z počítače): certifikát [`07bf3393-abfe-4114-984f-7810b52ed93c`](https://deusproof.com/verify/07bf3393-abfe-4114-984f-7810b52ed93c) (handle Klepeto; RFC 3161 podpis, Bitcoin anchor usadí v horách hodin).
