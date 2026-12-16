@@ -21,6 +21,10 @@ import {
   sliceModelIntoLegoPieces, buildSlicedPrintPlate, buildSlicedPrintPlates,
   buildSlicedLayerMesh, buildSlicedZip, buildSlicedPartsOnlyZip,
 } from './mesh/legalize-slice.js?v=202612141720';
+import {
+  isMoldScaleAllowed, MOLD_DEFAULTS, normalizeMoldOpts,
+  generateCastingMold, exportMoldHalfSTL, exportPinSTL, exportPinsPlateSTL, buildMoldZip,
+} from './mesh/mold.js?v=202612162340';
 
 const STORAGE_KEY = 'rop2stl_custom_objects_v1';
 
@@ -552,6 +556,24 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
   const getLegalizeFit = () => ({ studDiamMm: legalizeStudDiamMm, sockDiamMm: legalizeSockDiamMm, roofStuds: !!legoRoofStuds });
   const legoBrickGeomCache = new Map();
   const legalizeGroup = new THREE.Group();
+
+  // "Forma na odlévání" — 2-piece silicone casting mold + modular stepped embrasure pins (<= 1:48)
+  const formaParam = (qp.get('forma') || qp.get('mold')) === '1';
+  let moldActive = !legalizeActive && formaParam && isMoldScaleAllowed(state.scaleDenom);
+  let moldKit = null;
+  let moldReqId = 0;
+  let moldExplodePct = formaParam && qp.get('explode') !== null ? (Number(qp.get('explode')) || 0) : 45;
+  let moldShowGhost = true;
+  let moldFlipView = false;
+  const moldOpts = normalizeMoldOpts({
+    wallMm: qp.get('moldwall') ?? MOLD_DEFAULTS.wallMm,
+    clearanceMm: qp.get('moldclear') ?? MOLD_DEFAULTS.clearanceMm,
+    includePins: qp.get('moldpins') !== '0',
+    includeGrass: qp.get('moldgrass') === '1',
+    includePeriscopes: qp.get('moldperi') === '1',
+    splitAxis: qp.get('moldsplit') || 'auto',
+  });
+  const moldGroup = new THREE.Group();
   const legalizeReport = (kit, mode) => {
     if (!window.__ropDiag) return;
     const ia = kit.interlockAudit;
@@ -660,7 +682,7 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
 
   const meshGroup = new THREE.Group();
   const dimsGroup = new THREE.Group();
-  root.add(meshGroup, legalizeGroup, dimsGroup);
+  root.add(meshGroup, legalizeGroup, moldGroup, dimsGroup);
 
   let strechaObj = null;
   let horniPatroObj = null;
@@ -846,7 +868,7 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
     const roofBtns = document.getElementById('roof-view-controls');
     const upperBtns = document.getElementById('upper-floor-controls');
     const armorBtns = document.getElementById('armor-view-controls');
-    if (legalizeActive) {
+    if (legalizeActive || moldActive) {
       if (roofBtns) roofBtns.style.display = 'none';
       if (upperBtns) upperBtns.style.display = 'none';
       if (armorBtns) armorBtns.style.display = 'none';
@@ -860,7 +882,7 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
     clearGroup(legalizeGroup);
     if (!legalizeActive || !currentBuild) {
       legalizeKit = null;
-      meshGroup.visible = true;
+      meshGroup.visible = !moldActive;
       if (panelLeg) panelLeg.style.display = 'none';
       return;
     }
@@ -1090,6 +1112,230 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
     }
 
     applyLegalizeViewTransform();
+  }
+
+  function applyMoldViewTransform() {
+    if (!moldActive || !moldKit) return;
+    const t = Math.max(0, Math.min(1, moldExplodePct / 100));
+    const mb = moldKit.moldBbox;
+    const midX = (mb.minX + mb.maxX) * 0.5;
+    const midY = (mb.minY + mb.maxY) * 0.5;
+    const midZ = (mb.minZ + mb.maxZ) * 0.5;
+    const minZ = mb.minZ;
+    const sep = t * Math.max(22, Math.min(85, Math.max(mb.w, mb.d) * 0.34));
+    const pinSep = t * Math.max(30, Math.min(115, Math.max(mb.w, mb.d) * 0.46));
+
+    // Flip whole moldGroup 180° around X when user toggles "Poloha pro lití (dnem nahoru)"
+    moldGroup.rotation.x = moldFlipView ? Math.PI : 0;
+    moldGroup.position.z = moldFlipView ? (mb.maxZ - minZ) : 0;
+
+    for (const ch of moldGroup.children) {
+      const role = ch.userData && ch.userData.moldRole;
+      if (role === 'halfA') {
+        const dx = moldKit.splitAxis === 'x' ? -sep : 0;
+        const dy = moldKit.splitAxis === 'y' ? -sep : 0;
+        ch.position.set(-midX + dx, -midY + dy, -minZ);
+      } else if (role === 'halfB') {
+        const dx = moldKit.splitAxis === 'x' ? +sep : 0;
+        const dy = moldKit.splitAxis === 'y' ? +sep : 0;
+        ch.position.set(-midX + dx, -midY + dy, -minZ);
+      } else if (role === 'pin') {
+        const fd = ch.userData.fireDir || [1, 0, 0];
+        ch.position.set(-midX + fd[0] * pinSep, -midY + fd[1] * pinSep, -minZ + fd[2] * pinSep);
+      } else if (role === 'ghost') {
+        ch.visible = moldShowGhost;
+        ch.position.set(-midX, -midY, -minZ);
+      }
+    }
+
+    const expValEl = document.getElementById('mold-explode-val');
+    if (expValEl) expValEl.textContent = `${Math.round(moldExplodePct)} %`;
+    const expBtn = document.getElementById('mold-explode-toggle');
+    if (expBtn) {
+      expBtn.textContent = moldExplodePct > 0 ? '🧲 Složit' : '💥 Rozstřel';
+      expBtn.classList.toggle('active', moldExplodePct > 0);
+    }
+  }
+
+  function syncMoldControlsUI() {
+    const allowed = isMoldScaleAllowed(state.scaleDenom);
+    if (!allowed) moldActive = false;
+    const tip = 'funguje pouze od měřítka 1:48 a výše';
+    const btnM = document.getElementById('btn-mold');
+    const btnMWrap = document.getElementById('btn-mold-wrap');
+    if (btnM) {
+      btnM.disabled = !allowed;
+      btnM.classList.toggle('active', moldActive);
+      btnM.title = tip;
+    }
+    if (btnMWrap) {
+      btnMWrap.classList.toggle('is-disabled', !allowed);
+      btnMWrap.title = tip;
+    }
+    document.querySelectorAll('[data-moldsplit]').forEach(b => {
+      b.classList.toggle('active', b.dataset.moldsplit === moldOpts.splitAxis);
+    });
+    const wallSl = document.getElementById('mold-wall-slider');
+    const wallVal = document.getElementById('mold-wall-val');
+    if (wallSl) wallSl.value = moldOpts.wallMm.toFixed(1);
+    if (wallVal) wallVal.textContent = `${moldOpts.wallMm.toFixed(1).replace('.', ',')} mm`;
+    const clrSl = document.getElementById('mold-clear-slider');
+    const clrVal = document.getElementById('mold-clear-val');
+    if (clrSl) clrSl.value = moldOpts.clearanceMm.toFixed(2);
+    if (clrVal) clrVal.textContent = `${moldOpts.clearanceMm.toFixed(2).replace('.', ',')} mm`;
+    const expSl = document.getElementById('mold-explode-slider');
+    if (expSl) expSl.value = String(moldExplodePct);
+    const pChk = document.getElementById('mold-include-pins');
+    if (pChk) pChk.checked = moldOpts.includePins;
+    const gChk = document.getElementById('mold-include-grass');
+    if (gChk) gChk.checked = moldOpts.includeGrass;
+    const peChk = document.getElementById('mold-include-periscopes');
+    if (peChk) peChk.checked = moldOpts.includePeriscopes;
+    const ghChk = document.getElementById('mold-show-ghost');
+    if (ghChk) ghChk.checked = moldShowGhost;
+    const flChk = document.getElementById('mold-flip-view');
+    if (flChk) flChk.checked = moldFlipView;
+  }
+
+  async function rebuildMoldSceneAndUI() {
+    syncMoldControlsUI();
+    const panelM = document.getElementById('mold-panel');
+    const statsEl = document.getElementById('mold-stats');
+    const pinsInfoEl = document.getElementById('mold-pins-info');
+    const dlBox = document.getElementById('mold-downloads');
+
+    const roofBtns = document.getElementById('roof-view-controls');
+    const upperBtns = document.getElementById('upper-floor-controls');
+    const armorBtns = document.getElementById('armor-view-controls');
+    if (moldActive || legalizeActive) {
+      if (roofBtns) roofBtns.style.display = 'none';
+      if (upperBtns) upperBtns.style.display = 'none';
+      if (armorBtns) armorBtns.style.display = 'none';
+    } else if (currentBuild) {
+      const s = currentBuild.spec, p = currentBuild.parts, isI = s.opts.mode === 'interior';
+      if (roofBtns) roofBtns.style.display = (isI && Boolean(p.strecha)) ? 'flex' : 'none';
+      if (upperBtns) upperBtns.style.display = (isI && Boolean(p.horniPatro)) ? 'flex' : 'none';
+      if (armorBtns) armorBtns.style.display = Boolean(p.pancir) ? 'flex' : 'none';
+    }
+
+    if (!moldActive || !currentBuild) {
+      moldReqId++;
+      clearGroup(moldGroup);
+      moldKit = null;
+      meshGroup.visible = !legalizeActive;
+      if (panelM) panelM.style.display = 'none';
+      return;
+    }
+
+    meshGroup.visible = false;
+    if (panelM) panelM.style.display = '';
+    if (statsEl) statsEl.textContent = '⏳ Generuji dvoudílnou 3D formu (CSG WASM)…';
+    if (dlBox) dlBox.innerHTML = '';
+
+    const reqId = ++moldReqId;
+    try {
+      const kit = await generateCastingMold(engine, state, moldOpts);
+      if (reqId !== moldReqId || !moldActive) return; // stale request
+      moldKit = kit;
+
+      clearGroup(moldGroup);
+      const addPartMesh = (mb, matOpts, userData) => {
+        const pos = mb.toPositionArray(1.0);
+        const geom = new THREE.BufferGeometry();
+        geom.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+        geom.computeVertexNormals();
+        const mat = new THREE.MeshStandardMaterial(matOpts);
+        const mesh = new THREE.Mesh(geom, mat);
+        mesh.userData = userData;
+        moldGroup.add(mesh);
+      };
+
+      // Half A (cool steel-blue) & Half B (silicone-teal)
+      addPartMesh(kit.halfA.mesh, { color: 0x4d82a8, roughness: 0.48, metalness: 0.08 }, { moldRole: 'halfA' });
+      addPartMesh(kit.halfB.mesh, { color: 0x3f9b96, roughness: 0.48, metalness: 0.08 }, { moldRole: 'halfB' });
+
+      // Modular stepped embrasure pins (warm amber-gold so steps read clearly!)
+      for (const p of kit.pins) {
+        addPartMesh(
+          p.assembledMesh,
+          { color: 0xe5a93c, roughness: 0.36, metalness: 0.16 },
+          { moldRole: 'pin', fireDir: p.fireDir, pinId: p.id }
+        );
+      }
+
+      // Optional translucent silicone cast preview inside the mold cavity
+      addPartMesh(
+        kit.bunkerGhost,
+        { color: 0xd8eaf6, roughness: 0.35, metalness: 0.02, transparent: true, opacity: 0.40, depthWrite: false },
+        { moldRole: 'ghost' }
+      );
+
+      applyMoldViewTransform();
+
+      // Stats & pin summary chips
+      const qaOk = kit.halfA.qa.watertight && kit.halfB.qa.watertight && kit.pins.every(p => p.qa.watertight);
+      const splitTxt = kit.splitAxis === 'x' ? 'X (L/P)' : 'Y (Z/P)';
+      if (statsEl) {
+        statsEl.textContent =
+          `${kit.moldBbox.w} × ${kit.moldBbox.d} × ${kit.moldBbox.h} mm · dělení ${splitTxt} (${kit.keyCount}× kolík) · ` +
+          `dutina ~${kit.bunkerVolumeCm3} ml silikonu · ${kit.pins.length}× čep střílen · ` +
+          `${qaOk ? '100% vodotěsné ✓' : '⚠ chyba sítě'} (${kit.buildMs} ms)`;
+      }
+
+      if (pinsInfoEl) {
+        const chips = [];
+        chips.push(`<span class="legalize-bom-chip"><strong>Díl A:</strong> ${kit.halfA.sizeMm.x}×${kit.halfA.sizeMm.y}×${kit.halfA.sizeMm.z} mm</span>`);
+        chips.push(`<span class="legalize-bom-chip"><strong>Díl B:</strong> ${kit.halfB.sizeMm.x}×${kit.halfB.sizeMm.y}×${kit.halfB.sizeMm.z} mm</span>`);
+        for (const p of kit.pins) {
+          const conn = p.connectedTo.length ? ` ↔ ${p.connectedTo.join(', ')}` : ' (samostatný)';
+          chips.push(`<span class="legalize-bom-chip"><strong>Čep ${esc(p.id)}:</strong> ${p.sizeMm.x}×${p.sizeMm.y}×${p.sizeMm.z} mm${esc(conn)}</span>`);
+        }
+        const warnHtml = kit.warnings.length
+          ? kit.warnings.map(w => `<div class="warn-item" style="margin-top:6px">ℹ ${esc(w)}</div>`).join('')
+          : '';
+        pinsInfoEl.innerHTML = `<div class="legalize-bom-group">${chips.join('')}</div>${warnHtml}`;
+      }
+
+      if (dlBox) {
+        const spec = kit.spec;
+        const varCode = resolveStatModelCode(spec).toLowerCase().replace(/[^a-z0-9._-]+/g, '-');
+        const tag = `${varCode}-1-${spec.scaleDenom}-forma`;
+        dlBox.innerHTML = `
+          <button type="button" class="btn-primary" id="dl-mold-zip">📦 Stáhnout vše v ZIP (forma A+B${kit.pins.length ? ` + ${kit.pins.length}× čep` : ''} + návod)</button>
+          <button type="button" class="btn-secondary" id="dl-mold-a">⬇ ${esc(kit.halfA.label)} (.stl)</button>
+          <button type="button" class="btn-secondary" id="dl-mold-b">⬇ ${esc(kit.halfB.label)} (.stl)</button>
+          ${kit.pinsPlate ? `<button type="button" class="btn-secondary" id="dl-mold-pins">⬇ Plát čepů střílen (${kit.pins.length} ks, .stl)</button>` : ''}
+        `;
+        document.getElementById('dl-mold-zip').onclick = () => {
+          const zipBytes = buildMoldZip(kit, tag);
+          triggerDownload(zipBytes, `${tag}.zip`, 'application/zip');
+          trackDl(spec, 'forma-zip');
+        };
+        document.getElementById('dl-mold-a').onclick = () => {
+          const stl = exportMoldHalfSTL(kit.halfA, `rop2stl ${tag} dil-A`);
+          triggerDownload(stl, `${tag}-dil-A.stl`);
+          trackDl(spec, 'forma-dil-A');
+        };
+        document.getElementById('dl-mold-b').onclick = () => {
+          const stl = exportMoldHalfSTL(kit.halfB, `rop2stl ${tag} dil-B`);
+          triggerDownload(stl, `${tag}-dil-B.stl`);
+          trackDl(spec, 'forma-dil-B');
+        };
+        const pinsBtn = document.getElementById('dl-mold-pins');
+        if (pinsBtn) {
+          pinsBtn.onclick = () => {
+            const stl = exportPinsPlateSTL(kit, `rop2stl ${tag} cepy-plat`);
+            if (!stl) return;
+            triggerDownload(stl, `${tag}-cepy-strilen-plat.stl`);
+            trackDl(spec, 'forma-cepy');
+          };
+        }
+      }
+    } catch (err) {
+      if (reqId !== moldReqId) return;
+      console.error('Mold generation failed:', err);
+      if (statsEl) statsEl.textContent = `⚠ Chyba generování formy: ${err && err.message ? err.message : String(err)}`;
+    }
   }
 
   function setCameraPreset(preset) {
@@ -1347,8 +1593,9 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
       }
     }
 
-    // 5. Update "Legalizuj!" LEGO brickifier mode (strictly 1:48 & 1:35)
+    // 5. Update "Legalizuj!" LEČO mode & "Forma" casting mold mode (strictly <= 1:48)
     rebuildLegalizeSceneAndUI();
+    rebuildMoldSceneAndUI();
   }
 
   function updateQAAndDownloads(spec, parts) {
@@ -1802,7 +2049,13 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
     legBtn.onclick = () => {
       if (!isLegalizeScaleAllowed(state.scaleDenom)) return;
       legalizeActive = !legalizeActive;
-      if (legalizeActive) legalizeLayerMax = 999; // default to showing all layers
+      if (legalizeActive) {
+        legalizeLayerMax = 999; // default to showing all layers
+        if (moldActive) {
+          moldActive = false;
+          rebuildMoldSceneAndUI();
+        }
+      }
       rebuildLegalizeSceneAndUI();
     };
   }
@@ -1973,6 +2226,107 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
       triggerDownload(stl, 'rop2stl-leco-kalibracni-sada-4_5-5_5mm.stl');
       if (currentBuild && currentBuild.spec) trackDl(currentBuild.spec, 'lecalizuj-kalibrace');
     };
+  }
+
+  // "Forma na odlévání" toolbar & panel controls (all scales <= 1:48, incl. custom)
+  const moldBtn = document.getElementById('btn-mold');
+  if (moldBtn) {
+    moldBtn.onclick = () => {
+      if (!isMoldScaleAllowed(state.scaleDenom)) return;
+      moldActive = !moldActive;
+      if (moldActive && legalizeActive) {
+        legalizeActive = false;
+        rebuildLegalizeSceneAndUI();
+      }
+      rebuildMoldSceneAndUI();
+    };
+  }
+  const moldExitBtn = document.getElementById('btn-mold-exit');
+  if (moldExitBtn) {
+    moldExitBtn.onclick = () => {
+      moldActive = false;
+      rebuildMoldSceneAndUI();
+    };
+  }
+  document.querySelectorAll('[data-moldsplit]').forEach(btn => {
+    btn.onclick = () => {
+      const ax = btn.dataset.moldsplit === 'x' ? 'x' : (btn.dataset.moldsplit === 'y' ? 'y' : 'auto');
+      if (moldOpts.splitAxis === ax) return;
+      moldOpts.splitAxis = ax;
+      rebuildMoldSceneAndUI();
+    };
+  });
+  const moldExplodeSlider = document.getElementById('mold-explode-slider');
+  if (moldExplodeSlider) {
+    moldExplodeSlider.addEventListener('input', () => {
+      moldExplodePct = Number(moldExplodeSlider.value) || 0;
+      applyMoldViewTransform();
+    });
+  }
+  const moldExplodeToggle = document.getElementById('mold-explode-toggle');
+  if (moldExplodeToggle) {
+    moldExplodeToggle.onclick = () => {
+      moldExplodePct = moldExplodePct > 0 ? 0 : 45;
+      if (moldExplodeSlider) moldExplodeSlider.value = String(moldExplodePct);
+      applyMoldViewTransform();
+    };
+  }
+  const moldGhostChk = document.getElementById('mold-show-ghost');
+  if (moldGhostChk) {
+    moldGhostChk.addEventListener('change', () => {
+      moldShowGhost = moldGhostChk.checked;
+      applyMoldViewTransform();
+    });
+  }
+  const moldFlipChk = document.getElementById('mold-flip-view');
+  if (moldFlipChk) {
+    moldFlipChk.addEventListener('change', () => {
+      moldFlipView = moldFlipChk.checked;
+      applyMoldViewTransform();
+    });
+  }
+  const moldPinsChk = document.getElementById('mold-include-pins');
+  if (moldPinsChk) {
+    moldPinsChk.addEventListener('change', () => {
+      moldOpts.includePins = moldPinsChk.checked;
+      rebuildMoldSceneAndUI();
+    });
+  }
+  const moldGrassChk = document.getElementById('mold-include-grass');
+  if (moldGrassChk) {
+    moldGrassChk.addEventListener('change', () => {
+      moldOpts.includeGrass = moldGrassChk.checked;
+      rebuildMoldSceneAndUI();
+    });
+  }
+  const moldPeriChk = document.getElementById('mold-include-periscopes');
+  if (moldPeriChk) {
+    moldPeriChk.addEventListener('change', () => {
+      moldOpts.includePeriscopes = moldPeriChk.checked;
+      rebuildMoldSceneAndUI();
+    });
+  }
+  const moldWallSlider = document.getElementById('mold-wall-slider');
+  if (moldWallSlider) {
+    moldWallSlider.addEventListener('input', () => {
+      moldOpts.wallMm = Number(moldWallSlider.value) || MOLD_DEFAULTS.wallMm;
+      syncMoldControlsUI();
+    });
+    moldWallSlider.addEventListener('change', () => {
+      moldOpts.wallMm = Number(moldWallSlider.value) || MOLD_DEFAULTS.wallMm;
+      rebuildMoldSceneAndUI();
+    });
+  }
+  const moldClearSlider = document.getElementById('mold-clear-slider');
+  if (moldClearSlider) {
+    moldClearSlider.addEventListener('input', () => {
+      moldOpts.clearanceMm = Number(moldClearSlider.value) || MOLD_DEFAULTS.clearanceMm;
+      syncMoldControlsUI();
+    });
+    moldClearSlider.addEventListener('change', () => {
+      moldOpts.clearanceMm = Number(moldClearSlider.value) || MOLD_DEFAULTS.clearanceMm;
+      rebuildMoldSceneAndUI();
+    });
   }
 
   // Detail & equipment checkboxes

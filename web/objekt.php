@@ -93,7 +93,7 @@ $jUrl   = rop_json_str($ogUrl);
 <meta name="twitter:image" content="https://klepeto.kuzelovi.cz/rop/og-preview.png">
 <meta name="twitter:image:alt" content="<?php echo htmlspecialchars($baseTitle . ' — 3D STL model a technické výkresy ŘOP2STL', ENT_QUOTES); ?>">
 <meta name="theme-color" content="#11151b">
-<link rel="stylesheet" href="style.css?v=202612152245">
+<link rel="stylesheet" href="style.css?v=202612162340">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" href="favicon-32x32.png" type="image/png" sizes="32x32">
@@ -243,6 +243,9 @@ $jUrl   = rop_json_str($ogUrl);
         <span id="btn-legalize-wrap" class="btn-legalize-wrap is-disabled" title="funguje pouze od měřítka 1:48 a výše">
           <button type="button" id="btn-legalize" class="btn-legalize" disabled title="funguje pouze od měřítka 1:48 a výše">🧱 Lečalizuj!</button>
         </span>
+        <span id="btn-mold-wrap" class="btn-mold-wrap is-disabled" title="funguje pouze od měřítka 1:48 a výše">
+          <button type="button" id="btn-mold" class="btn-mold" disabled title="funguje pouze od měřítka 1:48 a výše">🫧 Forma</button>
+        </span>
         <button type="button" id="btn-wide-viewer" title="Zvětšit 3D prohlížeč na celou šířku stránky">⤢ Celá šířka</button>
       </div>
 
@@ -303,6 +306,58 @@ $jUrl   = rop_json_str($ogUrl);
         </div>
         <div id="legalize-bom" class="legalize-bom"></div>
         <div id="legalize-downloads" class="dl-actions"></div>
+      </div>
+      <div id="mold-panel" class="mold-panel" style="display:none">
+        <div class="mold-head">
+          <div>
+            <strong>🫧 Forma na odlévání (silikon / sádra) — 2dílná + čepy střílen</strong>
+            <div id="mold-stats" class="legalize-stats"></div>
+          </div>
+          <button type="button" id="btn-mold-exit" class="btn-secondary" style="padding:5px 10px;font-size:.8rem">✕ Zpět na klasický model</button>
+        </div>
+        <div class="btn-row" id="mold-split-row" style="margin-bottom:10px">
+          <button type="button" data-moldsplit="auto" class="active">⚙ Auto dělení</button>
+          <button type="button" data-moldsplit="x">↔ Levá / Pravá (X)</button>
+          <button type="button" data-moldsplit="y">↕ Zadní / Přední (Y)</button>
+        </div>
+        <div class="legalize-controls">
+          <div class="legalize-row">
+            <span style="min-width:118px;font-weight:600">Rozstřel formy:</span>
+            <input type="range" id="mold-explode-slider" min="0" max="100" step="2" value="45">
+            <strong id="mold-explode-val" style="min-width:44px;text-align:right;font-family:var(--mono)">45 %</strong>
+            <button type="button" id="mold-explode-toggle" style="padding:4px 10px;font-size:.8rem">🧲 Složit</button>
+            <label style="display:inline-flex;align-items:center;gap:5px;font-size:.8rem;color:var(--text-dim);cursor:pointer;margin-left:auto">
+              <input type="checkbox" id="mold-show-ghost" checked> Odlitek uvnitř
+            </label>
+            <label style="display:inline-flex;align-items:center;gap:5px;font-size:.8rem;color:var(--text-dim);cursor:pointer">
+              <input type="checkbox" id="mold-flip-view"> Poloha pro lití (dnem nahoru)
+            </label>
+          </div>
+          <div class="legalize-row">
+            <label style="display:inline-flex;align-items:center;gap:7px;font-size:.84rem;cursor:pointer">
+              <input type="checkbox" id="mold-include-pins" checked>
+              <strong>Modulární schodkové čepy střílen (propojka)</strong>
+            </label>
+            <label style="display:inline-flex;align-items:center;gap:6px;font-size:.8rem;color:var(--text-dim);cursor:pointer;margin-left:8px">
+              <input type="checkbox" id="mold-include-grass"> Trávník
+            </label>
+            <label style="display:inline-flex;align-items:center;gap:6px;font-size:.8rem;color:var(--text-dim);cursor:pointer">
+              <input type="checkbox" id="mold-include-periscopes"> Periskopy R246
+            </label>
+          </div>
+          <div class="legalize-row" style="border-top:1px dashed rgba(78,205,196,.28);padding-top:8px;margin-top:4px">
+            <span style="min-width:154px;font-weight:600">Tloušťka stěny formy:</span>
+            <input type="range" id="mold-wall-slider" min="3.5" max="10.0" step="0.5" value="5.0">
+            <strong id="mold-wall-val" style="min-width:64px;text-align:right;font-family:var(--mono)">5,0 mm</strong>
+          </div>
+          <div class="legalize-row">
+            <span style="min-width:154px;font-weight:600" title="Radiální vůle pro hladké zasouvání schodkových čepů a lícovacích kolíků">Vůle čepů a kolíků:</span>
+            <input type="range" id="mold-clear-slider" min="0.10" max="0.40" step="0.02" value="0.22">
+            <strong id="mold-clear-val" style="min-width:64px;text-align:right;font-family:var(--mono)">0,22 mm</strong>
+          </div>
+        </div>
+        <div id="mold-pins-info" class="legalize-bom"></div>
+        <div id="mold-downloads" class="dl-actions"></div>
       </div>
       <div class="qa-bar" id="qa-summary"></div>
       <div class="qa-bar" style="margin-top:6px;gap:8px;font-size:.74rem;color:var(--text-dim)">
@@ -480,7 +535,7 @@ openscad -o a180-h0.stl -D 'scale_denom=87' -D 'provedeni="N"' -D 'part="korpus"
 </dialog>
 
 <script type="module">
-  import('./js/app-object.js?v=202612160125')
+  import('./js/app-object.js?v=202612162340')
     .then(m => m.initObjectPage())
     .catch(err => {
       console.error('ŘOP2STL 3D init error:', err);
