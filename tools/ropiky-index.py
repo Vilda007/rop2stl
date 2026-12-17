@@ -64,7 +64,7 @@ def main():
         'schemaVersion': 1,
         'updated': '2026-12-17',
         'zdroj': 'https://www.ropiky.net/',
-        'zdroj_nazev': 'ropeiky.net — databáze ŘOPíků',
+        'zdroj_nazev': 'ropiky.net — databáze ŘOPíků',
         'total': len(rows),
         'rodiny': dict(sorted(fam_counts.items(), key=lambda kv: -kv[1])),
         'type_fam': dict(sorted(type_fam.items())),
