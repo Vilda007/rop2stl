@@ -1,5 +1,5 @@
 <?php
-// ŘOP2STL — Registr ŘOPíků (data: data/ropiky-index.json, zdroj ropeiky.net)
+// ŘOP2STL — Registr ŘOPíků (data: data/ropiky-index.json, zdroj ropiky.net)
 header("X-Powered-By:");
 header("Cache-Control: no-cache, must-revalidate");
 header("Pragma: no-cache");
@@ -11,7 +11,7 @@ header("Pragma: no-cache");
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Registr ŘOPíků — ŘOP2STL</title>
 <meta name="description" content="Databáze ŘOPíků (lehké objekty vz. 37, 1935–1938) — sled, úsek, odolnost, stav 1938 i dnes; odkazy na ropeiky.net a typové 3D modely.">
-<link rel="stylesheet" href="style-rozcestnik.css">
+<link rel="stylesheet" href="style.css?v=LATEST">
 <link rel="icon" href="favicon.ico">
 </head>
 <body>
@@ -24,7 +24,7 @@ header("Pragma: no-cache");
       <a href="navrhy.php">Navržené objekty</a>
     </nav>
     <h1>📖 Registr ŘOPíků</h1>
-    <p style="color:var(--text-dim);margin:4px 0 0">Vyjmenováno dle databáze <a href="https://www.ropiky.net/" target="_blank" rel="noopener">ropeiky.net</a> — sled, úsek, provedení, stav. Modely (3D) existují pro typy, ne pro jednotlivé sledy: klikni na „model ▸“ a generuji přesnou variantu.</p>
+    <p style="color:var(--text-dim);margin:4px 0 0">Vyjmenováno dle databáze <a href="https://www.ropiky.net/" target="_blank" rel="noopener">ropiky.net</a> — sled, úsek, provedení, stav. Modely (3D) existují pro typy, ne pro jednotlivé sledy: klikni na „model ▸“ a generuji přesnou variantu.</p>
     <p id="r-meta" class="fine" style="color:var(--text-dim);font-size:.85rem;margin:6px 0 0"></p>
   </div>
 </header>
@@ -62,7 +62,7 @@ header("Pragma: no-cache");
 </main>
 <footer class="site-footer">
   <div class="wrap">
-    <p>ŘOP2STL · <a href="https://klepeto.kuzelovi.cz/rop">klepeto.kuzelovi.cz/rop</a> · data z primárních pramenů · <a href="https://www.ropiky.net/" target="_blank" rel="noopener">ropeiky.net</a> · <a href="statistiky.php">📊 Statistiky</a> · <a href="chyby.php">🐞 Hlášení chyb</a> · <a href="https://github.com/Vilda007/rop2stl" target="_blank" rel="noopener">GitHub</a></p>
+    <p>ŘOP2STL · <a href="https://klepeto.kuzelovi.cz/rop">klepeto.kuzelovi.cz/rop</a> · data z primárních pramenů · <a href="https://www.ropiky.net/" target="_blank" rel="noopener">ropiky.net</a> · <a href="statistiky.php">📊 Statistiky</a> · <a href="chyby.php">🐞 Hlášení chyb</a> · <a href="https://github.com/Vilda007/rop2stl" target="_blank" rel="noopener">GitHub</a></p>
   </div>
 </footer>
 <script type="module">
