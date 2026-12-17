@@ -84,9 +84,15 @@ function fa_smtp_read($fp) {
 }
 
 // notifikace e-mailem (best-effort; platí: nechtí zlomit ukládání hlášení)
+function fa_mlog($dataDir, $msg) {
+  $fp = @fopen($dataDir . '/.ht-maillog', 'a');
+  if ($fp) { fwrite($fp, date('Y-m-d H:i:s') . ' ' . $msg . "\n"); fclose($fp); }
+}
+
 function fa_mail_notify($dataDir, $subjectText, $bodyText) {
+  fa_mlog($dataDir, 'start ' . substr(str_replace(chr(10), ' ', $subjectText), 0, 60));
   $credFile = $dataDir . '/.ht-form-mail';
-  if (!is_file($credFile)) return;
+  if (!is_file($credFile)) { fa_mlog($dataDir, 'no-cred'); return; }
   $user = '';
   $pass = '';
   $to = 'vilem@kuzelovi.cz';
@@ -100,9 +106,9 @@ function fa_mail_notify($dataDir, $subjectText, $bodyText) {
     if ($k === 'MAIL_PASS') $pass = $v;
     if ($k === 'MAIL_NOTIFY_TO') $to = $v;
   }
-  if ($user === '' || $pass === '' || $to === '') return;
+  if ($user === '' || $pass === '' || $to === '') { fa_mlog($dataDir, 'parse-fail'); return; }
   $fp = @fsockopen('mail.don.cz', 25, $eN, $eS, 12);
-  if (!$fp) return;
+  if (!$fp) { fa_mlog($dataDir, 'sock-fail ' . $eN . ' ' . $eS); return; }
   fa_smtp_read($fp);
   fputs($fp, "EHLO formular-api.kuzelovi.cz\r\n");
   fa_smtp_read($fp);
@@ -112,12 +118,12 @@ function fa_mail_notify($dataDir, $subjectText, $bodyText) {
   fa_smtp_read($fp);
   fputs($fp, base64_encode($pass) . "\r\n");
   $auth = fa_smtp_read($fp);
-  if (strpos($auth, '235') !== 0) { fclose($fp); return; }
+  if (strpos($auth, '235') !== 0) { fa_mlog($dataDir, 'auth-fail ' . substr($auth, 0, 20)); fclose($fp); return; }
   fputs($fp, 'MAIL FROM:<' . $user . ">\r\n");
   fa_smtp_read($fp);
   fputs($fp, 'RCPT TO:<' . $to . ">\r\n");
   $m2 = fa_smtp_read($fp);
-  if (strpos($m2, '250') === false) { fclose($fp); return; }
+  if (strpos($m2, '250') === false) { fa_mlog($dataDir, 'rcpt-fail ' . substr($m2, 0, 25)); fclose($fp); return; }
   fputs($fp, "DATA\r\n");
   fa_smtp_read($fp);
   $subjEnc = '=?UTF-8?B?' . base64_encode($subjectText) . '?=';
@@ -126,9 +132,12 @@ function fa_mail_notify($dataDir, $subjectText, $bodyText) {
        . 'Subject: ' . $subjEnc . "\r\n"
        . "MIME-Version: 1.0\r\n"
        . "Content-Type: text/plain; charset=UTF-8\r\n\r\n";
-  $body = preg_replace('/^\./m', '..', $bodyText);
+  $body = str_replace("\r\n", "\n", $bodyText);
+  $body = str_replace("\n", "\r\n", $body);
+  $body = preg_replace('/^\./m', '..', $body);
   fputs($fp, $hdr . $body . "\r\n.\r\n");
-  fa_smtp_read($fp);
+  $dataResp = fa_smtp_read($fp);
+  fa_mlog($dataDir, 'data ' . preg_replace('/[^\x20-\x7E]/', '?', $dataResp));
   fputs($fp, "QUIT\r\n");
   fa_smtp_read($fp);
   fclose($fp);
@@ -235,14 +244,14 @@ if ($action === 'chyba') {
   if (!fa_line_append($file, $row)) { fa_out('err', 'server: zápis se nepovedl', 0); }
   fa_mail_notify($dataDir,
     'Hlášení #' . $n . ' — ' . $cid . ' (' . $typ . ')',
-    "Nové hlášení chyby #" . $n . "\n"
-    . "Objekt: " . $cid . "\n"
-    . "Typ: " . $typ . "\n"
-    . "Co je špatně:\n" . $co . "\n\n"
-    . "Jak by to mělo být správně:\n" . $jak . "\n\n"
-    . "Kontakt: " . ($kontakt === '' ? '—' : $kontakt) . "\n\n"
-    . "Karta: https://klepeto.kuzelovi.cz/rop/objekt.php?id=" . $cid . "\n"
-    . "Sekce: https://klepeto.kuzelovi.cz/rop/chyby.php\n");
+    "Nové hlášení chyby #" . $n . "\r\n"
+    . "Objekt: " . $cid . "\r\n"
+    . "Typ: " . $typ . "\r\n"
+    . "Co je špatně:\r\n" . $co . "\n\r\n"
+    . "Jak by to mělo být správně:\r\n" . $jak . "\n\r\n"
+    . "Kontakt: " . ($kontakt === '' ? '—' : $kontakt) . "\n\r\n"
+    . "Karta: https://klepeto.kuzelovi.cz/rop/objekt.php?id=" . $cid . "\r\n"
+    . "Sekce: https://klepeto.kuzelovi.cz/rop/chyby.php\r\n");
   fa_out('ok', '', $n);
   exit;
 }
@@ -311,13 +320,13 @@ $row = implode(chr(31), array(
 if (!fa_line_append($file, $row)) { fa_out('err', 'server: zápis se nepovedl', 0); }
   fa_mail_notify($dataDir,
     'Nový objekt #' . $n . ' — ' . $fTitle,
-    "Nový navržený objekt #" . $n . "\n"
-    . "Název: " . $fTitle . "\n"
-    . "Podtitul: " . ($fSub === '' ? '—' : $fSub) . "\n"
-    . "Popis:\n" . $fDesc . "\n\n"
+    "Nový navržený objekt #" . $n . "\r\n"
+    . "Název: " . $fTitle . "\r\n"
+    . "Podtitul: " . ($fSub === '' ? '—' : $fSub) . "\r\n"
+    . "Popis:\r\n" . $fDesc . "\n\r\n"
     . "Oblast: " . $fRegion . " · Kategorie: " . $fCat
-    . ($fDims === '' ? '' : " · Rozměry: " . $fDims) . "\n"
-    . ($fLinks === '' ? '' : "Odkazy: " . $fLinks . "\n") . "\n"
-    . "Sekce: https://klepeto.kuzelovi.cz/rop/navrhy.php\n");
+    . ($fDims === '' ? '' : " · Rozměry: " . $fDims) . "\r\n"
+    . ($fLinks === '' ? '' : "Odkazy: " . $fLinks . "\r\n") . "\r\n"
+    . "Sekce: https://klepeto.kuzelovi.cz/rop/navrhy.php\r\n");
   fa_out('ok', '', $n);
 exit;
