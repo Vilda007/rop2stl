@@ -1,0 +1,70 @@
+{
+ "id": "to-451",
+ "category": "to",
+ "engine": null,
+ "status": "docs",
+ "title": "T-S 1a — Izolovaný pěchotní srub pravostranný",
+ "subtitle": "ŽSV V. Náchod · Zbečník",
+ "desc": "Izolovaný pěchotní srub pravostranný T-S 1a v úseku ŽSV V. Náchod, podúsek Zbečník, stav „Postaven“. Záznam z E-databáze opevneni.cz (ID 451); 3D generátor se připravuje.",
+ "tags": [
+  "TO",
+  "II",
+  "Zbečník"
+ ],
+ "specs": [
+  {
+   "k": "Úsek",
+   "v": "ŽSV V. Náchod"
+  },
+  {
+   "k": "Podúsek",
+   "v": "Zbečník"
+  },
+  {
+   "k": "Typ",
+   "v": "Izolovaný pěchotní srub pravostranný"
+  },
+  {
+   "k": "Odolnost",
+   "v": "II"
+  },
+  {
+   "k": "Stav",
+   "v": "Postaven"
+  },
+  {
+   "k": "Napojeno na",
+   "v": "KK 3421 / B"
+  },
+  {
+   "k": "GPS bod",
+   "v": "T1a"
+  },
+  {
+   "k": "Výkresy (opevneni.cz ID)",
+   "v": "7990, 7991, 7992, 8316, 8317, 8318 …"
+  }
+ ],
+ "links": [
+  {
+   "label": "opevneni.cz — E-databáze TO (vyhledat „T-S 1a“)",
+   "url": "https://www.opevneni.cz/",
+   "desc": "záznam ID 451"
+  },
+  {
+   "label": "Výkres: Dolní patro",
+   "url": "https://www.opevneni.cz/asp/vykres.asp?id=7990",
+   "desc": "Zoomify viewer opevneni.cz, výkres ID 7990"
+  },
+  {
+   "label": "Výkres: Horní patro",
+   "url": "https://www.opevneni.cz/asp/vykres.asp?id=7991",
+   "desc": "Zoomify viewer opevneni.cz, výkres ID 7991"
+  },
+  {
+   "label": "Výkres: Řez I-I, II-II",
+   "url": "https://www.opevneni.cz/asp/vykres.asp?id=7992",
+   "desc": "Zoomify viewer opevneni.cz, výkres ID 7992"
+  }
+ ]
+}

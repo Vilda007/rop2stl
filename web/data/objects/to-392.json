@@ -1,0 +1,39 @@
+{
+ "id": "to-392",
+ "category": "to",
+ "engine": null,
+ "status": "docs",
+ "title": "N-S 40 — Izolovaný pěchotní srub oboustranný",
+ "subtitle": "ŽSV V. Náchod · Deštné",
+ "desc": "Izolovaný pěchotní srub oboustranný N-S 40 v úseku ŽSV V. Náchod, podúsek Deštné, stav „Zru en“. Záznam z E-databáze opevneni.cz (ID 392); 3D generátor se připravuje.",
+ "tags": [
+  "TO",
+  "",
+  "Deštné"
+ ],
+ "specs": [
+  {
+   "k": "Úsek",
+   "v": "ŽSV V. Náchod"
+  },
+  {
+   "k": "Podúsek",
+   "v": "Deštné"
+  },
+  {
+   "k": "Typ",
+   "v": "Izolovaný pěchotní srub oboustranný"
+  },
+  {
+   "k": "Stav",
+   "v": "Zru en"
+  }
+ ],
+ "links": [
+  {
+   "label": "opevneni.cz — E-databáze TO (vyhledat „N-S 40“)",
+   "url": "https://www.opevneni.cz/",
+   "desc": "záznam ID 392"
+  }
+ ]
+}

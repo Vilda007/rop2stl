@@ -1,0 +1,70 @@
+{
+ "id": "to-78",
+ "category": "to",
+ "engine": null,
+ "status": "docs",
+ "title": "OP-Š-S 30 — Tvrzový pěchotní srub oboustranný",
+ "subtitle": "ŽSV IV. Opava · Šibenice",
+ "desc": "Tvrzový pěchotní srub oboustranný OP-Š-S 30 v úseku ŽSV IV. Opava, podúsek Šibenice, stav „Deska / V kop“. Záznam z E-databáze opevneni.cz (ID 78); 3D generátor se připravuje.",
+ "tags": [
+  "TO",
+  "IV",
+  "Šibenice"
+ ],
+ "specs": [
+  {
+   "k": "Úsek",
+   "v": "ŽSV IV. Opava"
+  },
+  {
+   "k": "Podúsek",
+   "v": "Šibenice"
+  },
+  {
+   "k": "Typ",
+   "v": "Tvrzový pěchotní srub oboustranný"
+  },
+  {
+   "k": "Odolnost",
+   "v": "IV"
+  },
+  {
+   "k": "Stav",
+   "v": "Deska / V kop"
+  },
+  {
+   "k": "Tvrz",
+   "v": "Šibenice"
+  },
+  {
+   "k": "GPS bod",
+   "v": "OP30"
+  },
+  {
+   "k": "Výkresy (opevneni.cz ID)",
+   "v": "12473, 12474, 12475, 12476"
+  }
+ ],
+ "links": [
+  {
+   "label": "opevneni.cz — E-databáze TO (vyhledat „OP-Š-S 30“)",
+   "url": "https://www.opevneni.cz/",
+   "desc": "záznam ID 78"
+  },
+  {
+   "label": "Výkres: Dolní patro",
+   "url": "https://www.opevneni.cz/asp/vykres.asp?id=12473",
+   "desc": "Zoomify viewer opevneni.cz, výkres ID 12473"
+  },
+  {
+   "label": "Výkres: Horní patro",
+   "url": "https://www.opevneni.cz/asp/vykres.asp?id=12474",
+   "desc": "Zoomify viewer opevneni.cz, výkres ID 12474"
+  },
+  {
+   "label": "Výkres: Řez I-I",
+   "url": "https://www.opevneni.cz/asp/vykres.asp?id=12475",
+   "desc": "Zoomify viewer opevneni.cz, výkres ID 12475"
+  }
+ ]
+}

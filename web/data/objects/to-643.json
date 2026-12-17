@@ -1,0 +1,47 @@
+{
+ "id": "to-643",
+ "category": "to",
+ "engine": null,
+ "status": "docs",
+ "title": "MJ-S 2 — Izolovaný pěchotní srub oboustranný",
+ "subtitle": "ŽSV XI. Hrušovany nad Jevišovkou · Šatov",
+ "desc": "Izolovaný pěchotní srub oboustranný MJ-S 2 v úseku ŽSV XI. Hrušovany nad Jevišovkou, podúsek Šatov, stav „Postaven“. Záznam z E-databáze opevneni.cz (ID 643); 3D generátor se připravuje.",
+ "tags": [
+  "TO",
+  "II",
+  "Šatov"
+ ],
+ "specs": [
+  {
+   "k": "Úsek",
+   "v": "ŽSV XI. Hrušovany nad Jevišovkou"
+  },
+  {
+   "k": "Podúsek",
+   "v": "Šatov"
+  },
+  {
+   "k": "Typ",
+   "v": "Izolovaný pěchotní srub oboustranný"
+  },
+  {
+   "k": "Odolnost",
+   "v": "II"
+  },
+  {
+   "k": "Stav",
+   "v": "Postaven"
+  },
+  {
+   "k": "GPS bod",
+   "v": "MJ2"
+  }
+ ],
+ "links": [
+  {
+   "label": "opevneni.cz — E-databáze TO (vyhledat „MJ-S 2“)",
+   "url": "https://www.opevneni.cz/",
+   "desc": "záznam ID 643"
+  }
+ ]
+}

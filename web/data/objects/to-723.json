@@ -1,0 +1,43 @@
+{
+ "id": "to-723",
+ "category": "to",
+ "engine": null,
+ "status": "docs",
+ "title": "B-S I — Lehký objekt Vz.37 typ A-180z",
+ "subtitle": "ŽS 21 Bratislava · Bratislava",
+ "desc": "Lehký objekt Vz.37 typ A-180z B-S I v úseku ŽS 21 Bratislava, podúsek Bratislava, stav „Postaven“. Záznam z E-databáze opevneni.cz (ID 723); 3D generátor se připravuje.",
+ "tags": [
+  "TO",
+  "",
+  "Bratislava"
+ ],
+ "specs": [
+  {
+   "k": "Úsek",
+   "v": "ŽS 21 Bratislava"
+  },
+  {
+   "k": "Podúsek",
+   "v": "Bratislava"
+  },
+  {
+   "k": "Typ",
+   "v": "Lehký objekt Vz.37 typ A-180z"
+  },
+  {
+   "k": "Stav",
+   "v": "Postaven"
+  },
+  {
+   "k": "GPS bod",
+   "v": "BI"
+  }
+ ],
+ "links": [
+  {
+   "label": "opevneni.cz — E-databáze TO (vyhledat „B-S I“)",
+   "url": "https://www.opevneni.cz/",
+   "desc": "záznam ID 723"
+  }
+ ]
+}

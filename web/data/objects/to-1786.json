@@ -1,0 +1,39 @@
+{
+ "id": "to-1786",
+ "category": "to",
+ "engine": null,
+ "status": "docs",
+ "title": "KH-S 52 — Izolovaný pěchotní srub",
+ "subtitle": "ŽSV VIII. Most · Nová ves-Nové město",
+ "desc": "Izolovaný pěchotní srub KH-S 52 v úseku ŽSV VIII. Most, podúsek Nová ves-Nové město, stav „Zru en“. Záznam z E-databáze opevneni.cz (ID 1786); 3D generátor se připravuje.",
+ "tags": [
+  "TO",
+  "",
+  "Nová ves-Nové město"
+ ],
+ "specs": [
+  {
+   "k": "Úsek",
+   "v": "ŽSV VIII. Most"
+  },
+  {
+   "k": "Podúsek",
+   "v": "Nová ves-Nové město"
+  },
+  {
+   "k": "Typ",
+   "v": "Izolovaný pěchotní srub"
+  },
+  {
+   "k": "Stav",
+   "v": "Zru en"
+  }
+ ],
+ "links": [
+  {
+   "label": "opevneni.cz — E-databáze TO (vyhledat „KH-S 52“)",
+   "url": "https://www.opevneni.cz/",
+   "desc": "záznam ID 1786"
+  }
+ ]
+}

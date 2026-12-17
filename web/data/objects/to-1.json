@@ -1,0 +1,56 @@
+{
+ "id": "to-1",
+ "category": "to",
+ "engine": null,
+ "status": "docs",
+ "title": "MO-S 1 — Izolovaný pěchotní srub oboustranný",
+ "subtitle": "ŽSV II. Hlučín · Bohumín",
+ "desc": "Izolovaný pěchotní srub oboustranný MO-S 1 v úseku ŽSV II. Hlučín, podúsek Bohumín, stav „Nezad n“. Záznam z E-databáze opevneni.cz (ID 1); 3D generátor se připravuje.",
+ "tags": [
+  "TO",
+  "II",
+  "Bohumín"
+ ],
+ "specs": [
+  {
+   "k": "Úsek",
+   "v": "ŽSV II. Hlučín"
+  },
+  {
+   "k": "Podúsek",
+   "v": "Bohumín"
+  },
+  {
+   "k": "Typ",
+   "v": "Izolovaný pěchotní srub oboustranný"
+  },
+  {
+   "k": "Odolnost",
+   "v": "II"
+  },
+  {
+   "k": "Stav",
+   "v": "Nezad n"
+  },
+  {
+   "k": "GPS bod",
+   "v": "MO1"
+  },
+  {
+   "k": "Výkresy (opevneni.cz ID)",
+   "v": "11795"
+  }
+ ],
+ "links": [
+  {
+   "label": "opevneni.cz — E-databáze TO (vyhledat „MO-S 1“)",
+   "url": "https://www.opevneni.cz/",
+   "desc": "záznam ID 1"
+  },
+  {
+   "label": "Výkres: Půdorys - jednopatrový",
+   "url": "https://www.opevneni.cz/asp/vykres.asp?id=11795",
+   "desc": "Zoomify viewer opevneni.cz, výkres ID 11795"
+  }
+ ]
+}

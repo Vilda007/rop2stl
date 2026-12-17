@@ -1,0 +1,70 @@
+{
+ "id": "to-292",
+ "category": "to",
+ "engine": null,
+ "status": "docs",
+ "title": "K-Am-S 40 — Tvrzový pěchotní srub oboustranný",
+ "subtitle": "ŽSV III. Králíky · Adam",
+ "desc": "Tvrzový pěchotní srub oboustranný K-Am-S 40 v úseku ŽSV III. Králíky, podúsek Adam, stav „Postaven“. Záznam z E-databáze opevneni.cz (ID 292); 3D generátor se připravuje.",
+ "tags": [
+  "TO",
+  "IV",
+  "Adam"
+ ],
+ "specs": [
+  {
+   "k": "Úsek",
+   "v": "ŽSV III. Králíky"
+  },
+  {
+   "k": "Podúsek",
+   "v": "Adam"
+  },
+  {
+   "k": "Typ",
+   "v": "Tvrzový pěchotní srub oboustranný"
+  },
+  {
+   "k": "Odolnost",
+   "v": "IV"
+  },
+  {
+   "k": "Stav",
+   "v": "Postaven"
+  },
+  {
+   "k": "Tvrz",
+   "v": "Adam"
+  },
+  {
+   "k": "GPS bod",
+   "v": "K40"
+  },
+  {
+   "k": "Výkresy (opevneni.cz ID)",
+   "v": "8919, 8920, 8921, 8922, 8923, 8924 …"
+  }
+ ],
+ "links": [
+  {
+   "label": "opevneni.cz — E-databáze TO (vyhledat „K-Am-S 40“)",
+   "url": "https://www.opevneni.cz/",
+   "desc": "záznam ID 292"
+  },
+  {
+   "label": "Výkres: Dolní patro",
+   "url": "https://www.opevneni.cz/asp/vykres.asp?id=8919",
+   "desc": "Zoomify viewer opevneni.cz, výkres ID 8919"
+  },
+  {
+   "label": "Výkres: Dolní patro PO plán",
+   "url": "https://www.opevneni.cz/asp/vykres.asp?id=8920",
+   "desc": "Zoomify viewer opevneni.cz, výkres ID 8920"
+  },
+  {
+   "label": "Výkres: Horní patr o",
+   "url": "https://www.opevneni.cz/asp/vykres.asp?id=8921",
+   "desc": "Zoomify viewer opevneni.cz, výkres ID 8921"
+  }
+ ]
+}

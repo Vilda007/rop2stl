@@ -1,0 +1,74 @@
+{
+ "id": "to-296",
+ "category": "to",
+ "engine": null,
+ "status": "docs",
+ "title": "K-Am-S 43a — Tvrzový vchodový objekt",
+ "subtitle": "ŽSV III. Králíky · Adam",
+ "desc": "Tvrzový vchodový objekt K-Am-S 43a v úseku ŽSV III. Králíky, podúsek Adam, stav „Postaven“. Záznam z E-databáze opevneni.cz (ID 296); 3D generátor se připravuje.",
+ "tags": [
+  "TO",
+  "IV",
+  "Adam"
+ ],
+ "specs": [
+  {
+   "k": "Úsek",
+   "v": "ŽSV III. Králíky"
+  },
+  {
+   "k": "Podúsek",
+   "v": "Adam"
+  },
+  {
+   "k": "Typ",
+   "v": "Tvrzový vchodový objekt"
+  },
+  {
+   "k": "Odolnost",
+   "v": "IV"
+  },
+  {
+   "k": "Stav",
+   "v": "Postaven"
+  },
+  {
+   "k": "Napojeno na",
+   "v": "KK 2922 / B"
+  },
+  {
+   "k": "Tvrz",
+   "v": "Adam"
+  },
+  {
+   "k": "GPS bod",
+   "v": "K43a"
+  },
+  {
+   "k": "Výkresy (opevneni.cz ID)",
+   "v": "12040, 12041, 12042"
+  }
+ ],
+ "links": [
+  {
+   "label": "opevneni.cz — E-databáze TO (vyhledat „K-Am-S 43a“)",
+   "url": "https://www.opevneni.cz/",
+   "desc": "záznam ID 296"
+  },
+  {
+   "label": "Výkres: Dolní patro",
+   "url": "https://www.opevneni.cz/asp/vykres.asp?id=12040",
+   "desc": "Zoomify viewer opevneni.cz, výkres ID 12040"
+  },
+  {
+   "label": "Výkres: Horní patro",
+   "url": "https://www.opevneni.cz/asp/vykres.asp?id=12041",
+   "desc": "Zoomify viewer opevneni.cz, výkres ID 12041"
+  },
+  {
+   "label": "Výkres: Řez I-I, II-II",
+   "url": "https://www.opevneni.cz/asp/vykres.asp?id=12042",
+   "desc": "Zoomify viewer opevneni.cz, výkres ID 12042"
+  }
+ ]
+}

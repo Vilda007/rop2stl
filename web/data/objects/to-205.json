@@ -1,0 +1,61 @@
+{
+ "id": "to-205",
+ "category": "to",
+ "engine": null,
+ "status": "docs",
+ "title": "StM-S 43 — Izolovaný pěchotní srub oboustranný",
+ "subtitle": "ŽSV I. Staré Město pod Sněžníkem · Kutný Vrch",
+ "desc": "Izolovaný pěchotní srub oboustranný StM-S 43 v úseku ŽSV I. Staré Město pod Sněžníkem, podúsek Kutný Vrch, stav „Deska / V kop“. Záznam z E-databáze opevneni.cz (ID 205); 3D generátor se připravuje.",
+ "tags": [
+  "TO",
+  "II",
+  "Kutný Vrch"
+ ],
+ "specs": [
+  {
+   "k": "Úsek",
+   "v": "ŽSV I. Staré Město pod Sněžníkem"
+  },
+  {
+   "k": "Podúsek",
+   "v": "Kutný Vrch"
+  },
+  {
+   "k": "Typ",
+   "v": "Izolovaný pěchotní srub oboustranný"
+  },
+  {
+   "k": "Odolnost",
+   "v": "II"
+  },
+  {
+   "k": "Stav",
+   "v": "Deska / V kop"
+  },
+  {
+   "k": "GPS bod",
+   "v": "StM43"
+  },
+  {
+   "k": "Výkresy (opevneni.cz ID)",
+   "v": "10682, 10683"
+  }
+ ],
+ "links": [
+  {
+   "label": "opevneni.cz — E-databáze TO (vyhledat „StM-S 43“)",
+   "url": "https://www.opevneni.cz/",
+   "desc": "záznam ID 205"
+  },
+  {
+   "label": "Výkres: Dolní patro",
+   "url": "https://www.opevneni.cz/asp/vykres.asp?id=10682",
+   "desc": "Zoomify viewer opevneni.cz, výkres ID 10682"
+  },
+  {
+   "label": "Výkres: Horní patro",
+   "url": "https://www.opevneni.cz/asp/vykres.asp?id=10683",
+   "desc": "Zoomify viewer opevneni.cz, výkres ID 10683"
+  }
+ ]
+}

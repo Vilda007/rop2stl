@@ -1,0 +1,47 @@
+{
+ "id": "to-97",
+ "category": "to",
+ "engine": null,
+ "status": "docs",
+ "title": "OP-S 45b — Izolovaný pěchotní srub levostranný",
+ "subtitle": "ŽSV IV. Opava · Milostovice",
+ "desc": "Izolovaný pěchotní srub levostranný OP-S 45b v úseku ŽSV IV. Opava, podúsek Milostovice, stav „Nepostaven“. Záznam z E-databáze opevneni.cz (ID 97); 3D generátor se připravuje.",
+ "tags": [
+  "TO",
+  "II",
+  "Milostovice"
+ ],
+ "specs": [
+  {
+   "k": "Úsek",
+   "v": "ŽSV IV. Opava"
+  },
+  {
+   "k": "Podúsek",
+   "v": "Milostovice"
+  },
+  {
+   "k": "Typ",
+   "v": "Izolovaný pěchotní srub levostranný"
+  },
+  {
+   "k": "Odolnost",
+   "v": "II"
+  },
+  {
+   "k": "Stav",
+   "v": "Nepostaven"
+  },
+  {
+   "k": "GPS bod",
+   "v": "OP45b"
+  }
+ ],
+ "links": [
+  {
+   "label": "opevneni.cz — E-databáze TO (vyhledat „OP-S 45b“)",
+   "url": "https://www.opevneni.cz/",
+   "desc": "záznam ID 97"
+  }
+ ]
+}
