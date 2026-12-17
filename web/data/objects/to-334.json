@@ -1,0 +1,70 @@
+{
+ "id": "to-334",
+ "category": "to",
+ "engine": null,
+ "status": "docs",
+ "title": "R-H-S 79a — Tvrzový vchodový objekt",
+ "subtitle": "ŽSV X. Rokytnice v Orlických horách · Hanička",
+ "desc": "Tvrzový vchodový objekt R-H-S 79a v úseku ŽSV X. Rokytnice v Orlických horách, podúsek Hanička, stav „Postaven“. Záznam z E-databáze opevneni.cz (ID 334); 3D generátor se připravuje.",
+ "tags": [
+  "TO",
+  "IV",
+  "Hanička"
+ ],
+ "specs": [
+  {
+   "k": "Úsek",
+   "v": "ŽSV X. Rokytnice v Orlických horách"
+  },
+  {
+   "k": "Podúsek",
+   "v": "Hanička"
+  },
+  {
+   "k": "Typ",
+   "v": "Tvrzový vchodový objekt"
+  },
+  {
+   "k": "Odolnost",
+   "v": "IV"
+  },
+  {
+   "k": "Stav",
+   "v": "Postaven"
+  },
+  {
+   "k": "Tvrz",
+   "v": "Hanička"
+  },
+  {
+   "k": "GPS bod",
+   "v": "R79a"
+  },
+  {
+   "k": "Výkresy (opevneni.cz ID)",
+   "v": "8077, 11819, 11820, 11821, 11822, 11827"
+  }
+ ],
+ "links": [
+  {
+   "label": "opevneni.cz — E-databáze TO (vyhledat „R-H-S 79a“)",
+   "url": "https://www.opevneni.cz/",
+   "desc": "záznam ID 334"
+  },
+  {
+   "label": "Výkres: Pohledy",
+   "url": "https://www.opevneni.cz/asp/vykres.asp?id=8077",
+   "desc": "Zoomify viewer opevneni.cz, výkres ID 8077"
+  },
+  {
+   "label": "Výkres: Řez I-I",
+   "url": "https://www.opevneni.cz/asp/vykres.asp?id=11819",
+   "desc": "Zoomify viewer opevneni.cz, výkres ID 11819"
+  },
+  {
+   "label": "Výkres: Řez II-II",
+   "url": "https://www.opevneni.cz/asp/vykres.asp?id=11820",
+   "desc": "Zoomify viewer opevneni.cz, výkres ID 11820"
+  }
+ ]
+}

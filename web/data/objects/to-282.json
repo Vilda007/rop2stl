@@ -1,0 +1,70 @@
+{
+ "id": "to-282",
+ "category": "to",
+ "engine": null,
+ "status": "docs",
+ "title": "K-S 30 — Izolovaný pěchotní srub oboustranný",
+ "subtitle": "ŽSV III. Králíky · Mladkov",
+ "desc": "Izolovaný pěchotní srub oboustranný K-S 30 v úseku ŽSV III. Králíky, podúsek Mladkov, stav „Postaven“. Záznam z E-databáze opevneni.cz (ID 282); 3D generátor se připravuje.",
+ "tags": [
+  "TO",
+  "II",
+  "Mladkov"
+ ],
+ "specs": [
+  {
+   "k": "Úsek",
+   "v": "ŽSV III. Králíky"
+  },
+  {
+   "k": "Podúsek",
+   "v": "Mladkov"
+  },
+  {
+   "k": "Typ",
+   "v": "Izolovaný pěchotní srub oboustranný"
+  },
+  {
+   "k": "Odolnost",
+   "v": "II"
+  },
+  {
+   "k": "Stav",
+   "v": "Postaven"
+  },
+  {
+   "k": "Napojeno na",
+   "v": "KS 2321 / C"
+  },
+  {
+   "k": "GPS bod",
+   "v": "K30"
+  },
+  {
+   "k": "Výkresy (opevneni.cz ID)",
+   "v": "8906, 8907, 8908, 8909"
+  }
+ ],
+ "links": [
+  {
+   "label": "opevneni.cz — E-databáze TO (vyhledat „K-S 30“)",
+   "url": "https://www.opevneni.cz/",
+   "desc": "záznam ID 282"
+  },
+  {
+   "label": "Výkres: Dolní patro",
+   "url": "https://www.opevneni.cz/asp/vykres.asp?id=8906",
+   "desc": "Zoomify viewer opevneni.cz, výkres ID 8906"
+  },
+  {
+   "label": "Výkres: Horní patro",
+   "url": "https://www.opevneni.cz/asp/vykres.asp?id=8907",
+   "desc": "Zoomify viewer opevneni.cz, výkres ID 8907"
+  },
+  {
+   "label": "Výkres: Řez I-I",
+   "url": "https://www.opevneni.cz/asp/vykres.asp?id=8908",
+   "desc": "Zoomify viewer opevneni.cz, výkres ID 8908"
+  }
+ ]
+}

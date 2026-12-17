@@ -1,0 +1,47 @@
+{
+ "id": "to-162",
+ "category": "to",
+ "engine": null,
+ "status": "docs",
+ "title": "Do-S 14 — Izolovaný pěchotní srub oboustranný",
+ "subtitle": "ŽSV I. Staré Město pod Sněžníkem · Domašov",
+ "desc": "Izolovaný pěchotní srub oboustranný Do-S 14 v úseku ŽSV I. Staré Město pod Sněžníkem, podúsek Domašov, stav „Nezad n“. Záznam z E-databáze opevneni.cz (ID 162); 3D generátor se připravuje.",
+ "tags": [
+  "TO",
+  "2",
+  "Domašov"
+ ],
+ "specs": [
+  {
+   "k": "Úsek",
+   "v": "ŽSV I. Staré Město pod Sněžníkem"
+  },
+  {
+   "k": "Podúsek",
+   "v": "Domašov"
+  },
+  {
+   "k": "Typ",
+   "v": "Izolovaný pěchotní srub oboustranný"
+  },
+  {
+   "k": "Odolnost",
+   "v": "2"
+  },
+  {
+   "k": "Stav",
+   "v": "Nezad n"
+  },
+  {
+   "k": "GPS bod",
+   "v": "Do14"
+  }
+ ],
+ "links": [
+  {
+   "label": "opevneni.cz — E-databáze TO (vyhledat „Do-S 14“)",
+   "url": "https://www.opevneni.cz/",
+   "desc": "záznam ID 162"
+  }
+ ]
+}

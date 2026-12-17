@@ -1,0 +1,70 @@
+{
+ "id": "to-289",
+ "category": "to",
+ "engine": null,
+ "status": "docs",
+ "title": "K-S 37 — Izolovaný pěchotní srub oboustranný",
+ "subtitle": "ŽSV III. Králíky · Adam",
+ "desc": "Izolovaný pěchotní srub oboustranný K-S 37 v úseku ŽSV III. Králíky, podúsek Adam, stav „Postaven“. Záznam z E-databáze opevneni.cz (ID 289); 3D generátor se připravuje.",
+ "tags": [
+  "TO",
+  "II",
+  "Adam"
+ ],
+ "specs": [
+  {
+   "k": "Úsek",
+   "v": "ŽSV III. Králíky"
+  },
+  {
+   "k": "Podúsek",
+   "v": "Adam"
+  },
+  {
+   "k": "Typ",
+   "v": "Izolovaný pěchotní srub oboustranný"
+  },
+  {
+   "k": "Odolnost",
+   "v": "II"
+  },
+  {
+   "k": "Stav",
+   "v": "Postaven"
+  },
+  {
+   "k": "Napojeno na",
+   "v": "KK 2822 / B"
+  },
+  {
+   "k": "GPS bod",
+   "v": "K37"
+  },
+  {
+   "k": "Výkresy (opevneni.cz ID)",
+   "v": "9463, 9464, 9465, 9466"
+  }
+ ],
+ "links": [
+  {
+   "label": "opevneni.cz — E-databáze TO (vyhledat „K-S 37“)",
+   "url": "https://www.opevneni.cz/",
+   "desc": "záznam ID 289"
+  },
+  {
+   "label": "Výkres: Dolní patro",
+   "url": "https://www.opevneni.cz/asp/vykres.asp?id=9463",
+   "desc": "Zoomify viewer opevneni.cz, výkres ID 9463"
+  },
+  {
+   "label": "Výkres: Horní patro",
+   "url": "https://www.opevneni.cz/asp/vykres.asp?id=9464",
+   "desc": "Zoomify viewer opevneni.cz, výkres ID 9464"
+  },
+  {
+   "label": "Výkres: Pohled",
+   "url": "https://www.opevneni.cz/asp/vykres.asp?id=9465",
+   "desc": "Zoomify viewer opevneni.cz, výkres ID 9465"
+  }
+ ]
+}

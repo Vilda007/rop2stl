@@ -1,0 +1,70 @@
+{
+ "id": "to-462",
+ "category": "to",
+ "engine": null,
+ "status": "docs",
+ "title": "T-JH-S 11 — Tvrzová dělostřelecká otočná věž",
+ "subtitle": "ŽSV V. Náchod · Jírová hora",
+ "desc": "Tvrzová dělostřelecká otočná věž T-JH-S 11 v úseku ŽSV V. Náchod, podúsek Jírová hora, stav „Nezad n“. Záznam z E-databáze opevneni.cz (ID 462); 3D generátor se připravuje.",
+ "tags": [
+  "TO",
+  "IV",
+  "Jírová hora"
+ ],
+ "specs": [
+  {
+   "k": "Úsek",
+   "v": "ŽSV V. Náchod"
+  },
+  {
+   "k": "Podúsek",
+   "v": "Jírová hora"
+  },
+  {
+   "k": "Typ",
+   "v": "Tvrzová dělostřelecká otočná věž"
+  },
+  {
+   "k": "Odolnost",
+   "v": "IV"
+  },
+  {
+   "k": "Stav",
+   "v": "Nezad n"
+  },
+  {
+   "k": "Tvrz",
+   "v": "Jírová hora"
+  },
+  {
+   "k": "GPS bod",
+   "v": "T11"
+  },
+  {
+   "k": "Výkresy (opevneni.cz ID)",
+   "v": "8739, 8740, 8741, 8742"
+  }
+ ],
+ "links": [
+  {
+   "label": "opevneni.cz — E-databáze TO (vyhledat „T-JH-S 11“)",
+   "url": "https://www.opevneni.cz/",
+   "desc": "záznam ID 462"
+  },
+  {
+   "label": "Výkres: Řez I-I",
+   "url": "https://www.opevneni.cz/asp/vykres.asp?id=8739",
+   "desc": "Zoomify viewer opevneni.cz, výkres ID 8739"
+  },
+  {
+   "label": "Výkres: Řez II-II",
+   "url": "https://www.opevneni.cz/asp/vykres.asp?id=8740",
+   "desc": "Zoomify viewer opevneni.cz, výkres ID 8740"
+  },
+  {
+   "label": "Výkres: Dolní patro",
+   "url": "https://www.opevneni.cz/asp/vykres.asp?id=8741",
+   "desc": "Zoomify viewer opevneni.cz, výkres ID 8741"
+  }
+ ]
+}

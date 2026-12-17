@@ -1,0 +1,43 @@
+{
+ "id": "to-566",
+ "category": "to",
+ "engine": null,
+ "status": "docs",
+ "title": "T-S 102a — Izolovaný minometný srub",
+ "subtitle": "ŽSV VI. Trutnov · Albeřice",
+ "desc": "Izolovaný minometný srub T-S 102a v úseku ŽSV VI. Trutnov, podúsek Albeřice, stav „Nezad n“. Záznam z E-databáze opevneni.cz (ID 566); 3D generátor se připravuje.",
+ "tags": [
+  "TO",
+  "",
+  "Albeřice"
+ ],
+ "specs": [
+  {
+   "k": "Úsek",
+   "v": "ŽSV VI. Trutnov"
+  },
+  {
+   "k": "Podúsek",
+   "v": "Albeřice"
+  },
+  {
+   "k": "Typ",
+   "v": "Izolovaný minometný srub"
+  },
+  {
+   "k": "Stav",
+   "v": "Nezad n"
+  },
+  {
+   "k": "GPS bod",
+   "v": "T102a"
+  }
+ ],
+ "links": [
+  {
+   "label": "opevneni.cz — E-databáze TO (vyhledat „T-S 102a“)",
+   "url": "https://www.opevneni.cz/",
+   "desc": "záznam ID 566"
+  }
+ ]
+}

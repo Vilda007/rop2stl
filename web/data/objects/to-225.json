@@ -1,0 +1,61 @@
+{
+ "id": "to-225",
+ "category": "to",
+ "engine": null,
+ "status": "docs",
+ "title": "StM-S 24 — Izolovaný pěchotní srub oboustranný",
+ "subtitle": "ŽSV I. Staré Město pod Sněžníkem · Staré Město",
+ "desc": "Izolovaný pěchotní srub oboustranný StM-S 24 v úseku ŽSV I. Staré Město pod Sněžníkem, podúsek Staré Město, stav „Deska / V kop“. Záznam z E-databáze opevneni.cz (ID 225); 3D generátor se připravuje.",
+ "tags": [
+  "TO",
+  "II",
+  "Staré Město"
+ ],
+ "specs": [
+  {
+   "k": "Úsek",
+   "v": "ŽSV I. Staré Město pod Sněžníkem"
+  },
+  {
+   "k": "Podúsek",
+   "v": "Staré Město"
+  },
+  {
+   "k": "Typ",
+   "v": "Izolovaný pěchotní srub oboustranný"
+  },
+  {
+   "k": "Odolnost",
+   "v": "II"
+  },
+  {
+   "k": "Stav",
+   "v": "Deska / V kop"
+  },
+  {
+   "k": "GPS bod",
+   "v": "StM24"
+  },
+  {
+   "k": "Výkresy (opevneni.cz ID)",
+   "v": "10707, 10708"
+  }
+ ],
+ "links": [
+  {
+   "label": "opevneni.cz — E-databáze TO (vyhledat „StM-S 24“)",
+   "url": "https://www.opevneni.cz/",
+   "desc": "záznam ID 225"
+  },
+  {
+   "label": "Výkres: Dolní patro",
+   "url": "https://www.opevneni.cz/asp/vykres.asp?id=10707",
+   "desc": "Zoomify viewer opevneni.cz, výkres ID 10707"
+  },
+  {
+   "label": "Výkres: Horní patro",
+   "url": "https://www.opevneni.cz/asp/vykres.asp?id=10708",
+   "desc": "Zoomify viewer opevneni.cz, výkres ID 10708"
+  }
+ ]
+}

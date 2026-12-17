@@ -1,0 +1,70 @@
+{
+ "id": "to-457",
+ "category": "to",
+ "engine": null,
+ "status": "docs",
+ "title": "T-S 6 — Izolovaný pěchotní srub oboustranný",
+ "subtitle": "ŽSV V. Náchod · Zbečník",
+ "desc": "Izolovaný pěchotní srub oboustranný T-S 6 v úseku ŽSV V. Náchod, podúsek Zbečník, stav „Postaven“. Záznam z E-databáze opevneni.cz (ID 457); 3D generátor se připravuje.",
+ "tags": [
+  "TO",
+  "II",
+  "Zbečník"
+ ],
+ "specs": [
+  {
+   "k": "Úsek",
+   "v": "ŽSV V. Náchod"
+  },
+  {
+   "k": "Podúsek",
+   "v": "Zbečník"
+  },
+  {
+   "k": "Typ",
+   "v": "Izolovaný pěchotní srub oboustranný"
+  },
+  {
+   "k": "Odolnost",
+   "v": "II"
+  },
+  {
+   "k": "Stav",
+   "v": "Postaven"
+  },
+  {
+   "k": "Napojeno na",
+   "v": "KK 3822 / B"
+  },
+  {
+   "k": "GPS bod",
+   "v": "T6"
+  },
+  {
+   "k": "Výkresy (opevneni.cz ID)",
+   "v": "8000, 8001, 8724, 11703, 11704"
+  }
+ ],
+ "links": [
+  {
+   "label": "opevneni.cz — E-databáze TO (vyhledat „T-S 6“)",
+   "url": "https://www.opevneni.cz/",
+   "desc": "záznam ID 457"
+  },
+  {
+   "label": "Výkres: Dolní patro",
+   "url": "https://www.opevneni.cz/asp/vykres.asp?id=8000",
+   "desc": "Zoomify viewer opevneni.cz, výkres ID 8000"
+  },
+  {
+   "label": "Výkres: Horní patro",
+   "url": "https://www.opevneni.cz/asp/vykres.asp?id=8001",
+   "desc": "Zoomify viewer opevneni.cz, výkres ID 8001"
+  },
+  {
+   "label": "Výkres: Řez I-I, II-II, III-III",
+   "url": "https://www.opevneni.cz/asp/vykres.asp?id=8724",
+   "desc": "Zoomify viewer opevneni.cz, výkres ID 8724"
+  }
+ ]
+}

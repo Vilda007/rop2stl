@@ -1,0 +1,43 @@
+{
+ "id": "to-729",
+ "category": "to",
+ "engine": null,
+ "status": "docs",
+ "title": "B-SV 2 — Atypický objekt",
+ "subtitle": "ŽS 21 Bratislava · Bratislava",
+ "desc": "Atypický objekt B-SV 2 v úseku ŽS 21 Bratislava, podúsek Bratislava, stav „Postaven“. Záznam z E-databáze opevneni.cz (ID 729); 3D generátor se připravuje.",
+ "tags": [
+  "TO",
+  "",
+  "Bratislava"
+ ],
+ "specs": [
+  {
+   "k": "Úsek",
+   "v": "ŽS 21 Bratislava"
+  },
+  {
+   "k": "Podúsek",
+   "v": "Bratislava"
+  },
+  {
+   "k": "Typ",
+   "v": "Atypický objekt"
+  },
+  {
+   "k": "Stav",
+   "v": "Postaven"
+  },
+  {
+   "k": "GPS bod",
+   "v": "BV2"
+  }
+ ],
+ "links": [
+  {
+   "label": "opevneni.cz — E-databáze TO (vyhledat „B-SV 2“)",
+   "url": "https://www.opevneni.cz/",
+   "desc": "záznam ID 729"
+  }
+ ]
+}

@@ -1,0 +1,65 @@
+{
+ "id": "to-315",
+ "category": "to",
+ "engine": null,
+ "status": "docs",
+ "title": "R-S 61 — Izolovaný pěchotní srub oboustranný",
+ "subtitle": "ŽSV X. Rokytnice v Orlických horách · Zaječiny",
+ "desc": "Izolovaný pěchotní srub oboustranný R-S 61 v úseku ŽSV X. Rokytnice v Orlických horách, podúsek Zaječiny, stav „Postaven“. Záznam z E-databáze opevneni.cz (ID 315); 3D generátor se připravuje.",
+ "tags": [
+  "TO",
+  "2",
+  "Zaječiny"
+ ],
+ "specs": [
+  {
+   "k": "Úsek",
+   "v": "ŽSV X. Rokytnice v Orlických horách"
+  },
+  {
+   "k": "Podúsek",
+   "v": "Zaječiny"
+  },
+  {
+   "k": "Typ",
+   "v": "Izolovaný pěchotní srub oboustranný"
+  },
+  {
+   "k": "Odolnost",
+   "v": "2"
+  },
+  {
+   "k": "Stav",
+   "v": "Postaven"
+  },
+  {
+   "k": "Napojeno na",
+   "v": "KS 3921 / C"
+  },
+  {
+   "k": "GPS bod",
+   "v": "R61"
+  },
+  {
+   "k": "Výkresy (opevneni.cz ID)",
+   "v": "7660, 10557"
+  }
+ ],
+ "links": [
+  {
+   "label": "opevneni.cz — E-databáze TO (vyhledat „R-S 61“)",
+   "url": "https://www.opevneni.cz/",
+   "desc": "záznam ID 315"
+  },
+  {
+   "label": "Výkres: Řez I-I', II-II'",
+   "url": "https://www.opevneni.cz/asp/vykres.asp?id=7660",
+   "desc": "Zoomify viewer opevneni.cz, výkres ID 7660"
+  },
+  {
+   "label": "Výkres: Horní a dolní patro 11/10",
+   "url": "https://www.opevneni.cz/asp/vykres.asp?id=10557",
+   "desc": "Zoomify viewer opevneni.cz, výkres ID 10557"
+  }
+ ]
+}

@@ -1,0 +1,47 @@
+{
+ "id": "to-124",
+ "category": "to",
+ "engine": null,
+ "status": "docs",
+ "title": "OP-S 65 — Izolovaný pěchotní srub oboustranný",
+ "subtitle": "ŽSV IV. Opava · Horní Benešov",
+ "desc": "Izolovaný pěchotní srub oboustranný OP-S 65 v úseku ŽSV IV. Opava, podúsek Horní Benešov, stav „Nezad n“. Záznam z E-databáze opevneni.cz (ID 124); 3D generátor se připravuje.",
+ "tags": [
+  "TO",
+  "2",
+  "Horní Benešov"
+ ],
+ "specs": [
+  {
+   "k": "Úsek",
+   "v": "ŽSV IV. Opava"
+  },
+  {
+   "k": "Podúsek",
+   "v": "Horní Benešov"
+  },
+  {
+   "k": "Typ",
+   "v": "Izolovaný pěchotní srub oboustranný"
+  },
+  {
+   "k": "Odolnost",
+   "v": "2"
+  },
+  {
+   "k": "Stav",
+   "v": "Nezad n"
+  },
+  {
+   "k": "GPS bod",
+   "v": "OP65"
+  }
+ ],
+ "links": [
+  {
+   "label": "opevneni.cz — E-databáze TO (vyhledat „OP-S 65“)",
+   "url": "https://www.opevneni.cz/",
+   "desc": "záznam ID 124"
+  }
+ ]
+}

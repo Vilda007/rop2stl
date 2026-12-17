@@ -1,0 +1,61 @@
+{
+ "id": "to-227",
+ "category": "to",
+ "engine": null,
+ "status": "docs",
+ "title": "StM-S 22 — Izolovaný pěchotní srub pravostranný",
+ "subtitle": "ŽSV I. Staré Město pod Sněžníkem · Sušina",
+ "desc": "Izolovaný pěchotní srub pravostranný StM-S 22 v úseku ŽSV I. Staré Město pod Sněžníkem, podúsek Sušina, stav „Nezad n“. Záznam z E-databáze opevneni.cz (ID 227); 3D generátor se připravuje.",
+ "tags": [
+  "TO",
+  "2",
+  "Sušina"
+ ],
+ "specs": [
+  {
+   "k": "Úsek",
+   "v": "ŽSV I. Staré Město pod Sněžníkem"
+  },
+  {
+   "k": "Podúsek",
+   "v": "Sušina"
+  },
+  {
+   "k": "Typ",
+   "v": "Izolovaný pěchotní srub pravostranný"
+  },
+  {
+   "k": "Odolnost",
+   "v": "2"
+  },
+  {
+   "k": "Stav",
+   "v": "Nezad n"
+  },
+  {
+   "k": "GPS bod",
+   "v": "StM22"
+  },
+  {
+   "k": "Výkresy (opevneni.cz ID)",
+   "v": "10944, 10945"
+  }
+ ],
+ "links": [
+  {
+   "label": "opevneni.cz — E-databáze TO (vyhledat „StM-S 22“)",
+   "url": "https://www.opevneni.cz/",
+   "desc": "záznam ID 227"
+  },
+  {
+   "label": "Výkres: Dolní patro",
+   "url": "https://www.opevneni.cz/asp/vykres.asp?id=10944",
+   "desc": "Zoomify viewer opevneni.cz, výkres ID 10944"
+  },
+  {
+   "label": "Výkres: Horní patro",
+   "url": "https://www.opevneni.cz/asp/vykres.asp?id=10945",
+   "desc": "Zoomify viewer opevneni.cz, výkres ID 10945"
+  }
+ ]
+}

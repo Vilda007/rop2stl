@@ -1,0 +1,70 @@
+{
+ "id": "to-261",
+ "category": "to",
+ "engine": null,
+ "status": "docs",
+ "title": "K-Bg-S 12 — Tvrzová dělostřelecká otočná věž",
+ "subtitle": "ŽSV III. Králíky · Horka",
+ "desc": "Tvrzová dělostřelecká otočná věž K-Bg-S 12 v úseku ŽSV III. Králíky, podúsek Horka, stav „Postaven“. Záznam z E-databáze opevneni.cz (ID 261); 3D generátor se připravuje.",
+ "tags": [
+  "TO",
+  "IV",
+  "Horka"
+ ],
+ "specs": [
+  {
+   "k": "Úsek",
+   "v": "ŽSV III. Králíky"
+  },
+  {
+   "k": "Podúsek",
+   "v": "Horka"
+  },
+  {
+   "k": "Typ",
+   "v": "Tvrzová dělostřelecká otočná věž"
+  },
+  {
+   "k": "Odolnost",
+   "v": "IV"
+  },
+  {
+   "k": "Stav",
+   "v": "Postaven"
+  },
+  {
+   "k": "Tvrz",
+   "v": "Horka"
+  },
+  {
+   "k": "GPS bod",
+   "v": "K12"
+  },
+  {
+   "k": "Výkresy (opevneni.cz ID)",
+   "v": "8887, 8888, 8889, 8890"
+  }
+ ],
+ "links": [
+  {
+   "label": "opevneni.cz — E-databáze TO (vyhledat „K-Bg-S 12“)",
+   "url": "https://www.opevneni.cz/",
+   "desc": "záznam ID 261"
+  },
+  {
+   "label": "Výkres: Dolní patro",
+   "url": "https://www.opevneni.cz/asp/vykres.asp?id=8887",
+   "desc": "Zoomify viewer opevneni.cz, výkres ID 8887"
+  },
+  {
+   "label": "Výkres: Horní patro",
+   "url": "https://www.opevneni.cz/asp/vykres.asp?id=8888",
+   "desc": "Zoomify viewer opevneni.cz, výkres ID 8888"
+  },
+  {
+   "label": "Výkres: Řez I-I",
+   "url": "https://www.opevneni.cz/asp/vykres.asp?id=8889",
+   "desc": "Zoomify viewer opevneni.cz, výkres ID 8889"
+  }
+ ]
+}

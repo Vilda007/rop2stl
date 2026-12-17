@@ -1,0 +1,70 @@
+{
+ "id": "to-466",
+ "category": "to",
+ "engine": null,
+ "status": "docs",
+ "title": "T-JH-S 14a — Tvrzový vchodový objekt",
+ "subtitle": "ŽSV V. Náchod · Jírová hora",
+ "desc": "Tvrzový vchodový objekt T-JH-S 14a v úseku ŽSV V. Náchod, podúsek Jírová hora, stav „Nezad n“. Záznam z E-databáze opevneni.cz (ID 466); 3D generátor se připravuje.",
+ "tags": [
+  "TO",
+  "IV",
+  "Jírová hora"
+ ],
+ "specs": [
+  {
+   "k": "Úsek",
+   "v": "ŽSV V. Náchod"
+  },
+  {
+   "k": "Podúsek",
+   "v": "Jírová hora"
+  },
+  {
+   "k": "Typ",
+   "v": "Tvrzový vchodový objekt"
+  },
+  {
+   "k": "Odolnost",
+   "v": "IV"
+  },
+  {
+   "k": "Stav",
+   "v": "Nezad n"
+  },
+  {
+   "k": "Tvrz",
+   "v": "Jírová hora"
+  },
+  {
+   "k": "GPS bod",
+   "v": "T14a"
+  },
+  {
+   "k": "Výkresy (opevneni.cz ID)",
+   "v": "8746, 8747, 8748"
+  }
+ ],
+ "links": [
+  {
+   "label": "opevneni.cz — E-databáze TO (vyhledat „T-JH-S 14a“)",
+   "url": "https://www.opevneni.cz/",
+   "desc": "záznam ID 466"
+  },
+  {
+   "label": "Výkres: Dolní patro",
+   "url": "https://www.opevneni.cz/asp/vykres.asp?id=8746",
+   "desc": "Zoomify viewer opevneni.cz, výkres ID 8746"
+  },
+  {
+   "label": "Výkres: Horní patro, Řezy A-A, B-B, C-C, D-D",
+   "url": "https://www.opevneni.cz/asp/vykres.asp?id=8747",
+   "desc": "Zoomify viewer opevneni.cz, výkres ID 8747"
+  },
+  {
+   "label": "Výkres: Řez I-I",
+   "url": "https://www.opevneni.cz/asp/vykres.asp?id=8748",
+   "desc": "Zoomify viewer opevneni.cz, výkres ID 8748"
+  }
+ ]
+}

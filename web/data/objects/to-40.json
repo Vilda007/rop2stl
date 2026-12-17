@@ -1,0 +1,51 @@
+{
+ "id": "to-40",
+ "category": "to",
+ "engine": null,
+ "status": "docs",
+ "title": "MO-S 35 — Izolovaný pěchotní srub oboustranný",
+ "subtitle": "ŽSV II. Hlučín · Dolní Benešov",
+ "desc": "Izolovaný pěchotní srub oboustranný MO-S 35 v úseku ŽSV II. Hlučín, podúsek Dolní Benešov, stav „Nepostaven“. Záznam z E-databáze opevneni.cz (ID 40); 3D generátor se připravuje.",
+ "tags": [
+  "TO",
+  "II",
+  "Dolní Benešov"
+ ],
+ "specs": [
+  {
+   "k": "Úsek",
+   "v": "ŽSV II. Hlučín"
+  },
+  {
+   "k": "Podúsek",
+   "v": "Dolní Benešov"
+  },
+  {
+   "k": "Typ",
+   "v": "Izolovaný pěchotní srub oboustranný"
+  },
+  {
+   "k": "Odolnost",
+   "v": "II"
+  },
+  {
+   "k": "Stav",
+   "v": "Nepostaven"
+  },
+  {
+   "k": "Napojeno na",
+   "v": "KK 3022 / B"
+  },
+  {
+   "k": "GPS bod",
+   "v": "MO35"
+  }
+ ],
+ "links": [
+  {
+   "label": "opevneni.cz — E-databáze TO (vyhledat „MO-S 35“)",
+   "url": "https://www.opevneni.cz/",
+   "desc": "záznam ID 40"
+  }
+ ]
+}

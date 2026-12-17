@@ -1,0 +1,61 @@
+{
+ "id": "to-226",
+ "category": "to",
+ "engine": null,
+ "status": "docs",
+ "title": "StM-S 23 — Izolovaný pěchotní srub pravostranný",
+ "subtitle": "ŽSV I. Staré Město pod Sněžníkem · Staré Město",
+ "desc": "Izolovaný pěchotní srub pravostranný StM-S 23 v úseku ŽSV I. Staré Město pod Sněžníkem, podúsek Staré Město, stav „Deska / V kop“. Záznam z E-databáze opevneni.cz (ID 226); 3D generátor se připravuje.",
+ "tags": [
+  "TO",
+  "II",
+  "Staré Město"
+ ],
+ "specs": [
+  {
+   "k": "Úsek",
+   "v": "ŽSV I. Staré Město pod Sněžníkem"
+  },
+  {
+   "k": "Podúsek",
+   "v": "Staré Město"
+  },
+  {
+   "k": "Typ",
+   "v": "Izolovaný pěchotní srub pravostranný"
+  },
+  {
+   "k": "Odolnost",
+   "v": "II"
+  },
+  {
+   "k": "Stav",
+   "v": "Deska / V kop"
+  },
+  {
+   "k": "GPS bod",
+   "v": "StM23"
+  },
+  {
+   "k": "Výkresy (opevneni.cz ID)",
+   "v": "10946, 10947"
+  }
+ ],
+ "links": [
+  {
+   "label": "opevneni.cz — E-databáze TO (vyhledat „StM-S 23“)",
+   "url": "https://www.opevneni.cz/",
+   "desc": "záznam ID 226"
+  },
+  {
+   "label": "Výkres: Dolní patro + ventilace",
+   "url": "https://www.opevneni.cz/asp/vykres.asp?id=10946",
+   "desc": "Zoomify viewer opevneni.cz, výkres ID 10946"
+  },
+  {
+   "label": "Výkres: Horní patro + ventilace",
+   "url": "https://www.opevneni.cz/asp/vykres.asp?id=10947",
+   "desc": "Zoomify viewer opevneni.cz, výkres ID 10947"
+  }
+ ]
+}
