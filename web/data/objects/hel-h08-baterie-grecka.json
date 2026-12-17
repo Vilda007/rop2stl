@@ -1,0 +1,52 @@
+{
+ "id": "hel-h08-baterie-grecka",
+ "category": "bat-nadbrezne",
+ "engine": null,
+ "status": "docs",
+ "title": "Bateria „grecka“ (dvojka baterie „duńské“)",
+ "subtitle": "Polské meziválečné · 1931–1939 · dočasná baterie coastální (105 mm)",
+ "desc": "nepodstatné do 1939 (2 děla 105 mm); v číslování baterií starší literatury konfús (33/32) — nové analýzy: „duńska“ = XXXII, „grecka“ = patrně XXXIII [≈] 2 kanóny koupil PL 1928 (2 pro Řecko, 2 pro Dánii) na pokusy; stavba 1931, do service 1932 1939 střelby na plavby, po 13.9. přesun mezi Juratou a Helem (jako baterie duńská) [≈]",
+ "tags": [
+  "pl",
+  "2× 105 mm Schneider wz. 1930 (verze pro Řecko)",
+  "dočasná baterie coastální (105 mm)"
+ ],
+ "specs": [
+  {
+   "k": "Lokalita",
+   "v": "Półwysep Helski (Hel) — [≈ přesná poloha: blízko dvorce Helu]"
+  },
+  {
+   "k": "Období (stavba/vývoj)",
+   "v": "1931–1932; rozrěšení s baterii „duńskou“"
+  },
+  {
+   "k": "Výzbroj",
+   "v": "2× 105 mm Schneider wz. 1930 (verze pro Řecko)"
+  },
+  {
+   "k": "Poznamka",
+   "v": "stejné typové řešení jako „duńska“ (dzialobitně Ø 11 m, valy, 2 muniční bunkry) [≈ dle typu]"
+  },
+  {
+   "k": "Použití",
+   "v": "nepodstatné do 1939 (2 děla 105 mm); v číslování baterií starší literatury konfús (33/32) — nové analýzy: „duńska“ = XXXII, „grecka“ = patrně XXXIII [≈]"
+  },
+  {
+   "k": "Stav dnes",
+   "v": "nepotvrzeno detaily; [≈]"
+  }
+ ],
+ "links": [
+  {
+   "label": "Histmag (2026-08-21)",
+   "url": "https://histmag.org/Szwedzi-Dunczycy-i-Grecy-nad-Baltykiem-Rejon-Umocniony-Hel-29337",
+   "desc": "histmag.org"
+  },
+  {
+   "label": "PL Wikipedia — „Canet“ v kompanii (duńské, grecké a Canet — poznámka o vzniku kompanie 1931)",
+   "url": "https://pl.wikipedia.org/wiki/Bateria_artylerii_nr_32_(XXXII)",
+   "desc": "pl.wikipedia.org"
+  }
+ ]
+}

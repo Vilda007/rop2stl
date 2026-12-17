@@ -1,0 +1,61 @@
+{
+ "id": "hel-h01-baterie-laskowskiego",
+ "category": "bat-nadbrezne",
+ "engine": null,
+ "status": "docs",
+ "title": "31. (XXXI) bateria artylerii nadbrzeżnej im. Heliodora Laskowskiego („bateria cyplowa“)",
+ "subtitle": "Polské meziválečné · 1933–1939 · baterie nadbrzežná (střední kalibr), otevřená ŽB stanoviště",
+ "desc": "hlavní úder RU Hel — souboj s torpédoborci a pancéřovými loďmi: 3.9.1939 zásah masky torpédoborce „Leberecht Maass“; 25.9.1939 souboj s pancéřovými lodmi „Schleswig-Holstein“/„Schlesien“ (Němci 130×280 mm + 209×150 mm; baterie 200+: 2 zásahy pancéřovky, 2 mrtví); 27.9. zásah 280 mm pancéřové kazymaty 4 oddělená odkrytá ŽB dělobitní v lese, maskovaná síťmi; pod každým dělem muniční magazín (úroven pod děly) nástavba: děla dodána v 2 dávkách (6 + 9/1935) transportem ORP „Wilia“, po trati na saních, tajně — německá zpravodajská služba neznala počet ani umístění děl po válce (1950–1974) na stanovištích 4 sovětské 130 mm B-13 (viz hel|13bas); 2 původní Boforsy → Muzeum Wojska Polskiego…",
+ "tags": [
+  "pl",
+  "4× 152,4 mm Bofors (pol. vz. 30 / wz. 35; [≈] katal. odchylk",
+  "baterie nadbrzežná (střední kalibr), otevřená ŽB stanoviště"
+ ],
+ "specs": [
+  {
+   "k": "Lokalita",
+   "v": "cypel Półwyspu Helskiego (Hel), v lese ~1200 m od stanice PKP Hel; ~54°36′N, 18°49′E [≈]"
+  },
+  {
+   "k": "Období (stavba/vývoj)",
+   "v": "objednávka 20.12.1933 (Bofors, ~26 mies. dodání), stanoviště 1934–35, zkušební střelby 9/1935, jméno od 1.1.1937"
+  },
+  {
+   "k": "Výzbroj",
+   "v": "4× 152,4 mm Bofors (pol. vz. 30 / wz. 35; [≈] katal. odchylka) s pancéřovými štíty, 2× 75 mm Schneider wz. 1897 na námořních lafetách wz. 1916, 2× (po 9.9. +1× 40 mm Bofors) protiletadlové kulometné zbraně nkm wz. 30 2×13,2 mm, 4× ckm wz. 30, 4× rkm wz. 28"
+  },
+  {
+   "k": "Osádka/velitelství",
+   "v": "1939 mobilizační stav: 4 důstojníci + 230 poddůst. a námořníků; velitel kpt. mar. Zbigniew Przybyszewski"
+  },
+  {
+   "k": "Poloha dohled",
+   "v": "palba do celů na Baltyku i do zátoky Pucké (tréninkové střelby do Juraty)"
+  },
+  {
+   "k": "Použití",
+   "v": "hlavní úder RU Hel — souboj s torpédoborci a pancéřovými loďmi: 3.9.1939 zásah masky torpédoborce „Leberecht Maass“; 25.9.1939 souboj s pancéřovými lodmi „Schleswig-Holstein“/„Schlesien“ (Němci 130×280 mm + 209×150 mm; baterie 200+: 2 zásahy pancéřovky, 2 mrtví); 27.9. zásah 280 mm pancéřové kazymaty"
+  },
+  {
+   "k": "Stav dnes",
+   "v": "4 stanoviště zachována; stanoviště 4 restaurováno muzeem (2007); památková zóna cypla (1999)"
+  }
+ ],
+ "links": [
+  {
+   "label": "PL Wikipedia — 31 bateria (XXXI) im. Heliodora Laskowskiego",
+   "url": "https://pl.wikipedia.org/wiki/Bateria_artylerii_nr_31_(XXXI)_im._Heliodora_Laskowskiego",
+   "desc": "pl.wikipedia.org"
+  },
+  {
+   "label": "Muzeum Obrony Wybrzeża — stanowisko baterii Laskowskiego (autor © W. Szarski)",
+   "url": "https://mow.helmuzeum.pl/obiekty/stanowisko-baterii-laskowskiego-cypel-helski/",
+   "desc": "mow.helmuzeum.pl"
+  },
+  {
+   "label": "Histmag — Szwedzi, Duńczycy i Grecy nad Bałtykiem (J. Wróbel, 2026-08-21)",
+   "url": "https://histmag.org/Szwedzi-Dunczycy-i-Grecy-nad-Baltykiem-Rejon-Umocniony-Hel-29337",
+   "desc": "histmag.org"
+  }
+ ]
+}

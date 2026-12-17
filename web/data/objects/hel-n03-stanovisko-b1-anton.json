@@ -1,0 +1,47 @@
+{
+ "id": "hel-n03-stanovisko-b1-anton",
+ "category": "bunkry-stanoviska",
+ "engine": null,
+ "status": "docs",
+ "title": "Gun Emplacement B1 „ANTON“",
+ "subtitle": "Kriegsmarine · 1941 (Mus. Helu) · otevřené ŽB stanovisko (S 75/80) — stejné jako B2",
+ "desc": "od 2016 Muzeum Helu (odděl. MOW) — dnes (2017) provoz sapské jednotky, jejiž sklad vojáků u podpory sužavcí montovaču děla",
+ "tags": [
+  "de",
+  "1× 406 mm SK C/34",
+  "otevřené ŽB stanovisko (S 75/80) — stejné jako B2"
+ ],
+ "specs": [
+  {
+   "k": "Lokalita",
+   "v": "jih od B2 (za prvním uzavření vojenského terenem od Juraty)"
+  },
+  {
+   "k": "Období (stavba/vývoj)",
+   "v": "jako B2; 3. pozice (A=anton) dokončena 3.10.1941"
+  },
+  {
+   "k": "Výzbroj",
+   "v": "1× 406 mm SK C/34"
+  },
+  {
+   "k": "Stav",
+   "v": "stejné typu jako B2 (S 75/80, 2 podzemní úrovní)"
+  },
+  {
+   "k": "Použití",
+   "v": "od 2016 Muzeum Helu (odděl. MOW) — dnes (2017) provoz sapské jednotky, jejiž sklad vojáků u podpory sužavcí montovaču děla"
+  },
+  {
+   "k": "Stav dnes",
+   "v": "zachováno"
+  }
+ ],
+ "links": [
+  {
+   "label": "Helska Tawerna (W. Szarski)",
+   "url": "https://hela.com.pl/adolfy.html",
+   "desc": "hela.com.pl"
+  }
+ ]
+}
