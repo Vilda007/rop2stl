@@ -121,9 +121,9 @@
       <option value="">Všechny kategorie</option>
     </select>
     <select id="filter-model" aria-label="Filtrovat podle 3D modelu">
-      <option value="">S modelem i bez něj</option>
-      <option value="yes">S 3D modelem</option>
+      <option value="yes" selected>S 3D modelem</option>
       <option value="no">Bez 3D modelu</option>
+      <option value="">S modelem i bez něj</option>
     </select>
     <input type="search" id="filter-search" placeholder="Hledat typ, označení, popis (např. A-180, srub, Regelbau)…">
     <button type="button" id="btn-add-object" class="btn-amber">+ Přidat objekt</button>
@@ -133,8 +133,12 @@
     <span id="catalog-count">Načítám databázi…</span>
     <button type="button" id="btn-export-custom" style="font-size:.78rem;padding:4px 9px">⬇ Exportovat vlastní objekty (JSON)</button>
   </div>
-
   <div class="grid" id="catalog-grid"></div>
+  <div id="catalog-pager" style="margin-top:16px;display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap">
+    <button type="button" id="cat-prev" style="padding:6px 14px;cursor:pointer">← Předchozí</button>
+    <span id="cat-pageinfo" style="color:var(--text-dim)"></span>
+    <button type="button" id="cat-next" style="padding:6px 14px;cursor:pointer">Další →</button>
+  </div>
   <noscript>
     <ul>
       <li><a href="objekt.php?id=a-180">LO vz. 37 — typ A (A-120 až A-220, N/Z, rovný i lomený ll/lp)</a></li>
