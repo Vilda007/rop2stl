@@ -8,8 +8,8 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
 
-import { SCALE_PRESETS, DEFAULT_OPTIONS } from './geometry/lo37-a.js?v=202612132130';
-import { getEngine } from './engines/registry.js?v=202612160125';
+import { SCALE_PRESETS, DEFAULT_OPTIONS } from './geometry/lo37-a.js?v=202612162300';
+import { getEngine } from './engines/registry.js?v=202612170015';
 import { meshToBinarySTL, triggerDownload as rawTriggerDownload } from './mesh/stl-exporter.js?v=202612132130';
 import {
   isLegalizeScaleAllowed, LEGO_PALETTE, LEGO_PLATE_H,
@@ -72,6 +72,7 @@ function resolveStatModelCode(spec) {
   }
   if (spec.engine === 'lo37-atyp') {
     if (spec.atypType === 'A-dvoupatrovy') return 'LI27-A140Z';
+    if (spec.atypType === 'A-160X') return '5-1242-A160X';
     return String(spec.atypType || 'LO37-Atyp');
   }
   if (spec.engine === 'to-srub') return 'TO-Srub';
@@ -304,6 +305,10 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
           tags = isPao
             ? ['LO vz. 37', 'H-40/16/A-120 PAO', 'Šachta + poklop na pantech', 'Sušice–Kašperské Hory']
             : (Array.isArray(data.tags) && data.tags.length ? data.tags.slice() : ['LO vz. 37', 'H-40/16/A-120', 'Štola 80/180', 'Sušice–Kašperské Hory']);
+        } else if (spec.atypType === 'A-160X') {
+          subtitle = 'Konkrétní dvoupatrový atyp 5/1242/A-160 X (Vranov nad Dyjí) · zeslabená odolnost · vstup pod levou střílnou · sání ventilátoru na stropnici';
+          desc = 'Unikátní dvoupatrový objekt LO vz. 37 typ A-160 v zeslabeném provedení (X / Y) ze stavebního úseku 5 (Vranov nad Dyjí, pod státním zámkem v prudkém svahu, zaměření Ludvík & Špinar 1991). Nemá týlový vchod ani vchodovou střílnu — vstup vede zleva přímo pod levou hlavní střílnou do dolního patra (1,90 m) s komorou "K" a středovou schodišťovou šachtou (127×60 cm) s žebříkem do horního bojového patra (2,00 m, 2× střílna 160° pro lafetu 38, 2× R246, 2× jímka). Nasávání ventilátoru je vyvedeno atypicky přímo na stropnici.';
+          tags = ['LO vz. 37', '5/1242/A-160 X', 'Vranov nad Dyjí', '2 patra · 3 díly'];
         } else {
           subtitle = 'Atypická velitelská pozorovatelna LO · 3 široké pozorovací průzory (180°) · 2× periskop R246';
           desc = 'Pětiboký lehký objekt určený pro velitele úseku nebo dělostřeleckého pozorovatele v linii LO vz. 37. Místo kulometných střílen nese 3 široké stupňovité pozorovací průzory pokrývající 180° horizontu, dva stropní periskopy R246 a vnitřní mapový a pozorovací stolek.';
@@ -1460,7 +1465,7 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
         meshGroup.add(pancirObj);
       }
       if (parts.doorsGrille) {
-        if (parts.horniPatro) {
+        if (parts.horniPatro && !parts.doorsGrille.attachedToLower) {
           doorsGrilleObj = makeThreeGroup(parts.doorsGrille.submeshes, centerXY);
           meshGroup.add(doorsGrilleObj);
         } else {

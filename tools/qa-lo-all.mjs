@@ -83,7 +83,7 @@ for (const vz36Type of ['A', 'B', 'C']) {
 }
 
 // 5b. LO vz. 37 Atypy (14 configs, incl. H-40-A120 & H-40-A120-PAO)
-for (const [atypType, provs] of [['A-sikmy', ['N', 'Z']], ['A-dvoupatrovy', ['N', 'Z']], ['C-180', ['N']], ['K-pozorovatelna', ['N']], ['H-40-A120', ['N']], ['H-40-A120-PAO', ['N']]]) {
+for (const [atypType, provs] of [['A-sikmy', ['N', 'Z']], ['A-dvoupatrovy', ['N', 'Z']], ['A-160X', ['N']], ['C-180', ['N']], ['K-pozorovatelna', ['N']], ['H-40-A120', ['N']], ['H-40-A120-PAO', ['N']]]) {
   for (const provedeni of provs) {
     for (const mode of ['exterior', 'interior']) {
       testOne(`LO37-ATYP-${atypType}-${provedeni} ${mode}`, computeLO37AtypSpec({ atypType, provedeni, mode, details: fullDet, equipment: fullEq }), buildLO37AtypModel, [renderLO37AtypPlanSVG, renderLO37AtypSection1SVG, renderLO37AtypSection2SVG]);

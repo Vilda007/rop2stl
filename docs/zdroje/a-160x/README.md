@@ -10,6 +10,7 @@ Zdroje: ropiky.net karta https://www.ropiky.net/dbase_objekt.php?id=1075726535
 - `imgy/plany/1548010833.jpg` — dobový plán objektu (pln_images, autor **Ivo Vondrovský**, 20.1.2019).
 - `imgy/fotky/` — **47 fotografií plného rozlišení** (`dbf_images/<id>.jpg`, staženo 16.12.2026): Miloš Doležal ×14, Vladimír Sýkora ×14, Tomáš Svoboda ×9, Jiří Hrabák ×6, Libor Martinů ×3. Fotografie © jejich autoři (výjimka v LICENSE).
 - `imgy/fotokatalog.json` — strojový přehled fotokomentace (id, datum/výslílek, autor, soubor, zdrojový URL).
+- `imgy/vydech-kominku-stropnice.jpg` — fotografie vyústění komínku sání vzduchu nad stropnicí (nástavba ~25 cm nad stropnicí, nahoře zaslepená, otevřená do týla se svislou mříží).
 - Nákres re-poslán 16.12.2026 — obsahově totožný s uloženým (RMS ~2,6/255, WhatsApp re-encode); uložený soubor zůstává kanonický.
 
 ## Identifikace
@@ -46,8 +47,11 @@ levá/pravá: 111 / 271 (Špinar 7.12.2015) · 120 / 280 (Hanáček 18.12.2008, 
 - Přesné číselné rozměry z bitmapy NEVYČTENY — dle konvence A-140: žádné nové geometrie bez lepších podkladů
   (vektorové plány / ruční vyčtení).
 
-## TODO (následující krok po Vildině rozhodnutí)
-1) A-160X jako **nová A-family varianta** (jako A-120..A-220) — dle karty: zeslabená odolnost,
-   **jímky v obou střeleckých místnostech**, **bez vchodové střílny**, sání ventilátoru na stropnici.
-   Vyžaduje: ruční vyčtení rozměrů z nákresu/vektorového plánu nebo Vildovy lepší podklady.
-2) ~~Stáhnout plnou fotodokumentaci~~ — HOTOVO 16.12.2026 (`imgy/fotky/` 47 fotek + `imgy/plany/` dobový plán + `imgy/fotokatalog.json`).
+## TODO / Stav realizace (17. 12. 2026)
+- **HOTOVO** — stažena plná fotodokumentace 16. 12. 2026 (`imgy/fotky/` 47 fotek + `imgy/plany/` dobový plán + `imgy/fotokatalog.json`).
+- **HOTOVO** — stažen původní výkres zaměření `data/kst/LO-III-5-1242.pdf` (Ludvík & Špinar 1991 / Janoušek).
+- **HOTOVO** — implementován v `web/js/engines/lo37-atyp.js` (`atypType: 'A-160X'`), samostatná karta `web/data/objects/5-1242-a160x.json` a záznam v `web/data/catalog.json`:
+  - Zeslabené A-160 (7,15 × 3,20 × 4,79 m; čelo 0,50 m, boky 0,55 m, týl 0,40 m, strop 0,40 m).
+  - Pravý 3dílný rozstřel (`korpus` dolní patro 1,90 m + `horniPatro` vč. 19 cm mezipatrové desky a 2,00 m horního patra + `strecha` 0,40 m).
+  - Dolní patro: přímá kvádrová chodbička 65 cm od levého vstupu pod střílnou do šachty (127 × 65 cm u čelní zdi), otočná vstupní mříž + pancéřové dveře před šachtou s 15 cm prahem a překladem (`attachedToLower: true`), kramle na čelní zdi do 40 % výšky horního patra + kramle v dolním patře naproti vstupu.
+  - Horní patro: 2× střílna 160° pro lafetu 38, 2× R246, 2× jímka, 7členná osádka, oba zadní výdechy ventilace a lapače zplodin, široký dutý komínek sání vzduchu (103 × 20 cm) procházející svisle skrz stropnici do nástavby nad stropnicí (cca 25 cm vysoká, nahoře zaslepená, otevřená směrem do týla se svislou mříží).

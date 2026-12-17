@@ -746,23 +746,25 @@ export function buildGenericArticulatedDoors(spec, opts = {}) {
   const w238 = Math.max(0.42, (p238.leafW != null ? p238.leafW : (doorOuterW - 0.03)));
   const t238 = Math.max(0.052, barR * 2.4, pivotR * 2.15);
   const fW   = Math.max(0.048, barR * 2.6, pivotR * 2.05);
+  const railW = Math.min(fW, Math.max(0.042, barR * 1.65));
   const baseAng238 = p238.closedAngle != null ? p238.closedAngle : 0;
   const swingDir238 = p238.swingSign != null ? p238.swingSign : +1;
   const ang238 = baseAng238 + swingDir238 * grilleRad;
 
   emitDoorBox(p238.x, p238.y, z238, ang238, 0, t238, 0, fW, -t238 / 2, +t238 / 2, 0, h238);
-  emitDoorBox(p238.x, p238.y, z238, ang238, 0, t238, w238 - fW, w238, -t238 / 2, +t238 / 2, 0, h238);
-  emitDoorBox(p238.x, p238.y, z238, ang238, 0, t238, fW + 0.002, w238 - fW - 0.002, -t238 * 0.46, +t238 * 0.46, 0, fW);
-  emitDoorBox(p238.x, p238.y, z238, ang238, 0, t238, fW + 0.002, w238 - fW - 0.002, -t238 * 0.46, +t238 * 0.46, h238 - fW, h238);
-  for (const frac of [0.26, 0.52, 0.76]) {
+  emitDoorBox(p238.x, p238.y, z238, ang238, 0, t238, w238 - railW, w238, -t238 / 2, +t238 / 2, 0, h238);
+  emitDoorBox(p238.x, p238.y, z238, ang238, 0, t238, fW + 0.002, w238 - railW - 0.002, -t238 * 0.46, +t238 * 0.46, 0, railW);
+  emitDoorBox(p238.x, p238.y, z238, ang238, 0, t238, fW + 0.002, w238 - railW - 0.002, -t238 * 0.46, +t238 * 0.46, h238 - railW, h238);
+  for (const frac of [0.28, 0.54, 0.78]) {
     const zc = h238 * frac;
-    emitDoorBox(p238.x, p238.y, z238, ang238, 0, t238, fW + 0.002, w238 - fW - 0.002, -barR * 0.85, +barR * 0.85, zc - barR, zc + barR);
+    emitDoorBox(p238.x, p238.y, z238, ang238, 0, t238, fW + 0.002, w238 - railW - 0.002, -barR * 0.85, +barR * 0.85, zc - barR, zc + barR);
   }
-  for (let i = 1; i <= 4; i++) {
-    const xc = fW + ((w238 - 2 * fW) * i) / 5;
-    emitDoorBox(p238.x, p238.y, z238, ang238, 0, t238, xc - barR * 0.85, xc + barR * 0.85, -barR * 0.72, +barR * 0.72, fW + 0.002, h238 - fW - 0.002);
+  const nVertBars = Math.max(2, Math.min(4, Math.floor((w238 - fW - railW) / (barR * 5.0))));
+  for (let i = 1; i <= nVertBars; i++) {
+    const xc = fW + ((w238 - fW - railW) * i) / (nVertBars + 1);
+    emitDoorBox(p238.x, p238.y, z238, ang238, 0, t238, xc - barR * 0.85, xc + barR * 0.85, -barR * 0.72, +barR * 0.72, railW + 0.002, h238 - railW - 0.002);
   }
-  emitDoorBox(p238.x, p238.y, z238, ang238, 0, t238, w238 - fW - 0.06, w238 - fW - 0.002, -t238 * 0.44, +t238 * 0.44, h238 * 0.46, h238 * 0.58);
+  emitDoorBox(p238.x, p238.y, z238, ang238, 0, t238, w238 - railW - 0.05, w238 - railW - 0.002, -t238 * 0.44, +t238 * 0.44, h238 * 0.46, h238 * 0.58);
 
   // Asymmetric lift-and-drop pivot pins for R238 (short bottom pin, long roof-locked top pin!)
   assembled.addCylinder(p238.x, p238.y, pivotR, z238 - botPinLen, z238 + 0.018, 12);
