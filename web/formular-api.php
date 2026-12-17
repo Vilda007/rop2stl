@@ -1,0 +1,241 @@
+<?php
+// ŘOP2STL — formular-api.php · (c) projektní záznam, bez third-party
+// Příjem hlášení chyb (action=chyba) a návrhů nových objektů (action=navrh).
+// Bezpečnost: honeypot + timing + per-day token (salt mimo webroot-nazev .ht-*) +
+// rate-limit per IP + whitelisty + length caps; data jako NDJSON (oddělovač \x1F).
+// PHP 4.3.8-kompatibilní (array syntax, žádné elvis `?:`, žádné explode()[0], JSON ručně).
+
+header('Content-Type: application/json; charset=utf-8');
+header('X-Content-Type-Options: nosniff');
+header('Cache-Control: no-store');
+
+function fa_out($status, $msg, $n) {
+  $m = str_replace('\\', '\\\\', $msg);
+  $m = str_replace('"', '\\"', $m);
+  $m = str_replace(array("\r", "\n", "\t"), array(' ', ' ', ' '), $m);
+  $m = str_replace('</', '<\\/', $m);
+  if ($status === 'ok') {
+    echo '{"status":"ok","n":' . intval($n) . '}';
+  } else {
+    echo '{"status":"err","msg":"' . $m . '"}';
+  }
+  exit;
+}
+
+function fa_client_ip() {
+  if (isset($_SERVER['HTTP_X_REAL_IP'])) return $_SERVER['HTTP_X_REAL_IP'];
+  if (isset($_SERVER['HTTP_X_FORWARDED_FOR'])) {
+    $xff = $_SERVER['HTTP_X_FORWARDED_FOR'];
+    $p = strpos($xff, ',');
+    if ($p !== false) return trim(substr($xff, 0, $p));
+    return trim($xff);
+  }
+  return isset($_SERVER['REMOTE_ADDR']) ? $_SERVER['REMOTE_ADDR'] : 'unknown';
+}
+
+function fa_read_salt($dataDir) {
+  $f = $dataDir . '/.ht-form-salt';
+  if (is_file($f)) {
+    $s = trim(@file_get_contents($f));
+    if (strlen($s) >= 20) return $s;
+  }
+  $s = substr(md5(uniqid(mt_rand())), 0, 32);
+  $fp = @fopen($f, 'w');
+  if (!$fp) fa_out('err', 'server: nepodařilo se uložit salt', 0);
+  fwrite($fp, $s);
+  fclose($fp);
+  @chmod($f, 0644);
+  return $s;
+}
+
+function fa_text($name, $minLen, $maxLen, $lettersMin) {
+  if (!isset($_POST[$name])) return false;
+  $t = $_POST[$name];
+  $t = preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/', ' ', $t);
+  $t = str_replace(chr(31), ' ', $t);
+  $t = trim($t);
+  if (strlen($t) < $minLen) return false;
+  if (strlen($t) > $maxLen) $t = substr($t, 0, $maxLen);
+  $letters = preg_match_all('/[a-z0-9ěščřžýáíéúůťďňó]/i', $t);
+  if ($letters < $lettersMin) return false;
+  return $t;
+}
+
+function fa_line_append($path, $line) {
+  $fp = @fopen($path, 'a');
+  if (!$fp) return false;
+  if (!flock($fp, LOCK_EX)) { fclose($fp); return false; }
+  fwrite($fp, $line . "\n");
+  fflush($fp);
+  flock($fp, LOCK_UN);
+  fclose($fp);
+  return true;
+}
+
+function fa_count_lines($path) {
+  if (!is_file($path)) return 0;
+  $n = 0;
+  $fh = @fopen($path, 'r');
+  if (!$fh) return 0;
+  while (!feof($fh)) { $l = fgets($fh); if ($l !== false && trim($l) !== '') $n++; }
+  fclose($fh);
+  return $n;
+}
+
+function fa_rl_check($dataDir, $ipHash, $action) {
+  $f = $dataDir . '/.ht-form-rl';
+  $now = time();
+  $lines = array();
+  if (is_file($f)) {
+    foreach (file($f) as $l) {
+      $l = trim($l);
+      if ($l === '') continue;
+      $parts = explode(' ', $l);
+      if (count($parts) != 3) continue;
+      if (intval($parts[1]) < $now - 86400) continue;
+      $lines[] = $l;
+    }
+  }
+  $perIp = 0; $global = 0;
+  $capIp = ($action === 'chyba') ? 4 : 3;
+  foreach ($lines as $l) {
+    $global++;
+    $b = explode(' ', $l);
+    if (count($b) == 3 && $b[0] === $ipHash && ($b[2] === 'chyba' || $b[2] === 'navrh')) {
+      if ($b[2] === $action) $perIp++;
+    }
+  }
+  if ($perIp >= $capIp) { fa_out('err', 'příliš mnoho hlášení z téže sítě — zkus to zítra', 0); }
+  if ($global >= 300) { fa_out('err', 'server zatížen — zkus to později', 0); }
+  $lines[] = $ipHash . ' ' . $now . ' ' . $action;
+  if (count($lines) > 400) { $lines = array_slice($lines, -400); }
+  $fp = @fopen($f, 'w');
+  if ($fp) { fwrite($fp, implode("\n", $lines) . "\n"); fclose($fp); }
+}
+
+// ---------- MAIN ----------
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') { fa_out('err', 'pouze POST', 0); }
+$root = dirname(__FILE__);
+$dataDir = $root . '/data';
+
+$action = isset($_POST['action']) ? $_POST['action'] : '';
+if ($action !== 'chyba' && $action !== 'navrh') { fa_out('err', 'neznámá akce', 0); }
+
+$salt = fa_read_salt($dataDir);
+$ip = fa_client_ip();
+$ipHash = substr(md5($salt . '|' . $ip), 0, 10);
+
+// honeypot + timing (tiché odmítnutí — botům vracíme "ok", neukládáme nic)
+if (isset($_POST['web']) && $_POST['web'] !== '') { fa_out('ok', '', 0); }
+if (!isset($_POST['ts0']) || !preg_match('/^\d{1,12}$/', $_POST['ts0'])) { fa_out('err', 'chybí kontrolní pole', 0); }
+$delta = time() - intval($_POST['ts0']);
+if ($delta < 4 || $delta > 86400) { fa_out('err', 'formulář je starý nebo byl odeslán příliš rychle — načti stránku znovu', 0); }
+
+$cid = isset($_POST['cid']) ? preg_replace('/[^a-z0-9_-]/', '', $_POST['cid']) : '';
+
+// token: substr(md5(salt|action|cid|Ymd),0,12) — kontrola proti naivním botům
+$tok = isset($_POST['token']) ? preg_replace('/[^a-z0-9]/', '', $_POST['token']) : '';
+if ($tok !== substr(md5($salt . '|' . $action . '|' . $cid . '|' . date('Ymd')), 0, 12)) {
+  fa_out('err', 'neplatný kontrolní token — načti stránku znovu', 0);
+}
+
+fa_rl_check($dataDir, $ipHash, $action);
+
+if ($action === 'chyba') {
+  if (!preg_match('/^(a-|lo37|lo-vz|to-|h-40|5-|hel-)[a-z0-9_-]{1,60}$/', $cid)) { fa_out('err', 'neznámé ID objektu', 0); }
+  $objFile = $dataDir . '/objects/' . $cid . '.json';
+  $raw = '';
+  if (is_file($objFile)) $raw = @file_get_contents($objFile);
+  if (!$raw) { fa_out('err', 'neznámé ID objektu', 0); }
+  $hasEngine = preg_match('/"engine"\s*:\s*"[a-z0-9-]+"/', $raw);
+  if (!$hasEngine) { fa_out('err', 'hlášení chyb je jen pro objekty s 3D modelem', 0); }
+  $typ = '';
+  if (isset($_POST['typ'])) $typ = substr(preg_replace('/[^a-z-]/', '', $_POST['typ']), 0, 20);
+  $co = fa_text('co', 15, 3000, 15);
+  if ($co === false) { fa_out('err', 'popis „co je špatně" je povinný (alespoň 15 znaků)', 0); }
+  $jak = fa_text('jak', 5, 3000, 8);
+  if ($jak === false) { fa_out('err', 'popis „jak to má být správně" je povinný (alespoň 8 písmen)', 0); }
+  $kontakt = '';
+  if (isset($_POST['kontakt'])) $kontakt = substr(trim(preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/', ' ', $_POST['kontakt'])), 0, 120);
+  $file = $dataDir . '/.ht-chyby.ndjson';
+  $n = fa_count_lines($file) + 1;
+  $row = implode(chr(31), array(
+    strval($n),
+    date('Y-m-d H:i') . ' (' . date('T') . ')',
+    $ipHash,
+    $cid,
+    $typ,
+    $co,
+    $jak,
+    $kontakt,
+    'čeká'
+  ));
+  if (!fa_line_append($file, $row)) { fa_out('err', 'server: zápis se nepovedl', 0); }
+  fa_out('ok', '', $n);
+  exit;
+}
+
+// action === 'navrh'
+$fTitle = fa_text('title', 3, 160, 8);
+if ($fTitle === false) { fa_out('err', 'název objektu je povinný (3–160 znaků)', 0); }
+$fSub = '';
+if (isset($_POST['subtitle'])) $fSub = substr(trim(preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/', ' ', $_POST['subtitle'])), 0, 160);
+$fDesc = fa_text('desc', 10, 2500, 25);
+if ($fDesc === false) { fa_out('err', 'popis objektu je povinný (alespoň 25 písmen)', 0); }
+$fRegion = '';
+if (isset($_POST['region'])) $fRegion = substr(preg_replace('/[^a-z0-9-]/', '', $_POST['region']), 0, 32);
+$regOK = array('cs-1935-1938' => 1, 'cs-povalecne' => 1, 'zahranicni' => 1, 'pl-hel' => 1);
+if (!isset($regOK[$fRegion])) { fa_out('err', 'neznámá oblast', 0); }
+$fCat = '';
+if (isset($_POST['category'])) $fCat = substr(preg_replace('/[^a-z0-9-]/', '', $_POST['category']), 0, 32);
+$catOK = array('lo-vz-37' => 1, 'lo-vz-36' => 1, 'to' => 1, 'atypy' => 1, 'jine' => 1, 'bat-nadbrezne' => 1, 'bunkry-stanoviska' => 1, 'podpurne-infra' => 1, 'moderni-systemy' => 1);
+if (!isset($catOK[$fCat])) { fa_out('err', 'neznámá kategorie', 0); }
+$fDims = '';
+if (isset($_POST['dims'])) $fDims = substr(trim(preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/', ' ', $_POST['dims'])), 0, 80);
+$fLinks = array();
+if (isset($_POST['links'])) {
+  $rawLinks = preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/', ' ', $_POST['links']);
+  $linesL = preg_split('/[\r\n]+/', $rawLinks);
+  foreach ($linesL as $l) {
+    $l = trim($l);
+    if ($l === '') continue;
+    if (count($fLinks) >= 3) break;
+    $u = '';
+    $lbl = $l;
+    $pipe = strpos($l, '|');
+    if ($pipe !== false) {
+      $lbl = trim(substr($l, 0, $pipe));
+      $u = trim(substr($l, $pipe + 1));
+    } else {
+      $pos = strpos($l, 'http');
+      if ($pos !== false) { $lbl = trim(substr($l, 0, $pos)); $u = trim(substr($l, $pos)); }
+      else { $u = $l; }
+    }
+    if (strlen($u) > 300) $u = '';
+    if (!preg_match('#^https?://[^\s"\'<>]{1,280}$#i', $u)) continue;
+    if (strlen($lbl) > 80) $lbl = substr($lbl, 0, 80);
+    if ($lbl === '') $lbl = $u;
+    $fLinks[] = $lbl . ' — ' . $u;
+  }
+  $fLinks = implode(' • ', $fLinks);
+} else {
+  $fLinks = '';
+}
+$file = $dataDir . '/.ht-navrhy.ndjson';
+$n = fa_count_lines($file) + 1;
+$row = implode(chr(31), array(
+  strval($n),
+  date('Y-m-d H:i') . ' (' . date('T') . ')',
+  $ipHash,
+  $fTitle,
+  $fSub,
+  $fDesc,
+  $fRegion,
+  $fCat,
+  $fDims,
+  $fLinks,
+  'čeká'
+));
+if (!fa_line_append($file, $row)) { fa_out('err', 'server: zápis se nepovedl', 0); }
+fa_out('ok', '', $n);
+exit;

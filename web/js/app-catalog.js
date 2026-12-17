@@ -34,6 +34,7 @@ export async function initCatalog() {
 
   const regionSel = document.getElementById('filter-region');
   const catSel    = document.getElementById('filter-category');
+  const modelSel  = document.getElementById('filter-model');
   const searchInp = document.getElementById('filter-search');
   const gridEl    = document.getElementById('catalog-grid');
   const countEl   = document.getElementById('catalog-count');
@@ -62,11 +63,14 @@ export async function initCatalog() {
   function render() {
     const reg = regionSel.value;
     const cat = catSel.value;
+    const mdl = modelSel ? modelSel.value : '';
     const q   = searchInp.value.trim().toLowerCase();
 
     const items = allObjects().filter(o => {
       if (reg && o.region !== reg) return false;
       if (cat && o.category !== cat) return false;
+      if (mdl === 'yes' && !o.engine) return false;
+      if (mdl === 'no' && o.engine) return false;
       if (q) {
         const hay = `${o.title} ${o.subtitle} ${o.desc} ${(o.meta || []).join(' ')}`.toLowerCase();
         if (!hay.includes(q)) return false;
@@ -105,7 +109,49 @@ export async function initCatalog() {
 
   regionSel.addEventListener('change', render);
   catSel.addEventListener('change', render);
+  if (modelSel) modelSel.addEventListener('change', render);
   searchInp.addEventListener('input', render);
+
+  // --- "Odeslat návrh ke schválení" (serverový formulář — hlídání spamu/injektáže na serveru) ---
+  const navrhBtn = document.getElementById('btn-send-navrh');
+  const navrhRes = document.getElementById('navrh-result');
+  if (navrhBtn && form && navrhRes) {
+    navrhBtn.addEventListener('click', async () => {
+      navrhBtn.disabled = true;
+      navrhRes.textContent = '… odesílám návrh';
+      try {
+        const fd = new FormData(form);
+        const body = new URLSearchParams();
+        body.append('action', 'navrh');
+        body.append('ts0', String(fd.get('navrh-ts0') || ''));
+        body.append('token', String(fd.get('navrh-token') || ''));
+        body.append('web', String(fd.get('web') || ''));
+        body.append('cid', 'navrh');
+        body.append('title', String(fd.get('title') || ''));
+        body.append('subtitle', String(fd.get('subtitle') || ''));
+        body.append('desc', String(fd.get('desc') || ''));
+        body.append('region', String(fd.get('region') || 'zahranicni'));
+        body.append('category', String(fd.get('category') || 'jine'));
+        body.append('dims', String(fd.get('dims') || ''));
+        body.append('links', String(fd.get('links') || ''));
+        const res = await fetch('formular-api.php', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=utf-8' },
+          body: body.toString(),
+        });
+        const data = await res.json();
+        if (data && data.status === 'ok') {
+          navrhRes.textContent = '✅ Návrh odeslán — číslo #' + data.n + '. Přehled i stav: /navrhy.php';
+        } else {
+          navrhRes.textContent = '⚠️ ' + ((data && data.msg) || 'Odeslání se nepovedlo.');
+        }
+      } catch (e) {
+        navrhRes.textContent = '⚠️ Síťová chyba — zkus to prosím později.';
+      } finally {
+        navrhBtn.disabled = false;
+      }
+    });
+  }
 
   // --- Add Custom Object modal (supports adding objects from ANY fortification region/era) ---
   const openBtn  = document.getElementById('btn-add-object');
