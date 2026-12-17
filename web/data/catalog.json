@@ -208,6 +208,17 @@
    "desc": "Poválečná úprava PAO objektu H-40/16/A-120: štola 80/180 cm zakončená svislou výstupní šachtou 80×80 cm s betonovým osazením a samostatným vodorovným ocelovým poklopem otevíratelným na 2 pantech."
   },
   {
+   "id": "5-1242-a160x",
+   "region": "cs-1935-1938",
+   "category": "atypy",
+   "status": "ready",
+   "engine": "lo37-atyp",
+   "dataFile": "data/objects/5-1242-a160x.json",
+   "badge": "5/1242/A-160 X",
+   "title": "5/1242/A-160 X — dvoupatrový atyp se vstupem pod střílnou (Vranov)",
+   "desc": "Dvoupatrový objekt A-160 v zeslabené odolnosti (X / Y) ze Vranova nad Dyjí: bez týlového vchodu a bez vchodové střílny, se vstupem zleva pod levou střílnou, komorou K, středovou šachtou (127×60 cm) a sáním ventilátoru na stropnici. Rozstřel na 3 díly."
+  },
+  {
    "id": "lo-vz-36",
    "region": "cs-1935-1938",
    "category": "lo-vz-36",

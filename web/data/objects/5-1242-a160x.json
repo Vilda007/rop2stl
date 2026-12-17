@@ -1,0 +1,69 @@
+{
+ "id": "5-1242-a160x",
+ "region": "cs-1935-1938",
+ "category": "atypy",
+ "engine": "lo37-atyp",
+ "status": "ready",
+ "title": "5/1242/A-160 X — dvoupatrový řopík se vstupem pod střílnou (Vranov nad Dyjí)",
+ "subtitle": "Dvoupatrová pevnůstka v zeslabené odolnosti (X / Y) · A-160 (160°) · vstup zleva pod levou střílnou · komora K · sání ventilátoru na stropnici",
+ "tags": [
+  "atyp",
+  "LO vz. 37",
+  "A-160 X",
+  "Vranov nad Dyjí",
+  "2 patra",
+  "3 díly"
+ ],
+ "badge": "5/1242/A-160 X",
+ "desc": "Unikátní dvoupatrový atypický objekt LO vz. 37 typ A-160 v zeslabeném provedení (odolnost X / Y) ze stavebního úseku 5 (Vranov nad Dyjí, v prudkém svahu pod vranovským zámkem). Nemá týlový vchod ani vchodovou střílnu — vstup vede zleva přímo pod levou hlavní střílnou do dolního patra (1,90 m) s komorou \"K\" a středovou schodišťovou šachtou (127 × 60 cm) s žebříkem do horního bojového patra (2,00 m, 2× střílna 160° pro lafetu 38, 2× R246, 2× jímka). Nasávání ventilátoru je vyvedeno atypicky na stropnici.",
+ "specs": [
+  {
+   "k": "Objekt",
+   "v": "5/1242/A-160 X (III. sbor, úsek 5 Vranov nad Dyjí, ŘOP č. 1242, něm. C 83)"
+  },
+  {
+   "k": "Typ / odolnost",
+   "v": "LO vz. 37 · A-160 (160°) · zeslabené provedení X / Y (čelo 50 cm, boky 55 cm, týl 40 cm, strop 40 cm)"
+  },
+  {
+   "k": "Rozměry",
+   "v": "čelo přes uši 7,15 m · hloubka 3,20 m · výška 4,79 m (dolní patro 1,90 m + deska 19 cm + horní patro 2,00 m + strop 40 cm)"
+  },
+  {
+   "k": "Vstup & šachta",
+   "v": "vstup zleva pod levou střílnou do dolního patra + komora \"K\" + středová šachta 127 × 60 cm s žebříkem (bez vchodové střílny)"
+  },
+  {
+   "k": "Rozstřel (3 díly)",
+   "v": "1. dolní patro · 2. horní bojové patro vč. mezipatrové desky 19 cm · 3. stropnice 40 cm s 2× R246 a sáním ventilátoru"
+  }
+ ],
+ "variants": [
+  {
+   "code": "5/1242/A-160 X",
+   "wN": "7,15 × 3,20 × 4,79 m",
+   "note": "Zeslabená dvoupatrová A-160 se vstupem pod levou střílnou, komorou K a sáním na stropnici",
+   "active": true
+  }
+ ],
+ "provenance": "Zaměření objektu III/5/1242 (Ludvík & Špinar 1991 / Janoušek, data/kst/LO-III-5-1242.pdf) a evidenční karta ropiky.net id=1075726535.",
+ "links": [
+  {
+   "label": "Ropiky.net — Karta objektu 5/1242/A-160X",
+   "url": "https://www.ropiky.net/dbase_objekt.php?id=1075726535",
+   "desc": "Evidenční list, azimuty a fotodokumentace objektu 5/1242"
+  }
+ ],
+ "defaults": {
+  "atypType": "A-160X",
+  "provedeni": "N"
+ },
+ "hideSwitchers": [
+  "provedeni"
+ ],
+ "allowedSwitcherValues": {
+  "atypType": [
+   "A-160X"
+  ]
+ }
+}
