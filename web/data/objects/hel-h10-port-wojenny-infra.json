@@ -1,0 +1,47 @@
+{
+ "id": "hel-h10-port-wojenny-infra",
+ "category": "podpurne-infra",
+ "engine": null,
+ "status": "docs",
+ "title": "Port Wojenny Hel + infrastruktura RU (elektrovna, skladu)",
+ "subtitle": "Polské meziválečné · 1931–1939 (RU Hel) · vojenský přístav + podzemní infrastrukt",
+ "desc": "hlavní báze PMW (od 1929/31); 1939–45 kriegsmarine; po válce rozšířeno; 1950-2000 vojenský přístav PL podzemní elektrovna (~1,5 km N od přístavu) lesní muniční/minové/torpedové skladu podzemní nádrže paliva + trub do břehu trať k přístavu (boknice od stanice Hel)",
+ "tags": [
+  "pl",
+  "—",
+  "vojenský přístav + podzemní infrastrukt"
+ ],
+ "specs": [
+  {
+   "k": "Lokalita",
+   "v": "Hel — přístav (západní mole osi „Helský Hak“), elektrovně ~1,5 km severně, skladu/útočiště v lese, podzemní nádrže paliva"
+  },
+  {
+   "k": "Období (stavba/vývoj)",
+   "v": "stavba 1931–39, KONSORTIUM polsko-francouzské (proj. W. Szawernovsky), přístav 400×300 m, molo 45 m"
+  },
+  {
+   "k": "Výzbroj",
+   "v": "—"
+  },
+  {
+   "k": "Bassein",
+   "v": "400 × 300 m, molo šířka 45 m"
+  },
+  {
+   "k": "Použití",
+   "v": "hlavní báze PMW (od 1929/31); 1939–45 kriegsmarine; po válce rozšířeno; 1950-2000 vojenský přístav PL"
+  },
+  {
+   "k": "Stav dnes",
+   "v": "částečně zachováno (elektrovna, skladu)"
+  }
+ ],
+ "links": [
+  {
+   "label": "PL Wikipedia — Rejon Umocniony Hel",
+   "url": "https://pl.wikipedia.org/wiki/Rejon_Umocniony_Hel",
+   "desc": "pl.wikipedia.org"
+  }
+ ]
+}

@@ -1,0 +1,55 @@
+{
+ "id": "hel-h05-schron-sep",
+ "category": "bunkry-stanoviska",
+ "engine": null,
+ "status": "docs",
+ "title": "Ośrodek Oporu Jastarnia — těžký schron „Sęp“ (u moře)",
+ "subtitle": "Polské meziválečné · 1939 (RU Hel — Ośrodek Jastarnia) · těžký bojový bunkr (seaside)",
+ "desc": "1939 obrana; 1940–45 pozorovatelna Kriegsmarine (obrana protidesantní poloostrov); 1945 německá obrona do 10.5.1945 prostory D/E1/E2 (ckm + kopule ckm + kopule PZW), M — skladiště minometu/plachovnice; „odkryté stanovisko operativně-bojová“ v hnízdě chybně montované kopuli",
+ "tags": [
+  "pl",
+  "1× ckm v tradiční střílně (nakloněné, s přítiskem „přítlice“",
+  "těžký bojový bunkr (seaside)"
+ ],
+ "specs": [
+  {
+   "k": "Lokalita",
+   "v": "na piasčité vydmě ~50 m od „Saragossy“, přibližně u moře (strana otevřené moře)"
+  },
+  {
+   "k": "Období (stavba/vývoj)",
+   "v": "jako ostatní (15.5.1939; 1.9.1939 boj ready, kopule PZW nebyla; 1940–45 Kriegsmarine jako pozorovatelna)"
+  },
+  {
+   "k": "Výzbroj",
+   "v": "1× ckm v tradiční střílně (nakloněné, s přítiskem „přítlice“), 1× ckm v kopuli okružní (180 mm), 1× rkm obrany vstupu, 81 mm minomet v vlastní komoře předsíni, reflektor, 2× ruční granátomet; projektová 37 mm PZW cupola (od pláže) — nebyla dodána, prostor pod ní nebyl i strop zakryt (Ø 1,62 m, dvě protilietadlové pásy v stropě)"
+  },
+  {
+   "k": "Czołowa",
+   "v": "2,70 m"
+  },
+  {
+   "k": "U ostatnych kopuli",
+   "v": "3,10–3,30 m"
+  },
+  {
+   "k": "Strop",
+   "v": "1,50 m (u kopule 1,75 m, zadní 1,40 m)"
+  },
+  {
+   "k": "Použití",
+   "v": "1939 obrana; 1940–45 pozorovatelna Kriegsmarine (obrana protidesantní poloostrov); 1945 německá obrona do 10.5.1945"
+  },
+  {
+   "k": "Stav dnes",
+   "v": "zachováno"
+  }
+ ],
+ "links": [
+  {
+   "label": "gkazelot.pl — Ośrodek Oporu Jastarnia",
+   "url": "https://gkazelot.pl/index.php/ii-wojna-swiatowa/rejon-umocniony-hel/osrodek-oporu-jastarnia",
+   "desc": "gkazelot.pl"
+  }
+ ]
+}

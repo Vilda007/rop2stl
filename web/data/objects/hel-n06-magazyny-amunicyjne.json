@@ -1,0 +1,38 @@
+{
+ "id": "hel-n06-magazyny-amunicyjne",
+ "category": "podpurne-infra",
+ "engine": null,
+ "status": "docs",
+ "title": "2 oddělené muniční skladu baterie „Schleswig-Holstein“",
+ "subtitle": "Kriegsmarine · 1941 (Muz. koleje) · muniční sklad (po 1 na pár pozic), spojeno s stanoviskami úzkokolejkou",
+ "desc": "sklad mušle a nábožnic 406 mm + úzkokolejky trať od stanovisek",
+ "tags": [
+  "de",
+  "muniční sklad (po 1 na pár pozic), spojeno s stanoviskami úz"
+ ],
+ "specs": [
+  {
+   "k": "Lokalita",
+   "v": "lesný teren Helu (mezi stanoviskami a vezí)"
+  },
+  {
+   "k": "Období (stavba/vývoj)",
+   "v": "1940–41; od 2013 Muzeum Kolei Helskich (odděl. MOW)"
+  },
+  {
+   "k": "Použití",
+   "v": "sklad mušle a nábožnic 406 mm + úzkokolejky trať od stanovisek"
+  },
+  {
+   "k": "Stav dnes",
+   "v": "zachováno"
+  }
+ ],
+ "links": [
+  {
+   "label": "Helska Tawerna",
+   "url": "https://hela.com.pl/adolfy.html",
+   "desc": "hela.com.pl"
+  }
+ ]
+}

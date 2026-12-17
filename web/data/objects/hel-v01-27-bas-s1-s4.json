@@ -1,0 +1,63 @@
+{
+ "id": "hel-v01-27-bas-s1-s4",
+ "category": "moderni-systemy",
+ "engine": null,
+ "status": "docs",
+ "title": "27. Bateria Artylerii Stałej (27.BAS) — stanoviska S1–S4 (100 mm B-34U)",
+ "subtitle": "Polské povojenné · 1953–1977 · stálá pobřežní bateria (povojenná, sovetská výstavba)",
+ "desc": "obrana přístavu Hel před útoky z moře/letiště; od 5/1953 do 12/1974; snížení střelby až do konzervace 1977 S1 (pravoskrídlkové) — jediná zachovalá armata B-34U (90. překreslena na šedou barvu pro séry „Sensacje XX wieku“) S2/S3 — zbýtky nakrojených armat po bouře 2007 poškozeno S1 + podzemní koridory (dnes vysušeno, bílé)",
+ "tags": [
+  "pl",
+  "4× 100 mm B-34U (sovetská univerzální, „Bolszewik“ Lenningra",
+  "stálá pobřežní bateria (povojenná, sovetská výstavba)"
+ ],
+ "specs": [
+  {
+   "k": "Lokalita",
+   "v": "jih od vchodu do přístavu Helu, po linii brzeg (severní strana zátoky)"
+  },
+  {
+   "k": "Období (stavba/vývoj)",
+   "v": "stavební práce od 5/1953 (5. Brygada Przeciwlotnícka Gdańsk), exploatace 6/1956; 25.2.1957 v MJ; reorganizace 1963/65 (spojení s 13.BAS, 9 Flotylla Obrony Wybrzeża); 12/1974 — stálá konzervace, 1977 konec"
+  },
+  {
+   "k": "Výzbroj",
+   "v": "4× 100 mm B-34U (sovetská univerzální, „Bolszewik“ Lenningrad; ORP Burza mála, krejsy „Kirow“)"
+  },
+  {
+   "k": "Osádka/velitelství",
+   "v": "106 vojáků (1957; → po reorganizace 98 společně s 13.BAS)"
+  },
+  {
+   "k": "Stanovisko",
+   "v": "8-obelíka platforma działobitnie Ø 6 m, předkopalina 1,3 m (plan osemk.), žebrované stěny/strop 0,3 m (jen odlety)"
+  },
+  {
+   "k": "Predpiercie",
+   "v": "2 m (uvnitř koridor 1,35 × 1,9 m; 4 muniční komor: 12+9 nabojů podruhé; souhrnné 240 nabojů 160 OF + 80 HE + 10 světelných)"
+  },
+  {
+   "k": "Studnice",
+   "v": "Ø 1 m (kabely/elektriny/press-vzduch)"
+  },
+  {
+   "k": "Korytary",
+   "v": "podzemní po linii lomaný (2 na každé stanovisko), zamaskováno"
+  },
+  {
+   "k": "Použití",
+   "v": "obrana přístavu Hel před útoky z moře/letiště; od 5/1953 do 12/1974; snížení střelby až do konzervace 1977"
+  },
+  {
+   "k": "Stav dnes",
+   "v": "zachováno (S1 armata, zbýtky S2/S3; koridory osusené); památka (1999)"
+  }
+ ],
+ "links": [
+  {
+   "label": "gkazelot.pl / zabytek.pl karta č. 915 (T. Kartanowicz 2015)",
+   "url": "https://gkazelot.pl/index.php/ii-wojna-swiatowa/rejon-umocniony-hel/27-bateria-artylerii-stalej-27-bas-stanowiska-artyleryjskie-s1-s2-s3-s4",
+   "desc": "gkazelot.pl"
+  }
+ ]
+}

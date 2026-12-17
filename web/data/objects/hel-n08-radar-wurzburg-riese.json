@@ -1,0 +1,38 @@
+{
+ "id": "hel-n08-radar-wurzburg-riese",
+ "category": "podpurne-infra",
+ "engine": null,
+ "status": "docs",
+ "title": "Německé radarové staciony (t.čch. Würzburg-Riese) + pozd. využití pro 13 BAS",
+ "subtitle": "Kriegsmarine · okupace · radarová staciona",
+ "desc": "průzkum/odpal; po válce pozůstatek základny jedné z nich = záložní stanovisko 13 BAS",
+ "tags": [
+  "de",
+  "radarová staciona"
+ ],
+ "specs": [
+  {
+   "k": "Lokalita",
+   "v": "mierzei (Hel)"
+  },
+  {
+   "k": "Období (stavba/vývoj)",
+   "v": "okupace 1939–45"
+  },
+  {
+   "k": "Použití",
+   "v": "průzkum/odpal; po válce pozůstatek základny jedné z nich = záložní stanovisko 13 BAS"
+  },
+  {
+   "k": "Stav dnes",
+   "v": "[≈]"
+  }
+ ],
+ "links": [
+  {
+   "label": "PL Wikipedia — RU Hel",
+   "url": "https://pl.wikipedia.org/wiki/Rejon_Umocniony_Hel",
+   "desc": "pl.wikipedia.org"
+  }
+ ]
+}
