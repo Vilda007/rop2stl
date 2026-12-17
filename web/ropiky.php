@@ -10,7 +10,7 @@ header("Pragma: no-cache");
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Registr ŘOPíků — ŘOP2STL</title>
-<meta name="description" content="Databáze ŘOPíků (lehké objekty vz. 37, 1935–1938) — sled, úsek, odolnost, stav 1938 i dnes; odkazy na ropeiky.net a typové 3D modely.">
+<meta name="description" content="Databáze ŘOPíků (lehké objekty vz. 37, 1935–1938) — sled, úsek, odolnost, stav 1938 i dnes; odkazy na ropiky.net a typové 3D modely.">
 <link rel="stylesheet" href="style.css?v=LATEST">
 <link rel="icon" href="favicon.ico">
 </head>
