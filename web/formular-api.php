@@ -56,7 +56,9 @@ function fa_text($name, $minLen, $maxLen, $lettersMin) {
   $t = trim($t);
   if (strlen($t) < $minLen) return false;
   if (strlen($t) > $maxLen) $t = substr($t, 0, $maxLen);
-  $letters = preg_match_all('/[a-z0-9ěščřžýáíéúůťďňó]/i', $t);
+  $mLetters = array();
+  preg_match_all('/[a-z0-9ěščřžýáíéúůťďňó]/i', $t, $mLetters);
+  $letters = count($mLetters[0]);
   if ($letters < $lettersMin) return false;
   return $t;
 }
