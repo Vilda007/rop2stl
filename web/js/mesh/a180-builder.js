@@ -16,11 +16,11 @@ import {
   MeshBuilder, ensureCCW, ensureCW, addLegoFloorTop,
   LEGO_R, LEGO_SOCKET_CLEAR_R, LEGO_RIM_MARGIN, LEGO_PLATE_MIN_H,
   computeLegoRimPoints, computeLegoRimDepths, addLegoStudCap, addLegoSocketCap,
-} from '../geometry/polygon-ops.js?v=202612132130';
-import { addBottomCapWithStamp, STAMP_URL } from '../geometry/bottom-stamp.js?v=202612132130';
+} from '../geometry/polygon-ops.js?v=LATEST';
+import { addBottomCapWithStamp, STAMP_URL } from '../geometry/bottom-stamp.js?v=LATEST';
 import {
   computeDoorHingeMetrics, addRobustDoorHingeMount, buildGenericArticulatedDoors,
-} from './lo-shared.js?v=202612132130';
+} from './lo-shared.js?v=LATEST';
 
 function lomenyExcludePred(spec) {
   const sl = spec.variant && spec.variant.slope;

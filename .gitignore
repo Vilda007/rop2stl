@@ -39,3 +39,7 @@ data/printables-modely-raw/
 # Dokumentační obrázky docs/zdroje (výkresy/fotky primárních zdrojů) — tracked, © citace v provenienci
 !docs/zdroje/**/*.png
 !docs/zdroje/**/*.jpg
+
+# Lokální harvest data (nejsou součástí webu/deploye)
+data/data/
+data/podpora/

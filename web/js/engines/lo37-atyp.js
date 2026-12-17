@@ -16,10 +16,10 @@
 import {
   MeshBuilder, ensureCCW, ensureCW, triangulatePolygon, addLegoFloorTop,
   computeLegoRimPoints, addLegoStudCap, addLegoSocketCap,
-} from '../geometry/polygon-ops.js?v=202612132130';
-import { computeA180Spec } from '../geometry/lo37-a.js?v=202612162300';
-import { buildA180Model, buildKorpusGroups, splitMeshAtZPlanes } from '../mesh/a180-builder.js?v=202612132130';
-import { renderPlanSVG as renderA180PlanSVG, renderSection1SVG as renderA180Sec1SVG, renderSection2SVG as renderA180Sec2SVG } from '../drawings/svg-a180.js?v=202612132130';
+} from '../geometry/polygon-ops.js?v=LATEST';
+import { computeA180Spec } from '../geometry/lo37-a.js?v=LATEST';
+import { buildA180Model, buildKorpusGroups, splitMeshAtZPlanes } from '../mesh/a180-builder.js?v=LATEST';
+import { renderPlanSVG as renderA180PlanSVG, renderSection1SVG as renderA180Sec1SVG, renderSection2SVG as renderA180Sec2SVG } from '../drawings/svg-a180.js?v=LATEST';
 import {
   MATERIAL_COLORS, mergeAll, findSegmentContaining, openingRingOnSegment, centeredRectRing,
   insetPolygonCCW, roundPolygonCorners, addSteppedEmbrasureInsert, addRoundedRoofLoft,
@@ -27,8 +27,8 @@ import {
   addPeriscopesGeneric, addGunTableAndMG, addSoldier1938, addGenericBottomStamp,
   computeDoorHingeMetrics, addRobustDoorHingeMount, buildGenericArticulatedDoors,
   fmtM, fmtDual, ptsToPath, svgDefs, dimLineH, dimLineV,
-} from '../mesh/lo-shared.js?v=202612162356';
-import { addWallWithMultiOpenings } from './to-srub.js?v=202612132130';
+} from '../mesh/lo-shared.js?v=LATEST';
+import { addWallWithMultiOpenings } from './to-srub.js?v=LATEST';
 
 export const LO37_ATYP_SWITCHERS = [
   {

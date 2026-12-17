@@ -8,23 +8,23 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
 
-import { SCALE_PRESETS, DEFAULT_OPTIONS } from './geometry/lo37-a.js?v=202612162300';
-import { getEngine } from './engines/registry.js?v=202612170015';
-import { meshToBinarySTL, triggerDownload as rawTriggerDownload } from './mesh/stl-exporter.js?v=202612132130';
+import { SCALE_PRESETS, DEFAULT_OPTIONS } from './geometry/lo37-a.js?v=LATEST';
+import { getEngine } from './engines/registry.js?v=LATEST';
+import { meshToBinarySTL, triggerDownload as rawTriggerDownload } from './mesh/stl-exporter.js?v=LATEST';
 import {
   isLegalizeScaleAllowed, LEGO_PALETTE, LEGO_PLATE_H,
   LEGO_STUD_DIAM_DEFAULT, LEGO_SOCK_DIAM_DEFAULT, normalizeLegoFit,
   buildLegoPartTemplateMm, buildLegoCalibrationPlateMm, formatPartLabel, sortTypeKeys, legalizeModel,
   buildBrickPrintPlate, buildBrickPrintPlates, buildBrickLayerMesh, buildLegalizeZip, buildPartsOnlyZip,
-} from './mesh/legalize.js?v=202612141425';
+} from './mesh/legalize.js?v=LATEST';
 import {
   sliceModelIntoLegoPieces, buildSlicedPrintPlate, buildSlicedPrintPlates,
   buildSlicedLayerMesh, buildSlicedZip, buildSlicedPartsOnlyZip,
-} from './mesh/legalize-slice.js?v=202612141720';
+} from './mesh/legalize-slice.js?v=LATEST';
 import {
   isMoldScaleAllowed, MOLD_DEFAULTS, normalizeMoldOpts,
   generateCastingMold, exportMoldHalfSTL, exportPinSTL, exportPinsPlateSTL, buildMoldZip,
-} from './mesh/mold.js?v=202612162340';
+} from './mesh/mold.js?v=LATEST';
 
 const STORAGE_KEY = 'rop2stl_custom_objects_v1';
 
