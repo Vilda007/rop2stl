@@ -12,6 +12,8 @@ Otevřená databáze pevnostních objektů meziválečného československého o
   - Rodina **LO vz. 37 — typ A (A-120 až A-220, N/Z, rovný i lomený)**: `https://klepeto.kuzelovi.cz/rop/objekt.php?id=a-180`
   - Celoobrazovkový 3D prohlížeč: `https://klepeto.kuzelovi.cz/rop/preview-a180.html`
   - Veřejné statistiky stažení a návštěvnosti: `https://klepeto.kuzelovi.cz/rop/statistiky.php`
+  - **Registr ŘOPíků** (12 695 sledů z ropeiky.net, vazby na typové 3D modely): `https://klepeto.kuzelovi.cz/rop/ropiky.php`
+  - Hlášení chyb a návrhy objektů: `https://klepeto.kuzelovi.cz/rop/chyby.php` / `https://klepeto.kuzelovi.cz/rop/navrhy.php`
 - **Dokumentace a pravidla:**
   - [docs/LECALIZUJ.md](docs/LECALIZUJ.md) — technická dokumentace funkce **🧱 Lečalizuj!** (oba režimy, rozměry LEČO dílků, řezač bez děr, samostatné periskopy, ZIP a QA)
   - [docs/PRAVIDLA-GEOMETRIE-OBJEKTU.md](docs/PRAVIDLA-GEOMETRIE-OBJEKTU.md) — obecná geometrická pravidla pro modelování objektů ŘOP
@@ -19,6 +21,7 @@ Otevřená databáze pevnostních objektů meziválečného československého o
   - [docs/ANALYZA-TO-INTERIERU.md](docs/ANALYZA-TO-INTERIERU.md) — rozbor dispozic, pater a pancéřových prvků TO
   - [docs/METODOLOGIE-A-PRAMENY.md](docs/METODOLOGIE-A-PRAMENY.md) — primární archivní prameny (`[VUA]`, `[KST]`, `[DENK]`, `[MOS]`) a provenience kót
   - [docs/PIPELINE-A-KVALITA.md](docs/PIPELINE-A-KVALITA.md) — architektura motorů, 7 automatických QA sad a FTP nasazení
+  - [docs/KARTY-FORMULARE.md](docs/KARTY-FORMULARE.md) — kartová vrstva databáze (Hel/TO/Registr ŘOPíků), nomenklatura ID, formuláře hlášení chyb + návrhů (API, bezpečnost, zpracování přes issues)
   - [docs/HISTORIE-MODELU-A-180.md](docs/HISTORIE-MODELU-A-180.md) — vývoj pilotní geometrie A-180 (v1 → v20)
   - [CONTRIBUTING.md](CONTRIBUTING.md) — hlášení chyb, návrhy nových objektů a přispívání
   - [AGENTS.md](AGENTS.md) & [.agents/skills/rop2stl/SKILL.md](.agents/skills/rop2stl/SKILL.md) — inženýrský skill a neporušitelné invarianty pro AI agenty i vývojáře
