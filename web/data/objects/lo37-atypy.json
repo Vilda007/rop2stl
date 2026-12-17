@@ -22,7 +22,8 @@
     { "code": "A-dvoupatrovy", "wN": "6,62 × 5,20 × 5,66 m", "note": "Konkrétní dvoupatrový inundační atyp LI/27/A-140Z (4 střílny K, vstup jen nahoře šachtou: R238 vlevo, R241A+vent. proti, R239 vpravo, průlez v levé místnosti)" },
     { "code": "K-pozorovatelna", "wN": "3,30 × 3,70 m", "note": "Pětiboká velitelská pozorovatelna se 3 průzory (180°) a 2× R246" },
     { "code": "H-40/16/A-120", "wN": "A-120N + štola 80/180", "note": "Štola 80×180 cm od R238 doprava podél týlu a pravého boku až k prostému otvoru vedle pravé střílny (1937)" },
-    { "code": "H-40/16/A-120 PAO", "wN": "A-120N + šachta + poklop", "note": "Poválečná úprava PAO se svislou šachtou 80×80 cm zakrytou ocelovým poklopem v osazení na 2 pantech" }
+    { "code": "H-40/16/A-120 PAO", "wN": "A-120N + šachta + poklop", "note": "Poválečná úprava PAO se svislou šachtou 80×80 cm zakrytou ocelovým poklopem v osazení na 2 pantech" },
+    { "code": "A-160X", "wN": "7,15 × 3,20 × 4,79 m", "note": "5/1242/A-160 X (Vranov): zeslabená dvoupatrová A-160 se vstupem pod levou střílnou, komorou K, šachtou 127×60 cm a sáním na stropnici" }
   ],
   "links": [
     { "label": "Ropiky.net — Výzbroj objektů typu C-180 (V. Pažourek)", "url": "https://www.ropiky.net/clanky_item.php?id=1291893064", "desc": "Zaměření střílny a stolku objektu 5/1201 Oslnovice a zkoušky TK vz. 7/24 + LK vz. 26." },
