@@ -1,0 +1,56 @@
+{
+ "id": "hel-h07-baterie-dunska-32",
+ "category": "bat-nadbrezne",
+ "engine": null,
+ "status": "docs",
+ "title": "32. (XXXII) bateria artylerii nadbrzeżnej — „bateria duńska“",
+ "subtitle": "Polské meziválečné · 1931–1939 · dočasná baterie coastální (105 mm polní kanóny na ŽB stanovištích)",
+ "desc": "1939: střelby na plavby (15.9. 10 střel; 16.9...; 27.9.40 střel na pancéřovou loď „Schlesien“ — nakrytí i blízké výbuchy); 1945/39 — Němci stanoviště nevyužili, armaty jako pomníky v Gdyni (Scharnhorst-Platz) 2 děla, 2 muniční bunkry (Ø separátně) + stanoviště s dalměřem; 2 ckm wz. 1908 (1939) na ŽB stanovištích 2011 restaurování MOW (dotační firma Hamilton Poland Ltd.)",
+ "tags": [
+  "pl",
+  "2× 105 mm Schneider wz. 1930 (návrh pro Dánii; inv. č. 107 a",
+  "dočasná baterie coastální (105 mm polní kanóny na ŽB stanovi"
+ ],
+ "specs": [
+  {
+   "k": "Lokalita",
+   "v": "východní brzeg kosa (od moře), výška Helu; po 13.9.1939 přesunuty mezi Juratou a Helem (západní brzeg)"
+  },
+  {
+   "k": "Období (stavba/vývoj)",
+   "v": "armaty koupil PL 1928 (2 pro testy); stavba stanovišť 1931, armaty na stanovištích 1932; baterie 11 BA od 6/1935, XXXII od 1936"
+  },
+  {
+   "k": "Výzbroj",
+   "v": "2× 105 mm Schneider wz. 1930 (návrh pro Dánii; inv. č. 107 a 108 — dnes Muzeum Marynarki Wojennej Gdynia)"
+  },
+  {
+   "k": "Dziaslobitn",
+   "v": "betonový kruh Ø 11 m, obrotníca střelba okružní; zemní val 1,2–1,4 m"
+  },
+  {
+   "k": "Schrony am",
+   "v": "2× (oddělené pro granáty a nábožnice), tlustost stěn 1 m"
+  },
+  {
+   "k": "Použití",
+   "v": "1939: střelby na plavby (15.9. 10 střel; 16.9...; 27.9.40 střel na pancéřovou loď „Schlesien“ — nakrytí i blízké výbuchy); 1945/39 — Němci stanoviště nevyužili, armaty jako pomníky v Gdyni (Scharnhorst-Platz)"
+  },
+  {
+   "k": "Stav dnes",
+   "v": "restaurované MOW (od 3.6.2011); památka (1999)"
+  }
+ ],
+ "links": [
+  {
+   "label": "PL Wikipedia — Bateria 32 (XXXII), tzw. „duńska“",
+   "url": "https://pl.wikipedia.org/wiki/Bateria_artylerii_nr_32_(XXXII)",
+   "desc": "pl.wikipedia.org"
+  },
+  {
+   "label": "Histmag (2026-08-21) — grecka i duńská baterie",
+   "url": "https://histmag.org/Szwedzi-Dunczycy-i-Grecy-nad-Baltykiem-Rejon-Umocniony-Hel-29337",
+   "desc": "histmag.org"
+  }
+ ]
+}

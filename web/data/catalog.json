@@ -1,609 +1,1038 @@
 {
- "schemaVersion": 2,
- "title": "ŘOP2STL — Katalog a 3D generátor pevnostních objektů",
- "updated": "2026-12-13",
- "regions": [
-  {
-   "id": "cs-1935-1938",
-   "name": "ČS předválečné opevnění (1935–1938)",
-   "flag": "🇨🇿"
-  },
-  {
-   "id": "cs-povalecne",
-   "name": "ČS poválečné opevnění (Železná opona)",
-   "flag": "🛡️"
-  },
-  {
-   "id": "zahranicni",
-   "name": "Zahraniční opevnění (Maginot, Atlantický val…)",
-   "flag": "🌍"
-  }
- ],
- "categories": [
-  {
-   "id": "lo-vz-37",
-   "name": "LO vz. 37 (řopíky)"
-  },
-  {
-   "id": "lo-vz-36",
-   "name": "LO vz. 36"
-  },
-  {
-   "id": "to",
-   "name": "Těžké opevnění (TO)"
-  },
-  {
-   "id": "atypy",
-   "name": "Atypy a speciální objekty"
-  },
-  {
-   "id": "jine",
-   "name": "Jiné oblasti / vlastní"
-  }
- ],
- "objects": [
-  {
-   "id": "a-180",
-   "region": "cs-1935-1938",
-   "category": "lo-vz-37",
-   "badge": "A-120..220",
-   "title": "LO vz. 37 — typ A (A-120 až A-220)",
-   "subtitle": "Oboustranný řopík · 6 úhlů střílen · N / Z · rovný i lomený (ll / lp)",
-   "desc": "Nejikoničtější oboustranný objekt lehkého opevnění s dvěma bočními střílnami, ochrannými ušima a lomeným vchodem. Jednotná parametrická karta obsahuje všechny varianty rodiny A: 6 úhlů rozevření střílen (A-120 až A-220), provedení normální (N) i zesílené (Z), rovný i svahový lomený (ll / lp · skok −1,00 m · 4 schody) včetně volby jednotného nebo stupňovitého základu.",
-   "status": "ready",
-   "engine": "lo37-a",
-   "dataFile": "data/objects/a-180.json",
-   "meta": [
-    "Úhly: A-120 · A-140 · A-160 · A-180 · A-200 · A-220",
-    "Provedení: Normální (N) i Zesílené (Z)",
-    "Svahové: rovný · lomený levý (ll) · pravý (lp)",
-    "Exteriér + oddělávací střecha + SVG"
-   ],
-   "links": [
+  "schemaVersion": 2,
+  "title": "ŘOP2STL — Katalog a 3D generátor pevnostních objektů",
+  "updated": "2026-12-17",
+  "regions": [
     {
-     "label": "Ropiky.net — databáze LO",
-     "url": "https://www.ropiky.net/"
+      "id": "cs-1935-1938",
+      "name": "ČS předválečné opevnění (1935–1938)",
+      "flag": "🇨🇿"
     },
     {
-     "label": "Ropiky.cz — typ A",
-     "url": "https://www.ropiky.cz/typologie/lo-vz-37/"
-    }
-   ]
-  },
-  {
-   "id": "lo37-b",
-   "region": "cs-1935-1938",
-   "category": "lo-vz-37",
-   "badge": "B1 / B2",
-   "title": "LO vz. 37 — typ B",
-   "subtitle": "B1 / B2 · B-80 · B-90 · B-100 · N / Z",
-   "desc": "Jedna boční střílna (s ochranným uchem) a jedna přímá čelní střílna pod úhlem 80°, 90° nebo 100°. Varianta B1 (boční vpravo) a B2 (boční vlevo), provedení N i Z.",
-   "status": "ready",
-   "engine": "lo37-b",
-   "dataFile": "data/objects/lo37-b.json",
-   "meta": [
-    "N: 7,30–7,70 × 3,45 × 3,10 m",
-    "B1 / B2 × B-80 / B-90 / B-100",
-    "Exteriér + interiér + SVG"
-   ],
-   "links": [
-    {
-     "label": "Ropiky.cz — LO vz. 37",
-     "url": "https://www.ropiky.cz/typologie/lo-vz-37/"
-    }
-   ]
-  },
-  {
-   "id": "lo37-c",
-   "region": "cs-1935-1938",
-   "category": "lo-vz-37",
-   "badge": "C1 / C2",
-   "title": "LO vz. 37 — typ C",
-   "subtitle": "C1 (vchod vlevo) · C2 (vchod vpravo) — malý čelní objekt",
-   "desc": "Nejmenší objekt vz. 37 s jedinou čelní střílnou pro lehký kulomet LK vz. 26 (60°), zkoseným rohem (60/50 cm) a vstupní šachtou se 3 schody a ochrannou L-zídkou.",
-   "status": "ready",
-   "engine": "lo37-c",
-   "dataFile": "data/objects/lo37-c.json",
-   "meta": [
-    "2,60 × 3,10 × 2,90 m (tělo 2,30 m)",
-    "C1 (vlevo) & C2 (vpravo)",
-    "Exteriér + interiér + SVG"
-   ],
-   "links": [
-    {
-     "label": "Ropiky.cz — typ C",
-     "url": "https://www.ropiky.cz/typologie/lo-vz-37/"
-    }
-   ]
-  },
-  {
-   "id": "lo37-d",
-   "region": "cs-1935-1938",
-   "category": "lo-vz-37",
-   "badge": "D1 / D2",
-   "title": "LO vz. 37 — typ D",
-   "subtitle": "D1 (vpravo) · D2 (vlevo) — jednostranný boční s uchem · N / Z",
-   "desc": "Jednostranný boční řopík („polovina typu A“) s jednou boční střílnou R245 krytou masivním ochranným uchem (+1,40 m) a zalomenou vstupní chodbičkou.",
-   "status": "ready",
-   "engine": "lo37-d",
-   "dataFile": "data/objects/lo37-d.json",
-   "meta": [
-    "N: 5,80 × 3,45 × 3,10 m",
-    "D1 / D2 × N / Z",
-    "Exteriér + interiér + SVG"
-   ],
-   "links": [
-    {
-     "label": "Ropiky.cz — typ D",
-     "url": "https://www.ropiky.cz/typologie/lo-vz-37/"
-    }
-   ]
-  },
-  {
-   "id": "lo37-e",
-   "region": "cs-1935-1938",
-   "category": "lo-vz-37",
-   "badge": "EN / EZ",
-   "title": "LO vz. 37 — typ E",
-   "subtitle": "EN (normální) · EZ (zesílený) — kompaktní čelní objekt",
-   "desc": "Kompaktní čelní objekt se zaobleným čelem, 5-stupňovou střílnou R245, zalomeným vchodem, ventilátorem R244 a periskopem R246 pro dominantní kóty a lesní průseky.",
-   "status": "ready",
-   "engine": "lo37-e",
-   "dataFile": "data/objects/lo37-e.json",
-   "meta": [
-    "EN: 3,80 × 3,45 × 3,10 m",
-    "EZ: 4,20 × 4,15 × 3,50 m",
-    "Exteriér + interiér + SVG"
-   ],
-   "links": [
-    {
-     "label": "Ropiky.cz — typ E",
-     "url": "https://www.ropiky.cz/typologie/lo-vz-37/"
-    }
-   ]
-  },
-  {
-   "id": "lo37-atypy",
-   "region": "cs-1935-1938",
-   "category": "atypy",
-   "badge": "Atypy LO",
-   "title": "Atypy LO vz. 37 (šikmý 10 %, C-180, LI/27/A-140Z dvoupatrový, pozorovatelna)",
-   "subtitle": "A-180 šikmý (výnos 30.984/37) · C-180 Vranov · LI/27/A-140Z dvoupatrový (3 díly) · pozorovatelna LO",
-   "desc": "Speciální a atypické objekty lehkého opevnění vz. 37 pro náročný terén a velitelská stanoviště: A-180 šikmý se sklonem stropu a dna 10 % dle výnosu čj. 30.984/1937, půlkruhový C-180 (Vranov nad Dyjí — plynulá 180° půlkruhová štěrbinová střílna, střelecká rampa 800 mm se segmentovými prkny pro TK vz. 7/24), konkrétní dvoupatrový inundační atyp LI/27/A-140Z (4 střílny K, inundační šachta nahoře, rozstřel na 3 samostatné díly) a 3-průzorová pozorovatelna LO.",
-   "status": "ready",
-   "engine": "lo37-atyp",
-   "dataFile": "data/objects/lo37-atypy.json",
-   "meta": [
-    "A-180 šikmý 10 % (N/Z) · LI/27/A-140Z (2 patra · 3 díly)",
-    "C-180 Vranov (180° štěrbinová střílna) · Pozorovatelna",
-    "Exteriér + interiér + SVG"
-   ],
-   "links": [
-    {
-     "label": "Ropiky.net — databáze atypů LO",
-     "url": "https://www.ropiky.net/"
-    }
-   ]
-  },
-  {
-   "id": "h-40-a120",
-   "region": "cs-1935-1938",
-   "category": "atypy",
-   "status": "ready",
-   "engine": "lo37-atyp",
-   "dataFile": "data/objects/h-40-a120.json",
-   "badge": "H-40/16",
-   "title": "H-40/16/A-120 — řopík s přístupovou štolou (Sušice–KaHory)",
-   "desc": "A-120N na skále nad cestou ze Sušice do Kašperských Hor — původní provedení 1937 s tříúsekovou štolou 80/180 cm vedenou od týlového vchodu doprava podél boku až k prostému otvoru vedle pravé střílny."
-  },
-  {
-   "id": "h-40-a120-pao",
-   "region": "cs-1935-1938",
-   "category": "atypy",
-   "status": "ready",
-   "engine": "lo37-atyp",
-   "dataFile": "data/objects/h-40-a120-pao.json",
-   "badge": "H-40 PAO",
-   "title": "H-40/16/A-120 (Sušice–Kašperské Hory · štola 80/180) poválečná PAO",
-   "desc": "Poválečná úprava PAO objektu H-40/16/A-120: štola 80/180 cm zakončená svislou výstupní šachtou 80×80 cm s betonovým osazením a samostatným vodorovným ocelovým poklopem otevíratelným na 2 pantech."
-  },
-  {
-   "id": "5-1242-a160x",
-   "region": "cs-1935-1938",
-   "category": "atypy",
-   "status": "ready",
-   "engine": "lo37-atyp",
-   "dataFile": "data/objects/5-1242-a160x.json",
-   "badge": "5/1242/A-160 X",
-   "title": "5/1242/A-160 X — dvoupatrový atyp se vstupem pod střílnou (Vranov)",
-   "desc": "Dvoupatrový objekt A-160 v zeslabené odolnosti (X / Y) ze Vranova nad Dyjí: bez týlového vchodu a bez vchodové střílny, se vstupem zleva pod levou střílnou, komorou K, středovou šachtou (127×60 cm) a sáním ventilátoru na stropnici. Rozstřel na 3 díly."
-  },
-  {
-   "id": "lo-vz-36",
-   "region": "cs-1935-1938",
-   "category": "lo-vz-36",
-   "badge": "vz. 36",
-   "title": "LO vz. 36 — typy A, B, C",
-   "subtitle": "Starý typ LO (1936–1937) · Stupeň I / II · 1–3 čelní střílny",
-   "desc": "První generace československého LO s přímou čelní palbou, širokými 3-stupňovými betonovými střílnami, zkoseným stropem a přímým týlovým vchodem. Vybudováno 864 objektů v odolnostech I a II.",
-   "status": "ready",
-   "engine": "lo36",
-   "dataFile": "data/objects/lo-vz-36.json",
-   "meta": [
-    "Typy A (2) · B (3) · C (1 střílna)",
-    "Stupeň I (50/60) & II (60/80 cm)",
-    "Exteriér + interiér + SVG"
-   ],
-   "links": [
-    {
-     "label": "Ropiky.cz — LO vz. 36",
-     "url": "https://www.ropiky.cz/typologie/lo-vz-36/"
-    }
-   ]
-  },
-  {
-   "id": "to-pechotni-srub",
-   "region": "cs-1935-1938",
-   "category": "to",
-   "badge": "TO Srub",
-   "title": "TO — Samostatný pěchotní srub",
-   "subtitle": "Oboustranný i jednostranný · odolnost I / II / III · zvony AJ/N & kopule JA/M",
-   "desc": "Páteř těžkého opevnění ČSR: železobetonové pěchotní sruby (oboustranný, pravostranný i levostranný) ve stupních odolnosti I–III s krakorci, diamantovými příkopy, 4cm protitankovými kanóny L1, dvojčaty TK vz. 37 a volitelným osazením zvonů AJ/N a kopule JA/M.",
-   "status": "ready",
-   "engine": "to-srub",
-   "dataFile": "data/objects/to-pechotni-srub.json",
-   "meta": [
-    "22,40 × 10,20 m · 4,40 m nad terénem (II. st. · 1:160 = 140 mm) · dvě podlaží",
-    "Oboustr. / Pravostr. / Levostr. × I / II / III",
-    "2× zvon · zvon + kopule · L1 + TK · SVG"
-   ],
-   "links": [
-    {
-     "label": "Opevneni.cz — databáze TO",
-     "url": "https://www.opevneni.cz/"
+      "id": "cs-povalecne",
+      "name": "ČS poválečné opevnění (Železná opona)",
+      "flag": "🛡️"
     },
     {
-     "label": "Březinka (N-S 82)",
-     "url": "https://www.brezinka.cz/"
-    }
-   ]
-  },
-  {
-   "id": "to-tvrze-zvony",
-   "region": "cs-1935-1938",
-   "category": "to",
-   "badge": "TO Tvrz",
-   "title": "TO — Dělostřelecké tvrze, věže a zvony",
-   "subtitle": "Otočná věž RO (IV) · Dělostřelecký srub (3× 10cm) · Vchodový objekt (K-S 22a) · Zvon AJ/N",
-   "desc": "Nejtěžší objekty čs. opevnění (odolnost IV · stěny a strop 3,50 m): otočná a výsuvná dělostřelecká věž RO (vysunutá i zasunutá), tvrzový dělostřelecký srub se 3× 10cm houfnicí vz. 38, vchodový objekt tvrze (Bouda K-S 22a Krok) a detailní model pancéřového zvonu AJ/N.",
-   "status": "ready",
-   "engine": "to-tvrz",
-   "dataFile": "data/objects/to-tvrze-zvony.json",
-   "meta": [
-    "Věž RO (vysunutá/zasunutá) · Děl. srub 36 m",
-    "Vchodový objekt (vjezd 3,7 m) · Zvon AJ/N",
-    "Exteriér + interiér + SVG"
-   ],
-   "links": [
-    {
-     "label": "Tvrz Bouda (K-S 22a Krok)",
-     "url": "https://www.boudamuseum.com/"
+      "id": "zahranicni",
+      "name": "Zahraniční opevnění (Maginot, Atlantický val…)",
+      "flag": "🌍"
     },
     {
-     "label": "Tvrz Hanička",
-     "url": "https://www.hanicka.cz/"
+      "id": "pl-hel",
+      "name": "Półwysep Helski — Hel (PL)",
+      "flag": "🇵🇱"
     }
-   ]
-  },
-  {
-   "id": "to-ks-14",
-   "region": "cs-1935-1938",
-   "category": "to",
-   "badge": "K-S 14",
-   "title": "K-S 14 „U cihelny“ (Králíky)",
-   "subtitle": "Oboustranný pěchotní srub III. st. · zalomené pravé křídlo · 2 zvony (ZD, ZN)",
-   "desc": "Konkrétní historický srub z úseku ŽSV III. Králíky (dle plánů horního a dolního patra): dvoupatrový srub III. stupně odolnosti (2 110 m³ betonu) se zalomeným pravým křídlem, zvony ZD a ZN a výzbrojí 2× L1 + 2× M.",
-   "status": "ready",
-   "engine": "to-konkretni",
-   "dataFile": "data/objects/to-ks-14.json",
-   "meta": [
-    "28,3 × 15,4 × 4,9 m · odolnost III",
-    "2 zvony (ZD · ZN) · 6 střílen",
-    "Plány K-S 14 · STL + SVG"
-   ],
-   "links": [
+  ],
+  "categories": [
     {
-     "label": "Pražská čára — K-S 14",
-     "url": "https://www.prazskacara.cz/karta_to.php?id=16"
-    }
-   ]
-  },
-  {
-   "id": "to-ts-20",
-   "region": "cs-1935-1938",
-   "category": "to",
-   "badge": "T-S 20",
-   "title": "T-S 20 „Pláň“ (Zbečník)",
-   "subtitle": "Oboustranný pěchotní srub II. st. · šípové čelo + výběžek Zp · 3 zvony (Zk, Zp, Zlk)",
-   "desc": "Konkrétní historický srub z úseku Trutnov (dle archivních plánů horního a dolního patra): šípovitě zalomené čelo s výběžkem pro dělostřelecký zvon Zp, hluboké křídlové uši se zvony Zk a Zlk, kombinovaná výzbroj L1 + 2× TK vz. 37.",
-   "status": "ready",
-   "engine": "to-konkretni",
-   "dataFile": "data/objects/to-ts-20.json",
-   "meta": [
-    "27,6 × 12,6 × 4,9 m · odolnost II",
-    "3 zvony (Zk · Zp · Zlk) · 6 střílen",
-    "Archivní plány T-S 20 · STL + SVG"
-   ],
-   "links": [
+      "id": "lo-vz-37",
+      "name": "LO vz. 37 (řopíky)"
+    },
     {
-     "label": "Opevnění.cz — T-S 20 Pláň",
-     "url": "https://www.opevneni.cz/"
-    }
-   ]
-  },
-  {
-   "id": "to-ts-73",
-   "region": "cs-1935-1938",
-   "category": "to",
-   "badge": "T-S 73",
-   "title": "T-S 73 „Polom“ (Tvrz Stachelberg)",
-   "subtitle": "Největší pěchotní srub ČSR · IV. st. (3 167 m³) · 4-lalokový půdorys · Zlk + K2k + Zp + Zlk",
-   "desc": "Jediný vybetonovaný objekt tvrze Stachelberg a největší pěchotní srub v ČSR (31,0 × 15,3 m, čelo a strop 3,50 m). Typická čtyřlaloková silueta nese kulometnou kopuli K2k, dělostřelecký zvon Zp a dva zvony Zlk, s hlavní palbou L1 vpravo.",
-   "status": "ready",
-   "engine": "to-konkretni",
-   "dataFile": "data/objects/to-ts-73.json",
-   "meta": [
-    "31,0 × 15,3 × 6,4 m · 3 167 m³ (IV. st.)",
-    "4 pancíře: Zlk + K2k + Zp + Zlk",
-    "Stachelberg · STL + SVG"
-   ],
-   "links": [
+      "id": "lo-vz-36",
+      "name": "LO vz. 36"
+    },
     {
-     "label": "Tvrz Stachelberg",
-     "url": "https://www.stachelberg.cz/"
-    }
-   ]
-  },
-  {
-   "id": "to-ts-72",
-   "region": "cs-1935-1938",
-   "category": "to",
-   "badge": "T-S 72",
-   "title": "T-S 72 „Chlum“ (Tvrz Stachelberg)",
-   "subtitle": "Tvrzový pěchotní srub IV. st. · otočná kulometná věž OR (360°) · Zp + Zlk + L1",
-   "desc": "Tvrzový pěchotní srub tvrze Stachelberg s otočnou a výsuvnou pancéřovou kulometnou věží OR (přepínatelná vysunutá / zasunutá poloha), doplněnou o zvony Zp a Zlk a levostrannou palbu L1.",
-   "status": "ready",
-   "engine": "to-konkretni",
-   "dataFile": "data/objects/to-ts-72.json",
-   "meta": [
-    "22,6 × 18,0 × 6,4 m · odolnost IV",
-    "Otočná věž OR (vysunutá/zasunutá)",
-    "Stachelberg · STL + SVG"
-   ],
-   "links": [
+      "id": "to",
+      "name": "Těžké opevnění (TO)"
+    },
     {
-     "label": "Tvrz Stachelberg",
-     "url": "https://www.stachelberg.cz/"
-    }
-   ]
-  },
-  {
-   "id": "to-ts-77",
-   "region": "cs-1935-1938",
-   "category": "to",
-   "badge": "T-S 77",
-   "title": "T-S 77 (Tvrz Stachelberg · dělostřelecký srub)",
-   "subtitle": "Tvrzový dělostřelecký srub IV. st. · 3× 10cm houfnice vz. 38 · 2× zvon AJ/N",
-   "desc": "Hlavní dělostřelecký srub tvrze Stachelberg v odolnosti IV (36,0 × 13,2 m, stěny a strop 3,50 m) pro boční přehradnou palbu třemi 10cm houfnicemi vz. 38 pod souvislým krakorcem nad diamantovým příkopem.",
-   "status": "ready",
-   "engine": "to-tvrz",
-   "dataFile": "data/objects/to-ts-77.json",
-   "meta": [
-    "36,0 × 13,2 × 7,9 m · odolnost IV",
-    "3× 10cm houfnice vz. 38 · 2× zvon",
-    "Stachelberg · STL + SVG"
-   ],
-   "links": [
+      "id": "atypy",
+      "name": "Atypy a speciální objekty"
+    },
     {
-     "label": "Tvrz Stachelberg",
-     "url": "https://www.stachelberg.cz/"
-    }
-   ]
-  },
-  {
-   "id": "to-ts-75",
-   "region": "cs-1935-1938",
-   "category": "to",
-   "badge": "T-S 75",
-   "title": "T-S 75 (Tvrz Stachelberg · dělostřelecká věž RO)",
-   "subtitle": "Otočná výsuvná dělostřelecká věž RO (2× 10cm houfnice) · IV. st. · 360°",
-   "desc": "Vrcholový objekt dělostřelecké tvrze Stachelberg pro 440tunovou otočnou a výsuvnou dělostřeleckou věž RO (dvojče 10cm houfnic vz. 38) v předpancíři Ø 6,4 m, s přepínačem vysunuté a zasunuté polohy.",
-   "status": "ready",
-   "engine": "to-tvrz",
-   "dataFile": "data/objects/to-ts-75.json",
-   "meta": [
-    "16,8 × 15,6 × 7,5 m · odolnost IV",
-    "Věž RO (vysunutá / zasunutá) · Zvon",
-    "Stachelberg · STL + SVG"
-   ],
-   "links": [
+      "id": "jine",
+      "name": "Jiné oblasti / vlastní"
+    },
     {
-     "label": "Tvrz Stachelberg",
-     "url": "https://www.stachelberg.cz/"
-    }
-   ]
-  },
-  {
-   "id": "to-ts-80a",
-   "region": "cs-1935-1938",
-   "category": "to",
-   "badge": "T-S 80a",
-   "title": "T-S 80a (Tvrz Stachelberg · vchodový objekt)",
-   "subtitle": "Tvrzový vchodový objekt IV. st. · vjezd 3,70 m · křídlové zdi · zvon AJ/N",
-   "desc": "Zásobovací brána dělostřelecké tvrze Stachelberg na týlovém svahu: automobilový vjezd šířky 3,70 m, dvojice obranných střílen, opěrné křídlové zdi a překladiště 600mm pevnostní dráhy.",
-   "status": "ready",
-   "engine": "to-tvrz",
-   "dataFile": "data/objects/to-ts-80a.json",
-   "meta": [
-    "21,2 × 13,6 × 7,3 m · odolnost IV",
-    "Vjezd 3,70 m · křídlové zdi · zvon",
-    "Stachelberg · STL + SVG"
-   ],
-   "links": [
+      "id": "bat-nadbrezne",
+      "name": "Baterie nadbrzeżné (cizí)"
+    },
     {
-     "label": "Tvrz Stachelberg",
-     "url": "https://www.stachelberg.cz/"
-    }
-   ]
-  },
-  {
-   "id": "to-ts-76a",
-   "region": "cs-1935-1938",
-   "category": "to",
-   "badge": "T-S 76a",
-   "title": "T-S 76a (Dělostřelecká pozorovatelna · Baba)",
-   "subtitle": "Dvoustupňová vrcholová pozorovatelna (kóta 673 Baba) · III. st. · Zp + Zlk",
-   "desc": "Izolovaná dělostřelecká pozorovatelna tvrze Stachelberg v odolnosti III s charakteristickou dvoustupňovou stropnicí kopírující vrchol kóty Baba, osazená dělostřeleckým zvonem Zp a horním šestistřílnovým zvonem Zlk.",
-   "status": "ready",
-   "engine": "to-konkretni",
-   "dataFile": "data/objects/to-ts-76a.json",
-   "meta": [
-    "14,4 × 12,6 × 6,9 m · odolnost III",
-    "Dvoustupňová stropnice · Zp + Zlk",
-    "Stachelberg (kóta 673) · STL + SVG"
-   ],
-   "links": [
+      "id": "bunkry-stanoviska",
+      "name": "Bunkry a bojová stanoviště (cizí)"
+    },
     {
-     "label": "Tvrz Stachelberg",
-     "url": "https://www.stachelberg.cz/"
-    }
-   ]
-  },
-  {
-   "id": "to-ts-80",
-   "region": "cs-1935-1938",
-   "category": "to",
-   "badge": "T-S 80",
-   "title": "T-S 80 (Tvrz Stachelberg · minometná kopule G/JA)",
-   "subtitle": "Unikátní minometný objekt IV. st. · otočná kopule G/JA (2× 120 mm B-12) + Zlk",
-   "desc": "Unikátní objekt tvrze Stachelberg vyzbrojený 154,5tunovou otočnou pancéřovou kopulí G/JA (předpancíř 470 mm) pro dvojče 120mm pevnostních minometů vz. 38 (B-12) a zadním zvonem Zlk.",
-   "status": "ready",
-   "engine": "to-konkretni",
-   "dataFile": "data/objects/to-ts-80.json",
-   "meta": [
-    "20,4 × 14,4 × 6,4 m · odolnost IV",
-    "Kopule G/JA (470 mm) · 2× 120 mm",
-    "Stachelberg · STL + SVG"
-   ],
-   "links": [
+      "id": "podpurne-infra",
+      "name": "Velitelské stanoviště, skladu, infra (cizí)"
+    },
     {
-     "label": "Tvrz Stachelberg",
-     "url": "https://www.stachelberg.cz/"
+      "id": "moderni-systemy",
+      "name": "Moderní systémy 1945+ (cizí)"
     }
-   ]
-  },
-  {
-   "id": "to-mjs-13a",
-   "region": "cs-1935-1938",
-   "category": "to",
-   "badge": "MJ-S 13a",
-   "title": "MJ-S 13a „Hrádek“ (Šatov · izolovaný děl. srub)",
-   "subtitle": "Izolovaný dělostřelecký srub III. st. · 3× 10cm houfnice Y (pilovitě) + L1 + 2× Zlk",
-   "desc": "Samostatný dělostřelecký srub jižní Moravy (podúsek Šatov / Znojmo, 35,6 × 12,5 m) s pilovitě odstupňovanou palebnou stěnou pro 3× 10cm houfnice vz. 38 (Y), kanón L1 u vchodu a dvojici zvonů Zlk.",
-   "status": "ready",
-   "engine": "to-konkretni",
-   "dataFile": "data/objects/to-mjs-13a.json",
-   "meta": [
-    "35,6 × 12,5 × 5,9 m · odolnost III",
-    "3× Y (pilovitě) + L1 + 2× Zlk",
-    "Archivní plán Šatov · STL + SVG"
-   ],
-   "links": [
+  ],
+  "objects": [
     {
-     "label": "Opevnění.cz — MJ-S (Šatov)",
-     "url": "https://www.opevneni.cz/"
-    }
-   ]
-  },
-  {
-   "id": "to-stm-s33",
-   "region": "cs-1935-1938",
-   "category": "to",
-   "badge": "StM-S 33",
-   "title": "StM-S 33 „Lesík“ (Staré Město · arab 2)",
-   "subtitle": "Kompaktní jednopatrový horský srub · 490 m³ betonu · 2× dvojče TK (M) + Zlk",
-   "desc": "Odlehčený jednopatrový pěchotní srub z horského úseku pod Králickým Sněžníkem (odolnost „arab 2“ — čelo 1,25 m, strop 1,00 m, kubatura pouhých 490 m³), vyzbrojený dvěma dvojčaty TK vz. 37 a jedním zvonem Zlk.",
-   "status": "ready",
-   "engine": "to-konkretni",
-   "dataFile": "data/objects/to-stm-s33.json",
-   "meta": [
-    "14,8 × 8,2 × 4,0 m · 490 m³ (arab 2)",
-    "Jednopatrový · 2× M + 1× Zlk",
-    "Staré Město · STL + SVG"
-   ],
-   "links": [
+      "id": "a-180",
+      "region": "cs-1935-1938",
+      "category": "lo-vz-37",
+      "badge": "A-120..220",
+      "title": "LO vz. 37 — typ A (A-120 až A-220)",
+      "subtitle": "Oboustranný řopík · 6 úhlů střílen · N / Z · rovný i lomený (ll / lp)",
+      "desc": "Nejikoničtější oboustranný objekt lehkého opevnění s dvěma bočními střílnami, ochrannými ušima a lomeným vchodem. Jednotná parametrická karta obsahuje všechny varianty rodiny A: 6 úhlů rozevření střílen (A-120 až A-220), provedení normální (N) i zesílené (Z), rovný i svahový lomený (ll / lp · skok −1,00 m · 4 schody) včetně volby jednotného nebo stupňovitého základu.",
+      "status": "ready",
+      "engine": "lo37-a",
+      "dataFile": "data/objects/a-180.json",
+      "meta": [
+        "Úhly: A-120 · A-140 · A-160 · A-180 · A-200 · A-220",
+        "Provedení: Normální (N) i Zesílené (Z)",
+        "Svahové: rovný · lomený levý (ll) · pravý (lp)",
+        "Exteriér + oddělávací střecha + SVG"
+      ],
+      "links": [
+        {
+          "label": "Ropiky.net — databáze LO",
+          "url": "https://www.ropiky.net/"
+        },
+        {
+          "label": "Ropiky.cz — typ A",
+          "url": "https://www.ropiky.cz/typologie/lo-vz-37/"
+        }
+      ]
+    },
     {
-     "label": "Opevnění.cz — Staré Město",
-     "url": "https://www.opevneni.cz/"
-    }
-   ]
-  },
-  {
-   "id": "to-ns-82",
-   "region": "cs-1935-1938",
-   "category": "to",
-   "badge": "N-S 82",
-   "title": "N-S 82 „Březinka“ (Běloves / Náchod)",
-   "subtitle": "Oboustranný dvoupatrový pěchotní srub II. st. · 2× zvon · L1 + TK · muzeum",
-   "desc": "Nejkompletněji zrekonstruovaný pěchotní srub východních Čech v Běloveském pevnostním skanzenu (1937, II. stupeň odolnosti, 2 podlaží, 2 pancéřové zvony, oboustranné diamantové příkopy 3,2 m).",
-   "status": "ready",
-   "engine": "to-srub",
-   "dataFile": "data/objects/to-ns-82.json",
-   "meta": [
-    "22,4 × 10,2 × 7,8 m (2 patra · II. st.)",
-    "2× zvon (TK + LK) · L1 + TK",
-    "Běloves / Dobrošov · STL + SVG"
-   ],
-   "links": [
+      "id": "lo37-b",
+      "region": "cs-1935-1938",
+      "category": "lo-vz-37",
+      "badge": "B1 / B2",
+      "title": "LO vz. 37 — typ B",
+      "subtitle": "B1 / B2 · B-80 · B-90 · B-100 · N / Z",
+      "desc": "Jedna boční střílna (s ochranným uchem) a jedna přímá čelní střílna pod úhlem 80°, 90° nebo 100°. Varianta B1 (boční vpravo) a B2 (boční vlevo), provedení N i Z.",
+      "status": "ready",
+      "engine": "lo37-b",
+      "dataFile": "data/objects/lo37-b.json",
+      "meta": [
+        "N: 7,30–7,70 × 3,45 × 3,10 m",
+        "B1 / B2 × B-80 / B-90 / B-100",
+        "Exteriér + interiér + SVG"
+      ],
+      "links": [
+        {
+          "label": "Ropiky.cz — LO vz. 37",
+          "url": "https://www.ropiky.cz/typologie/lo-vz-37/"
+        }
+      ]
+    },
     {
-     "label": "Březinka (N-S 82) — muzeum",
-     "url": "https://www.brezinka.cz/"
+      "id": "lo37-c",
+      "region": "cs-1935-1938",
+      "category": "lo-vz-37",
+      "badge": "C1 / C2",
+      "title": "LO vz. 37 — typ C",
+      "subtitle": "C1 (vchod vlevo) · C2 (vchod vpravo) — malý čelní objekt",
+      "desc": "Nejmenší objekt vz. 37 s jedinou čelní střílnou pro lehký kulomet LK vz. 26 (60°), zkoseným rohem (60/50 cm) a vstupní šachtou se 3 schody a ochrannou L-zídkou.",
+      "status": "ready",
+      "engine": "lo37-c",
+      "dataFile": "data/objects/lo37-c.json",
+      "meta": [
+        "2,60 × 3,10 × 2,90 m (tělo 2,30 m)",
+        "C1 (vlevo) & C2 (vpravo)",
+        "Exteriér + interiér + SVG"
+      ],
+      "links": [
+        {
+          "label": "Ropiky.cz — typ C",
+          "url": "https://www.ropiky.cz/typologie/lo-vz-37/"
+        }
+      ]
+    },
+    {
+      "id": "lo37-d",
+      "region": "cs-1935-1938",
+      "category": "lo-vz-37",
+      "badge": "D1 / D2",
+      "title": "LO vz. 37 — typ D",
+      "subtitle": "D1 (vpravo) · D2 (vlevo) — jednostranný boční s uchem · N / Z",
+      "desc": "Jednostranný boční řopík („polovina typu A“) s jednou boční střílnou R245 krytou masivním ochranným uchem (+1,40 m) a zalomenou vstupní chodbičkou.",
+      "status": "ready",
+      "engine": "lo37-d",
+      "dataFile": "data/objects/lo37-d.json",
+      "meta": [
+        "N: 5,80 × 3,45 × 3,10 m",
+        "D1 / D2 × N / Z",
+        "Exteriér + interiér + SVG"
+      ],
+      "links": [
+        {
+          "label": "Ropiky.cz — typ D",
+          "url": "https://www.ropiky.cz/typologie/lo-vz-37/"
+        }
+      ]
+    },
+    {
+      "id": "lo37-e",
+      "region": "cs-1935-1938",
+      "category": "lo-vz-37",
+      "badge": "EN / EZ",
+      "title": "LO vz. 37 — typ E",
+      "subtitle": "EN (normální) · EZ (zesílený) — kompaktní čelní objekt",
+      "desc": "Kompaktní čelní objekt se zaobleným čelem, 5-stupňovou střílnou R245, zalomeným vchodem, ventilátorem R244 a periskopem R246 pro dominantní kóty a lesní průseky.",
+      "status": "ready",
+      "engine": "lo37-e",
+      "dataFile": "data/objects/lo37-e.json",
+      "meta": [
+        "EN: 3,80 × 3,45 × 3,10 m",
+        "EZ: 4,20 × 4,15 × 3,50 m",
+        "Exteriér + interiér + SVG"
+      ],
+      "links": [
+        {
+          "label": "Ropiky.cz — typ E",
+          "url": "https://www.ropiky.cz/typologie/lo-vz-37/"
+        }
+      ]
+    },
+    {
+      "id": "lo37-atypy",
+      "region": "cs-1935-1938",
+      "category": "atypy",
+      "badge": "Atypy LO",
+      "title": "Atypy LO vz. 37 (šikmý 10 %, C-180, LI/27/A-140Z dvoupatrový, pozorovatelna)",
+      "subtitle": "A-180 šikmý (výnos 30.984/37) · C-180 Vranov · LI/27/A-140Z dvoupatrový (3 díly) · pozorovatelna LO",
+      "desc": "Speciální a atypické objekty lehkého opevnění vz. 37 pro náročný terén a velitelská stanoviště: A-180 šikmý se sklonem stropu a dna 10 % dle výnosu čj. 30.984/1937, půlkruhový C-180 (Vranov nad Dyjí — plynulá 180° půlkruhová štěrbinová střílna, střelecká rampa 800 mm se segmentovými prkny pro TK vz. 7/24), konkrétní dvoupatrový inundační atyp LI/27/A-140Z (4 střílny K, inundační šachta nahoře, rozstřel na 3 samostatné díly) a 3-průzorová pozorovatelna LO.",
+      "status": "ready",
+      "engine": "lo37-atyp",
+      "dataFile": "data/objects/lo37-atypy.json",
+      "meta": [
+        "A-180 šikmý 10 % (N/Z) · LI/27/A-140Z (2 patra · 3 díly)",
+        "C-180 Vranov (180° štěrbinová střílna) · Pozorovatelna",
+        "Exteriér + interiér + SVG"
+      ],
+      "links": [
+        {
+          "label": "Ropiky.net — databáze atypů LO",
+          "url": "https://www.ropiky.net/"
+        }
+      ]
+    },
+    {
+      "id": "h-40-a120",
+      "region": "cs-1935-1938",
+      "category": "atypy",
+      "status": "ready",
+      "engine": "lo37-atyp",
+      "dataFile": "data/objects/h-40-a120.json",
+      "badge": "H-40/16",
+      "title": "H-40/16/A-120 — řopík s přístupovou štolou (Sušice–KaHory)",
+      "desc": "A-120N na skále nad cestou ze Sušice do Kašperských Hor — původní provedení 1937 s tříúsekovou štolou 80/180 cm vedenou od týlového vchodu doprava podél boku až k prostému otvoru vedle pravé střílny."
+    },
+    {
+      "id": "h-40-a120-pao",
+      "region": "cs-1935-1938",
+      "category": "atypy",
+      "status": "ready",
+      "engine": "lo37-atyp",
+      "dataFile": "data/objects/h-40-a120-pao.json",
+      "badge": "H-40 PAO",
+      "title": "H-40/16/A-120 (Sušice–Kašperské Hory · štola 80/180) poválečná PAO",
+      "desc": "Poválečná úprava PAO objektu H-40/16/A-120: štola 80/180 cm zakončená svislou výstupní šachtou 80×80 cm s betonovým osazením a samostatným vodorovným ocelovým poklopem otevíratelným na 2 pantech."
+    },
+    {
+      "id": "5-1242-a160x",
+      "region": "cs-1935-1938",
+      "category": "atypy",
+      "status": "ready",
+      "engine": "lo37-atyp",
+      "dataFile": "data/objects/5-1242-a160x.json",
+      "badge": "5/1242/A-160 X",
+      "title": "5/1242/A-160 X — dvoupatrový atyp se vstupem pod střílnou (Vranov)",
+      "desc": "Dvoupatrový objekt A-160 v zeslabené odolnosti (X / Y) ze Vranova nad Dyjí: bez týlového vchodu a bez vchodové střílny, se vstupem zleva pod levou střílnou, komorou K, středovou šachtou (127×60 cm) a sáním ventilátoru na stropnici. Rozstřel na 3 díly."
+    },
+    {
+      "id": "lo-vz-36",
+      "region": "cs-1935-1938",
+      "category": "lo-vz-36",
+      "badge": "vz. 36",
+      "title": "LO vz. 36 — typy A, B, C",
+      "subtitle": "Starý typ LO (1936–1937) · Stupeň I / II · 1–3 čelní střílny",
+      "desc": "První generace československého LO s přímou čelní palbou, širokými 3-stupňovými betonovými střílnami, zkoseným stropem a přímým týlovým vchodem. Vybudováno 864 objektů v odolnostech I a II.",
+      "status": "ready",
+      "engine": "lo36",
+      "dataFile": "data/objects/lo-vz-36.json",
+      "meta": [
+        "Typy A (2) · B (3) · C (1 střílna)",
+        "Stupeň I (50/60) & II (60/80 cm)",
+        "Exteriér + interiér + SVG"
+      ],
+      "links": [
+        {
+          "label": "Ropiky.cz — LO vz. 36",
+          "url": "https://www.ropiky.cz/typologie/lo-vz-36/"
+        }
+      ]
+    },
+    {
+      "id": "to-pechotni-srub",
+      "region": "cs-1935-1938",
+      "category": "to",
+      "badge": "TO Srub",
+      "title": "TO — Samostatný pěchotní srub",
+      "subtitle": "Oboustranný i jednostranný · odolnost I / II / III · zvony AJ/N & kopule JA/M",
+      "desc": "Páteř těžkého opevnění ČSR: železobetonové pěchotní sruby (oboustranný, pravostranný i levostranný) ve stupních odolnosti I–III s krakorci, diamantovými příkopy, 4cm protitankovými kanóny L1, dvojčaty TK vz. 37 a volitelným osazením zvonů AJ/N a kopule JA/M.",
+      "status": "ready",
+      "engine": "to-srub",
+      "dataFile": "data/objects/to-pechotni-srub.json",
+      "meta": [
+        "22,40 × 10,20 m · 4,40 m nad terénem (II. st. · 1:160 = 140 mm) · dvě podlaží",
+        "Oboustr. / Pravostr. / Levostr. × I / II / III",
+        "2× zvon · zvon + kopule · L1 + TK · SVG"
+      ],
+      "links": [
+        {
+          "label": "Opevneni.cz — databáze TO",
+          "url": "https://www.opevneni.cz/"
+        },
+        {
+          "label": "Březinka (N-S 82)",
+          "url": "https://www.brezinka.cz/"
+        }
+      ]
+    },
+    {
+      "id": "to-tvrze-zvony",
+      "region": "cs-1935-1938",
+      "category": "to",
+      "badge": "TO Tvrz",
+      "title": "TO — Dělostřelecké tvrze, věže a zvony",
+      "subtitle": "Otočná věž RO (IV) · Dělostřelecký srub (3× 10cm) · Vchodový objekt (K-S 22a) · Zvon AJ/N",
+      "desc": "Nejtěžší objekty čs. opevnění (odolnost IV · stěny a strop 3,50 m): otočná a výsuvná dělostřelecká věž RO (vysunutá i zasunutá), tvrzový dělostřelecký srub se 3× 10cm houfnicí vz. 38, vchodový objekt tvrze (Bouda K-S 22a Krok) a detailní model pancéřového zvonu AJ/N.",
+      "status": "ready",
+      "engine": "to-tvrz",
+      "dataFile": "data/objects/to-tvrze-zvony.json",
+      "meta": [
+        "Věž RO (vysunutá/zasunutá) · Děl. srub 36 m",
+        "Vchodový objekt (vjezd 3,7 m) · Zvon AJ/N",
+        "Exteriér + interiér + SVG"
+      ],
+      "links": [
+        {
+          "label": "Tvrz Bouda (K-S 22a Krok)",
+          "url": "https://www.boudamuseum.com/"
+        },
+        {
+          "label": "Tvrz Hanička",
+          "url": "https://www.hanicka.cz/"
+        }
+      ]
+    },
+    {
+      "id": "to-ks-14",
+      "region": "cs-1935-1938",
+      "category": "to",
+      "badge": "K-S 14",
+      "title": "K-S 14 „U cihelny“ (Králíky)",
+      "subtitle": "Oboustranný pěchotní srub III. st. · zalomené pravé křídlo · 2 zvony (ZD, ZN)",
+      "desc": "Konkrétní historický srub z úseku ŽSV III. Králíky (dle plánů horního a dolního patra): dvoupatrový srub III. stupně odolnosti (2 110 m³ betonu) se zalomeným pravým křídlem, zvony ZD a ZN a výzbrojí 2× L1 + 2× M.",
+      "status": "ready",
+      "engine": "to-konkretni",
+      "dataFile": "data/objects/to-ks-14.json",
+      "meta": [
+        "28,3 × 15,4 × 4,9 m · odolnost III",
+        "2 zvony (ZD · ZN) · 6 střílen",
+        "Plány K-S 14 · STL + SVG"
+      ],
+      "links": [
+        {
+          "label": "Pražská čára — K-S 14",
+          "url": "https://www.prazskacara.cz/karta_to.php?id=16"
+        }
+      ]
+    },
+    {
+      "id": "to-ts-20",
+      "region": "cs-1935-1938",
+      "category": "to",
+      "badge": "T-S 20",
+      "title": "T-S 20 „Pláň“ (Zbečník)",
+      "subtitle": "Oboustranný pěchotní srub II. st. · šípové čelo + výběžek Zp · 3 zvony (Zk, Zp, Zlk)",
+      "desc": "Konkrétní historický srub z úseku Trutnov (dle archivních plánů horního a dolního patra): šípovitě zalomené čelo s výběžkem pro dělostřelecký zvon Zp, hluboké křídlové uši se zvony Zk a Zlk, kombinovaná výzbroj L1 + 2× TK vz. 37.",
+      "status": "ready",
+      "engine": "to-konkretni",
+      "dataFile": "data/objects/to-ts-20.json",
+      "meta": [
+        "27,6 × 12,6 × 4,9 m · odolnost II",
+        "3 zvony (Zk · Zp · Zlk) · 6 střílen",
+        "Archivní plány T-S 20 · STL + SVG"
+      ],
+      "links": [
+        {
+          "label": "Opevnění.cz — T-S 20 Pláň",
+          "url": "https://www.opevneni.cz/"
+        }
+      ]
+    },
+    {
+      "id": "to-ts-73",
+      "region": "cs-1935-1938",
+      "category": "to",
+      "badge": "T-S 73",
+      "title": "T-S 73 „Polom“ (Tvrz Stachelberg)",
+      "subtitle": "Největší pěchotní srub ČSR · IV. st. (3 167 m³) · 4-lalokový půdorys · Zlk + K2k + Zp + Zlk",
+      "desc": "Jediný vybetonovaný objekt tvrze Stachelberg a největší pěchotní srub v ČSR (31,0 × 15,3 m, čelo a strop 3,50 m). Typická čtyřlaloková silueta nese kulometnou kopuli K2k, dělostřelecký zvon Zp a dva zvony Zlk, s hlavní palbou L1 vpravo.",
+      "status": "ready",
+      "engine": "to-konkretni",
+      "dataFile": "data/objects/to-ts-73.json",
+      "meta": [
+        "31,0 × 15,3 × 6,4 m · 3 167 m³ (IV. st.)",
+        "4 pancíře: Zlk + K2k + Zp + Zlk",
+        "Stachelberg · STL + SVG"
+      ],
+      "links": [
+        {
+          "label": "Tvrz Stachelberg",
+          "url": "https://www.stachelberg.cz/"
+        }
+      ]
+    },
+    {
+      "id": "to-ts-72",
+      "region": "cs-1935-1938",
+      "category": "to",
+      "badge": "T-S 72",
+      "title": "T-S 72 „Chlum“ (Tvrz Stachelberg)",
+      "subtitle": "Tvrzový pěchotní srub IV. st. · otočná kulometná věž OR (360°) · Zp + Zlk + L1",
+      "desc": "Tvrzový pěchotní srub tvrze Stachelberg s otočnou a výsuvnou pancéřovou kulometnou věží OR (přepínatelná vysunutá / zasunutá poloha), doplněnou o zvony Zp a Zlk a levostrannou palbu L1.",
+      "status": "ready",
+      "engine": "to-konkretni",
+      "dataFile": "data/objects/to-ts-72.json",
+      "meta": [
+        "22,6 × 18,0 × 6,4 m · odolnost IV",
+        "Otočná věž OR (vysunutá/zasunutá)",
+        "Stachelberg · STL + SVG"
+      ],
+      "links": [
+        {
+          "label": "Tvrz Stachelberg",
+          "url": "https://www.stachelberg.cz/"
+        }
+      ]
+    },
+    {
+      "id": "to-ts-77",
+      "region": "cs-1935-1938",
+      "category": "to",
+      "badge": "T-S 77",
+      "title": "T-S 77 (Tvrz Stachelberg · dělostřelecký srub)",
+      "subtitle": "Tvrzový dělostřelecký srub IV. st. · 3× 10cm houfnice vz. 38 · 2× zvon AJ/N",
+      "desc": "Hlavní dělostřelecký srub tvrze Stachelberg v odolnosti IV (36,0 × 13,2 m, stěny a strop 3,50 m) pro boční přehradnou palbu třemi 10cm houfnicemi vz. 38 pod souvislým krakorcem nad diamantovým příkopem.",
+      "status": "ready",
+      "engine": "to-tvrz",
+      "dataFile": "data/objects/to-ts-77.json",
+      "meta": [
+        "36,0 × 13,2 × 7,9 m · odolnost IV",
+        "3× 10cm houfnice vz. 38 · 2× zvon",
+        "Stachelberg · STL + SVG"
+      ],
+      "links": [
+        {
+          "label": "Tvrz Stachelberg",
+          "url": "https://www.stachelberg.cz/"
+        }
+      ]
+    },
+    {
+      "id": "to-ts-75",
+      "region": "cs-1935-1938",
+      "category": "to",
+      "badge": "T-S 75",
+      "title": "T-S 75 (Tvrz Stachelberg · dělostřelecká věž RO)",
+      "subtitle": "Otočná výsuvná dělostřelecká věž RO (2× 10cm houfnice) · IV. st. · 360°",
+      "desc": "Vrcholový objekt dělostřelecké tvrze Stachelberg pro 440tunovou otočnou a výsuvnou dělostřeleckou věž RO (dvojče 10cm houfnic vz. 38) v předpancíři Ø 6,4 m, s přepínačem vysunuté a zasunuté polohy.",
+      "status": "ready",
+      "engine": "to-tvrz",
+      "dataFile": "data/objects/to-ts-75.json",
+      "meta": [
+        "16,8 × 15,6 × 7,5 m · odolnost IV",
+        "Věž RO (vysunutá / zasunutá) · Zvon",
+        "Stachelberg · STL + SVG"
+      ],
+      "links": [
+        {
+          "label": "Tvrz Stachelberg",
+          "url": "https://www.stachelberg.cz/"
+        }
+      ]
+    },
+    {
+      "id": "to-ts-80a",
+      "region": "cs-1935-1938",
+      "category": "to",
+      "badge": "T-S 80a",
+      "title": "T-S 80a (Tvrz Stachelberg · vchodový objekt)",
+      "subtitle": "Tvrzový vchodový objekt IV. st. · vjezd 3,70 m · křídlové zdi · zvon AJ/N",
+      "desc": "Zásobovací brána dělostřelecké tvrze Stachelberg na týlovém svahu: automobilový vjezd šířky 3,70 m, dvojice obranných střílen, opěrné křídlové zdi a překladiště 600mm pevnostní dráhy.",
+      "status": "ready",
+      "engine": "to-tvrz",
+      "dataFile": "data/objects/to-ts-80a.json",
+      "meta": [
+        "21,2 × 13,6 × 7,3 m · odolnost IV",
+        "Vjezd 3,70 m · křídlové zdi · zvon",
+        "Stachelberg · STL + SVG"
+      ],
+      "links": [
+        {
+          "label": "Tvrz Stachelberg",
+          "url": "https://www.stachelberg.cz/"
+        }
+      ]
+    },
+    {
+      "id": "to-ts-76a",
+      "region": "cs-1935-1938",
+      "category": "to",
+      "badge": "T-S 76a",
+      "title": "T-S 76a (Dělostřelecká pozorovatelna · Baba)",
+      "subtitle": "Dvoustupňová vrcholová pozorovatelna (kóta 673 Baba) · III. st. · Zp + Zlk",
+      "desc": "Izolovaná dělostřelecká pozorovatelna tvrze Stachelberg v odolnosti III s charakteristickou dvoustupňovou stropnicí kopírující vrchol kóty Baba, osazená dělostřeleckým zvonem Zp a horním šestistřílnovým zvonem Zlk.",
+      "status": "ready",
+      "engine": "to-konkretni",
+      "dataFile": "data/objects/to-ts-76a.json",
+      "meta": [
+        "14,4 × 12,6 × 6,9 m · odolnost III",
+        "Dvoustupňová stropnice · Zp + Zlk",
+        "Stachelberg (kóta 673) · STL + SVG"
+      ],
+      "links": [
+        {
+          "label": "Tvrz Stachelberg",
+          "url": "https://www.stachelberg.cz/"
+        }
+      ]
+    },
+    {
+      "id": "to-ts-80",
+      "region": "cs-1935-1938",
+      "category": "to",
+      "badge": "T-S 80",
+      "title": "T-S 80 (Tvrz Stachelberg · minometná kopule G/JA)",
+      "subtitle": "Unikátní minometný objekt IV. st. · otočná kopule G/JA (2× 120 mm B-12) + Zlk",
+      "desc": "Unikátní objekt tvrze Stachelberg vyzbrojený 154,5tunovou otočnou pancéřovou kopulí G/JA (předpancíř 470 mm) pro dvojče 120mm pevnostních minometů vz. 38 (B-12) a zadním zvonem Zlk.",
+      "status": "ready",
+      "engine": "to-konkretni",
+      "dataFile": "data/objects/to-ts-80.json",
+      "meta": [
+        "20,4 × 14,4 × 6,4 m · odolnost IV",
+        "Kopule G/JA (470 mm) · 2× 120 mm",
+        "Stachelberg · STL + SVG"
+      ],
+      "links": [
+        {
+          "label": "Tvrz Stachelberg",
+          "url": "https://www.stachelberg.cz/"
+        }
+      ]
+    },
+    {
+      "id": "to-mjs-13a",
+      "region": "cs-1935-1938",
+      "category": "to",
+      "badge": "MJ-S 13a",
+      "title": "MJ-S 13a „Hrádek“ (Šatov · izolovaný děl. srub)",
+      "subtitle": "Izolovaný dělostřelecký srub III. st. · 3× 10cm houfnice Y (pilovitě) + L1 + 2× Zlk",
+      "desc": "Samostatný dělostřelecký srub jižní Moravy (podúsek Šatov / Znojmo, 35,6 × 12,5 m) s pilovitě odstupňovanou palebnou stěnou pro 3× 10cm houfnice vz. 38 (Y), kanón L1 u vchodu a dvojici zvonů Zlk.",
+      "status": "ready",
+      "engine": "to-konkretni",
+      "dataFile": "data/objects/to-mjs-13a.json",
+      "meta": [
+        "35,6 × 12,5 × 5,9 m · odolnost III",
+        "3× Y (pilovitě) + L1 + 2× Zlk",
+        "Archivní plán Šatov · STL + SVG"
+      ],
+      "links": [
+        {
+          "label": "Opevnění.cz — MJ-S (Šatov)",
+          "url": "https://www.opevneni.cz/"
+        }
+      ]
+    },
+    {
+      "id": "to-stm-s33",
+      "region": "cs-1935-1938",
+      "category": "to",
+      "badge": "StM-S 33",
+      "title": "StM-S 33 „Lesík“ (Staré Město · arab 2)",
+      "subtitle": "Kompaktní jednopatrový horský srub · 490 m³ betonu · 2× dvojče TK (M) + Zlk",
+      "desc": "Odlehčený jednopatrový pěchotní srub z horského úseku pod Králickým Sněžníkem (odolnost „arab 2“ — čelo 1,25 m, strop 1,00 m, kubatura pouhých 490 m³), vyzbrojený dvěma dvojčaty TK vz. 37 a jedním zvonem Zlk.",
+      "status": "ready",
+      "engine": "to-konkretni",
+      "dataFile": "data/objects/to-stm-s33.json",
+      "meta": [
+        "14,8 × 8,2 × 4,0 m · 490 m³ (arab 2)",
+        "Jednopatrový · 2× M + 1× Zlk",
+        "Staré Město · STL + SVG"
+      ],
+      "links": [
+        {
+          "label": "Opevnění.cz — Staré Město",
+          "url": "https://www.opevneni.cz/"
+        }
+      ]
+    },
+    {
+      "id": "to-ns-82",
+      "region": "cs-1935-1938",
+      "category": "to",
+      "badge": "N-S 82",
+      "title": "N-S 82 „Březinka“ (Běloves / Náchod)",
+      "subtitle": "Oboustranný dvoupatrový pěchotní srub II. st. · 2× zvon · L1 + TK · muzeum",
+      "desc": "Nejkompletněji zrekonstruovaný pěchotní srub východních Čech v Běloveském pevnostním skanzenu (1937, II. stupeň odolnosti, 2 podlaží, 2 pancéřové zvony, oboustranné diamantové příkopy 3,2 m).",
+      "status": "ready",
+      "engine": "to-srub",
+      "dataFile": "data/objects/to-ns-82.json",
+      "meta": [
+        "22,4 × 10,2 × 7,8 m (2 patra · II. st.)",
+        "2× zvon (TK + LK) · L1 + TK",
+        "Běloves / Dobrošov · STL + SVG"
+      ],
+      "links": [
+        {
+          "label": "Březinka (N-S 82) — muzeum",
+          "url": "https://www.brezinka.cz/"
+        }
+      ]
+    },
+    {
+      "id": "cs-uz6",
+      "region": "cs-povalecne",
+      "category": "jine",
+      "badge": "",
+      "title": "ÚŽ-6 — Poválečný prefabrikovaný úkryt",
+      "subtitle": "ČSLA · 1950–1989 · ukázka jiné éry",
+      "desc": "Ukázkový záznam z jiné časové éry (poválečné opevnění ČSSR). Katalog umožňuje libovolně doplňovat objekty mimo meziválečné ČS opevnění.",
+      "status": "planned",
+      "engine": null,
+      "meta": [
+        "Rozšiřitelná databáze",
+        "Vlastní JSON definice"
+      ],
+      "links": []
+    },
+    {
+      "id": "de-regelbau-r501",
+      "region": "zahranicni",
+      "category": "jine",
+      "badge": "",
+      "title": "Regelbau 501 / 667 (Atlantický val / Westwall)",
+      "subtitle": "Německo · 1939–1944 · rozšiřitelná oblast",
+      "desc": "Ukázka podpory zahraničních pevnostních linií v databázi (Atlantický val, Maginotova linie, Rupnikova linie…). Každý objekt používá stejné JSON schéma karty.",
+      "status": "planned",
+      "engine": null,
+      "meta": [
+        "Multi-regionální katalog",
+        "Připraveno k doplnění"
+      ],
+      "links": []
+    },
+    {
+      "id": "hel-h01-baterie-laskowskiego",
+      "region": "pl-hel",
+      "category": "bat-nadbrezne",
+      "badge": "🇵🇱",
+      "title": "31. (XXXI) bateria artylerii nadbrzeżnej im. Heliodora Laskowskiego („bateria cyplowa“)",
+      "subtitle": "Polské meziválečné · 1933–1939",
+      "desc": "hlavní úder RU Hel — souboj s torpédoborci a pancéřovými loďmi: 3.9.1939 zásah masky torpédoborce „Leberecht Maass“; 25.9.1939 souboj s pancéřovými lodmi „Schleswig-Holstein“/„Schlesien“ (Němci 130×280 mm + 209×150 mm; baterie…",
+      "status": "docs",
+      "engine": null,
+      "meta": [
+        "Lokalita: cypel Półwyspu Helskiego (Hel), v lese ~1200 m od stanice PKP Hel; ~54°36′N, 18°",
+        "Období (stavba/vývoj): objednávka 20.12.1933 (Bofors, ~26 mies. dodání), stanoviště 1934–3",
+        "Výzbroj: 4× 152,4 mm Bofors (pol. vz. 30 / wz. 35; [≈] katal. odchylka) s pancéřovými štít"
+      ],
+      "links": []
+    },
+    {
+      "id": "hel-h02-schron-sokol",
+      "region": "pl-hel",
+      "category": "bunkry-stanoviska",
+      "badge": "🇵🇱",
+      "title": "Ośrodek Oporu Jastarnia — těžký schron „Sokół“",
+      "subtitle": "Polské meziválečné · 1939 (RU Hel — Ośrodek Jastarnia)",
+      "desc": "bojová izba s tradiční střílnou podél břehu; vstup chráněn rkm střílnou + protirázovým roštem; hladové vrtané studně (uzavřená, rura 15 cm / ruční 5 cm s pumpou); zvukovodi Ø 5 cm do všech bojových izb (lodní typ)",
+      "status": "docs",
+      "engine": null,
+      "meta": [
+        "Lokalita: východ Jastarni, ~10 m od břehu zátoké Pucké (severní strana kosa) [≈ přesný bod",
+        "Období (stavba/vývoj): projekt 4/1939 (mjr. Schmidt + draguła), stavba od 15.5.1939, do 1.",
+        "Výzbroj: 1× ckm wz. 30 v tradiční střílně (pohyblaivá forteční lafeta), 1× ckm wz. 30 v pa"
+      ],
+      "links": []
+    },
+    {
+      "id": "hel-h03-schron-sabala",
+      "region": "pl-hel",
+      "category": "bunkry-stanoviska",
+      "badge": "🇵🇱",
+      "title": "Ośrodek Oporu Jastarnia — těžký schron „Sabała“ (velitelský)",
+      "subtitle": "Polské meziválečné · 1939 (RU Hel — Ośrodek Jastarnia)",
+      "desc": "velitelství + rezerva; 2 bojové izby + izba velitele a telefonní centrála",
+      "status": "docs",
+      "engine": null,
+      "meta": [
+        "Lokalita: ~30 m za tratí, střed kosa, severně od „Sokolu“",
+        "Období (stavba/vývoj): jako Sokół (15.5.1939–1.9.1939)",
+        "Výzbroj: 2× ckm wz. 30 v tradiční střílně, 1× ckm wz. 30 v kopuli (2. kopule pro 37 mm PZW"
+      ],
+      "links": []
+    },
+    {
+      "id": "hel-h04-schron-saragossa",
+      "region": "pl-hel",
+      "category": "bunkry-stanoviska",
+      "badge": "🇵🇱",
+      "title": "Ośrodek Oporu Jastarnia — těžký schron „Saragossa“",
+      "subtitle": "Polské meziválečné · 1939 (RU Hel — Ośrodek Jastarnia)",
+      "desc": "hlavní pozice — czołový střelecký sektor na předpole, podél gruntovní cesty + pásu dun; mezepole ke „Sabała“/„Sępu“; zamokřená dolina pod rkm boční střílny",
+      "status": "docs",
+      "engine": null,
+      "meta": [
+        "Lokalita: hlavní pozice Jastarni, ~50 m od „Sępu“",
+        "Období (stavba/vývoj): jako ostatní (15.5.1939–1.9.1939)",
+        "Výzbroj: 1× ckm v tradiční střílně, 1× ckm v kopuli (190° přední sektor, 3 střílny), rkm v"
+      ],
+      "links": []
+    },
+    {
+      "id": "hel-h05-schron-sep",
+      "region": "pl-hel",
+      "category": "bunkry-stanoviska",
+      "badge": "🇵🇱",
+      "title": "Ośrodek Oporu Jastarnia — těžký schron „Sęp“ (u moře)",
+      "subtitle": "Polské meziválečné · 1939 (RU Hel — Ośrodek Jastarnia)",
+      "desc": "1939 obrana; 1940–45 pozorovatelna Kriegsmarine (obrana protidesantní poloostrov); 1945 německá obrona do 10.5.1945",
+      "status": "docs",
+      "engine": null,
+      "meta": [
+        "Lokalita: na piasčité vydmě ~50 m od „Saragossy“, přibližně u moře (strana otevřené moře)",
+        "Období (stavba/vývoj): jako ostatní (15.5.1939; 1.9.1939 boj ready, kopule PZW nebyla; 194",
+        "Výzbroj: 1× ckm v tradiční střílně (nakloněné, s přítiskem „přítlice“), 1× ckm v kopuli ok"
+      ],
+      "links": []
+    },
+    {
+      "id": "hel-h06-jastarnia-polni-pozice",
+      "region": "pl-hel",
+      "category": "bunkry-stanoviska",
+      "badge": "🇵🇱",
+      "title": "Ośrodek Oporu Jastarnia — zadní polní pozice + polní obrana",
+      "subtitle": "Polské meziválečné · 1939 (zadní pozice)",
+      "desc": "obrana zadní line po prolomení hlavní pole; vzájemná ochrana ogním s objektem u břehu",
+      "status": "docs",
+      "engine": null,
+      "meta": [
+        "Lokalita: za západní polou, ~300 m východně od objektů stálých",
+        "Období (stavba/vývoj): od 31.7.1939 (rozsudek gen. Bortnowski), stavba 8/1939 — 3 z 4 doko",
+        "Výzbroj: 1 ckm každý (60° boční střelba), pole (transzejé, překážky protitankové)"
+      ],
+      "links": []
+    },
+    {
+      "id": "hel-h07-baterie-dunska-32",
+      "region": "pl-hel",
+      "category": "bat-nadbrezne",
+      "badge": "🇵🇱",
+      "title": "32. (XXXII) bateria artylerii nadbrzeżnej — „bateria duńska“",
+      "subtitle": "Polské meziválečné · 1931–1939",
+      "desc": "1939: střelby na plavby (15.9. 10 střel; 16.9...; 27.9.40 střel na pancéřovou loď „Schlesien“ — nakrytí i blízké výbuchy); 1945/39 — Němci stanoviště nevyužili, armaty jako pomníky v Gdyni (Scharnhorst-Platz)",
+      "status": "docs",
+      "engine": null,
+      "meta": [
+        "Lokalita: východní brzeg kosa (od moře), výška Helu; po 13.9.1939 přesunuty mezi Juratou a",
+        "Období (stavba/vývoj): armaty koupil PL 1928 (2 pro testy); stavba stanovišť 1931, armaty ",
+        "Výzbroj: 2× 105 mm Schneider wz. 1930 (návrh pro Dánii; inv. č. 107 a 108 — dnes Muzeum Ma"
+      ],
+      "links": []
+    },
+    {
+      "id": "hel-h08-baterie-grecka",
+      "region": "pl-hel",
+      "category": "bat-nadbrezne",
+      "badge": "🇵🇱",
+      "title": "Bateria „grecka“ (dvojka baterie „duńské“)",
+      "subtitle": "Polské meziválečné · 1931–1939",
+      "desc": "nepodstatné do 1939 (2 děla 105 mm); v číslování baterií starší literatury konfús (33/32) — nové analýzy: „duńska“ = XXXII, „grecka“ = patrně XXXIII [≈]",
+      "status": "docs",
+      "engine": null,
+      "meta": [
+        "Lokalita: Półwysep Helski (Hel) — [≈ přesná poloha: blízko dvorce Helu]",
+        "Období (stavba/vývoj): 1931–1932; rozrěšení s baterii „duńskou“",
+        "Výzbroj: 2× 105 mm Schneider wz. 1930 (verze pro Řecko)"
+      ],
+      "links": []
+    },
+    {
+      "id": "hel-h09-baterie-plot-21-22-23",
+      "region": "pl-hel",
+      "category": "bat-nadbrezne",
+      "badge": "🇵🇱",
+      "title": "Baterie protiletadlové 21/22/23 (2 Morski Dywizjon Artylerii Przeciwlotniczej)",
+      "subtitle": "Polské meziválečné · 1933–1939",
+      "desc": "obrana protileteckou RU Hel (od 3/1939 střelby okamžité, 1-3 denně), od 1.9. 1939 v boji (23 BA první střelba 7:23, poslední letoun sestřelen 1.10. 13:55; ~8 sestřelů RU Hel celkem); 22 BA (v 21. století nejlepší stav) —…",
+      "status": "docs",
+      "engine": null,
+      "meta": [
+        "Lokalita: Hel — polní vysočiny (stálé vydmě), 3 sestřické baterie [≈ přesné souřadnice na ",
+        "Období (stavba/vývoj): 1933–1935 (autorem projektu por. inż. W. Ochocki); obsada 2 MDA plo",
+        "Výzbroj: každá: 4× 75 mm armata universal wz. 22/24 (od francouzské floty, 14 ks kupeno 19"
+      ],
+      "links": []
+    },
+    {
+      "id": "hel-h10-port-wojenny-infra",
+      "region": "pl-hel",
+      "category": "podpurne-infra",
+      "badge": "🇵🇱",
+      "title": "Port Wojenny Hel + infrastruktura RU (elektrovna, skladu)",
+      "subtitle": "Polské meziválečné · 1931–1939 (RU Hel)",
+      "desc": "hlavní báze PMW (od 1929/31); 1939–45 kriegsmarine; po válce rozšířeno; 1950-2000 vojenský přístav PL",
+      "status": "docs",
+      "engine": null,
+      "meta": [
+        "Lokalita: Hel — přístav (západní mole osi „Helský Hak“), elektrovně ~1,5 km severně, sklad",
+        "Období (stavba/vývoj): stavba 1931–39, KONSORTIUM polsko-francouzské (proj. W. Szawernovsk",
+        "Výzbroj: —"
+      ],
+      "links": []
+    },
+    {
+      "id": "hel-h11-torpedownie",
+      "region": "pl-hel",
+      "category": "podpurne-infra",
+      "badge": "🇵🇱",
+      "title": "Torpedovné (staciona zkoušení torpéd) — 2 stavby na vodách zátoky Pucké",
+      "subtitle": "Německá okupace · zkoušení torpéd",
+      "desc": "zkoušení torpédovné brány (Gdynia Babie Doły)",
+      "status": "docs",
+      "engine": null,
+      "meta": [
+        "Lokalita: vody zátoky Pucké: 1 na výšce mola Jurata, 2 SE na výšce Boru",
+        "Období (stavba/vývoj): okupace (německé zkoušení torpéd)",
+        "Použití: zkoušení torpédovné brány (Gdynia Babie Doły)"
+      ],
+      "links": []
+    },
+    {
+      "id": "hel-n01-batterie-schleswig-holstein",
+      "region": "pl-hel",
+      "category": "bat-nadbrezne",
+      "badge": "🇩🇪",
+      "title": "Marine-Küstenbatterie 2./119 „Schleswig-Holstein“ (přes 40,6 cm „Adolfy“) — přehled",
+      "subtitle": "Kriegsmarine · 1940–1942 (přehled)",
+      "desc": "obrana přístavů Gdańsk/Gdynia a báze Kriegsmarine (zastavení pancéřových lodí včetně); 1941–42 děla odvezena do Francie (Sangatte u Calais) jako MKB 6 „Grossdeutschland“→„Lindemann“ (RAF: největší baterie Atlantického valu,…",
+      "status": "docs",
+      "engine": null,
+      "meta": [
+        "Lokalita: Hel, lesná oblast za přístavem (severní Helu)",
+        "Období (stavba/vývoj): 1940–42: stavební období 1940, 2 děla hotova 15.5.1941, 3. (A) 3.10",
+        "Výzbroj: 3× 406 mm SK C/34 („Adolfkanone“, Kruupp, verze pro pancéřové lodě typu H) — dost"
+      ],
+      "links": []
+    },
+    {
+      "id": "hel-n02-stanovisko-b2-bruno",
+      "region": "pl-hel",
+      "category": "bunkry-stanoviska",
+      "badge": "🇩🇪",
+      "title": "Gun Emplacement B2 „BRUNO“ (stanovisko every 3 děl 406 mm Schleswig-Holstein)",
+      "subtitle": "Kriegsmarine · 1941 (MOW)",
+      "desc": "1941–42 bojové (testovací střelby 6.6.1941; 3.10.1941 z 1. pozice); pak demontované; 1945 útočiště evakuantů + provizorní pekárna; od 2006 hlavní expozice MOW (15 stálých expozic)",
+      "status": "docs",
+      "engine": null,
+      "meta": [
+        "Lokalita: Hel les (~300 m od parkingu MOW); B1 je na jihu (anton), B3 na severu (caesar)",
+        "Období (stavba/vývoj): 1940–41 (první střelby 6.6.1941); 1941–42 demontáž (děla → Calais);",
+        "Výzbroj: 1× 406 mm SK C/34 (Adolfkanone) v otevřené poloze, 360° obrot"
+      ],
+      "links": []
+    },
+    {
+      "id": "hel-n03-stanovisko-b1-anton",
+      "region": "pl-hel",
+      "category": "bunkry-stanoviska",
+      "badge": "🇩🇪",
+      "title": "Gun Emplacement B1 „ANTON“",
+      "subtitle": "Kriegsmarine · 1941 (Mus. Helu)",
+      "desc": "od 2016 Muzeum Helu (odděl. MOW) — dnes (2017) provoz sapské jednotky, jejiž sklad vojáků u podpory sužavcí montovaču děla",
+      "status": "docs",
+      "engine": null,
+      "meta": [
+        "Lokalita: jih od B2 (za prvním uzavření vojenského terenem od Juraty)",
+        "Období (stavba/vývoj): jako B2; 3. pozice (A=anton) dokončena 3.10.1941",
+        "Výzbroj: 1× 406 mm SK C/34"
+      ],
+      "links": []
+    },
+    {
+      "id": "hel-n04-stanovisko-b3-caesar",
+      "region": "pl-hel",
+      "category": "bunkry-stanoviska",
+      "badge": "🇩🇪",
+      "title": "Gun Emplacement B3 „CAESAR“",
+      "subtitle": "Kriegsmarine · 1941 (MOW)",
+      "desc": "muzeum (MOW); [≈ landmarkscout uvádí, že B3 je museum a B2 používala paintballová skupina (2018) — dnes MOW obě]",
+      "status": "docs",
+      "engine": null,
+      "meta": [
+        "Lokalita: sever od B2 (u cesty 216 z Helu) — parkoviště vedle cesty + lesní cesta",
+        "Období (stavba/vývoj): jako B2; hotovo 3.10.1941",
+        "Výzbroj: 1× 406 mm SK C/34"
+      ],
+      "links": []
+    },
+    {
+      "id": "hel-n05-wieza-kierowania-ogniem",
+      "region": "pl-hel",
+      "category": "podpurne-infra",
+      "badge": "🇩🇪",
+      "title": "Wieża kierowania ogniem baterii „Schleswig-Holstein“ („Mysia Wieża“)",
+      "subtitle": "Kriegsmarine · 1941 (MOW)",
+      "desc": "velitelské stanoviště 3 stanovisnek + dalekozorník; autonomní (agregaty, studně, kotelna, filtrace); 9. podlaží dalekohled + 10. dalměř (nad kopuli)",
+      "status": "docs",
+      "engine": null,
+      "meta": [
+        "Lokalita: ~500 m Z od gun stanoviska, za silnicí (les)",
+        "Období (stavba/vývoj): 1940–41; 1941–42 demontaz (přístrojná), zachovalo; 1999 památka; 20",
+        "Vyska: 25 m (9 podlaží; [≈ „30 m“ dle Szarski/pomorskie]"
+      ],
+      "links": []
+    },
+    {
+      "id": "hel-n06-magazyny-amunicyjne",
+      "region": "pl-hel",
+      "category": "podpurne-infra",
+      "badge": "🇩🇪",
+      "title": "2 oddělené muniční skladu baterie „Schleswig-Holstein“",
+      "subtitle": "Kriegsmarine · 1941 (Muz. koleje)",
+      "desc": "sklad mušle a nábožnic 406 mm + úzkokolejky trať od stanovisek",
+      "status": "docs",
+      "engine": null,
+      "meta": [
+        "Lokalita: lesný teren Helu (mezi stanoviskami a vezí)",
+        "Období (stavba/vývoj): 1940–41; od 2013 Muzeum Kolei Helskich (odděl. MOW)",
+        "Použití: sklad mušle a nábožnic 406 mm + úzkokolejky trať od stanovisek"
+      ],
+      "links": []
+    },
+    {
+      "id": "hel-n07-flak-105-c32",
+      "region": "pl-hel",
+      "category": "bat-nadbrezne",
+      "badge": "🇩🇪",
+      "title": "Německé stacionované protiletadlové baterie Kriegsmarine (≥3×4×105 mm SK C/32)",
+      "subtitle": "Kriegsmarine · 1940–1945",
+      "desc": "obrana protiletecká báze Gdynia/Gdańsk",
+      "status": "docs",
+      "engine": null,
+      "meta": [
+        "Lokalita: pozemky mierzei [≈ přesné polohy nejsou vytěženy]",
+        "Období (stavba/vývoj): okupace 1939–45",
+        "Výzbroj: každá 4× 105 mm SK C/32"
+      ],
+      "links": []
+    },
+    {
+      "id": "hel-n08-radar-wurzburg-riese",
+      "region": "pl-hel",
+      "category": "podpurne-infra",
+      "badge": "🇩🇪",
+      "title": "Německé radarové staciony (t.čch. Würzburg-Riese) + pozd. využití pro 13 BAS",
+      "subtitle": "Kriegsmarine · okupace",
+      "desc": "průzkum/odpal; po válce pozůstatek základny jedné z nich = záložní stanovisko 13 BAS",
+      "status": "docs",
+      "engine": null,
+      "meta": [
+        "Lokalita: mierzei (Hel)",
+        "Období (stavba/vývoj): okupace 1939–45",
+        "Použití: průzkum/odpal; po válce pozůstatek základny jedné z nich = záložní stanovisko 13 "
+      ],
+      "links": []
+    },
+    {
+      "id": "hel-n09-festung-hela-1945",
+      "region": "pl-hel",
+      "category": "podpurne-infra",
+      "badge": "🇩🇪",
+      "title": "Festung Hela (obrana 1945) + Hel jako evakuační přístav",
+      "subtitle": "Kriegsmarine · 1945",
+      "desc": "port vzlodku pro uprchlíky z Prus (východní Prusko); 1945 obrana znovu aktivní (znovu opraví polní pole, překážky, protitankové zásopy; stálá obradna)",
+      "status": "docs",
+      "engine": null,
+      "meta": [
+        "Lokalita: celý poloostrov",
+        "Období (stavba/vývoj): II/1945 (obsadit Gdynia/Gdańsk sovetskými jednotkami), obrana do ka",
+        "Použití: port vzlodku pro uprchlíky z Prus (východní Prusko); 1945 obrana znovu aktivní (z"
+      ],
+      "links": []
+    },
+    {
+      "id": "hel-v01-27-bas-s1-s4",
+      "region": "pl-hel",
+      "category": "moderni-systemy",
+      "badge": "🇵🇱",
+      "title": "27. Bateria Artylerii Stałej (27.BAS) — stanoviska S1–S4 (100 mm B-34U)",
+      "subtitle": "Polské povojenné · 1953–1977",
+      "desc": "obrana přístavu Hel před útoky z moře/letiště; od 5/1953 do 12/1974; snížení střelby až do konzervace 1977",
+      "status": "docs",
+      "engine": null,
+      "meta": [
+        "Lokalita: jih od vchodu do přístavu Helu, po linii brzeg (severní strana zátoky)",
+        "Období (stavba/vývoj): stavební práce od 5/1953 (5. Brygada Przeciwlotnícka Gdańsk), explo",
+        "Výzbroj: 4× 100 mm B-34U (sovetská univerzální, „Bolszewik“ Lenningrad; ORP Burza mála, kr"
+      ],
+      "links": []
+    },
+    {
+      "id": "hel-v02-13-bas",
+      "region": "pl-hel",
+      "category": "bat-nadbrezne",
+      "badge": "🇵🇱",
+      "title": "13. Bateria Artylerii Stałej (13.BAS) — postwar „batteria cyplowa“ (4 pozice, kal. [≈ 130 mm B-13 / 152,4 mm])",
+      "subtitle": "Polské povojenné · do 1974",
+      "desc": "povojenná pobřežní obrana cypla",
+      "status": "docs",
+      "engine": null,
+      "meta": [
+        "Lokalita: cypel Hel (rekonstruované stanoviska baterie Laskowskiego)",
+        "Období (stavba/vývoj): povojenné (do 1963 spojena s 27.BAS; 1965 9 FOW; 1974 konzervace)",
+        "Výzbroj: [≈] 130 mm B-13 (dle MOW: 4 armaty B-13 130 mm, dosah 25 km max / 19 km účinný) —"
+      ],
+      "links": []
+    },
+    {
+      "id": "hel-v03-bru-2-hel",
+      "region": "pl-hel",
+      "category": "moderni-systemy",
+      "badge": "🇵🇱",
+      "title": "Batalionowy Rejon Umocniony nr 2 „Hel“ (povojenný, 1953–56)",
+      "subtitle": "Polské povojenné · 1953–1956",
+      "desc": "protidesantní obrana — 3 linie obrany, ~14,5 km transzejí obložených žB platí",
+      "status": "docs",
+      "engine": null,
+      "meta": [
+        "Lokalita: SE část poloostrova, 4 km lungo brzeg, 1,5 km dovnitř země",
+        "Období (stavba/vývoj): stavební práce 5/1953 (5. Brygada Przeciwlotnícka Gdańsk), exploata",
+        "Použití: protidesantní obrana — 3 linie obrany, ~14,5 km transzejí obložených žB platí"
+      ],
+      "links": []
+    },
+    {
+      "id": "hel-v04-sam-22-64",
+      "region": "pl-hel",
+      "category": "moderni-systemy",
+      "badge": "🇵🇱",
+      "title": "SAM diviziony 22 (S-75M) a 64 (S-125) + 214 komp. radiotechnická (1963–2001)",
+      "subtitle": "Polské povojenné · 1963–2001 (WOPK)",
+      "desc": "součást systému protivzdušné obrany země PL (Událost Warszavského paktu)",
+      "status": "docs",
+      "engine": null,
+      "meta": [
+        "Lokalita: 22 dw. — Helu sever, NE od nádraží; 64 dw. — Hel-Bor; 214 krt. — Hel (1978 z Lis",
+        "Období (stavba/vývoj): 22 dw. sformován 12.1.1963 (S-75M „Wołchow“, SM90 vyrážky v 6 obklá",
+        "S-75: 6 startovních pole SM90 (vačkami), schron výkonné s úplným autokominem"
+      ],
+      "links": []
     }
-   ]
-  },
-  {
-   "id": "cs-uz6",
-   "region": "cs-povalecne",
-   "category": "jine",
-   "badge": "",
-   "title": "ÚŽ-6 — Poválečný prefabrikovaný úkryt",
-   "subtitle": "ČSLA · 1950–1989 · ukázka jiné éry",
-   "desc": "Ukázkový záznam z jiné časové éry (poválečné opevnění ČSSR). Katalog umožňuje libovolně doplňovat objekty mimo meziválečné ČS opevnění.",
-   "status": "planned",
-   "engine": null,
-   "meta": [
-    "Rozšiřitelná databáze",
-    "Vlastní JSON definice"
-   ],
-   "links": []
-  },
-  {
-   "id": "de-regelbau-r501",
-   "region": "zahranicni",
-   "category": "jine",
-   "badge": "",
-   "title": "Regelbau 501 / 667 (Atlantický val / Westwall)",
-   "subtitle": "Německo · 1939–1944 · rozšiřitelná oblast",
-   "desc": "Ukázka podpory zahraničních pevnostních linií v databázi (Atlantický val, Maginotova linie, Rupnikova linie…). Každý objekt používá stejné JSON schéma karty.",
-   "status": "planned",
-   "engine": null,
-   "meta": [
-    "Multi-regionální katalog",
-    "Připraveno k doplnění"
-   ],
-   "links": []
-  }
- ],
- "license": "CC BY-NC-SA 4.0",
- "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+  ],
+  "license": "CC BY-NC-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
 }

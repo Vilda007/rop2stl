@@ -1,0 +1,55 @@
+{
+ "id": "hel-n05-wieza-kierowania-ogniem",
+ "category": "podpurne-infra",
+ "engine": null,
+ "status": "docs",
+ "title": "Wieża kierowania ogniem baterii „Schleswig-Holstein“ („Mysia Wieża“)",
+ "subtitle": "Kriegsmarine · 1941 (MOW) · velitelská + dalekozorná věž (9 podlaží, monolitická ŽB)",
+ "desc": "velitelské stanoviště 3 stanovisnek + dalekozorník; autonomní (agregaty, studně, kotelna, filtrace); 9. podlaží dalekohled + 10. dalměř (nad kopuli) I úrovně technické — masinovna s 2 agregaty, ventilace/protiplyn, studně + tanky, dílna, kotelna, zdravotní stanoviště, ubikace II úrovně řízení — velký prostor řízení s centralním plastickým (mapa taktičná situace), prostor velitele, čekatel, telefonní centrální a артиллеrистická, radio III úrovně společenské — 2 officer's pokoje, socální; IV-VI úrovně ubikace (30 postelí každá) VII podpora/stráž — 2 skupiny (10), IX — stanovisko dalekosměrné pancerní kopule + aparatura; X — dalměř 10,5 m (35 m), dohled 50 km hermetická — ocelové okenice,…",
+ "tags": [
+  "de",
+  "velitelská + dalekozorná věž (9 podlaží, monolitická ŽB)"
+ ],
+ "specs": [
+  {
+   "k": "Lokalita",
+   "v": "~500 m Z od gun stanoviska, za silnicí (les)"
+  },
+  {
+   "k": "Období (stavba/vývoj)",
+   "v": "1940–41; 1941–42 demontaz (přístrojná), zachovalo; 1999 památka; 2005/06 MOW"
+  },
+  {
+   "k": "Vyska",
+   "v": "25 m (9 podlaží; [≈ „30 m“ dle Szarski/pomorskie]"
+  },
+  {
+   "k": "Vyska abs stropni",
+   "v": "35 m (dohled 50 km)"
+  },
+  {
+   "k": "Dalměř",
+   "v": "báze 10,5 m v pancéřové kopulce (lehké pancerní)"
+  },
+  {
+   "k": "Použití",
+   "v": "velitelské stanoviště 3 stanovisnek + dalekozorník; autonomní (agregaty, studně, kotelna, filtrace); 9. podlaží dalekohled + 10. dalměř (nad kopuli)"
+  },
+  {
+   "k": "Stav dnes",
+   "v": "zachováno; MOW (2006) — horní podlaží = rozhledna (dnes)"
+  }
+ ],
+ "links": [
+  {
+   "label": "gkazelot.pl / zabytek.pl (J. Potylicka 2006; rys M. Dudek 2001)",
+   "url": "https://gkazelot.pl/index.php/ii-wojna-swiatowa/rejon-umocniony-hel/wieza-kierowania-ogniem-baterii-schleswig-holstein",
+   "desc": "gkazelot.pl"
+  },
+  {
+   "label": "MOW — Wieża Kierowania Ogniem",
+   "url": "https://mow.helmuzeum.pl/obiekty/wieza-kierowania-ogniem/",
+   "desc": "mow.helmuzeum.pl"
+  }
+ ]
+}

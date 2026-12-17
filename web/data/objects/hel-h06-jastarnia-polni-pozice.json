@@ -1,0 +1,51 @@
+{
+ "id": "hel-h06-jastarnia-polni-pozice",
+ "category": "bunkry-stanoviska",
+ "engine": null,
+ "status": "docs",
+ "title": "Ośrodek Oporu Jastarnia — zadní polní pozice + polní obrana",
+ "subtitle": "Polské meziválečné · 1939 (zadní pozice) · lehké želbetové bunkry (polní typ) + pole fieldov",
+ "desc": "obrana zadní line po prolomení hlavní pole; vzájemná ochrana ogním s objektem u břehu pouze jedna bunker u břehu (1 z 4) dokončen, ostatní 3 nezačaly (materiál); bunkr u pobřeží — jen podkladová deska 12.9.1939 rozbitá úseč pod Chałupami (torpedové hlavy zakopané v zemi) — Hel temporary ostrov",
+ "tags": [
+  "pl",
+  "1 ckm každý (60° boční střelba), pole (transzejé, překážky p",
+  "lehké želbetové bunkry (polní typ) + pole fieldov"
+ ],
+ "specs": [
+  {
+   "k": "Lokalita",
+   "v": "za západní polou, ~300 m východně od objektů stálých"
+  },
+  {
+   "k": "Období (stavba/vývoj)",
+   "v": "od 31.7.1939 (rozsudek gen. Bortnowski), stavba 8/1939 — 3 z 4 dokončené lehce, ne"
+  },
+  {
+   "k": "Výzbroj",
+   "v": "1 ckm každý (60° boční střelba), pole (transzejé, překážky protitankové)"
+  },
+  {
+   "k": "Ochrana",
+   "v": "strop ≤100 cm, zevní stěny ≤120 cm (ochrana proti 155 mm jednorazově, četne 105 mm)"
+  },
+  {
+   "k": "Poloha",
+   "v": "3 linie protipěchotných překážek + linie proti tankové"
+  },
+  {
+   "k": "Použití",
+   "v": "obrana zadní line po prolomení hlavní pole; vzájemná ochrana ogním s objektem u břehu"
+  },
+  {
+   "k": "Stav dnes",
+   "v": "nezachováno/zničeno (do 1947 ~60 % terén pole zničeno)"
+  }
+ ],
+ "links": [
+  {
+   "label": "gkazelot.pl — Ośrodek Oporu Jastarnia",
+   "url": "https://gkazelot.pl/index.php/ii-wojna-swiatowa/rejon-umocniony-hel/osrodek-oporu-jastarnia",
+   "desc": "gkazelot.pl"
+  }
+ ]
+}

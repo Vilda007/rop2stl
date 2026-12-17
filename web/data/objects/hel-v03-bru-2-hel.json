@@ -1,0 +1,38 @@
+{
+ "id": "hel-v03-bru-2-hel",
+ "category": "moderni-systemy",
+ "engine": null,
+ "status": "docs",
+ "title": "Batalionowy Rejon Umocniony nr 2 „Hel“ (povojenný, 1953–56)",
+ "subtitle": "Polské povojenné · 1953–1956 · lehký pre-fabrikovaný (žB prefabricát) protidesantní region",
+ "desc": "protidesantní obrana — 3 linie obrany, ~14,5 km transzejí obložených žB platí první takový region, vzor pro 8 dalších na PL pobřeží obsahující: velitelské a záložní stanoviska (batalion/kompanie/oddělení), pozorovatelny, batalionové lékařské punkty, muniční punkty, bunkry, stanoviska tanků/samojetných děl/polních a protiletadlových děl, minometu, rkm/ckm, překážky",
+ "tags": [
+  "pl",
+  "lehký pre-fabrikovaný (žB prefabricát) protidesantní region"
+ ],
+ "specs": [
+  {
+   "k": "Lokalita",
+   "v": "SE část poloostrova, 4 km lungo brzeg, 1,5 km dovnitř země"
+  },
+  {
+   "k": "Období (stavba/vývoj)",
+   "v": "stavební práce 5/1953 (5. Brygada Przeciwlotnícka Gdańsk), exploatace 6/1956"
+  },
+  {
+   "k": "Použití",
+   "v": "protidesantní obrana — 3 linie obrany, ~14,5 km transzejí obložených žB platí"
+  },
+  {
+   "k": "Stav dnes",
+   "v": "zachována části (betonové prefabricáty)"
+  }
+ ],
+ "links": [
+  {
+   "label": "gkazelot.pl — Batalionowy RU 2",
+   "url": "https://gkazelot.pl/index.php/ii-wojna-swiatowa/rejon-umocniony-hel/batalionowy-rejon-umocniony-nr-2-hel",
+   "desc": "gkazelot.pl"
+  }
+ ]
+}

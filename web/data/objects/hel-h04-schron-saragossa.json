@@ -1,0 +1,67 @@
+{
+ "id": "hel-h04-schron-saragossa",
+ "category": "bunkry-stanoviska",
+ "engine": null,
+ "status": "docs",
+ "title": "Ośrodek Oporu Jastarnia — těžký schron „Saragossa“",
+ "subtitle": "Polské meziválečné · 1939 (RU Hel — Ośrodek Jastarnia) · těžký bojový bunkr",
+ "desc": "hlavní pozice — czołový střelecký sektor na předpole, podél gruntovní cesty + pásu dun; mezepole ke „Sabała“/„Sępu“; zamokřená dolina pod rkm boční střílny zadání: 1 ckm v střílně (60° sektor, pancéřová deska), 1 ckm v kopuli, osvětlení výdechu dun flarom (raketa s vyrážkou) + pancéřový reflektor 2 střílny vnitřní pro zbraň ruční v předsíni vstupu; filtrovent nekompletní do 1.9.1939; dekorativní práce až do kapitulace (2.10.)",
+ "tags": [
+  "pl",
+  "1× ckm v tradiční střílně, 1× ckm v kopuli (190° přední sekt",
+  "těžký bojový bunkr"
+ ],
+ "specs": [
+  {
+   "k": "Lokalita",
+   "v": "hlavní pozice Jastarni, ~50 m od „Sępu“"
+  },
+  {
+   "k": "Období (stavba/vývoj)",
+   "v": "jako ostatní (15.5.1939–1.9.1939)"
+  },
+  {
+   "k": "Výzbroj",
+   "v": "1× ckm v tradiční střílně, 1× ckm v kopuli (190° přední sektor, 3 střílny), rkm v boční stěně (močál dolina do 100 m), rkm zadní, + střílna u úprchového východu, reflektor, projektovala se 2. kopule — nebyla montována"
+  },
+  {
+   "k": "Stredni tlustost zb",
+   "v": "~140 cm"
+  },
+  {
+   "k": "Steny zvnejsnich",
+   "v": "100–180 cm"
+  },
+  {
+   "k": "Steny vnitrnich",
+   "v": "10–100 cm"
+  },
+  {
+   "k": "Pancer strelnic ve stenach",
+   "v": "25–120 mm"
+  },
+  {
+   "k": "Pancer kopule",
+   "v": "180 mm"
+  },
+  {
+   "k": "Odolnost",
+   "v": "ochrana osádky proti 220 mm granátů (jednorazový zásah do téhož místa)"
+  },
+  {
+   "k": "Použití",
+   "v": "hlavní pozice — czołový střelecký sektor na předpole, podél gruntovní cesty + pásu dun; mezepole ke „Sabała“/„Sępu“; zamokřená dolina pod rkm boční střílny"
+  },
+  {
+   "k": "Stav dnes",
+   "v": "zachováno"
+  }
+ ],
+ "links": [
+  {
+   "label": "gkazelot.pl — Ośrodek Oporu Jastarnia",
+   "url": "https://gkazelot.pl/index.php/ii-wojna-swiatowa/rejon-umocniony-hel/osrodek-oporu-jastarnia",
+   "desc": "gkazelot.pl"
+  }
+ ]
+}

@@ -7,6 +7,7 @@ const STATUS_LABELS = {
   data:    'Rozměrová data hotová',
   soon:    'V přípravě',
   planned: 'Plánováno',
+  docs:    'Dokumentováno — 3D v přípravě',
 };
 
 function loadCustomObjects() {

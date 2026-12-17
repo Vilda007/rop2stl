@@ -1,0 +1,43 @@
+{
+ "id": "hel-n07-flak-105-c32",
+ "category": "bat-nadbrezne",
+ "engine": null,
+ "status": "docs",
+ "title": "Německé stacionované protiletadlové baterie Kriegsmarine (≥3×4×105 mm SK C/32)",
+ "subtitle": "Kriegsmarine · 1940–1945 · protiletadlové baterie (105 mm, univerzální — morška střelba taky)",
+ "desc": "obrana protiletecká báze Gdynia/Gdańsk",
+ "tags": [
+  "de",
+  "každá 4× 105 mm SK C/32",
+  "protiletadlové baterie (105 mm, univerzální — morška střelba"
+ ],
+ "specs": [
+  {
+   "k": "Lokalita",
+   "v": "pozemky mierzei [≈ přesné polohy nejsou vytěženy]"
+  },
+  {
+   "k": "Období (stavba/vývoj)",
+   "v": "okupace 1939–45"
+  },
+  {
+   "k": "Výzbroj",
+   "v": "každá 4× 105 mm SK C/32"
+  },
+  {
+   "k": "Použití",
+   "v": "obrana protiletecká báze Gdynia/Gdańsk"
+  },
+  {
+   "k": "Stav dnes",
+   "v": "[≈ zbytky]"
+  }
+ ],
+ "links": [
+  {
+   "label": "PL Wikipedia — RU Hel",
+   "url": "https://pl.wikipedia.org/wiki/Rejon_Umocniony_Hel",
+   "desc": "pl.wikipedia.org"
+  }
+ ]
+}
