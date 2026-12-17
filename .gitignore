@@ -43,3 +43,6 @@ data/printables-modely-raw/
 # Lokální harvest data (nejsou součástí webu/deploye)
 data/data/
 data/podpora/
+
+# Hel research databáze (index ve repu, media lokálně; tools/hel-fetch.py)
+data/hel/

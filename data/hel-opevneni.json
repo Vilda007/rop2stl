@@ -1,0 +1,830 @@
+{
+ "_meta": {
+  "id": "hel-opevneni",
+  "label": "Pevnostní objekty Półwyspu Helskiego (Hel, PL) — polské 1920–1939, německé 1939–1945, povojenné 1950–2001",
+  "role": "historický výzkum (dokumentace pro budoucí modely — rozměry jsou z kart konserwátorských/odborných popisů, ne z měřítka modelů; nákresy z webu slouží jako referenční podklady)",
+  "geografie": "Półwysep Helski (Helská kosa), pow. pucki, woj. pomorskie, PL; kosa ~32 km, šířka ~3 km na začátku, na cyplu ~1 km",
+  "kontext": "RU (Rejon Umocniony) Hel vyhlášen dekretem prezidenta Mościckiego 21.8.1936; obrona Helu 1.9.–2.10.1939 (32 dní, kapituloval jako jedno z posledních); 1939–45 základna Kriegsmarine (Gdynia/Gdańsk); 1945 německá obrona do 10.5.1945; po válce polské námořní dělostřelecké baterie do ~1974/77 (27.BAS do 1974, konzervace 1977); SAM battalions 1963–2001; 1999 zapsáno do rejstříku památek, 2000–2003 právní konec RU Hel (rozsudek TK 25.11.2003)",
+  "zapis": {
+   "datum": "2026-12-17",
+   "ukladal": "Klepeto (OpenClaw agent) — deník memory/2026-12-17.md, schváleno Vildou webchat („přidej do databáze…“)",
+   "metoda": "web research + curl (UA) + text extraction pattern fortification-doc-intake §9/§11; fakta jen z vytěženého textu, neodhady; rozpory označeny [≈]"
+  },
+  "aktualizace_20261217": "první plný import: 19 objektů, 24 referencí fotek/nákresů (tools/hel-fetch.py stahuje do gitignored data/hel/)",
+  "pristi_kroky": [
+   "archivní ověření předválečné Canet/stavů RU na Helu 1920–1931 (Pułk Artylerii Nadbrzeżnej 1920–22, Puck — 6×150 mm houfnic + 6×105 mm kanónů; na Helu patrně rané baterie — dosud bez pevného pramene, do indexu nezařazeno)",
+   "podrobnější data německých 105 mm SK C/32 Flak baterií (polohy, stavby) — jen souhrn na wiki-ru",
+   "plán/půdorys Laskowski stanovišť (dosud jen fotky, kresebný podklad v muzeu)",
+   "nákresy z hela.com.pl galerie baterie Schleswig-Holstein (© Szarski/Krzyczkowski — vymáhat souhlas k distribuci)"
+  ]
+ },
+ "items": [
+  {
+   "key": "hel|baterie-laskowskiego",
+   "objekt": "31. (XXXI) bateria artylerii nadbrzeżnej im. Heliodora Laskowskiego („bateria cyplowa“)",
+   "typ": "baterie nadbrzežná (střední kalibr), otevřená ŽB stanoviště",
+   "lokalita": "cypel Półwyspu Helskiego (Hel), v lese ~1200 m od stanice PKP Hel; ~54°36′N, 18°49′E [≈]",
+   "obdobi": "objednávka 20.12.1933 (Bofors, ~26 mies. dodání), stanoviště 1934–35, zkušební střelby 9/1935, jméno od 1.1.1937",
+   "vyzbroj": "4× 152,4 mm Bofors (pol. vz. 30 / wz. 35; [≈] katal. odchylka) s pancéřovými štíty, 2× 75 mm Schneider wz. 1897 na námořních lafetách wz. 1916, 2× (po 9.9. +1× 40 mm Bofors) protiletadlové kulometné zbraně nkm wz. 30 2×13,2 mm, 4× ckm wz. 30, 4× rkm wz. 28",
+   "osada": "1939 mobilizační stav: 4 důstojníci + 230 poddůst. a námořníků; velitel kpt. mar. Zbigniew Przybyszewski",
+   "rozmery": {
+    "zdroj_poznamka": "konkrétní mm rozměry stanovišť v dostupných zdrojích nejsou — stanoviště odkrytá, ŽB muniční kryty pod děly",
+    "poloha_dohled": "palba do celů na Baltyku i do zátoky Pucké (tréninkové střelby do Juraty)"
+   },
+   "pouziti": "hlavní úder RU Hel — souboj s torpédoborci a pancéřovými loďmi: 3.9.1939 zásah masky torpédoborce „Leberecht Maass“; 25.9.1939 souboj s pancéřovými lodmi „Schleswig-Holstein“/„Schlesien“ (Němci 130×280 mm + 209×150 mm; baterie 200+: 2 zásahy pancéřovky, 2 mrtví); 27.9. zásah 280 mm pancéřové kazymaty",
+   "popis": [
+    "4 oddělená odkrytá ŽB dělobitní v lese, maskovaná síťmi; pod každým dělem muniční magazín (úroven pod děly)",
+    "nástavba: děla dodána v 2 dávkách (6 + 9/1935) transportem ORP „Wilia“, po trati na saních, tajně — německá zpravodajská služba neznala počet ani umístění děl",
+    "po válce (1950–1974) na stanovištích 4 sovětské 130 mm B-13 (viz hel|13bas); 2 původní Boforsy → Muzeum Wojska Polskiego (Varšava) a Muzeum Marynarki Wojennej (Gdynia); 3. hlaveň fragment v MOW skansenu",
+    "stanoviště 4 od 22.9.2007 restaurováno MOW, přístupné s expozicí kpt. Przybyszewskiemu; postwar arma na stanovišti 3 (B-13) zůstává — viz hel|13bas"
+   ],
+   "stav": "4 stanoviště zachována; stanoviště 4 restaurováno muzeem (2007); památková zóna cypla (1999)",
+   "sources": [
+    {
+     "url": "https://pl.wikipedia.org/wiki/Bateria_artylerii_nr_31_(XXXI)_im._Heliodora_Laskowskiego",
+     "nazev": "PL Wikipedia — 31 bateria (XXXI) im. Heliodora Laskowskiego"
+    },
+    {
+     "url": "https://mow.helmuzeum.pl/obiekty/stanowisko-baterii-laskowskiego-cypel-helski/",
+     "nazev": "Muzeum Obrony Wybrzeża — stanowisko baterii Laskowskiego (autor © W. Szarski)"
+    },
+    {
+     "url": "https://histmag.org/Szwedzi-Dunczycy-i-Grecy-nad-Baltykiem-Rejon-Umocniony-Hel-29337",
+     "nazev": "Histmag — Szwedzi, Duńczycy i Grecy nad Bałtykiem (J. Wróbel, 2026-08-21)"
+    }
+   ],
+   "photos": [
+    {
+     "file": "hel/laskowski-mow-stanowisko.jpg",
+     "url": "https://mow.helmuzeum.pl/wp-content/uploads/2024/02/01-odrestaurowane-stanowisko-bat.-Laskowskiego-1024x857.jpg",
+     "view": "restaurové stanoviště (MOW)",
+     "source_page": "https://mow.helmuzeum.pl/obiekty/stanowisko-baterii-laskowskiego-cypel-helski/"
+    },
+    {
+     "file": "hel/laskowski-mow-bofors.jpg",
+     "url": "https://mow.helmuzeum.pl/wp-content/uploads/2024/02/bofors-1.jpg",
+     "view": "Bofors (MOW expozice)",
+     "source_page": "https://mow.helmuzeum.pl/obiekty/stanowisko-baterii-laskowskiego-cypel-helski/"
+    },
+    {
+     "file": "hel/laskowski-dzialo-commons.jpg",
+     "url": "https://upload.wikimedia.org/wikipedia/commons/f/fb/Bateria_Cyplowa_dzialo_01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+     "view": "dělo na stanovišti (Wikimedia Commons, CC)",
+     "source_page": "https://pl.wikipedia.org/wiki/Bateria_artylerii_nr_31_(XXXI)_im._Heliodora_Laskowskiego",
+     "resolved": "https://upload.wikimedia.org/wikipedia/commons/f/fb/Bateria_Cyplowa_dzialo_01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+     "commons_file": "File:Bateria_Cyplowa_dzialo_01.jpg"
+    },
+    {
+     "file": "hel/laskowski-stanowisko4-commons.jpg",
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b3/Stanowisko_nr_4_baterii_im._Heliodora_Laskowskiego_w_Helu.jpg/1280px-Stanowisko_nr_4_baterii_im._Heliodora_Laskowskiego_w_Helu.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+     "view": "stanoviště 4 (Wikimedia Commons, CC)",
+     "source_page": "https://pl.wikipedia.org/wiki/Bateria_artylerii_nr_31_(XXXI)_im._Heliodora_Laskowskiego",
+     "resolved": "https://upload.wikimedia.org/wikipedia/commons/b/b3/Stanowisko_nr_4_baterii_im._Heliodora_Laskowskiego_w_Helu.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+     "commons_file": "File:Stanowisko_nr_4_baterii_im._Heliodora_Laskowskiego_w_Helu.jpg"
+    }
+   ]
+  },
+  {
+   "key": "hel|schron-sokol",
+   "objekt": "Ośrodek Oporu Jastarnia — těžký schron bojový „Sokół“",
+   "typ": "těžký bojový bunkr (schron) pro 1 ckm + obrany",
+   "lokalita": "východ Jastarni, ~10 m od břehu zátoké Pucké (severní strana kosa) [≈ přesný bod: 54°36,8′N 18°40,9′E [≈]",
+   "obdobi": "projekt 4/1939 (mjr. Schmidt + draguła), stavba od 15.5.1939, do 1.9.1939 kompletní except instalace filtroventilace",
+   "vyzbroj": "1× ckm wz. 30 v tradiční střílně (pohyblaivá forteční lafeta), 1× ckm wz. 30 v pancéřové kopuli (180° přední + 60° zadní sektory), 2× rkm wz. 28 (obrana vstupu), 81 mm minomet (v výklopu u vstupu), 2× ruční granátomet, reflektor ~60 cm v zákopě",
+   "rozmery": {
+    "pudorys": "12,50 × 12,65 m (nepravidelný tvar, vstup v boční — ne zadní — stěně)",
+    "steny_zb": {
+     "czołowa": "1,75 m (u kopule 2,20 m)",
+     "boczne": "1,25 m",
+     "tylna": "1,25 m (neb 1,00)",
+     "strop": "1,80–2,00 m",
+     "nosne_vnitrni": "1,00 m",
+     "dzialove": "0,50 m"
+    },
+    "kopulka": {
+     "pancer": "180 mm",
+     "hmotnost": "~15 t (1938)",
+     "vnejsi_komora": "Ø 1,53 m, 6 střílen (3× přední + 1 zadní dvojité: ckm + pozorovací; 2 menší boční)",
+     "sektor": "360°"
+    }
+   },
+   "pouziti": "bojová izba s tradiční střílnou podél břehu; vstup chráněn rkm střílnou + protirázovým roštem; hladové vrtané studně (uzavřená, rura 15 cm / ruční 5 cm s pumpou); zvukovodi Ø 5 cm do všech bojových izb (lodní typ)",
+   "popis": [
+    "vnitřní dispoze (kód A–J dle kreseb T. Kasperkiewicz 2004): A vestibul se vstupovým otvorem, B plynový závěr s dekontaminační nikou, C koridor s vrtanou studní + apteczka, D bojová izba s ckm střílnou (1), E prostor pod kopulí s muničním úložištěm a ventilátorem, F izba pro posádku (patrové palandy 2,32 × 3,00 m), G skladiště, H WC se střílnou pro obranu vstupu, I strojovna (generátor + filtr + ventilator + výměník tepla), J akumulátorovna se střílnou vstupní obrany + evakuační šachtou, R hnízdo reflektoru, S plynový závěr u kopule",
+    "stropní ochrana: protirázové železniční pásy (šrajny) přes dveře a střílny; vzduchotěsnost = nadtlak, filcové těsnění dveří; 3 okruhy ventilace (naview, ověv, odsávání spalin)"
+   ],
+   "stav": "zachováno; 1940–45 použito Kriegsmarine (schrany protiletadlového útočiště); památka (1999)",
+   "sources": [
+    {
+     "url": "https://gkazelot.pl/index.php/ii-wojna-swiatowa/rejon-umocniony-hel/osrodek-oporu-jastarnia",
+     "nazev": "gkazelot.pl — Ośrodek Oporu Jastarnia (reprint karty zabytek.pl; kresby T. Kasperkiewicz 2004)"
+    }
+   ],
+   "photos": [
+    {
+     "file": "hel/sokol-plan.jpg",
+     "url": "https://gkazelot.pl/images/iiws/hel/jastarnia/sokol/plan/7.jpg",
+     "view": "průřez úrovní schronu (T. Kasperkiewicz 2004)",
+     "source_page": "https://gkazelot.pl/index.php/ii-wojna-swiatowa/rejon-umocniony-hel/osrodek-oporu-jastarnia"
+    },
+    {
+     "file": "hel/sokol-foto.jpg",
+     "url": "https://gkazelot.pl/images/iiws/hel/jastarnia/sokol/3.jpg",
+     "view": "fotografie objektu",
+     "source_page": "https://gkazelot.pl/index.php/ii-wojna-swiatowa/rejon-umocniony-hel/osrodek-oporu-jastarnia"
+    }
+   ]
+  },
+  {
+   "key": "hel|schron-sabala",
+   "objekt": "Ośrodek Oporu Jastarnia — těžký schron bojový „Sabała“ (velitelský)",
+   "typ": "těžký bojový bunkr — velitelství ośrodka + rezerva",
+   "lokalita": "~30 m za tratí, střed kosa, severně od „Sokolu“",
+   "obdobi": "jako Sokół (15.5.1939–1.9.1939)",
+   "vyzbroj": "2× ckm wz. 30 v tradiční střílně, 1× ckm wz. 30 v kopuli (2. kopule pro 37 mm PZW nebyla montované — otvor zalit betonem), 2× rkm wz. 28, 4× ruční granátomet, reflektor",
+   "rozmery": {
+    "pudorys": "15,60 × 15,30 m (největší v ośrodku)",
+    "steny_zb": {
+     "czołowa": "jako Sokół (1,75 m)",
+     "u_kopuli": "2,40–2,50 m",
+     "strop": "1,50 m (u kopule 1,75 m)"
+    }
+   },
+   "pouziti": "velitelství + rezerva; 2 bojové izby + izba velitele a telefonní centrála",
+   "popis": [
+    "projekt počítal se 2 kopulami (jedna pro ckm montována; otvor pro 2. = unikátní kopule pro 37 mm PZW — zalit betonem; kopuli nebylo dodáno)",
+    "prostory: 2 bojové izby ckm, 2 izby osádky (1 rezervní), 2 vnitřní koridory, 2 okrągłe komor pod kopulemi, izba velitele, telefonní centrála, filtrovent, muniční komora, gazový závěr s předsíňky, komora cěrní vzduchu, malá bojová izba u úprchového východu"
+   ],
+   "stav": "zachováno (největší)",
+   "sources": [
+    {
+     "url": "https://gkazelot.pl/index.php/ii-wojna-swiatowa/rejon-umocniony-hel/osrodek-oporu-jastarnia",
+     "nazev": "gkazelot.pl — Ośrodek Oporu Jastarnia (kresby T. Kasperkiewicz 2004)"
+    }
+   ],
+   "photos": [
+    {
+     "file": "hel/sabala-plan.jpg",
+     "url": "https://gkazelot.pl/images/iiws/hel/jastarnia/sabala/plan/13.jpg",
+     "view": "půdorys/průřez „Sabala“",
+     "source_page": "https://gkazelot.pl/index.php/ii-wojna-swiatowa/rejon-umocniony-hel/osrodek-oporu-jastarnia"
+    },
+    {
+     "file": "hel/sabala-foto.jpg",
+     "url": "https://gkazelot.pl/images/iiws/hel/jastarnia/sabala/1.jpg",
+     "view": "fotografie objektu",
+     "source_page": "https://gkazelot.pl/index.php/ii-wojna-swiatowa/rejon-umocniony-hel/osrodek-oporu-jastarnia"
+    }
+   ]
+  },
+  {
+   "key": "hel|schron-saragossa",
+   "objekt": "Ośrodek Oporu Jastarnia — těžký schron bojový „Saragossa“",
+   "typ": "těžký bojový bunkr",
+   "lokalita": "hlavní pozice Jastarni, ~50 m od „Sępu“",
+   "obdobi": "jako ostatní (15.5.1939–1.9.1939)",
+   "vyzbroj": "1× ckm v tradiční střílně, 1× ckm v kopuli (190° přední sektor, 3 střílny), rkm v boční stěně (močál dolina do 100 m), rkm zadní, + střílna u úprchového východu, reflektor, projektovala se 2. kopule — nebyla montována",
+   "rozmery": {
+    "stredni_tlustost_zb": "~140 cm",
+    "steny_zvnejsnich": "100–180 cm",
+    "steny_vnitrnich": "10–100 cm",
+    "pancer_strelnic_ve_stenach": "25–120 mm",
+    "pancer_kopule": "180 mm",
+    "odolnost": "ochrana osádky proti 220 mm granátů (jednorazový zásah do téhož místa)"
+   },
+   "pouziti": "hlavní pozice — czołový střelecký sektor na předpole, podél gruntovní cesty + pásu dun; mezepole ke „Sabała“/„Sępu“; zamokřená dolina pod rkm boční střílny",
+   "popis": [
+    "zadání: 1 ckm v střílně (60° sektor, pancéřová deska), 1 ckm v kopuli, osvětlení výdechu dun flarom (raketa s vyrážkou) + pancéřový reflektor",
+    "2 střílny vnitřní pro zbraň ruční v předsíni vstupu; filtrovent nekompletní do 1.9.1939; dekorativní práce až do kapitulace (2.10.)"
+   ],
+   "stav": "zachováno",
+   "sources": [
+    {
+     "url": "https://gkazelot.pl/index.php/ii-wojna-swiatowa/rejon-umocniony-hel/osrodek-oporu-jastarnia",
+     "nazev": "gkazelot.pl — Ośrodek Oporu Jastarnia"
+    }
+   ],
+   "photos": [
+    {
+     "file": "hel/saragossa-plan.jpg",
+     "url": "https://gkazelot.pl/images/iiws/hel/jastarnia/saragossa/plan/1.jpg",
+     "view": "půdorys/průřez „Saragossa“",
+     "source_page": "https://gkazelot.pl/index.php/ii-wojna-swiatowa/rejon-umocniony-hel/osrodek-oporu-jastarnia"
+    }
+   ]
+  },
+  {
+   "key": "hel|schron-sep",
+   "objekt": "Ośrodek Oporu Jastarnia — těžký schron bojový „Sęp“ (u moře)",
+   "typ": "těžký bojový bunkr (seaside)",
+   "lokalita": "na piasčité vydmě ~50 m od „Saragossy“, přibližně u moře (strana otevřené moře)",
+   "obdobi": "jako ostatní (15.5.1939; 1.9.1939 boj ready, kopule PZW nebyla; 1940–45 Kriegsmarine jako pozorovatelna)",
+   "vyzbroj": "1× ckm v tradiční střílně (nakloněné, s přítiskem „přítlice“), 1× ckm v kopuli okružní (180 mm), 1× rkm obrany vstupu, 81 mm minomet v vlastní komoře předsíni, reflektor, 2× ruční granátomet; projektová 37 mm PZW cupola (od pláže) — nebyla dodána, prostor pod ní nebyl i strop zakryt (Ø 1,62 m, dvě protilietadlové pásy v stropě)",
+   "rozmery": {
+    "steny": {
+     "czołowa": "2,70 m",
+     "u_ostatnych_kopuli": "3,10–3,30 m"
+    },
+    "strop": "1,50 m (u kopule 1,75 m, zadní 1,40 m)"
+   },
+   "pouziti": "1939 obrana; 1940–45 pozorovatelna Kriegsmarine (obrana protidesantní poloostrov); 1945 německá obrona do 10.5.1945",
+   "popis": [
+    "prostory D/E1/E2 (ckm + kopule ckm + kopule PZW), M — skladiště minometu/plachovnice; „odkryté stanovisko operativně-bojová“ v hnízdě chybně montované kopuli"
+   ],
+   "stav": "zachováno",
+   "sources": [
+    {
+     "url": "https://gkazelot.pl/index.php/ii-wojna-swiatowa/rejon-umocniony-hel/osrodek-oporu-jastarnia",
+     "nazev": "gkazelot.pl — Ośrodek Oporu Jastarnia"
+    }
+   ],
+   "photos": [
+    {
+     "file": "hel/sep-plan.jpg",
+     "url": "https://gkazelot.pl/images/iiws/hel/jastarnia/sep/plan/3.jpg",
+     "view": "půdorys/průřez „Sęp“",
+     "source_page": "https://gkazelot.pl/index.php/ii-wojna-swiatowa/rejon-umocniony-hel/osrodek-oporu-jastarnia"
+    },
+    {
+     "file": "hel/sep-foto.jpg",
+     "url": "https://gkazelot.pl/images/iiws/hel/jastarnia/sep/1.jpg",
+     "view": "fotografie objektu",
+     "source_page": "https://gkazelot.pl/index.php/ii-wojna-swiatowa/rejon-umocniony-hel/osrodek-oporu-jastarnia"
+    }
+   ]
+  },
+  {
+   "key": "hel|jastarnia-lehke-a-ohraničen",
+   "objekt": "Ośrodek Oporu Jastarnia — zadní polní pozice + polní obrana",
+   "typ": "lehké želbetové bunkry (polní typ) + pole fieldov",
+   "lokalita": "za západní polou, ~300 m východně od objektů stálých",
+   "obdobi": "od 31.7.1939 (rozsudek gen. Bortnowski), stavba 8/1939 — 3 z 4 dokončené lehce, ne",
+   "vyzbroj": "1 ckm každý (60° boční střelba), pole (transzejé, překážky protitankové)",
+   "rozmery": {
+    "ochrana": "strop ≤100 cm, zevní stěny ≤120 cm (ochrana proti 155 mm jednorazově, četne 105 mm)",
+    "poloha": "3 linie protipěchotných překážek + linie proti tankové"
+   },
+   "pouziti": "obrana zadní line po prolomení hlavní pole; vzájemná ochrana ogním s objektem u břehu",
+   "popis": [
+    "pouze jedna bunker u břehu (1 z 4) dokončen, ostatní 3 nezačaly (materiál); bunkr u pobřeží — jen podkladová deska",
+    "12.9.1939 rozbitá úseč pod Chałupami (torpedové hlavy zakopané v zemi) — Hel temporary ostrov"
+   ],
+   "stav": "nezachováno/zničeno (do 1947 ~60 % terén pole zničeno)",
+   "sources": [
+    {
+     "url": "https://gkazelot.pl/index.php/ii-wojna-swiatowa/rejon-umocniony-hel/osrodek-oporu-jastarnia",
+     "nazev": "gkazelot.pl — Ośrodek Oporu Jastarnia"
+    }
+   ],
+   "photos": [
+    {
+     "file": "hel/jastarnia-light-1220.png",
+     "url": "https://gkazelot.pl/images/iiws/hel/jastarnia/1220.png",
+     "view": "lehký bunkr — stav v začátku (podkladová deska)",
+     "source_page": "https://gkazelot.pl/index.php/ii-wojna-swiatowa/rejon-umocniony-hel/osrodek-oporu-jastarnia"
+    },
+    {
+     "file": "hel/jastarnia-schron1.jpg",
+     "url": "https://gkazelot.pl/images/iiws/hel/jastarnia/schron1/1.jpg",
+     "view": "lehký bunkr — fotografie",
+     "source_page": "https://gkazelot.pl/index.php/ii-wojna-swiatowa/rejon-umocniony-hel/osrodek-oporu-jastarnia"
+    }
+   ]
+  },
+  {
+   "key": "hel|baterie-duńska-32",
+   "objekt": "32. (XXXII) bateria artylerii nadbrzeżnej — „bateria duńska“",
+   "typ": "dočasná baterie coastální (105 mm polní kanóny na ŽB stanovištích)",
+   "lokalita": "východní brzeg kosa (od moře), výška Helu; po 13.9.1939 přesunuty mezi Juratou a Helem (západní brzeg)",
+   "obdobi": "armaty koupil PL 1928 (2 pro testy); stavba stanovišť 1931, armaty na stanovištích 1932; baterie 11 BA od 6/1935, XXXII od 1936",
+   "vyzbroj": "2× 105 mm Schneider wz. 1930 (návrh pro Dánii; inv. č. 107 a 108 — dnes Muzeum Marynarki Wojennej Gdynia)",
+   "rozmery": {
+    "dziaslobitn": "betonový kruh Ø 11 m, obrotníca střelba okružní; zemní val 1,2–1,4 m",
+    "schrony_am": "2× (oddělené pro granáty a nábožnice), tlustost stěn 1 m"
+   },
+   "pouziti": "1939: střelby na plavby (15.9. 10 střel; 16.9...; 27.9.40 střel na pancéřovou loď „Schlesien“ — nakrytí i blízké výbuchy); 1945/39 — Němci stanoviště nevyužili, armaty jako pomníky v Gdyni (Scharnhorst-Platz)",
+   "popis": [
+    "2 děla, 2 muniční bunkry (Ø separátně) + stanoviště s dalměřem; 2 ckm wz. 1908 (1939) na ŽB stanovištích",
+    "2011 restaurování MOW (dotační firma Hamilton Poland Ltd.)"
+   ],
+   "stav": "restaurované MOW (od 3.6.2011); památka (1999)",
+   "sources": [
+    {
+     "url": "https://pl.wikipedia.org/wiki/Bateria_artylerii_nr_32_(XXXII)",
+     "nazev": "PL Wikipedia — Bateria 32 (XXXII), tzw. „duńska“"
+    },
+    {
+     "url": "https://histmag.org/Szwedzi-Dunczycy-i-Grecy-nad-Baltykiem-Rejon-Umocniony-Hel-29337",
+     "nazev": "Histmag (2026-08-21) — grecka i duńská baterie"
+    }
+   ],
+   "photos": []
+  },
+  {
+   "key": "hel|baterie-grecka",
+   "objekt": "Bateria „grecka“ (dvojka baterie „duńské“)",
+   "typ": "dočasná baterie coastální (105 mm)",
+   "lokalita": "Półwysep Helski (Hel) — [≈ přesná poloha: blízko dvorce Helu]",
+   "obdobi": "1931–1932; rozrěšení s baterii „duńskou“",
+   "vyzbroj": "2× 105 mm Schneider wz. 1930 (verze pro Řecko)",
+   "rozmery": {
+    "poznamka": "stejné typové řešení jako „duńska“ (dzialobitně Ø 11 m, valy, 2 muniční bunkry) [≈ dle typu]"
+   },
+   "pouziti": "nepodstatné do 1939 (2 děla 105 mm); v číslování baterií starší literatury konfús (33/32) — nové analýzy: „duńska“ = XXXII, „grecka“ = patrně XXXIII [≈]",
+   "popis": [
+    "2 kanóny koupil PL 1928 (2 pro Řecko, 2 pro Dánii) na pokusy; stavba 1931, do service 1932",
+    "1939 střelby na plavby, po 13.9. přesun mezi Juratou a Helem (jako baterie duńská) [≈]"
+   ],
+   "stav": "nepotvrzeno detaily; [≈]",
+   "sources": [
+    {
+     "url": "https://histmag.org/Szwedzi-Dunczycy-i-Grecy-nad-Baltykiem-Rejon-Umocniony-Hel-29337",
+     "nazev": "Histmag (2026-08-21)"
+    },
+    {
+     "url": "https://pl.wikipedia.org/wiki/Bateria_artylerii_nr_32_(XXXII)",
+     "nazev": "PL Wikipedia — „Canet“ v kompanii (duńské, grecké a Canet — poznámka o vzniku kompanie 1931)"
+    }
+   ],
+   "photos": []
+  },
+  {
+   "key": "hel|baterie-plot-212223",
+   "objekt": "Baterie protiletadlové 21/22/23 (2 Morski Dywizjon Artylerii Przeciwlotniczej)",
+   "typ": "stálé PL protiletadlové baterie (75 mm)",
+   "lokalita": "Hel — polní vysočiny (stálé vydmě), 3 sestřické baterie [≈ přesné souřadnice na pozemky]",
+   "obdobi": "1933–1935 (autorem projektu por. inż. W. Ochocki); obsada 2 MDA plot. (26.1.1935, 6 důst. + 137 poddůst./řad.)",
+   "vyzbroj": "každá: 4× 75 mm armata universal wz. 22/24 (od francouzské floty, 14 ks kupeno 1928) + 2× ckm (protidesantní)",
+   "rozmery": {
+    "schrony_am": "každá 2× muniční schron se střelnice na stropě (vzdálenost 25 m, zrcadlové rozvržený, společná umělý dunový val)",
+    "ochrana": "posuvná střecha z plechové vlnovky (proti počasí/obzoru)",
+    "pristroje": "betonové stanoviště pro dalměř/lunetu/rychlostoměr/odległovnice — zrušeno (1937/38 provizorní PZO-Lev)"
+   },
+   "pouziti": "obrana protileteckou RU Hel (od 3/1939 střelby okamžité, 1-3 denně), od 1.9. 1939 v boji (23 BA první střelba 7:23, poslední letoun sestřelen 1.10. 13:55; ~8 sestřelů RU Hel celkem); 22 BA (v 21. století nejlepší stav) — „Kormoran“ (WOW)",
+   "popis": [
+    "21 BA — v baracích Nadleśnictwa Hel, od 1937 nové kasárny; 22/23 — kasárny 200–300 m od stanovíště"
+   ],
+   "stav": "21 a 23 po vojsku devastace; 22 nejlépe (teren WOW „Kormoran“); památka (1999)",
+   "sources": [
+    {
+     "url": "https://gkazelot.pl/index.php/ii-wojna-swiatowa/rejon-umocniony-hel/21-bateria-przeciwlotnicza-2-morskiego-dywizjonu-artylerii-przeciwlotniczej-marynarki-wojennej",
+     "nazev": "gkazelot.pl / zabytek.pl karta č. 911 (T. Kartanowicz 2013)"
+    }
+   ],
+   "photos": [
+    {
+     "file": "hel/bateria21-arch.jpg",
+     "url": "https://gkazelot.pl/images/iiws/hel/bateria21/arch/foto/1.jpeg",
+     "view": "archivní fotografie stanovišť (karta)",
+     "source_page": "https://gkazelot.pl/index.php/ii-wojna-swiatowa/rejon-umocniony-hel/21-bateria-przeciwlotnicza-2-morskiego-dywizjonu-artylerii-przeciwlotniczej-marynarki-wojennej"
+    }
+   ]
+  },
+  {
+   "key": "hel|port-infra",
+   "objekt": "Port Wojenny Hel + infrastruktura RU (elektrovna, skladu)",
+   "typ": "vojenský přístav + podzemní infrastrukt",
+   "lokalita": "Hel — přístav (západní mole osi „Helský Hak“), elektrovně ~1,5 km severně, skladu/útočiště v lese, podzemní nádrže paliva",
+   "obdobi": "stavba 1931–39, KONSORTIUM polsko-francouzské (proj. W. Szawernovsky), přístav 400×300 m, molo 45 m",
+   "vyzbroj": "—",
+   "rozmery": {
+    "bassein": "400 × 300 m, molo šířka 45 m"
+   },
+   "pouziti": "hlavní báze PMW (od 1929/31); 1939–45 kriegsmarine; po válce rozšířeno; 1950-2000 vojenský přístav PL",
+   "popis": [
+    "podzemní elektrovna (~1,5 km N od přístavu)",
+    "lesní muniční/minové/torpedové skladu",
+    "podzemní nádrže paliva + trub do břehu",
+    "trať k přístavu (boknice od stanice Hel)"
+   ],
+   "stav": "částečně zachováno (elektrovna, skladu)",
+   "sources": [
+    {
+     "url": "https://pl.wikipedia.org/wiki/Rejon_Umocniony_Hel",
+     "nazev": "PL Wikipedia — Rejon Umocniony Hel"
+    }
+   ],
+   "photos": []
+  },
+  {
+   "key": "hel|batterie-schleswig-holstein",
+   "objekt": "Marine-Küstenbatterie 2./119 „Schleswig-Holstein“ (přes 40,6 cm „Adolfy“) — přehled",
+   "typ": "nejtěžší stálé útočiště coastální na světě (první) — 3× 406 mm + velitelská věž + 2 muniční skladu",
+   "lokalita": "Hel, lesná oblast za přístavem (severní Helu)",
+   "obdobi": "1940–42: stavební období 1940, 2 děla hotova 15.5.1941, 3. (A) 3.10.1941; demontáž X.1941–III.1942",
+   "vyzbroj": "3× 406 mm SK C/34 („Adolfkanone“, Kruupp, verze pro pancéřové lodě typu H) — dostřenost 56 km, hlaveň >21 m, 158 t, granáty 1020–1030 kg, tempo 2 střelby/min, osádku 88 (20 v kopulce)",
+   "osada": "2. baterie MAA 119 (od 2/1940; dříve 15. Ersatz-Marine-Artillerie-Abteilung z X 1939); velitel por. art. Schröder",
+   "rozmery": {
+    "regelbau": "odvozeno z R 75 S 80 (S 75/80 — 3 gun positions), pozice A/B/C (B1=ANTON, B2=BRUNO, B3=CAESAR)",
+    "vyrobeno_děl": "11 celkem (3 Hel; 7 Norvegsko — 4× MKB 5 „Trondenes“ gen. 4/5/9/12, 3× MKB 4 „Dietl“ Steigen č. 6/7/10; 1 ztraceno při přenosu [≈])"
+   },
+   "pouziti": "obrana přístavů Gdańsk/Gdynia a báze Kriegsmarine (zastavení pancéřových lodí včetně); 1941–42 děla odvezena do Francie (Sangatte u Calais) jako MKB 6 „Grossdeutschland“→„Lindemann“ (RAF: největší baterie Atlantického valu, ostřelová Dover 34 km, 2226 střel; 25.9.1944 — Kanadské jednotky zajaly; zrušeno při výstavbě tunelu Channel)",
+   "popis": [
+    "složení: 3 otevřené gun positions (S 75/80) + 9-kondygnční velitelská věž + 2 oddělené muniční skladu (Museu Kolei Helskich od 2013) + trať normální a úzkokolejka",
+    "1945 refugee útočiště (provizorní pekárna v obvodovém korytarzi B2 — dva piece, jeden rekonstruovaný)",
+    "od 2006 MOW (B2 BRUNO + věž); B1 ANTON — Muzeum Helu (od 2016); B3 CAESAR — MOW",
+    "1947–1999 polské vojenské jednotky využívalo většinu objektů (jinož BRUNO a věž)"
+   ],
+   "stav": "vše zachováno (beton výborný stav); 3 pozice + věž + skladu; museum MOW",
+   "sources": [
+    {
+     "url": "https://hela.com.pl/adolfy.html",
+     "nazev": "Helska Tawerna — Bateria 406 mm (W. Szarski, M. Krzyczkowski; CP1250; měření/rys M. a P. Krzyczkowscy 2000/2001)"
+    },
+    {
+     "url": "https://www.landmarkscout.com/kriegsmarine-gun-battery-schleswig-holstein-hel-poland/",
+     "nazev": "LandmarkScout — MKB 2./119 (Jan 2021, upd. 10/2026)"
+    },
+    {
+     "url": "https://gkazelot.pl/index.php/ii-wojna-swiatowa/rejon-umocniony-hel/stanowisko-ogniowe-nr-2-bruno-b2-baterii-schleswig-holstein",
+     "nazev": "gkazelot.pl / zabytek.pl (J. Potylicka 2006)"
+    },
+    {
+     "url": "https://ubootarchivwiki.de/index.php?title=Marine-Artillerieabteilung_119",
+     "nazev": "Uboot-Archiv Wiki — Marine-Artillerieabteilung 119"
+    }
+   ],
+   "photos": [
+    {
+     "file": "hel/schles-holstein-stanowisko-1941.jpg",
+     "url": "https://gkazelot.pl/images/iiws/hel/bateria/arch/armata.jpg",
+     "view": "Stanovisko baterie z montovaným dělem, 1941",
+     "source_page": "https://gkazelot.pl/index.php/ii-wojna-swiatowa/rejon-umocniony-hel/stanowisko-ogniowe-nr-2-bruno-b2-baterii-schleswig-holstein"
+    }
+   ]
+  },
+  {
+   "key": "hel|schleswig-holstein-b2-bruno",
+   "objekt": "Gun Emplacement B2 „BRUNO“ (stanovisko every 3 děl 406 mm Schleswig-Holstein)",
+   "typ": "otevřené ŽB stanovisko gun (S 75/80), 2-underground s muničním korytářem (úzkokolejka)",
+   "lokalita": "Hel les (~300 m od parkingu MOW); B1 je na jihu (anton), B3 na severu (caesar)",
+   "obdobi": "1940–41 (první střelby 6.6.1941); 1941–42 demontáž (děla → Calais); 1999 památka; 2005 lease „Przyjacie Helu“; 2006 MOW",
+   "vyzbroj": "1× 406 mm SK C/34 (Adolfkanone) v otevřené poloze, 360° obrot",
+   "osada": "88 na stanovisko (20 v kopulu)",
+   "rozmery": {
+    "hloube": ">21 m, 158 t (dělo)",
+    "granat": "1020–1030 kg",
+    "dostřenost": "56 km",
+    "tempo": "2/min",
+    "slozeni_stanoviska": "část kasiňová + kružná gun platforma + 4 skladu municí + tunel úzkokolejky",
+    "podzem": "na úrovni -2: skladu munice, strojovny, dílo, ubikace, sociální (latrina, umývanie, sprchy)"
+   },
+   "pouziti": "1941–42 bojové (testovací střelby 6.6.1941; 3.10.1941 z 1. pozice); pak demontované; 1945 útočiště evakuantů + provizorní pekárna; od 2006 hlavní expozice MOW (15 stálých expozic)",
+   "popis": [
+    "vstupní tunel úzkokolejky před stropní úrovní k muničním skladům",
+    "obvodový korytár (transport munice) s 2 pecemi po válce (pekárna) — jeden rekonstruován"
+   ],
+   "stav": "zachováno výborně; MOW (2006)",
+   "sources": [
+    {
+     "url": "https://gkazelot.pl/index.php/ii-wojna-swiatowa/rejon-umocniony-hel/stanowisko-ogniowe-nr-2-bruno-b2-baterii-schleswig-holstein",
+     "nazev": "gkazelot.pl / zabytek.pl (J. Potylicka 2006)"
+    },
+    {
+     "url": "https://mow.helmuzeum.pl/obiekty/mow-b2-bruno/",
+     "nazev": "MOW — stanovisko B2 BRUNO"
+    },
+    {
+     "url": "https://www.landmarkscout.com/kriegsmarine-gun-battery-schleswig-holstein-hel-poland/",
+     "nazev": "LandmarkScout"
+    }
+   ],
+   "photos": [
+    {
+     "file": "hel/b2-pan-mow.jpg",
+     "url": "https://mow.helmuzeum.pl/wp-content/uploads/2024/02/plan-b2.jpg",
+     "view": "půdorys B2 (MOW)",
+     "source_page": "https://mow.helmuzeum.pl/obiekty/mow-b2-bruno/"
+    },
+    {
+     "file": "hel/b2-b2-landmark.jpg",
+     "url": "https://www.landmarkscout.com/wp-content/uploads/2021/01/Kriegsmarine-Gun-Battery-Schleswig-Holstein-gun-emplacement-01.jpg.webp",
+     "view": "Gun emplacement B2 (© landmarkscout.com)",
+     "source_page": "https://www.landmarkscout.com/kriegsmarine-gun-battery-schleswig-holstein-hel-poland/"
+    },
+    {
+     "file": "hel/b2-gantry-landmark.jpg",
+     "url": "https://www.landmarkscout.com/wp-content/uploads/2021/01/Mobile-Gantry-crane-mounting-406-mm-gun.jpg.webp",
+     "view": "svaz montující 406 mm (courtesy MOW, © landmarkscout)",
+     "source_page": "https://www.landmarkscout.com/kriegsmarine-gun-battery-schleswig-holstein-hel-poland/"
+    }
+   ]
+  },
+  {
+   "key": "hel|schleswig-holstein-b1-anton",
+   "objekt": "Gun Emplacement B1 „ANTON“",
+   "typ": "otevřené ŽB stanovisko (S 75/80) — stejné jako B2",
+   "lokalita": "jih od B2 (za prvním uzavření vojenského terenem od Juraty)",
+   "obdobi": "jako B2; 3. pozice (A=anton) dokončena 3.10.1941",
+   "vyzbroj": "1× 406 mm SK C/34",
+   "rozmery": {
+    "stav": "stejné typu jako B2 (S 75/80, 2 podzemní úrovní)"
+   },
+   "pouziti": "od 2016 Muzeum Helu (odděl. MOW) — dnes (2017) provoz sapské jednotky, jejiž sklad vojáků u podpory sužavcí montovaču děla",
+   "popis": [
+    ""
+   ],
+   "stav": "zachováno",
+   "sources": [
+    {
+     "url": "https://hela.com.pl/adolfy.html",
+     "nazev": "Helska Tawerna (W. Szarski)"
+    }
+   ],
+   "photos": []
+  },
+  {
+   "key": "hel|schleswig-holstein-b3-caesar",
+   "objekt": "Gun Emplacement B3 „CAESAR“",
+   "typ": "otevřené ŽB stanovisko (S 75/80) — stejné jako B2",
+   "lokalita": "sever od B2 (u cesty 216 z Helu) — parkoviště vedle cesty + lesní cesta",
+   "obdobi": "jako B2; hotovo 3.10.1941",
+   "vyzbroj": "1× 406 mm SK C/34",
+   "rozmery": {
+    "stav": "stejné jako B2"
+   },
+   "pouziti": "muzeum (MOW); [≈ landmarkscout uvádí, že B3 je museum a B2 používala paintballová skupina (2018) — dnes MOW obě]",
+   "popis": [
+    ""
+   ],
+   "stav": "zachováno",
+   "sources": [
+    {
+     "url": "https://www.landmarkscout.com/kriegsmarine-gun-battery-schleswig-holstein-hel-poland/",
+     "nazev": "LandmarkScout (B3)"
+    },
+    {
+     "url": "https://hela.com.pl/adolfy.html",
+     "nazev": "Helska Tawerna"
+    }
+   ],
+   "photos": []
+  },
+  {
+   "key": "hel|wko-mysia",
+   "objekt": "Wieża kierowania ogniem baterii „Schleswig-Holstein“ („Mysia Wieża“)",
+   "typ": "velitelská + dalekozorná věž (9 podlaží, monolitická ŽB)",
+   "lokalita": "~500 m Z od gun stanoviska, za silnicí (les)",
+   "obdobi": "1940–41; 1941–42 demontaz (přístrojná), zachovalo; 1999 památka; 2005/06 MOW",
+   "rozmery": {
+    "vyska": "25 m (9 podlaží; [≈ „30 m“ dle Szarski/pomorskie]",
+    "vyska_abs_stropni": "35 m (dohled 50 km)",
+    "dalměř": "báze 10,5 m v pancéřové kopulce (lehké pancerní)"
+   },
+   "pouziti": "velitelské stanoviště 3 stanovisnek + dalekozorník; autonomní (agregaty, studně, kotelna, filtrace); 9. podlaží dalekohled + 10. dalměř (nad kopuli)",
+   "popis": [
+    "I úrovně technické — masinovna s 2 agregaty, ventilace/protiplyn, studně + tanky, dílna, kotelna, zdravotní stanoviště, ubikace",
+    "II úrovně řízení — velký prostor řízení s centralním plastickým (mapa taktičná situace), prostor velitele, čekatel, telefonní centrální a артиллеrистická, radio",
+    "III úrovně společenské — 2 officer's pokoje, socální; IV-VI úrovně ubikace (30 postelí každá)",
+    "VII podpora/stráž — 2 skupiny (10), IX — stanovisko dalekosměrné pancerní kopule + aparatura; X — dalměř 10,5 m (35 m), dohled 50 km",
+    "hermetická — ocelové okenice, ventilace s filtry, ústřední tepelování, voda/sanitní, elektřina, sluje s klapkou (tlak/gass)"
+   ],
+   "stav": "zachováno; MOW (2006) — horní podlaží = rozhledna (dnes)",
+   "sources": [
+    {
+     "url": "https://gkazelot.pl/index.php/ii-wojna-swiatowa/rejon-umocniony-hel/wieza-kierowania-ogniem-baterii-schleswig-holstein",
+     "nazev": "gkazelot.pl / zabytek.pl (J. Potylicka 2006; rys M. Dudek 2001)"
+    },
+    {
+     "url": "https://mow.helmuzeum.pl/obiekty/wieza-kierowania-ogniem/",
+     "nazev": "MOW — Wieża Kierowania Ogniem"
+    }
+   ],
+   "photos": [
+    {
+     "file": "hel/wieza-plan.jpg",
+     "url": "https://gkazelot.pl/images/iiws/hel/wieza/plan/2.jpg",
+     "view": "průrěz + bocní elevace věže (M. Dudek 2001) — rekonstrukce maskování",
+     "source_page": "https://gkazelot.pl/index.php/ii-wojna-swiatowa/rejon-umocniony-hel/wieza-kierowania-ogniem-baterii-schleswig-holstein"
+    },
+    {
+     "file": "hel/wieza-foto.jpg",
+     "url": "https://gkazelot.pl/images/iiws/hel/wieza/foto/1.jpg",
+     "view": "fotografie věže",
+     "source_page": "https://gkazelot.pl/index.php/ii-wojna-swiatowa/rejon-umocniony-hel/wieza-kierowania-ogniem-baterii-schleswig-holstein"
+    },
+    {
+     "file": "hel/wieza-mow.jpg",
+     "url": "https://mow.helmuzeum.pl/wp-content/uploads/2024/02/wieza.jpg",
+     "view": "věž (MOW)",
+     "source_page": "https://mow.helmuzeum.pl/obiekty/wieza-kierowania-ogniem/"
+    }
+   ]
+  },
+  {
+   "key": "hel|s-holstein-munice",
+   "objekt": "2 oddělené muniční skladu baterie „Schleswig-Holstein“",
+   "typ": "muniční sklad (po 1 na pár pozic), spojeno s stanoviskami úzkokolejkou",
+   "lokalita": "lesný teren Helu (mezi stanoviskami a vezí)",
+   "obdobi": "1940–41; od 2013 Muzeum Kolei Helskich (odděl. MOW)",
+   "pouziti": "sklad mušle a nábožnic 406 mm + úzkokolejky trať od stanovisek",
+   "popis": [
+    ""
+   ],
+   "stav": "zachováno",
+   "sources": [
+    {
+     "url": "https://hela.com.pl/adolfy.html",
+     "nazev": "Helska Tawerna"
+    }
+   ],
+   "photos": []
+  },
+  {
+   "key": "hel|flak-kriegsmarine",
+   "objekt": "Německé stacionované protiletadlové baterie Kriegsmarine (≥3×4×105 mm SK C/32)",
+   "typ": "protiletadlové baterie (105 mm, univerzální — morška střelba taky)",
+   "lokalita": "pozemky mierzei [≈ přesné polohy nejsou vytěženy]",
+   "obdobi": "okupace 1939–45",
+   "vyzbroj": "každá 4× 105 mm SK C/32",
+   "pouziti": "obrana protiletecká báze Gdynia/Gdańsk",
+   "popis": [
+    ""
+   ],
+   "stav": "[≈ zbytky]",
+   "sources": [
+    {
+     "url": "https://pl.wikipedia.org/wiki/Rejon_Umocniony_Hel",
+     "nazev": "PL Wikipedia — RU Hel"
+    }
+   ],
+   "photos": []
+  },
+  {
+   "key": "hel|radar-wurzburg",
+   "objekt": "Německé radarové staciony (t.čch. Würzburg-Riese) + pozd. využití pro 13 BAS",
+   "typ": "radarová staciona",
+   "lokalita": "mierzei (Hel)",
+   "obdobi": "okupace 1939–45",
+   "pouziti": "průzkum/odpal; po válce pozůstatek základny jedné z nich = záložní stanovisko 13 BAS",
+   "popis": [
+    ""
+   ],
+   "stav": "[≈]",
+   "sources": [
+    {
+     "url": "https://pl.wikipedia.org/wiki/Rejon_Umocniony_Hel",
+     "nazev": "PL Wikipedia — RU Hel"
+    }
+   ],
+   "photos": []
+  },
+  {
+   "key": "hel|torpedownia",
+   "objekt": "Torpedovné (staciona zkoušení torpéd) — 2 stavby na vodách zátoky Pucké",
+   "typ": "technické staciona zkoušení torpéd (Gdynia Babie Doły)",
+   "lokalita": "vody zátoky Pucké: 1 na výšce mola Jurata, 2 SE na výšce Boru",
+   "obdobi": "okupace (německé zkoušení torpéd)",
+   "pouziti": "zkoušení torpédovné brány (Gdynia Babie Doły)",
+   "popis": [
+    ""
+   ],
+   "stav": "[≈ zbytky v vodě]",
+   "sources": [
+    {
+     "url": "https://pl.wikipedia.org/wiki/Rejon_Umocniony_Hel",
+     "nazev": "PL Wikipedia — RU Hel"
+    }
+   ],
+   "photos": []
+  },
+  {
+   "key": "hel|festung-hela-1945",
+   "objekt": "Festung Hela (obrana 1945) + Hel jako evakuační přístav",
+   "typ": "operativní obrana přístavu + evakuační stáže",
+   "lokalita": "celý poloostrov",
+   "obdobi": "II/1945 (obsadit Gdynia/Gdańsk sovetskými jednotkami), obrana do kapitulace 10.5.1945",
+   "pouziti": "port vzlodku pro uprchlíky z Prus (východní Prusko); 1945 obrana znovu aktivní (znovu opraví polní pole, překážky, protitankové zásopy; stálá obradna)",
+   "popis": [
+    ""
+   ],
+   "stav": "—",
+   "sources": [
+    {
+     "url": "https://gkazelot.pl/index.php/ii-wojna-swiatowa/rejon-umocniony-hel/osrodek-oporu-jastarnia",
+     "nazev": "gkazelot.pl — ośrodek Jastarnia (1945 obrana)"
+    },
+    {
+     "url": "https://gkazelot.pl/index.php/ii-wojna-swiatowa/rejon-umocniony-hel/stanowisko-ogniowe-nr-2-bruno-b2-baterii-schleswig-holstein",
+     "nazev": "gkazelot.pl — B2 (evakuační uprchlíci)"
+    }
+   ],
+   "photos": []
+  },
+  {
+   "key": "hel|27bas",
+   "objekt": "27. Bateria Artylerii Stałej (27.BAS) — stanoviska S1–S4 (100 mm B-34U)",
+   "typ": "stálá pobřežní bateria (povojenná, sovetská výstavba)",
+   "lokalita": "jih od vchodu do přístavu Helu, po linii brzeg (severní strana zátoky)",
+   "obdobi": "stavební práce od 5/1953 (5. Brygada Przeciwlotnícka Gdańsk), exploatace 6/1956; 25.2.1957 v MJ; reorganizace 1963/65 (spojení s 13.BAS, 9 Flotylla Obrony Wybrzeża); 12/1974 — stálá konzervace, 1977 konec",
+   "vyzbroj": "4× 100 mm B-34U (sovetská univerzální, „Bolszewik“ Lenningrad; ORP Burza mála, krejsy „Kirow“)",
+   "osada": "106 vojáků (1957; → po reorganizace 98 společně s 13.BAS)",
+   "rozmery": {
+    "stanovisko": "8-obelíka platforma działobitnie Ø 6 m, předkopalina 1,3 m (plan osemk.), žebrované stěny/strop 0,3 m (jen odlety)",
+    "predpiercie": "2 m (uvnitř koridor 1,35 × 1,9 m; 4 muniční komor: 12+9 nabojů podruhé; souhrnné 240 nabojů 160 OF + 80 HE + 10 světelných)",
+    "studnice": "Ø 1 m (kabely/elektriny/press-vzduch)",
+    "korytary": "podzemní po linii lomaný (2 na každé stanovisko), zamaskováno"
+   },
+   "pouziti": "obrana přístavu Hel před útoky z moře/letiště; od 5/1953 do 12/1974; snížení střelby až do konzervace 1977",
+   "popis": [
+    "S1 (pravoskrídlkové) — jediná zachovalá armata B-34U (90. překreslena na šedou barvu pro séry „Sensacje XX wieku“)",
+    "S2/S3 — zbýtky nakrojených armat",
+    "po bouře 2007 poškozeno S1 + podzemní koridory (dnes vysušeno, bílé)"
+   ],
+   "stav": "zachováno (S1 armata, zbýtky S2/S3; koridory osusené); památka (1999)",
+   "sources": [
+    {
+     "url": "https://gkazelot.pl/index.php/ii-wojna-swiatowa/rejon-umocniony-hel/27-bateria-artylerii-stalej-27-bas-stanowiska-artyleryjskie-s1-s2-s3-s4",
+     "nazev": "gkazelot.pl / zabytek.pl karta č. 915 (T. Kartanowicz 2015)"
+    }
+   ],
+   "photos": [
+    {
+     "file": "hel/27bas-stanowisko-rzut.jpg",
+     "url": "https://gkazelot.pl/images/iiws/hel/27bas/stanowiskoarmaty.jpg",
+     "view": "stanovisko armaty — ražba (T. Kartanowicz 2015)",
+     "source_page": "https://gkazelot.pl/index.php/ii-wojna-swiatowa/rejon-umocniony-hel/27-bateria-artylerii-stalej-27-bas-stanowiska-artyleryjskie-s1-s2-s3-s4"
+    },
+    {
+     "file": "hel/27bas-dzialobitnia.jpg",
+     "url": "https://gkazelot.pl/images/iiws/hel/27bas/dzialobitnia.jpg",
+     "view": "działobitnia — fotografie",
+     "source_page": "https://gkazelot.pl/index.php/ii-wojna-swiatowa/rejon-umocniony-hel/27-bateria-artylerii-stalej-27-bas-stanowiska-artyleryjskie-s1-s2-s3-s4"
+    },
+    {
+     "file": "hel/27bas-s1.jpg",
+     "url": "https://gkazelot.pl/images/iiws/hel/27bas/27bas.jpg",
+     "view": "stanovisko S1 s armatou B-34U",
+     "source_page": "https://gkazelot.pl/index.php/ii-wojna-swiatowa/rejon-umocniony-hel/27-bateria-artylerii-stalej-27-bas-stanowiska-artyleryjskie-s1-s2-s3-s4"
+    }
+   ]
+  },
+  {
+   "key": "hel|13bas",
+   "objekt": "13. Bateria Artylerii Stałej (13.BAS) — postwar „batteria cyplowa“ (4 pozice, kal. [≈ 130 mm B-13 / 152,4 mm])",
+   "typ": "stálá pobřežní bateria (povojenná)",
+   "lokalita": "cypel Hel (rekonstruované stanoviska baterie Laskowskiego)",
+   "obdobi": "povojenné (do 1963 spojena s 27.BAS; 1965 9 FOW; 1974 konzervace)",
+   "vyzbroj": "[≈] 130 mm B-13 (dle MOW: 4 armaty B-13 130 mm, dosah 25 km max / 19 km účinný) — gkazelot kat. uvádí „jediná v PL bateria kalibru 152,4 mm“ (rozPor — označit [≈]",
+   "pouziti": "povojenná pobřežní obrana cypla",
+   "popis": [
+    ""
+   ],
+   "stav": "stanoviska restaurované (MOW), armata na pozici 3 zůstává",
+   "sources": [
+    {
+     "url": "https://mow.helmuzeum.pl/obiekty/stanowisko-baterii-laskowskiego-cypel-helski/",
+     "nazev": "MOW — B-13 130 mm (Szarski)"
+    },
+    {
+     "url": "https://gkazelot.pl/index.php/ii-wojna-swiatowa/rejon-umocniony-hel",
+     "nazev": "gkazelot.pl — kategoriální text („jediná v PL 152,4 mm“)"
+    }
+   ],
+   "photos": []
+  },
+  {
+   "key": "hel|bru-2",
+   "objekt": "Batalionowy Rejon Umocniony nr 2 „Hel“ (povojenný, 1953–56)",
+   "typ": "lehký pre-fabrikovaný (žB prefabricát) protidesantní region",
+   "lokalita": "SE část poloostrova, 4 km lungo brzeg, 1,5 km dovnitř země",
+   "obdobi": "stavební práce 5/1953 (5. Brygada Przeciwlotnícka Gdańsk), exploatace 6/1956",
+   "pouziti": "protidesantní obrana — 3 linie obrany, ~14,5 km transzejí obložených žB platí",
+   "popis": [
+    "první takový region, vzor pro 8 dalších na PL pobřeží",
+    "obsahující: velitelské a záložní stanoviska (batalion/kompanie/oddělení), pozorovatelny, batalionové lékařské punkty, muniční punkty, bunkry, stanoviska tanků/samojetných děl/polních a protiletadlových děl, minometu, rkm/ckm, překážky"
+   ],
+   "stav": "zachována části (betonové prefabricáty)",
+   "sources": [
+    {
+     "url": "https://gkazelot.pl/index.php/ii-wojna-swiatowa/rejon-umocniony-hel/batalionowy-rejon-umocniony-nr-2-hel",
+     "nazev": "gkazelot.pl — Batalionowy RU 2"
+    }
+   ],
+   "photos": []
+  },
+  {
+   "key": "hel|sam-2264",
+   "objekt": "SAM diviziony 22 (S-75M) a 64 (S-125) + 214 komp. radiotechnická (1963–2001)",
+   "typ": "protiletadlové raketové střeliště (WOPK)",
+   "lokalita": "22 dw. — Helu sever, NE od nádraží; 64 dw. — Hel-Bor; 214 krt. — Hel (1978 z Lisewa)",
+   "obdobi": "22 dw. sformován 12.1.1963 (S-75M „Wołchow“, SM90 vyrážky v 6 obkláčených polích), sber 2001; 64 dw. 1973 (S-125 „Newa“, 4 ×4 vyrážky), rozpustily 9/2001",
+   "rozmery": {
+    "s-75": "6 startovních pole SM90 (vačkami), schron výkonné s úplným autokominem",
+    "s-125": "4 quad vyrážka + bunkr výkonná (radar „Bogota“, „Julia“)"
+   },
+   "pouziti": "součást systému protivzdušné obrany země PL (Událost Warszavského paktu)",
+   "popis": [
+    ""
+   ],
+   "stav": "zachováno (schron výkonná 22 dw., 6 valów, bunkry obsluhy, radarový hlídač); bez vybavení",
+   "sources": [
+    {
+     "url": "https://pl.wikipedia.org/wiki/Rejon_Umocniony_Hel",
+     "nazev": "PL Wikipedia — RU Hel"
+    }
+   ],
+   "photos": []
+  }
+ ]
+}
