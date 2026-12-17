@@ -9,6 +9,12 @@ Stav 17.12.2026. Vztahuje se na web `/rop` (klepeto.kuzelovi.cz, hosting don.cz,
 - **Regiony = geografie** (`cs-1935-1938`, `cs-povalecne`, `pl-hel`, `zahranicni` zůstává fallback), **kategorie = typ** (u cizích: `bat-nadbrezne`, `bunkry-stanoviska`, `podpurne-infra`, `moderni-systemy`).
 - Status karty: `ready` (3D generátor) → `docs` („Dokumentováno — 3D v přípravě“; informační karta) → `data`/`soon`/`planned` dle dotazu. `readySlugs` v qa-viewer bere POUZE `ready` — informační karty QA neovlivní.
 
+## Registr ŘOPíků (ropiky.php)
+
+- `web/ropiky.php` + `web/data/ropiky-index.json` (generátor `tools/ropiky-index.py` ze `data/ropiky-net-objekty-clean.json`, 12 695 sledů).
+- Řada karet na vyžádání (Vilda řekne konkrétní sled) — ID konvence `lo-<ropeiky id>` (např. `lo-1075718531`), data file `web/data/objects/lo-<id>.json`, katalog entry region `cs-1935-1938`, kategorie `lo-vz-37`, status `docs`. NEDÁVAT do katalogu hromadně (UX + velikost).
+- Modelová vazba: rodina ≠ karta: A→a-180, B→lo37-b, C→lo37-c, D→lo37-d, E→lo37-e, vz. 36→lo-vz-36; atypika→lo37-atypy.
+
 ## Generátory karet (opakovatelné, idempotentní)
 
 | databáze | nástroj | výstup |
