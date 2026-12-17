@@ -10,13 +10,20 @@
    "ukladal": "Klepeto (OpenClaw agent) — deník memory/2026-12-17.md, schváleno Vildou webchat („přidej do databáze…“)",
    "metoda": "web research + curl (UA) + text extraction pattern fortification-doc-intake §9/§11; fakta jen z vytěženého textu, neodhady; rozpory označeny [≈]"
   },
-  "aktualizace_20261217": "první plný import: 19 objektů, 24 referencí fotek/nákresů (tools/hel-fetch.py stahuje do gitignored data/hel/)",
+  "aktualizace_20261217": "první plný import: 24 objektů + 24 referencí fotek/nákresů (tools/hel-fetch.py stahuje do gitignored data/hel/); 24 webových karet (tools/hel-cards.py, status docs, ÚŽ-6 styl)",
   "pristi_kroky": [
    "archivní ověření předválečné Canet/stavů RU na Helu 1920–1931 (Pułk Artylerii Nadbrzeżnej 1920–22, Puck — 6×150 mm houfnic + 6×105 mm kanónů; na Helu patrně rané baterie — dosud bez pevného pramene, do indexu nezařazeno)",
    "podrobnější data německých 105 mm SK C/32 Flak baterií (polohy, stavby) — jen souhrn na wiki-ru",
    "plán/půdorys Laskowski stanovišť (dosud jen fotky, kresebný podklad v muzeu)",
    "nákresy z hela.com.pl galerie baterie Schleswig-Holstein (© Szarski/Krzyczkowski — vymáhat souhlas k distribuci)"
-  ]
+  ],
+  "nomenklatura": {
+   "zapis": "<lokalita>-<éra><nn>-<slug>; éra: H=polské 1920–39, N=německé 1939–45, V=povojenné 1945+; nn=dvouciferné pořadí v rámci éry; lokalita dle místa (hel=Helská kosa) — do budoucna např. gd-g01, ww-n01 (Westwall), mg-n01 (Maginot)",
+   "regiony": "geografie (pl-hel; stávající cs-1935-1938/cs-povalecne/zahranicni zůstávají)",
+   "kategorie": "typ objektu: bat-nadbrezne / bunkry-stanoviska / podpurne-infra / moderni-systemy (pouze cizí objekty; české zůstávají ve stávajících)",
+   "statusy": "docs = Dokumentováno — 3D v přípravě (new), planned/soon/data/ready beze změny"
+  },
+  "karty": 24
  },
  "items": [
   {
@@ -82,7 +89,9 @@
      "resolved": "https://upload.wikimedia.org/wikipedia/commons/b/b3/Stanowisko_nr_4_baterii_im._Heliodora_Laskowskiego_w_Helu.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
      "commons_file": "File:Stanowisko_nr_4_baterii_im._Heliodora_Laskowskiego_w_Helu.jpg"
     }
-   ]
+   ],
+   "card_id": "hel-h01-baterie-laskowskiego",
+   "karta": "web/data/objects/hel-h01-baterie-laskowskiego.json"
   },
   {
    "key": "hel|schron-sokol",
@@ -133,7 +142,9 @@
      "view": "fotografie objektu",
      "source_page": "https://gkazelot.pl/index.php/ii-wojna-swiatowa/rejon-umocniony-hel/osrodek-oporu-jastarnia"
     }
-   ]
+   ],
+   "card_id": "hel-h02-schron-sokol",
+   "karta": "web/data/objects/hel-h02-schron-sokol.json"
   },
   {
    "key": "hel|schron-sabala",
@@ -175,7 +186,9 @@
      "view": "fotografie objektu",
      "source_page": "https://gkazelot.pl/index.php/ii-wojna-swiatowa/rejon-umocniony-hel/osrodek-oporu-jastarnia"
     }
-   ]
+   ],
+   "card_id": "hel-h03-schron-sabala",
+   "karta": "web/data/objects/hel-h03-schron-sabala.json"
   },
   {
    "key": "hel|schron-saragossa",
@@ -211,7 +224,9 @@
      "view": "půdorys/průřez „Saragossa“",
      "source_page": "https://gkazelot.pl/index.php/ii-wojna-swiatowa/rejon-umocniony-hel/osrodek-oporu-jastarnia"
     }
-   ]
+   ],
+   "card_id": "hel-h04-schron-saragossa",
+   "karta": "web/data/objects/hel-h04-schron-saragossa.json"
   },
   {
    "key": "hel|schron-sep",
@@ -251,7 +266,9 @@
      "view": "fotografie objektu",
      "source_page": "https://gkazelot.pl/index.php/ii-wojna-swiatowa/rejon-umocniony-hel/osrodek-oporu-jastarnia"
     }
-   ]
+   ],
+   "card_id": "hel-h05-schron-sep",
+   "karta": "web/data/objects/hel-h05-schron-sep.json"
   },
   {
    "key": "hel|jastarnia-lehke-a-ohraničen",
@@ -289,7 +306,9 @@
      "view": "lehký bunkr — fotografie",
      "source_page": "https://gkazelot.pl/index.php/ii-wojna-swiatowa/rejon-umocniony-hel/osrodek-oporu-jastarnia"
     }
-   ]
+   ],
+   "card_id": "hel-h06-jastarnia-polni-pozice",
+   "karta": "web/data/objects/hel-h06-jastarnia-polni-pozice.json"
   },
   {
    "key": "hel|baterie-duńska-32",
@@ -318,7 +337,9 @@
      "nazev": "Histmag (2026-08-21) — grecka i duńská baterie"
     }
    ],
-   "photos": []
+   "photos": [],
+   "card_id": "hel-h07-baterie-dunska-32",
+   "karta": "web/data/objects/hel-h07-baterie-dunska-32.json"
   },
   {
    "key": "hel|baterie-grecka",
@@ -346,7 +367,9 @@
      "nazev": "PL Wikipedia — „Canet“ v kompanii (duńské, grecké a Canet — poznámka o vzniku kompanie 1931)"
     }
    ],
-   "photos": []
+   "photos": [],
+   "card_id": "hel-h08-baterie-grecka",
+   "karta": "web/data/objects/hel-h08-baterie-grecka.json"
   },
   {
    "key": "hel|baterie-plot-212223",
@@ -378,7 +401,9 @@
      "view": "archivní fotografie stanovišť (karta)",
      "source_page": "https://gkazelot.pl/index.php/ii-wojna-swiatowa/rejon-umocniony-hel/21-bateria-przeciwlotnicza-2-morskiego-dywizjonu-artylerii-przeciwlotniczej-marynarki-wojennej"
     }
-   ]
+   ],
+   "card_id": "hel-h09-baterie-plot-21-22-23",
+   "karta": "web/data/objects/hel-h09-baterie-plot-21-22-23.json"
   },
   {
    "key": "hel|port-infra",
@@ -404,7 +429,9 @@
      "nazev": "PL Wikipedia — Rejon Umocniony Hel"
     }
    ],
-   "photos": []
+   "photos": [],
+   "card_id": "hel-h10-port-wojenny-infra",
+   "karta": "web/data/objects/hel-h10-port-wojenny-infra.json"
   },
   {
    "key": "hel|batterie-schleswig-holstein",
@@ -451,7 +478,9 @@
      "view": "Stanovisko baterie z montovaným dělem, 1941",
      "source_page": "https://gkazelot.pl/index.php/ii-wojna-swiatowa/rejon-umocniony-hel/stanowisko-ogniowe-nr-2-bruno-b2-baterii-schleswig-holstein"
     }
-   ]
+   ],
+   "card_id": "hel-n01-batterie-schleswig-holstein",
+   "karta": "web/data/objects/hel-n01-batterie-schleswig-holstein.json"
   },
   {
    "key": "hel|schleswig-holstein-b2-bruno",
@@ -508,7 +537,9 @@
      "view": "svaz montující 406 mm (courtesy MOW, © landmarkscout)",
      "source_page": "https://www.landmarkscout.com/kriegsmarine-gun-battery-schleswig-holstein-hel-poland/"
     }
-   ]
+   ],
+   "card_id": "hel-n02-stanovisko-b2-bruno",
+   "karta": "web/data/objects/hel-n02-stanovisko-b2-bruno.json"
   },
   {
    "key": "hel|schleswig-holstein-b1-anton",
@@ -531,7 +562,9 @@
      "nazev": "Helska Tawerna (W. Szarski)"
     }
    ],
-   "photos": []
+   "photos": [],
+   "card_id": "hel-n03-stanovisko-b1-anton",
+   "karta": "web/data/objects/hel-n03-stanovisko-b1-anton.json"
   },
   {
    "key": "hel|schleswig-holstein-b3-caesar",
@@ -558,7 +591,9 @@
      "nazev": "Helska Tawerna"
     }
    ],
-   "photos": []
+   "photos": [],
+   "card_id": "hel-n04-stanovisko-b3-caesar",
+   "karta": "web/data/objects/hel-n04-stanovisko-b3-caesar.json"
   },
   {
    "key": "hel|wko-mysia",
@@ -609,7 +644,9 @@
      "view": "věž (MOW)",
      "source_page": "https://mow.helmuzeum.pl/obiekty/wieza-kierowania-ogniem/"
     }
-   ]
+   ],
+   "card_id": "hel-n05-wieza-kierowania-ogniem",
+   "karta": "web/data/objects/hel-n05-wieza-kierowania-ogniem.json"
   },
   {
    "key": "hel|s-holstein-munice",
@@ -628,7 +665,9 @@
      "nazev": "Helska Tawerna"
     }
    ],
-   "photos": []
+   "photos": [],
+   "card_id": "hel-n06-magazyny-amunicyjne",
+   "karta": "web/data/objects/hel-n06-magazyny-amunicyjne.json"
   },
   {
    "key": "hel|flak-kriegsmarine",
@@ -648,7 +687,9 @@
      "nazev": "PL Wikipedia — RU Hel"
     }
    ],
-   "photos": []
+   "photos": [],
+   "card_id": "hel-n07-flak-105-c32",
+   "karta": "web/data/objects/hel-n07-flak-105-c32.json"
   },
   {
    "key": "hel|radar-wurzburg",
@@ -667,7 +708,9 @@
      "nazev": "PL Wikipedia — RU Hel"
     }
    ],
-   "photos": []
+   "photos": [],
+   "card_id": "hel-n08-radar-wurzburg-riese",
+   "karta": "web/data/objects/hel-n08-radar-wurzburg-riese.json"
   },
   {
    "key": "hel|torpedownia",
@@ -686,7 +729,9 @@
      "nazev": "PL Wikipedia — RU Hel"
     }
    ],
-   "photos": []
+   "photos": [],
+   "card_id": "hel-h11-torpedownie",
+   "karta": "web/data/objects/hel-h11-torpedownie.json"
   },
   {
    "key": "hel|festung-hela-1945",
@@ -709,7 +754,9 @@
      "nazev": "gkazelot.pl — B2 (evakuační uprchlíci)"
     }
    ],
-   "photos": []
+   "photos": [],
+   "card_id": "hel-n09-festung-hela-1945",
+   "karta": "web/data/objects/hel-n09-festung-hela-1945.json"
   },
   {
    "key": "hel|27bas",
@@ -757,7 +804,9 @@
      "view": "stanovisko S1 s armatou B-34U",
      "source_page": "https://gkazelot.pl/index.php/ii-wojna-swiatowa/rejon-umocniony-hel/27-bateria-artylerii-stalej-27-bas-stanowiska-artyleryjskie-s1-s2-s3-s4"
     }
-   ]
+   ],
+   "card_id": "hel-v01-27-bas-s1-s4",
+   "karta": "web/data/objects/hel-v01-27-bas-s1-s4.json"
   },
   {
    "key": "hel|13bas",
@@ -781,7 +830,9 @@
      "nazev": "gkazelot.pl — kategoriální text („jediná v PL 152,4 mm“)"
     }
    ],
-   "photos": []
+   "photos": [],
+   "card_id": "hel-v02-13-bas",
+   "karta": "web/data/objects/hel-v02-13-bas.json"
   },
   {
    "key": "hel|bru-2",
@@ -801,7 +852,9 @@
      "nazev": "gkazelot.pl — Batalionowy RU 2"
     }
    ],
-   "photos": []
+   "photos": [],
+   "card_id": "hel-v03-bru-2-hel",
+   "karta": "web/data/objects/hel-v03-bru-2-hel.json"
   },
   {
    "key": "hel|sam-2264",
@@ -824,7 +877,9 @@
      "nazev": "PL Wikipedia — RU Hel"
     }
    ],
-   "photos": []
+   "photos": [],
+   "card_id": "hel-v04-sam-22-64",
+   "karta": "web/data/objects/hel-v04-sam-22-64.json"
   }
  ]
 }
