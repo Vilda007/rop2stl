@@ -1,0 +1,43 @@
+{
+ "id": "hel-n09-festung-hela-1945",
+ "category": "podpurne-infra",
+ "engine": null,
+ "status": "docs",
+ "title": "Festung Hela (obrana 1945) + Hel jako evakuační přístav",
+ "subtitle": "Kriegsmarine · 1945 · operativní obrana přístavu + evakuační stáže",
+ "desc": "port vzlodku pro uprchlíky z Prus (východní Prusko); 1945 obrana znovu aktivní (znovu opraví polní pole, překážky, protitankové zásopy; stálá obradna)",
+ "tags": [
+  "de",
+  "operativní obrana přístavu + evakuační stáže"
+ ],
+ "specs": [
+  {
+   "k": "Lokalita",
+   "v": "celý poloostrov"
+  },
+  {
+   "k": "Období (stavba/vývoj)",
+   "v": "II/1945 (obsadit Gdynia/Gdańsk sovetskými jednotkami), obrana do kapitulace 10.5.1945"
+  },
+  {
+   "k": "Použití",
+   "v": "port vzlodku pro uprchlíky z Prus (východní Prusko); 1945 obrana znovu aktivní (znovu opraví polní pole, překážky, protitankové zásopy; stálá obradna)"
+  },
+  {
+   "k": "Stav dnes",
+   "v": "—"
+  }
+ ],
+ "links": [
+  {
+   "label": "gkazelot.pl — ośrodek Jastarnia (1945 obrana)",
+   "url": "https://gkazelot.pl/index.php/ii-wojna-swiatowa/rejon-umocniony-hel/osrodek-oporu-jastarnia",
+   "desc": "gkazelot.pl"
+  },
+  {
+   "label": "gkazelot.pl — B2 (evakuační uprchlíci)",
+   "url": "https://gkazelot.pl/index.php/ii-wojna-swiatowa/rejon-umocniony-hel/stanowisko-ogniowe-nr-2-bruno-b2-baterii-schleswig-holstein",
+   "desc": "gkazelot.pl"
+  }
+ ]
+}

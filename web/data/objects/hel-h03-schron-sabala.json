@@ -1,0 +1,59 @@
+{
+ "id": "hel-h03-schron-sabala",
+ "category": "bunkry-stanoviska",
+ "engine": null,
+ "status": "docs",
+ "title": "Ośrodek Oporu Jastarnia — těžký schron „Sabała“ (velitelský)",
+ "subtitle": "Polské meziválečné · 1939 (RU Hel — Ośrodek Jastarnia) · těžký bojový bunkr — velitelství ośrodka + rezerva",
+ "desc": "velitelství + rezerva; 2 bojové izby + izba velitele a telefonní centrála projekt počítal se 2 kopulami (jedna pro ckm montována; otvor pro 2. = unikátní kopule pro 37 mm PZW — zalit betonem; kopuli nebylo dodáno) prostory: 2 bojové izby ckm, 2 izby osádky (1 rezervní), 2 vnitřní koridory, 2 okrągłe komor pod kopulemi, izba velitele, telefonní centrála, filtrovent, muniční komora, gazový závěr s předsíňky, komora cěrní vzduchu, malá bojová izba u úprchového východu",
+ "tags": [
+  "pl",
+  "2× ckm wz. 30 v tradiční střílně, 1× ckm wz. 30 v kopuli (2.",
+  "těžký bojový bunkr — velitelství ośrodka + rezerva"
+ ],
+ "specs": [
+  {
+   "k": "Lokalita",
+   "v": "~30 m za tratí, střed kosa, severně od „Sokolu“"
+  },
+  {
+   "k": "Období (stavba/vývoj)",
+   "v": "jako Sokół (15.5.1939–1.9.1939)"
+  },
+  {
+   "k": "Výzbroj",
+   "v": "2× ckm wz. 30 v tradiční střílně, 1× ckm wz. 30 v kopuli (2. kopule pro 37 mm PZW nebyla montované — otvor zalit betonem), 2× rkm wz. 28, 4× ruční granátomet, reflektor"
+  },
+  {
+   "k": "Pudorys",
+   "v": "15,60 × 15,30 m (největší v ośrodku)"
+  },
+  {
+   "k": "Czołowa",
+   "v": "jako Sokół (1,75 m)"
+  },
+  {
+   "k": "U kopuli",
+   "v": "2,40–2,50 m"
+  },
+  {
+   "k": "Strop",
+   "v": "1,50 m (u kopule 1,75 m)"
+  },
+  {
+   "k": "Použití",
+   "v": "velitelství + rezerva; 2 bojové izby + izba velitele a telefonní centrála"
+  },
+  {
+   "k": "Stav dnes",
+   "v": "zachováno (největší)"
+  }
+ ],
+ "links": [
+  {
+   "label": "gkazelot.pl — Ośrodek Oporu Jastarnia (kresby T. Kasperkiewicz 2004)",
+   "url": "https://gkazelot.pl/index.php/ii-wojna-swiatowa/rejon-umocniony-hel/osrodek-oporu-jastarnia",
+   "desc": "gkazelot.pl"
+  }
+ ]
+}

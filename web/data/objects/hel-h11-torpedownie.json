@@ -1,0 +1,38 @@
+{
+ "id": "hel-h11-torpedownie",
+ "category": "podpurne-infra",
+ "engine": null,
+ "status": "docs",
+ "title": "Torpedovné (staciona zkoušení torpéd) — 2 stavby na vodách zátoky Pucké",
+ "subtitle": "Německá okupace · zkoušení torpéd · technické staciona zkoušení torpéd (Gdynia Babie Doły)",
+ "desc": "zkoušení torpédovné brány (Gdynia Babie Doły)",
+ "tags": [
+  "pl",
+  "technické staciona zkoušení torpéd (Gdynia Babie Doły)"
+ ],
+ "specs": [
+  {
+   "k": "Lokalita",
+   "v": "vody zátoky Pucké: 1 na výšce mola Jurata, 2 SE na výšce Boru"
+  },
+  {
+   "k": "Období (stavba/vývoj)",
+   "v": "okupace (německé zkoušení torpéd)"
+  },
+  {
+   "k": "Použití",
+   "v": "zkoušení torpédovné brány (Gdynia Babie Doły)"
+  },
+  {
+   "k": "Stav dnes",
+   "v": "[≈ zbytky v vodě]"
+  }
+ ],
+ "links": [
+  {
+   "label": "PL Wikipedia — RU Hel",
+   "url": "https://pl.wikipedia.org/wiki/Rejon_Umocniony_Hel",
+   "desc": "pl.wikipedia.org"
+  }
+ ]
+}

@@ -1,0 +1,48 @@
+{
+ "id": "hel-v02-13-bas",
+ "category": "bat-nadbrezne",
+ "engine": null,
+ "status": "docs",
+ "title": "13. Bateria Artylerii Stałej (13.BAS) — postwar „batteria cyplowa“ (4 pozice, kal. [≈ 130 mm B-13 / 152,4 mm])",
+ "subtitle": "Polské povojenné · do 1974 · stálá pobřežní bateria (povojenná)",
+ "desc": "povojenná pobřežní obrana cypla",
+ "tags": [
+  "pl",
+  "[≈] 130 mm B-13 (dle MOW: 4 armaty B-13 130 mm, dosah 25 km ",
+  "stálá pobřežní bateria (povojenná)"
+ ],
+ "specs": [
+  {
+   "k": "Lokalita",
+   "v": "cypel Hel (rekonstruované stanoviska baterie Laskowskiego)"
+  },
+  {
+   "k": "Období (stavba/vývoj)",
+   "v": "povojenné (do 1963 spojena s 27.BAS; 1965 9 FOW; 1974 konzervace)"
+  },
+  {
+   "k": "Výzbroj",
+   "v": "[≈] 130 mm B-13 (dle MOW: 4 armaty B-13 130 mm, dosah 25 km max / 19 km účinný) — gkazelot kat. uvádí „jediná v PL bateria kalibru 152,4 mm“ (rozPor — označit [≈]"
+  },
+  {
+   "k": "Použití",
+   "v": "povojenná pobřežní obrana cypla"
+  },
+  {
+   "k": "Stav dnes",
+   "v": "stanoviska restaurované (MOW), armata na pozici 3 zůstává"
+  }
+ ],
+ "links": [
+  {
+   "label": "MOW — B-13 130 mm (Szarski)",
+   "url": "https://mow.helmuzeum.pl/obiekty/stanowisko-baterii-laskowskiego-cypel-helski/",
+   "desc": "mow.helmuzeum.pl"
+  },
+  {
+   "label": "gkazelot.pl — kategoriální text („jediná v PL 152,4 mm“)",
+   "url": "https://gkazelot.pl/index.php/ii-wojna-swiatowa/rejon-umocniony-hel",
+   "desc": "gkazelot.pl"
+  }
+ ]
+}

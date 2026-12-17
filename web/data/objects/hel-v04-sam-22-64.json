@@ -1,0 +1,46 @@
+{
+ "id": "hel-v04-sam-22-64",
+ "category": "moderni-systemy",
+ "engine": null,
+ "status": "docs",
+ "title": "SAM diviziony 22 (S-75M) a 64 (S-125) + 214 komp. radiotechnická (1963–2001)",
+ "subtitle": "Polské povojenné · 1963–2001 (WOPK) · protiletadlové raketové střeliště (WOPK)",
+ "desc": "součást systému protivzdušné obrany země PL (Událost Warszavského paktu)",
+ "tags": [
+  "pl",
+  "protiletadlové raketové střeliště (WOPK)"
+ ],
+ "specs": [
+  {
+   "k": "Lokalita",
+   "v": "22 dw. — Helu sever, NE od nádraží; 64 dw. — Hel-Bor; 214 krt. — Hel (1978 z Lisewa)"
+  },
+  {
+   "k": "Období (stavba/vývoj)",
+   "v": "22 dw. sformován 12.1.1963 (S-75M „Wołchow“, SM90 vyrážky v 6 obkláčených polích), sber 2001; 64 dw. 1973 (S-125 „Newa“, 4 ×4 vyrážky), rozpustily 9/2001"
+  },
+  {
+   "k": "S-75",
+   "v": "6 startovních pole SM90 (vačkami), schron výkonné s úplným autokominem"
+  },
+  {
+   "k": "S-125",
+   "v": "4 quad vyrážka + bunkr výkonná (radar „Bogota“, „Julia“)"
+  },
+  {
+   "k": "Použití",
+   "v": "součást systému protivzdušné obrany země PL (Událost Warszavského paktu)"
+  },
+  {
+   "k": "Stav dnes",
+   "v": "zachováno (schron výkonná 22 dw., 6 valów, bunkry obsluhy, radarový hlídač); bez vybavení"
+  }
+ ],
+ "links": [
+  {
+   "label": "PL Wikipedia — RU Hel",
+   "url": "https://pl.wikipedia.org/wiki/Rejon_Umocniony_Hel",
+   "desc": "pl.wikipedia.org"
+  }
+ ]
+}

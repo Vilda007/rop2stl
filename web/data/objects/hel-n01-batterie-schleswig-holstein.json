@@ -1,0 +1,70 @@
+{
+ "id": "hel-n01-batterie-schleswig-holstein",
+ "category": "bat-nadbrezne",
+ "engine": null,
+ "status": "docs",
+ "title": "Marine-Küstenbatterie 2./119 „Schleswig-Holstein“ (přes 40,6 cm „Adolfy“) — přehled",
+ "subtitle": "Kriegsmarine · 1940–1942 (přehled) · nejtěžší stálé útočiště coastální na světě (první) — 3× 406 mm + velitelská věž + 2 muniční skladu",
+ "desc": "obrana přístavů Gdańsk/Gdynia a báze Kriegsmarine (zastavení pancéřových lodí včetně); 1941–42 děla odvezena do Francie (Sangatte u Calais) jako MKB 6 „Grossdeutschland“→„Lindemann“ (RAF: největší baterie Atlantického valu, ostřelová Dover 34 km, 2226 střel; 25.9.1944 — Kanadské jednotky zajaly; zrušeno při výstavbě tunelu Channel) složení: 3 otevřené gun positions (S 75/80) + 9-kondygnční velitelská věž + 2 oddělené muniční skladu (Museu Kolei Helskich od 2013) + trať normální a úzkokolejka 1945 refugee útočiště (provizorní pekárna v obvodovém korytarzi B2 — dva piece, jeden rekonstruovaný) od 2006 MOW (B2 BRUNO + věž); B1 ANTON — Muzeum Helu (od 2016); B3 CAESAR — MOW 1947–1999 polské…",
+ "tags": [
+  "de",
+  "3× 406 mm SK C/34 („Adolfkanone“, Kruupp, verze pro pancéřov",
+  "nejtěžší stálé útočiště coastální na světě (první) — 3× 406 "
+ ],
+ "specs": [
+  {
+   "k": "Lokalita",
+   "v": "Hel, lesná oblast za přístavem (severní Helu)"
+  },
+  {
+   "k": "Období (stavba/vývoj)",
+   "v": "1940–42: stavební období 1940, 2 děla hotova 15.5.1941, 3. (A) 3.10.1941; demontáž X.1941–III.1942"
+  },
+  {
+   "k": "Výzbroj",
+   "v": "3× 406 mm SK C/34 („Adolfkanone“, Kruupp, verze pro pancéřové lodě typu H) — dostřenost 56 km, hlaveň >21 m, 158 t, granáty 1020–1030 kg, tempo 2 střelby/min, osádku 88 (20 v kopulce)"
+  },
+  {
+   "k": "Osádka/velitelství",
+   "v": "2. baterie MAA 119 (od 2/1940; dříve 15. Ersatz-Marine-Artillerie-Abteilung z X 1939); velitel por. art. Schröder"
+  },
+  {
+   "k": "Regelbau",
+   "v": "odvozeno z R 75 S 80 (S 75/80 — 3 gun positions), pozice A/B/C (B1=ANTON, B2=BRUNO, B3=CAESAR)"
+  },
+  {
+   "k": "Vyrobeno děl",
+   "v": "11 celkem (3 Hel; 7 Norvegsko — 4× MKB 5 „Trondenes“ gen. 4/5/9/12, 3× MKB 4 „Dietl“ Steigen č. 6/7/10; 1 ztraceno při přenosu [≈])"
+  },
+  {
+   "k": "Použití",
+   "v": "obrana přístavů Gdańsk/Gdynia a báze Kriegsmarine (zastavení pancéřových lodí včetně); 1941–42 děla odvezena do Francie (Sangatte u Calais) jako MKB 6 „Grossdeutschland“→„Lindemann“ (RAF: největší baterie Atlantického valu, ostřelová Dover 34 km, 2226 střel; 25.9.1944 — Kanadské jednotky zajaly; zrušeno při výstavbě tunelu Channel)"
+  },
+  {
+   "k": "Stav dnes",
+   "v": "vše zachováno (beton výborný stav); 3 pozice + věž + skladu; museum MOW"
+  }
+ ],
+ "links": [
+  {
+   "label": "Helska Tawerna — Bateria 406 mm (W. Szarski, M. Krzyczkowski; CP1250; měření/rys M. a P. Krzyczkowscy 2000/2001)",
+   "url": "https://hela.com.pl/adolfy.html",
+   "desc": "hela.com.pl"
+  },
+  {
+   "label": "LandmarkScout — MKB 2./119 (Jan 2021, upd. 10/2026)",
+   "url": "https://www.landmarkscout.com/kriegsmarine-gun-battery-schleswig-holstein-hel-poland/",
+   "desc": "www.landmarkscout.com"
+  },
+  {
+   "label": "gkazelot.pl / zabytek.pl (J. Potylicka 2006)",
+   "url": "https://gkazelot.pl/index.php/ii-wojna-swiatowa/rejon-umocniony-hel/stanowisko-ogniowe-nr-2-bruno-b2-baterii-schleswig-holstein",
+   "desc": "gkazelot.pl"
+  },
+  {
+   "label": "Uboot-Archiv Wiki — Marine-Artillerieabteilung 119",
+   "url": "https://ubootarchivwiki.de/index.php?title=Marine-Artillerieabteilung_119",
+   "desc": "ubootarchivwiki.de"
+  }
+ ]
+}

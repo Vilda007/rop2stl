@@ -1,0 +1,81 @@
+{
+ "id": "hel-n02-stanovisko-b2-bruno",
+ "category": "bunkry-stanoviska",
+ "engine": null,
+ "status": "docs",
+ "title": "Gun Emplacement B2 „BRUNO“ (stanovisko every 3 děl 406 mm Schleswig-Holstein)",
+ "subtitle": "Kriegsmarine · 1941 (MOW) · otevřené ŽB stanovisko gun (S 75/80), 2-underground s muničním korytářem (úzkokolejka)",
+ "desc": "1941–42 bojové (testovací střelby 6.6.1941; 3.10.1941 z 1. pozice); pak demontované; 1945 útočiště evakuantů + provizorní pekárna; od 2006 hlavní expozice MOW (15 stálých expozic) vstupní tunel úzkokolejky před stropní úrovní k muničním skladům obvodový korytár (transport munice) s 2 pecemi po válce (pekárna) — jeden rekonstruován",
+ "tags": [
+  "de",
+  "1× 406 mm SK C/34 (Adolfkanone) v otevřené poloze, 360° obro",
+  "otevřené ŽB stanovisko gun (S 75/80), 2-underground s muničn"
+ ],
+ "specs": [
+  {
+   "k": "Lokalita",
+   "v": "Hel les (~300 m od parkingu MOW); B1 je na jihu (anton), B3 na severu (caesar)"
+  },
+  {
+   "k": "Období (stavba/vývoj)",
+   "v": "1940–41 (první střelby 6.6.1941); 1941–42 demontáž (děla → Calais); 1999 památka; 2005 lease „Przyjacie Helu“; 2006 MOW"
+  },
+  {
+   "k": "Výzbroj",
+   "v": "1× 406 mm SK C/34 (Adolfkanone) v otevřené poloze, 360° obrot"
+  },
+  {
+   "k": "Osádka/velitelství",
+   "v": "88 na stanovisko (20 v kopulu)"
+  },
+  {
+   "k": "Hloube",
+   "v": ">21 m, 158 t (dělo)"
+  },
+  {
+   "k": "Granat",
+   "v": "1020–1030 kg"
+  },
+  {
+   "k": "Dostřenost",
+   "v": "56 km"
+  },
+  {
+   "k": "Tempo",
+   "v": "2/min"
+  },
+  {
+   "k": "Slozeni stanoviska",
+   "v": "část kasiňová + kružná gun platforma + 4 skladu municí + tunel úzkokolejky"
+  },
+  {
+   "k": "Podzem",
+   "v": "na úrovni -2: skladu munice, strojovny, dílo, ubikace, sociální (latrina, umývanie, sprchy)"
+  },
+  {
+   "k": "Použití",
+   "v": "1941–42 bojové (testovací střelby 6.6.1941; 3.10.1941 z 1. pozice); pak demontované; 1945 útočiště evakuantů + provizorní pekárna; od 2006 hlavní expozice MOW (15 stálých expozic)"
+  },
+  {
+   "k": "Stav dnes",
+   "v": "zachováno výborně; MOW (2006)"
+  }
+ ],
+ "links": [
+  {
+   "label": "gkazelot.pl / zabytek.pl (J. Potylicka 2006)",
+   "url": "https://gkazelot.pl/index.php/ii-wojna-swiatowa/rejon-umocniony-hel/stanowisko-ogniowe-nr-2-bruno-b2-baterii-schleswig-holstein",
+   "desc": "gkazelot.pl"
+  },
+  {
+   "label": "MOW — stanovisko B2 BRUNO",
+   "url": "https://mow.helmuzeum.pl/obiekty/mow-b2-bruno/",
+   "desc": "mow.helmuzeum.pl"
+  },
+  {
+   "label": "LandmarkScout",
+   "url": "https://www.landmarkscout.com/kriegsmarine-gun-battery-schleswig-holstein-hel-poland/",
+   "desc": "www.landmarkscout.com"
+  }
+ ]
+}

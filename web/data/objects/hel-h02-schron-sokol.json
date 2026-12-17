@@ -1,0 +1,87 @@
+{
+ "id": "hel-h02-schron-sokol",
+ "category": "bunkry-stanoviska",
+ "engine": null,
+ "status": "docs",
+ "title": "Ośrodek Oporu Jastarnia — těžký schron „Sokół“",
+ "subtitle": "Polské meziválečné · 1939 (RU Hel — Ośrodek Jastarnia) · těžký bojový bunkr (schron) pro 1 ckm + obrany",
+ "desc": "bojová izba s tradiční střílnou podél břehu; vstup chráněn rkm střílnou + protirázovým roštem; hladové vrtané studně (uzavřená, rura 15 cm / ruční 5 cm s pumpou); zvukovodi Ø 5 cm do všech bojových izb (lodní typ) vnitřní dispoze (kód A–J dle kreseb T. Kasperkiewicz 2004): A vestibul se vstupovým otvorem, B plynový závěr s dekontaminační nikou, C koridor s vrtanou studní + apteczka, D bojová izba s ckm střílnou (1), E prostor pod kopulí s muničním úložištěm a ventilátorem, F izba pro posádku (patrové palandy 2,32 × 3,00 m), G skladiště, H WC se střílnou pro obranu vstupu, I strojovna (generátor + filtr + ventilator + výměník tepla), J akumulátorovna se střílnou vstupní obrany + evakuační…",
+ "tags": [
+  "pl",
+  "1× ckm wz. 30 v tradiční střílně (pohyblaivá forteční lafeta",
+  "těžký bojový bunkr (schron) pro 1 ckm + obrany"
+ ],
+ "specs": [
+  {
+   "k": "Lokalita",
+   "v": "východ Jastarni, ~10 m od břehu zátoké Pucké (severní strana kosa) [≈ přesný bod: 54°36,8′N 18°40,9′E [≈]"
+  },
+  {
+   "k": "Období (stavba/vývoj)",
+   "v": "projekt 4/1939 (mjr. Schmidt + draguła), stavba od 15.5.1939, do 1.9.1939 kompletní except instalace filtroventilace"
+  },
+  {
+   "k": "Výzbroj",
+   "v": "1× ckm wz. 30 v tradiční střílně (pohyblaivá forteční lafeta), 1× ckm wz. 30 v pancéřové kopuli (180° přední + 60° zadní sektory), 2× rkm wz. 28 (obrana vstupu), 81 mm minomet (v výklopu u vstupu), 2× ruční granátomet, reflektor ~60 cm v zákopě"
+  },
+  {
+   "k": "Pudorys",
+   "v": "12,50 × 12,65 m (nepravidelný tvar, vstup v boční — ne zadní — stěně)"
+  },
+  {
+   "k": "Czołowa",
+   "v": "1,75 m (u kopule 2,20 m)"
+  },
+  {
+   "k": "Boczne",
+   "v": "1,25 m"
+  },
+  {
+   "k": "Tylna",
+   "v": "1,25 m (neb 1,00)"
+  },
+  {
+   "k": "Strop",
+   "v": "1,80–2,00 m"
+  },
+  {
+   "k": "Nosne vnitrni",
+   "v": "1,00 m"
+  },
+  {
+   "k": "Dzialove",
+   "v": "0,50 m"
+  },
+  {
+   "k": "Pancer",
+   "v": "180 mm"
+  },
+  {
+   "k": "Hmotnost",
+   "v": "~15 t (1938)"
+  },
+  {
+   "k": "Vnejsi komora",
+   "v": "Ø 1,53 m, 6 střílen (3× přední + 1 zadní dvojité: ckm + pozorovací; 2 menší boční)"
+  },
+  {
+   "k": "Sektor",
+   "v": "360°"
+  },
+  {
+   "k": "Použití",
+   "v": "bojová izba s tradiční střílnou podél břehu; vstup chráněn rkm střílnou + protirázovým roštem; hladové vrtané studně (uzavřená, rura 15 cm / ruční 5 cm s pumpou); zvukovodi Ø 5 cm do všech bojových izb (lodní typ)"
+  },
+  {
+   "k": "Stav dnes",
+   "v": "zachováno; 1940–45 použito Kriegsmarine (schrany protiletadlového útočiště); památka (1999)"
+  }
+ ],
+ "links": [
+  {
+   "label": "gkazelot.pl — Ośrodek Oporu Jastarnia (reprint karty zabytek.pl; kresby T. Kasperkiewicz 2004)",
+   "url": "https://gkazelot.pl/index.php/ii-wojna-swiatowa/rejon-umocniony-hel/osrodek-oporu-jastarnia",
+   "desc": "gkazelot.pl"
+  }
+ ]
+}

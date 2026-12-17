@@ -1,0 +1,52 @@
+{
+ "id": "hel-n04-stanovisko-b3-caesar",
+ "category": "bunkry-stanoviska",
+ "engine": null,
+ "status": "docs",
+ "title": "Gun Emplacement B3 „CAESAR“",
+ "subtitle": "Kriegsmarine · 1941 (MOW) · otevřené ŽB stanovisko (S 75/80) — stejné jako B2",
+ "desc": "muzeum (MOW); [≈ landmarkscout uvádí, že B3 je museum a B2 používala paintballová skupina (2018) — dnes MOW obě]",
+ "tags": [
+  "de",
+  "1× 406 mm SK C/34",
+  "otevřené ŽB stanovisko (S 75/80) — stejné jako B2"
+ ],
+ "specs": [
+  {
+   "k": "Lokalita",
+   "v": "sever od B2 (u cesty 216 z Helu) — parkoviště vedle cesty + lesní cesta"
+  },
+  {
+   "k": "Období (stavba/vývoj)",
+   "v": "jako B2; hotovo 3.10.1941"
+  },
+  {
+   "k": "Výzbroj",
+   "v": "1× 406 mm SK C/34"
+  },
+  {
+   "k": "Stav",
+   "v": "stejné jako B2"
+  },
+  {
+   "k": "Použití",
+   "v": "muzeum (MOW); [≈ landmarkscout uvádí, že B3 je museum a B2 používala paintballová skupina (2018) — dnes MOW obě]"
+  },
+  {
+   "k": "Stav dnes",
+   "v": "zachováno"
+  }
+ ],
+ "links": [
+  {
+   "label": "LandmarkScout (B3)",
+   "url": "https://www.landmarkscout.com/kriegsmarine-gun-battery-schleswig-holstein-hel-poland/",
+   "desc": "www.landmarkscout.com"
+  },
+  {
+   "label": "Helska Tawerna",
+   "url": "https://hela.com.pl/adolfy.html",
+   "desc": "hela.com.pl"
+  }
+ ]
+}
