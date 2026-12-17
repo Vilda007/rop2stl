@@ -10,9 +10,9 @@
 //     (defaults, LEČO 12.12.2026; adjustable 4.5–5.5 mm via Lečalizuj panel sliders + 🧪 calibration kit!)
 //   - Automatic Z=0 print-plate shelf packer + zero-dependency pure-JS ZIP archive builder (plates + parts + layers + BOM).
 
-import { MeshBuilder, ensureCCW, ensureCW } from '../geometry/polygon-ops.js?v=202612132130';
-import { addBottomCapWithStamp } from '../geometry/bottom-stamp.js?v=202612132130';
-import { meshToBinarySTL } from './stl-exporter.js?v=202612132130';
+import { MeshBuilder, ensureCCW, ensureCW } from '../geometry/polygon-ops.js?v=LATEST';
+import { addBottomCapWithStamp } from '../geometry/bottom-stamp.js?v=LATEST';
+import { meshToBinarySTL } from './stl-exporter.js?v=LATEST';
 
 export const LEGO_BRICK_PITCH       = 8.0;   // mm per stud (exact LEČO standard)
 export const LEGO_PLATE_H           = 3.2;   // mm per 1 LEČO plate (1/3 brick)

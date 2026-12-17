@@ -12,7 +12,7 @@
 import {
   MeshBuilder, ensureCCW, ensureCW, addLegoFloorTop, LEGO_PLATE_MIN_H,
   computeLegoRimPoints, addLegoStudCap, addLegoSocketCap,
-} from '../geometry/polygon-ops.js?v=202612132130';
+} from '../geometry/polygon-ops.js?v=LATEST';
 import {
   MATERIAL_COLORS, mergeAll, findSegmentContaining, openingRingOnSegment, centeredRectRing,
   roundPolygonCorners, addSteppedEmbrasureInsert, addRoundedRoofLoft,
@@ -20,14 +20,14 @@ import {
   buildRoofBellShafts,
   addSoldier1938, addGenericBottomStamp,
   fmtM, fmtDual, ptsToPath, svgDefs, dimLineH, dimLineV,
-} from '../mesh/lo-shared.js?v=202612132130';
+} from '../mesh/lo-shared.js?v=LATEST';
 import {
   addArmoredBellOrCupola, addWallWithMultiOpenings, addCannonL1, addTwinMG,
   addKrakorecOverhang, addDiamondDitch,
   addInteriorWallWithDoors, addTwoFlightStaircase, addFortressShaftVy, renderInteriorWallsSVG,
-} from './to-srub.js?v=202612132130';
-import { addHowitzer10cm, addFrontKrakorecY } from './to-tvrz.js?v=202612132130';
-import { addDebossedWallText } from '../geometry/bottom-stamp.js?v=202612160100';
+} from './to-srub.js?v=LATEST';
+import { addHowitzer10cm, addFrontKrakorecY } from './to-tvrz.js?v=LATEST';
+import { addDebossedWallText } from '../geometry/bottom-stamp.js?v=LATEST';
 
 export const TO_KONKRETNI_SWITCHERS = [
   {

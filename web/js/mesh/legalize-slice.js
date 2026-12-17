@@ -12,15 +12,15 @@
 
 import {
   MeshBuilder, signedArea, ensureCCW, ensureCW, triangulatePolygon,
-} from '../geometry/polygon-ops.js?v=202612132130';
+} from '../geometry/polygon-ops.js?v=LATEST';
 import {
   findConeLogoPlacement, extrudeConeLogoRecesses, CONE_LOGO_DEPTH,
-} from '../geometry/cone-logo.js?v=202612141645';
-import { meshToBinarySTL } from './stl-exporter.js?v=202612132130';
+} from '../geometry/cone-logo.js?v=LATEST';
+import { meshToBinarySTL } from './stl-exporter.js?v=LATEST';
 import {
   LEGO_BRICK_PITCH, LEGO_PLATE_H, LEGO_STUD_R, LEGO_STUD_H, LEGO_SOCK_R, LEGO_SOCK_H, LEGO_SLOPE_SOCK_H, LEGO_STUD_SEGS,
   normalizeLegoFit, buildZipArchive,
-} from './legalize.js?v=202612132130';
+} from './legalize.js?v=LATEST';
 
 // ============================================================================
 // 1. 2D GEOMETRY & VERTICAL SOLIDITY HELPERS
