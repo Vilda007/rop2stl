@@ -4,6 +4,14 @@ Formát: každá tvarová i architektonická iterace modelu a generátoru = jede
 [docs/LECALIZUJ.md](docs/LECALIZUJ.md), [docs/PIPELINE-A-KVALITA.md](docs/PIPELINE-A-KVALITA.md),
 [docs/HISTORIE-MODELU-A-180.md](docs/HISTORIE-MODELU-A-180.md) a [specs/a-180-v16/spec.md](specs/a-180-v16/spec.md).
 
+## 17. 12. 2026 — v1.1.0 — Dokumentační kartová vrstva webu: Hel + TO, Registr ŘOPíků, hlášení chyb a návrhy objektů
+- **Karty databáze (1 003 objektů celkem):** 24 kart objektů na Helské kosě (region `pl-hel`; `hel-h01…h11` polské 1920–39, `hel-n01…n09` německé 1939–45, `hel-v01…v04` povojenné — nomenklatura `<lokalita>-<éra><nn>-<slug>`, `_meta` v `data/hel-opevneni.json`) a **953 kart objektů TO** z E-databáze opevneni.cz (`to-<id>`; úsek/podúsek/odolnost/stav/GPS/Zoomify výkresy; 3 objekty s 3D kartou zůstávají kanonické). Informační karty = status `docs` („Dokumentováno — 3D v přípravě“), generátory `tools/hel-cards.py` + `tools/to-cards.py`.
+- **Registr ŘOPíků (`ropiky.php`):** 12 695 sledů z ropeiky.net v jednom indexu (`web/data/ropiky-index.json`, generátor `tools/ropiky-index.py`); filtry typ/provedení/sbor/stav + full-text, stránkování; každý řádek → kartu sledu na ropiky.net a **typový 3D model** (A→a-180, B→lo37-b, C→lo37-c, D→lo37-d, E→lo37-e, vz. 36→lo-vz-36, atypika→lo37-atypy).
+- **Hlášení chyb + návrhy objektů:** formulář na každé kartě s 3D modelem (`js/hlaseni.js` → `formular-api.php`) a „Odeslat návrh ke schválení“ v modalu Přidat objekt; výpisy `chyby.php` / `navrhy.php` (noindex). Runtime NDJSON DB `data/.ht-*.ndjson` (\x1F, flock), hlášky → **issues repa** při zpracování (stav `issue #N` → `vyřízeno`). Bezpečnost: honeypot + timing + denní token (salt `.ht-*`), rate-limit 4/3 za 24 h, whitelisty, escape na výstupu (docs/KARTY-FORMULARE.md).
+- **E-mail notifikace:** každý nový objekt/hlášení → `vilem@kuzelovi.cz` (plaintext SMTP AUTH na mail.don.cz:25 — PHP4-compat; CRLF normalizace DATA kvůli qmail 451 smtplf; tracer `data/.ht-maillog`).
+- **Filtr katalogu:** „S 3D modelem / Bez 3D modelu“ (`#filter-model`) vedle regionu a kategorie.
+- Dokumentace: [docs/KARTY-FORMULARE.md](docs/KARTY-FORMULARE.md) — nomenklatura, API kontrakt, bezpečnostní matice, zpracovací workflow (issues).
+
 ## 16. 12. 2026 — Cross-link STL2LEČO ( reciproční link dle STL2LEČO webu)
 - Hlavička (`nav.main-nav`) a patička webu doplněny o odkaz na samostatný projekt **[STL2LEČO](https://github.com/Vilda007/stl2leco)** (`https://klepeto.kuzelovi.cz/leco/`) — zrcadlo linku na ŘOP2STL, který STL2LEČO web nese v hlavičce i patičce (Vilda 16.12.).
 - README: řádek `Související projekt` v sekci Licence.
