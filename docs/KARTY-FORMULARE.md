@@ -44,11 +44,13 @@ Karta bez 3D = `engine: null` + PŮNNÝ `web/data/objects/<id>.json` (title/subt
 - chyby: `n, ts, iphash, cid, typ, co, jak, kontakt, stav`; návrhy: `n, ts, iphash, title, subtitle, desc, region, category, dims, links, stav`.
 - stav: `čeká` → `zpracovává se` → `vyřízeno/opraveno` (chyby) / `zařazeno/zpracováno` (návrhy).
 
-## Zpracovací workflow (redakce mimo web — Vilda/Klepeto)
+## Zpracovací workflow (redakce mimo web — Vilda/Klepeto, hlášky → issues repa)
 
 1. Vilda: „zpracuj chybu #3“ / „zpracuj nově vložený objekt #5“.
-2. Klepeto přes FTP (don/ftp.env) `RETR` odpovídající `.ht-*.ndjson` (lokální záloha dle skillu), najde řádek #N, vyhodnotí: oprava rozměrů v engine/QA, doplnění karty, zamítnutí (spam)…
-3. Změní `stav` na `vyřízeno/opraveno` (příp. `zařazeno` + zařadí navrh do katalogu), `STOR` zpět + SIZE/hash check; do deníku zapíše rozhodnutí.
+2. Klepeto přes FTP (don/ftp.env) `RETR` odpovídající `.ht-*.ndjson` (lokální záloha dle skillu), najde řádek #N.
+3. **Vytvoří issue v repu Vilda007/rop2stl** (REST API přes `git credential fill`, Basic auth — viz lekce lekce GitHub auth v MEMORY): title `Hlášení #N — <cid> — <typ>: <co krácené na ~80 znaků>`, body = kompletní hláška (co/jak/kontakt/datum/odkaz na kartu `https://klepeto.kuzelovi.cz/rop/objekt.php?id=<cid>`; u návrhů celý obsah návrhu). Labels: `web-report` + dle oblasti (`hlaseni-chyby` / `navrh-objektu`, případně `atyp`, `to`…). Issue = pracovní kus: fix commit reference + closed = vyřízeno.
+4. Změní `stav` v NDJSON na `issue #<číslo>` (po uzavření issue `vyřízeno/opraveno`, u návrhů `zařazeno` až je objekt v katalogu), `STOR` zpět + SIZE/hash check; do deníku zapíše rozhodnutí.
+5. Spam/vymazání: stav `vyřazeno (spam)` + smazat řádek dle situace; issue zavřít jako invalid.
 4. Web se nikdy neaktualizuje přímo v data file mimo tento krok (jediné runtime soubory deploye).
 
 ## Bezpečnostní pravidla (platí pro OBĚ formuláře)
