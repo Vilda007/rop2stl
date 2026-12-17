@@ -1,0 +1,47 @@
+{
+ "id": "to-639",
+ "category": "to",
+ "engine": null,
+ "status": "docs",
+ "title": "LJ-S 37 — Izolovaný pěchotní srub oboustranný",
+ "subtitle": "postavení Liběchov - Jitrava · Jitrava",
+ "desc": "Izolovaný pěchotní srub oboustranný LJ-S 37 v úseku postavení Liběchov - Jitrava, podúsek Jitrava, stav „Nezad n“. Záznam z E-databáze opevneni.cz (ID 639); 3D generátor se připravuje.",
+ "tags": [
+  "TO",
+  "II",
+  "Jitrava"
+ ],
+ "specs": [
+  {
+   "k": "Úsek",
+   "v": "postavení Liběchov - Jitrava"
+  },
+  {
+   "k": "Podúsek",
+   "v": "Jitrava"
+  },
+  {
+   "k": "Typ",
+   "v": "Izolovaný pěchotní srub oboustranný"
+  },
+  {
+   "k": "Odolnost",
+   "v": "II"
+  },
+  {
+   "k": "Stav",
+   "v": "Nezad n"
+  },
+  {
+   "k": "GPS bod",
+   "v": "LJ37"
+  }
+ ],
+ "links": [
+  {
+   "label": "opevneni.cz — E-databáze TO (vyhledat „LJ-S 37“)",
+   "url": "https://www.opevneni.cz/",
+   "desc": "záznam ID 639"
+  }
+ ]
+}

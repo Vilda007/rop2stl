@@ -1,0 +1,47 @@
+{
+ "id": "to-622",
+ "category": "to",
+ "engine": null,
+ "status": "docs",
+ "title": "LJ-S 20 — Izolovaný pěchotní srub oboustranný",
+ "subtitle": "postavení Liběchov - Jitrava · Mimoň",
+ "desc": "Izolovaný pěchotní srub oboustranný LJ-S 20 v úseku postavení Liběchov - Jitrava, podúsek Mimoň, stav „Nezad n“. Záznam z E-databáze opevneni.cz (ID 622); 3D generátor se připravuje.",
+ "tags": [
+  "TO",
+  "III",
+  "Mimoň"
+ ],
+ "specs": [
+  {
+   "k": "Úsek",
+   "v": "postavení Liběchov - Jitrava"
+  },
+  {
+   "k": "Podúsek",
+   "v": "Mimoň"
+  },
+  {
+   "k": "Typ",
+   "v": "Izolovaný pěchotní srub oboustranný"
+  },
+  {
+   "k": "Odolnost",
+   "v": "III"
+  },
+  {
+   "k": "Stav",
+   "v": "Nezad n"
+  },
+  {
+   "k": "GPS bod",
+   "v": "LJ20"
+  }
+ ],
+ "links": [
+  {
+   "label": "opevneni.cz — E-databáze TO (vyhledat „LJ-S 20“)",
+   "url": "https://www.opevneni.cz/",
+   "desc": "záznam ID 622"
+  }
+ ]
+}

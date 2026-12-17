@@ -1,0 +1,61 @@
+{
+ "id": "to-351",
+ "category": "to",
+ "engine": null,
+ "status": "docs",
+ "title": "N-S 4 — Izolovaný pěchotní srub oboustranný",
+ "subtitle": "ŽSV V. Náchod · Kunštát",
+ "desc": "Izolovaný pěchotní srub oboustranný N-S 4 v úseku ŽSV V. Náchod, podúsek Kunštát, stav „Nezad n“. Záznam z E-databáze opevneni.cz (ID 351); 3D generátor se připravuje.",
+ "tags": [
+  "TO",
+  "2",
+  "Kunštát"
+ ],
+ "specs": [
+  {
+   "k": "Úsek",
+   "v": "ŽSV V. Náchod"
+  },
+  {
+   "k": "Podúsek",
+   "v": "Kunštát"
+  },
+  {
+   "k": "Typ",
+   "v": "Izolovaný pěchotní srub oboustranný"
+  },
+  {
+   "k": "Odolnost",
+   "v": "2"
+  },
+  {
+   "k": "Stav",
+   "v": "Nezad n"
+  },
+  {
+   "k": "GPS bod",
+   "v": "N4"
+  },
+  {
+   "k": "Výkresy (opevneni.cz ID)",
+   "v": "11476, 11477"
+  }
+ ],
+ "links": [
+  {
+   "label": "opevneni.cz — E-databáze TO (vyhledat „N-S 4“)",
+   "url": "https://www.opevneni.cz/",
+   "desc": "záznam ID 351"
+  },
+  {
+   "label": "Výkres: Dolní patro",
+   "url": "https://www.opevneni.cz/asp/vykres.asp?id=11476",
+   "desc": "Zoomify viewer opevneni.cz, výkres ID 11476"
+  },
+  {
+   "label": "Výkres: Horní patro",
+   "url": "https://www.opevneni.cz/asp/vykres.asp?id=11477",
+   "desc": "Zoomify viewer opevneni.cz, výkres ID 11477"
+  }
+ ]
+}

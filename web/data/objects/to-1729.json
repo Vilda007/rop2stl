@@ -1,0 +1,47 @@
+{
+ "id": "to-1729",
+ "category": "to",
+ "engine": null,
+ "status": "docs",
+ "title": "Š-S 23 — Izolovaný pěchotní srub oboustranný",
+ "subtitle": "ŽSV IX. Domažlice/Maršov · Všeruby",
+ "desc": "Izolovaný pěchotní srub oboustranný Š-S 23 v úseku ŽSV IX. Domažlice/Maršov, podúsek Všeruby, stav „Zru en“. Záznam z E-databáze opevneni.cz (ID 1729); 3D generátor se připravuje.",
+ "tags": [
+  "TO",
+  "1",
+  "Všeruby"
+ ],
+ "specs": [
+  {
+   "k": "Úsek",
+   "v": "ŽSV IX. Domažlice/Maršov"
+  },
+  {
+   "k": "Podúsek",
+   "v": "Všeruby"
+  },
+  {
+   "k": "Typ",
+   "v": "Izolovaný pěchotní srub oboustranný"
+  },
+  {
+   "k": "Odolnost",
+   "v": "1"
+  },
+  {
+   "k": "Stav",
+   "v": "Zru en"
+  },
+  {
+   "k": "GPS bod",
+   "v": "MA23"
+  }
+ ],
+ "links": [
+  {
+   "label": "opevneni.cz — E-databáze TO (vyhledat „Š-S 23“)",
+   "url": "https://www.opevneni.cz/",
+   "desc": "záznam ID 1729"
+  }
+ ]
+}

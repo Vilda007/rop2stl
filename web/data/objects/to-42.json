@@ -1,0 +1,70 @@
+{
+ "id": "to-42",
+ "category": "to",
+ "engine": null,
+ "status": "docs",
+ "title": "MO-S 37 — Izolovaný pěchotní srub oboustranný",
+ "subtitle": "ŽSV II. Hlučín · Dolní Benešov",
+ "desc": "Izolovaný pěchotní srub oboustranný MO-S 37 v úseku ŽSV II. Hlučín, podúsek Dolní Benešov, stav „Postaven“. Záznam z E-databáze opevneni.cz (ID 42); 3D generátor se připravuje.",
+ "tags": [
+  "TO",
+  "III",
+  "Dolní Benešov"
+ ],
+ "specs": [
+  {
+   "k": "Úsek",
+   "v": "ŽSV II. Hlučín"
+  },
+  {
+   "k": "Podúsek",
+   "v": "Dolní Benešov"
+  },
+  {
+   "k": "Typ",
+   "v": "Izolovaný pěchotní srub oboustranný"
+  },
+  {
+   "k": "Odolnost",
+   "v": "III"
+  },
+  {
+   "k": "Stav",
+   "v": "Postaven"
+  },
+  {
+   "k": "Napojeno na",
+   "v": "KK 3321 / B"
+  },
+  {
+   "k": "GPS bod",
+   "v": "MO37"
+  },
+  {
+   "k": "Výkresy (opevneni.cz ID)",
+   "v": "10536, 10537, 10538, 10539"
+  }
+ ],
+ "links": [
+  {
+   "label": "opevneni.cz — E-databáze TO (vyhledat „MO-S 37“)",
+   "url": "https://www.opevneni.cz/",
+   "desc": "záznam ID 42"
+  },
+  {
+   "label": "Výkres: Dolní patro 03/20",
+   "url": "https://www.opevneni.cz/asp/vykres.asp?id=10536",
+   "desc": "Zoomify viewer opevneni.cz, výkres ID 10536"
+  },
+  {
+   "label": "Výkres: Horní patro 03/20",
+   "url": "https://www.opevneni.cz/asp/vykres.asp?id=10537",
+   "desc": "Zoomify viewer opevneni.cz, výkres ID 10537"
+  },
+  {
+   "label": "Výkres: Řez IV-IV 03/20",
+   "url": "https://www.opevneni.cz/asp/vykres.asp?id=10538",
+   "desc": "Zoomify viewer opevneni.cz, výkres ID 10538"
+  }
+ ]
+}

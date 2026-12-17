@@ -1,0 +1,66 @@
+{
+ "id": "to-482",
+ "category": "to",
+ "engine": null,
+ "status": "docs",
+ "title": "T-S 28 — Izolovaný pěchotní srub oboustranný",
+ "subtitle": "ŽSV VI. Trutnov · Odolov",
+ "desc": "Izolovaný pěchotní srub oboustranný T-S 28 v úseku ŽSV VI. Trutnov, podúsek Odolov, stav „Postaven“. Záznam z E-databáze opevneni.cz (ID 482); 3D generátor se připravuje.",
+ "tags": [
+  "TO",
+  "2",
+  "Odolov"
+ ],
+ "specs": [
+  {
+   "k": "Úsek",
+   "v": "ŽSV VI. Trutnov"
+  },
+  {
+   "k": "Podúsek",
+   "v": "Odolov"
+  },
+  {
+   "k": "Typ",
+   "v": "Izolovaný pěchotní srub oboustranný"
+  },
+  {
+   "k": "Odolnost",
+   "v": "2"
+  },
+  {
+   "k": "Stav",
+   "v": "Postaven"
+  },
+  {
+   "k": "GPS bod",
+   "v": "T28"
+  },
+  {
+   "k": "Výkresy (opevneni.cz ID)",
+   "v": "11348, 11349, 11729, 11730"
+  }
+ ],
+ "links": [
+  {
+   "label": "opevneni.cz — E-databáze TO (vyhledat „T-S 28“)",
+   "url": "https://www.opevneni.cz/",
+   "desc": "záznam ID 482"
+  },
+  {
+   "label": "Výkres: Dolní patro",
+   "url": "https://www.opevneni.cz/asp/vykres.asp?id=11348",
+   "desc": "Zoomify viewer opevneni.cz, výkres ID 11348"
+  },
+  {
+   "label": "Výkres: Horní patro",
+   "url": "https://www.opevneni.cz/asp/vykres.asp?id=11349",
+   "desc": "Zoomify viewer opevneni.cz, výkres ID 11349"
+  },
+  {
+   "label": "Výkres: Horní patro",
+   "url": "https://www.opevneni.cz/asp/vykres.asp?id=11729",
+   "desc": "Zoomify viewer opevneni.cz, výkres ID 11729"
+  }
+ ]
+}

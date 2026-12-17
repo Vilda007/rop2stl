@@ -1,0 +1,61 @@
+{
+ "id": "to-125",
+ "category": "to",
+ "engine": null,
+ "status": "docs",
+ "title": "OP-S 66 — Izolovaný pěchotní srub oboustranný",
+ "subtitle": "ŽSV IV. Opava · Horní Benešov",
+ "desc": "Izolovaný pěchotní srub oboustranný OP-S 66 v úseku ŽSV IV. Opava, podúsek Horní Benešov, stav „Nezad n“. Záznam z E-databáze opevneni.cz (ID 125); 3D generátor se připravuje.",
+ "tags": [
+  "TO",
+  "II",
+  "Horní Benešov"
+ ],
+ "specs": [
+  {
+   "k": "Úsek",
+   "v": "ŽSV IV. Opava"
+  },
+  {
+   "k": "Podúsek",
+   "v": "Horní Benešov"
+  },
+  {
+   "k": "Typ",
+   "v": "Izolovaný pěchotní srub oboustranný"
+  },
+  {
+   "k": "Odolnost",
+   "v": "II"
+  },
+  {
+   "k": "Stav",
+   "v": "Nezad n"
+  },
+  {
+   "k": "GPS bod",
+   "v": "OP66"
+  },
+  {
+   "k": "Výkresy (opevneni.cz ID)",
+   "v": "12025, 12026"
+  }
+ ],
+ "links": [
+  {
+   "label": "opevneni.cz — E-databáze TO (vyhledat „OP-S 66“)",
+   "url": "https://www.opevneni.cz/",
+   "desc": "záznam ID 125"
+  },
+  {
+   "label": "Výkres: Dolní patro",
+   "url": "https://www.opevneni.cz/asp/vykres.asp?id=12025",
+   "desc": "Zoomify viewer opevneni.cz, výkres ID 12025"
+  },
+  {
+   "label": "Výkres: Horní patro",
+   "url": "https://www.opevneni.cz/asp/vykres.asp?id=12026",
+   "desc": "Zoomify viewer opevneni.cz, výkres ID 12026"
+  }
+ ]
+}

@@ -1,0 +1,55 @@
+{
+ "id": "to-405",
+ "category": "to",
+ "engine": null,
+ "status": "docs",
+ "title": "N-Sk-S 52a — Tvrzový vchodový objekt",
+ "subtitle": "ŽSV V. Náchod · Skutina",
+ "desc": "Tvrzový vchodový objekt N-Sk-S 52a v úseku ŽSV V. Náchod, podúsek Skutina, stav „Deska / V kop“. Záznam z E-databáze opevneni.cz (ID 405); 3D generátor se připravuje.",
+ "tags": [
+  "TO",
+  "IV",
+  "Skutina"
+ ],
+ "specs": [
+  {
+   "k": "Úsek",
+   "v": "ŽSV V. Náchod"
+  },
+  {
+   "k": "Podúsek",
+   "v": "Skutina"
+  },
+  {
+   "k": "Typ",
+   "v": "Tvrzový vchodový objekt"
+  },
+  {
+   "k": "Odolnost",
+   "v": "IV"
+  },
+  {
+   "k": "Stav",
+   "v": "Deska / V kop"
+  },
+  {
+   "k": "Napojeno na",
+   "v": "KK 1021 / B"
+  },
+  {
+   "k": "Tvrz",
+   "v": "Skutina"
+  },
+  {
+   "k": "GPS bod",
+   "v": "N52a"
+  }
+ ],
+ "links": [
+  {
+   "label": "opevneni.cz — E-databáze TO (vyhledat „N-Sk-S 52a“)",
+   "url": "https://www.opevneni.cz/",
+   "desc": "záznam ID 405"
+  }
+ ]
+}
