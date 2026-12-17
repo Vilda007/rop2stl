@@ -62,6 +62,28 @@ function checkPhpLint() {
 }
 
 // ---------------------------------------------------------------------------
+// 1b. STATIC — no hand-bumped cache-buster timestamps (merge-conflict plague)
+// ---------------------------------------------------------------------------
+// Sources must use the neutral token ?v=LATEST everywhere; a deploy stamp is
+// substituted in tools/deploy-ftp.py. Handwritten ?v=<timestamp> made every
+// PR that touched import lines conflict with every other branch (PR #5 note).
+function checkVersionTokens() {
+  const re = /\?v=\d{6,}/;
+  const files = walk(WEB).filter(f => /\.(js|php|html|css)$/.test(f));
+  const bad = [];
+  for (const f of files) {
+    try {
+      if (re.test(readFileSync(f, 'utf8'))) bad.push(path.relative(WEB, f));
+    } catch { /* unreadable/binary — not in this filter, ignore */ }
+  }
+  if (bad.length) {
+    fail('version-tokens', `hand-bumped ?v=<timestamp> in ${bad.length} files — use ?v=LATEST (deploy-ftp.py stamps it): ${bad.join(', ').slice(0, 300)}`);
+  } else {
+    ok(`version-tokens (?v=LATEST everywhere, ${files.length} files)`);
+  }
+}
+
+// ---------------------------------------------------------------------------
 // 2. STATIC — every JS module parses (ESM syntax, no execution)
 // ---------------------------------------------------------------------------
 async function checkJsSyntax() {
@@ -253,6 +275,7 @@ async function main() {
 
   checkPhpLint();
   await checkJsSyntax();
+  checkVersionTokens();
   await checkModuleGraph(WEB, 'repo');
   try { checkMirrorSync(); } catch (e) { fail('mirror-sync', String(e).slice(0, 120)); }
 

@@ -9,7 +9,7 @@
 import {
   MeshBuilder, ensureCCW, ensureCW, addLegoFloorTop, LEGO_PLATE_MIN_H,
   computeLegoRimPoints, addLegoStudCap, addLegoSocketCap,
-} from '../geometry/polygon-ops.js?v=202612132130';
+} from '../geometry/polygon-ops.js?v=LATEST';
 import {
   MATERIAL_COLORS, mergeAll, findSegmentContaining, openingRingOnSegment, centeredRectRing,
   roundPolygonCorners, addSteppedEmbrasureInsert, addRoundedRoofLoft,
@@ -17,11 +17,11 @@ import {
   buildRoofBellShafts,
   addSoldier1938, addGenericBottomStamp,
   fmtM, fmtDual, ptsToPath, svgDefs, dimLineH, dimLineV,
-} from '../mesh/lo-shared.js?v=202612132130';
+} from '../mesh/lo-shared.js?v=LATEST';
 import {
   addArmoredBellOrCupola, addWallWithMultiOpenings,
   addInteriorWallWithDoors, addTwoFlightStaircase, addFortressShaftVy, renderInteriorWallsSVG,
-} from './to-srub.js?v=202612132130';
+} from './to-srub.js?v=LATEST';
 
 export const TO_TVRZ_SWITCHERS = [
   {
