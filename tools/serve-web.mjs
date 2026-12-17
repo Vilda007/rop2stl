@@ -22,6 +22,7 @@ const MIME = {
   '.png':  'image/png',
   '.jpg':  'image/jpeg',
   '.stl':  'application/octet-stream',
+  '.wasm': 'application/wasm',
 };
 
 const server = http.createServer((req, res) => {

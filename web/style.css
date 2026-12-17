@@ -548,6 +548,52 @@ table.variants tr.hl td:first-child { border-left: 3px solid var(--accent); font
 }
 .legalize-bom-chip strong { color: var(--text); }
 
+/* ---------- Forma na odlévání (2-piece silicone casting mold 1:48 & 1:35) ---------- */
+.btn-mold {
+  background: rgba(78, 205, 196, 0.16) !important;
+  border-color: rgba(78, 205, 196, 0.62) !important;
+  color: #7ee8df !important;
+  font-weight: 700 !important;
+}
+.btn-mold:hover:not(:disabled) {
+  background: rgba(78, 205, 196, 0.28) !important;
+}
+.btn-mold.active {
+  background: #4ecdc4 !important;
+  color: #11151b !important;
+  border-color: #4ecdc4 !important;
+}
+.btn-mold-wrap {
+  display: inline-flex;
+}
+.btn-mold-wrap.is-disabled {
+  cursor: not-allowed;
+}
+.btn-mold:disabled {
+  opacity: .42 !important;
+  cursor: not-allowed !important;
+  filter: grayscale(.55);
+  pointer-events: none;
+}
+.mold-panel {
+  margin-top: 12px;
+  padding: 14px 16px;
+  border-radius: 11px;
+  background: var(--bg-inset);
+  border: 1px solid rgba(78, 205, 196, 0.48);
+  border-left: 4px solid #4ecdc4;
+}
+.mold-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.mold-head strong { color: #7ee8df; font-size: .96rem; }
+.mold-panel input[type="range"] { accent-color: #4ecdc4; }
+
 /* ---------- footer ---------- */
 .site-footer {
   border-top: 1px solid var(--line);
