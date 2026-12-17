@@ -14,12 +14,11 @@
 //      intersections inside the bunker, with external depth-stop flanges and support-free print-flat thumb tabs.
 //   4. Zero WASM memory leaks via deterministic scoped disposal (`Scope.dispose()`).
 
-import { MeshBuilder } from '../geometry/polygon-ops.js?v=202612132130';
-import { meshToBinarySTL } from './stl-exporter.js?v=202612132130';
-import { buildZipArchive } from './legalize.js?v=202612141425';
+import { MeshBuilder } from '../geometry/polygon-ops.js?v=LATEST';
+import { meshToBinarySTL } from './stl-exporter.js?v=LATEST';
+import { buildZipArchive } from './legalize.js?v=LATEST';
 
 export const MOLD_MIN_SCALE_DENOM = 48; // povoleno pro 1:48 a větší (1:35, 1:24, ...)
-export const MOLD_VERSION_TAG = '202612162340';
 
 export function isMoldScaleAllowed(scaleDenom) {
   const s = Number(scaleDenom);
@@ -71,8 +70,8 @@ export function loadManifold() {
       throw new Error('Tento prohlížeč nepodporuje WebAssembly, které je potřeba pro generování 3D formy.');
     }
     const isNode = typeof process !== 'undefined' && process.versions && process.versions.node;
-    const modUrl = new URL(`../vendor/manifold/manifold.js?v=${MOLD_VERSION_TAG}`, import.meta.url);
-    const wasmUrl = new URL(`../vendor/manifold/manifold.wasm?v=${MOLD_VERSION_TAG}`, import.meta.url);
+    const modUrl = new URL(`../vendor/manifold/manifold.js?v=LATEST`, import.meta.url);
+    const wasmUrl = new URL(`../vendor/manifold/manifold.wasm?v=LATEST`, import.meta.url);
     const mod = await import(modUrl.href);
     const ModuleFactory = mod.default;
 

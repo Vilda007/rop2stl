@@ -3,7 +3,7 @@
 // Narrowest feature >= 0.42 mm (> 0.4 mm nozzle extrusion width); total footprint 3.60 x 4.80 mm
 // so it fits cleanly between 8.0 mm-pitch anti-studs on upper layers as well as flat bottoms.
 
-import { ensureCCW, ensureCW } from './polygon-ops.js?v=202612132130';
+import { ensureCCW, ensureCW } from './polygon-ops.js?v=LATEST';
 
 export const CONE_LOGO_W = 3.60;
 export const CONE_LOGO_H = 4.80;

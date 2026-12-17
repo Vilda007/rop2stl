@@ -14,6 +14,11 @@ Použití:
   py -3.12 tools/deploy-ftp.py --dry-run
   py -3.12 tools/deploy-ftp.py
 
+v17 (2026-12-17): cache-busting bez rancích timestampů.
+  - Source soubory obsahují místo ?v=<timestamp> token ?v=LATEST;
+    deploy dosadí ?v=<stamp> (= datum poslední commitu web/, ROP_STAMP override).
+  - Upload pořadí: assety první, PHP/HTML napakonc (kill deploy-race issue #3).
+
 Konfigurace (env přepíše defaulty):
   FTP_HOST, FTP_USER, FTP_PASS, FTP_PORT (default 21)
   ROP_CREDENTIALS  = <repo>/.env.local (viz .env.example)
@@ -22,7 +27,9 @@ Konfigurace (env přepíše defaulty):
   ROP_BACKUPDIR    = <repo>/../rop-ftp-backups
 """
 import ftplib
+import io
 import os
+import subprocess
 import sys
 from datetime import datetime
 
@@ -40,6 +47,29 @@ BACKUPROOT = os.path.expanduser(
     env('ROP_BACKUPDIR', os.path.join(os.path.dirname(BASE), 'rop-ftp-backups'))
 )
 DRY = '--dry-run' in sys.argv
+
+# Textové formáty, ve kterých se nahrazuje cache-buster ?v=LATEST -> ?v=<stamp>.
+# Ve zdrojích NIKDY nejsou rucní timestampy (kvuli merge konfliktum); razítko
+# dosazuje až deploy a je deterministické: poslední commit touching web/.
+TEXT_EXTS = ('.php', '.js', '.html', '.css')
+
+
+def deploy_stamp():
+    """Deterministický cache-buster: datum posledního commitu dotýkajícího se web/.
+    Vypnutelné přepisem přes env ROP_STAMP (např. reprodukce předchozího deploy)."""
+    override = os.environ.get('ROP_STAMP')
+    if override:
+        return override
+    try:
+        out = subprocess.run(
+            ['git', 'log', '-1', '--format=%cd', '--date=format:%Y%m%d%H%M', '--', 'web'],
+            cwd=BASE, capture_output=True, text=True, timeout=10,
+        ).stdout.strip()
+        if len(out) == 12 and out.isdigit():
+            return out
+    except Exception:
+        pass
+    return datetime.now().strftime('%Y%m%d%H%M')
 
 # Výchozí seznam souborů v16 web aplikace (bez zastaralého 580 kB meshes-a180.js z v11)
 DEFAULT_WEB_FILES = [
@@ -159,10 +189,14 @@ def ensure_remote_dirs(ftp, home_dir, base_remote, rel_dir):
 
 
 def main():
-    print(f'=== deploy-ftp.py (v16) | source={LOCALDIR} -> /{REMOTE}/ ===')
+    stamp = deploy_stamp()
+    # Nahraj nejdřív assety (JS/WASM/data), PHP/HTML až AŽ NAPAKONCI — prohlížeč
+    # nikdy nesmí zobrazit nové HTML s původními JS (deploy race z issue #3).
+    ordered = sorted(FILES, key=lambda r: (r.endswith('.php') or r.endswith('.html'),))
+    print(f'=== deploy-ftp.py (v17) | stamp ?v={stamp} | source={LOCALDIR} -> /{REMOTE}/ ===')
     missing = False
     total_bytes = 0
-    for rel in FILES:
+    for rel in ordered:
         src = os.path.join(LOCALDIR, *rel.split('/'))
         if not os.path.isfile(src):
             print(f'  ✗ {rel}: chybí lokálně ({src})')
@@ -178,7 +212,7 @@ def main():
         sys.exit(1)
 
     if DRY:
-        print(f'DRY-RUN OK: {len(FILES)} souborů ({total_bytes / 1024:.1f} kB celkem). Nic se nenahrálo.')
+        print(f'DRY-RUN OK: {len(ordered)} souborů ({total_bytes / 1024:.1f} kB celkem). Nic se nenahrálo.')
         return
 
     c = load_creds()
@@ -199,11 +233,23 @@ def main():
     home_dir = ftp.pwd()
 
     ok = True
-    for rel in FILES:
+    total_busted = 0
+    for rel in ordered:
         src = os.path.join(LOCALDIR, *rel.split('/'))
-        n = os.path.getsize(src)
+        n_raw = os.path.getsize(src)
         rel_dir, fname = os.path.split(rel)
         ensure_remote_dirs(ftp, home_dir, REMOTE, rel_dir)
+
+        # Přepiš cache-buster tokeny, ať se razítko nikdy neztrácí v git historii.
+        data = None
+        if rel.endswith(TEXT_EXTS):
+            with open(src, encoding='utf-8') as fp:
+                text = fp.read()
+            nrefs = text.count('?v=LATEST')
+            if nrefs:
+                data = text.replace('?v=LATEST', '?v=' + stamp).encode('utf-8')
+                total_busted += nrefs
+        n = len(data) if data is not None else n_raw
 
         try:
             mdtm = ftp.sendcmd('MDTM ' + fname)
@@ -221,8 +267,11 @@ def main():
                 os.remove(bak_path)
             bakinfo = 'bak — (nový soubor)'
 
-        with open(src, 'rb') as fp:
-            ftp.storbinary('STOR ' + fname, fp)
+        if data is not None:
+            ftp.storbinary('STOR ' + fname, io.BytesIO(data))
+        else:
+            with open(src, 'rb') as fp:
+                ftp.storbinary('STOR ' + fname, fp)
 
         sz = ftp.size(fname)
         good = (sz == n)
@@ -230,7 +279,8 @@ def main():
         print(f'  {rel:34s} | {mdtm:18s} | {bakinfo:22s} | {n} vs {sz} {"OK" if good else "FAIL"}')
 
     ftp.quit()
-    print(f'\nBackup uložen do: {bak}')
+    print(f'\nCache-buster: ?v={stamp} (přepsáno {total_busted} refů ?v=LATEST)')
+    print(f'Backup uložen do: {bak}')
     print('DEPLOY ' + ('OK ✓' if ok else 'S CHYBOU ✗'))
     sys.exit(0 if ok else 1)
 
