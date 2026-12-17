@@ -55,6 +55,8 @@ export async function initCatalog() {
 
   const regionMap = Object.fromEntries(db.regions.map(r => [r.id, r]));
   const catMap    = Object.fromEntries(db.categories.map(c => [c.id, c]));
+  const PAGE_SIZE = 25;
+  let catPage = 0;
 
   function allObjects() {
     return [...db.objects, ...loadCustomObjects()];
@@ -78,14 +80,27 @@ export async function initCatalog() {
       return true;
     });
 
-    countEl.textContent = `Zobrazeno ${items.length} z ${allObjects().length} záznamů`;
+    const pages = Math.max(1, Math.ceil(items.length / PAGE_SIZE));
+    if (catPage >= pages) catPage = pages - 1;
+    const slice = items.slice(catPage * PAGE_SIZE, (catPage + 1) * PAGE_SIZE);
+    countEl.textContent = `Nalezeno ${items.length} z ${allObjects().length} záznamů · strana ${catPage + 1}/${pages}`;
 
     if (!items.length) {
       gridEl.innerHTML = `<div class="panel" style="grid-column:1/-1;text-align:center;color:var(--text-dim)">Žádný objekt neodpovídá zvolenému filtru.</div>`;
+      const pager = document.getElementById('catalog-pager');
+      if (pager) pager.style.display = 'none';
       return;
     }
+    const gridPager = document.getElementById('catalog-pager');
+    if (gridPager) gridPager.style.display = items.length > PAGE_SIZE ? '' : 'none';
+    const pinfo = document.getElementById('cat-pageinfo');
+    if (pinfo) pinfo.textContent = 'Strana ' + (catPage + 1) + ' z ' + pages + ' (max ' + PAGE_SIZE + ' objektů/strana)';
+    const prevB = document.getElementById('cat-prev');
+    const nextB = document.getElementById('cat-next');
+    if (prevB) prevB.disabled = catPage === 0;
+    if (nextB) nextB.disabled = catPage >= pages - 1;
 
-    gridEl.innerHTML = items.map(o => {
+    gridEl.innerHTML = slice.map(o => {
       const clickable = o.status === 'ready' || o.custom;
       const tag = clickable ? 'a' : 'div';
       const targetHref = o.href || `objekt.php?id=${encodeURIComponent(o.id)}`;
@@ -107,20 +122,25 @@ export async function initCatalog() {
     }).join('');
   }
 
-  regionSel.addEventListener('change', render);
-  catSel.addEventListener('change', render);
-  if (modelSel) modelSel.addEventListener('change', render);
-  searchInp.addEventListener('input', render);
+  regionSel.addEventListener('change', () => { catPage = 0; render(); });
+  catSel.addEventListener('change', () => { catPage = 0; render(); });
+  if (modelSel) modelSel.addEventListener('change', () => { catPage = 0; render(); });
+  searchInp.addEventListener('input', () => { catPage = 0; render(); });
+  const catPrev = document.getElementById('cat-prev');
+  const catNext = document.getElementById('cat-next');
+  if (catPrev) catPrev.addEventListener('click', () => { if (catPage > 0) { catPage--; render(); } });
+  if (catNext) catNext.addEventListener('click', () => { catPage++; render(); });
 
   // --- "Odeslat návrh ke schválení" (serverový formulář — hlídání spamu/injektáže na serveru) ---
   const navrhBtn = document.getElementById('btn-send-navrh');
   const navrhRes = document.getElementById('navrh-result');
-  if (navrhBtn && form && navrhRes) {
+  const navrhForm = document.getElementById('add-object-form');
+  if (navrhBtn && navrhForm && navrhRes) {
     navrhBtn.addEventListener('click', async () => {
       navrhBtn.disabled = true;
       navrhRes.textContent = '… odesílám návrh';
       try {
-        const fd = new FormData(form);
+        const fd = new FormData(navrhForm);
         const body = new URLSearchParams();
         body.append('action', 'navrh');
         body.append('ts0', String(fd.get('navrh-ts0') || ''));
