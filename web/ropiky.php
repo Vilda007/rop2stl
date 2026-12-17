@@ -1,0 +1,77 @@
+<?php
+// ŘOP2STL — Registr ŘOPíků (data: data/ropiky-index.json, zdroj ropeiky.net)
+header("X-Powered-By:");
+header("Cache-Control: no-cache, must-revalidate");
+header("Pragma: no-cache");
+?>
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Registr ŘOPíků — ŘOP2STL</title>
+<meta name="description" content="Databáze ŘOPíků (lehké objekty vz. 37, 1935–1938) — sled, úsek, odolnost, stav 1938 i dnes; odkazy na ropeiky.net a typové 3D modely.">
+<link rel="stylesheet" href="style-rozcestnik.css">
+<link rel="icon" href="favicon.ico">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <nav class="main-nav">
+      <a href="index.php">Katalog</a>
+      <a href="ropiky.php" class="active">Registr ŘOPíků</a>
+      <a href="chyby.php">Hlášení chyb</a>
+      <a href="navrhy.php">Navržené objekty</a>
+    </nav>
+    <h1>📖 Registr ŘOPíků</h1>
+    <p style="color:var(--text-dim);margin:4px 0 0">Vyjmenováno dle databáze <a href="https://www.ropiky.net/" target="_blank" rel="noopener">ropeiky.net</a> — sled, úsek, provedení, stav. Modely (3D) existují pro typy, ne pro jednotlivé sledy: klikni na „model ▸“ a generuji přesnou variantu.</p>
+    <p id="r-meta" class="fine" style="color:var(--text-dim);font-size:.85rem;margin:6px 0 0"></p>
+  </div>
+</header>
+<main>
+<section class="wrap" style="margin-top:20px">
+  <div class="filter-bar">
+    <select id="r-filter-type" aria-label="Filtrovat podle typu"><option value="">Všechny typy</option></select>
+    <select id="r-filter-odol" aria-label="Filtrovat podle provedení"><option value="">Nezávislé provedení N/Z/S</option></select>
+    <select id="r-filter-sbor" aria-label="Filtrovat podle sboru"><option value="">Všechny sbory</option></select>
+    <select id="r-filter-stav" aria-label="Filtrovat podle stavu dnes"><option value="">Nezávisle na stavu dnes</option></select>
+    <input type="search" id="r-filter-search" placeholder="Sled číslo, úsek, prostor, typ (např. „1037“, „Křelov“)…">
+  </div>
+  <div class="filter-meta">
+    <span id="r-count">Načítám registr…</span>
+    <span class="fine" style="color:var(--text-dim);font-size:.8rem">Zobrazení s 100 sledy jedné strany.</span>
+  </div>
+  <div style="overflow-x:auto">
+  <table style="border-collapse:collapse;width:100%;font-size:.88rem" class="ropiky-table">
+    <thead><tr>
+      <th style="border-bottom:1px solid #24384e;padding:6px 9px;text-align:left;color:#d9a441">Objekt</th>
+      <th style="border-bottom:1px solid #24384e;padding:6px 9px;text-align:left;color:#d9a441">Sbor · úsek · prostor</th>
+      <th style="border-bottom:1px solid #24384e;padding:6px 9px;text-align:left;color:#d9a441">n.m.</th>
+      <th style="border-bottom:1px solid #24384e;padding:6px 9px;text-align:left;color:#d9a441">1938 → dnes</th>
+      <th style="border-bottom:1px solid #24384e;padding:6px 9px;text-align:left;color:#d9a441">Vazby</th>
+    </tr></thead>
+    <tbody id="r-tbody"></tbody>
+  </table>
+  </div>
+  <div id="r-pager" style="margin-top:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+    <button type="button" id="r-prev" style="padding:6px 14px;cursor:pointer">← Předchozí</button>
+    <span id="r-pageinfo" style="color:var(--text-dim)"></span>
+    <button type="button" id="r-next" style="padding:6px 14px;cursor:pointer">Další →</button>
+  </div>
+</section>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <p>ŘOP2STL · <a href="https://klepeto.kuzelovi.cz/rop">klepeto.kuzelovi.cz/rop</a> · data z primárních pramenů · <a href="https://www.ropiky.net/" target="_blank" rel="noopener">ropeiky.net</a> · <a href="statistiky.php">📊 Statistiky</a> · <a href="chyby.php">🐞 Hlášení chyb</a> · <a href="https://github.com/Vilda007/rop2stl" target="_blank" rel="noopener">GitHub</a></p>
+  </div>
+</footer>
+<script type="module">
+  import { initRegistry } from './js/ropiky-registry.js?v=LATEST';
+  initRegistry().catch(err => {
+    console.error('ŘOP registr init:', err);
+    const c = document.getElementById('r-count');
+    if (c) c.textContent = 'Registr se nepodařilo načíst — zkus obnovit stránku.';
+  });
+</script>
+</body>
+</html>
