@@ -1,0 +1,61 @@
+{
+ "id": "to-230",
+ "category": "to",
+ "engine": null,
+ "status": "docs",
+ "title": "StM-S 19 — Izolovaný pěchotní srub oboustranný",
+ "subtitle": "ŽSV I. Staré Město pod Sněžníkem · Sušina",
+ "desc": "Izolovaný pěchotní srub oboustranný StM-S 19 v úseku ŽSV I. Staré Město pod Sněžníkem, podúsek Sušina, stav „Nezad n“. Záznam z E-databáze opevneni.cz (ID 230); 3D generátor se připravuje.",
+ "tags": [
+  "TO",
+  "2",
+  "Sušina"
+ ],
+ "specs": [
+  {
+   "k": "Úsek",
+   "v": "ŽSV I. Staré Město pod Sněžníkem"
+  },
+  {
+   "k": "Podúsek",
+   "v": "Sušina"
+  },
+  {
+   "k": "Typ",
+   "v": "Izolovaný pěchotní srub oboustranný"
+  },
+  {
+   "k": "Odolnost",
+   "v": "2"
+  },
+  {
+   "k": "Stav",
+   "v": "Nezad n"
+  },
+  {
+   "k": "GPS bod",
+   "v": "StM19"
+  },
+  {
+   "k": "Výkresy (opevneni.cz ID)",
+   "v": "10938, 10939"
+  }
+ ],
+ "links": [
+  {
+   "label": "opevneni.cz — E-databáze TO (vyhledat „StM-S 19“)",
+   "url": "https://www.opevneni.cz/",
+   "desc": "záznam ID 230"
+  },
+  {
+   "label": "Výkres: Dolní patro - rekonstrukce z miniatury půdorysu",
+   "url": "https://www.opevneni.cz/asp/vykres.asp?id=10938",
+   "desc": "Zoomify viewer opevneni.cz, výkres ID 10938"
+  },
+  {
+   "label": "Výkres: Horní patro - rekonstrukce z miniatury půdorysu",
+   "url": "https://www.opevneni.cz/asp/vykres.asp?id=10939",
+   "desc": "Zoomify viewer opevneni.cz, výkres ID 10939"
+  }
+ ]
+}

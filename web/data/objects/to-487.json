@@ -1,0 +1,47 @@
+{
+ "id": "to-487",
+ "category": "to",
+ "engine": null,
+ "status": "docs",
+ "title": "T-S 33 — Izolovaný pěchotní srub oboustranný",
+ "subtitle": "ŽSV VI. Trutnov · Žaltman",
+ "desc": "Izolovaný pěchotní srub oboustranný T-S 33 v úseku ŽSV VI. Trutnov, podúsek Žaltman, stav „Nezad n“. Záznam z E-databáze opevneni.cz (ID 487); 3D generátor se připravuje.",
+ "tags": [
+  "TO",
+  "1",
+  "Žaltman"
+ ],
+ "specs": [
+  {
+   "k": "Úsek",
+   "v": "ŽSV VI. Trutnov"
+  },
+  {
+   "k": "Podúsek",
+   "v": "Žaltman"
+  },
+  {
+   "k": "Typ",
+   "v": "Izolovaný pěchotní srub oboustranný"
+  },
+  {
+   "k": "Odolnost",
+   "v": "1"
+  },
+  {
+   "k": "Stav",
+   "v": "Nezad n"
+  },
+  {
+   "k": "GPS bod",
+   "v": "T33"
+  }
+ ],
+ "links": [
+  {
+   "label": "opevneni.cz — E-databáze TO (vyhledat „T-S 33“)",
+   "url": "https://www.opevneni.cz/",
+   "desc": "záznam ID 487"
+  }
+ ]
+}

@@ -1,0 +1,61 @@
+{
+ "id": "to-86",
+ "category": "to",
+ "engine": null,
+ "status": "docs",
+ "title": "OP-S 36a — Izolovaný pěchotní srub pravostranný",
+ "subtitle": "ŽSV IV. Opava · Šibenice",
+ "desc": "Izolovaný pěchotní srub pravostranný OP-S 36a v úseku ŽSV IV. Opava, podúsek Šibenice, stav „Postaven“. Záznam z E-databáze opevneni.cz (ID 86); 3D generátor se připravuje.",
+ "tags": [
+  "TO",
+  "II",
+  "Šibenice"
+ ],
+ "specs": [
+  {
+   "k": "Úsek",
+   "v": "ŽSV IV. Opava"
+  },
+  {
+   "k": "Podúsek",
+   "v": "Šibenice"
+  },
+  {
+   "k": "Typ",
+   "v": "Izolovaný pěchotní srub pravostranný"
+  },
+  {
+   "k": "Odolnost",
+   "v": "II"
+  },
+  {
+   "k": "Stav",
+   "v": "Postaven"
+  },
+  {
+   "k": "GPS bod",
+   "v": "OP36a"
+  },
+  {
+   "k": "Výkresy (opevneni.cz ID)",
+   "v": "12084, 12085"
+  }
+ ],
+ "links": [
+  {
+   "label": "opevneni.cz — E-databáze TO (vyhledat „OP-S 36a“)",
+   "url": "https://www.opevneni.cz/",
+   "desc": "záznam ID 86"
+  },
+  {
+   "label": "Výkres: Dolní patro",
+   "url": "https://www.opevneni.cz/asp/vykres.asp?id=12084",
+   "desc": "Zoomify viewer opevneni.cz, výkres ID 12084"
+  },
+  {
+   "label": "Výkres: Horní patro",
+   "url": "https://www.opevneni.cz/asp/vykres.asp?id=12085",
+   "desc": "Zoomify viewer opevneni.cz, výkres ID 12085"
+  }
+ ]
+}

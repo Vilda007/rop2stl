@@ -1,0 +1,70 @@
+{
+ "id": "to-294",
+ "category": "to",
+ "engine": null,
+ "status": "docs",
+ "title": "K-Am-S 42 — Tvrzová dělostřelecká otočná věž",
+ "subtitle": "ŽSV III. Králíky · Adam",
+ "desc": "Tvrzová dělostřelecká otočná věž K-Am-S 42 v úseku ŽSV III. Králíky, podúsek Adam, stav „Postaven“. Záznam z E-databáze opevneni.cz (ID 294); 3D generátor se připravuje.",
+ "tags": [
+  "TO",
+  "IV",
+  "Adam"
+ ],
+ "specs": [
+  {
+   "k": "Úsek",
+   "v": "ŽSV III. Králíky"
+  },
+  {
+   "k": "Podúsek",
+   "v": "Adam"
+  },
+  {
+   "k": "Typ",
+   "v": "Tvrzová dělostřelecká otočná věž"
+  },
+  {
+   "k": "Odolnost",
+   "v": "IV"
+  },
+  {
+   "k": "Stav",
+   "v": "Postaven"
+  },
+  {
+   "k": "Tvrz",
+   "v": "Adam"
+  },
+  {
+   "k": "GPS bod",
+   "v": "K42"
+  },
+  {
+   "k": "Výkresy (opevneni.cz ID)",
+   "v": "8929, 8930, 8931, 8932"
+  }
+ ],
+ "links": [
+  {
+   "label": "opevneni.cz — E-databáze TO (vyhledat „K-Am-S 42“)",
+   "url": "https://www.opevneni.cz/",
+   "desc": "záznam ID 294"
+  },
+  {
+   "label": "Výkres: Dolní patro",
+   "url": "https://www.opevneni.cz/asp/vykres.asp?id=8929",
+   "desc": "Zoomify viewer opevneni.cz, výkres ID 8929"
+  },
+  {
+   "label": "Výkres: Horní patro",
+   "url": "https://www.opevneni.cz/asp/vykres.asp?id=8930",
+   "desc": "Zoomify viewer opevneni.cz, výkres ID 8930"
+  },
+  {
+   "label": "Výkres: Řez I-I",
+   "url": "https://www.opevneni.cz/asp/vykres.asp?id=8931",
+   "desc": "Zoomify viewer opevneni.cz, výkres ID 8931"
+  }
+ ]
+}

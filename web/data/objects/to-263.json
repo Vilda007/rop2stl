@@ -1,0 +1,74 @@
+{
+ "id": "to-263",
+ "category": "to",
+ "engine": null,
+ "status": "docs",
+ "title": "K-Bg-S 12b — Izolovaná dělostřelecká pozorovatelna",
+ "subtitle": "ŽSV III. Králíky · Horka",
+ "desc": "Izolovaná dělostřelecká pozorovatelna K-Bg-S 12b v úseku ŽSV III. Králíky, podúsek Horka, stav „Postaven“. Záznam z E-databáze opevneni.cz (ID 263); 3D generátor se připravuje.",
+ "tags": [
+  "TO",
+  "III",
+  "Horka"
+ ],
+ "specs": [
+  {
+   "k": "Úsek",
+   "v": "ŽSV III. Králíky"
+  },
+  {
+   "k": "Podúsek",
+   "v": "Horka"
+  },
+  {
+   "k": "Typ",
+   "v": "Izolovaná dělostřelecká pozorovatelna"
+  },
+  {
+   "k": "Odolnost",
+   "v": "III"
+  },
+  {
+   "k": "Stav",
+   "v": "Postaven"
+  },
+  {
+   "k": "Napojeno na",
+   "v": "KK 06 / I. / B , KS 07 / I. / C"
+  },
+  {
+   "k": "Tvrz",
+   "v": "Horka"
+  },
+  {
+   "k": "GPS bod",
+   "v": "K12b"
+  },
+  {
+   "k": "Výkresy (opevneni.cz ID)",
+   "v": "8360, 8361, 8362, 8363"
+  }
+ ],
+ "links": [
+  {
+   "label": "opevneni.cz — E-databáze TO (vyhledat „K-Bg-S 12b“)",
+   "url": "https://www.opevneni.cz/",
+   "desc": "záznam ID 263"
+  },
+  {
+   "label": "Výkres: Dolní patro",
+   "url": "https://www.opevneni.cz/asp/vykres.asp?id=8360",
+   "desc": "Zoomify viewer opevneni.cz, výkres ID 8360"
+  },
+  {
+   "label": "Výkres: Horní patro",
+   "url": "https://www.opevneni.cz/asp/vykres.asp?id=8361",
+   "desc": "Zoomify viewer opevneni.cz, výkres ID 8361"
+  },
+  {
+   "label": "Výkres: Řez I-I",
+   "url": "https://www.opevneni.cz/asp/vykres.asp?id=8362",
+   "desc": "Zoomify viewer opevneni.cz, výkres ID 8362"
+  }
+ ]
+}

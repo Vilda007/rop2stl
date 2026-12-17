@@ -1,0 +1,65 @@
+{
+ "id": "to-339",
+ "category": "to",
+ "engine": null,
+ "status": "docs",
+ "title": "R-S 84 — Izolovaný pěchotní srub pravostranný",
+ "subtitle": "ŽSV X. Rokytnice v Orlických horách · Říčky",
+ "desc": "Izolovaný pěchotní srub pravostranný R-S 84 v úseku ŽSV X. Rokytnice v Orlických horách, podúsek Říčky, stav „Postaven“. Záznam z E-databáze opevneni.cz (ID 339); 3D generátor se připravuje.",
+ "tags": [
+  "TO",
+  "2",
+  "Říčky"
+ ],
+ "specs": [
+  {
+   "k": "Úsek",
+   "v": "ŽSV X. Rokytnice v Orlických horách"
+  },
+  {
+   "k": "Podúsek",
+   "v": "Říčky"
+  },
+  {
+   "k": "Typ",
+   "v": "Izolovaný pěchotní srub pravostranný"
+  },
+  {
+   "k": "Odolnost",
+   "v": "2"
+  },
+  {
+   "k": "Stav",
+   "v": "Postaven"
+  },
+  {
+   "k": "Napojeno na",
+   "v": "R-S 85"
+  },
+  {
+   "k": "GPS bod",
+   "v": "R84"
+  },
+  {
+   "k": "Výkresy (opevneni.cz ID)",
+   "v": "7705, 7706"
+  }
+ ],
+ "links": [
+  {
+   "label": "opevneni.cz — E-databáze TO (vyhledat „R-S 84“)",
+   "url": "https://www.opevneni.cz/",
+   "desc": "záznam ID 339"
+  },
+  {
+   "label": "Výkres: Horní a dolní patro",
+   "url": "https://www.opevneni.cz/asp/vykres.asp?id=7705",
+   "desc": "Zoomify viewer opevneni.cz, výkres ID 7705"
+  },
+  {
+   "label": "Výkres: Řez I-I', II-II'",
+   "url": "https://www.opevneni.cz/asp/vykres.asp?id=7706",
+   "desc": "Zoomify viewer opevneni.cz, výkres ID 7706"
+  }
+ ]
+}

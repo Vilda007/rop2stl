@@ -1,0 +1,47 @@
+{
+ "id": "to-139",
+ "category": "to",
+ "engine": null,
+ "status": "docs",
+ "title": "OP-S 77 — Izolovaný pěchotní srub oboustranný",
+ "subtitle": "ŽSV IV. Opava · Vrbno",
+ "desc": "Izolovaný pěchotní srub oboustranný OP-S 77 v úseku ŽSV IV. Opava, podúsek Vrbno, stav „Nezad n“. Záznam z E-databáze opevneni.cz (ID 139); 3D generátor se připravuje.",
+ "tags": [
+  "TO",
+  "I",
+  "Vrbno"
+ ],
+ "specs": [
+  {
+   "k": "Úsek",
+   "v": "ŽSV IV. Opava"
+  },
+  {
+   "k": "Podúsek",
+   "v": "Vrbno"
+  },
+  {
+   "k": "Typ",
+   "v": "Izolovaný pěchotní srub oboustranný"
+  },
+  {
+   "k": "Odolnost",
+   "v": "I"
+  },
+  {
+   "k": "Stav",
+   "v": "Nezad n"
+  },
+  {
+   "k": "GPS bod",
+   "v": "OP77"
+  }
+ ],
+ "links": [
+  {
+   "label": "opevneni.cz — E-databáze TO (vyhledat „OP-S 77“)",
+   "url": "https://www.opevneni.cz/",
+   "desc": "záznam ID 139"
+  }
+ ]
+}

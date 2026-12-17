@@ -1,0 +1,47 @@
+{
+ "id": "to-703",
+ "category": "to",
+ "engine": null,
+ "status": "docs",
+ "title": "DM-S 6 — Izolovaný pěchotní srub oboustranný",
+ "subtitle": "ŽSV XI. Hrušovany nad Jevišovkou · Dolní Morava",
+ "desc": "Izolovaný pěchotní srub oboustranný DM-S 6 v úseku ŽSV XI. Hrušovany nad Jevišovkou, podúsek Dolní Morava, stav „Nezad n“. Záznam z E-databáze opevneni.cz (ID 703); 3D generátor se připravuje.",
+ "tags": [
+  "TO",
+  "II",
+  "Dolní Morava"
+ ],
+ "specs": [
+  {
+   "k": "Úsek",
+   "v": "ŽSV XI. Hrušovany nad Jevišovkou"
+  },
+  {
+   "k": "Podúsek",
+   "v": "Dolní Morava"
+  },
+  {
+   "k": "Typ",
+   "v": "Izolovaný pěchotní srub oboustranný"
+  },
+  {
+   "k": "Odolnost",
+   "v": "II"
+  },
+  {
+   "k": "Stav",
+   "v": "Nezad n"
+  },
+  {
+   "k": "GPS bod",
+   "v": "DM6"
+  }
+ ],
+ "links": [
+  {
+   "label": "opevneni.cz — E-databáze TO (vyhledat „DM-S 6“)",
+   "url": "https://www.opevneni.cz/",
+   "desc": "záznam ID 703"
+  }
+ ]
+}

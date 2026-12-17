@@ -1,0 +1,61 @@
+{
+ "id": "to-513",
+ "category": "to",
+ "engine": null,
+ "status": "docs",
+ "title": "T-S 56 — Izolovaný pěchotní srub oboustranný",
+ "subtitle": "ŽSV VI. Trutnov · Petříkovice",
+ "desc": "Izolovaný pěchotní srub oboustranný T-S 56 v úseku ŽSV VI. Trutnov, podúsek Petříkovice, stav „Postaven“. Záznam z E-databáze opevneni.cz (ID 513); 3D generátor se připravuje.",
+ "tags": [
+  "TO",
+  "II",
+  "Petříkovice"
+ ],
+ "specs": [
+  {
+   "k": "Úsek",
+   "v": "ŽSV VI. Trutnov"
+  },
+  {
+   "k": "Podúsek",
+   "v": "Petříkovice"
+  },
+  {
+   "k": "Typ",
+   "v": "Izolovaný pěchotní srub oboustranný"
+  },
+  {
+   "k": "Odolnost",
+   "v": "II"
+  },
+  {
+   "k": "Stav",
+   "v": "Postaven"
+  },
+  {
+   "k": "GPS bod",
+   "v": "T56"
+  },
+  {
+   "k": "Výkresy (opevneni.cz ID)",
+   "v": "11755, 11756"
+  }
+ ],
+ "links": [
+  {
+   "label": "opevneni.cz — E-databáze TO (vyhledat „T-S 56“)",
+   "url": "https://www.opevneni.cz/",
+   "desc": "záznam ID 513"
+  },
+  {
+   "label": "Výkres: Horní patro",
+   "url": "https://www.opevneni.cz/asp/vykres.asp?id=11755",
+   "desc": "Zoomify viewer opevneni.cz, výkres ID 11755"
+  },
+  {
+   "label": "Výkres: Dolní patro",
+   "url": "https://www.opevneni.cz/asp/vykres.asp?id=11756",
+   "desc": "Zoomify viewer opevneni.cz, výkres ID 11756"
+  }
+ ]
+}

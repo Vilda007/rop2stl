@@ -1,0 +1,70 @@
+{
+ "id": "to-85",
+ "category": "to",
+ "engine": null,
+ "status": "docs",
+ "title": "OP-Š-S 35a — Tvrzový vchodový objekt",
+ "subtitle": "ŽSV IV. Opava · Šibenice",
+ "desc": "Tvrzový vchodový objekt OP-Š-S 35a v úseku ŽSV IV. Opava, podúsek Šibenice, stav „Nepostaven“. Záznam z E-databáze opevneni.cz (ID 85); 3D generátor se připravuje.",
+ "tags": [
+  "TO",
+  "IV",
+  "Šibenice"
+ ],
+ "specs": [
+  {
+   "k": "Úsek",
+   "v": "ŽSV IV. Opava"
+  },
+  {
+   "k": "Podúsek",
+   "v": "Šibenice"
+  },
+  {
+   "k": "Typ",
+   "v": "Tvrzový vchodový objekt"
+  },
+  {
+   "k": "Odolnost",
+   "v": "IV"
+  },
+  {
+   "k": "Stav",
+   "v": "Nepostaven"
+  },
+  {
+   "k": "Tvrz",
+   "v": "Šibenice"
+  },
+  {
+   "k": "GPS bod",
+   "v": "OP35a"
+  },
+  {
+   "k": "Výkresy (opevneni.cz ID)",
+   "v": "12083, 12485, 12486, 12487"
+  }
+ ],
+ "links": [
+  {
+   "label": "opevneni.cz — E-databáze TO (vyhledat „OP-Š-S 35a“)",
+   "url": "https://www.opevneni.cz/",
+   "desc": "záznam ID 85"
+  },
+  {
+   "label": "Výkres: Horní patro",
+   "url": "https://www.opevneni.cz/asp/vykres.asp?id=12083",
+   "desc": "Zoomify viewer opevneni.cz, výkres ID 12083"
+  },
+  {
+   "label": "Výkres: Dolní patro",
+   "url": "https://www.opevneni.cz/asp/vykres.asp?id=12485",
+   "desc": "Zoomify viewer opevneni.cz, výkres ID 12485"
+  },
+  {
+   "label": "Výkres: Horní patro",
+   "url": "https://www.opevneni.cz/asp/vykres.asp?id=12486",
+   "desc": "Zoomify viewer opevneni.cz, výkres ID 12486"
+  }
+ ]
+}
