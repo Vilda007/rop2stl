@@ -12,6 +12,9 @@ Formát: každá tvarová i architektonická iterace modelu a generátoru = jede
 - **Filtr katalogu:** „S 3D modelem / Bez 3D modelu“ (`#filter-model`) vedle regionu a kategorie.
 - Dokumentace: [docs/KARTY-FORMULARE.md](docs/KARTY-FORMULARE.md) — nomenklatura, API kontrakt, bezpečnostní matice, zpracovací workflow (issues).
 
+
+- **Notarizace DeusProof (v1.1.0):** certifikát [`6ef136bd-3782-4969-b937-09ae997c4b3d`](https://deusproof.com/verify/6ef136bd-3782-4969-b937-09ae997c4b3d), SHA-256 assetu `ca298574b82373463513766e54f1809aa092e831c9504654cdc12ea1ef74155e` (anchor pending_btc).
+
 ## 16. 12. 2026 — Cross-link STL2LEČO ( reciproční link dle STL2LEČO webu)
 - Hlavička (`nav.main-nav`) a patička webu doplněny o odkaz na samostatný projekt **[STL2LEČO](https://github.com/Vilda007/stl2leco)** (`https://klepeto.kuzelovi.cz/leco/`) — zrcadlo linku na ŘOP2STL, který STL2LEČO web nese v hlavičce i patičce (Vilda 16.12.).
 - README: řádek `Související projekt` v sekci Licence.
