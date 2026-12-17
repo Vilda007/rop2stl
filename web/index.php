@@ -120,6 +120,11 @@
     <select id="filter-category" aria-label="Filtrovat podle kategorie">
       <option value="">Všechny kategorie</option>
     </select>
+    <select id="filter-model" aria-label="Filtrovat podle 3D modelu">
+      <option value="">S modelem i bez něj</option>
+      <option value="yes">S 3D modelem</option>
+      <option value="no">Bez 3D modelu</option>
+    </select>
     <input type="search" id="filter-search" placeholder="Hledat typ, označení, popis (např. A-180, srub, Regelbau)…">
     <button type="button" id="btn-add-object" class="btn-amber">+ Přidat objekt</button>
   </div>
@@ -203,14 +208,28 @@
     </label>
     <div class="modal-actions">
       <button type="button" id="btn-close-modal">Zrušit</button>
-      <button type="submit" class="btn-primary">Uložit do katalogu</button>
+      <button type="button" id="btn-send-navrh" class="btn-amber">Odeslat návrh ke schválení</button>
+      <button type="submit" class="btn-primary">Uložit do katalogu (lokálně)</button>
     </div>
+    <p id="navrh-result" class="dim-note" style="margin:6px 0 0;font-size:.85rem"></p>
+    <input type="hidden" name="navrh-token" value="<?php
+      $nvSaltFile = dirname(__FILE__) . '/data/.ht-form-salt';
+      $nvSalt = (is_file($nvSaltFile)) ? trim(@file_get_contents($nvSaltFile)) : '';
+      if (strlen($nvSalt) < 20) {
+        $nvSalt = substr(md5(uniqid(mt_rand())), 0, 32);
+        $fpSalt = @fopen($nvSaltFile, 'w');
+        if ($fpSalt) { fwrite($fpSalt, $nvSalt); fclose($fpSalt); @chmod($nvSaltFile, 0644); }
+      }
+      echo htmlspecialchars(substr(md5($nvSalt . '|navrh|navrh|' . date('Ymd')), 0, 12), ENT_QUOTES);
+    ?>">
+    <input type="hidden" name="navrh-ts0" value="<?php echo time(); ?>">
+    <input type="text" name="web" value="" style="position:absolute;left:-9999px" tabindex="-1" autocomplete="off" aria-hidden="true">
   </form>
 </dialog>
 
 <footer class="site-footer">
   <div class="wrap">
-    <p>ŘOP2STL · <a href="https://klepeto.kuzelovi.cz/rop">klepeto.kuzelovi.cz/rop</a> · data z primárních pramenů · <a href="statistiky.php">📊 Statistiky</a> · <a href="https://klepeto.kuzelovi.cz/leco/" title="STL2LEČO — samostatný projekt z jádra ŘOP2STL">STL2LEČO</a> · <a href="https://github.com/Vilda007/rop2stl" target="_blank" rel="noopener">GitHub</a> · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener" title="Creative Commons Attribution-NonCommercial-ShareAlike 4.0">CC BY-NC-SA 4.0</a></p>
+    <p>ŘOP2STL · <a href="https://klepeto.kuzelovi.cz/rop">klepeto.kuzelovi.cz/rop</a> · data z primárních pramenů · <a href="statistiky.php">📊 Statistiky</a> · <a href="https://klepeto.kuzelovi.cz/leco/" title="STL2LEČO — samostatný projekt z jádra ŘOP2STL">STL2LEČO</a> · <a href="navrhy.php">📥 Navržené objekty</a> · <a href="chyby.php">🐞 Hlášení chyb</a> · <a href="https://github.com/Vilda007/rop2stl" target="_blank" rel="noopener">GitHub</a> · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener" title="Creative Commons Attribution-NonCommercial-ShareAlike 4.0">CC BY-NC-SA 4.0</a></p>
     <p class="fine">Historický a modelářský projekt. Všechny výkresy a 3D modely jsou generovány z jednoho parametrického zdroje.</p>
   </div>
 </footer>

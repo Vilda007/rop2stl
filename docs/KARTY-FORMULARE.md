@@ -1,0 +1,54 @@
+# Karty, formuláře (hlášení chyb + návrhy objektů) a nomenklatura
+
+Stav 17.12.2026. Vztahuje se na web `/rop` (klepeto.kuzelovi.cz, hosting don.cz, PHP 4.3.8 — viz skill `klepeto-web-deploy`).
+
+## Nomenklatura objektů
+
+- **ID = `<lokalita>-<éra><nn>-<slug>`** pro cizí objekty: `hel-h01…h11` (polské 1920–39), `hel-n01…n09` (německé 1939–45), `hel-v01…v04` (povojenné 1945+).
+- **České objekty = oficiální evidenční označení**, kartové ID `to-<id opevneni.cz>` (provenienční, stabilní — např. `to-451` = T-S 1a).
+- **Regiony = geografie** (`cs-1935-1938`, `cs-povalecne`, `pl-hel`, `zahranicni` zůstává fallback), **kategorie = typ** (u cizích: `bat-nadbrezne`, `bunkry-stanoviska`, `podpurne-infra`, `moderni-systemy`).
+- Status karty: `ready` (3D generátor) → `docs` („Dokumentováno — 3D v přípravě“; informační karta) → `data`/`soon`/`planned` dle dotazu. `readySlugs` v qa-viewer bere POUZE `ready` — informační karty QA neovlivní.
+
+## Generátory karet (opakovatelné, idempotentní)
+
+| databáze | nástroj | výstup |
+|---|---|---|
+| `data/hel-opevneni.json` | `tools/hel-cards.py` | `web/data/objects/hel-*.json` + catalog entry |
+| `data/opevneni-cz-to-clean.json` | `tools/to-cards.py` | `web/data/objects/to-<id>.json` + catalog entry |
+
+Karta bez 3D = `engine: null` + PŮNNÝ `web/data/objects/<id>.json` (title/subtitle/desc/tags/specs/links); katalog entry bez data file = „Objekt nenalezen“ (známá chyba `cs-uz6`).
+
+## Formuláře (hlášení chyb + návrhy)
+
+- **Hlášení chyby** (jen objekty SE 3D modelem): formulář dole na kartě `objekt.php` (PHP vykresluje jen když data file má `"engine": "..."`), JS `js/hlaseni.js` → POST `formular-api.php`.
+- **Návrh nového objektu**: modal „+ Přidat objekt“ na indexu; tlačítko **Odeslat návrh ke schválení** POSTuje na `formular-api.php` (lokální uložení zůstává).
+- **Výpisy**: `chyby.php` (hlášky: #, objekt, oblast, co/jak, stav) a `navrhy.php` (navržené objekty: # + popis + stav) — obě `noindex`.
+
+## API kontrakt (`formular-api.php`, pouze POST, JSON `{"status":"ok","n":"#NN"}` / `{"status":"err","msg"}`)
+
+- Pole: `action` = `chyba|navrh`, `cid` (pro chybu = ID karty s engine; pro návrh = `navrh`), `token`, `ts0`, honeypot `web`.
+- `token` = `substr(md5(salt|action|cid|Ymd), 0, 12)` — dení bucket; salt = `data/.ht-form-salt` (auto-create, `.ht-` prefix = Apache 403, `AllowOverride off`!). Kdyby salt chyběl, tvoří ho i `objekt.php`/`index.php` (jinak token mismatch).
+- Validace: ID musí existovat jako data file s enginem (chyba); region/category whitelist (návrh); délky (co 15–3000, jak 5–3000/8 písmen, title 3–160, desc 10–2500); odkazy jen `https?://`, max 3 (injektáž `javascript:`/HTML odfiltrována).
+- Anti-spam: honeypot (tichý „ok“ bez uložení), timing 4–86 400 s, rate limit 4 chyby/3 návrhy za 24 h per IP-hash (a 300 global; limity v `data/.ht-form-rl`).
+- IP: `X-Real-IP` → `X-Forwarded-For` (první) → `REMOTE_ADDR` (reverse proxy!). Do DB se ukládá jen `substr(md5(salt|ip),0,10)`.
+
+## DB na serveru (runtime, mimo repo!)
+
+- `rop/data/.ht-chyby.ndjson` / `rop/data/.ht-navrhy.ndjson` — **NDJSON, pole oddělená `\x1F`** (jednoduchý parsovatelný formát bez json_encode v PHP 4.3.8), řádek 1 = pořadové číslo #N.
+- chyby: `n, ts, iphash, cid, typ, co, jak, kontakt, stav`; návrhy: `n, ts, iphash, title, subtitle, desc, region, category, dims, links, stav`.
+- stav: `čeká` → `zpracovává se` → `vyřízeno/opraveno` (chyby) / `zařazeno/zpracováno` (návrhy).
+
+## Zpracovací workflow (redakce mimo web — Vilda/Klepeto)
+
+1. Vilda: „zpracuj chybu #3“ / „zpracuj nově vložený objekt #5“.
+2. Klepeto přes FTP (don/ftp.env) `RETR` odpovídající `.ht-*.ndjson` (lokální záloha dle skillu), najde řádek #N, vyhodnotí: oprava rozměrů v engine/QA, doplnění karty, zamítnutí (spam)…
+3. Změní `stav` na `vyřízeno/opraveno` (příp. `zařazeno` + zařadí navrh do katalogu), `STOR` zpět + SIZE/hash check; do deníku zapíše rozhodnutí.
+4. Web se nikdy neaktualizuje přímo v data file mimo tento krok (jediné runtime soubory deploye).
+
+## Bezpečnostní pravidla (platí pro OBĚ formuláře)
+
+1. **Escape na výstupu**: vše renderované přes `htmlspecialchars($x, ENT_QUOTES)` (+`nl2br`); v JS `textContent`, nikdy innerHTML cizího textu.
+2. **Input sanitizace**: control-bytes + `\x1F` z hodnot odstraněny; délkové limity; whitelisty ID/region/kategorie; odkazy jen http(s).
+3. **Anti-spam**: honeypot + timing + denní token + per-IP limit; hlášky se objevují na `chyby.php`/`navrhy.php` — spam lze smazat v kroku zpracování.
+4. **Souborová DB**: `.ht-` prefix = veřejně nečitelné (403) — ověřit po deployi; flock při appendu.
+5. Po jakékoli změně endpointu: kompletní testovací matice (validní, XSS payload, honeypot, špatný token, cizí ID, délky, javascript: odkaz, ratelimit) — viz deník 17.12.2026.

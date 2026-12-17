@@ -44,6 +44,10 @@ if (is_file($objFile)) {
     if (preg_match('/"desc"\s*:\s*"([^"]+)"/', $rawJson, $mDesc)) {
       $ogDesc = rop_trim_desc($mDesc[1], 185);
     }
+    $objHasEngine = false;
+    if (preg_match('/"engine"\s*:\s*"([a-z0-9_-]+)"/', $rawJson)) {
+      $objHasEngine = true;
+    }
     if (preg_match('/"tags"\s*:\s*\[([^\]]+)\]/', $rawJson, $mTags)) {
       if (preg_match_all('/"([^"]+)"/', $mTags[1], $mTagItems)) {
         for ($ti = 0; $ti < count($mTagItems[1]); $ti++) {
@@ -507,6 +511,57 @@ openscad -o a180-h0.stl -D 'scale_denom=87' -D 'provedeni="N"' -D 'part="korpus"
     </div>
   </section>
 
+<?php if (isset($objHasEngine) && $objHasEngine) {
+  $faSaltFile = dirname(__FILE__) . '/data/.ht-form-salt';
+  $faSalt = (is_file($faSaltFile)) ? trim(@file_get_contents($faSaltFile)) : '';
+  if (strlen($faSalt) < 20) {
+    $faSalt = substr(md5(uniqid(mt_rand())), 0, 32);
+    $fpSalt = @fopen($faSaltFile, 'w');
+    if ($fpSalt) { fwrite($fpSalt, $faSalt); fclose($fpSalt); @chmod($faSaltFile, 0644); }
+  }
+  $faTok = substr(md5($faSalt . '|chyba|' . $objId . '|' . date('Ymd')), 0, 12);
+?>
+  <section id="hlaseni-section" class="workbench" style="margin-top:22px">
+    <div class="panel">
+      <h2 style="color:#d9a441">🐞 Nahlásit chybu v objektu</h2>
+      <p style="font-size:.9rem;color:var(--text-dim);line-height:1.55;margin:8px 0 0">
+        Našli jste v modelu, výkresu nebo datech chybu? Napište <strong>co nejpřesnější slovní popis</strong>:
+        <strong>(1) co je špatně</strong> — kde přesně v objektu (místnost, střílna, zbrojník, úroveň), v jaké variantě/měřítku a co přesně nesedí (rozměr, tvar, počet, chybný odkaz);
+        <strong>(2) jak by to mělo být správně</strong> — správné rozměry/poměry/tvar, ideálně s odkazem na pramen (kniha, web, fotografie). Čím přesnější popis, tím rychlejší oprava.
+      </p>
+      <form id="hlaseni-form" style="margin-top:12px" novalidate>
+        <input type="hidden" name="cid" value="<?php echo htmlspecialchars($objId, ENT_QUOTES); ?>">
+        <input type="hidden" name="token" value="<?php echo htmlspecialchars($faTok, ENT_QUOTES); ?>">
+        <input type="hidden" name="ts0" value="<?php echo time(); ?>">
+        <input type="text" name="web" value="" style="position:absolute;left:-9999px" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <label style="display:block;font-size:.9rem;margin-top:8px"><strong>Typ hlášeného problému</strong>
+          <select name="typ" style="width:100%;max-width:420px">
+            <option value="rozmery-geometrie">Rozměry / geometrie 3D modelu</option>
+            <option value="vykresy">Technické výkresy (SVG)</option>
+            <option value="data-text">Data / popis na kartě</option>
+            <option value="odkazy">Chybné odkazy</option>
+            <option value="jina">Jiná chyba</option>
+          </select>
+        </label>
+        <label style="display:block;font-size:.9rem;margin-top:10px"><strong>Co je špatně (přesný popis, kde a v čem) *</strong>
+          <textarea name="co" rows="4" maxlength="3000" required style="width:100%" placeholder="např.: V variantě 1:87, provedení Z, je stropnice bojového patra silná 65 mm místo deklarovaných. Výkres dolního patra vypadá správně."></textarea>
+        </label>
+        <label style="display:block;font-size:.9rem;margin-top:10px"><strong>Jak by to mělo být správně (včetně pramenů, pokud je znáte) *</strong>
+          <textarea name="jak" rows="3" maxlength="3000" required style="width:100%" placeholder="např.: Podle publikace X na str. 43 je stropnice 100 mm; doloženo i vykresem č. 1234 v E-databázi."></textarea>
+        </label>
+        <label style="display:block;font-size:.9rem;margin-top:10px">Kontakt (nepovinné — e-mail, jen pokud si přejete odpověď)
+          <input type="text" name="kontakt" maxlength="120" style="width:100%;max-width:420px">
+        </label>
+        <div style="margin-top:12px;display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+          <button type="submit" class="btn-primary">Odeslat hlášení</button>
+          <span id="hlaseni-status" style="font-size:.9rem;color:var(--text-dim)"></span>
+        </div>
+        <p style="font-size:.78rem;color:#8ea3b5;margin:10px 0 0">Přehled hlášení a stavů oprav: <a href="chyby.php">chyby.php</a>. Hlášení obsahující spam, reklamy nebo nebezpečný kód budou vymazána.</p>
+      </form>
+    </div>
+  </section>
+<?php } ?>
+
 </div>
 </main>
 
@@ -545,6 +600,7 @@ openscad -o a180-h0.stl -D 'scale_denom=87' -D 'provedeni="N"' -D 'part="korpus"
         box.innerHTML = '<div style="padding:24px;color:#f4a261;font-family:monospace;font-size:.88rem;line-height:1.5">Nepodařilo se spustit 3D prohlížeč:<br><strong>' + msg + '</strong><br><button type="button" onclick="location.reload()" style="margin-top:12px;padding:7px 14px;cursor:pointer">↻ Obnovit stránku</button></div>';
       }
     });
+  import('./js/hlaseni.js?v=LATEST').then(m => m.initHlaseni()).catch(err => console.error('hlaseni init:', err));
 </script>
 </body>
 </html>
