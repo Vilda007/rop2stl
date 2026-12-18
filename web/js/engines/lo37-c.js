@@ -301,8 +301,10 @@ function emitStripTube(mb, slices) {
  *  - Clips cleanly along the front-left beveled corner with slight overhang over the concrete walls
  */
 function corrugatedArchCrownProfile(s) {
+  // ISSUES #6-#9: oblouk přes šířku s MALOU plošinkou na vrcholu (~16 % šířky)
+  if (s >= 0.42 && s <= 0.58) return 1;
   const raw = 4 * s * (1 - s);
-  return Math.min(0.7696, raw) / 0.7696;
+  return Math.min(1, (raw / 0.9744) * 0.985);
 }
 
 function corrugatedWaveFactor(s) {
@@ -548,8 +550,8 @@ export function buildLO37CModel(spec) {
     const segRear = findSegmentContaining(outer, doorCenterX, spec.coords.yRearBodyOut, 0.06);
     if (segRear) {
       const du = (doorOuterW / 2) / segRear.len;
-      // (ISSUE #6 fix) překlad nad vchodem: průchod končí o 21 cm níž → 38,5 cm beton nad otvorem
-      const op = { u0: segRear.u - du, u1: segRear.u + du, z0: doorOuterSillZ, z1: doorOuterSillZ + doorOuterH - 0.21 };
+      // (ISSUE #6/8 fix dle hlášky 11:52) překlad ŽÁDNÝ — vchodový otvor otevřený do celé výšky zdi
+      const op = { u0: segRear.u - du, u1: segRear.u + du, z0: doorOuterSillZ, z1: zWallTop - 0.01 };
       pushOp(segRear, op);
       const r0 = openingRingOnSegment(segRear.a, segRear.b, op.u0, op.u1, op.z0, op.z1);
       const dx = segRear.b[0] - segRear.a[0], dy = segRear.b[1] - segRear.a[1];
@@ -557,6 +559,7 @@ export function buildLO37CModel(spec) {
       const normalIn = [-dy / segRear.len, dx / segRear.len];
       const cXY = [segRear.a[0] + segRear.u * dx, segRear.a[1] + segRear.u * dy];
       const r1 = centeredRectRing(cXY, dirU, normalIn, tRear * 0.88, doorOuterW, (op.z0 + op.z1) / 2, op.z1 - op.z0);
+      void doorOuterH;
       concrete.addSteppedTunnel([r0, r1], true);
     }
 
@@ -652,8 +655,8 @@ export function buildLO37CModel(spec) {
     const dOut = findSegmentContaining(outer, doorCenterX, spec.coords.yRearBodyOut, 0.06);
     const dIn  = findSegmentContaining(holeRoom, doorCenterX, spec.coords.yRearIn, 0.06);
     if (dOut && dIn) {
-      const opOut = { u0: dOut.u - (doorOuterW / 2) / dOut.len, u1: dOut.u + (doorOuterW / 2) / dOut.len, z0: doorOuterSillZ, z1: doorOuterSillZ + doorOuterH - 0.21 };
-      const opIn  = { u0: dIn.u - (doorOuterW / 2) / dIn.len, u1: dIn.u + (doorOuterW / 2) / dIn.len, z0: doorOuterSillZ, z1: doorOuterSillZ + doorOuterH - 0.21 };
+      const opOut = { u0: dOut.u - (doorOuterW / 2) / dOut.len, u1: dOut.u + (doorOuterW / 2) / dOut.len, z0: doorOuterSillZ, z1: hKorpus + 0.02 };
+      const opIn  = { u0: dIn.u - (doorOuterW / 2) / dIn.len, u1: dIn.u + (doorOuterW / 2) / dIn.len, z0: doorOuterSillZ, z1: hKorpus - 0.01 };
       pushOp(outerOps, dOut, opOut);
       pushOp(roomOps,  dIn,  opIn);
       const rOut = openingRingOnSegment(dOut.a, dOut.b, opOut.u0, opOut.u1, opOut.z0, opOut.z1);
