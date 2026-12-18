@@ -57,7 +57,7 @@ def main():
             v.get('stav_1938', '') or '',
             v.get('stav_dnes', '') or '',
             fam,
-            gps.get(str(v.get('id', 0)), '') if 'gps' in str(v.get('id', 0)) else gps.get(str(v['id']), ''),
+            gps.get(str(v.get('id', 0)), ''),
         ])
     sbor_rank = {n: i for i, n in enumerate(SBOR_ORDER)}
 
@@ -67,7 +67,7 @@ def main():
     rows.sort(key=row_key)
     out = {
         'schemaVersion': 1,
-        'updated': '2026-12-17',
+        'updated': '2026-12-18',
         'zdroj': 'https://www.ropiky.net/',
         'zdroj_nazev': 'ropiky.net — databáze ŘOPíků',
         'total': len(rows),
