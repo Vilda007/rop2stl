@@ -61,7 +61,7 @@ function fmtRow(r) {
     const parts = r[13].split(',');
     const am = document.createElement('a');
     am.rel = 'noopener'; am.target = '_blank';
-    am.href = 'https://mapy.com/cs/turisticka?source=coor&id=' + encodeURIComponent(parts[0] + ',' + parts[1]) + '&ds=2&x=' + encodeURIComponent(parts[1]) + '&y=' + encodeURIComponent(parts[0]) + '&z=17';
+    am.href = 'https://mapy.com/cs/zakladni?source=coor&id=' + encodeURIComponent(parts[1] + ',' + parts[0]) + '&x=' + encodeURIComponent(parts[1]) + '&y=' + encodeURIComponent(parts[0]) + '&z=19'; + encodeURIComponent(parts[1]) + '&y=' + encodeURIComponent(parts[0]) + '&z=17';
     am.textContent = '📍 mapy ↗';
     td7.appendChild(am);
   } else {
