@@ -31,7 +31,7 @@ async function initHlaseni() {
         else bits.push(k + '=' + v);            // obecné switchery enginů (typ/side/side2/grade…)
       }
       const ctx = (title ? (subtitle ? title + ' — ' + subtitle : title) : (form.dataset.objText || ''));
-      coTa.value = 'Objekt: ' + (ctx || '—') + ' · parametry: ' + (bits.filter(Boolean).join(', ') || 'výchozí') + '\n\nChyba: ';
+      coTa.value = 'Objekt: ' + (ctx || '—') + ' · parametry: ' + (bits.filter(Boolean).join(', ') || 'výchozí') + '\nChyba: ';
       if (typeof coTa.setSelectionRange === 'function') {
         const pos = coTa.value.length;
         try { coTa.setSelectionRange(pos, pos); } catch (e) {}
