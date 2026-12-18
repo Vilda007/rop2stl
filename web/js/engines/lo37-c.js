@@ -440,16 +440,22 @@ function addCorrugatedArchRoof(metalMb, spec, zBase) {
 /**
  * Zához (tráva) po novém oblouku: překrývá plechovou střechu, koróna tlustší u obou okrajů. (ISSUE #7 fix)
  */
-function addArchedTurfCap(grassMb, spec, zBase) {
+// (hlášení Vildy 18.12. 17:41) „zához na stropnici" musí NA střeše sedět VŽDY bez kolize:
+// spodek záhozu = profil HŘEBENŮ vln + crestGap (display: +2 mm → žádná kolize s plechem;
+// hřebeny dříve pronikaly ~0,5·corAmp ≈ 1,8 cm do trávníku). crestGap = null → středová
+// linka vlny (LEGO kit + exteriér potřebují PENETRACI pro spoj dílku/formy).
+function addArchedTurfCap(grassMb, spec, zBase, crestGap = null) {
   const { archRise, corAmp, corThick, corWaves } = spec.dimsM;
   const zSheetBase = zBase;
   const [xL0, xR0] = bodyXSpanAtY(spec, spec.coords.yRearBodyOut - 0.04, 0.08);
+  const waveFrac = crestGap != null ? 1 : 0.5; // hřeben vs středová linka
+  const gap = crestGap != null ? crestGap : 0;
   emitArchBandX(grassMb, spec, zSheetBase, {
     y0: spec.coords.yRearBodyOut + 0.06,
     y1: spec.coords.yFrontOut - 0.06,
     oh: -0.06,
     colSpan: [xL0, xR0], // absolutní fázový rastr PLECHU — fasety záhozu kopírují plech
-    zBot: (_t, _u, x) => { const uAbs = (x - xL0) / (xR0 - xL0); return zSheetBase + archRise * corrugatedArchCrownProfile(uAbs) + 0.5 * corAmp * corrugatedWaveAll(uAbs, corWaves) + corThick; },
+    zBot: (_t, _u, x) => { const uAbs = (x - xL0) / (xR0 - xL0); return zSheetBase + archRise * corrugatedArchCrownProfile(uAbs) + waveFrac * corAmp * corrugatedWaveAll(uAbs, corWaves) + corThick + gap; },
     thick: (t) => Math.max(0.04, 0.4 / (spec.mmPerM || 20.8333)) + 0.10 * Math.sin(Math.PI * Math.min(1, Math.max(0, t))),
   });
 }
@@ -508,24 +514,30 @@ function addEntranceStairwell(concrete, spec, zWallTop) {
   const sillX1 = isLeftEntr ? entrEdgeX : (entrEdgeX + sillW);
   concrete.addBox(sillX0 + 0.002, yRearExtOut + shaftWallT - 0.01, hFloor - 0.02, sillX1 - 0.002, yRearBodyOut + 0.04, entrSillH);
 
-  // (hlášení Vildy 18.12. 16:43 + plán C2/C1) 4 schody VĚJÍROVITÉ — klínové sektory kvartkruhu
-  // kolem pivotu na přední hraně jambu vchodu: sestup entrSillH (0.96) → hFloor (0.40)
-  // se STÁČÍ o 90°, ze směru od vstupního parapetu do směru vchodu do bojové místnosti
-  // (C1: západ→sever kolem západního jambu; C2 zrcadlově). 4. stupeň = podlaha šachty
-  // (flush s podlahou místnosti) — na plánu proto 3 viditelné hrany + rovina podlahy = 4 schody.
-  // 3 zvýšené klíny (0.82/0.68/0.54) s úhlovou mezerou (žádné koincidenční stěny).
-  const pivotX = isLeftEntr ? (doorCenterX - doorOuterW / 2) : (doorCenterX + doorOuterW / 2);
-  const pivotY = yRearBodyOut + 0.04;
+  // (hlášení Vildy 18.12. 16:43 + 17:36 + plán C2/C1) 4 schody VĚJÍROVITÉ, SPRÁVNĚ
+  // ORIENTOVANÉ: pivot = severní konec SVISLÉHO LÍCE VSTUPNÍHO PRAHU — nejvyšší klín
+  // (0.82) přilepí svislou hranou PŘESNĚ na líc prahu (sestup 0.96 → 0.40 se stáčí o 90°:
+  // C1 PO SMĚRU hodinových ručiček od prahu do vchodu, C2 PROTI — zrcadlově). 4. stupeň =
+  // podlaha šachty (flush) — na plánu 3 viditelné hrany + rovina podlahy = 4 schody.
+  // 3 zvýšené klíny (0.82/0.68/0.54); hrana líce prahu u klínu 0 bez úhlové mezery (NALEP).
+  const pivotX = isLeftEntr ? (entrEdgeX - sillW) : (entrEdgeX + sillW); // líc prahu (sill box je +2 mm)
+  const pivotY = yRearBodyOut + 0.04;                                   // severní konec líce prahu
   const r0 = 0.05;
-  const r1 = Math.abs((isLeftEntr ? (entrEdgeX - sillW) : (entrEdgeX + sillW)) - pivotX);
+  const r1 = pivotY - (yRearExtOut + shaftWallT - 0.01);                // délka líce prahu ≈ 0.55
   const stepsN = 4;
   const dA = (Math.PI / 2) / stepsN;
   const epsA = 0.006;
   const riseStep = (entrSillH - hFloor) / stepsN;
   for (let i = 0; i < stepsN - 1; i++) { // 4. stupeň = podlaha (flush, bez geometrie)
-    const a0 = isLeftEntr ? -i * dA : Math.PI + i * dA;
-    const a1 = isLeftEntr ? -(i + 1) * dA : Math.PI + (i + 1) * dA;
-    const alo = Math.min(a0, a1) + epsA, ahi = Math.max(a0, a1) - epsA;
+    // C1: sektory od líce prahu (−90°) CW na západ (−180°); C2 zrcadlově CCW na východ (0°)
+    const a0 = isLeftEntr ? (-Math.PI / 2 - i * dA) : (-Math.PI / 2 + i * dA);
+    const a1 = isLeftEntr ? (-Math.PI / 2 - (i + 1) * dA) : (-Math.PI / 2 + (i + 1) * dA);
+    const lo = Math.min(a0, a1), hi = Math.max(a0, a1);
+    // líc prahu (−90°) je u klínu 0: C1 na hi straně intervalu, C2 na lo straně — bez eps (NALEP);
+    // sdílené hrany mezi klíny mají mezeru epsA (žádné koincidenční stěny)
+    const loEps = (i === 0 && !isLeftEntr) ? 0 : epsA;
+    const hiEps = (i === 0 && isLeftEntr) ? 0 : epsA;
+    const alo = lo + loEps, ahi = hi - hiEps;
     const arc = (r, a) => [pivotX + r * Math.cos(a), pivotY + r * Math.sin(a)];
     const am = (alo + ahi) / 2;
     const ring = [arc(r1, alo), arc(r1, am), arc(r1, ahi), arc(r0, ahi), arc(r0, alo)];
@@ -880,7 +892,8 @@ export function buildLO37CModel(spec, csg = null) {
     if (details.grassMound) {
       roofGrass = new MeshBuilder(1e-5);
       if (isCorrugated) {
-        addArchedTurfCap(roofGrass, spec, hKorpus + (rimLegoPts.length > 0 ? effRoofThick - 0.01 : 0));
+        // display díl: zához BEZ KOLIZE (hřeben +2 mm); LEGO kit: středová linka (spoj dílku)
+      addArchedTurfCap(roofGrass, spec, hKorpus + (rimLegoPts.length > 0 ? effRoofThick - 0.01 : 0), rimLegoPts.length > 0 ? null : 0.005);
       } else {
         addRoofGrassCap(roofGrass, spec.rawBodyOuter, spec.bodyCornerRadii, hTotal, rRoof, 0.04, 0.14, 4, pCuts, roofLegoOpts);
       }

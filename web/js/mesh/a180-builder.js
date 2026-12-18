@@ -1335,7 +1335,9 @@ function addRoofTurfCap(mb, spec, capToFront) {
   const xRimRoof = halfWBody - rRoof - rimW - 0.01; // 2.415 m (exact straight line along inner edge of side concrete rim!)
   const capLayers = 6;
   const capRings = [];
-  const zStart = isLego ? zRoofFlat : (zRoofFlat - 0.01);
+  // (hlášení Vildy 18.12. 17:41+17:42) zához sedí NA stropnici VŽDY bez kolize (dřív −1 cm
+  // penetration do desky); LEGO drží flush (své kit/stud spoje).
+  const zStart = isLego ? zRoofFlat : (zRoofFlat + 0.002);
   for (let i = 0; i <= capLayers; i++) {
     const t = i / capLayers;
     const insSide = (rRoof + rimW + 0.01) + (capToFront ? 0.14 : 0.32) * t;

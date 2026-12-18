@@ -473,7 +473,9 @@ export function addLoftedCapWithHoles(mb, rings, cutouts = [], holeSegs = 16, le
 export function addRoofGrassCap(grassMb, rawPoly, cornerRadii, zTop, rRoof, extraInset = 0.08, rise = 0.14, arcSegs = 4, cutouts = [], legoOpts = null) {
   const isLego = Boolean(legoOpts && legoOpts.lego);
   const mmPerM = (legoOpts && legoOpts.mmPerM) || 11.49;
-  const zBot = isLego ? zTop : (zTop - 0.01);
+  // (hlášení Vildy 18.12. 17:41+17:42) univerzální pravidlo: zához sedí NA střeše bez kolize
+  // (dřív −1 cm penetration do desky); LEGO drží flush (kit/stud spoje).
+  const zBot = isLego ? zTop : (zTop + 0.002);
   const effRise = isLego ? Math.max(rise, LEGO_PLATE_MIN_H / mmPerM) : (rise + 0.01);
   const rings = [];
   const layers = 5;
