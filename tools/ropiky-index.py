@@ -32,6 +32,10 @@ def sled_key(s):
 
 def main():
     d = json.load(open(SRC, encoding='utf-8'))
+    gps_path = os.path.join(REPO, 'data', 'ropiky-gps.json')
+    gps = {}
+    if os.path.isfile(gps_path):
+        gps = json.load(open(gps_path, encoding='utf-8'))
     rows = []
     fam_counts = {}
     type_fam = {}
@@ -53,6 +57,7 @@ def main():
             v.get('stav_1938', '') or '',
             v.get('stav_dnes', '') or '',
             fam,
+            gps.get(str(v.get('id', 0)), '') if 'gps' in str(v.get('id', 0)) else gps.get(str(v['id']), ''),
         ])
     sbor_rank = {n: i for i, n in enumerate(SBOR_ORDER)}
 
