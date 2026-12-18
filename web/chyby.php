@@ -79,13 +79,18 @@ if (!count($rows)) {
   foreach ($rows as $p) {
     $stav = $p[8];
     $stavCls = ($stav == 'vyřízeno' || $stav == 'opraveno') ? 'b-done' : 'b-wait';
+    $stvMatch = '';
+    if (preg_match('/^issue #(\\d+)$/', $stav, $mIssue)) { $stvMatch = $mIssue[1]; }
+    $stavHtml = $stvMatch !== ''
+      ? '<a class="back" href="https://github.com/Vilda007/rop2stl/issues/' . $stvMatch . '" target="_blank" rel="noopener">issue #' . $stvMatch . ' ↗</a>'
+      : '<span class="' . $stavCls . '">' . f_esc($stav) . '</span>';
     echo '<tr><td>' . f_esc($p[0]) . '</td>'
        . '<td><a class="back" href="objekt.php?id=' . f_esc($p[3]) . '">' . f_esc($p[3]) . '</a></td>'
        . '<td>' . f_esc($p[4]) . '</td>'
        . '<td>' . f_render_field($p[5]) . '</td>'
        . '<td>' . f_render_field($p[6]) . '</td>'
        . '<td>' . ($p[7] !== '' ? '<span class="b-done">Ano</span>' : '<span class="b-wait">Ne</span>') . '</td>'
-       . '<td><span class="' . $stavCls . '">' . f_esc($stav) . '</span></td>'
+       . '<td>' . $stavHtml . '</td>'
        . '<td><small>' . f_esc($p[1]) . '</small></td></tr>';
     $n++;
   }
