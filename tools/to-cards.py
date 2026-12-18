@@ -30,6 +30,8 @@ def main():
     made = skipped = 0
     for k, v in db.items():
         jmeno = v.get('jmeno', '')
+        if not (jmeno or '').strip():
+            continue  # navigační uzel úseku (bez jména) — není objekt
         if norm(jmeno) in {norm(n) for n in SKIP_NAMES}:
             skipped += 1
             continue
