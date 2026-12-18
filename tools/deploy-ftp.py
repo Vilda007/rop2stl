@@ -131,6 +131,7 @@ DEFAULT_WEB_FILES = [
     'js/mesh/legalize.js',
     'js/mesh/legalize-slice.js',
     'js/mesh/mold.js',
+    'js/mesh/pin-sockets.js',
     'js/vendor/manifold/manifold.js',
     'js/vendor/manifold/manifold.wasm',
     'js/vendor/manifold/LICENSE',
