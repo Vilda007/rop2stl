@@ -13,7 +13,7 @@ Stav 17.12.2026. Vztahuje se na web `/rop` (klepeto.kuzelovi.cz, hosting don.cz,
 
 - `web/ropiky.php` + `web/data/ropiky-index.json` (generátor `tools/ropiky-index.py` ze `data/ropiky-net-objekty-clean.json`, 12 695 sledů).
 - Řada karet na vyžádání (Vilda řekne konkrétní sled) — ID konvence `lo-<ropeiky id>` (např. `lo-1075718531`), data file `web/data/objects/lo-<id>.json`, katalog entry region `cs-1935-1938`, kategorie `lo-vz-37`, status `docs`. NEDÁVAT do katalogu hromadně (UX + velikost).
-- Modelová vazba: rodina ≠ karta: A→a-180, B→lo37-b, C→lo37-c, D→lo37-d, E→lo37-e, vz. 36→lo-vz-36; atypika→lo37-atypy.
+- Modelová vazba: **konkrétní typ** (Vilda 18.12.: „odkaz na model z registru jde na konkrétní model — např. A-160 Z → `objekt.php?id=a-160&prov=Z`“): A-120/140/160/180/200/220 → vlastní karty `a-<size>&prov=<N/Z>`; generické A→a-180 (až s prov); B→lo37-b, C→lo37-c, D→lo37-d, E→lo37-e, vz. 36→lo-vz-36 (prov N/Z dle záznamu); atypika (110-135, 150, (A-xxx), vel.st, Z1/Z2, G/H, ?) → lo37-atypy bez prov. Logika v `modelFor()` client-side (`js/ropiky-registry.js`).
 
 ## Generátory karet (opakovatelné, idempotentní)
 
