@@ -567,7 +567,7 @@ export function computeLO37AtypSpec(userOpts = {}) {
     const pins = {
       r: Math.min(0.11, Math.max(0.08, 0.9 / mmPerM)),
       h: Math.min(0.22, Math.max(0.14, 2.0 / mmPerM)),
-      clearR: 0.25 / mmPerM,
+      clearR: 0.20 / mmPerM, // (Vilda 18.12. 17:02) univerzální pravidlo: radiální vůle ~0,2 mm vytištěno
       clearH: 0.30 / mmPerM,
       list: [
         { x: -1.85, y: -tFront * 0.50 },
@@ -1017,7 +1017,7 @@ export function computeLO37AtypSpec(userOpts = {}) {
     const pins = {
       r: Math.min(0.085, Math.max(0.065, 0.85 / mmPerM)),
       h: Math.min(0.20, Math.max(0.13, 1.9 / mmPerM)),
-      clearR: 0.25 / mmPerM,
+      clearR: 0.20 / mmPerM, // (Vilda 18.12. 17:02) univerzální pravidlo: radiální vůle ~0,2 mm vytištěno
       clearH: 0.30 / mmPerM,
       list: [
         { x: -1.55, y: yCenter - 0.25 },
@@ -1139,7 +1139,7 @@ export function computeLO37AtypSpec(userOpts = {}) {
   const pins = {
     r: Math.min(0.11, Math.max(0.08, 0.9 / mmPerM)),
     h: Math.min(0.22, Math.max(0.14, 2.0 / mmPerM)),
-    clearR: 0.25 / mmPerM,
+    clearR: 0.20 / mmPerM, // (Vilda 18.12. 17:02) univerzální pravidlo: radiální vůle ~0,2 mm vytištěno
     clearH: 0.30 / mmPerM,
     list: [
       { x: -1.25, y: -2.65 },
