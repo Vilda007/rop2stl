@@ -225,8 +225,6 @@ if ($action === 'chyba') {
   $raw = '';
   if (is_file($objFile)) $raw = @file_get_contents($objFile);
   if (!$raw) { fa_out('err', 'neznámé ID objektu', 0); }
-  $hasEngine = preg_match('/"engine"\s*:\s*"[a-z0-9-]+"/', $raw);
-  if (!$hasEngine) { fa_out('err', 'hlášení chyb je jen pro objekty s 3D modelem', 0); }
   $typ = '';
   if (isset($_POST['typ'])) $typ = substr(preg_replace('/[^a-z-]/', '', $_POST['typ']), 0, 20);
   $co = fa_text('co', 15, 3000, 15);
