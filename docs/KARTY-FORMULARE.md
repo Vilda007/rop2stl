@@ -15,6 +15,10 @@ Stav 17.12.2026. Vztahuje se na web `/rop` (klepeto.kuzelovi.cz, hosting don.cz,
 - Sloupce: jmeno (T-S…) + odolnost/typ · ŽSV-podúsek · stav (canonical: Nezad n→Nezadáno, Zru en→Zrušeno, Zni en→Zničeno, 'Deska / V ko'→'Deska / Výkop' — zdrojová data mají oříznuté diakritiky) · napojení/tvrz · výkresy (Zoomify `opevneni.cz/asp/vykres.asp?id=`) · vazby: `karta ▸` (to-<id>; 4 výjimky SKIP_MAP → to-ks-14 / to-ts-20 / to-mjs-13a / to-stm-s33).
 - Filtry ŽSV/stav/odolnost/S 3D modelem + full-text; stránkování 25; hover highlight.
 
+## Sub-hlavička registrů (18.12.2026, Vilda: „nadpis rozbíjí hlavičku")
+
+- Kanonický pattern: `.site-header` nese JEN nav; h1 + popis + meta (`r-meta`/`t-meta`) v `<div class="page-subhead"><div class="wrap">…` pod headerem (CSS inline v obou stránek) — sub-CSS `.page-subhead` (1.15rem h1, .85rem desc).
+
 ## Registr ŘOPíků (ropiky.php)
 
 - `web/ropiky.php` + `web/data/ropiky-index.json` (generátor `tools/ropiky-index.py` ze `data/ropiky-net-objekty-clean.json`, 12 695 sledů).
