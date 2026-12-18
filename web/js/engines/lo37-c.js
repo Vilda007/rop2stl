@@ -314,26 +314,7 @@ function corrugatedWaveFactor(s) {
   return 1;
 }
 
-function buildArchSamples(baseSteps, extraPts = [0.26, 0.74]) {
-  const arr = [];
-  for (let i = 0; i <= baseSteps; i++) arr.push(i / baseSteps);
-  for (const p of extraPts) {
-    if (p > 0 && p < 1) arr.push(p);
-  }
-  arr.sort((a, b) => a - b);
-  const out = [arr[0]];
-  for (let i = 1; i < arr.length; i++) {
-    if (arr[i] - out[out.length - 1] > 1e-4) out.push(arr[i]);
-  }
-  return out;
-}
-
-/**
- * Generic swept arch band across the body width (ISSUE #7 fix 17./18.12.2026):
- *  - arch rises side-to-side (crest plateau line runs in the střílny axis = along Y)
- *  - full corrugation over the whole sheet (`celá plocha střechy je z vlnitého plechu`)
- *  - watertight band built from per-Y cross-sections with M profile points
- */
+/** Vlny plechu: kosinus v absolutním u (volající počítá u z ABSOLUTNÍHO x — konstantní frekvence po šířce, dle #7). */
 function corrugatedWaveAll(u, corWaves) {
   return 0.5 - 0.5 * Math.cos(2 * Math.PI * corWaves * u);
 }
@@ -343,42 +324,86 @@ function corrugatedWaveFrontBack(v, waves) {
   return 0.5 - 0.5 * Math.cos(2 * Math.PI * waves * v);
 }
 
+/**
+ * (hlášení Vildy 18.12. — „střecha v zadní části hladká, ale v přední (obzvláště levý
+ * přední roh) fuzzy / příliš mnoha trojúhelníky") Sloupcová mřížka pásu je ABSOLUTNÍ:
+ * fáze vln (čtvrtvlny) + kinky plošiny obloukové koruny na PEVNÝCH x z opt.colSpan
+ * (default = rozpětí zadního řádku), SDÍLENÉ všemi řádky — hřebeny/údolí leží na
+ * stejných x v každém řádku, pásy mezi řádky jsou rovnoběžníky → hladký povrch i v rohu
+ * se zkosením. (Dřívější lokální u-mřížka per řádek se na zúženém rohu rozjela s absolutní
+ * fází vln: 782 unikátních x-linií vrcholů vs 115 v zadním pásu = kroucené drobné
+ * trojúhelníky; navíc ~polovina počtu faciť.)
+ * Řádky se zkosením ořezávají mřížku zleva; přechod k užšímu řádku uzavírá klínový
+ * trojúhelníkový vějíř + šikmá boční stěna. Poly-linie řádků jsou vnořené (poly_r ⊇
+ * poly_{r+1}) a hodnoty pocházejí ze sdíleného globálního rastru → hlavní pás dvojice
+ * používá SHODNÉ body na obou řádcích → žádné T-spoje, 100 % watertight.
+ */
 function emitArchBandX(mb, spec, zBase, opt) {
-  const { yFrontOut, yRearBodyOut } = spec.coords;
   const y0 = (opt.y0 != null) ? opt.y0 : spec.coords.yRearBodyOut - 0.04;
   const y1 = (opt.y1 != null) ? opt.y1 : spec.coords.yFrontOut + 0.08;
-  const { archRise, corAmp, corWaves } = spec.dimsM;
+  const { corWaves } = spec.dimsM;
   const ny = opt.ny || 26;
-  const samples = buildArchSamples(Math.max(8, corWaves * 8));
-  const M = samples.length;
   const oh = (opt.oh != null) ? opt.oh : 0.08;
+  const [cL0, cR0] = (opt.colSpan && opt.colSpan.length === 2) ? opt.colSpan : bodyXSpanAtY(spec, y0, oh);
+  const uOf = (x) => (x - cL0) / (cR0 - cL0);
   const rows = [];
   for (let i = 0; i <= ny; i++) {
     const t = i / ny;
     const y = y0 + t * (y1 - y0);
     const [xLn, xRn] = bodyXSpanAtY(spec, y, oh);
-    const bot = [], top = [];
-    for (const u of samples) {
-      const x = xLn + u * (xRn - xLn);
-      const zb = opt.zBot(t, u, x, y);
-      bot.push([x, y, zb]);
-      top.push([x, y, zb + opt.thick(t, u, x, y)]);
-    }
-    rows.push({ y, bot, top });
+    rows.push({ t, y, xLn, xRn });
   }
+  // Globální absolutní rastr: čtvrtvlny (hřebeny + údolí + nulové průchody přesně na vzorech)
+  // + kinky plošiny koruny (0.42/0.58) + levé okraje všech řádků (zkosení) — dedupe 1e-4.
+  const xsAll = [];
+  for (let k = 0; k <= 4 * corWaves; k++) xsAll.push(cL0 + (k / (4 * corWaves)) * (cR0 - cL0));
+  xsAll.push(cL0 + 0.42 * (cR0 - cL0), cL0 + 0.58 * (cR0 - cL0));
+  for (const r of rows) xsAll.push(r.xLn);
+  xsAll.sort((a, b) => a - b);
+  const xs = [];
+  for (const x of xsAll) if (!xs.length || x - xs[xs.length - 1] > 1e-4) xs.push(x);
+  for (const r of rows) {
+    const poly = [];
+    for (const x of xs) {
+      if (x >= r.xLn - 1e-4 && x <= r.xRn + 1e-4 && (!poly.length || x - poly[poly.length - 1] > 1e-4)) poly.push(x);
+    }
+    if (r.xRn - poly[poly.length - 1] > 1e-4) poly.push(r.xRn);
+    r.poly = poly;
+    r.zBot = (x) => opt.zBot(r.t, uOf(x), x, r.y);
+    r.thickAt = (x) => opt.thick(r.t, uOf(x), x, r.y);
+    r.bot = poly.map((x) => [x, r.y, r.zBot(x)]);
+    r.top = poly.map((x, j) => [x, r.y, r.bot[j][2] + r.thickAt(x)]);
+  }
+  const addTriPts = (p0, p1, p2) => {
+    mb.addTri(mb.addVertex(p0[0], p0[1], p0[2]), mb.addVertex(p1[0], p1[1], p1[2]), mb.addVertex(p2[0], p2[1], p2[2]));
+  };
   for (let i = 0; i < ny; i++) {
     const A = rows[i], B = rows[i + 1];
-    for (let k = 0; k < M - 1; k++) {
-      mb.addQuadPts(A.bot[k], B.bot[k], B.bot[k + 1], A.bot[k + 1]);      // bottom (-Z)
-      mb.addQuadPts(A.top[k + 1], B.top[k + 1], B.top[k], A.top[k]);      // top (+Z)
+    const xb0 = B.poly[0];
+    // levá (bevel) stěna mezi prvními body obou řádků
+    mb.addQuadPts(A.top[0], B.top[0], B.bot[0], A.bot[0]);
+    // klínový vějíř: body řádku A nalevo od xb0, uzavřené k vrcholu B[0] (zúžení zkosením)
+    for (let k = 0; k + 1 < A.poly.length && A.poly[k + 1] <= xb0 + 1e-4; k++) {
+      addTriPts(A.bot[k], B.bot[0], A.bot[k + 1]);      // bottom (-Z)
+      addTriPts(A.top[k + 1], B.top[0], A.top[k]);      // top (+Z)
     }
-    mb.addQuadPts(A.top[0], B.top[0], B.bot[0], A.bot[0]);                // left (-X/bevel)
-    mb.addQuadPts(A.bot[M - 1], B.bot[M - 1], B.top[M - 1], A.top[M - 1]); // right (+X)
+    // hlavní pás: SHODNÉ pozice poly_B na obou řádcích (hladká čela vln, žádné T-spoje)
+    for (let k = 0; k + 1 < B.poly.length; k++) {
+      const x0 = B.poly[k], x1 = B.poly[k + 1];
+      const a0b = [x0, A.y, A.zBot(x0)], a1b = [x1, A.y, A.zBot(x1)];
+      const a0t = [x0, A.y, a0b[2] + A.thickAt(x0)], a1t = [x1, A.y, a1b[2] + A.thickAt(x1)];
+      mb.addQuadPts(a0b, B.bot[k], B.bot[k + 1], a1b);               // bottom (-Z)
+      mb.addQuadPts(a1t, B.top[k + 1], B.top[k], a0t);                // top (+Z)
+    }
+    // pravá stěna (+X)
+    const kB = B.poly.length - 1;
+    const aRb = [B.poly[kB], A.y, A.zBot(B.poly[kB])];
+    mb.addQuadPts(aRb, B.bot[kB], B.top[kB], [B.poly[kB], A.y, aRb[2] + A.thickAt(B.poly[kB])]);
   }
-  // rear cap (facing -Y): ring fill (bot L→R, top R→L)
-  for (let k = 0; k < M - 1; k++) mb.addQuadPts(rows[0].bot[k], rows[0].bot[k + 1], rows[0].top[k + 1], rows[0].top[k]);
-  // front cap (facing +Y): reversed ring
-  for (let k = 0; k < M - 1; k++) mb.addQuadPts(rows[ny].top[k], rows[ny].top[k + 1], rows[ny].bot[k + 1], rows[ny].bot[k]);
+  // zadní víko (-Y): ring fill (bot L→R, top R→L)
+  for (let k = 0; k + 1 < rows[0].poly.length; k++) mb.addQuadPts(rows[0].bot[k], rows[0].bot[k + 1], rows[0].top[k + 1], rows[0].top[k]);
+  // přední víko (+Y): obrácený ring
+  for (let k = 0; k + 1 < rows[ny].poly.length; k++) mb.addQuadPts(rows[ny].top[k], rows[ny].top[k + 1], rows[ny].bot[k + 1], rows[ny].bot[k]);
 }
 
 /** Obloukový vlnitý plech — hřeben oblouku v ose střílny (podél Y), plošina nahoře, celá plocha vlnitá. */
@@ -392,7 +417,7 @@ function addCorrugatedArchRoof(metalMb, spec, zBase) {
   // uřezaný roh střechy = korektně zkosené plechy, vlny neprohýbají/nezatáčejí).
   const [xL0, xR0] = bodyXSpanAtY(spec, y0, 0.08);
   emitArchBandX(metalMb, spec, zBase, {
-    y0, y1, oh: 0.08,
+    y0, y1, oh: 0.08, colSpan: [xL0, xR0],
     thick: () => corThick,
     zBot: (_t, _u, x) => { const uAbs = (x - xL0) / (xR0 - xL0); return zBase + archRise * corrugatedArchCrownProfile(uAbs) + corAmp * corrugatedWaveAll(uAbs, corWaves); },
   });
@@ -409,6 +434,7 @@ function addArchedTurfCap(grassMb, spec, zBase) {
     y0: spec.coords.yRearBodyOut + 0.06,
     y1: spec.coords.yFrontOut - 0.06,
     oh: -0.06,
+    colSpan: [xL0, xR0], // absolutní fázový rastr PLECHU — fasety záhozu kopírují plech
     zBot: (_t, _u, x) => { const uAbs = (x - xL0) / (xR0 - xL0); return zSheetBase + archRise * corrugatedArchCrownProfile(uAbs) + 0.5 * corAmp * corrugatedWaveAll(uAbs, corWaves) + corThick; },
     thick: (t) => Math.max(0.04, 0.4 / (spec.mmPerM || 20.8333)) + 0.10 * Math.sin(Math.PI * Math.min(1, Math.max(0, t))),
   });
@@ -418,8 +444,16 @@ function addArchedTurfCap(grassMb, spec, zBase) {
  *  (hlášení Vildy 18.12. 14:21 — „díra v levém předním rohu C1, plech neleží na betonu":
  *  dřívější top z LOKÁLNÍHO u každého řádku se na zkoseném rohu odchýlil od spodku plechu
  *  (počítaného z absolutního x) až o 23 cm. Nyní STEJNÁ profilová funkce jako
- *  addCorrugatedArchRoof: absolutní x normalizované na rozpětí plechu v y0 — šedá končí
- *  svisle 4 mm pod plechem, plech tak fyzicky „leží" na betonu po celé ploše.) */
+ *  addCorrugatedArchRoof: absolutní x normalizované na rozpětí plechu v y0 — šedá
+ *  proniká 4 mm do spodku plechu (zarovnané fazety), plech tak fyzicky „leží" na betonu
+ *  po celé ploše.)
+ *  (18.12. — fuzz fix) Emitováno přes emitArchBandX se SDÍLENOU absolutní fázovou mřížkou
+ *  (colSpan = rozpětí plechu) — fasety klenby kopírují spodek plechu 1:1, hladký povrch.
+ *  (18.12. — legalize fix) Klenba NADSAHUJE spodek plechu o 4 mm (proniká do tloušťky plechu),
+ *  ne končí POD ním: plech tak fyzicky „leží" na betonu bez jediné škvíry (fazety sloupcově
+ *  zarovnané → pronikání stejnoměrné) a LEČALIZUJ slicer detekuje pevné propojení sub-shellů
+ *  (penetrates) → plech+tráva+zdivo = jeden propojený kit, zeroConn=0 (bez pronikání se
+ *  plech+tráva oddělily jako volný cap bez čepů: FAIL interlock 367/2). */
 function addConcreteArchGables(mb, spec, ring, zWallTop, zSheetBase) {
   const { archRise, corAmp, corWaves } = spec.dimsM;
   const { yFrontOut, yRearIn, yRearBodyOut } = spec.coords;
@@ -430,34 +464,11 @@ function addConcreteArchGables(mb, spec, ring, zWallTop, zSheetBase) {
     return zSheetBase + archRise * corrugatedArchCrownProfile(uAbs) + corAmp * corrugatedWaveAll(uAbs, corWaves);
   };
   for (const [y0, y1] of [[yRearBodyOut + 0.015, yRearIn - 0.01], [yRearIn + 0.01, yFrontOut - 0.015]]) {
-    const ny = 8;
-    const samples = buildArchSamples(Math.max(8, corWaves * 6));
-    const M = samples.length;
-    // bottom ring (flat) + top = arch underside
-    const rows = [];
-    for (let i = 0; i <= ny; i++) {
-      const t = i / ny;
-      const y = y0 + t * (y1 - y0);
-      const [xLn, xRn] = bodyXSpanAtY(spec, y, -0.015);
-      const bot = [], top = [];
-      for (const u of samples) {
-        const x = xLn + u * (xRn - xLn);
-        bot.push([x, y, zWallTop - 0.012]);
-        top.push([x, y, zSheetBotAt(x) - 0.004]);
-      }
-      rows.push({ y, bot, top });
-    }
-    for (let i = 0; i < ny; i++) {
-      const A = rows[i], B = rows[i + 1];
-      for (let k = 0; k < M - 1; k++) {
-        mb.addQuadPts(A.bot[k], B.bot[k], B.bot[k + 1], A.bot[k + 1]);
-        mb.addQuadPts(A.top[k + 1], B.top[k + 1], B.top[k], A.top[k]);
-      }
-      mb.addQuadPts(A.top[0], B.top[0], B.bot[0], A.bot[0]);
-      mb.addQuadPts(A.bot[M - 1], B.bot[M - 1], B.top[M - 1], A.top[M - 1]);
-    }
-    for (let k = 0; k < M - 1; k++) mb.addQuadPts(rows[0].bot[k], rows[0].bot[k + 1], rows[0].top[k + 1], rows[0].top[k]);
-    for (let k = 0; k < M - 1; k++) mb.addQuadPts(rows[ny].top[k], rows[ny].top[k + 1], rows[ny].bot[k + 1], rows[ny].bot[k]);
+    emitArchBandX(mb, spec, zSheetBase, {
+      y0, y1, ny: 8, oh: -0.015, colSpan: [sheetXL0, sheetXR0],
+      zBot: () => zWallTop - 0.012,
+      thick: (_t, _u, x) => zSheetBotAt(x) + 0.004 - (zWallTop - 0.012),
+    });
   }
 }
 
