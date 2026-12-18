@@ -387,12 +387,12 @@ function addCorrugatedArchRoof(metalMb, spec, zBase) {
   const { yFrontOut, yRearBodyOut } = spec.coords;
   const y0 = yRearBodyOut - 0.04;
   const y1 = yFrontOut + 0.08;
-  // (hlášení č. 5) vlnky běží předozadně (linia po v, čistý oblouk v čelním pohledu); počet vln na hloubku
-  const wavesFb = Math.max(3, Math.round(corWaves * 0.42));
+  // (hlášení č. 5/6) vlnky: údolí a hřbety = přímé linie zezadu dopředu po celé délce střechy (konst. x),
+  // čelo = vlnovitá silueta oblouku. (vlna v ose oblouku = u; v-waves = špatně o 90° dle č. 6)
   emitArchBandX(metalMb, spec, zBase, {
     y0, y1, oh: 0.08,
     thick: () => corThick,
-    zBot: (_t, u, _x, y) => zBase + archRise * corrugatedArchCrownProfile(u) + corAmp * corrugatedWaveFrontBack((y - y0) / (y1 - y0), wavesFb),
+    zBot: (_t, u) => zBase + archRise * corrugatedArchCrownProfile(u) + corAmp * corrugatedWaveAll(u, corWaves),
   });
 }
 
@@ -406,7 +406,7 @@ function addArchedTurfCap(grassMb, spec, zBase) {
     y0: spec.coords.yRearBodyOut + 0.06,
     y1: spec.coords.yFrontOut - 0.06,
     oh: -0.06,
-    zBot: (_t, u, _x, y) => { const v = (y - (spec.coords.yRearBodyOut + 0.06)) / ((spec.coords.yFrontOut - 0.06) - (spec.coords.yRearBodyOut + 0.06)); return zSheetBase + archRise * corrugatedArchCrownProfile(u) + 0.5 * corAmp * corrugatedWaveFrontBack(v, Math.max(3, Math.round(corWaves * 0.42))) + corThick; },
+    zBot: (_t, u) => zSheetBase + archRise * corrugatedArchCrownProfile(u) + 0.5 * corAmp * corrugatedWaveAll(u, corWaves) + corThick,
     thick: (t) => Math.max(0.04, 0.4 / (spec.mmPerM || 20.8333)) + 0.10 * Math.sin(Math.PI * Math.min(1, Math.max(0, t))),
   });
 }
