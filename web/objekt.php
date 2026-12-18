@@ -529,7 +529,7 @@ openscad -o a180-h0.stl -D 'scale_denom=87' -D 'provedeni="N"' -D 'part="korpus"
         <strong>(1) co je špatně</strong> — kde přesně v objektu (místnost, střílna, zbrojník, úroveň), v jaké variantě/měřítku a co přesně nesedí (rozměr, tvar, počet, chybný odkaz);
         <strong>(2) jak by to mělo být správně</strong> — správné rozměry/poměry/tvar, ideálně s odkazem na pramen (kniha, web, fotografie). Čím přesnější popis, tím rychlejší oprava.
       </p>
-      <form id="hlaseni-form" style="margin-top:12px" novalidate>
+      <form id="hlaseni-form" style="margin-top:12px" novalidate data-obj-text="<?php echo htmlspecialchars((string)(($objData['title'] ?? '')), ENT_QUOTES); ?>" data-obj-id="<?php echo htmlspecialchars($objId, ENT_QUOTES); ?>">
         <input type="hidden" name="cid" value="<?php echo htmlspecialchars($objId, ENT_QUOTES); ?>">
         <input type="hidden" name="token" value="<?php echo htmlspecialchars($faTok, ENT_QUOTES); ?>">
         <input type="hidden" name="ts0" value="<?php echo time(); ?>">
@@ -567,7 +567,7 @@ openscad -o a180-h0.stl -D 'scale_denom=87' -D 'provedeni="N"' -D 'part="korpus"
 
 <footer class="site-footer">
   <div class="wrap">
-    <p>ŘOP2STL · <a href="https://klepeto.kuzelovi.cz/rop">klepeto.kuzelovi.cz/rop</a> · data z primárních pramenů · <a href="statistiky.php">📊 Statistiky</a> · <a href="ropiky.php">📖 Registr ŘOPíků</a> · <a href="navrhy.php">📥 Navržené objekty</a> · <a href="chyby.php">🐞 Hlášení chyb</a> · <a href="https://github.com/Vilda007/rop2stl" target="_blank" rel="noopener">GitHub</a> · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener" title="Creative Commons Attribution-NonCommercial-ShareAlike 4.0">CC BY-NC-SA 4.0</a></p>
+    <p>ŘOP2STL · <a href="https://klepeto.kuzelovi.cz/rop">klepeto.kuzelovi.cz/rop</a> · data z primárních pramenů · <a href="statistiky.php">📊 Statistiky</a> · <a href="ropiky.php">📖 Registr ŘOPíků</a> · <a href="registr-to.php">🏛️ Registr TO</a> · <a href="navrhy.php">📥 Navržené objekty</a> · <a href="chyby.php">🐞 Hlášení chyb</a> · <a href="https://github.com/Vilda007/rop2stl" target="_blank" rel="noopener">GitHub</a> · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener" title="Creative Commons Attribution-NonCommercial-ShareAlike 4.0">CC BY-NC-SA 4.0</a></p>
     <p class="fine">Historický a modelářský projekt. Všechny výkresy a 3D modely jsou generovány z jednoho parametrického zdroje.</p>
   </div>
 </footer>
