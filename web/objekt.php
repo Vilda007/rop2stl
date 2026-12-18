@@ -511,7 +511,7 @@ openscad -o a180-h0.stl -D 'scale_denom=87' -D 'provedeni="N"' -D 'part="korpus"
     </div>
   </section>
 
-<?php if (isset($objHasEngine) && $objHasEngine) {
+<?php if (true) { // (Vilda 18.12.) formulář hlášení na ALL kartách (i bez 3D modelu)
   $faSaltFile = dirname(__FILE__) . '/data/.ht-form-salt';
   $faSalt = (is_file($faSaltFile)) ? trim(@file_get_contents($faSaltFile)) : '';
   if (strlen($faSalt) < 20) {
@@ -539,6 +539,7 @@ openscad -o a180-h0.stl -D 'scale_denom=87' -D 'provedeni="N"' -D 'part="korpus"
             <option value="rozmery-geometrie">Rozměry / geometrie 3D modelu</option>
             <option value="vykresy">Technické výkresy (SVG)</option>
             <option value="data-text">Data / popis na kartě</option>
+            <option value="gps-poloha">GPS poloha</option>
             <option value="odkazy">Chybné odkazy</option>
             <option value="jina">Jiná chyba</option>
           </select>
