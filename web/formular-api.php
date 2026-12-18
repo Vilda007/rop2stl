@@ -250,7 +250,7 @@ if ($action === 'chyba') {
   ));
   if (!fa_line_append($file, $row)) { fa_out('err', 'server: zápis se nepovedl', 0); }
   fa_mail_notify($dataDir,
-    'Hlášení #' . $n . ' — ' . $cid . ' (' . $typ . ')',
+    'ŘOP2STL: Hlášení #' . $n . ' — ' . $cid . ' (' . $typ . ')',
     "Nové hlášení chyby #" . $n . "\r\n"
     . "Objekt: " . $cid . "\r\n"
     . "Typ: " . $typ . "\r\n"
@@ -326,7 +326,7 @@ $row = implode(chr(31), array(
 ));
 if (!fa_line_append($file, $row)) { fa_out('err', 'server: zápis se nepovedl', 0); }
   fa_mail_notify($dataDir,
-    'Nový objekt #' . $n . ' — ' . $fTitle,
+    'ŘOP2STL: Nový objekt #' . $n . ' — ' . $fTitle,
     "Nový navržený objekt #" . $n . "\r\n"
     . "Název: " . $fTitle . "\r\n"
     . "Podtitul: " . ($fSub === '' ? '—' : $fSub) . "\r\n"
