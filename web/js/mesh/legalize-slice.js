@@ -3055,7 +3055,22 @@ export function sliceModelIntoLegoPieces(spec, parts, fitOpts = {}) {
         const sub = grassCandidates.filter(c =>
           c.x > bb.minX + 2.5 && c.x < bb.maxX - 2.5 &&
           c.y > bb.minY + 2.5 && c.y < bb.maxY - 2.5
-        ).map(c => ({ x: c.x, y: c.y, r: fit.sockR, depth: c.sockD, isStud: false, zApprox: c.zGBot, zApproxTol: 0.55, cand: c }));
+        )        .flatMap(c => {
+          // (hlášení Vildy 18.12. 18:09) collar: plochý lem kolem hrdla zásuvky — jen na VLNOVITÉ
+          // ploše (vlny plechu u C-plech): hrdlo trávníku by jinak kolidovalo s hřebeny studu.
+          // Upravuje se VÝHRADNĚ zához (nikdy beton). Vlna se zjistí z rayů okolo bodu.
+          const pts = [[3, 0], [-3, 0], [0, 3], [0, -3], [2.1, 2.1], [-2.1, -2.1], [2.1, -2.1], [-2.1, 2.1]].map(([dx, dy]) => {
+            const h = verticalRayHits(grassShell.ray, c.x + dx, c.y + dy);
+            return h && h.length >= 2 ? h[0] : null;
+          }).filter(v => v != null);
+          const hasPts = pts.length > 0;
+          const hMax = hasPts ? Math.max(...pts) : c.zGBot, hMin = hasPts ? Math.min(...pts) : c.zGBot;
+          const wavy = (hMax - hMin) > 0.12;
+          const items = [];
+          if (wavy) items.push({ x: c.x, y: c.y, r: fit.sockR + 1.1, depth: 0.8, isStud: false, zApprox: c.zGBot, zApproxTol: 0.55, collar: true, cand: c });
+          items.push({ x: c.x, y: c.y, r: fit.sockR, depth: c.sockD, isStud: false, zApprox: c.zGBot, zApproxTol: 0.55, cand: c });
+          return items;
+        });
         const res = carvePlanarSurfaceJoints(mb, ray, 'bottom', sub, { maxTilt: 0.28 });
         const qa = res.mesh.verifyManifold();
         const comps = analyzeMeshComponentsWithJoints(res.mesh, res.jointPts.map(([x, y, z]) => [x, y, z]), []);
