@@ -19,22 +19,29 @@ header("Pragma: no-cache");
 #t-tbody tr:hover td{background:#1a2f42}
 </style>
 <link rel="icon" href="favicon.ico">
+<style>
+  .page-subhead{background:#102230;border-bottom:1px solid #24384e;padding:10px 0 12px}
+  .page-subhead h1{font-size:1.15rem;margin:0;color:#f3e3c2}
+  .page-subhead .sub-desc{font-size:.85rem;color:var(--text-dim);margin:4px 0 0;line-height:1.45}
+  .page-subhead .fine{font-size:.78rem;margin:4px 0 0;color:#7792a8}
+</style>
 </head>
 <body>
 <header class="site-header">
-  <div class="wrap">
-    <nav class="main-nav">
+    <div class="wrap">
+      <nav class="main-nav">
       <a href="index.php">Katalog</a>
       <a href="ropiky.php">Registr ŘOPíků</a>
       <a href="registr-to.php" class="active">Registr TO</a>
       <a href="chyby.php">Hlášení chyb</a>
       <a href="navrhy.php">Navržené objekty</a>
     </nav>
-    <h1>🏛️ Registr TO</h1>
+    </div>
+  </header>
+  <div class="page-subhead">
+<div class="wrap"><h1>🏛️ Registr TO</h1>
     <p style="color:var(--text-dim);margin:4px 0 0">Vyjmenováno dle <a href="https://www.opevneni.cz/" target="_blank" rel="noopener">opevneni.cz</a> — úsek/podúsek, odolnost, stav, výkresy. Klikni na „karta ▸“ či „🧱 3D ▸“ u objektů s modelem.</p>
-    <p id="r-meta" class="fine" style="color:var(--text-dim);font-size:.85rem;margin:6px 0 0"></p>
-  </div>
-</header>
+    <p id="r-meta" class="fine" style="color:var(--text-dim);font-size:.85rem;margin:6px 0 0"></p></div>
 <main>
 <section class="wrap" style="margin-top:20px">
   <div class="filter-bar">
