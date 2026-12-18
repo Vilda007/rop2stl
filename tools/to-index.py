@@ -44,6 +44,10 @@ def jmeno_key(s):
 def main():
     raw = json.load(open(SRC, encoding='utf-8'))
     cat = json.load(open(CAT, encoding='utf-8'))
+    gps_path = os.path.join(REPO, 'data', 'opevneni-gps.json')
+    gps = {}
+    if os.path.isfile(gps_path):
+        gps = json.load(open(gps_path, encoding='utf-8'))
     engine_by_id = {o['id']: bool(o.get('engine')) for o in cat.get('objects', [])}
     rows = []
     for k, v in raw.items():
@@ -66,6 +70,7 @@ def main():
             rid, jmeno, typ, odolnost, zsv, podusek, stav, napojeno, tvrz, len(vys), karta,
             1 if has_engine else 0,
             vys_ids[0] if vys_ids else '',
+            gps.get(rid, ''),
         ])
     rows.sort(key=lambda r: (r[4].lower(), r[5].lower(), jmeno_key(r[1]), r[0]))
     zsv_counts = {}
