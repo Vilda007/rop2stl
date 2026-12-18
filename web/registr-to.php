@@ -64,10 +64,11 @@ header("Pragma: no-cache");
   <table style="border-collapse:collapse;width:100%;font-size:.88rem" class="ropiky-table">
     <thead><tr>
       <th style="border-bottom:1px solid #24384e;padding:6px 9px;text-align:left;color:#d9a441">Objekt</th>
-      <th style="border-bottom:1px solid #24384e;padding:6px 9px;text-align:left;color:#d9a441">Sbor · úsek · prostor</th>
-      <th style="border-bottom:1px solid #24384e;padding:6px 9px;text-align:left;color:#d9a441">n.m.</th>
-      <th style="border-bottom:1px solid #24384e;padding:6px 9px;text-align:left;color:#d9a441">1938 → dnes</th>
+      <th style="border-bottom:1px solid #24384e;padding:6px 9px;text-align:left;color:#d9a441">ŽSV · podúsek</th>
+      <th style="border-bottom:1px solid #24384e;padding:6px 9px;text-align:left;color:#d9a441">Stav</th>
+      <th style="border-bottom:1px solid #24384e;padding:6px 9px;text-align:left;color:#d9a441">Napojení / tvrz</th>
       <th style="border-bottom:1px solid #24384e;padding:6px 9px;text-align:left;color:#d9a441">Poloha</th>
+      <th style="border-bottom:1px solid #24384e;padding:6px 9px;text-align:left;color:#d9a441">Výkresy</th>
       <th style="border-bottom:1px solid #24384e;padding:6px 9px;text-align:left;color:#d9a441">Vazby</th>
     </tr></thead>
     <tbody id="t-tbody"></tbody>
