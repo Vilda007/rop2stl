@@ -539,10 +539,60 @@ function addEntranceStairwell(concrete, spec, zWallTop) {
     const hiEps = (i === 0 && isLeftEntr) ? 0 : epsA;
     const alo = lo + loEps, ahi = hi - hiEps;
     const arc = (r, a) => [pivotX + r * Math.cos(a), pivotY + r * Math.sin(a)];
-    const am = (alo + ahi) / 2;
-    const ring = [arc(r1, alo), arc(r1, am), arc(r1, ahi), arc(r0, ahi), arc(r0, alo)];
+    // (hlášení Vildy 18.12. 18:09 — vnější oblouk schodiště neexistuje: schod končí ZA protější zdí!)
+    // klín = velký trojúhelník (rBig) ořezaný na vnitřní recess šachty (2 půlrovinové clipy):
+    // vnější hrany = přímé řezové hrany NA stěnách (bez oblouku), pivot = líc prahu.
+    const rBig = 2.5;
+    const xInnerL = isLeftEntr ? (-halfWBody + tSide + 0.002) : (entrEdgeX - 0.002);
+    const xInnerR = isLeftEntr ? (entrEdgeX - 0.002) : (+halfWBody - tSide - 0.002);
+    const yInnerN = yRearExtOut + shaftWallT - 0.01;
+    let poly = [[pivotX, pivotY], arc(rBig, alo), arc(rBig, ahi)];
+    // clip: x >= xInnerL
+    const clipX0 = (a, b, min) => {
+      const out = [];
+      for (let j = 0; j < poly.length; j++) {
+        const p = poly[j], q = poly[(j + 1) % poly.length];
+        const pin = p[0] >= min, qin = q[0] >= min;
+        if (pin) out.push(p);
+        if (pin !== qin) {
+          const t = (min - p[0]) / (q[0] - p[0]);
+          out.push([p[0] + t * (q[0] - p[0]), p[1] + t * (q[1] - p[1])]);
+        }
+      }
+      return out;
+    };
+    const clipY0 = (a, b, min) => {
+      const out = [];
+      for (let j = 0; j < poly.length; j++) {
+        const p = poly[j], q = poly[(j + 1) % poly.length];
+        const pin = p[1] >= min, qin = q[1] >= min;
+        if (pin) out.push(p);
+        if (pin !== qin) {
+          const t = (min - p[1]) / (q[1] - p[1]);
+          out.push([p[0] + t * (q[0] - p[0]), p[1] + t * (q[1] - p[1])]);
+        }
+      }
+      return out;
+    };
+    // clipy: x >= levý vnitřní, x <= pravý vnitřní, y >= severní vnitřní
+    const maxXInner = isLeftEntr ? xInnerR : xInnerL;
+    poly = clipX0(null, null, isLeftEntr ? xInnerL : xInnerL);
+    poly = (function clipXMax(arr, max) {
+      const out = [];
+      for (let j = 0; j < arr.length; j++) {
+        const p = arr[j], q = arr[(j + 1) % arr.length];
+        const pin = p[0] <= max, qin = q[0] <= max;
+        if (pin) out.push(p);
+        if (pin !== qin) {
+          const t = (max - p[0]) / (q[0] - p[0]);
+          out.push([p[0] + t * (q[0] - p[0]), p[1] + t * (q[1] - p[1])]);
+        }
+      }
+      return out;
+    })(poly, maxXInner);
+    poly = clipY0(null, null, yInnerN);
     const zTop = entrSillH - (i + 1) * riseStep; // 0.82 / 0.68 / 0.54
-    concrete.addExtrudedPoly(ensureCCW(ring), [], hFloor - 0.02, zTop);
+    if (poly.length >= 3) concrete.addExtrudedPoly(ensureCCW(poly), [], hFloor - 0.02, zTop);
   }
 }
 
