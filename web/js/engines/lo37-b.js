@@ -246,7 +246,7 @@ export function computeLO37BSpec(userOpts = {}) {
   const pins = {
     r: Math.min(0.13, Math.max(0.09, 1.0 / mmPerM)),
     h: Math.min(0.24, Math.max(0.15, 2.2 / mmPerM)),
-    clearR: 0.28 / mmPerM,
+    clearR: 0.20 / mmPerM, // (Vilda 18.12. 17:02) univerzální pravidlo: radiální vůle ~0,2 mm vytištěno
     clearH: 0.32 / mmPerM,
     list: [
       { x: mx(xFlankOut - 0.45), y: -tFront * 0.45 },

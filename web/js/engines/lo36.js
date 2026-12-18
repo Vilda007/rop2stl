@@ -175,7 +175,7 @@ export function computeLO36Spec(userOpts = {}) {
   const pins = {
     r: Math.min(0.11, Math.max(0.08, 0.9 / mmPerM)),
     h: Math.min(0.22, Math.max(0.14, 2.0 / mmPerM)),
-    clearR: 0.25 / mmPerM, clearH: 0.30 / mmPerM,
+    clearR: 0.20 / mmPerM, clearH: 0.30 / mmPerM, // (Vilda 18.12. 17:02) univerzální pravidlo: radiální vůle ~0,2 mm vytištěno
     list: [
       { x: -halfW + tSide * 0.48, y: yRearOut + tRear * 0.48 },
       { x: +halfW - tSide * 0.48, y: yRearOut + tRear * 0.48 },
