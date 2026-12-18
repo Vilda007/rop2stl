@@ -17,6 +17,27 @@ function f_render_field($s) {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>Hlášení chyb — ŘOP2STL</title>
+
+<meta name="description" content="Veřejný přehled hlášení chyb z webu ŘOP2STL — stav oprav, objekt, typ hlášení.">
+<meta name="keywords" content="hlášení chyb, chyby 3D modelů opevnění, bug report ŘOP, stav oprav">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://klepeto.kuzelovi.cz/rop/chyby.php">
+<link rel="icon" href="/rop/favicon.ico">
+<link rel="icon" href="/rop/favicon-32x32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="/rop/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/rop/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="cs_CZ">
+<meta property="og:site_name" content="ŘOP2STL">
+<meta property="og:url" content="https://klepeto.kuzelovi.cz/rop/chyby.php">
+<meta property="og:title" content="Hlášení chyb — ŘOP2STL">
+<meta property="og:description" content="Přehled hlášení chyb (rozměry, výkresy, data) a jejich stavů oprav.">
+<meta property="og:image" content="https://klepeto.kuzelovi.cz/rop/og-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Hlášení chyb — ŘOP2STL">
+<meta name="twitter:description" content="Přehled hlášení chyb (rozměry, výkresy, data) a jejich stavů oprav.">
+<meta name="twitter:image" content="https://klepeto.kuzelovi.cz/rop/og-preview.png">
+
 <style>
 body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;margin:0;background:#0b1622;color:#e8e4d8}
 .wrap{max-width:1100px;margin:0 auto;padding:24px 16px 60px}
@@ -75,7 +96,7 @@ if (!count($rows)) {
 </div>
 <footer class="site-footer">
   <div class="wrap">
-    <p>ŘOP2STL · <a href="https://klepeto.kuzelovi.cz/rop">klepeto.kuzelovi.cz/rop</a> · data z primárních pramenů · <a href="statistiky.php">📊 Statistiky</a> · <a href="ropiky.php">📖 Registr ŘOPíků</a> · <a href="navrhy.php">📥 Navržené objekty</a> · <a href="chyby.php">🐞 Hlášení chyb</a> · <a href="https://github.com/Vilda007/rop2stl" target="_blank" rel="noopener">GitHub</a> · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener" title="Creative Commons Attribution-NonCommercial-ShareAlike 4.0">CC BY-NC-SA 4.0</a></p>
+    <p>ŘOP2STL · <a href="https://klepeto.kuzelovi.cz/rop">klepeto.kuzelovi.cz/rop</a> · data z primárních pramenů · <a href="statistiky.php">📊 Statistiky</a> · <a href="ropiky.php">📖 Registr ŘOPíků</a> · <a href="registr-to.php">🏛️ Registr TO</a> · <a href="navrhy.php">📥 Navržené objekty</a> · <a href="chyby.php">🐞 Hlášení chyb</a> · <a href="https://github.com/Vilda007/rop2stl" target="_blank" rel="noopener">GitHub</a> · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener" title="Creative Commons Attribution-NonCommercial-ShareAlike 4.0">CC BY-NC-SA 4.0</a></p>
     <p class="fine">Historický a modelářský projekt. Všechny výkresy a 3D modely jsou generovány z jednoho parametrického zdroje.</p>
   </div>
 </footer>
