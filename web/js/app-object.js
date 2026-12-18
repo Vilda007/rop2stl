@@ -24,6 +24,7 @@ import {
 import {
   isMoldScaleAllowed, MOLD_DEFAULTS, normalizeMoldOpts,
   generateCastingMold, exportMoldHalfSTL, exportPinSTL, exportPinsPlateSTL, buildMoldZip,
+  loadManifold,
 } from './mesh/mold.js?v=LATEST';
 
 const STORAGE_KEY = 'rop2stl_custom_objects_v1';
@@ -198,6 +199,15 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
 
   let baseObjData = objData;
   const engine = getEngine(objData.engine);
+
+  // (Vilda 18.12. 17:02) Přednačtení CSG modulu pro sokety čepů střech (async, neblokuje UI;
+  // selhání = tichý fallback bez soketů — střecha zůstane watertight plná).
+  let socketCsg = null;
+  try {
+    socketCsg = await loadManifold();
+  } catch (e) {
+    console.warn('manifold CSG modul nedostupný — sokety čepů střechy se negenerují.', e);
+  }
 
   // Helper: fill static header / metadata + dynamic adaptation for active variant/resistance/slope/roof!
   function applyObjectMetadata(data, spec = null) {
@@ -1417,7 +1427,9 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
   // =====================================================================
   function rebuildAll() {
     const spec = engine.computeSpec(state);
-    currentBuild = engine.buildModel(spec);
+    // (Vilda 18.12. 17:02) univerzální pravidlo přesných soketů na čepy (0,2 mm vůle):
+    // CSG wasm modul přednačtený v initObjectPage; engine bez něj fallback na plnou střechu.
+    currentBuild = engine.buildModel(spec, socketCsg);
     const { parts } = currentBuild;
 
     // 1. Rebuild 3D meshes
