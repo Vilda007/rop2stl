@@ -1,0 +1,91 @@
+<?php
+// ŘOP2STL — Registr TO (data: data/to-index.json, zdroj opevneni.cz)
+header("X-Powered-By:");
+header("Cache-Control: no-cache, must-revalidate");
+header("Pragma: no-cache");
+?>
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Registr TO (opevneni.cz) — ŘOP2STL</title>
+<meta name="description" content="Databáze objektů těžkého opevnění (TO 1935–1938) — úsek/podúsek, odolnost, stav, napojení, výkresy; odkazy na opevneni.cz a karty objektů.">
+<link rel="stylesheet" href="style.css?v=LATEST">
+<style>
+#t-tbody tr:hover td{background:#16283a}
+#t-tbody tr{transition:background .08s}
+#t-tbody tr:nth-child(even) td{background:#0e1a26}
+#t-tbody tr:hover td{background:#1a2f42}
+</style>
+<link rel="icon" href="favicon.ico">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <nav class="main-nav">
+      <a href="index.php">Katalog</a>
+      <a href="ropiky.php">Registr ŘOPíků</a>
+      <a href="registr-to.php" class="active">Registr TO</a>
+      <a href="chyby.php">Hlášení chyb</a>
+      <a href="navrhy.php">Navržené objekty</a>
+    </nav>
+    <h1>🏛️ Registr TO</h1>
+    <p style="color:var(--text-dim);margin:4px 0 0">Vyjmenováno dle <a href="https://www.opevneni.cz/" target="_blank" rel="noopener">opevneni.cz</a> — úsek/podúsek, odolnost, stav, výkresy. Klikni na „karta ▸“ či „🧱 3D ▸“ u objektů s modelem.</p>
+    <p id="r-meta" class="fine" style="color:var(--text-dim);font-size:.85rem;margin:6px 0 0"></p>
+  </div>
+</header>
+<main>
+<section class="wrap" style="margin-top:20px">
+  <div class="filter-bar">
+    
+    <select id="t-filter-zsv" aria-label="Filtrovat podle ŽSV/úseku"><option value="">Všechny ŽSV/úseky</option></select>
+    <select id="t-filter-odol" aria-label="Filtrovat podle odolnosti"><option value="">Nezávisle na odolnosti</option></select>
+    <select id="t-filter-stav" aria-label="Filtrovat podle stavu"><option value="">Nezávisle na stavu</option></select>
+    <select id="t-filter-model" aria-label="Filtrovat podle 3D modelu">
+      <option value="">S modelem i bez něj</option>
+      <option value="yes">S 3D modelem</option>
+      <option value="no">Bez 3D modelu</option>
+    </select>
+    <input type="search" id="t-filter-search" placeholder="Objekt, typ, podúsek, tvrz (např. „T-S 1a“, „Zbečník“)…">
+  </div>
+  <div class="filter-meta">
+    <span id="t-count">Načítám registr…</span>
+    <span class="fine" style="color:var(--text-dim);font-size:.8rem">Zobrazení 25 objektů na stranu.</span>
+  </div>
+  <div style="overflow-x:auto">
+  <table style="border-collapse:collapse;width:100%;font-size:.88rem" class="ropiky-table">
+    <thead><tr>
+      <th style="border-bottom:1px solid #24384e;padding:6px 9px;text-align:left;color:#d9a441">Objekt</th>
+      <th style="border-bottom:1px solid #24384e;padding:6px 9px;text-align:left;color:#d9a441">Sbor · úsek · prostor</th>
+      <th style="border-bottom:1px solid #24384e;padding:6px 9px;text-align:left;color:#d9a441">n.m.</th>
+      <th style="border-bottom:1px solid #24384e;padding:6px 9px;text-align:left;color:#d9a441">1938 → dnes</th>
+      <th style="border-bottom:1px solid #24384e;padding:6px 9px;text-align:left;color:#d9a441">Poloha</th>
+      <th style="border-bottom:1px solid #24384e;padding:6px 9px;text-align:left;color:#d9a441">Vazby</th>
+    </tr></thead>
+    <tbody id="t-tbody"></tbody>
+  </table>
+  </div>
+  <div id="t-pager" style="margin-top:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+    <button type="button" id="t-prev" style="padding:6px 14px;cursor:pointer">← Předchozí</button>
+    <span id="t-pageinfo" style="color:var(--text-dim)"></span>
+    <button type="button" id="t-next" style="padding:6px 14px;cursor:pointer">Další →</button>
+  </div>
+</section>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <p>ŘOP2STL · <a href="https://klepeto.kuzelovi.cz/rop">klepeto.kuzelovi.cz/rop</a> · data z primárních pramenů · <a href="statistiky.php">📊 Statistiky</a> · <a href="ropiky.php">📖 Registr ŘOPíků</a> · <a href="registr-to.php">🏛️ Registr TO</a> · <a href="navrhy.php">📥 Navržené objekty</a> · <a href="chyby.php">🐞 Hlášení chyb</a> · <a href="https://github.com/Vilda007/rop2stl" target="_blank" rel="noopener">GitHub</a> · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener" title="Creative Commons Attribution-NonCommercial-ShareAlike 4.0">CC BY-NC-SA 4.0</a></p>
+    <p class="fine">Historický a modelářský projekt. Všechny výkresy a 3D modely jsou generovány z jednoho parametrického zdroje.</p>
+  </div>
+</footer>
+<script type="module">
+  import { initToRegistry } from './js/to-registry.js?v=LATEST';
+  initToRegistry().catch(err => {
+    console.error('ŘOP registr init:', err);
+    const c = document.getElementById('r-count');
+    if (c) c.textContent = 'Registr se nepodařilo načíst — zkus obnovit stránku.';
+  });
+</script>
+</body>
+</html>
