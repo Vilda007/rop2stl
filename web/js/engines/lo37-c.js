@@ -174,17 +174,20 @@ export function computeLO37CSpec(userOpts = {}) {
     { x: isLeftEntr ? +0.46 : -0.38, y: -1.05, r: Math.max(0.075, 0.65 / mmPerM) },
   ];
 
-  // 3 compact alignment pins positioned near mid-Y so sockets stay strictly inside both 22 cm concrete slab & corrugated arch!
+  // 3 kompaktní čepy: (hlášení Vildy 18.12. 15:29) MUSÍ stát NA betonové zdi (ne viset ve vzduchu
+  // nad místností jako u starého #7 řešení) a zapadat do kapes ve spodku střechy, aniž by
+  // procházely plechem ven. Pozice: 2× čelní zeď + 1× týlová zeď, VŽDY pod hřebenem oblouku
+  // (jediné místo s dostatkem světlosti pod plechem; u bočních zdí plech sedí téměř na zdi)
+  // a mimo vchodový otvor — týlový čep vždy na straně OPAČNÉ ke vchodu (C1 vlevo, C2 vpravo).
   const pins = {
     r: Math.min(0.095, Math.max(0.075, 0.85 / mmPerM)),
     h: Math.min(0.12, Math.max(0.09, 1.5 / mmPerM)),
     clearR: 0.25 / mmPerM,
     clearH: 0.25 / mmPerM,
     list: [
-      // (ISSUE #7 fix) posunuty do střední plošiny oblouku (hřeben v ose střílny) — u bočních zdí je pod plechem málo místa
-      { x: -0.30, y: -0.78 },
-      { x: +0.30, y: -1.48 },
-      { x: 0.00, y: -1.68 },
+      { x: -0.50, y: -0.35 },   // čelní zeď, vlevo od střílny (světlost pod plechem ~28 cm)
+      { x: +0.62, y: -0.35 },   // čelní zeď, vpravo od střílny
+      { x: isLeftEntr ? +0.35 : -0.35, y: -2.10 },  // týlová zeď, mimo vchod (C1: +0.35, C2: -0.35)
     ],
   };
 
@@ -453,8 +456,10 @@ function addArchedTurfCap(grassMb, spec, zBase) {
  *  ne končí POD ním: plech tak fyzicky „leží" na betonu bez jediné škvíry (fazety sloupcově
  *  zarovnané → pronikání stejnoměrné) a LEČALIZUJ slicer detekuje pevné propojení sub-shellů
  *  (penetrates) → plech+tráva+zdivo = jeden propojený kit, zeroConn=0 (bez pronikání se
- *  plech+tráva oddělily jako volný cap bez čepů: FAIL interlock 367/2). */
-function addConcreteArchGables(mb, spec, ring, zWallTop, zSheetBase) {
+ *  plech+tráva oddělily jako volný cap bez čepů: FAIL interlock 367/2).
+ *  (hlášení Vildy 18.12. 15:29) Volitelné `pockets`: obdélníkové kapsy ve spodku klenby nad
+ *  čepy korpusu — čepy stojí NA betonové zdi a zapadají do kapes, nic neprochází skrz plech. */
+function addConcreteArchGables(mb, spec, ring, zWallTop, zSheetBase, pockets = null) {
   const { archRise, corAmp, corWaves } = spec.dimsM;
   const { yFrontOut, yRearIn, yRearBodyOut } = spec.coords;
   // Normalizační rozpětí MUSÍ sedět na addCorrugatedArchRoof (y0 = yRearBodyOut - 0.04, oh = 0.08)!
@@ -463,11 +468,20 @@ function addConcreteArchGables(mb, spec, ring, zWallTop, zSheetBase) {
     const uAbs = (x - sheetXL0) / (sheetXR0 - sheetXL0);
     return zSheetBase + archRise * corrugatedArchCrownProfile(uAbs) + corAmp * corrugatedWaveAll(uAbs, corWaves);
   };
+  const zBotAt = (x, y) => {
+    if (pockets) {
+      for (const pk of pockets) {
+        if (x >= pk.x0 && x <= pk.x1 && y >= pk.y0 && y <= pk.y1) return pk.z;
+      }
+    }
+    return zWallTop - 0.012;
+  };
   for (const [y0, y1] of [[yRearBodyOut + 0.015, yRearIn - 0.01], [yRearIn + 0.01, yFrontOut - 0.015]]) {
     emitArchBandX(mb, spec, zSheetBase, {
-      y0, y1, ny: 8, oh: -0.015, colSpan: [sheetXL0, sheetXR0],
-      zBot: () => zWallTop - 0.012,
-      thick: (_t, _u, x) => zSheetBotAt(x) + 0.004 - (zWallTop - 0.012),
+      // ny 14: jemnější řádky = hladké hrany kapes nad čepy (a jemnější lícní plocha zkosení)
+      y0, y1, ny: 14, oh: -0.015, colSpan: [sheetXL0, sheetXR0],
+      zBot: (_t, _u, x, y) => zBotAt(x, y),
+      thick: (_t, _u, x, y) => zSheetBotAt(x) + 0.004 - zBotAt(x, y),
     });
   }
 }
@@ -683,19 +697,26 @@ export function buildLO37CModel(spec) {
       addSteppedEmbrasureInsert(korpM, cXY, dirU, normalIn, embrasure.z, tFront, steps, embrasure.concreteOuterW - 0.01, embrasure.concreteOuterH - 0.01, false);
     }
 
-    // Open pass-through rear passage into open-top stairwell (flush with chamber floor, NO armored door!)
-    const dOut = findSegmentContaining(outer, doorCenterX, spec.coords.yRearBodyOut, 0.06);
-    const dIn  = findSegmentContaining(holeRoom, doorCenterX, spec.coords.yRearIn, 0.06);
-    if (dOut && dIn) {
-      const opOut = { u0: dOut.u - (doorOuterW / 2) / dOut.len, u1: dOut.u + (doorOuterW / 2) / dOut.len, z0: doorOuterSillZ, z1: hKorpus + 0.02 };
-      const opIn  = { u0: dIn.u - (doorOuterW / 2) / dIn.len, u1: dIn.u + (doorOuterW / 2) / dIn.len, z0: doorOuterSillZ, z1: hKorpus - 0.01 };
-      pushOp(outerOps, dOut, opOut);
-      pushOp(roomOps,  dIn,  opIn);
+    // Rear pass-through into the open-top stairwell (flush with chamber floor, NO armored door!).
+    // Parametrizovaný builder: display korpus (roofPins) dostává otvor otevřený PŘESNĚ do plochy
+    // horní hrany zdi + tunel BEZ horní stěny (horní hrany bočních stěn se sváří s koridorem
+    // výřezu v merged kapu; hlášení Vildy 18.12. 15:29 „překlad ŽÁDNÝ"); LEČO/LEGO shell i lego
+    // korpus potřebují původní ZAZDĚNÝ tunel (vrchní páska se sváří s jejich horní kapou).
+    const buildRearPassage = (target, z1Out, z1In, topless) => {
+      const dOut = findSegmentContaining(outer, doorCenterX, spec.coords.yRearBodyOut, 0.06);
+      const dIn  = findSegmentContaining(holeRoom, doorCenterX, spec.coords.yRearIn, 0.06);
+      if (!dOut || !dIn) return null;
+      const opOut = { u0: dOut.u - (doorOuterW / 2) / dOut.len, u1: dOut.u + (doorOuterW / 2) / dOut.len, z0: doorOuterSillZ, z1: z1Out };
+      const opIn  = { u0: dIn.u - (doorOuterW / 2) / dIn.len, u1: dIn.u + (doorOuterW / 2) / dIn.len, z0: doorOuterSillZ, z1: z1In };
       const rOut = openingRingOnSegment(dOut.a, dOut.b, opOut.u0, opOut.u1, opOut.z0, opOut.z1);
       const rInRaw = openingRingOnSegment(dIn.a, dIn.b, opIn.u0, opIn.u1, opIn.z0, opIn.z1);
       const rIn = [rInRaw[1], rInRaw[0], rInRaw[3], rInRaw[2]];
-      korpC.addSteppedTunnel([rOut, rIn], false);
-    }
+      for (const c of (topless ? [0, 1, 3] : [0, 1, 2, 3])) {
+        const c2 = (c + 1) % 4;
+        target.addQuadPts(rOut[c], rOut[c2], rIn[c2], rIn[c]);
+      }
+      return { dOut, opOut, dIn, opIn };
+    };
 
     addGenericBottomStamp(korpC, outer, `LO vz. 37 — ${spec.subVariant}`, mmPerM, {
       centerX: 0.05, centerY: -1.25, maxWidthM: 1.95, maxHeightM: 0.90,
@@ -706,10 +727,15 @@ export function buildLO37CModel(spec) {
       const sC = new MeshBuilder(1e-5);
       for (const v of korpC.verts) sC.verts.push([v[0], v[1], v[2]]);
       for (const f of korpC.faces) sC.faces.push([f[0], f[1], f[2]]);
+      // LEČO shell: původní ZAZDĚNÝ tunel vchodu (sváří se s kapou zSBase) + vlastní ops
+      // (dědí EMBRASURE ops z outerOps/roomOps + dostává vlastní ops vchodu)
+      const outerOpsSC = new Map(outerOps), roomOpsSC = new Map(roomOps);
+      const scPass = buildRearPassage(sC, hKorpus + 0.02, hKorpus - 0.01, false);
+      if (scPass) { pushOp(outerOpsSC, scPass.dOut, scPass.opOut); pushOp(roomOpsSC, scPass.dIn, scPass.opIn); }
       const zSBase = hKorpus + (spec.opts.lego ? effRoofThick - 0.01 : 0.03);
       addLegoFloorTop(sC, ensureCCW(spec.roomPolyCCW), [], hFloor, false, spec.mmPerM);
-      for (let i = 0; i < outer.length; i++) sC.addVerticalWallWithOpenings(outer[i], outer[(i + 1) % outer.length], 0, zSBase, outerOps.get(i));
-      for (let i = 0; i < holeRoom.length; i++) sC.addVerticalWallWithOpenings(holeRoom[i], holeRoom[(i + 1) % holeRoom.length], hFloor, hKorpus, roomOps.get(i));
+      for (let i = 0; i < outer.length; i++) sC.addVerticalWallWithOpenings(outer[i], outer[(i + 1) % outer.length], 0, zSBase, outerOpsSC.get(i));
+      for (let i = 0; i < holeRoom.length; i++) sC.addVerticalWallWithOpenings(holeRoom[i], holeRoom[(i + 1) % holeRoom.length], hFloor, hKorpus, roomOpsSC.get(i));
       sC.addHorizontalCap(ensureCCW(spec.roomPolyCCW), [], hKorpus, false);
       sC.addHorizontalCap(outer, [], zSBase, true);
       addConcreteArchGables(sC, spec, outer, zSBase - 0.032, zSBase - 0.01);
@@ -720,8 +746,37 @@ export function buildLO37CModel(spec) {
       addCorrugatedArchRoof(sM, spec, zSBase - 0.01);
       sliceShellMb = mergeAll([sC, sM]);
     }
+    // Vchod do KORPUSU: display (roofPins) = topless tunel otevřený do horní hrany zdi
+    // (svář s koridorem merged kapu); LEGO korpus = původní zazděný tunel (kap bez koridoru).
+    const kPass = spec.opts.lego
+      ? buildRearPassage(korpC, hKorpus + 0.02, hKorpus - 0.01, false)
+      : buildRearPassage(korpC, hKorpus, hKorpus, true);
+    if (kPass) { pushOp(outerOps, kPass.dOut, kPass.opOut); pushOp(roomOps, kPass.dIn, kPass.opIn); }
     addLegoFloorTop(korpC, ensureCCW(spec.roomPolyCCW), [], hFloor, spec.opts.lego, spec.mmPerM);
-    const rimLegoPts = addKorpusTopRimWithJoints(korpC, outer, [holeRoom], hKorpus, effRoofThick, spec);
+    // (hlášení Vildy 18.12. 15:29) Nad vchodem NESMÍ zůstat betonový pásek — otvor je otevřený
+    // do celé výšky zdi (hláška #6/8, „překlad ŽÁDNÝ“). Horní kap korpusu proto NENÍ prstenec
+    // s dírou nad místností, ale JEDNA množina: místnost + koridor vchodu jsou sloučeny
+    // do obrysu (okraje koridoru PŘESNĚ na hranách vchodového otvoru → svař s horní hranou
+    // jambů tunelu). LEGO cesta zůstává na původním prstenci (LEČO kit, beze změn).
+    let capOuterCCW = outer, capHolesCW = [holeRoom];
+    if (!spec.opts.lego) {
+      const cX0 = doorCenterX - doorOuterW / 2, cX1 = doorCenterX + doorOuterW / 2;
+      const yOut = spec.coords.yRearBodyOut, yIn = spec.coords.yRearIn;
+      capOuterCCW = [];
+      for (let i = 0; i < outer.length; i++) {
+        const a = outer[i], b = outer[(i + 1) % outer.length];
+        capOuterCCW.push(a);
+        if (Math.abs(a[1] - yOut) < 1e-6 && Math.abs(b[1] - yOut) < 1e-6 && b[0] > a[0]) {
+          capOuterCCW.push([cX0, yOut], [cX0, yIn]);
+          const rc = [...spec.roomPolyCCW].reverse(); // CW pořadí = materiál vlevo
+          const startIdx = rc.findIndex((p) => Math.abs(p[0] + spec.coords.halfWInt) < 1e-6 && Math.abs(p[1] - yIn) < 1e-6);
+          for (let k = 0; k <= rc.length; k++) capOuterCCW.push(rc[(startIdx + k) % rc.length]);
+          capOuterCCW.push([cX1, yIn], [cX1, yOut]);
+        }
+      }
+      capHolesCW = [];
+    }
+    const rimLegoPts = addKorpusTopRimWithJoints(korpC, capOuterCCW, capHolesCW, hKorpus, effRoofThick, spec);
     for (let i = 0; i < outer.length; i++) korpC.addVerticalWallWithOpenings(outer[i], outer[(i + 1) % outer.length], 0, hKorpus, outerOps.get(i));
     for (let i = 0; i < holeRoom.length; i++) korpC.addVerticalWallWithOpenings(holeRoom[i], holeRoom[(i + 1) % holeRoom.length], hFloor, hKorpus, roomOps.get(i));
     addEntranceStairwell(korpC, spec, hKorpus);
@@ -772,14 +827,29 @@ export function buildLO37CModel(spec) {
     };
 
     if (isCorrugated) {
-      // Base seat ring (flange housing female pin/LEGO sockets) + concrete arch gable seal + corrugated iron arch!
-      const seatH = rimLegoPts.length > 0 ? effRoofThick : 0.04;
-      const zSeatTop = hKorpus + seatH;
-      for (let i = 0; i < outer.length; i++) roofC.addVerticalWall(outer[i], outer[(i + 1) % outer.length], hKorpus, zSeatTop);
-      roofC.addHorizontalCap(outer, [], zSeatTop, true);
-      addRoofBottomWithPins(roofC);
-      addConcreteArchGables(roofC, spec, outer, zSeatTop - 0.032, zSeatTop - 0.01);
-      addCorrugatedArchRoof(roofM, spec, zSeatTop - 0.01);
+      if (rimLegoPts.length > 0) {
+        // LEGO: mezikruží + soketová kapa + klenba + plech (beze změn — čepy/LEGO jointy dle addRoofBottomWithJoints)
+        const zSeatTop = hKorpus + effRoofThick;
+        for (let i = 0; i < outer.length; i++) roofC.addVerticalWall(outer[i], outer[(i + 1) % outer.length], hKorpus, zSeatTop);
+        roofC.addHorizontalCap(outer, [], zSeatTop, true);
+        addRoofBottomWithPins(roofC);
+        addConcreteArchGables(roofC, spec, outer, zSeatTop - 0.032, zSeatTop - 0.01);
+        addCorrugatedArchRoof(roofM, spec, zSeatTop - 0.01);
+      } else {
+        // (hlášení Vildy 18.12. 15:29) roofPins: střecha = klenba + plech PŘÍMO na rovině zdiva.
+        // Žádné mezikruží ani tuby — spodek klenby nese obdélníkové KAPSY nad čepy korpusu,
+        // čepy (stojící na betonové zdi) do nich po nasazení plně zapadnou (strop kapsy je
+        // vždy nad temenem čepu, hluboko pod plechem — nic neprochází skrz střechu ven).
+        const zPocket = hKorpus + spec.pins.h + spec.pins.clearH - 0.002;
+        const pinPockets = spec.pins.list.map((p) => {
+          const halfW = spec.pins.r + spec.pins.clearR + 0.10;
+          // přední zeď: 0.21 pro pokrytí řádků pásu; týlová: 0.15, ať kapsa nezasáhne kraje pásu
+          const halfD = p.y > -1.5 ? 0.21 : 0.15;
+          return { x0: p.x - halfW, x1: p.x + halfW, y0: p.y - halfD, y1: p.y + halfD, z: zPocket };
+        });
+        addConcreteArchGables(roofC, spec, outer, hKorpus + 0.012, hKorpus, pinPockets);
+        addCorrugatedArchRoof(roofM, spec, hKorpus);
+      }
     } else {
       const zFillet = hTotal - rRoof;
       for (let i = 0; i < outer.length; i++) roofC.addVerticalWall(outer[i], outer[(i + 1) % outer.length], hKorpus, zFillet);
@@ -792,7 +862,7 @@ export function buildLO37CModel(spec) {
     if (details.grassMound) {
       roofGrass = new MeshBuilder(1e-5);
       if (isCorrugated) {
-        addArchedTurfCap(roofGrass, spec, hKorpus + (rimLegoPts.length > 0 ? effRoofThick - 0.01 : 0.03));
+        addArchedTurfCap(roofGrass, spec, hKorpus + (rimLegoPts.length > 0 ? effRoofThick - 0.01 : 0));
       } else {
         addRoofGrassCap(roofGrass, spec.rawBodyOuter, spec.bodyCornerRadii, hTotal, rRoof, 0.04, 0.14, 4, pCuts, roofLegoOpts);
       }
