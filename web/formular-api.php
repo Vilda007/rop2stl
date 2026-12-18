@@ -63,6 +63,13 @@ function fa_text($name, $minLen, $maxLen, $lettersMin) {
   return $t;
 }
 
+function fa_row_esc($v) {
+  $v = (string)$v;
+  $v = str_replace(array("\r\n", "\n", "\r"), ' | ', $v);
+  $v = str_replace(chr(31), ';', $v);
+  return $v;
+}
+
 function fa_line_append($path, $line) {
   $fp = @fopen($path, 'a');
   if (!$fp) return false;
@@ -234,11 +241,11 @@ if ($action === 'chyba') {
     strval($n),
     date('Y-m-d H:i') . ' (' . date('T') . ')',
     $ipHash,
-    $cid,
-    $typ,
-    $co,
-    $jak,
-    $kontakt,
+    fa_row_esc($cid),
+    fa_row_esc($typ),
+    fa_row_esc($co),
+    fa_row_esc($jak),
+    fa_row_esc($kontakt),
     'čeká'
   ));
   if (!fa_line_append($file, $row)) { fa_out('err', 'server: zápis se nepovedl', 0); }
@@ -308,13 +315,13 @@ $row = implode(chr(31), array(
   strval($n),
   date('Y-m-d H:i') . ' (' . date('T') . ')',
   $ipHash,
-  $fTitle,
-  $fSub,
-  $fDesc,
-  $fRegion,
-  $fCat,
-  $fDims,
-  $fLinks,
+  fa_row_esc($fTitle),
+  fa_row_esc($fSub),
+  fa_row_esc($fDesc),
+  fa_row_esc($fRegion),
+  fa_row_esc($fCat),
+  fa_row_esc($fDims),
+  fa_row_esc($fLinks),
   'čeká'
 ));
 if (!fa_line_append($file, $row)) { fa_out('err', 'server: zápis se nepovedl', 0); }
