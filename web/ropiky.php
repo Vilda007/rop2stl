@@ -12,6 +12,12 @@ header("Pragma: no-cache");
 <title>Registr ŘOPíků — ŘOP2STL</title>
 <meta name="description" content="Databáze ŘOPíků (lehké objekty vz. 37, 1935–1938) — sled, úsek, odolnost, stav 1938 i dnes; odkazy na ropiky.net a typové 3D modely.">
 <link rel="stylesheet" href="style.css?v=LATEST">
+<style>
+#r-tbody tr:hover td{background:#16283a}
+#r-tbody tr{transition:background .08s}
+#r-tbody tr:nth-child(even) td{background:#0e1a26}
+#r-tbody tr:hover td{background:#1a2f42}
+</style>
 <link rel="icon" href="favicon.ico">
 </head>
 <body>
