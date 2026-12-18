@@ -10,14 +10,14 @@ function modelFor(r) {
   const od = r[2] || '';
   const hasProv = (od === 'N' || od === 'Z');
   const m = typ.match(/^A-(120|140|160|180|200|220)$/);
-  if (m) return { id: 'a-' + m[1], prov: hasProv ? od : '' };
-  if (fam === 'A') return { id: 'a-180', prov: hasProv ? od : '' };
-  if (fam === 'B' || typ.slice(0, 2) === 'B2' || typ.slice(0, 2) === 'B1' || typ.charAt(0) === 'B') return { id: 'lo37-b', prov: hasProv ? od : '' };
-  if (fam === 'C' || typ.charAt(0) === 'C') return { id: 'lo37-c', prov: hasProv ? od : '' };
-  if (fam === 'D' || typ.charAt(0) === 'D') return { id: 'lo37-d', prov: hasProv ? od : '' };
-  if (fam === 'E' || typ.charAt(0) === 'E') return { id: 'lo37-e', prov: hasProv ? od : '' };
+  if (m) return { id: 'a-' + m[1], prov: hasProv ? od : '' };           // přesné rozměry → vlastní karty
+  if (fam === 'A' && /^A(-\d+)?$/.test(typ)) return { id: 'a-180', prov: hasProv ? od : '' };   // generické A
+  if (fam === 'B' && /^(B|B[12]-?(80|90|100))$/.test(typ)) return { id: 'lo37-b', prov: hasProv ? od : '' };
+  if (fam === 'C' && /^(C|C1|C2)$/.test(typ)) return { id: 'lo37-c', prov: hasProv ? od : '' };
+  if (fam === 'D' && /^(D1|D2)$/.test(typ)) return { id: 'lo37-d', prov: hasProv ? od : '' };
+  if (fam === 'E' && /^(E|E1)$/.test(typ)) return { id: 'lo37-e', prov: hasProv ? od : '' };
   if (fam === 'vz. 36') return { id: 'lo-vz-36', prov: hasProv ? od : '' };
-  return { id: 'lo37-atypy', prov: '' };
+  return { id: 'lo37-atypy', prov: '' };   // nekotované rozměry, rozsahy (110-135/150/…), (A-), vel.st, Z1/Z2… → atypy
 }
 
 function fmtRow(r, modelMap, modelFallback, typeFam) {
