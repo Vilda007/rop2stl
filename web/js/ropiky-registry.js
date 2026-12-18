@@ -47,7 +47,18 @@ function fmtRow(r, modelMap, modelFallback, typeFam) {
     a2.textContent = 'model ▸ ' + typ + (mdl.prov ? ' ' + mdl.prov : '');
     td5.appendChild(a2);
   }
-  for (const td of [td1, td2, td3, td4, td5]) tr.appendChild(td);
+  const td6 = document.createElement('td');
+  if (r[11]) {
+    const parts = r[11].split(',');
+    const a3 = document.createElement('a');
+    a3.rel = 'noopener'; a3.target = '_blank';
+    a3.href = 'https://mapy.com/cs/turisticka?source=coor&id=' + encodeURIComponent(parts[0] + ',' + parts[1]) + '&ds=2&x=' + encodeURIComponent(parts[1]) + '&y=' + encodeURIComponent(parts[0]) + '&z=17';
+    a3.textContent = '📍 ' + parts[0].slice(0, 8) + ', ' + parts[1].slice(0, 8);
+    td6.appendChild(a3);
+  } else {
+    td6.textContent = '—';
+  }
+  for (const td of [td1, td2, td3, td4, td5, td6]) tr.appendChild(td);
   return tr;
 }
 
