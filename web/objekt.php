@@ -529,7 +529,7 @@ openscad -o a180-h0.stl -D 'scale_denom=87' -D 'provedeni="N"' -D 'part="korpus"
         <strong>(1) co je špatně</strong> — kde přesně v objektu (místnost, střílna, zbrojník, úroveň), v jaké variantě/měřítku a co přesně nesedí (rozměr, tvar, počet, chybný odkaz);
         <strong>(2) jak by to mělo být správně</strong> — správné rozměry/poměry/tvar, ideálně s odkazem na pramen (kniha, web, fotografie). Čím přesnější popis, tím rychlejší oprava.
       </p>
-      <form id="hlaseni-form" style="margin-top:12px" novalidate data-obj-text="<?php echo htmlspecialchars((string)(($objData['title'] ?? '')), ENT_QUOTES); ?>" data-obj-id="<?php echo htmlspecialchars($objId, ENT_QUOTES); ?>">
+      <form id="hlaseni-form" style="margin-top:12px" novalidate data-obj-id="<?php echo htmlspecialchars($objId, ENT_QUOTES); ?>">
         <input type="hidden" name="cid" value="<?php echo htmlspecialchars($objId, ENT_QUOTES); ?>">
         <input type="hidden" name="token" value="<?php echo htmlspecialchars($faTok, ENT_QUOTES); ?>">
         <input type="hidden" name="ts0" value="<?php echo time(); ?>">
