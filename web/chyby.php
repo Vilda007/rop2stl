@@ -73,7 +73,7 @@ if (is_file($file)) {
 if (!count($rows)) {
   echo '<p>Zatím nejsou žádná hlášení. Našli jste chybu? Použijte formulář „Nahlásit chybu“ na kartě objektu s 3D modelem.</p>';
 } else {
-  echo '<table><thead><tr><th>#</th><th>Objekt</th><th>Oblast</th><th>Co je špatně</th><th>Jak to má být správně</th><th>Kontakt</th><th>Stav</th><th>Datum</th></tr></thead><tbody>';
+  echo '<table><thead><tr><th>#</th><th>Objekt</th><th>Oblast</th><th>Co je špatně</th><th>Jak to má být správně</th><th>Kontakt (e-mail)?</th><th>Stav</th><th>Datum</th></tr></thead><tbody>';
   $rows = array_reverse($rows);
   $n = 1;
   foreach ($rows as $p) {
@@ -84,7 +84,7 @@ if (!count($rows)) {
        . '<td>' . f_esc($p[4]) . '</td>'
        . '<td>' . f_render_field($p[5]) . '</td>'
        . '<td>' . f_render_field($p[6]) . '</td>'
-       . '<td>' . ($p[7] !== '' ? f_esc($p[7]) : '<small>—</small>') . '</td>'
+       . '<td>' . ($p[7] !== '' ? '<span class="b-done">Ano</span>' : '<span class="b-wait">Ne</span>') . '</td>'
        . '<td><span class="' . $stavCls . '">' . f_esc($stav) . '</span></td>'
        . '<td><small>' . f_esc($p[1]) . '</small></td></tr>';
     $n++;
