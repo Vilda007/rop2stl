@@ -66,7 +66,9 @@ async function initHlaseni() {
           s.textContent = '✅ Děkujeme! Hlášení má číslo #' + data.n + ' — zpracujeme ho, stav i oprava se objeví na stránce „Hlášení chyb“.';
           st.appendChild(s);
         }
+        try { window.alert('Hlášení odesláno ✅\n\nVaše hlášení má číslo #' + data.n + '.\nDěkujeme — stav opravy uvidíte na stránce „Hlášení chyb“.'); } catch (e) {}
         form.reset();
+        prefillDone = false;        // další hlášení se zpředvyplní znovu
       } else if (st) {
         st.innerHTML = '';
         const s = document.createElement('span');
