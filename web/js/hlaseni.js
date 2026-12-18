@@ -3,6 +3,42 @@ async function initHlaseni() {
   const form = document.getElementById('hlaseni-form');
   if (!form) return;
   const st = document.getElementById('hlaseni-status');
+
+  // Předvyplnění „co“ údaji objektu a zvolených parametrů (při prvním fokusnutí textarea)
+  const coTa = form.querySelector('textarea[name=co]');
+  let prefillDone = false;
+  if (coTa) {
+    coTa.addEventListener('focus', () => {
+      if (prefillDone || coTa.value.trim()) return;
+      prefillDone = true;
+      const title = ((document.getElementById('obj-title') || {}).textContent || '').trim();
+      const subtitle = ((document.getElementById('obj-subtitle') || {}).textContent || '').trim();
+      const qp = new URLSearchParams(location.search);
+      const skip = new Set(['id', 'diag', 'token', 'ts0']);
+      const bits = [];
+      for (const [k, raw] of qp) {
+        const v = String(raw);
+        if (skip.has(k) || !v) continue;
+        if (k === 'scale') { bits.push('měřítko 1:' + v); continue; }
+        if (k === 'prov') { bits.push('provedení ' + v); continue; }
+        if (k === 'mode') { bits.push('zobrazení ' + (v === 'exterior' ? 'exterior (bez vnitřku)' : v)); continue; }
+        if (k === 'slope') { bits.push(v === 'll' ? 'lomený levý (ll)' : 'lomený pravý (lp)'); continue; }
+        if (k === 'base') bits.push('základ: stepped');
+        else if (k === 'forma' || k === 'leco' || k === 'lego' || k === 'mold') bits.push((k === 'mold' ? ' forma (odlévací)' : 'LEČO podložka') + ': zapnuto');
+        else if (k === 'viewroof') bits.push(v === 'open' ? 'střecha otevřená' : (v === 'hidden' ? 'střecha skrytá' : ''));
+        else if (k === 'koty') bits.push('kóty');
+        else if (k === 'pancir') bits.push('pancíř: zobrazený');
+        else bits.push(k + '=' + v);            // obecné switchery enginů (typ/side/side2/grade…)
+      }
+      const ctx = (title ? (subtitle ? title + ' — ' + subtitle : title) : (form.dataset.objText || ''));
+      coTa.value = 'Objekt: ' + (ctx || '—') + ' · parametry: ' + (bits.filter(Boolean).join(', ') || 'výchozí') + '\n\nChyba: ';
+      if (typeof coTa.setSelectionRange === 'function') {
+        const pos = coTa.value.length;
+        try { coTa.setSelectionRange(pos, pos); } catch (e) {}
+      }
+    });
+  }
+
   form.addEventListener('submit', async (ev) => {
     ev.preventDefault();
     const btn = form.querySelector('button[type=submit]');
