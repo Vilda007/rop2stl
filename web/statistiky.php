@@ -114,6 +114,27 @@ if (count($keysV) && (int)$views[$keysV[0]] > 0) $maxView = (int)$views[$keysV[0
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Statistiky — zobrazení karet a stažení STL | ŘOP2STL</title>
+
+<meta name="description" content="Veřejné statistiky stažení STL/SVG modelů a návštěvnosti karet databáze ŘOP2STL.">
+<meta name="keywords" content="statistiky stažení, STL stahování, statistiky 3D modelů opevnění, návštěvnost, ŘOP2STL">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://klepeto.kuzelovi.cz/rop/statistiky.php">
+<link rel="icon" href="/rop/favicon.ico">
+<link rel="icon" href="/rop/favicon-32x32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="/rop/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/rop/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="cs_CZ">
+<meta property="og:site_name" content="ŘOP2STL">
+<meta property="og:url" content="https://klepeto.kuzelovi.cz/rop/statistiky.php">
+<meta property="og:title" content="Statistiky — ŘOP2STL">
+<meta property="og:description" content="Počítadla stažení a zobrazení 3D modelů objektů ČS opevnění.">
+<meta property="og:image" content="https://klepeto.kuzelovi.cz/rop/og-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Statistiky — ŘOP2STL">
+<meta name="twitter:description" content="Počítadla stažení a zobrazení 3D modelů objektů ČS opevnění.">
+<meta name="twitter:image" content="https://klepeto.kuzelovi.cz/rop/og-preview.png">
+
 <meta name="description" content="Statistika návštěvnosti karet objektů a stažení STL modelů (varianty, konfigurace) — katalog 3D modelů meziválečného ČS opevnění.">
 <meta name="robots" content="noindex, follow">
 <link rel="stylesheet" href="style.css">
@@ -232,7 +253,7 @@ if (count($keysV) && (int)$views[$keysV[0]] > 0) $maxView = (int)$views[$keysV[0
 
 <footer class="site-footer">
   <div class="wrap">
-    <p>ŘOP2STL · <a href="https://klepeto.kuzelovi.cz/rop">klepeto.kuzelovi.cz/rop</a> · data z primárních pramenů · <a href="statistiky.php">📊 Statistiky</a> · <a href="ropiky.php">📖 Registr ŘOPíků</a> · <a href="navrhy.php">📥 Navržené objekty</a> · <a href="chyby.php">🐞 Hlášení chyb</a> · <a href="https://github.com/Vilda007/rop2stl" target="_blank" rel="noopener">GitHub</a> · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener" title="Creative Commons Attribution-NonCommercial-ShareAlike 4.0">CC BY-NC-SA 4.0</a></p>
+    <p>ŘOP2STL · <a href="https://klepeto.kuzelovi.cz/rop">klepeto.kuzelovi.cz/rop</a> · data z primárních pramenů · <a href="statistiky.php">📊 Statistiky</a> · <a href="ropiky.php">📖 Registr ŘOPíků</a> · <a href="registr-to.php">🏛️ Registr TO</a> · <a href="navrhy.php">📥 Navržené objekty</a> · <a href="chyby.php">🐞 Hlášení chyb</a> · <a href="https://github.com/Vilda007/rop2stl" target="_blank" rel="noopener">GitHub</a> · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener" title="Creative Commons Attribution-NonCommercial-ShareAlike 4.0">CC BY-NC-SA 4.0</a></p>
     <p class="fine">Historický a modelářský projekt. Všechny výkresy a 3D modely jsou generovány z jednoho parametrického zdroje.</p>
   </div>
 </footer>
