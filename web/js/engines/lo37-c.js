@@ -181,9 +181,10 @@ export function computeLO37CSpec(userOpts = {}) {
     clearR: 0.25 / mmPerM,
     clearH: 0.25 / mmPerM,
     list: [
-      { x: +halfWBody - tSide * 0.5, y: -0.78 },
-      { x: -halfWBody + tSide * 0.5, y: -1.48 },
-      { x: +halfWBody - tSide * 0.5, y: -1.68 },
+      // (ISSUE #7 fix) posunuty do střední plošiny oblouku (hřeben v ose střílny) — u bočních zdí je pod plechem málo místa
+      { x: -0.30, y: -0.78 },
+      { x: +0.30, y: -1.48 },
+      { x: 0.00, y: -1.68 },
     ],
   };
 
@@ -216,7 +217,7 @@ export function computeLO37CSpec(userOpts = {}) {
       tFront, tSide, tRear, tBevel,
       hFloor, hInt, hRoof, hKorpus, hTotal, rRoof,
       archRise, corWaves, corAmp, corThick,
-      doorOuterW: doorW, doorOuterH: doorH, doorOuterSillZ: doorSillZ,
+      doorOuterW: doorW, doorOuterH: doorH, doorOuterSillZ: doorSillZ, doorPassTopZ: doorSillZ + doorH - 0.21,
       entrSillH,
     },
     dimsMm: {
@@ -325,106 +326,119 @@ function buildArchSamples(baseSteps, extraPts = [0.26, 0.74]) {
   return out;
 }
 
-function addCorrugatedArchRoof(metalMb, spec, zBase) {
-  const { archRise, corWaves, corAmp, corThick } = spec.dimsM;
+/**
+ * Generic swept arch band across the body width (ISSUE #7 fix 17./18.12.2026):
+ *  - arch rises side-to-side (crest plateau line runs in the střílny axis = along Y)
+ *  - full corrugation over the whole sheet (`celá plocha střechy je z vlnitého plechu`)
+ *  - watertight band built from per-Y cross-sections with M profile points
+ */
+function corrugatedWaveAll(u, corWaves) {
+  return 0.5 - 0.5 * Math.cos(2 * Math.PI * corWaves * u);
+}
+
+function emitArchBandX(mb, spec, zBase, opt) {
   const { yFrontOut, yRearBodyOut } = spec.coords;
-  const ohSide = 0.08;
+  const y0 = (opt.y0 != null) ? opt.y0 : spec.coords.yRearBodyOut - 0.04;
+  const y1 = (opt.y1 != null) ? opt.y1 : spec.coords.yFrontOut + 0.08;
+  const { archRise, corAmp, corWaves } = spec.dimsM;
+  const ny = opt.ny || 26;
+  const samples = buildArchSamples(Math.max(8, corWaves * 8));
+  const M = samples.length;
+  const oh = (opt.oh != null) ? opt.oh : 0.08;
+  const rows = [];
+  for (let i = 0; i <= ny; i++) {
+    const t = i / ny;
+    const y = y0 + t * (y1 - y0);
+    const [xLn, xRn] = bodyXSpanAtY(spec, y, oh);
+    const bot = [], top = [];
+    for (const u of samples) {
+      const x = xLn + u * (xRn - xLn);
+      const zb = opt.zBot(t, u, x, y);
+      bot.push([x, y, zb]);
+      top.push([x, y, zb + opt.thick(t, u, x, y)]);
+    }
+    rows.push({ y, bot, top });
+  }
+  for (let i = 0; i < ny; i++) {
+    const A = rows[i], B = rows[i + 1];
+    for (let k = 0; k < M - 1; k++) {
+      mb.addQuadPts(A.bot[k], B.bot[k], B.bot[k + 1], A.bot[k + 1]);      // bottom (-Z)
+      mb.addQuadPts(A.top[k + 1], B.top[k + 1], B.top[k], A.top[k]);      // top (+Z)
+    }
+    mb.addQuadPts(A.top[0], B.top[0], B.bot[0], A.bot[0]);                // left (-X/bevel)
+    mb.addQuadPts(A.bot[M - 1], B.bot[M - 1], B.top[M - 1], A.top[M - 1]); // right (+X)
+  }
+  // rear cap (facing -Y): ring fill (bot L→R, top R→L)
+  for (let k = 0; k < M - 1; k++) mb.addQuadPts(rows[0].bot[k], rows[0].bot[k + 1], rows[0].top[k + 1], rows[0].top[k]);
+  // front cap (facing +Y): reversed ring
+  for (let k = 0; k < M - 1; k++) mb.addQuadPts(rows[ny].top[k], rows[ny].top[k + 1], rows[ny].bot[k + 1], rows[ny].bot[k]);
+}
+
+/** Obloukový vlnitý plech — hřeben oblouku v ose střílny (podél Y), plošina nahoře, celá plocha vlnitá. */
+function addCorrugatedArchRoof(metalMb, spec, zBase) {
+  const { archRise, corAmp, corThick, corWaves } = spec.dimsM;
+  const { yFrontOut, yRearBodyOut } = spec.coords;
   const y0 = yRearBodyOut - 0.04;
   const y1 = yFrontOut + 0.08;
-  const ySpan = y1 - y0;
-  const samples = buildArchSamples(corWaves * 8);
-  const slices = [];
-
-  for (const s of samples) {
-    const y = y0 + s * ySpan;
-    const zArch = zBase + archRise * corrugatedArchCrownProfile(s);
-    const wave = corAmp * corrugatedWaveFactor(s) * (0.5 - 0.5 * Math.cos(2 * Math.PI * corWaves * s));
-    const zBot = zArch + wave;
-    const zTop = zBot + corThick;
-    const [xL, xR] = bodyXSpanAtY(spec, y, ohSide);
-    slices.push([
-      [xL, y, zBot],
-      [xR, y, zBot],
-      [xR, y, zTop],
-      [xL, y, zTop],
-    ]);
-  }
-  emitStripTube(metalMb, slices);
+  emitArchBandX(metalMb, spec, zBase, {
+    y0, y1, oh: 0.08,
+    thick: () => corThick,
+    zBot: (_t, u) => zBase + archRise * corrugatedArchCrownProfile(u) + corAmp * corrugatedWaveAll(u, corWaves),
+  });
 }
 
 /**
- * Watertight concrete arch gable seal sitting directly beneath the curved corrugated iron sheet,
- * sealing the side & bevel walls cleanly up to the corrugated arch underside with ZERO air gap!
- */
-function addConcreteArchGable(concreteMb, spec, zBase) {
-  const { archRise } = spec.dimsM;
-  const { yFrontOut, yRearBodyOut } = spec.coords;
-  const y0 = yRearBodyOut + 0.01;
-  const y1 = yFrontOut - 0.01;
-  const ySpan = y1 - y0;
-  const ySpanRoof = (yFrontOut + 0.08) - (yRearBodyOut - 0.04);
-  const sC0 = Math.max(0.02, Math.min(0.98, (yRearBodyOut - 0.04 + 0.26 * ySpanRoof - y0) / ySpan));
-  const sC1 = Math.max(0.02, Math.min(0.98, (yRearBodyOut - 0.04 + 0.74 * ySpanRoof - y0) / ySpan));
-  const samples = buildArchSamples(20, [sC0, sC1]);
-  const slices = [];
-
-  for (const s of samples) {
-    const y = y0 + s * ySpan;
-    const sRoof = (y - (yRearBodyOut - 0.04)) / ySpanRoof;
-    const zTop = zBase + 0.008 + archRise * corrugatedArchCrownProfile(sRoof);
-    const [xL, xR] = bodyXSpanAtY(spec, y, -0.015);
-    slices.push([
-      [xL, y, zBase - 0.01],
-      [xR, y, zBase - 0.01],
-      [xR, y, zTop],
-      [xL, y, zTop],
-    ]);
-  }
-  emitStripTube(concreteMb, slices);
-}
-
-/**
- * Watertight draped earth/turf camouflage blanket over the arched corrugated steel roof (`zához`).
+ * Zához (tráva) po novém oblouku: překrývá plechovou střechu, koróna tlustší u obou okrajů. (ISSUE #7 fix)
  */
 function addArchedTurfCap(grassMb, spec, zBase) {
-  const { archRise, corAmp, corThick } = spec.dimsM;
-  const { yFrontOut, yRearBodyOut } = spec.coords;
-  const y0 = yRearBodyOut + 0.06;
-  const y1 = yFrontOut - 0.06;
-  const ySpan = y1 - y0;
-  const ySpanRoof = (yFrontOut + 0.08) - (yRearBodyOut - 0.04);
-  const sC0 = Math.max(0.02, Math.min(0.98, (yRearBodyOut - 0.04 + 0.26 * ySpanRoof - y0) / ySpan));
-  const sC1 = Math.max(0.02, Math.min(0.98, (yRearBodyOut - 0.04 + 0.74 * ySpanRoof - y0) / ySpan));
-  const samples = buildArchSamples(18, [sC0, sC1]);
-  const minCrownT = Math.max(0.18, 3.45 / (spec.mmPerM || 20.8333));
-  const slices = [];
-
-  for (const s of samples) {
-    const y = y0 + s * ySpan;
-    const sRoof = (y - (yRearBodyOut - 0.04)) / ySpanRoof;
-    const wf = corrugatedWaveFactor(sRoof);
-    const zArch = zBase + archRise * corrugatedArchCrownProfile(sRoof) + corAmp * 0.5 * wf + corThick;
-    const crownT = Math.max(0.04 + 0.14 * Math.sin(Math.PI * s), wf === 0 ? minCrownT : 0);
-    const zCrown = zArch + crownT;
-    const ins = 0.06 + 0.06 * (1 - Math.sin(Math.PI * s));
-    const [xL, xR] = bodyXSpanAtY(spec, y, -ins);
-    slices.push([
-      [xL, y, zArch - 0.005],
-      [xR, y, zArch - 0.005],
-      [xR, y, zCrown],
-      [xL, y, zCrown],
-    ]);
-  }
-  emitStripTube(grassMb, slices);
+  const { archRise, corAmp, corThick, corWaves } = spec.dimsM;
+  const zSheetBase = zBase;
+  emitArchBandX(grassMb, spec, zSheetBase, {
+    y0: spec.coords.yRearBodyOut + 0.06,
+    y1: spec.coords.yFrontOut - 0.06,
+    oh: -0.06,
+    zBot: (_t, u) => zSheetBase + archRise * corrugatedArchCrownProfile(u) + 0.5 * corAmp * corrugatedWaveAll(u, corWaves) + corThick,
+    thick: (t) => Math.max(0.04, 0.4 / (spec.mmPerM || 20.8333)) + 0.10 * Math.sin(Math.PI * Math.min(1, Math.max(0, t))),
+  });
 }
 
-/**
- * Authentic open-top L-shaped rear entrance stairwell (`otevřený zalomený vstup se schody`):
- *  - NO roof over the stairwell (open to sky for entry from connecting trench)
- *  - Full-height outer cheek wall & rear splinter-shield wall (0 .. hKorpus)
- *  - Raised side entry threshold sill (`práh ze zákopu`: 0 .. entrSillH) leaving the upper flank open!
- *  - 4 concrete steps descending cleanly from the raised side sill down to the firing room floor!
- */
+/** Štítové výplně (front/rear) nad zdí až pod plechovou oblouk (ISSUE #7 fix). */
+function addConcreteArchGables(mb, spec, ring, zWallTop, zSheetBase) {
+  const { archRise, corAmp, corWaves } = spec.dimsM;
+  const { yFrontOut, yRearIn, yRearBodyOut } = spec.coords;
+  for (const [y0, y1] of [[yRearBodyOut + 0.015, yRearIn - 0.01], [yRearIn + 0.01, yFrontOut - 0.015]]) {
+    const ny = 8;
+    const samples = buildArchSamples(Math.max(8, corWaves * 6));
+    const M = samples.length;
+    // bottom ring (flat) + top = arch underside
+    const rows = [];
+    for (let i = 0; i <= ny; i++) {
+      const t = i / ny;
+      const y = y0 + t * (y1 - y0);
+      const [xLn, xRn] = bodyXSpanAtY(spec, y, -0.015);
+      const bot = [], top = [];
+      for (const u of samples) {
+        const x = xLn + u * (xRn - xLn);
+        bot.push([x, y, zWallTop - 0.012]);
+        top.push([x, y, zSheetBase + archRise * corrugatedArchCrownProfile(u) + corAmp * corrugatedWaveAll(u, corWaves) - 0.004]);
+      }
+      rows.push({ y, bot, top });
+    }
+    for (let i = 0; i < ny; i++) {
+      const A = rows[i], B = rows[i + 1];
+      for (let k = 0; k < M - 1; k++) {
+        mb.addQuadPts(A.bot[k], B.bot[k], B.bot[k + 1], A.bot[k + 1]);
+        mb.addQuadPts(A.top[k + 1], B.top[k + 1], B.top[k], A.top[k]);
+      }
+      mb.addQuadPts(A.top[0], B.top[0], B.bot[0], A.bot[0]);
+      mb.addQuadPts(A.bot[M - 1], B.bot[M - 1], B.top[M - 1], A.top[M - 1]);
+    }
+    for (let k = 0; k < M - 1; k++) mb.addQuadPts(rows[0].bot[k], rows[0].bot[k + 1], rows[0].top[k + 1], rows[0].top[k]);
+    for (let k = 0; k < M - 1; k++) mb.addQuadPts(rows[ny].top[k], rows[ny].top[k + 1], rows[ny].bot[k + 1], rows[ny].bot[k]);
+  }
+}
+
+
 function addEntranceStairwell(concrete, spec, zWallTop) {
   const { hFloor, entrSillH } = spec.dimsM;
   const { halfWBody, tSide, yRearBodyOut, yRearExtOut, isLeftEntr, shaftWallT, entrEdgeX } = spec.coords;
@@ -534,14 +548,15 @@ export function buildLO37CModel(spec) {
     const segRear = findSegmentContaining(outer, doorCenterX, spec.coords.yRearBodyOut, 0.06);
     if (segRear) {
       const du = (doorOuterW / 2) / segRear.len;
-      const op = { u0: segRear.u - du, u1: segRear.u + du, z0: doorOuterSillZ, z1: doorOuterSillZ + doorOuterH };
+      // (ISSUE #6 fix) překlad nad vchodem: průchod končí o 21 cm níž → 38,5 cm beton nad otvorem
+      const op = { u0: segRear.u - du, u1: segRear.u + du, z0: doorOuterSillZ, z1: doorOuterSillZ + doorOuterH - 0.21 };
       pushOp(segRear, op);
       const r0 = openingRingOnSegment(segRear.a, segRear.b, op.u0, op.u1, op.z0, op.z1);
       const dx = segRear.b[0] - segRear.a[0], dy = segRear.b[1] - segRear.a[1];
       const dirU = [dx / segRear.len, dy / segRear.len];
       const normalIn = [-dy / segRear.len, dx / segRear.len];
       const cXY = [segRear.a[0] + segRear.u * dx, segRear.a[1] + segRear.u * dy];
-      const r1 = centeredRectRing(cXY, dirU, normalIn, tRear * 0.88, doorOuterW, (op.z0 + op.z1) / 2, doorOuterH);
+      const r1 = centeredRectRing(cXY, dirU, normalIn, tRear * 0.88, doorOuterW, (op.z0 + op.z1) / 2, op.z1 - op.z0);
       concrete.addSteppedTunnel([r0, r1], true);
     }
 
@@ -560,7 +575,7 @@ export function buildLO37CModel(spec) {
     if (isCorrugated) {
       // Flat top cap closing vertical walls + concrete arch gable seal + dark-gray corrugated steel arch!
       concrete.addHorizontalCap(outer, [], hKorpus, true);
-      addConcreteArchGable(concrete, spec, hKorpus);
+      addConcreteArchGables(concrete, spec, outer, hKorpus, hKorpus);
       addCorrugatedArchRoof(metal, spec, hKorpus);
     } else {
       // Thin 22 cm reinforced concrete roof slab (r = 6 cm)
@@ -637,8 +652,8 @@ export function buildLO37CModel(spec) {
     const dOut = findSegmentContaining(outer, doorCenterX, spec.coords.yRearBodyOut, 0.06);
     const dIn  = findSegmentContaining(holeRoom, doorCenterX, spec.coords.yRearIn, 0.06);
     if (dOut && dIn) {
-      const opOut = { u0: dOut.u - (doorOuterW / 2) / dOut.len, u1: dOut.u + (doorOuterW / 2) / dOut.len, z0: doorOuterSillZ, z1: doorOuterSillZ + doorOuterH };
-      const opIn  = { u0: dIn.u - (doorOuterW / 2) / dIn.len, u1: dIn.u + (doorOuterW / 2) / dIn.len, z0: doorOuterSillZ, z1: doorOuterSillZ + doorOuterH };
+      const opOut = { u0: dOut.u - (doorOuterW / 2) / dOut.len, u1: dOut.u + (doorOuterW / 2) / dOut.len, z0: doorOuterSillZ, z1: doorOuterSillZ + doorOuterH - 0.21 };
+      const opIn  = { u0: dIn.u - (doorOuterW / 2) / dIn.len, u1: dIn.u + (doorOuterW / 2) / dIn.len, z0: doorOuterSillZ, z1: doorOuterSillZ + doorOuterH - 0.21 };
       pushOp(outerOps, dOut, opOut);
       pushOp(roomOps,  dIn,  opIn);
       const rOut = openingRingOnSegment(dOut.a, dOut.b, opOut.u0, opOut.u1, opOut.z0, opOut.z1);
@@ -662,7 +677,7 @@ export function buildLO37CModel(spec) {
       for (let i = 0; i < holeRoom.length; i++) sC.addVerticalWallWithOpenings(holeRoom[i], holeRoom[(i + 1) % holeRoom.length], hFloor, hKorpus, roomOps.get(i));
       sC.addHorizontalCap(ensureCCW(spec.roomPolyCCW), [], hKorpus, false);
       sC.addHorizontalCap(outer, [], zSBase, true);
-      addConcreteArchGable(sC, spec, zSBase - 0.01);
+      addConcreteArchGables(sC, spec, outer, zSBase - 0.032, zSBase - 0.01);
       addEntranceStairwell(sC, spec, hKorpus);
       const sM = new MeshBuilder(1e-5);
       for (const v of korpM.verts) sM.verts.push([v[0], v[1], v[2]]);
@@ -728,7 +743,7 @@ export function buildLO37CModel(spec) {
       for (let i = 0; i < outer.length; i++) roofC.addVerticalWall(outer[i], outer[(i + 1) % outer.length], hKorpus, zSeatTop);
       roofC.addHorizontalCap(outer, [], zSeatTop, true);
       addRoofBottomWithPins(roofC);
-      addConcreteArchGable(roofC, spec, zSeatTop - 0.01);
+      addConcreteArchGables(roofC, spec, outer, zSeatTop - 0.032, zSeatTop - 0.01);
       addCorrugatedArchRoof(roofM, spec, zSeatTop - 0.01);
     } else {
       const zFillet = hTotal - rRoof;
