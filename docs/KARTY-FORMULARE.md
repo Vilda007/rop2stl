@@ -9,6 +9,12 @@ Stav 17.12.2026. Vztahuje se na web `/rop` (klepeto.kuzelovi.cz, hosting don.cz,
 - **Regiony = geografie** (`cs-1935-1938`, `cs-povalecne`, `pl-hel`, `zahranicni` zůstává fallback), **kategorie = typ** (u cizích: `bat-nadbrezne`, `bunkry-stanoviska`, `podpurne-infra`, `moderni-systemy`).
 - Status karty: `ready` (3D generátor) → `docs` („Dokumentováno — 3D v přípravě“; informační karta) → `data`/`soon`/`planned` dle dotazu. `readySlugs` v qa-viewer bere POUZE `ready` — informační karty QA neovlivní.
 
+## Registr TO (registr-to.php)
+
+- `web/data/to-index.json` (generátor `tools/to-index.py` ze `data/opevneni-cz-to.json`, **602 objektů**; 355 záznamů bez jmena = navigační uzly ŽSV — NEJSOU objekty a karty z nich se NEgenerují; 355 junk karet smazáno 18.12.2026 repa/mirror/FTP, catalog 1003→648).
+- Sloupce: jmeno (T-S…) + odolnost/typ · ŽSV-podúsek · stav (canonical: Nezad n→Nezadáno, Zru en→Zrušeno, Zni en→Zničeno, 'Deska / V ko'→'Deska / Výkop' — zdrojová data mají oříznuté diakritiky) · napojení/tvrz · výkresy (Zoomify `opevneni.cz/asp/vykres.asp?id=`) · vazby: `karta ▸` (to-<id>; 4 výjimky SKIP_MAP → to-ks-14 / to-ts-20 / to-mjs-13a / to-stm-s33).
+- Filtry ŽSV/stav/odolnost/S 3D modelem + full-text; stránkování 25; hover highlight.
+
 ## Registr ŘOPíků (ropiky.php)
 
 - `web/ropiky.php` + `web/data/ropiky-index.json` (generátor `tools/ropiky-index.py` ze `data/ropiky-net-objekty-clean.json`, 12 695 sledů).
