@@ -414,10 +414,21 @@ function addArchedTurfCap(grassMb, spec, zBase) {
   });
 }
 
-/** Štítové výplně (front/rear) nad zdí až pod plechovou oblouk (ISSUE #7 fix). */
+/** Betonová klenba pod plechem — top MUSÍ sahat až k spodku plechu všude (i v rohu se zkosením).
+ *  (hlášení Vildy 18.12. 14:21 — „díra v levém předním rohu C1, plech neleží na betonu":
+ *  dřívější top z LOKÁLNÍHO u každého řádku se na zkoseném rohu odchýlil od spodku plechu
+ *  (počítaného z absolutního x) až o 23 cm. Nyní STEJNÁ profilová funkce jako
+ *  addCorrugatedArchRoof: absolutní x normalizované na rozpětí plechu v y0 — šedá končí
+ *  svisle 4 mm pod plechem, plech tak fyzicky „leží" na betonu po celé ploše.) */
 function addConcreteArchGables(mb, spec, ring, zWallTop, zSheetBase) {
   const { archRise, corAmp, corWaves } = spec.dimsM;
   const { yFrontOut, yRearIn, yRearBodyOut } = spec.coords;
+  // Normalizační rozpětí MUSÍ sedět na addCorrugatedArchRoof (y0 = yRearBodyOut - 0.04, oh = 0.08)!
+  const [sheetXL0, sheetXR0] = bodyXSpanAtY(spec, yRearBodyOut - 0.04, 0.08);
+  const zSheetBotAt = (x) => {
+    const uAbs = (x - sheetXL0) / (sheetXR0 - sheetXL0);
+    return zSheetBase + archRise * corrugatedArchCrownProfile(uAbs) + corAmp * corrugatedWaveAll(uAbs, corWaves);
+  };
   for (const [y0, y1] of [[yRearBodyOut + 0.015, yRearIn - 0.01], [yRearIn + 0.01, yFrontOut - 0.015]]) {
     const ny = 8;
     const samples = buildArchSamples(Math.max(8, corWaves * 6));
@@ -432,7 +443,7 @@ function addConcreteArchGables(mb, spec, ring, zWallTop, zSheetBase) {
       for (const u of samples) {
         const x = xLn + u * (xRn - xLn);
         bot.push([x, y, zWallTop - 0.012]);
-        top.push([x, y, zSheetBase + archRise * corrugatedArchCrownProfile(u) + corAmp * corrugatedWaveAll(u, corWaves) - 0.004]);
+        top.push([x, y, zSheetBotAt(x) - 0.004]);
       }
       rows.push({ y, bot, top });
     }
