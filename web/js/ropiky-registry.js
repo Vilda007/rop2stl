@@ -3,10 +3,27 @@ const PAGE = 100;
 let DATA = null;
 let state = { page: 0 };
 
+// model = KONKRÉTNÍ typ z záznamu (A-120..A-220 má vlastní kartu; B/C/D/E rodinné karty; prov dle provedení)
+function modelFor(r) {
+  const typ = r[1] || '';
+  const fam = r[10] || '';
+  const od = r[2] || '';
+  const hasProv = (od === 'N' || od === 'Z');
+  const m = typ.match(/^A-(120|140|160|180|200|220)$/);
+  if (m) return { id: 'a-' + m[1], prov: hasProv ? od : '' };
+  if (fam === 'A') return { id: 'a-180', prov: hasProv ? od : '' };
+  if (fam === 'B' || typ.slice(0, 2) === 'B2' || typ.slice(0, 2) === 'B1' || typ.charAt(0) === 'B') return { id: 'lo37-b', prov: hasProv ? od : '' };
+  if (fam === 'C' || typ.charAt(0) === 'C') return { id: 'lo37-c', prov: hasProv ? od : '' };
+  if (fam === 'D' || typ.charAt(0) === 'D') return { id: 'lo37-d', prov: hasProv ? od : '' };
+  if (fam === 'E' || typ.charAt(0) === 'E') return { id: 'lo37-e', prov: hasProv ? od : '' };
+  if (fam === 'vz. 36') return { id: 'lo-vz-36', prov: hasProv ? od : '' };
+  return { id: 'lo37-atypy', prov: '' };
+}
+
 function fmtRow(r, modelMap, modelFallback, typeFam) {
-  let modelId = modelMap[r[10]] || modelFallback;
-  const atypRow = ['(A-160)', '(A-120)', '(A-180)', '(A-140)', '(D1)', 'vel.st', 'Z1', 'Z2', '?', 'G', 'H'].indexOf(r[10]) >= 0;
-  if (atypRow) modelId = 'lo37-atypy';
+  const typ = r[1] || '';
+  const mdl = modelFor(r);
+  const modelId = mdl.id;
   const ropiky = 'https://www.ropiky.net/' + 'dbase_objekt.php?id=' + encodeURIComponent(r[0]);
   const tr = document.createElement('tr');
   const td1 = document.createElement('td');
@@ -26,8 +43,8 @@ function fmtRow(r, modelMap, modelFallback, typeFam) {
     const sep = document.createElement('span'); sep.textContent = ' · ';
     td5.appendChild(sep);
     const a2 = document.createElement('a');
-    a2.href = 'objekt.php?id=' + encodeURIComponent(modelId);
-    a2.textContent = 'model ▸';
+    a2.href = 'objekt.php?id=' + encodeURIComponent(modelId) + (mdl.prov ? '&prov=' + encodeURIComponent(mdl.prov) : '');
+    a2.textContent = 'model ▸ ' + typ + (mdl.prov ? ' ' + mdl.prov : '');
     td5.appendChild(a2);
   }
   for (const td of [td1, td2, td3, td4, td5]) tr.appendChild(td);
