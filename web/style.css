@@ -601,6 +601,8 @@ table.variants tr.hl td:first-child { border-left: 3px solid var(--accent); font
   color: var(--text-dim); font-size: .84rem;
 }
 .site-footer .fine { opacity: .6; font-size: .76rem; margin-top: .25rem; }
+.site-footer .build-meta { opacity: .72; font-size: .74rem; margin-top: .3rem; }
+.site-footer .build-meta code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .95em; }
 
 dialog.support-modal {
   position: fixed;
