@@ -3,7 +3,7 @@
   "category": "to",
   "engine": "to-srub",
   "preserveMetadata": true,
-  "defaults": { "layout": "oboustranny", "odolnost": "II", "zvony": "2z", "podlazi": "vse", "scaleDenom": 160 },
+  "defaults": { "layout": "oboustranny", "odolnost": "II", "zvony": "2z", "podlazi": "vse", "scaleDenom": 48 },
   "hideSwitchers": ["layout", "odolnost", "zvony"],
   "title": "TO — N-S 82 „Březinka“ (Běloves / Náchod)",
   "subtitle": "Samostatný oboustranný dvoupatrový pěchotní srub · II. stupeň odolnosti · 2× pancéřový zvon · muzeum KVH Náchod",

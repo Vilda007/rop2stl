@@ -45,7 +45,7 @@ export function computeLO37CSpec(userOpts = {}) {
   const subVariant = (userOpts.subVariant === 'C2') ? 'C2' : 'C1';
   const roofType = (userOpts.roofType === 'beton') ? 'beton' : 'plech';
   const isCorrugated = roofType === 'plech';
-  const scaleDenom = Math.max(5, Math.min(1000, Number(userOpts.scaleDenom) || 87));
+  const scaleDenom = Math.max(5, Math.min(1000, Number(userOpts.scaleDenom) || 48));
   const mmPerM = 1000 / scaleDenom;
   const mode = userOpts.mode === 'exterior' ? 'exterior' : 'interior';
   const details = {

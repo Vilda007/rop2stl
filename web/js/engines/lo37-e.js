@@ -27,7 +27,7 @@ export const LO37_E_SWITCHERS = [
 
 export function computeLO37ESpec(userOpts = {}) {
   const isZ = userOpts.provedeni === 'Z';
-  const scaleDenom = Math.max(5, Math.min(1000, Number(userOpts.scaleDenom) || 87));
+  const scaleDenom = Math.max(5, Math.min(1000, Number(userOpts.scaleDenom) || 48));
   const mmPerM = 1000 / scaleDenom;
   const mode = userOpts.mode === 'exterior' ? 'exterior' : 'interior';
   const details = {

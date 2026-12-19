@@ -3,7 +3,7 @@
   "category": "to",
   "engine": "to-konkretni",
   "preserveMetadata": true,
-  "defaults": { "toObject": "ts-76a", "scaleDenom": 160 },
+  "defaults": { "toObject": "ts-76a", "scaleDenom": 48 },
   "hideSwitchers": ["toObject", "turretPos"],
   "title": "TO — T-S 76a (Dělostřelecká pozorovatelna · kóta 673 Baba)",
   "subtitle": "Dvoustupňová dělostřelecká pozorovatelna tvrze Stachelberg · III. stupeň odolnosti · 14,4 × 12,6 m",

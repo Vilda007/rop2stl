@@ -3,7 +3,7 @@
   "category": "to",
   "engine": "to-konkretni",
   "preserveMetadata": true,
-  "defaults": { "toObject": "ts-20", "scaleDenom": 160 },
+  "defaults": { "toObject": "ts-20", "scaleDenom": 48 },
   "hideSwitchers": ["toObject", "turretPos"],
   "title": "TO — T-S 20 „Pláň“ (Zbečník)",
   "subtitle": "Samostatný oboustranný pěchotní srub · II. stupeň odolnosti · 27,6 × 12,6 m · 3 pancéřové zvony (Zk, Zp, Zlk)",

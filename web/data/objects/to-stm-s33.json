@@ -3,7 +3,7 @@
   "category": "to",
   "engine": "to-konkretni",
   "preserveMetadata": true,
-  "defaults": { "toObject": "stm-s33", "scaleDenom": 160 },
+  "defaults": { "toObject": "stm-s33", "scaleDenom": 48 },
   "hideSwitchers": ["toObject", "turretPos"],
   "title": "TO — StM-S 33 „Lesík“ (Staré Město · odolnost arab 2)",
   "subtitle": "Kompaktní dvoupatrový pěchotní srub s ocelovým žebříkem pod Králickým Sněžníkem · 490 m³ betonu · 14,8 × 8,2 m · 2× M + Zlk",

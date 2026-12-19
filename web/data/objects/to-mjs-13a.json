@@ -3,7 +3,7 @@
   "category": "to",
   "engine": "to-konkretni",
   "preserveMetadata": true,
-  "defaults": { "toObject": "mjs-13a", "scaleDenom": 160 },
+  "defaults": { "toObject": "mjs-13a", "scaleDenom": 48 },
   "hideSwitchers": ["toObject", "turretPos"],
   "title": "TO — MJ-S 13a „Hrádek“ (Šatov · izolovaný dělostřelecký srub)",
   "subtitle": "Izolovaný dělostřelecký srub jižní Moravy · III. stupeň odolnosti · 35,6 × 12,5 m · 3× 10cm houfnice Y (pilovitě) + L1",

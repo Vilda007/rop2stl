@@ -3,7 +3,7 @@
   "category": "to",
   "engine": "to-konkretni",
   "preserveMetadata": true,
-  "defaults": { "toObject": "ts-72", "turretPos": "vysunuta", "scaleDenom": 160 },
+  "defaults": { "toObject": "ts-72", "turretPos": "vysunuta", "scaleDenom": 48 },
   "hideSwitchers": ["toObject"],
   "title": "TO — T-S 72 „Chlum“ (Tvrz Stachelberg)",
   "subtitle": "Tvrzový pěchotní srub s otočnou kulometnou věží OR · IV. stupeň odolnosti · 22,6 × 18,0 m",

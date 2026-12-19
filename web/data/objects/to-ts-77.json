@@ -3,7 +3,7 @@
   "category": "to",
   "engine": "to-tvrz",
   "preserveMetadata": true,
-  "defaults": { "tvrzObject": "del-srub", "scaleDenom": 160 },
+  "defaults": { "tvrzObject": "del-srub", "scaleDenom": 48 },
   "hideSwitchers": ["tvrzObject", "turretPos", "zvonMount"],
   "title": "TO — T-S 77 (Tvrz Stachelberg · dělostřelecký srub)",
   "subtitle": "Tvrzový dělostřelecký srub · IV. stupeň odolnosti (3,50 m) · 3× 10cm houfnice vz. 38 · 2× zvon AJ/N",

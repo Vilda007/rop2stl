@@ -3,7 +3,7 @@
   "category": "to",
   "engine": "to-konkretni",
   "preserveMetadata": true,
-  "defaults": { "toObject": "ks-14", "scaleDenom": 160 },
+  "defaults": { "toObject": "ks-14", "scaleDenom": 48 },
   "hideSwitchers": ["toObject", "turretPos"],
   "title": "TO — K-S 14 „U cihelny“ (Králíky)",
   "subtitle": "Samostatný oboustranný pěchotní srub · III. stupeň odolnosti · 28,3 × 15,4 m · 2 pancéřové zvony (ZD, ZN)",
