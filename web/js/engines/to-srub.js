@@ -20,6 +20,7 @@ import {
   addSoldier1938, addGenericBottomStamp,
   fmtM, fmtDual, ptsToPath, svgDefs, dimLineH, dimLineV,
 } from '../mesh/lo-shared.js?v=LATEST';
+import { isSeparateEmbrasuresScaleAllowed, EmbrasurePlateCollector } from '../mesh/separate-embrasures.js?v=LATEST';
 
 // ============================================================================
 // SHARED WATERTIGHT TO INTERIOR BUILDERS (reused by to-tvrz.js & to-konkretni.js)
@@ -659,6 +660,7 @@ export function computeTOSrubSpec(rawOpts = {}) {
     grassMound: false,
     earthMound: false,
     removableArmor: false,
+    separateEmbrasures: false,
     ...(rawOpts.details || {}),
   };
   const equipment = {
@@ -1290,6 +1292,8 @@ export function buildTOSrubModel(spec) {
   const buildUpperPart = () => {
     const korpC = new MeshBuilder(1e-5);
     const korpM = new MeshBuilder(1e-5);
+    const useSepEmbr = Boolean(details.separateEmbrasures) && isSeparateEmbrasuresScaleAllowed(spec.scaleDenom);
+    const embrCol = useSepEmbr ? new EmbrasurePlateCollector(mmPerM) : null;
     const outerOps = new Map(), roomOps = new Map();
     const pushOp = (m, seg, op) => {
       if (!seg) return;
@@ -1297,7 +1301,8 @@ export function buildTOSrubModel(spec) {
       m.get(seg.idx).push(op);
     };
 
-    for (const em of embrasures) {
+    for (let ei = 0; ei < embrasures.length; ei++) {
+      const em = embrasures[ei];
       const sOut = findSegmentContaining(outer, em.outXY[0], em.outXY[1], 0.12);
       const sIn  = findSegmentContaining(holeRoom, em.inXY[0], em.inXY[1], 0.12);
       if (!sOut || !sIn) continue;
@@ -1307,12 +1312,22 @@ export function buildTOSrubModel(spec) {
       pushOp(roomOps,  sIn,  opIn);
       const rOut = openingRingOnSegment(sOut.a, sOut.b, opOut.u0, opOut.u1, opOut.z0, opOut.z1);
       const rInRaw = openingRingOnSegment(sIn.a, sIn.b, opIn.u0, opIn.u1, opIn.z0, opIn.z1);
-      korpC.addSteppedTunnel([rOut, [rInRaw[1], rInRaw[0], rInRaw[3], rInRaw[2]]], false);
+      const rIn = [rInRaw[1], rInRaw[0], rInRaw[3], rInRaw[2]];
       const dx = sOut.b[0] - sOut.a[0], dy = sOut.b[1] - sOut.a[1];
       const dirU = [dx / sOut.len, dy / sOut.len], normalIn = [-dy / sOut.len, dx / sOut.len];
       const cXY = [sOut.a[0] + sOut.u * dx, sOut.a[1] + sOut.u * dy];
       const steps = details.embrasureSteps ? em.steps : [em.steps[0], em.steps[em.steps.length - 1]];
-      addSteppedEmbrasureInsert(korpM, cXY, dirU, normalIn, em.z, em.wallT, steps, em.concreteOuterW - 0.01, em.concreteOuterH - 0.01, false);
+      if (embrCol) {
+        embrCol.addEmbrasure(korpC, {
+          rOut, rInner: rIn, centerXY: cXY, dirU, normalIn, zMid: em.z,
+          wallT: em.wallT, innerW: em.innerW, innerH: em.innerH, steps, closedBack: false,
+          segMarginM: Math.min(opOut.u0, 1 - opOut.u1) * sOut.len,
+          label: em.label || `S${ei + 1}`, attachedToUpper: podlazi === 'vse',
+        });
+      } else {
+        korpC.addSteppedTunnel([rOut, rIn], false);
+        addSteppedEmbrasureInsert(korpM, cXY, dirU, normalIn, em.z, em.wallT, steps, em.concreteOuterW - 0.01, em.concreteOuterH - 0.01, false);
+      }
     }
 
     const dOut = findSegmentContaining(outer, doorX, yRearOut, 0.12);
@@ -1383,6 +1398,7 @@ export function buildTOSrubModel(spec) {
         ],
       },
       equipmentPart: eqSubs.length ? { label: 'Výzbroj bojového patra', mesh: eqOnly, qa: eqOnly.verifyManifold(), submeshes: eqSubs } : null,
+      embrasuresPart: embrCol ? embrCol.buildPart() : null,
     };
   };
 
@@ -1446,7 +1462,10 @@ export function buildTOSrubModel(spec) {
     const ops = new Map();
     const pushOp = (seg, op) => { if (!seg) return; if (!ops.has(seg.idx)) ops.set(seg.idx, []); ops.get(seg.idx).push(op); };
 
-    for (const em of embrasures) {
+    const useSepEmbr = Boolean(details.separateEmbrasures) && isSeparateEmbrasuresScaleAllowed(spec.scaleDenom);
+    const embrCol = useSepEmbr ? new EmbrasurePlateCollector(mmPerM) : null;
+    for (let ei = 0; ei < embrasures.length; ei++) {
+      const em = embrasures[ei];
       const seg = findSegmentContaining(outer, em.outXY[0], em.outXY[1], 0.12);
       if (!seg) continue;
       const du = (em.concreteOuterW / 2) / seg.len;
@@ -1456,10 +1475,19 @@ export function buildTOSrubModel(spec) {
       const dx = seg.b[0] - seg.a[0], dy = seg.b[1] - seg.a[1];
       const dirU = [dx / seg.len, dy / seg.len], normalIn = [-dy / seg.len, dx / seg.len];
       const cXY = [seg.a[0] + seg.u * dx, seg.a[1] + seg.u * dy];
-      const r1 = centeredRectRing(cXY, dirU, normalIn, em.wallT * 0.85, em.concreteOuterW - 0.02, em.z, em.concreteOuterH - 0.02);
-      concrete.addSteppedTunnel([r0, r1], true);
       const steps = details.embrasureSteps ? em.steps : [em.steps[0], em.steps[em.steps.length - 1]];
-      addSteppedEmbrasureInsert(metal, cXY, dirU, normalIn, em.z, em.wallT, steps, em.concreteOuterW - 0.01, em.concreteOuterH - 0.01, true);
+      if (embrCol) {
+        embrCol.addEmbrasure(concrete, {
+          rOut: r0, rInner: null, centerXY: cXY, dirU, normalIn, zMid: em.z,
+          wallT: em.wallT, steps, closedBack: true,
+          segMarginM: Math.min(op.u0, 1 - op.u1) * seg.len,
+          label: em.label || `S${ei + 1}`,
+        });
+      } else {
+        const r1 = centeredRectRing(cXY, dirU, normalIn, em.wallT * 0.85, em.concreteOuterW - 0.02, em.z, em.concreteOuterH - 0.02);
+        concrete.addSteppedTunnel([r0, r1], true);
+        addSteppedEmbrasureInsert(metal, cXY, dirU, normalIn, em.z, em.wallT, steps, em.concreteOuterW - 0.01, em.concreteOuterH - 0.01, true);
+      }
     }
 
     const segRear = findSegmentContaining(outer, doorX, yRearOut, 0.12);
@@ -1539,6 +1567,7 @@ export function buildTOSrubModel(spec) {
         submeshes: [{ key: 'grass', color: 0x628b48, positionsMm: mound.toPositionArray(mmPerM) }],
       };
     }
+    if (embrCol) { const ep = embrCol.buildPart(); if (ep) parts.embrasures = ep; }
   } else if (podlazi === 'dolni') {
     const low = buildLowerPart();
     parts.korpus = low.part;
@@ -1547,6 +1576,7 @@ export function buildTOSrubModel(spec) {
     const up = buildUpperPart();
     parts.korpus = up.part;
     if (up.equipmentPart) parts.equipment = up.equipmentPart;
+    if (up.embrasuresPart) parts.embrasures = up.embrasuresPart;
     Object.assign(parts, buildRoofParts(up.horniRimLegoPts));
   } else {
     // INTERIOR MODE ('vse'): TRUE 3-PART VERTICAL SPLIT!
@@ -1559,6 +1589,7 @@ export function buildTOSrubModel(spec) {
     if (low.equipmentPart) parts.equipmentLower = low.equipmentPart;
     parts.horniPatro = up.part;
     if (up.equipmentPart) parts.equipment = up.equipmentPart;
+    if (up.embrasuresPart) parts.embrasures = up.embrasuresPart;
     Object.assign(parts, buildRoofParts(up.horniRimLegoPts));
     if (details.earthMound) {
       const mound = buildFrontalGlacisMound(spec);

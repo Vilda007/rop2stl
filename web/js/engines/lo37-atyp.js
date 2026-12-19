@@ -28,6 +28,7 @@ import {
   computeDoorHingeMetrics, addRobustDoorHingeMount, buildGenericArticulatedDoors,
   fmtM, fmtDual, ptsToPath, svgDefs, dimLineH, dimLineV,
 } from '../mesh/lo-shared.js?v=LATEST';
+import { isSeparateEmbrasuresScaleAllowed, EmbrasurePlateCollector } from '../mesh/separate-embrasures.js?v=LATEST';
 import { addWallWithMultiOpenings } from './to-srub.js?v=LATEST';
 
 export const LO37_ATYP_SWITCHERS = [
@@ -118,6 +119,7 @@ export function computeLO37AtypSpec(userOpts = {}) {
     grassMound: false,
     earthMound: false,
     doorsGrille: false,
+    separateEmbrasures: false,
     ...(userOpts.details || {}),
   };
   const equipment = {
@@ -138,6 +140,7 @@ export function computeLO37AtypSpec(userOpts = {}) {
       doorOpenDeg: userOpts.doorOpenDeg, grilleOpenDeg: userOpts.grilleOpenDeg,
     });
     const slopeRatio = 0.10; // přesně max. 10 % dle výnosu čj. 30.984/1937!
+    baseSpec.opts._slopeX = slopeRatio;
     const slopeRiseM = +(baseSpec.dimsM.wEars * slopeRatio).toFixed(2);
     const hTotalMax = +(baseSpec.dimsM.hTotal + slopeRiseM).toFixed(2);
     return {
@@ -1587,7 +1590,10 @@ function buildLI27TwoStoryModel(spec) {
     const pushOp = (seg, op) => { if (!seg) return; if (!ops.has(seg.idx)) ops.set(seg.idx, []); ops.get(seg.idx).push(op); };
 
     // Punch ALL 4 embrasures (2 lower + 2 upper!) cleanly through outer walls!
-    for (const em of embrasures) {
+    const useSepEmbr = Boolean(details.separateEmbrasures) && isSeparateEmbrasuresScaleAllowed(spec.scaleDenom);
+    const embrCol = useSepEmbr ? new EmbrasurePlateCollector(mmPerM) : null;
+    for (let ei = 0; ei < embrasures.length; ei++) {
+      const em = embrasures[ei];
       const seg = findSegmentContaining(outer, em.outXY[0], em.outXY[1], 0.10);
       if (!seg) continue;
       const du = (em.concreteOuterW / 2) / seg.len;
@@ -1597,10 +1603,19 @@ function buildLI27TwoStoryModel(spec) {
       const dx = seg.b[0] - seg.a[0], dy = seg.b[1] - seg.a[1];
       const dirU = [dx / seg.len, dy / seg.len], normalIn = [-dy / seg.len, dx / seg.len];
       const cXY = [seg.a[0] + seg.u * dx, seg.a[1] + seg.u * dy];
-      const r1 = centeredRectRing(cXY, dirU, normalIn, em.wallT * 0.84, em.concreteOuterW - 0.02, em.z, em.concreteOuterH - 0.02);
-      concrete.addSteppedTunnel([r0, r1], true);
       const steps = details.embrasureSteps ? em.steps : [em.steps[0], em.steps[em.steps.length - 1]];
-      addSteppedEmbrasureInsert(metal, cXY, dirU, normalIn, em.z, em.wallT, steps, em.concreteOuterW - 0.01, em.concreteOuterH - 0.01, true);
+      if (embrCol) {
+        embrCol.addEmbrasure(concrete, {
+          rOut: r0, rInner: null, centerXY: cXY, dirU, normalIn, zMid: em.z,
+          wallT: em.wallT, steps, closedBack: true,
+          segMarginM: Math.min(op.u0, 1 - op.u1) * seg.len,
+          label: em.label || `S${ei + 1}`,
+        });
+      } else {
+        const r1 = centeredRectRing(cXY, dirU, normalIn, em.wallT * 0.84, em.concreteOuterW - 0.02, em.z, em.concreteOuterH - 0.02);
+        concrete.addSteppedTunnel([r0, r1], true);
+        addSteppedEmbrasureInsert(metal, cXY, dirU, normalIn, em.z, em.wallT, steps, em.concreteOuterW - 0.01, em.concreteOuterH - 0.01, true);
+      }
     }
 
     // Punch UPPER-FLOOR ONLY entrance doorway into rear inundation shaft!
@@ -1650,12 +1665,15 @@ function buildLI27TwoStoryModel(spec) {
         submeshes: [{ key: 'grass', color: MATERIAL_COLORS.grass, positionsMm: grass.toPositionArray(mmPerM) }],
       };
     }
+    if (embrCol) { const ep = embrCol.buildPart(); if (ep) parts.embrasures = ep; }
   } else {
     // INTERIOR MODE: TRUE 3-PART VERTICAL SPLIT FOR LI/27/A-140Z!
     //   1. parts.korpus      = 1. Dolní bojové patro (0.00 .. zLowerCeil = 2.35 m, 2× dolní střílna K, bez vchodu, žebřík vlevo)
     //   2. parts.horniPatro  = 2. Horní bojové patro (2.35 .. 4.60 m, vč. 25 cm mezipatrové desky s průlezem 65×80 cm vlevo,
     //                          inundační šachtou, mříží R238 vlevo, R241A + nasáváním ventilátoru proti vchodu, dveřmi R239 vpravo!)
     //   3. parts.strecha     = 3. Stropnice 1,06 m s 2× R246 (4.60 .. 5.66 m)
+    const useSepEmbr = Boolean(details.separateEmbrasures) && isSeparateEmbrasuresScaleAllowed(spec.scaleDenom);
+    const embrCol = useSepEmbr ? new EmbrasurePlateCollector(mmPerM) : null;
     const holeLowerRoom = ensureCW(spec.lowerRoomPolyCCW);
     const holeUpperRoom = ensureCW(spec.upperRoomPolyCCW);
     const holeUpperVest = ensureCW(spec.upperVestPolyCCW);
@@ -1678,12 +1696,22 @@ function buildLI27TwoStoryModel(spec) {
       pushOp(lowRoomOps,  sIn,  opIn);
       const rOut = openingRingOnSegment(sOut.a, sOut.b, opOut.u0, opOut.u1, opOut.z0, opOut.z1);
       const rInRaw = openingRingOnSegment(sIn.a, sIn.b, opIn.u0, opIn.u1, opIn.z0, opIn.z1);
-      lowC.addSteppedTunnel([rOut, [rInRaw[1], rInRaw[0], rInRaw[3], rInRaw[2]]], false);
+      const rIn = [rInRaw[1], rInRaw[0], rInRaw[3], rInRaw[2]];
       const dx = sOut.b[0] - sOut.a[0], dy = sOut.b[1] - sOut.a[1];
       const dirU = [dx / sOut.len, dy / sOut.len], normalIn = [-dy / sOut.len, dx / sOut.len];
       const cXY = [sOut.a[0] + sOut.u * dx, sOut.a[1] + sOut.u * dy];
       const steps = details.embrasureSteps ? em.steps : [em.steps[0], em.steps[em.steps.length - 1]];
-      addSteppedEmbrasureInsert(lowM, cXY, dirU, normalIn, em.z, em.wallT, steps, em.concreteOuterW - 0.01, em.concreteOuterH - 0.01, false);
+      if (embrCol) {
+        embrCol.addEmbrasure(lowC, {
+          rOut, rInner: rIn, centerXY: cXY, dirU, normalIn, zMid: em.z,
+          wallT: em.wallT, innerW: em.innerW, innerH: em.innerH, steps, closedBack: false,
+          segMarginM: Math.min(opOut.u0, 1 - opOut.u1) * sOut.len,
+          label: em.label || 'D', attachedToUpper: false,
+        });
+      } else {
+        lowC.addSteppedTunnel([rOut, rIn], false);
+        addSteppedEmbrasureInsert(lowM, cXY, dirU, normalIn, em.z, em.wallT, steps, em.concreteOuterW - 0.01, em.concreteOuterH - 0.01, false);
+      }
     }
 
     addGenericBottomStamp(lowC, outer, `LI/27 A-140Z 2P`, mmPerM, {
@@ -1734,12 +1762,22 @@ function buildLI27TwoStoryModel(spec) {
       pushOp(upRoomOps,  sIn,  opIn);
       const rOut = openingRingOnSegment(sOut.a, sOut.b, opOut.u0, opOut.u1, opOut.z0, opOut.z1);
       const rInRaw = openingRingOnSegment(sIn.a, sIn.b, opIn.u0, opIn.u1, opIn.z0, opIn.z1);
-      upC.addSteppedTunnel([rOut, [rInRaw[1], rInRaw[0], rInRaw[3], rInRaw[2]]], false);
+      const rIn = [rInRaw[1], rInRaw[0], rInRaw[3], rInRaw[2]];
       const dx = sOut.b[0] - sOut.a[0], dy = sOut.b[1] - sOut.a[1];
       const dirU = [dx / sOut.len, dy / sOut.len], normalIn = [-dy / sOut.len, dx / sOut.len];
       const cXY = [sOut.a[0] + sOut.u * dx, sOut.a[1] + sOut.u * dy];
       const steps = details.embrasureSteps ? em.steps : [em.steps[0], em.steps[em.steps.length - 1]];
-      addSteppedEmbrasureInsert(upM, cXY, dirU, normalIn, em.z, em.wallT, steps, em.concreteOuterW - 0.01, em.concreteOuterH - 0.01, false);
+      if (embrCol) {
+        embrCol.addEmbrasure(upC, {
+          rOut, rInner: rIn, centerXY: cXY, dirU, normalIn, zMid: em.z,
+          wallT: em.wallT, innerW: em.innerW, innerH: em.innerH, steps, closedBack: false,
+          segMarginM: Math.min(opOut.u0, 1 - opOut.u1) * sOut.len,
+          label: em.label || 'H', attachedToUpper: true,
+        });
+      } else {
+        upC.addSteppedTunnel([rOut, rIn], false);
+        addSteppedEmbrasureInsert(upM, cXY, dirU, normalIn, em.z, em.wallT, steps, em.concreteOuterW - 0.01, em.concreteOuterH - 0.01, false);
+      }
     }
 
     // 1) Outer entrance doorway R238 (outer rear wall -> upper vestibule)
@@ -1779,9 +1817,22 @@ function buildLI27TwoStoryModel(spec) {
       pushOp(upRoomOps, eRoom, opR);
       const rV = openingRingOnSegment(eVest.a, eVest.b, opV.u0, opV.u1, opV.z0, opV.z1);
       const rRRaw = openingRingOnSegment(eRoom.a, eRoom.b, opR.u0, opR.u1, opR.z0, opR.z1);
-      upC.addSteppedTunnel([rV, [rRRaw[1], rRRaw[0], rRRaw[3], rRRaw[2]]], false);
+      const rR = [rRRaw[1], rRRaw[0], rRRaw[3], rRRaw[2]];
       const steps241 = details.embrasureSteps ? entrEmbr.steps : [entrEmbr.steps[0], entrEmbr.steps[entrEmbr.steps.length - 1]];
-      addSteppedEmbrasureInsert(upM, [entrEmbr.xVest, ySpS], [1, 0], [0, 1], entrEmbr.z, ySpN - ySpS, steps241, entrEmbr.outerW - 0.01, entrEmbr.outerH - 0.01, false);
+      if (embrCol) {
+        const dx = eVest.b[0] - eVest.a[0], dy = eVest.b[1] - eVest.a[1];
+        const dirU = [dx / eVest.len, dy / eVest.len], normalIn = [-dy / eVest.len, dx / eVest.len];
+        const cXY = [eVest.a[0] + eVest.u * dx, eVest.a[1] + eVest.u * dy];
+        embrCol.addEmbrasure(upC, {
+          rOut: rV, rInner: rR, centerXY: cXY, dirU, normalIn, zMid: entrEmbr.z,
+          wallT: ySpN - ySpS, innerW: entrEmbr.innerW, innerH: entrEmbr.innerH,
+          steps: steps241, closedBack: false,
+          segMarginM: Math.min(opV.u0, 1 - opV.u1) * eVest.len, label: 'V', attachedToUpper: true,
+        });
+      } else {
+        upC.addSteppedTunnel([rV, rR], false);
+        addSteppedEmbrasureInsert(upM, [entrEmbr.xVest, ySpS], [1, 0], [0, 1], entrEmbr.z, ySpN - ySpS, steps241, entrEmbr.outerW - 0.01, entrEmbr.outerH - 0.01, false);
+      }
     }
 
     // 4) Ventilator fresh-air intake duct & slatted protective grille directly opposite entrance on left half of splinter wall!
@@ -1938,6 +1989,7 @@ function buildLI27TwoStoryModel(spec) {
         submeshes: [{ key: 'metal', color: MATERIAL_COLORS.metal, positionsMm: dg.assembled.toPositionArray(mmPerM) }],
       };
     }
+    if (embrCol) { const ep = embrCol.buildPart(); if (ep) parts.embrasures = ep; }
   }
   return { spec, parts };
 }
@@ -2014,7 +2066,10 @@ function buildA160XModel(spec) {
     const pushOp = (seg, op) => { if (!seg) return; if (!ops.has(seg.idx)) ops.set(seg.idx, []); ops.get(seg.idx).push(op); };
 
     // 2× upper embrasures
-    for (const em of embrasures) {
+    const useSepEmbr = Boolean(details.separateEmbrasures) && isSeparateEmbrasuresScaleAllowed(spec.scaleDenom);
+    const embrCol = useSepEmbr ? new EmbrasurePlateCollector(mmPerM) : null;
+    for (let ei = 0; ei < embrasures.length; ei++) {
+      const em = embrasures[ei];
       const seg = findSegmentContaining(outer, em.outXY[0], em.outXY[1], 0.10);
       if (!seg) continue;
       const du = (em.concreteOuterW / 2) / seg.len;
@@ -2024,10 +2079,19 @@ function buildA160XModel(spec) {
       const dx = seg.b[0] - seg.a[0], dy = seg.b[1] - seg.a[1];
       const dirU = [dx / seg.len, dy / seg.len], normalIn = [-dy / seg.len, dx / seg.len];
       const cXY = [seg.a[0] + seg.u * dx, seg.a[1] + seg.u * dy];
-      const r1 = centeredRectRing(cXY, dirU, normalIn, em.wallT * 0.84, em.concreteOuterW - 0.02, em.z, em.concreteOuterH - 0.02);
-      concrete.addSteppedTunnel([r0, r1], true);
       const steps = details.embrasureSteps ? em.steps : [em.steps[0], em.steps[em.steps.length - 1]];
-      addSteppedEmbrasureInsert(metal, cXY, dirU, normalIn, em.z, em.wallT, steps, em.concreteOuterW - 0.01, em.concreteOuterH - 0.01, true);
+      if (embrCol) {
+        embrCol.addEmbrasure(concrete, {
+          rOut: r0, rInner: null, centerXY: cXY, dirU, normalIn, zMid: em.z,
+          wallT: em.wallT, steps, closedBack: true,
+          segMarginM: Math.min(op.u0, 1 - op.u1) * seg.len,
+          label: ei === 0 ? 'L' : 'P',
+        });
+      } else {
+        const r1 = centeredRectRing(cXY, dirU, normalIn, em.wallT * 0.84, em.concreteOuterW - 0.02, em.z, em.concreteOuterH - 0.02);
+        concrete.addSteppedTunnel([r0, r1], true);
+        addSteppedEmbrasureInsert(metal, cXY, dirU, normalIn, em.z, em.wallT, steps, em.concreteOuterW - 0.01, em.concreteOuterH - 0.01, true);
+      }
     }
 
     // Lower entrance doorway directly under LEFT embrasure!
@@ -2080,6 +2144,7 @@ function buildA160XModel(spec) {
         submeshes: [{ key: 'grass', color: MATERIAL_COLORS.grass, positionsMm: grass.toPositionArray(mmPerM) }],
       };
     }
+    if (embrCol) { const ep = embrCol.buildPart(); if (ep) parts.embrasures = ep; }
   } else {
     // INTERIOR MODE: TRUE 3-PART VERTICAL SPLIT FOR 5/1242/A-160 X!
     const holeLowerRoom = ensureCW(spec.lowerRoomPolyCCW);
@@ -2149,10 +2214,13 @@ function buildA160XModel(spec) {
     }
 
     // --- PART 2: 2. HORNÍ BOJOVÉ PATRO (2.20 .. 4.39 m) ---
+    const useSepEmbr = Boolean(details.separateEmbrasures) && isSeparateEmbrasuresScaleAllowed(spec.scaleDenom);
+    const embrCol = useSepEmbr ? new EmbrasurePlateCollector(mmPerM) : null;
     const upC = new MeshBuilder(1e-5);
     const upM = new MeshBuilder(1e-5);
     const upOuterOps = new Map(), upRoomOps = new Map();
-    for (const em of embrasures) {
+    for (let ei = 0; ei < embrasures.length; ei++) {
+      const em = embrasures[ei];
       const sOut = findSegmentContaining(outer, em.outXY[0], em.outXY[1], 0.10);
       const sIn  = findSegmentContaining(holeUpperRoom, em.inXY[0], em.inXY[1], 0.12);
       if (!sOut || !sIn) continue;
@@ -2162,12 +2230,22 @@ function buildA160XModel(spec) {
       pushOp(upRoomOps,  sIn,  opIn);
       const rOut = openingRingOnSegment(sOut.a, sOut.b, opOut.u0, opOut.u1, opOut.z0, opOut.z1);
       const rInRaw = openingRingOnSegment(sIn.a, sIn.b, opIn.u0, opIn.u1, opIn.z0, opIn.z1);
-      upC.addSteppedTunnel([rOut, [rInRaw[1], rInRaw[0], rInRaw[3], rInRaw[2]]], false);
+      const rIn = [rInRaw[1], rInRaw[0], rInRaw[3], rInRaw[2]];
       const dx = sOut.b[0] - sOut.a[0], dy = sOut.b[1] - sOut.a[1];
       const dirU = [dx / sOut.len, dy / sOut.len], normalIn = [-dy / sOut.len, dx / sOut.len];
       const cXY = [sOut.a[0] + sOut.u * dx, sOut.a[1] + sOut.u * dy];
       const steps = details.embrasureSteps ? em.steps : [em.steps[0], em.steps[em.steps.length - 1]];
-      addSteppedEmbrasureInsert(upM, cXY, dirU, normalIn, em.z, em.wallT, steps, em.concreteOuterW - 0.01, em.concreteOuterH - 0.01, false);
+      if (embrCol) {
+        embrCol.addEmbrasure(upC, {
+          rOut, rInner: rIn, centerXY: cXY, dirU, normalIn, zMid: em.z,
+          wallT: em.wallT, innerW: em.innerW, innerH: em.innerH, steps, closedBack: false,
+          segMarginM: Math.min(opOut.u0, 1 - opOut.u1) * sOut.len,
+          label: ei === 0 ? 'L' : 'P', attachedToUpper: true,
+        });
+      } else {
+        upC.addSteppedTunnel([rOut, rIn], false);
+        addSteppedEmbrasureInsert(upM, cXY, dirU, normalIn, em.z, em.wallT, steps, em.concreteOuterW - 0.01, em.concreteOuterH - 0.01, false);
+      }
     }
 
     if (lowerRimLegoPts.length > 0) {
@@ -2316,6 +2394,7 @@ function buildA160XModel(spec) {
         submeshes: [{ key: 'metal', color: MATERIAL_COLORS.metal, positionsMm: dg.assembled.toPositionArray(mmPerM) }],
       };
     }
+    if (embrCol) { const ep = embrCol.buildPart(); if (ep) parts.embrasures = ep; }
   }
   return { spec, parts };
 }
@@ -2344,7 +2423,10 @@ function buildCompactAtypModel(spec) {
     const ops = new Map();
     const pushOp = (seg, op) => { if (!seg) return; if (!ops.has(seg.idx)) ops.set(seg.idx, []); ops.get(seg.idx).push(op); };
 
-    for (const em of embrasures) {
+    const useSepEmbr = Boolean(details.separateEmbrasures) && isSeparateEmbrasuresScaleAllowed(spec.scaleDenom);
+    const embrCol = useSepEmbr ? new EmbrasurePlateCollector(mmPerM) : null;
+    for (let ei = 0; ei < embrasures.length; ei++) {
+      const em = embrasures[ei];
       const seg = findSegmentContaining(outer, em.outXY[0], em.outXY[1], 0.08);
       if (!seg) continue;
       const du = (em.concreteOuterW / 2) / seg.len;
@@ -2354,10 +2436,18 @@ function buildCompactAtypModel(spec) {
       const dx = seg.b[0] - seg.a[0], dy = seg.b[1] - seg.a[1];
       const dirU = [dx / seg.len, dy / seg.len], normalIn = [-dy / seg.len, dx / seg.len];
       const cXY = [seg.a[0] + seg.u * dx, seg.a[1] + seg.u * dy];
-      const r1 = centeredRectRing(cXY, dirU, normalIn, em.wallT * 0.85, em.concreteOuterW - 0.02, em.z, em.concreteOuterH - 0.02);
-      concrete.addSteppedTunnel([r0, r1], true);
       const steps = details.embrasureSteps ? em.steps : [em.steps[0], em.steps[em.steps.length - 1]];
-      addSteppedEmbrasureInsert(metal, cXY, dirU, normalIn, em.z, em.wallT, steps, em.concreteOuterW - 0.01, em.concreteOuterH - 0.01, true);
+      if (embrCol) {
+        embrCol.addEmbrasure(concrete, {
+          rOut: r0, rInner: null, centerXY: cXY, dirU, normalIn, zMid: em.z,
+          wallT: em.wallT, steps, closedBack: true,
+          segMarginM: Math.min(op.u0, 1 - op.u1) * seg.len, label: `P${ei + 1}`,
+        });
+      } else {
+        const r1 = centeredRectRing(cXY, dirU, normalIn, em.wallT * 0.85, em.concreteOuterW - 0.02, em.z, em.concreteOuterH - 0.02);
+        concrete.addSteppedTunnel([r0, r1], true);
+        addSteppedEmbrasureInsert(metal, cXY, dirU, normalIn, em.z, em.wallT, steps, em.concreteOuterW - 0.01, em.concreteOuterH - 0.01, true);
+      }
     }
 
     const segRear = findSegmentContaining(outer, 0, yRearBodyOut, 0.08);
@@ -2408,14 +2498,18 @@ function buildCompactAtypModel(spec) {
         submeshes: [{ key: 'grass', color: MATERIAL_COLORS.grass, positionsMm: grass.toPositionArray(mmPerM) }],
       };
     }
+    if (embrCol) { const ep = embrCol.buildPart(); if (ep) parts.embrasures = ep; }
   } else {
+    const useSepEmbr = Boolean(details.separateEmbrasures) && isSeparateEmbrasuresScaleAllowed(spec.scaleDenom);
+    const embrCol = useSepEmbr ? new EmbrasurePlateCollector(mmPerM) : null;
     const korpC = new MeshBuilder(1e-5);
     const korpM = new MeshBuilder(1e-5);
     const holeRoom = ensureCW(spec.roomPolyCCW);
     const outerOps = new Map(), roomOps = new Map();
     const pushOp = (m, seg, op) => { if (!seg) return; if (!m.has(seg.idx)) m.set(seg.idx, []); m.get(seg.idx).push(op); };
 
-    for (const em of embrasures) {
+    for (let ei = 0; ei < embrasures.length; ei++) {
+      const em = embrasures[ei];
       const sOut = findSegmentContaining(outer, em.outXY[0], em.outXY[1], 0.08);
       const sIn  = findSegmentContaining(holeRoom, em.inXY[0], em.inXY[1], 0.08);
       if (!sOut || !sIn) continue;
@@ -2426,12 +2520,20 @@ function buildCompactAtypModel(spec) {
       const rOut = openingRingOnSegment(sOut.a, sOut.b, opOut.u0, opOut.u1, opOut.z0, opOut.z1);
       const rInRaw = openingRingOnSegment(sIn.a, sIn.b, opIn.u0, opIn.u1, opIn.z0, opIn.z1);
       const rIn = [rInRaw[1], rInRaw[0], rInRaw[3], rInRaw[2]];
-      korpC.addSteppedTunnel([rOut, rIn], false);
       const dx = sOut.b[0] - sOut.a[0], dy = sOut.b[1] - sOut.a[1];
       const dirU = [dx / sOut.len, dy / sOut.len], normalIn = [-dy / sOut.len, dx / sOut.len];
       const cXY = [sOut.a[0] + sOut.u * dx, sOut.a[1] + sOut.u * dy];
       const steps = details.embrasureSteps ? em.steps : [em.steps[0], em.steps[em.steps.length - 1]];
-      addSteppedEmbrasureInsert(korpM, cXY, dirU, normalIn, em.z, em.wallT, steps, em.concreteOuterW - 0.01, em.concreteOuterH - 0.01, false);
+      if (embrCol) {
+        embrCol.addEmbrasure(korpC, {
+          rOut, rInner: rIn, centerXY: cXY, dirU, normalIn, zMid: em.z,
+          wallT: em.wallT, innerW: em.innerW, innerH: em.innerH, steps, closedBack: false,
+          segMarginM: Math.min(opOut.u0, 1 - opOut.u1) * sOut.len, label: `P${ei + 1}`,
+        });
+      } else {
+        korpC.addSteppedTunnel([rOut, rIn], false);
+        addSteppedEmbrasureInsert(korpM, cXY, dirU, normalIn, em.z, em.wallT, steps, em.concreteOuterW - 0.01, em.concreteOuterH - 0.01, false);
+      }
     }
 
     const dOut = findSegmentContaining(outer, 0, yRearBodyOut, 0.08);
@@ -2531,6 +2633,7 @@ function buildCompactAtypModel(spec) {
     if (roofGrass) roofSubs.push({ key: 'grass', color: MATERIAL_COLORS.grass, positionsMm: roofGrass.toPositionArray(mmPerM) });
     parts.strecha = { label: 'Střecha (oddělávací)', mesh: roofFull, qa: roofFull.verifyManifold(), submeshes: roofSubs };
     if (roofGrass) parts.grass = { label: 'Trávník na stropnici', mesh: roofGrass, qa: roofGrass.verifyManifold(), attachedToRoof: true, submeshes: [{ key: 'grass', color: MATERIAL_COLORS.grass, positionsMm: roofGrass.toPositionArray(mmPerM) }] };
+    if (embrCol) { const ep = embrCol.buildPart(); if (ep) parts.embrasures = ep; }
   }
 
   return { spec, parts };
@@ -2953,8 +3056,10 @@ export function buildLO37AtypModel(spec) {
     const outParts = {};
     for (const [k, part] of Object.entries(built.parts)) {
       const keepBot = (k === 'exterior' || k === 'korpus' || k === 'mound');
-      const newMesh = shearMeshSlopeX(part.mesh, slope, xMinRef, keepBot);
+      const isFlatPlatePart = (k === 'embrasures' || k === 'doorsGrille');
+      const newMesh = isFlatPlatePart ? part.mesh : shearMeshSlopeX(part.mesh, slope, xMinRef, keepBot);
       const newComb = part.combinedMesh ? shearMeshSlopeX(part.combinedMesh, slope, xMinRef, keepBot) : null;
+      const newAssembled = part.assembledMesh ? shearMeshSlopeX(part.assembledMesh, slope, xMinRef, false) : null;
       const newSubs = (part.submeshes || []).map(sm => {
         const arr = new Float32Array(sm.positionsMm.length);
         const xMinMm = xMinRef * mmPerM;
@@ -2971,6 +3076,7 @@ export function buildLO37AtypModel(spec) {
         ...part,
         mesh: newMesh,
         ...(newComb ? { combinedMesh: newComb, combinedQa: newComb.verifyManifold() } : {}),
+        ...(newAssembled ? { assembledMesh: newAssembled, assembledQa: newAssembled.verifyManifold() } : {}),
         qa: newMesh.verifyManifold(),
         submeshes: newSubs,
       };
