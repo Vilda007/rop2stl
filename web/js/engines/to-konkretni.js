@@ -28,6 +28,7 @@ import {
 } from './to-srub.js?v=LATEST';
 import { addHowitzer10cm, addFrontKrakorecY } from './to-tvrz.js?v=LATEST';
 import { addDebossedWallText } from '../geometry/bottom-stamp.js?v=LATEST';
+import { carveVerticalCutoutsCsg } from '../mesh/csg-manifold.js?v=LATEST';
 
 export const TO_KONKRETNI_SWITCHERS = [
   {
@@ -1053,7 +1054,7 @@ export function computeTOKonkretniSpec(rawOpts = {}) {
 // ============================================================================
 // WATERTIGHT 3D BUILDER FOR ALL 7 CONCRETE HISTORICAL TO OBJECTS
 // ============================================================================
-export function buildTOKonkretniModel(spec) {
+export function buildTOKonkretniModel(spec, csg = null) {
   const { mmPerM, cfg, embrasures, bells } = spec;
   const { hFloor, hKorpus, hRoofBase: hTotal, rRoof } = spec.dimsM;
   const { details, equipment } = spec.opts;
@@ -1743,6 +1744,9 @@ export function buildTOKonkretniModel(spec) {
     if (details.earthMound && !cfg.steppedUpperTier) {
       roofGrass = new MeshBuilder(1e-5);
       addRoofGrassCap(roofGrass, roofRawOuter, roofCornerRadii, hTotal, rRoof, 0.14, 0.24, 2, cuts, roofLegoOpts);
+      if (csg && cuts.length && !spec.opts.lego) {
+        carveVerticalCutoutsCsg(csg, roofGrass, cuts, mmPerM, 24);
+      }
     }
 
     const roofFull = mergeAll([roofC, roofM]);
