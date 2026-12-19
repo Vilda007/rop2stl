@@ -233,6 +233,11 @@ if ($action === 'chyba') {
   if ($jak === false) { fa_out('err', 'popis „jak to má být správně" je povinný (alespoň 8 písmen)', 0); }
   $kontakt = '';
   if (isset($_POST['kontakt'])) $kontakt = substr(trim(preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/', ' ', $_POST['kontakt'])), 0, 120);
+  $build = '';
+  if (isset($_POST['build'])) {
+    $build = substr(trim(preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/', ' ', $_POST['build'])), 0, 200);
+    if (strpos($build, '__ROP_BUILD_') === 0) $build = '';
+  }
   $file = $dataDir . '/.ht-chyby.ndjson';
   $n = fa_count_lines($file) + 1;
   $row = implode(chr(31), array(
@@ -244,7 +249,8 @@ if ($action === 'chyba') {
     fa_row_esc($co),
     fa_row_esc($jak),
     fa_row_esc($kontakt),
-    'čeká'
+    'čeká',
+    fa_row_esc($build)
   ));
   if (!fa_line_append($file, $row)) { fa_out('err', 'server: zápis se nepovedl', 0); }
   fa_mail_notify($dataDir,
@@ -252,6 +258,7 @@ if ($action === 'chyba') {
     "Nové hlášení chyby #" . $n . "\r\n"
     . "Objekt: " . $cid . "\r\n"
     . "Typ: " . $typ . "\r\n"
+    . ($build === '' ? '' : "Verze: " . $build . "\r\n")
     . "Co je špatně:\r\n" . $co . "\n\r\n"
     . "Jak by to mělo být správně:\r\n" . $jak . "\n\r\n"
     . "Kontakt: " . ($kontakt === '' ? '—' : $kontakt) . "\n\r\n"
