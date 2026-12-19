@@ -3065,7 +3065,7 @@ export function sliceModelIntoLegoPieces(spec, parts, fitOpts = {}) {
           }).filter(v => v != null);
           const hasPts = pts.length > 0;
           const hMax = hasPts ? Math.max(...pts) : c.zGBot, hMin = hasPts ? Math.min(...pts) : c.zGBot;
-          const wavy = (hMax - hMin) > 0.12;
+          const wavy = Boolean(spec && spec.isCorrugated) && (hMax - hMin) > 0.12;
           const items = [];
           if (wavy) items.push({ x: c.x, y: c.y, r: fit.sockR + 1.1, depth: 0.8, isStud: false, zApprox: c.zGBot, zApproxTol: 0.55, collar: true, cand: c });
           items.push({ x: c.x, y: c.y, r: fit.sockR, depth: c.sockD, isStud: false, zApprox: c.zGBot, zApproxTol: 0.55, cand: c });
