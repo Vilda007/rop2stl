@@ -1331,22 +1331,43 @@ function addRoofTurfCap(mb, spec, capToFront) {
   // 1. Roof turf blanket sitting strictly INSIDE the recessed rear/side obruba!
   // In exterior mode, runs straight forward at exact width ±xRimRoof right up to y = 0.00,
   // forming a crisp 90° L-corner with the front ear face (matching Vilda's orange guide line on BOTH sides!).
-  const { rimW } = spec.curb;
+  const { rimW, slopeRun } = spec.curb;
+  const useCurb = Boolean(spec.opts.details.roofCurb);
   const xRimRoof = halfWBody - rRoof - rimW - 0.01; // 2.415 m (exact straight line along inner edge of side concrete rim!)
+  // (hlášení Vildy 18.12. 17:41+17:42) zához sedí NA stropnici VŽDY bez kolize (dřív −1 cm
+  // penetration do desky a kolize spodku záhozu s vnitřním 1:3 sklonem zapuštěné obruby);
+  // LEGO drží flush (své kit/stud spoje).
+  const baseInsSide = (useCurb && !isLego && !capToFront)
+    ? (rRoof + rimW + slopeRun + 0.01)
+    : (rRoof + rimW + 0.01);
+  const taperSide = (useCurb && !isLego && !capToFront) ? 0.16 : (capToFront ? 0.14 : 0.32);
+  let xInBasinMax = Infinity;
+  if (useCurb && !isLego && !capToFront) {
+    const top2D = ensureCCW(spec.buildOuterRing(rRoof, 10, 6));
+    if (top2D.length >= 4) {
+      xInBasinMax = Math.abs(top2D[top2D.length - 3][0]) - 0.01;
+    }
+  }
   const capLayers = 6;
   const capRings = [];
-  // (hlášení Vildy 18.12. 17:41+17:42) zához sedí NA stropnici VŽDY bez kolize (dřív −1 cm
-  // penetration do desky); LEGO drží flush (své kit/stud spoje).
   const zStart = isLego ? zRoofFlat : (zRoofFlat + 0.002);
   for (let i = 0; i <= capLayers; i++) {
     const t = i / capLayers;
-    const insSide = (rRoof + rimW + 0.01) + (capToFront ? 0.14 : 0.32) * t;
+    const insSide = baseInsSide + taperSide * t;
     // In exterior mode, front edge reaches y = 0.00 (flush with front ear wall y = 0!) so it joins front mound seamlessly!
     const insFront = capToFront
       ? (0.005 * t)
       : ((rRoof + 0.02) + 0.34 * t);
     const z = zStart + (zTurfCrown - zStart) * Math.sin(t * Math.PI * 0.5);
-    capRings.push({ z, pts: ensureCCW(spec.buildBodyPlateauRing(insSide, insFront)) });
+    const pts = ensureCCW(spec.buildBodyPlateauRing(insSide, insFront));
+    if (Number.isFinite(xInBasinMax) && pts.length >= 2) {
+      // Only clamp front corners when they sit forward near the basin front rim (y > -0.60),
+      // leaving upper crown rings wide enough to keep full clearance around both R246 periscopes.
+      const limX = Math.max(0.20, xInBasinMax + Math.max(0, (-pts[0][1] - (rRoof + 0.02)) * 0.55));
+      if (pts[0][0] < -limX) pts[0] = [-limX, pts[0][1]];
+      if (pts[pts.length - 1][0] > +limX) pts[pts.length - 1] = [+limX, pts[pts.length - 1][1]];
+    }
+    capRings.push({ z, pts });
   }
 
   const botRing = capRings[0].pts;
