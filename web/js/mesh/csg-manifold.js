@@ -5,6 +5,7 @@
 // Used by:
 //   - mold.js (2-piece casting mold CSG pipeline)
 //   - pin-sockets.js (CSG blind roof pin sockets on non-flat/corrugated roofs)
+//   - legalize-slice.js (LEČO Mode 2 WASM triangulation, shell pre-union, 3D studs/sockets & orphan welding)
 //   - app-object.js (non-blocking WASM preload & accurate UI volume/filament weight)
 //   - tools/qa-*.mjs (exact 3D CSG collision & clearance checks)
 
@@ -12,16 +13,17 @@ import { MeshBuilder } from '../geometry/polygon-ops.js?v=LATEST';
 
 const CDN_MANIFOLD_WASM = 'https://cdn.jsdelivr.net/npm/manifold-3d@4.0.0/manifold.wasm';
 
-let _wasmPromise = null;
-let _wasmInstance = null;
+// Store singleton on globalThis so bare Node imports (`csg-manifold.js`) and cache-busted
+// web imports (`csg-manifold.js?v=LATEST`) ALWAYS share one loaded WASM instance!
+const _state = (globalThis.__rop2stlManifoldState ||= { promise: null, instance: null });
 
 /**
  * Lazily load and initialize the vendored manifold-3d@4.0.0 WASM module (singleton).
  * Works identically in Browser (self-hosted + jsDelivr fallback) and Node.js (`node:fs`).
  */
 export function loadManifold() {
-  if (_wasmPromise) return _wasmPromise;
-  _wasmPromise = (async () => {
+  if (_state.promise) return _state.promise;
+  _state.promise = (async () => {
     if (typeof WebAssembly === 'undefined') {
       throw new Error('Tento prohlížeč nepodporuje WebAssembly, které je potřeba pro 3D CSG výpočty.');
     }
@@ -49,19 +51,19 @@ export function loadManifold() {
 
     const wasm = await ModuleFactory({ wasmBinary });
     wasm.setup();
-    _wasmInstance = wasm;
+    _state.instance = wasm;
     return wasm;
   })().catch((err) => {
-    _wasmPromise = null;
-    _wasmInstance = null;
+    _state.promise = null;
+    _state.instance = null;
     throw err;
   });
-  return _wasmPromise;
+  return _state.promise;
 }
 
 /** Synchronous accessor for the already-loaded Manifold WASM instance (or `null` if not ready yet). */
 export function getLoadedManifold() {
-  return _wasmInstance;
+  return _state.instance;
 }
 
 /**
@@ -426,6 +428,171 @@ export function measureSolidOverlap(wasm, mbA, mbB, scale = 1.0, { searchGapMm =
       minGapMm = mfA.minGap(mfB, searchGapMm);
     }
     return { overlapMm3, overlapBbox, overlapSpanMm, minGapMm };
+  } finally {
+    scope.dispose();
+  }
+}
+
+// ============================================================================
+// LEČO CSG PRIMITIVES (WASM TRIANGULATION, SHELL PRE-UNION, STUDS/SOCKETS, WELDING)
+// ============================================================================
+
+/**
+ * Count connected vertex-adjacency components in a `MeshBuilder` (fast O(V+F) union-find).
+ */
+export function countMeshShells(mb) {
+  if (!mb || !mb.faces || !mb.faces.length) return 0;
+  const nV = mb.verts.length;
+  const par = new Int32Array(nV);
+  for (let i = 0; i < nV; i++) par[i] = i;
+  const find = (x) => { while (par[x] !== x) { par[x] = par[par[x]]; x = par[x]; } return x; };
+  for (let i = 0; i < mb.faces.length; i++) {
+    const [a, b, c] = mb.faces[i];
+    const ra = find(a), rb = find(b);
+    if (ra !== rb) par[ra] = rb;
+    const rc = find(c), ra2 = find(a);
+    if (ra2 !== rc) par[ra2] = rc;
+  }
+  const roots = new Set();
+  for (let i = 0; i < mb.faces.length; i++) roots.add(find(mb.faces[i][0]));
+  return roots.size;
+}
+
+/**
+ * Fast C++/WASM sweep-line triangulation of a simple CCW outer polygon with CW holes via `wasm.triangulate`.
+ * Returns `{ points, triangles }` (exact vertex-index order matching `triangulatePolygon`),
+ * or `null` if unavailable or degenerate so the caller can fall back to pure-JS `triangulatePolygon`.
+ */
+export function triangulateWithManifold(wasm, outerCCW, holesCW = []) {
+  if (!wasm || typeof wasm.triangulate !== 'function' || !outerCCW || outerCCW.length < 3) {
+    return null;
+  }
+  const contours = [outerCCW.map(p => [p[0], p[1]])];
+  const points = outerCCW.slice();
+  let expectedTris = outerCCW.length - 2;
+  for (const h of holesCW) {
+    if (!h || h.length < 3) continue;
+    contours.push(h.map(p => [p[0], p[1]]));
+    for (let i = 0; i < h.length; i++) points.push(h[i]);
+    expectedTris += h.length + 2;
+  }
+  try {
+    const triangles = wasm.triangulate(contours);
+    if (!Array.isArray(triangles) || triangles.length !== expectedTris) return null;
+    return { points, triangles };
+  } catch (_) {
+    return null;
+  }
+}
+
+/**
+ * Boolean-union all overlapping sub-shells inside a `MeshBuilder` (in mm) into a clean,
+ * non-self-intersecting 2-manifold `MeshBuilder`. Fast-paths single-shell inputs untouched.
+ */
+export function cleanUnionMeshCsg(wasm, mb, weldEps = 1e-4, minVol = 0.01) {
+  if (!wasm || !mb || !mb.faces || !mb.faces.length) return mb;
+  if (countMeshShells(mb) <= 1) return mb;
+  const scope = createCsgScope();
+  try {
+    const uni = unionMbToManifold(wasm, mb, 1.0, scope, minVol);
+    if (uni.isEmpty()) return mb;
+    return manifoldToMb(uni, 1.0, weldEps);
+  } catch (_) {
+    return mb;
+  } finally {
+    scope.dispose();
+  }
+}
+
+/**
+ * True 3D CSG boolean union of vertical cylindrical studs `[{ x, y, r, zBot, zTop }, ...]` (mm)
+ * onto ANY watertight mesh (flat, sloped, curved dome, or corrugated), eliminating disconnected
+ * self-intersecting internal shells.
+ */
+export function booleanFuseStudsCsg(wasm, mb, studs, segs = 12, weldEps = 1e-4) {
+  if (!wasm || !mb || !mb.faces.length || !studs || !studs.length) return null;
+  const scope = createCsgScope();
+  try {
+    const baseMf = unionMbToManifold(wasm, mb, 1.0, scope, 0.005);
+    if (baseMf.isEmpty()) return null;
+    const cyls = [];
+    for (const s of studs) {
+      const h = s.zTop - s.zBot;
+      if (!(h > 0.1) || !(s.r > 0.1)) continue;
+      const cyl = scope.track(wasm.Manifold.cylinder(h, s.r, -1, segs));
+      cyls.push(scope.track(cyl.translate([s.x, s.y, s.zBot])));
+    }
+    if (!cyls.length) return null;
+    const merged = scope.track(wasm.Manifold.union([baseMf, ...cyls]));
+    if (merged.isEmpty()) return null;
+    return manifoldToMb(merged, 1.0, weldEps);
+  } catch (_) {
+    return null;
+  } finally {
+    scope.dispose();
+  }
+}
+
+/**
+ * True 3D CSG boolean subtraction of vertical blind anti-stud sockets
+ * `[{ x, y, r, zBot, zTop }, ...]` (mm) from ANY watertight mesh (including curved/corrugated
+ * roofs where planar patch carving cannot cut cleanly without collar hacks).
+ */
+export function booleanCarveBlindSocketsCsg(wasm, mb, sockets, segs = 12, weldEps = 1e-4) {
+  if (!wasm || !mb || !mb.faces.length || !sockets || !sockets.length) return null;
+  const scope = createCsgScope();
+  try {
+    const baseMf = unionMbToManifold(wasm, mb, 1.0, scope, 0.005);
+    if (baseMf.isEmpty()) return null;
+    const cutters = [];
+    for (const s of sockets) {
+      const h = s.zTop - s.zBot;
+      if (!(h > 0.1) || !(s.r > 0.1)) continue;
+      const cyl = scope.track(wasm.Manifold.cylinder(h, s.r, -1, segs));
+      cutters.push(scope.track(cyl.translate([s.x, s.y, s.zBot])));
+    }
+    if (!cutters.length) return null;
+    const diff = scope.track(wasm.Manifold.difference([baseMf, ...cutters]));
+    if (diff.isEmpty()) return null;
+    return manifoldToMb(diff, 1.0, weldEps);
+  } catch (_) {
+    return null;
+  } finally {
+    scope.dispose();
+  }
+}
+
+/**
+ * True 3D CSG boolean union of two adjacent watertight meshes (mm) into a single connected rigid body.
+ * When `shiftZDir` (+1 or -1) is provided, applies a 0.04 mm micro-overlap along Z if pure contact
+ * remains topologically disjoint so coplanar cut seams always weld into 1 clean 2-manifold body.
+ */
+export function booleanUnionMeshesCsg(wasm, mbA, mbB, { shiftZDir = 0, shiftMm = 0.04, weldEps = 1e-4 } = {}) {
+  if (!wasm || !mbA || !mbB || !mbA.faces.length || !mbB.faces.length) return null;
+  const scope = createCsgScope();
+  try {
+    const mfA = unionMbToManifold(wasm, mbA, 1.0, scope, 0.005);
+    const mfB = unionMbToManifold(wasm, mbB, 1.0, scope, 0.005);
+    if (mfA.isEmpty() || mfB.isEmpty()) return null;
+
+    const tryMerge = (bMf) => {
+      const merged = scope.track(wasm.Manifold.union([mfA, bMf]));
+      if (merged.isEmpty()) return null;
+      const comps = merged.decompose();
+      for (const c of comps) scope.track(c);
+      const valid = comps.filter(c => !c.isEmpty() && c.volume() >= 0.05);
+      return valid.length === 1 ? valid[0] : null;
+    };
+
+    let res = tryMerge(mfB);
+    if (!res && shiftZDir !== 0) {
+      const shiftedB = scope.track(mfB.translate([0, 0, shiftZDir * shiftMm]));
+      res = tryMerge(shiftedB);
+    }
+    if (!res) return null;
+    return manifoldToMb(res, 1.0, weldEps);
+  } catch (_) {
+    return null;
   } finally {
     scope.dispose();
   }
