@@ -96,7 +96,7 @@ for (const provedeni of ['N', 'Z']) for (const mode of ['interior', 'exterior'])
 for (const vz36Type of ['I', 'II']) for (const mode of ['interior', 'exterior'])
   checkLego(`LO36-${vz36Type}-${mode} lego`, { vz36Type, mode, ...DET_EQ }, computeLO36Spec, buildLO36Model);
 // Atypy (všechny 4 reálné varianty!)
-for (const atypType of ['A-sikmy', 'A-dvoupatrovy', 'A-160X', 'C-180', 'K-pozorovatelna']) for (const mode of ['interior', 'exterior'])
+for (const atypType of ['A-sikmy', 'A-dvoupatrovy', 'A-160X', 'C-180', 'K-pozorovatelna', 'Brno-1-31']) for (const mode of ['interior', 'exterior'])
   checkLego(`ATYP-${atypType}-${mode} lego`, { atypType, mode, ...DET_EQ }, computeLO37AtypSpec, buildLO37AtypModel);
 // TO Srub (všechny 3 layouty × odolnosti I/II + rozdělená patra dolni/horni)
 for (const layout of ['oboustranny', 'levostranny', 'pravostranny']) for (const odolnost of ['I', 'II']) for (const mode of ['interior', 'exterior'])
@@ -108,7 +108,7 @@ for (const tvrzObject of ['vez-ro', 'del-srub', 'vchodovy']) for (const mode of 
   checkLego(`TO-TVRZ-${tvrzObject}-${mode} lego`, { tvrzObject, mode, scaleDenom: 160, ...DET_EQ }, computeTOTvrzSpec, buildTOTvrzModel);
 // TO Konkrétní historické objekty (všech 7 dle dokumentace · 1:160 s trávou)
 const DET_EQ_TO = { details: { ...fullDet, earthMound: true }, equipment: fullEq };
-for (const toObject of ['ts-20', 'ts-73', 'ts-72', 'ts-76a', 'ts-80', 'mjs-13a', 'stm-s33', 'ks-14']) for (const mode of ['interior', 'exterior'])
+for (const toObject of ['ts-20', 'ts-73', 'ts-72', 'ts-76a', 'ts-80', 'mjs-13a', 'stm-s33', 'ks-14', 'ks-15', 'ts-70', 'ts-71']) for (const mode of ['interior', 'exterior'])
   checkLego(`TO-KONKRETNI-${toObject}-${mode} lego`, { toObject, mode, scaleDenom: 160, ...DET_EQ_TO }, computeTOKonkretniSpec, buildTOKonkretniModel);
 
 console.log(`\nQA LEČO: PASS=${passAll} FAIL=${failAll}`);

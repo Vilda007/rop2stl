@@ -448,6 +448,16 @@ table.variants tr.hl td:first-child { border-left: 3px solid var(--accent); font
   font-size: .85rem;
 }
 
+/* ---------- 3-way Mode Toggle (3D model / Lečalizuj! / Forma) ---------- */
+.btn-model-3d {
+  font-weight: 700 !important;
+}
+.btn-model-3d.active {
+  background: var(--accent) !important;
+  color: #11151b !important;
+  border-color: var(--accent) !important;
+}
+
 /* ---------- Lečalizuj! (LEČO Brickifier 1:48 & 1:35) ---------- */
 .btn-legalize {
   background: rgba(217, 164, 65, 0.16) !important;

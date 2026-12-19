@@ -1024,9 +1024,15 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
     return `${kit.totalBricks} dílků (${bricks} kostek, ${plates} destiček, ${slopes} klínů · ${kit.uniqueTypes.length} typů) · ${fitTag}${plaTag}`;
   }
 
+  function syncViewModeToggleUI() {
+    const btn3d = document.getElementById('btn-model-3d');
+    if (btn3d) btn3d.classList.toggle('active', !legalizeActive && !moldActive);
+  }
+
   function rebuildLegalizeSceneAndUI() {
     const allowed = isLegalizeScaleAllowed(state.scaleDenom);
     if (!allowed) legalizeActive = false;
+    syncViewModeToggleUI();
 
     const btnLeg = document.getElementById('btn-legalize');
     const btnLegWrap = document.getElementById('btn-legalize-wrap');
@@ -1337,6 +1343,7 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
   function syncMoldControlsUI() {
     const allowed = isMoldScaleAllowed(state.scaleDenom);
     if (!allowed) moldActive = false;
+    syncViewModeToggleUI();
     const tip = 'funguje pouze od měřítka 1:48 a výše';
     const btnM = document.getElementById('btn-mold');
     const btnMWrap = document.getElementById('btn-mold-wrap');
@@ -2308,18 +2315,28 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
     };
   }
 
+  // 3-way mode toggle: "3D model" (default) / "Lečalizuj!" / "Forma"
+  const model3dBtn = document.getElementById('btn-model-3d');
+  if (model3dBtn) {
+    model3dBtn.onclick = () => {
+      if (!legalizeActive && !moldActive) return;
+      legalizeActive = false;
+      moldActive = false;
+      rebuildMoldSceneAndUI();
+      rebuildLegalizeSceneAndUI();
+    };
+  }
+
   // "Legalizuj!" toolbar & panel controls (all scales <= 1:48, incl. custom)
   const legBtn = document.getElementById('btn-legalize');
   if (legBtn) {
     legBtn.onclick = () => {
-      if (!isLegalizeScaleAllowed(state.scaleDenom)) return;
-      legalizeActive = !legalizeActive;
-      if (legalizeActive) {
-        legalizeLayerMax = 999; // default to showing all layers
-        if (moldActive) {
-          moldActive = false;
-          rebuildMoldSceneAndUI();
-        }
+      if (!isLegalizeScaleAllowed(state.scaleDenom) || legalizeActive) return;
+      legalizeActive = true;
+      legalizeLayerMax = 999; // default to showing all layers
+      if (moldActive) {
+        moldActive = false;
+        rebuildMoldSceneAndUI();
       }
       rebuildLegalizeSceneAndUI();
     };
@@ -2492,9 +2509,9 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
   const moldBtn = document.getElementById('btn-mold');
   if (moldBtn) {
     moldBtn.onclick = () => {
-      if (!isMoldScaleAllowed(state.scaleDenom)) return;
-      moldActive = !moldActive;
-      if (moldActive && legalizeActive) {
+      if (!isMoldScaleAllowed(state.scaleDenom) || moldActive) return;
+      moldActive = true;
+      if (legalizeActive) {
         legalizeActive = false;
         rebuildLegalizeSceneAndUI();
       }

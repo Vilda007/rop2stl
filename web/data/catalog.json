@@ -240,6 +240,29 @@
       "desc": "Dvoupatrový objekt A-160 v zeslabené odolnosti (X / Y) ze Vranova nad Dyjí: bez týlového vchodu a bez vchodové střílny, se vstupem zleva pod levou střílnou, komorou K, středovou šachtou (127×60 cm) a sáním ventilátoru na stropnici. Rozstřel na 3 díly."
     },
     {
+      "id": "brno-1-31",
+      "region": "cs-1935-1938",
+      "category": "atypy",
+      "badge": "Brno/1/31",
+      "title": "LO 1936 — Brno/1/31 (jednostřílnový atyp)",
+      "subtitle": "ZVV Brno 1936 · Podyjí / Vranov · 1 čelní střílna + lomený vchod",
+      "desc": "Jednostřílnový lehký objekt Brno/1/31 z rané výstavby ZVV Brno (1936) v oblasti Vranova s jednou čelní 4stupňovou střílnou, periskopem a týlovým vchodem s ochrannou L-zídkou.",
+      "status": "ready",
+      "engine": "lo37-atyp",
+      "dataFile": "data/objects/brno-1-31.json",
+      "meta": [
+        "3,20 × 3,85 × 3,05 m · 1 střílna",
+        "ZVV Brno 1936 · Podyjí",
+        "Exteriér + interiér + SVG"
+      ],
+      "links": [
+        {
+          "label": "Ropiky.net — Jemnice/30/E",
+          "url": "https://www.ropiky.net/objekt.php?id=1075718381"
+        }
+      ]
+    },
+    {
       "id": "lo-vz-36",
       "region": "cs-1935-1938",
       "category": "lo-vz-36",
@@ -336,6 +359,75 @@
         {
           "label": "Pražská čára — K-S 14",
           "url": "https://www.prazskacara.cz/karta_to.php?id=16"
+        }
+      ]
+    },
+    {
+      "id": "to-ks-15",
+      "region": "cs-1935-1938",
+      "category": "to",
+      "badge": "K-S 15",
+      "title": "K-S 15 „U Lípy“ (Králíky)",
+      "subtitle": "Oboustranný pěchotní srub II. st. · zapuštěný vchod · 2 zvony (ZN, ZD)",
+      "desc": "Konkrétní historický srub z úseku ŽSV III. Králíky (podúsek Boříkovice): dvoupatrový oboustranný srub II. stupně odolnosti se symetrickými křídly, zvony ZN a ZD, zapuštěným vchodem do SAS a výzbrojí 2× L1 + 2× M + 4× LK.",
+      "status": "ready",
+      "engine": "to-konkretni",
+      "dataFile": "data/objects/to-ks-15.json",
+      "meta": [
+        "29,1 × 12,5 × 4,4 m · odolnost II",
+        "2 zvony (ZN · ZD) · 8 střílen",
+        "Plán K-S 15 · STL + SVG"
+      ],
+      "links": [
+        {
+          "label": "Opevnění.cz — K-S 15",
+          "url": "https://www.opevneni.cz/"
+        }
+      ]
+    },
+    {
+      "id": "to-ts-70",
+      "region": "cs-1935-1938",
+      "category": "to",
+      "badge": "T-S 70",
+      "title": "T-S 70 (Stachelberg · levostranný srub)",
+      "subtitle": "Samostatný levostranný srub II. st. · kopule K2k + zvon Zlk · d4-k + 2k",
+      "desc": "Samostatný levostranný dvoupatrový srub u pravého křídla tvrze Stachelberg s předsunutou pancéřovou kopulí K2k, zvonem Zlk, levou kasematou (d4-k + 2k), diamantovým příkopem a vchodovou střílnou r.",
+      "status": "ready",
+      "engine": "to-konkretni",
+      "dataFile": "data/objects/to-ts-70.json",
+      "meta": [
+        "17,4 × 12,2 × 4,4 m · odolnost II",
+        "Kopule K2k + Zvon Zlk · 4 střílny",
+        "Plán T-S 70 · STL + SVG"
+      ],
+      "links": [
+        {
+          "label": "Stachelberg.cz — T-S 70",
+          "url": "https://www.stachelberg.cz/areal/velke-bunkry/t-s-70/"
+        }
+      ]
+    },
+    {
+      "id": "to-ts-71",
+      "region": "cs-1935-1938",
+      "category": "to",
+      "badge": "T-S 71",
+      "title": "T-S 71 (Tvrz Stachelberg)",
+      "subtitle": "Tvrzový pěchotní srub IV. st. · šachta Vý-II · 2× K2k + Zp + Zlk",
+      "desc": "Tvrzový pěchotní srub IV. stupně odolnosti na pravém křídle tvrze Stachelberg se šachtou Vý-II, dvěma kulometnými kopulemi K2k, pozorovacím zvonem Zp, zvonem Zlk a kasematou d4-k.",
+      "status": "ready",
+      "engine": "to-konkretni",
+      "dataFile": "data/objects/to-ts-71.json",
+      "meta": [
+        "22,3 × 17,6 × 5,9 m · odolnost IV",
+        "Vý-II · 2× K2k · Zp · Zlk",
+        "Plán T-S 71 · STL + SVG"
+      ],
+      "links": [
+        {
+          "label": "Stachelberg.cz — T-S 71",
+          "url": "https://www.stachelberg.cz/areal/velke-bunkry/t-s-71/"
         }
       ]
     },
