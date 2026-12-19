@@ -236,6 +236,12 @@ $jUrl   = rop_json_str($ogUrl);
           <button type="button" data-armorview="open">Zvednuté pancíře</button>
           <button type="button" data-armorview="hidden">Bez pancířů</button>
         </div>
+        <div id="embrasure-view-controls" style="display:none;gap:6px;flex-wrap:wrap">
+          <span class="sep"></span>
+          <button type="button" data-embrview="assembled" class="active">Střílny na</button>
+          <button type="button" data-embrview="open">Vysunuté střílny</button>
+          <button type="button" data-embrview="hidden">Bez střílen</button>
+        </div>
         <span class="sep"></span>
         <button type="button" data-cam="3d" class="active">3D</button>
         <button type="button" data-cam="top">Shora</button>
@@ -401,6 +407,7 @@ $jUrl   = rop_json_str($ogUrl);
         <span class="cfg-label">3. Konstrukční detaily a tisk</span>
         <div class="check-grid">
           <label class="check-item"><input type="checkbox" id="det-embrasure" checked> Ocelolitinové střílny R245 (úzká štěrbina) + asymetrická R241A</label>
+          <label class="check-item" id="det-separate-embrasures-wrap"><input type="checkbox" id="det-separate-embrasures"> Tisknout střílny samostatně (jiný filament · západky + žebírka · od 1:48 výše)</label>
           <label class="check-item"><input type="checkbox" id="det-chute" checked> Kulatý skluz C (~50°, vedle vchodu) + poklop</label>
           <label class="check-item"><input type="checkbox" id="det-periscopes" checked> Periskopy R246 s polokoulí (hříbek)</label>
           <label class="check-item"><input type="checkbox" id="det-curb" checked> Zapuštěná obruba záhozu stropu (otevřená vpředu)</label>
@@ -412,6 +419,7 @@ $jUrl   = rop_json_str($ogUrl);
           <label class="check-item"><input type="checkbox" id="det-mound"> Oblý oválný násep před čelem — samostatný díl pro tisk, v obou režimech</label>
           <label class="check-item"><input type="checkbox" id="det-minwall" checked> Ochrana min. tloušťky (N/TT)</label>
         </div>
+        <div id="separate-embrasures-hint" style="display:none;font-size:.76rem;color:var(--text-dim);line-height:1.35;margin-top:6px">💡 Samostatné střílny: zasunutí zvenku do osazení s vůlí 0,20 mm, 4 třecími žebírky (nahoře/dole), 2 bočními 45° západkami do svislých drážek a zadním dorazem. STL plát leží zádí na Z=0 čelem vzhůru (0 podpor).</div>
         <div id="door-angle-row" style="display:none;flex-direction:column;gap:6px;margin-top:8px">
           <div style="font-size:.76rem;color:var(--text-dim);line-height:1.35">💡 Uchycení pantů v korpusu: spodní miska na soklu + horní průchozí objímka (45° náběh). Bez střechy zasuň delší horní čep nahoru do objímky a kratší spodní čep spusť do misky — střecha čep shora zajistí.</div>
           <div class="custom-scale-row">

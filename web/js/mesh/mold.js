@@ -669,6 +669,7 @@ export async function generateCastingMold(engine, baseUserOpts, rawMoldOpts = {}
         periscopes: opts.includePeriscopes,
         removableArmor: false,
         doorsGrille: false,
+        separateEmbrasures: false,
       },
     };
     const spec = engine.computeSpec(extOpts);

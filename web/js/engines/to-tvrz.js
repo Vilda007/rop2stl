@@ -18,6 +18,7 @@ import {
   addSoldier1938, addGenericBottomStamp,
   fmtM, fmtDual, ptsToPath, svgDefs, dimLineH, dimLineV,
 } from '../mesh/lo-shared.js?v=LATEST';
+import { isSeparateEmbrasuresScaleAllowed, EmbrasurePlateCollector } from '../mesh/separate-embrasures.js?v=LATEST';
 import {
   addArmoredBellOrCupola, addWallWithMultiOpenings,
   addInteriorWallWithDoors, addTwoFlightStaircase, addFortressShaftVy, renderInteriorWallsSVG,
@@ -210,6 +211,7 @@ export function computeTOTvrzSpec(rawOpts = {}) {
     grassMound: false,
     earthMound: false,
     removableArmor: false,
+    separateEmbrasures: false,
     ...(rawOpts.details || {}),
   };
   const equipment = {
@@ -1065,7 +1067,10 @@ function buildDelSrubModel(spec) {
     const ops = new Map();
     const pushOp = (seg, op) => { if (!seg) return; if (!ops.has(seg.idx)) ops.set(seg.idx, []); ops.get(seg.idx).push(op); };
 
-    for (const em of embrasures) {
+    const useSepEmbr = Boolean(details.separateEmbrasures) && isSeparateEmbrasuresScaleAllowed(spec.scaleDenom);
+    const embrCol = useSepEmbr ? new EmbrasurePlateCollector(mmPerM) : null;
+    for (let ei = 0; ei < embrasures.length; ei++) {
+      const em = embrasures[ei];
       const seg = findSegmentContaining(outer, em.outXY[0], em.outXY[1], 0.12);
       if (!seg) continue;
       const du = (em.concreteOuterW / 2) / seg.len;
@@ -1075,10 +1080,18 @@ function buildDelSrubModel(spec) {
       const dx = seg.b[0] - seg.a[0], dy = seg.b[1] - seg.a[1];
       const dirU = [dx / seg.len, dy / seg.len], normalIn = [-dy / seg.len, dx / seg.len];
       const cXY = [seg.a[0] + seg.u * dx, seg.a[1] + seg.u * dy];
-      const r1 = centeredRectRing(cXY, dirU, normalIn, em.wallT * 0.86, em.concreteOuterW - 0.02, em.z, em.concreteOuterH - 0.02);
-      concrete.addSteppedTunnel([r0, r1], true);
       const steps = details.embrasureSteps ? em.steps : [em.steps[0], em.steps[em.steps.length - 1]];
-      addSteppedEmbrasureInsert(metal, cXY, dirU, normalIn, em.z, em.wallT, steps, em.concreteOuterW - 0.01, em.concreteOuterH - 0.01, true);
+      if (embrCol) {
+        embrCol.addEmbrasure(concrete, {
+          rOut: r0, rInner: null, centerXY: cXY, dirU, normalIn, zMid: em.z,
+          wallT: em.wallT, steps, closedBack: true,
+          segMarginM: Math.min(op.u0, 1 - op.u1) * seg.len, label: `Y${ei + 1}`,
+        });
+      } else {
+        const r1 = centeredRectRing(cXY, dirU, normalIn, em.wallT * 0.86, em.concreteOuterW - 0.02, em.z, em.concreteOuterH - 0.02);
+        concrete.addSteppedTunnel([r0, r1], true);
+        addSteppedEmbrasureInsert(metal, cXY, dirU, normalIn, em.z, em.wallT, steps, em.concreteOuterW - 0.01, em.concreteOuterH - 0.01, true);
+      }
     }
 
     addGenericBottomStamp(concrete, outer, `TO Del. srub IV`, mmPerM, {
@@ -1107,6 +1120,7 @@ function buildDelSrubModel(spec) {
       addRoofGrassCap(grass, spec.rawOuter, spec.cornerRadii, hTotal, rRoof, 0.16, 0.26, 2, cuts, roofLegoOpts);
       parts.grass = { label: 'Trávník na stropnici', mesh: grass, qa: grass.verifyManifold(), submeshes: [{ key: 'grass', color: MATERIAL_COLORS.grass, positionsMm: grass.toPositionArray(mmPerM) }] };
     }
+    if (embrCol) { const ep = embrCol.buildPart(); if (ep) parts.embrasures = ep; }
   } else {
     // TRUE 3-PART VERTICAL SPLIT: 1. Dolní patro (muniční sklady M100 + Vý-IV + příkop) · 2. Horní patro (3× Y) · 3. Stropnice!
     const holeRoom = ensureCW(spec.roomPolyCCW);
@@ -1136,15 +1150,28 @@ function buildDelSrubModel(spec) {
       stampOpts: { centerX: 0, centerY: -6.60, maxWidthM: 12.0, maxHeightM: 2.5 },
     });
 
-    for (const { em, sOut, sIn, opOut, opIn } of embrTunnels) {
+    const useSepEmbr = Boolean(details.separateEmbrasures) && isSeparateEmbrasuresScaleAllowed(spec.scaleDenom);
+    const embrCol = useSepEmbr ? new EmbrasurePlateCollector(mmPerM) : null;
+    for (let ei = 0; ei < embrTunnels.length; ei++) {
+      const { em, sOut, sIn, opOut, opIn } = embrTunnels[ei];
       const rOut = openingRingOnSegment(sOut.a, sOut.b, opOut.u0, opOut.u1, opOut.z0, opOut.z1);
       const rInRaw = openingRingOnSegment(sIn.a, sIn.b, opIn.u0, opIn.u1, opIn.z0, opIn.z1);
-      upC.addSteppedTunnel([rOut, [rInRaw[1], rInRaw[0], rInRaw[3], rInRaw[2]]], false);
+      const rIn = [rInRaw[1], rInRaw[0], rInRaw[3], rInRaw[2]];
       const dx = sOut.b[0] - sOut.a[0], dy = sOut.b[1] - sOut.a[1];
       const dirU = [dx / sOut.len, dy / sOut.len], normalIn = [-dy / sOut.len, dx / sOut.len];
       const cXY = [sOut.a[0] + sOut.u * dx, sOut.a[1] + sOut.u * dy];
       const steps = details.embrasureSteps ? em.steps : [em.steps[0], em.steps[em.steps.length - 1]];
-      addSteppedEmbrasureInsert(upM, cXY, dirU, normalIn, em.z, em.wallT, steps, em.concreteOuterW - 0.01, em.concreteOuterH - 0.01, false);
+      if (embrCol) {
+        embrCol.addEmbrasure(upC, {
+          rOut, rInner: rIn, centerXY: cXY, dirU, normalIn, zMid: em.z,
+          wallT: em.wallT, innerW: em.innerW, innerH: em.innerH, steps, closedBack: false,
+          segMarginM: Math.min(opOut.u0, 1 - opOut.u1) * sOut.len,
+          label: `Y${ei + 1}`, attachedToUpper: true,
+        });
+      } else {
+        upC.addSteppedTunnel([rOut, rIn], false);
+        addSteppedEmbrasureInsert(upM, cXY, dirU, normalIn, em.z, em.wallT, steps, em.concreteOuterW - 0.01, em.concreteOuterH - 0.01, false);
+      }
     }
 
     // Lower floor: coaxial 1,00 m blast walls + ammo corridor + dual-lift Vý-IV shaft + continuous front diamond ditch!
@@ -1239,6 +1266,7 @@ function buildDelSrubModel(spec) {
     parts.strecha = { label: '3. Stropnice s krakorcem a zvony (oddělávací)', mesh: roofFull, qa: roofFull.verifyManifold(), submeshes: roofSubs };
     if (pancirM && pancirM.faces.length) parts.pancir = { label: 'Pancéřové zvony Zlk (vytahovací)', mesh: pancirM, qa: pancirM.verifyManifold(), attachedToRoof: true, submeshes: [{ key: 'metal', color: MATERIAL_COLORS.metal, positionsMm: pancirM.toPositionArray(mmPerM) }] };
     if (roofGrass) parts.grass = { label: 'Trávník na stropnici', mesh: roofGrass, qa: roofGrass.verifyManifold(), attachedToRoof: true, submeshes: [{ key: 'grass', color: MATERIAL_COLORS.grass, positionsMm: roofGrass.toPositionArray(mmPerM) }] };
+    if (embrCol) { const ep = embrCol.buildPart(); if (ep) parts.embrasures = ep; }
   }
 
   return { spec, parts };
@@ -1298,7 +1326,10 @@ function buildVchodovyModel(spec) {
     // Armored pedestrian door leaf inside side entrance
     metal.addBox(pedX - pedW / 2 + 0.05, yPortal - 0.85, pedSillZ + 0.04, pedX + pedW / 2 - 0.05, yPortal - 0.65, pedSillZ + pedH - 0.04);
 
-    for (const em of embrasures) {
+    const useSepEmbr = Boolean(details.separateEmbrasures) && isSeparateEmbrasuresScaleAllowed(spec.scaleDenom);
+    const embrCol = useSepEmbr ? new EmbrasurePlateCollector(mmPerM) : null;
+    for (let ei = 0; ei < embrasures.length; ei++) {
+      const em = embrasures[ei];
       const seg = findSegmentContaining(outer, em.outXY[0], em.outXY[1], 0.12);
       if (!seg) continue;
       const du = (em.concreteOuterW / 2) / seg.len;
@@ -1308,10 +1339,18 @@ function buildVchodovyModel(spec) {
       const dx = seg.b[0] - seg.a[0], dy = seg.b[1] - seg.a[1];
       const dirU = [dx / seg.len, dy / seg.len], normalIn = [-dy / seg.len, dx / seg.len];
       const cXY = [seg.a[0] + seg.u * dx, seg.a[1] + seg.u * dy];
-      const r1 = centeredRectRing(cXY, dirU, normalIn, em.wallT * 0.85, em.concreteOuterW - 0.02, em.z, em.concreteOuterH - 0.02);
-      concrete.addSteppedTunnel([r0, r1], true);
       const steps = details.embrasureSteps ? em.steps : [em.steps[0], em.steps[em.steps.length - 1]];
-      addSteppedEmbrasureInsert(metal, cXY, dirU, normalIn, em.z, em.wallT, steps, em.concreteOuterW - 0.01, em.concreteOuterH - 0.01, true);
+      if (embrCol) {
+        embrCol.addEmbrasure(concrete, {
+          rOut: r0, rInner: null, centerXY: cXY, dirU, normalIn, zMid: em.z,
+          wallT: em.wallT, steps, closedBack: true,
+          segMarginM: Math.min(op.u0, 1 - op.u1) * seg.len, label: `S${ei + 1}`,
+        });
+      } else {
+        const r1 = centeredRectRing(cXY, dirU, normalIn, em.wallT * 0.85, em.concreteOuterW - 0.02, em.z, em.concreteOuterH - 0.02);
+        concrete.addSteppedTunnel([r0, r1], true);
+        addSteppedEmbrasureInsert(metal, cXY, dirU, normalIn, em.z, em.wallT, steps, em.concreteOuterW - 0.01, em.concreteOuterH - 0.01, true);
+      }
     }
 
     const clearM = 0.25 / Math.max(1, mmPerM);
@@ -1341,6 +1380,7 @@ function buildVchodovyModel(spec) {
       addRoofGrassCap(grass, spec.rawOuter, spec.cornerRadii, hTotal, rRoof, 0.16, 0.26, 2, cuts, roofLegoOpts);
       parts.grass = { label: 'Trávník na stropnici', mesh: grass, qa: grass.verifyManifold(), submeshes: [{ key: 'grass', color: MATERIAL_COLORS.grass, positionsMm: grass.toPositionArray(mmPerM) }] };
     }
+    if (embrCol) { const ep = embrCol.buildPart(); if (ep) parts.embrasures = ep; }
   } else {
     // TRUE 3-PART VERTICAL SPLIT: 1. Dolní patro (filtrovna F + strojovna + stráž + schodiště) · 2. Horní vjezdové patro · 3. Stropnice!
     const holeRoom = ensureCW(spec.roomPolyCCW);
@@ -1388,15 +1428,28 @@ function buildVchodovyModel(spec) {
       const rInRaw = openingRingOnSegment(pIn.a, pIn.b, opIn.u0, opIn.u1, opIn.z0, opIn.z1);
       upC.addSteppedTunnel([rOut, [rInRaw[1], rInRaw[0], rInRaw[3], rInRaw[2]]], false);
     }
-    for (const { em, sOut, sIn, opOut, opIn } of embrTunnels) {
+    const useSepEmbr = Boolean(details.separateEmbrasures) && isSeparateEmbrasuresScaleAllowed(spec.scaleDenom);
+    const embrCol = useSepEmbr ? new EmbrasurePlateCollector(mmPerM) : null;
+    for (let ei = 0; ei < embrTunnels.length; ei++) {
+      const { em, sOut, sIn, opOut, opIn } = embrTunnels[ei];
       const rOut = openingRingOnSegment(sOut.a, sOut.b, opOut.u0, opOut.u1, opOut.z0, opOut.z1);
       const rInRaw = openingRingOnSegment(sIn.a, sIn.b, opIn.u0, opIn.u1, opIn.z0, opIn.z1);
-      upC.addSteppedTunnel([rOut, [rInRaw[1], rInRaw[0], rInRaw[3], rInRaw[2]]], false);
+      const rIn = [rInRaw[1], rInRaw[0], rInRaw[3], rInRaw[2]];
       const dx = sOut.b[0] - sOut.a[0], dy = sOut.b[1] - sOut.a[1];
       const dirU = [dx / sOut.len, dy / sOut.len], normalIn = [-dy / sOut.len, dx / sOut.len];
       const cXY = [sOut.a[0] + sOut.u * dx, sOut.a[1] + sOut.u * dy];
       const steps = details.embrasureSteps ? em.steps : [em.steps[0], em.steps[em.steps.length - 1]];
-      addSteppedEmbrasureInsert(upM, cXY, dirU, normalIn, em.z, em.wallT, steps, em.concreteOuterW - 0.01, em.concreteOuterH - 0.01, false);
+      if (embrCol) {
+        embrCol.addEmbrasure(upC, {
+          rOut, rInner: rIn, centerXY: cXY, dirU, normalIn, zMid: em.z,
+          wallT: em.wallT, innerW: em.innerW, innerH: em.innerH, steps, closedBack: false,
+          segMarginM: Math.min(opOut.u0, 1 - opOut.u1) * sOut.len,
+          label: `S${ei + 1}`, attachedToUpper: true,
+        });
+      } else {
+        upC.addSteppedTunnel([rOut, rIn], false);
+        addSteppedEmbrasureInsert(upM, cXY, dirU, normalIn, em.z, em.wallT, steps, em.concreteOuterW - 0.01, em.concreteOuterH - 0.01, false);
+      }
     }
 
     // Lower floor interior: coaxial 1,00 m RC walls (filter room F, engine room St, guard quarters Um) + 2-flight staircase!
@@ -1501,6 +1554,7 @@ function buildVchodovyModel(spec) {
     parts.strecha = { label: '3. Stropnice se zvony Zlk (oddělávací)', mesh: roofFull, qa: roofFull.verifyManifold(), submeshes: roofSubs };
     if (pancirM && pancirM.faces.length) parts.pancir = { label: 'Pancéřové zvony Zlk (vytahovací)', mesh: pancirM, qa: pancirM.verifyManifold(), attachedToRoof: true, submeshes: [{ key: 'metal', color: MATERIAL_COLORS.metal, positionsMm: pancirM.toPositionArray(mmPerM) }] };
     if (roofGrass) parts.grass = { label: 'Trávník na stropnici', mesh: roofGrass, qa: roofGrass.verifyManifold(), attachedToRoof: true, submeshes: [{ key: 'grass', color: MATERIAL_COLORS.grass, positionsMm: roofGrass.toPositionArray(mmPerM) }] };
+    if (embrCol) { const ep = embrCol.buildPart(); if (ep) parts.embrasures = ep; }
   }
 
   return { spec, parts };
