@@ -146,13 +146,32 @@ DEFAULT_WEB_FILES = [
     'js/engines/to-srub.js',
     'js/engines/to-tvrz.js',
     'js/engines/to-konkretni.js',
-]
 
+    # (Vilda 19.12. — deploy list zaostal za webem: ručně nasazené soubory z 17.12. chyběly,
+    # nové PHP se vůbec nenahrávaly) explicitní doplnění + auto-discovery karet objektů:
+    'chyby.php',
+    'navrhy.php',
+    'ropiky.php',
+    'registr-to.php',
+    'formular-api.php',
+    'js/hlaseni.js',
+    'js/ropiky-registry.js',
+    'js/to-registry.js',
+    'js/drawings/svg-a140.js',
+    'js/geometry/a140-geometry.js',
+    'data/ropiky-index.json',
+    'data/to-index.json',
+]
 FILES = [
     f.strip().replace('\\', '/')
     for f in env('ROP_FILES', ','.join(DEFAULT_WEB_FILES)).split(',')
     if f.strip()
 ]
+
+# (Vilda 19.12.) Karty objektů auto-discovery — nové .json v data/objects se nahrají bez
+# nutnosti upravovat seznam. NIKDY data/.ht-* (produkční data formulářů)!
+if os.path.isdir('web/data/objects'):
+    FILES = FILES + ['data/objects/' + f for f in sorted(os.listdir('web/data/objects')) if f.endswith('.json')]
 
 
 def load_creds():
