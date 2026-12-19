@@ -4,6 +4,21 @@ Formát: každá tvarová i architektonická iterace modelu a generátoru = jede
 [docs/LECALIZUJ.md](docs/LECALIZUJ.md), [docs/PIPELINE-A-KVALITA.md](docs/PIPELINE-A-KVALITA.md),
 [docs/HISTORIE-MODELU-A-180.md](docs/HISTORIE-MODELU-A-180.md) a [specs/a-180-v16/spec.md](specs/a-180-v16/spec.md).
 
+## 19. 12. 2026 — v1.2.0 — Manifold 3D CSG & LEČO akcelerace, Registr TO + GPS, zpřesnění typu C a identifikace verze v patičce
+- **Sdílená 3D CSG vrstva `manifold-3d` WASM & přesné metriky tisku (PR #15):**
+  - Nový modul `web/js/mesh/csg-manifold.js` (deterministické uvolňování WASM paměti `createCsgScope`, konverze `MeshBuilder <-> Manifold`, přesný CSG objem/povrch a odhad spotřeby FDM PLA filamentu) + refaktor `mold.js` a `pin-sockets.js`.
+  - Neblokující přednačítání WASM na pozadí v `app-object.js`, nový štítek `#qa-volume-pill` s přesným objemem (`cm³`) a odhadem hmotnosti PLA (`~g` + detailní tooltip po dílech) i pro režim Forma.
+  - Oprava 4 geometrických kolizí (zához řady A/A-šikmý/H-40, výřezy zvonů u `T-S 20`/`T-S 73`, pozice osádky A-180, límec `A-šikmý`) a přechod kolizních QA testů na přesné 3D Manifold CSG (`qa-csg-collisions.mjs`, `qa-turf-collision.mjs`, `crew-collision-check.mjs`).
+- **Akcelerace a 3D CSG opravy Lečalizuj! Režimu 2 (PR #16):**
+  - Sjednocení WASM singletonu (`globalThis.__rop2stlManifoldState`), předřazené CSG sjednocení podskořepin (`cleanUnionMeshCsg`), `wasm.triangulate` (zrychlení Režimu 2 o **1,7–2,7×**), jednoskořepinová 3D CSG fúze studů na klenutém záhozu, 3D CSG slepé anti-study na vlnitém plechu a CSG svařování osamocených dílků (při zachování pure-JS fallbacku) + odhad hmotnosti PLA v obou LEČO režimech.
+- **LO vz. 37 typ C (C1 / C2) — geometrie 3D i 2D CAD výkresy:**
+  - Obloukový vlnitý plech s předozadními vlnami a absolutním fázovým rastrem, betonová klenba navazující až do zkoseného rohu, čepy na betonové zdi a přesné CSG sokety s vůlí `0,2 mm`, otevřený vstup bez překladu až do horní hrany zdi.
+  - Vějířovité 4stupňové schodiště bez vnějšího oblouku sjednocené přes SSOT (`computeStairwellGeometry`) v 3D modelu i ve všech 2D CAD výkresech (`Půdorys`, `Řez I–I'`, `Řez II–II'`).
+- **Registr TO (`registr-to.php`), GPS & formuláře:**
+  - Přidán Registr TO (602 objektů těžkého opevnění), sloupec Poloha s 10 486+ GPS odkazy na mapy.com, stránkování/hledání/filtry na `chyby.php` a `navrhy.php`, hlášení chyb na všech kartách vč. typu „GPS poloha“, katalogové stránkování, SEO/OG meta tagy a opravy PHP 4.3.8.
+- **Deploy & identifikace verze v patičce (`deploy-ftp.py` v18):**
+  - Všechny stránky webu zobrazují v patičce nasazený release, git build (s odkazem na GitHub), cache-buster stamp a datum + čas nasazení; `deploy-ftp.py` automaticky objevuje `data/objects/*.json` a deduplikuje upload seznam.
+
 ## 17. 12. 2026 — v1.1.0 — Dokumentační kartová vrstva webu: Hel + TO, Registr ŘOPíků, hlášení chyb a návrhy objektů
 - **Karty databáze (1 003 objektů celkem):** 24 kart objektů na Helské kosě (region `pl-hel`; `hel-h01…h11` polské 1920–39, `hel-n01…n09` německé 1939–45, `hel-v01…v04` povojenné — nomenklatura `<lokalita>-<éra><nn>-<slug>`, `_meta` v `data/hel-opevneni.json`) a **953 kart objektů TO** z E-databáze opevneni.cz (`to-<id>`; úsek/podúsek/odolnost/stav/GPS/Zoomify výkresy; 3 objekty s 3D kartou zůstávají kanonické). Informační karty = status `docs` („Dokumentováno — 3D v přípravě“), generátory `tools/hel-cards.py` + `tools/to-cards.py`.
 - **Registr ŘOPíků (`ropiky.php`):** 12 695 sledů z ropeiky.net v jednom indexu (`web/data/ropiky-index.json`, generátor `tools/ropiky-index.py`); filtry typ/provedení/sbor/stav + full-text, stránkování; každý řádek → kartu sledu na ropiky.net a **typový 3D model** (A→a-180, B→lo37-b, C→lo37-c, D→lo37-d, E→lo37-e, vz. 36→lo-vz-36, atypika→lo37-atypy).
