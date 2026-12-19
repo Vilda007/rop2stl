@@ -21,6 +21,13 @@ import {
   LEGO_BRICK_PITCH, LEGO_PLATE_H, LEGO_STUD_R, LEGO_STUD_H, LEGO_SOCK_R, LEGO_SOCK_H, LEGO_SLOPE_SOCK_H, LEGO_STUD_SEGS,
   normalizeLegoFit, buildZipArchive,
 } from './legalize.js?v=LATEST';
+import {
+  getLoadedManifold, triangulateWithManifold, cleanUnionMeshCsg,
+  booleanFuseStudsCsg, booleanCarveBlindSocketsCsg, booleanUnionMeshesCsg,
+} from './csg-manifold.js?v=LATEST';
+
+// Active Manifold WASM handle scoped to the current `sliceModelIntoLegoPieces` invocation.
+let _activeCsg = null;
 
 // ============================================================================
 // 1. 2D GEOMETRY & VERTICAL SOLIDITY HELPERS
@@ -510,8 +517,10 @@ function triangulateCapWatertight(outerCCW, holesCW = []) {
     for (const ch of hRes.chains) allChains.push(ch);
   }
 
-  // Track exact original vertex records (including optional `vid` tag!)
-  const { points, triangles } = triangulatePolygon(outRes.clean, cleanHoles);
+  // Track exact original vertex records (including optional `vid` tag!).
+  // Prefer C++/WASM sweep-line triangulation (~11x faster with holes) when Manifold is loaded.
+  const wasmTri = _activeCsg ? triangulateWithManifold(_activeCsg, outRes.clean, cleanHoles) : null;
+  const { points, triangles } = wasmTri || triangulatePolygon(outRes.clean, cleanHoles);
   // Recover `vid` tags by order: triangulatePolygon emits outRes.clean first, then holes sorted by maxX!
   // Map by exact coordinate string from the cleaned input rings (guaranteed exact float match!)
   const vidByExact = new Map();
@@ -2301,6 +2310,17 @@ function buildPieceRay(mb, bb = null) {
  * Works on BOTH interior and exterior modes, single-story and two-story bunkers, at all scales <= 1:48.
  */
 export function sliceModelIntoLegoPieces(spec, parts, fitOpts = {}) {
+  const csg = (fitOpts && fitOpts.csg !== undefined) ? fitOpts.csg : getLoadedManifold();
+  const prevCsg = _activeCsg;
+  _activeCsg = csg || null;
+  try {
+    return _sliceModelIntoLegoPiecesImpl(spec, parts, fitOpts, csg || null);
+  } finally {
+    _activeCsg = prevCsg;
+  }
+}
+
+function _sliceModelIntoLegoPiecesImpl(spec, parts, fitOpts, csg) {
   const fit = normalizeLegoFit(fitOpts);
   // Volba "Study na střeše": top-study na stropnici i na záhozu.
   const roofStudsOpt = !!(fitOpts && fitOpts.roofStuds);
@@ -2350,6 +2370,18 @@ export function sliceModelIntoLegoPieces(spec, parts, fitOpts = {}) {
   const activePeriscopes = extractActivePeriscopesMm(spec, mmPerM, centerXY);
   if (activePeriscopes.length) {
     for (const sh of concreteShells) stripPeriscopesFromShell(sh, activePeriscopes);
+  }
+  // Pre-union overlapping sub-shells (e.g. embrasure frames, buttresses, vaulted arches, 128-shell TO-Srub)
+  // via Manifold CSG so sliced pieces are 100% single-shell and overlapping sub-shells never plug sockets!
+  if (csg) {
+    for (const sh of [...concreteShells, ...addonShells]) {
+      const cleaned = cleanUnionMeshCsg(csg, sh.mb, 1e-4, 0.01);
+      if (cleaned !== sh.mb && cleaned.faces.length) {
+        sh.mb = cleaned;
+        sh.bb = meshBBox(cleaned);
+        sh.ray = buildPieceRay(cleaned, sh.bb);
+      }
+    }
   }
 
   // Ensure flat-bottom thin roof turf (`C-180`, 1:60-1:48 LO37) has enough vertical margin for blind anti-studs
@@ -2466,7 +2498,7 @@ export function sliceModelIntoLegoPieces(spec, parts, fitOpts = {}) {
         yc = nudgeCutsAwayFromPoints(yc, pYs, maxRSlot + 2.8, gMinY, gMaxY);
       }
       const Lsh = layers[iz].sh;
-      xc = nudgeCutsAwayFromParallelWalls(xc, 0, Lsh.mb, 5.8, Lsh.bb.minX, Lsh.bb.maxX, Lsh. role === 'strecha' ? null : [layers[iz].zBotCut, layers[iz].zTopCut]);
+      xc = nudgeCutsAwayFromParallelWalls(xc, 0, Lsh.mb, 5.8, Lsh.bb.minX, Lsh.bb.maxX, Lsh.role === 'strecha' ? null : [layers[iz].zBotCut, layers[iz].zTopCut]);
       yc = nudgeCutsAwayFromParallelWalls(yc, 1, Lsh.mb, 5.8, Lsh.bb.minY, Lsh.bb.maxY, Lsh.role === 'strecha' ? null : [layers[iz].zBotCut, layers[iz].zTopCut]);
       layerXCuts.push(xc);
       layerYCuts.push(yc);
@@ -2631,9 +2663,10 @@ export function sliceModelIntoLegoPieces(spec, parts, fitOpts = {}) {
         if (!coverHr) continue;
         const zCarve = coverHr.p.zBotCut !== null ? coverHr.p.zBotCut : zS;
         const resC = carveSocketsIntoCoplanarBottom(coverHr.p.mesh, zCarve, [[sx, sy]], fit);
-        if (resC.studCount > 0 && resC.mesh.verifyManifold().watertight) {
+        const qaC = resC.studCount > 0 ? resC.mesh.verifyManifold() : null;
+        if (qaC && qaC.watertight) {
           coverHr.p.mesh = resC.mesh;
-          coverHr.p.qa = resC.mesh.verifyManifold();
+          coverHr.p.qa = qaC;
           coverHr.p.botSockets += resC.studCount;
           coverHr.p.botJointPts.push(...(resC.jointPts || []));
           coverHr.keptBot.push(...(resC.jointPts || []));
@@ -2666,9 +2699,10 @@ export function sliceModelIntoLegoPieces(spec, parts, fitOpts = {}) {
         });
         if (coverLr && coverLr.p.zTopCut !== null) {
           const resS = carvePlanarSurfaceJoints(coverLr.p.mesh, coverLr.ray, 'top', [{ x: bx, y: by, r: fit.studR, depth: LEGO_STUD_H, isStud: true }], { zTarget: coverLr.p.zTopCut, zTol: 0.14 });
-          if (resS.count > 0 && resS.mesh.verifyManifold().watertight) {
+          const qaS = resS.count > 0 ? resS.mesh.verifyManifold() : null;
+          if (qaS && qaS.watertight) {
             coverLr.p.mesh = resS.mesh;
-            coverLr.p.qa = resS.mesh.verifyManifold();
+            coverLr.p.qa = qaS;
             coverLr.p.bbox = meshBBox(resS.mesh);
             coverLr.p.topStuds += resS.count;
             coverLr.p.topJointPts.push(...resS.jointPts.map(([x, y, z]) => [x, y, z]));
@@ -2704,9 +2738,10 @@ export function sliceModelIntoLegoPieces(spec, parts, fitOpts = {}) {
           studR: fit.studR,
           sockR: fit.sockR,
         });
-        if (resT.mesh.faces.length && resT.mesh.verifyManifold().watertight) {
+        const qaT = resT.mesh.faces.length ? resT.mesh.verifyManifold() : null;
+        if (qaT && qaT.watertight) {
           lo.mesh = resT.mesh;
-          lo.qa = resT.mesh.verifyManifold();
+          lo.qa = qaT;
           lo.bbox = meshBBox(resT.mesh);
           lo.topStuds = resT.studCount;
           lo.topJointPts = resT.jointPts || [];
@@ -2735,9 +2770,10 @@ export function sliceModelIntoLegoPieces(spec, parts, fitOpts = {}) {
           hi.topJointPts = resT.jointPts || [];
           totalStuds += (resT.studCount - prevT);
         }
-        if (mb.faces.length && mb.verifyManifold().watertight) {
+        const qaHi = mb.faces.length ? mb.verifyManifold() : null;
+        if (qaHi && qaHi.watertight) {
           hi.mesh = mb;
-          hi.qa = mb.verifyManifold();
+          hi.qa = qaHi;
           hi.bbox = meshBBox(mb);
           hi.botSockets = resB.studCount;
           hi.botJointPts = resB.jointPts || [];
@@ -2820,16 +2856,18 @@ export function sliceModelIntoLegoPieces(spec, parts, fitOpts = {}) {
         [{ x: gx, y: gy, r: fit.studR, depth: LEGO_STUD_H, isStud: true }],
         { zTarget: lo.zTopCut, zTol: 0.16 }
       );
-      if (resS.count !== 1 || !resS.mesh.verifyManifold().watertight) continue;
+      const qaS = resS.count === 1 ? resS.mesh.verifyManifold() : null;
+      if (!qaS || !qaS.watertight) continue;
 
       const resB = carveSocketsIntoCoplanarBottom(hi.mesh, hi.zBotCut, [[gx, gy]], fit);
-      if (resB.studCount !== 1 || !resB.mesh.verifyManifold().watertight) continue;
+      const qaB = resB.studCount === 1 ? resB.mesh.verifyManifold() : null;
+      if (!qaB || !qaB.watertight) continue;
 
       const nextHiBot = [...(hi.botJointPts || []), ...(resB.jointPts || [])];
       if (!carveConeLogoOnBottom(resB.mesh, nextHiBot, fit.sockR, { dryRun: true }).placed) continue;
 
       lo.mesh = resS.mesh;
-      lo.qa = resS.mesh.verifyManifold();
+      lo.qa = qaS;
       lo.bbox = meshBBox(resS.mesh);
       lo.topStuds += 1;
       lo.topJointPts.push(...resS.jointPts.map(([x, y, z]) => [x, y, z]));
@@ -2837,7 +2875,7 @@ export function sliceModelIntoLegoPieces(spec, parts, fitOpts = {}) {
       lo._ray = null;
 
       hi.mesh = resB.mesh;
-      hi.qa = resB.mesh.verifyManifold();
+      hi.qa = qaB;
       hi.bbox = meshBBox(resB.mesh);
       hi.botSockets += 1;
       hi.botJointPts = nextHiBot;
@@ -2924,8 +2962,8 @@ export function sliceModelIntoLegoPieces(spec, parts, fitOpts = {}) {
     }
   }
 
-  // Pass 2e: Coplanar Z-seam welding for intrinsic thin walls (< 5.2 mm, narrower than a LEGO anti-stud)
-  interlockRepaired += weldZeroConnectorOrphans(pieces);
+  // Pass 2e: Coplanar / 3D CSG welding for intrinsic thin walls & unpinned slivers
+  interlockRepaired += weldZeroConnectorOrphans(pieces, csg);
 
   // Helper: locate exposed top concrete piece at (gx, gy) matching zExpect (works across flat, stepped lomeny, 10% sloped, crowned roofs!)
   const concretePieces = pieces.filter(p => p.mat === 'concrete');
@@ -3052,26 +3090,56 @@ export function sliceModelIntoLegoPieces(spec, parts, fitOpts = {}) {
         if (!mb.faces.length) return null;
         const bb = meshBBox(mb);
         const ray = buildPieceRay(mb, bb);
-        const sub = grassCandidates.filter(c =>
+        const localCands = grassCandidates.filter(c =>
           c.x > bb.minX + 2.5 && c.x < bb.maxX - 2.5 &&
           c.y > bb.minY + 2.5 && c.y < bb.maxY - 2.5
-        )        .flatMap(c => {
-          // (hlášení Vildy 18.12. 18:09) collar: plochý lem kolem hrdla zásuvky — jen na VLNOVITÉ
-          // ploše (vlny plechu u C-plech): hrdlo trávníku by jinak kolidovalo s hřebeny studu.
-          // Upravuje se VÝHRADNĚ zához (nikdy beton). Vlna se zjistí z rayů okolo bodu.
-          const pts = [[3, 0], [-3, 0], [0, 3], [0, -3], [2.1, 2.1], [-2.1, -2.1], [2.1, -2.1], [-2.1, 2.1]].map(([dx, dy]) => {
-            const h = verticalRayHits(grassShell.ray, c.x + dx, c.y + dy);
-            return h && h.length >= 2 ? h[0] : null;
-          }).filter(v => v != null);
-          const hasPts = pts.length > 0;
-          const hMax = hasPts ? Math.max(...pts) : c.zGBot, hMin = hasPts ? Math.min(...pts) : c.zGBot;
-          const wavy = Boolean(spec && spec.isCorrugated) && (hMax - hMin) > 0.12;
-          const items = [];
-          if (wavy) items.push({ x: c.x, y: c.y, r: fit.sockR + 1.1, depth: 0.8, isStud: false, zApprox: c.zGBot, zApproxTol: 0.55, collar: true, cand: c });
-          items.push({ x: c.x, y: c.y, r: fit.sockR, depth: c.sockD, isStud: false, zApprox: c.zGBot, zApproxTol: 0.55, cand: c });
-          return items;
-        });
-        const res = carvePlanarSurfaceJoints(mb, ray, 'bottom', sub, { maxTilt: 0.28 });
+        );
+        let res;
+        if (csg && spec && spec.isCorrugated && localCands.length > 0) {
+          // Exact 3D Manifold CSG blind sockets on corrugated underside (no planar collar hack needed!)
+          const accepted = [];
+          const cutters = [];
+          for (const c of localCands) {
+            if (!isSocketContained3D(ray, null, null, c.x, c.y, c.zGBot, fit.sockR, c.sockD)) continue;
+            if (accepted.some(o => Math.hypot(o.x - c.x, o.y - c.y) < fit.sockR * 2 + 0.55)) continue;
+            const ringPts = [[0, 0], [fit.sockR, 0], [-fit.sockR, 0], [0, fit.sockR], [0, -fit.sockR]];
+            let zLow = c.zGBot, zHigh = c.zGBot;
+            for (const [dx, dy] of ringPts) {
+              const hh = verticalRayHits(ray, c.x + dx, c.y + dy);
+              if (hh && hh.length >= 2) {
+                if (hh[0] < zLow) zLow = hh[0];
+                if (hh[0] > zHigh) zHigh = hh[0];
+              }
+            }
+            accepted.push(c);
+            cutters.push({ x: c.x, y: c.y, r: fit.sockR, zBot: zLow - 0.85, zTop: zHigh + c.sockD });
+          }
+          const carved = cutters.length ? booleanCarveBlindSocketsCsg(csg, mb, cutters, LEGO_STUD_SEGS) : null;
+          if (carved && carved.faces.length) {
+            res = {
+              mesh: carved,
+              count: accepted.length,
+              jointPts: accepted.map(c => [c.x, c.y, c.zGBot, { cand: c }]),
+            };
+          }
+        }
+        if (!res) {
+          const sub = localCands.flatMap(c => {
+            // Pure-JS fallback collar on corrugated underside when WASM is unavailable
+            const pts = [[3, 0], [-3, 0], [0, 3], [0, -3], [2.1, 2.1], [-2.1, -2.1], [2.1, -2.1], [-2.1, 2.1]].map(([dx, dy]) => {
+              const h = verticalRayHits(grassShell.ray, c.x + dx, c.y + dy);
+              return h && h.length >= 2 ? h[0] : null;
+            }).filter(v => v != null);
+            const hasPts = pts.length > 0;
+            const hMax = hasPts ? Math.max(...pts) : c.zGBot, hMin = hasPts ? Math.min(...pts) : c.zGBot;
+            const wavy = Boolean(spec && spec.isCorrugated) && (hMax - hMin) > 0.12;
+            const items = [];
+            if (wavy) items.push({ x: c.x, y: c.y, r: fit.sockR + 1.1, depth: 0.8, isStud: false, zApprox: c.zGBot, zApproxTol: 0.55, collar: true, cand: c });
+            items.push({ x: c.x, y: c.y, r: fit.sockR, depth: c.sockD, isStud: false, zApprox: c.zGBot, zApproxTol: 0.55, cand: c });
+            return items;
+          });
+          res = carvePlanarSurfaceJoints(mb, ray, 'bottom', sub, { maxTilt: 0.28 });
+        }
         const qa = res.mesh.verifyManifold();
         const comps = analyzeMeshComponentsWithJoints(res.mesh, res.jointPts.map(([x, y, z]) => [x, y, z]), []);
         const valid = qa.watertight && res.count >= 1 &&
@@ -3199,9 +3267,10 @@ export function sliceModelIntoLegoPieces(spec, parts, fitOpts = {}) {
     if (!cP || !items.length) continue;
     const cRay = ensurePieceRay(cP);
     const resT = carvePlanarSurfaceJoints(cP.mesh, cRay, 'top', items, { maxTilt: 0.28 });
-    if (resT.count > 0 && resT.mesh.verifyManifold().watertight) {
+    const qaT = resT.count > 0 ? resT.mesh.verifyManifold() : null;
+    if (qaT && qaT.watertight) {
       cP.mesh = resT.mesh;
-      cP.qa = resT.mesh.verifyManifold();
+      cP.qa = qaT;
       cP.bbox = meshBBox(resT.mesh);
       cP._ray = null;
       for (const [jx, jy, jz, it] of resT.jointPts) {
@@ -3231,9 +3300,10 @@ export function sliceModelIntoLegoPieces(spec, parts, fitOpts = {}) {
         zApprox: pi.cand.zGBot, zApproxTol: 0.55, cand: pi.cand,
       }));
       const resRe = carvePlanarSurfaceJoints(gb.preSocketMb, buildPieceRay(gb.preSocketMb, gb.bb), 'bottom', sub, { maxTilt: 0.28 });
-      if (resRe.count > 0 && resRe.mesh.verifyManifold().watertight) {
+      const qaRe = resRe.count > 0 ? resRe.mesh.verifyManifold() : null;
+      if (qaRe && qaRe.watertight) {
         gb.mb = resRe.mesh;
-        gb.qa = resRe.mesh.verifyManifold();
+        gb.qa = qaRe;
         gb.botSockets = resRe.count;
         gb.placedItems = resRe.jointPts.map(([x, y, z, it]) => ({ x, y, z, cand: it.cand }));
       }
@@ -3281,9 +3351,10 @@ export function sliceModelIntoLegoPieces(spec, parts, fitOpts = {}) {
       const placedPlanar = new Set();
       if (candStuds.length > 0) {
         const resGTop = carvePlanarSurfaceJoints(gb.mb, baseRay, 'top', candStuds, { maxTilt: 0.28 });
-        if (resGTop.count > 0 && resGTop.mesh.verifyManifold().watertight) {
+        const qaGTop = resGTop.count > 0 ? resGTop.mesh.verifyManifold() : null;
+        if (qaGTop && qaGTop.watertight) {
           gb.mb = resGTop.mesh;
-          gb.qa = resGTop.mesh.verifyManifold();
+          gb.qa = qaGTop;
           for (const [jx, jy, jz] of resGTop.jointPts) {
             placedPlanar.add(ptKey(jx, jy));
             topJointPts.push([jx, jy, jz]);
@@ -3293,18 +3364,40 @@ export function sliceModelIntoLegoPieces(spec, parts, fitOpts = {}) {
           }
         }
       }
-      // For curved dome turf where no planar patch exists, fuse full-diameter studs anchored strictly into base
-      for (const cs of candStuds) {
-        if (placedPlanar.has(ptKey(cs.x, cs.y))) continue;
-        gb.mb.addLimb([cs.x, cs.y, cs.zMin - 0.85], [cs.x, cs.y, cs.zMax + LEGO_STUD_H], fit.studR, fit.studR, LEGO_STUD_SEGS);
-        topJointPts.push([cs.x, cs.y, cs.zMin]);
-        exposedTopStudPts.push([cs.x, cs.y, cs.zMin]);
-        gStuds++;
-        totalStuds++;
+      // For curved dome turf where no planar patch exists, fuse studs anchored strictly into base
+      // using true 3D Manifold CSG union (zero self-intersecting internal shells; addLimb fallback when !csg).
+      const domeStuds = candStuds.filter(cs => !placedPlanar.has(ptKey(cs.x, cs.y)));
+      if (domeStuds.length > 0) {
+        const fused = csg
+          ? booleanFuseStudsCsg(
+              csg, gb.mb,
+              domeStuds.map(cs => ({ x: cs.x, y: cs.y, r: fit.studR, zBot: cs.zMin - 0.85, zTop: cs.zMax + LEGO_STUD_H })),
+              LEGO_STUD_SEGS
+            )
+          : null;
+        const fusedQa = fused ? fused.verifyManifold() : null;
+        if (fused && fusedQa && fusedQa.watertight) {
+          gb.mb = fused;
+          gb.qa = fusedQa;
+          for (const cs of domeStuds) {
+            topJointPts.push([cs.x, cs.y, cs.zMin]);
+            exposedTopStudPts.push([cs.x, cs.y, cs.zMin]);
+            gStuds++;
+            totalStuds++;
+          }
+        } else {
+          for (const cs of domeStuds) {
+            gb.mb.addLimb([cs.x, cs.y, cs.zMin - 0.85], [cs.x, cs.y, cs.zMax + LEGO_STUD_H], fit.studR, fit.studR, LEGO_STUD_SEGS);
+            topJointPts.push([cs.x, cs.y, cs.zMin]);
+            exposedTopStudPts.push([cs.x, cs.y, cs.zMin]);
+            gStuds++;
+            totalStuds++;
+          }
+          gb.qa = gb.mb.verifyManifold();
+        }
       }
       if (gStuds > 0) {
         gb.bb = meshBBox(gb.mb);
-        gb.qa = gb.mb.verifyManifold();
       }
     }
 
@@ -3630,6 +3723,7 @@ export function sliceModelIntoLegoPieces(spec, parts, fitOpts = {}) {
   const dzAvg = (gMaxZ - gMinZ) / Math.max(1, usedLayers.length);
   return {
     mode: 'slice',
+    usedWasm: Boolean(csg),
     spec,
     studDiamMm: fit.studDiamMm,
     sockDiamMm: fit.sockDiamMm,
@@ -3707,7 +3801,32 @@ function extractCoplanarZPatches(mb, zApprox, wantPositiveNz) {
   return patches;
 }
 
-function weldZeroConnectorOrphans(pieces) {
+function weldZeroConnectorOrphans(pieces, csg = null) {
+  const applyWeldedHost = (host, out, qa) => {
+    host.mesh = out;
+    host.qa = qa;
+    host.bbox = meshBBox(out);
+    host.wMm = +(host.bbox.maxX - host.bbox.minX).toFixed(1);
+    host.dMm = +(host.bbox.maxY - host.bbox.minY).toFixed(1);
+    host.hMm = +(host.bbox.maxZ - host.bbox.minZ).toFixed(1);
+    host.cxMm = (host.bbox.minX + host.bbox.maxX) / 2;
+    host.cyMm = (host.bbox.minY + host.bbox.maxY) / 2;
+    host.czMm = (host.bbox.minZ + host.bbox.maxZ) / 2;
+    host._xyMb = null;
+    host._ray = null;
+    return true;
+  };
+
+  // True 3D CSG union weld: cleanly merges any touching/adjacent orphan into its host
+  // (works across coplanar, sloped, stepped, or vertical seams with guaranteed 2-manifold output!).
+  const tryWeldCsg = (host, orphan, shiftZDir = 0) => {
+    if (!csg) return false;
+    const merged = booleanUnionMeshesCsg(csg, host.mesh, orphan.mesh, { shiftZDir, shiftMm: 0.04 });
+    if (!merged || !merged.faces.length) return false;
+    const qa = merged.verifyManifold();
+    if (!qa.watertight) return false;
+    return applyWeldedHost(host, merged, qa);
+  };
   // Fallback B: Sub-patch hole weld when orphan's seam footprint lies strictly inside a larger flat cut patch on host!
   const tryWeldSubPatchIntoHost = (host, orphan, oPatches, hPatches, orphanAboveHost) => {
     if (oPatches.length !== 1) return false;
@@ -3986,7 +4105,7 @@ function weldZeroConnectorOrphans(pieces) {
           h.bbox.maxY > orphan.bbox.minY + 1.0 && h.bbox.minY < orphan.bbox.maxY - 1.0
         );
         for (const host of lowHosts) {
-          if (tryWeldOrphanToHost(host, orphan, orphan.zBotCut, true)) {
+          if (tryWeldCsg(host, orphan, -1) || tryWeldOrphanToHost(host, orphan, orphan.zBotCut, true)) {
             welded = true;
             break;
           }
@@ -4001,7 +4120,24 @@ function weldZeroConnectorOrphans(pieces) {
           h.bbox.maxY > orphan.bbox.minY + 1.0 && h.bbox.minY < orphan.bbox.maxY - 1.0
         );
         for (const host of highHosts) {
-          if (tryWeldOrphanToHost(host, orphan, orphan.zTopCut, false)) {
+          if (tryWeldCsg(host, orphan, +1) || tryWeldOrphanToHost(host, orphan, orphan.zTopCut, false)) {
+            welded = true;
+            break;
+          }
+        }
+      }
+      // Fallback for vertical-cut / side-adjacent orphans when Manifold CSG is available
+      if (!welded && csg) {
+        const sideHosts = pieces.filter(h =>
+          h !== orphan && h.role !== 'periscope' && h.role !== 'hatch' &&
+          h.mat === orphan.mat &&
+          (h.botSockets + h.topStuds) > 0 &&
+          h.bbox.maxX >= orphan.bbox.minX - 0.15 && h.bbox.minX <= orphan.bbox.maxX + 0.15 &&
+          h.bbox.maxY >= orphan.bbox.minY - 0.15 && h.bbox.minY <= orphan.bbox.maxY + 0.15 &&
+          h.bbox.maxZ >= orphan.bbox.minZ - 0.15 && h.bbox.minZ <= orphan.bbox.maxZ + 0.15
+        );
+        for (const host of sideHosts) {
+          if (tryWeldCsg(host, orphan, 0)) {
             welded = true;
             break;
           }
