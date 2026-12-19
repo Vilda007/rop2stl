@@ -4,6 +4,12 @@ Formát: každá tvarová i architektonická iterace modelu a generátoru = jede
 [docs/LECALIZUJ.md](docs/LECALIZUJ.md), [docs/PIPELINE-A-KVALITA.md](docs/PIPELINE-A-KVALITA.md),
 [docs/HISTORIE-MODELU-A-180.md](docs/HISTORIE-MODELU-A-180.md) a [specs/a-180-v16/spec.md](specs/a-180-v16/spec.md).
 
+## 19. 12. 2026 — Vyčlenění sdíleného LEČO jádra (`Vilda007/leco-core`, #17)
+- **Sdílené jádro `web/js/leco-core/`:** vyčleněno 8 generických modulů (`polygon-ops.js`, `font-arial-black.js`, `bottom-stamp.js`, `cone-logo.js`, `stl-exporter.js`, `csg-manifold.js`, `legalize-core.js`, `legalize-slice-core.js`) do samostatného repozitáře [`Vilda007/leco-core`](https://github.com/Vilda007/leco-core) (`CC BY-NC-SA 4.0`).
+- **Tenké ŘOP2STL adaptéry:** `web/js/mesh/legalize.js` a `legalize-slice.js` ztenčeny na opevňovací orchestraci (`korpus`/`horniPatro`/`strecha`/`záhóz`, periskopy `R246`, poklop `PK01`, měřítka `≤ 1:48`); původní cesty v `geometry/` a `mesh/` zachovávají re-exporty.
+- **Sjednocení se `STL2LEČO`:** `leco-core` nově podporuje `legalizeMesh` (vč. `MeshBuilder`), `legalizeSliceMesh`, `hollowBottoms` (duté spodky s trubičkami/čepy), `treatAsSolid` a `bottomAntistuds` (`exposedBotSocketPts`).
+- **Nástroje a QA:** přidán `tools/sync-leco-core.py` (`--check`/`--pull`/`--push`), `tools/qa-leco-core.mjs` (17/17 PASS) a aktualizován `tools/deploy-ftp.py`.
+
 ## 19. 12. 2026 — v1.2.0 — Manifold 3D CSG & LEČO akcelerace, Registr TO + GPS, zpřesnění typu C a identifikace verze v patičce
 - **Sdílená 3D CSG vrstva `manifold-3d` WASM & přesné metriky tisku (PR #15):**
   - Nový modul `web/js/mesh/csg-manifold.js` (deterministické uvolňování WASM paměti `createCsgScope`, konverze `MeshBuilder <-> Manifold`, přesný CSG objem/povrch a odhad spotřeby FDM PLA filamentu) + refaktor `mold.js` a `pin-sockets.js`.

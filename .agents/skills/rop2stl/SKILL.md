@@ -18,7 +18,8 @@ Every bunker type is driven by a **Single Source of Truth (SSOT)** module: one `
 3. The **UI metadata / dimensions table** (`web/js/app-object.js`).
 
 ### Key Directories & Files
-- `web/js/geometry/polygon-ops.js` — `MeshBuilder`, earcut triangulation, `ensureCCW`/`ensureCW`, LEČO stud/socket caps (`LEGO_PLATE_MIN_H = 3.2 mm`).
+- `web/js/leco-core/` — Shared generic LEČO core synced from `Vilda007/leco-core` (`polygon-ops.js`, `font-arial-black.js`, `bottom-stamp.js`, `cone-logo.js`, `stl-exporter.js`, `csg-manifold.js`, `legalize-core.js`, `legalize-slice-core.js`).
+- `web/js/geometry/polygon-ops.js` — Re-export shim from `leco-core/polygon-ops.js` (`MeshBuilder`, earcut triangulation, `ensureCCW`/`ensureCW`, LEČO stud/socket caps, `LEGO_PLATE_MIN_H = 3.2 mm`).
 - `web/js/geometry/lo37-a.js` — SSOT for LO vz. 37 Type A family (`A-120..A-220`, `N`/`Z`, `rovny`/`ll`/`lp`, flat/stepped base).
 - `web/js/mesh/a180-builder.js` — 3D builder for LO vz. 37 Type A (incl. homeomorphic shear & `sliceShell` for Lečalizuj! Mode 2).
 - `web/js/mesh/lo-shared.js` — Shared watertight primitives: rounded roof lofts, perforated grass caps (`addLoftedCapWithHoles`), LEČO joints, roof bell shafts (`buildRoofBellShafts`), robust lift-and-drop door hinges (`computeDoorHingeMetrics`, `addRobustDoorHingeMount`, `buildGenericArticulatedDoors`), gun tables, crew figures, bottom stamps, SVG helpers.
@@ -161,6 +162,7 @@ node tools/qa-to-srub.mjs
 node tools/qa-lego.mjs
 node tools/qa-bell-reachability.mjs
 node tools/qa-legalize.mjs
+node tools/qa-leco-core.mjs
 node tools/qa-h40.mjs
 ```
 
