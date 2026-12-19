@@ -21,6 +21,9 @@ import { addBottomCapWithStamp, STAMP_URL } from '../geometry/bottom-stamp.js?v=
 import {
   computeDoorHingeMetrics, addRobustDoorHingeMount, buildGenericArticulatedDoors,
 } from './lo-shared.js?v=LATEST';
+import {
+  isSeparateEmbrasuresScaleAllowed, EmbrasurePlateCollector,
+} from './separate-embrasures.js?v=LATEST';
 
 function lomenyExcludePred(spec) {
   const sl = spec.variant && spec.variant.slope;
@@ -1564,6 +1567,8 @@ export function buildExteriorGroups(spec) {
   const { halfWBody, yRearOut } = spec.coords;
   const { embrasure, grenadeChute, curb } = spec;
   const { details } = spec.opts;
+  const useSepEmbr = Boolean(details.separateEmbrasures) && isSeparateEmbrasuresScaleAllowed(spec.scaleDenom);
+  const embrCol = useSepEmbr ? new EmbrasurePlateCollector(spec.mmPerM, { slopeX: spec.opts._slopeX || 0 }) : null;
 
   const zWallTop = hTotal - rRoof;
   const outer = ensureCCW(spec.outerRing);
@@ -1584,8 +1589,8 @@ export function buildExteriorGroups(spec) {
     rectOps.get(seg.idx).push(op);
   };
 
-  // Main embrasures R245: concrete outer recess + DARK-GRAY cast-steel 5-step insert + shutter hinge pins!
-  const buildExtEmbrasure = (seg) => {
+  // Main embrasures R245: concrete outer recess + DARK-GRAY cast-steel 5-step insert (or separate printable socket+insert!)
+  const buildExtEmbrasure = (seg, label) => {
     if (!seg) return;
     const hw = embrasure.concreteOuterW / 2, hh = embrasure.concreteOuterH / 2;
     const du = hw / seg.len;
@@ -1597,23 +1602,31 @@ export function buildExteriorGroups(spec) {
     const dirU = [dx / seg.len, dy / seg.len];
     const normalIn = [-dy / seg.len, dx / seg.len];
     const centerXY = [seg.a[0] + seg.u * dx, seg.a[1] + seg.u * dy];
-
-    // Concrete outer recess pocket (holds the dark-gray cast-steel insert!)
-    const dBack = tSide * 0.90;
-    const rBack = centeredRectRing(centerXY, dirU, normalIn, dBack, embrasure.concreteOuterW - 0.02, zEmbrAxis, embrasure.concreteOuterH - 0.02);
-    concrete.addSteppedTunnel([r0, rBack], true);
-
-    // Dark-gray cast-steel 5-step embrasure insert + lower shutter hinge pins!
     const steps = details.embrasureSteps
       ? embrasure.steps
       : [embrasure.steps[0], embrasure.steps[embrasure.steps.length - 1]];
-    addCastSteelEmbrasureInsert(
-      metal, centerXY, dirU, normalIn, zEmbrAxis, tSide, steps,
-      embrasure.concreteOuterW - 0.01, embrasure.concreteOuterH - 0.01, true, 0
-    );
+
+    if (embrCol) {
+      const segMarginM = Math.min(op.u0, 1 - op.u1) * seg.len;
+      embrCol.addEmbrasure(concrete, {
+        rOut: r0, rInner: null, centerXY, dirU, normalIn, zMid: zEmbrAxis,
+        wallT: tSide, steps, closedBack: true, segMarginM, label,
+      });
+    } else {
+      // Concrete outer recess pocket (holds the dark-gray cast-steel insert!)
+      const dBack = tSide * 0.90;
+      const rBack = centeredRectRing(centerXY, dirU, normalIn, dBack, embrasure.concreteOuterW - 0.02, zEmbrAxis, embrasure.concreteOuterH - 0.02);
+      concrete.addSteppedTunnel([r0, rBack], true);
+
+      // Dark-gray cast-steel 5-step embrasure insert + lower shutter hinge pins!
+      addCastSteelEmbrasureInsert(
+        metal, centerXY, dirU, normalIn, zEmbrAxis, tSide, steps,
+        embrasure.concreteOuterW - 0.01, embrasure.concreteOuterH - 0.01, true, 0
+      );
+    }
   };
-  buildExtEmbrasure(segLeft);
-  buildExtEmbrasure(segRight);
+  buildExtEmbrasure(segLeft, 'L');
+  buildExtEmbrasure(segRight, 'P');
 
   // Flush exterior exhaust vent recesses on BOTH rear beveled walls (so louvers sit strictly FLUSH with concrete!)
   for (const ev of spec.exhaustVents) {
@@ -1680,7 +1693,7 @@ export function buildExteriorGroups(spec) {
 
   const grass = details.grassMound ? buildGrassTurfMesh(spec, Boolean(details.earthMound)) : null;
   const mound = details.earthMound ? buildFrontMoundMesh(spec) : null;
-  return { concrete, metal, grass, mound };
+  return { concrete, metal, grass, mound, embrCol };
 }
 
 /**
@@ -1694,6 +1707,8 @@ export function buildKorpusGroups(spec, opts = {}) {
   const { halfWBody, halfWInt, yRearOut, yRearIn, yVestFront, yBaffleFront, vestHalfW, pierHalfW } = spec.coords;
   const { embrasure, entrEmbr, grenadeChute } = spec;
   const { details } = spec.opts;
+  const useSepEmbr = !unifiedRoof && Boolean(details.separateEmbrasures) && isSeparateEmbrasuresScaleAllowed(spec.scaleDenom);
+  const embrCol = useSepEmbr ? new EmbrasurePlateCollector(spec.mmPerM, { slopeX: spec.opts._slopeX || 0 }) : null;
 
   const outer = ensureCCW(spec.outerRing);
   const holeRoom = ensureCW(spec.roomPolyCCW);
@@ -1709,7 +1724,7 @@ export function buildKorpusGroups(spec, opts = {}) {
   };
 
   // --- 1. Main Embrasures R245: Concrete Pass-Through Recess + DARK-GRAY 5-Step Cast-Steel Insert! ---
-  const buildThroughEmbrasure = (outXY, inXY) => {
+  const buildThroughEmbrasure = (outXY, inXY, label) => {
     const sOut = findSegmentContaining(outer, outXY[0], outXY[1]);
     const sIn  = findSegmentContaining(holeRoom, inXY[0], inXY[1]);
     if (!sOut || !sIn) return;
@@ -1732,7 +1747,6 @@ export function buildKorpusGroups(spec, opts = {}) {
     const rOuter = openingRingOnSegment(sOut.a, sOut.b, opOut.u0, opOut.u1, opOut.z0, opOut.z1);
     const rInnerRaw = openingRingOnSegment(sIn.a, sIn.b, opIn.u0, opIn.u1, opIn.z0, opIn.z1);
     const rInner = [rInnerRaw[1], rInnerRaw[0], rInnerRaw[3], rInnerRaw[2]];
-    concrete.addSteppedTunnel([rOuter, rInner], false);
 
     // Dark-gray cast-steel 5-step embrasure casting inside the concrete aperture!
     const dx = sOut.b[0] - sOut.a[0], dy = sOut.b[1] - sOut.a[1];
@@ -1742,15 +1756,26 @@ export function buildKorpusGroups(spec, opts = {}) {
     const steps = details.embrasureSteps
       ? embrasure.steps
       : [embrasure.steps[0], embrasure.steps[embrasure.steps.length - 1]];
-    addCastSteelEmbrasureInsert(
-      metal, centerXY, dirU, normalIn, zEmbrAxis, tSide, steps,
-      embrasure.concreteOuterW - 0.01, embrasure.concreteOuterH - 0.01, false, 0
-    );
+
+    if (embrCol) {
+      const segMarginM = Math.min(opOut.u0, 1 - opOut.u1) * sOut.len;
+      embrCol.addEmbrasure(concrete, {
+        rOut: rOuter, rInner, centerXY, dirU, normalIn, zMid: zEmbrAxis,
+        wallT: tSide, innerW: embrasure.innerW, innerH: embrasure.innerH,
+        steps, closedBack: false, segMarginM, label,
+      });
+    } else {
+      concrete.addSteppedTunnel([rOuter, rInner], false);
+      addCastSteelEmbrasureInsert(
+        metal, centerXY, dirU, normalIn, zEmbrAxis, tSide, steps,
+        embrasure.concreteOuterW - 0.01, embrasure.concreteOuterH - 0.01, false, 0
+      );
+    }
   };
   const wL = spec.variant && spec.variant.wings ? spec.variant.wings.left : { embrOutXY: [-halfWBody, yEmbrAxis], embrInXY: [-halfWInt, yEmbrAxis] };
   const wR = spec.variant && spec.variant.wings ? spec.variant.wings.right : { embrOutXY: [+halfWBody, yEmbrAxis], embrInXY: [+halfWInt, yEmbrAxis] };
-  buildThroughEmbrasure(wL.embrOutXY, wL.embrInXY);
-  buildThroughEmbrasure(wR.embrOutXY, wR.embrInXY);
+  buildThroughEmbrasure(wL.embrOutXY, wL.embrInXY, 'L');
+  buildThroughEmbrasure(wR.embrOutXY, wR.embrInXY, 'P');
 
   // Helper for pass-through doors
   const buildThroughDoor = (mapA, segA, mapB, segB, w, z0, z1) => {
@@ -1801,7 +1826,6 @@ export function buildKorpusGroups(spec, opts = {}) {
     const rV = openingRingOnSegment(segR241Vest.a, segR241Vest.b, opV.u0, opV.u1, opV.z0, opV.z1);
     const rRRaw = openingRingOnSegment(segR241Room.a, segR241Room.b, opR.u0, opR.u1, opR.z0, opR.z1);
     const rR = [rRRaw[1], rRRaw[0], rRRaw[3], rRRaw[2]];
-    concrete.addSteppedTunnel([rV, rR], false);
 
     // Truly ASYMMETRIC dark-gray stepped cast-steel insert for R241A!
     // Right cheek stays nearly straight while left cheek steps broadly outward toward entrance!
@@ -1813,10 +1837,21 @@ export function buildKorpusGroups(spec, opts = {}) {
     const steps = details.embrasureSteps
       ? entrEmbr.steps
       : [entrEmbr.steps[0], entrEmbr.steps[entrEmbr.steps.length - 1]];
-    addAsymmetricSteelEmbrasureInsert(
-      metal, centerXY, dirU, normalIn, entrEmbr.z, baffleThick, steps,
-      -entrEmbr.w / 2 + 0.004, +entrEmbr.w / 2 - 0.004, entrEmbr.h - 0.008
-    );
+    if (embrCol) {
+      const segMarginM = Math.min(opV.u0, 1 - opV.u1) * segR241Vest.len;
+      const signX = dirU[0] >= 0 ? 1 : -1;
+      embrCol.addEmbrasure(concrete, {
+        rOut: rV, rInner: rR, centerXY, dirU, normalIn, zMid: entrEmbr.z,
+        wallT: baffleThick, innerW: entrEmbr.innerW, innerH: entrEmbr.innerH,
+        steps, closedBack: false, signX, segMarginM, label: 'V',
+      });
+    } else {
+      concrete.addSteppedTunnel([rV, rR], false);
+      addAsymmetricSteelEmbrasureInsert(
+        metal, centerXY, dirU, normalIn, entrEmbr.z, baffleThick, steps,
+        -entrEmbr.w / 2 + 0.004, +entrEmbr.w / 2 - 0.004, entrEmbr.h - 0.008
+      );
+    }
   }
 
   // Flush exterior exhaust vent recesses on BOTH rear beveled walls (so louvers sit strictly FLUSH with concrete!)
@@ -1913,7 +1948,7 @@ export function buildKorpusGroups(spec, opts = {}) {
     addRobustDoorHingeMount(concrete, spec.doors.r239Pivot, hMetrics, hFloor, hKorpus);
   }
 
-  return { concrete, metal };
+  return { concrete, metal, embrCol };
 }
 
 /**
@@ -2074,6 +2109,7 @@ export function buildA180Model(spec) {
     if (isLom) {
       g.concrete = transformMeshLomeny(g.concrete, sl, concreteLomMode);
       g.metal    = transformMeshLomeny(g.metal, sl, 'full');
+      if (g.embrCol) g.embrCol.transformAssembled(mb => transformMeshLomeny(mb, sl, 'full'));
       addPeriscopes(g.metal, spec);
       if (g.grass) g.grass = transformMeshLomeny(g.grass, sl, 'full');
       if (g.mound) {
@@ -2107,6 +2143,10 @@ export function buildA180Model(spec) {
         submeshes: [{ key: 'grass', color: MATERIAL_COLORS.grass, positionsMm: g.mound.toPositionArray(mmPerM) }],
       };
     }
+    if (g.embrCol) {
+      const ep = g.embrCol.buildPart();
+      if (ep) parts.embrasures = ep;
+    }
   } else {
     const korpusG = buildKorpusGroups(spec);
     const eq = buildInteriorEquipmentGroups(spec);
@@ -2116,6 +2156,7 @@ export function buildA180Model(spec) {
       korpusG.concrete = transformMeshLomeny(korpusG.concrete, sl, concreteLomMode);
       addLomenyConcreteStairs(korpusG.concrete, spec);
       korpusG.metal = transformMeshLomeny(korpusG.metal, sl, 'full');
+      if (korpusG.embrCol) korpusG.embrCol.transformAssembled(mb => transformMeshLomeny(mb, sl, 'full'));
 
       // Rigid equipment (tables, guns, R244, crates, crew) is built directly at flat lower/upper chamber elevations
       // without shearing; only wall timber lining spans the sloped connecting corridor.
@@ -2224,6 +2265,10 @@ export function buildA180Model(spec) {
         assembledQa: d.assembled.verifyManifold(),
         submeshes: [{ key: 'metal', color: MATERIAL_COLORS.metal, positionsMm: d.assembled.toPositionArray(mmPerM) }],
       };
+    }
+    if (korpusG.embrCol) {
+      const ep = korpusG.embrCol.buildPart();
+      if (ep) parts.embrasures = ep;
     }
   }
 

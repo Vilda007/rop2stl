@@ -97,6 +97,7 @@ export const DEFAULT_OPTIONS = {
     roofPins: true,        // 4 zarovnávací čepy v obvodových stěnách (samec korpus / samice stropnice)
     grassMound: false,     // volitelný zához (tráva): v interiéru jen na stropnici; v exteriéru i před čelem (uši odkryté)
     doorsGrille: true,     // funkční otočná mříž vstupní chodbičky R238 + pancéřové dveře R239 (od měřítka ≤ 1:100)
+    separateEmbrasures: false, // samostatné ocelolitinové střílny k tisku zvlášť (od měřítka ≤ 1:48)
   },
   angleDeg: 180,           // úhel rozevření os protilehlých střílen (120–220°; A-180 = naproti sobě) [OWNER 16:21 8.12.2026]
   faceWidthM: null,        // šířka čela m (null = dle VARIANTY_A pro úhel; N 8.70 / Z 9.50)

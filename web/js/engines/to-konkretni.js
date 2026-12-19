@@ -29,6 +29,7 @@ import {
 import { addHowitzer10cm, addFrontKrakorecY } from './to-tvrz.js?v=LATEST';
 import { addDebossedWallText } from '../geometry/bottom-stamp.js?v=LATEST';
 import { carveVerticalCutoutsCsg } from '../mesh/csg-manifold.js?v=LATEST';
+import { isSeparateEmbrasuresScaleAllowed, EmbrasurePlateCollector } from '../mesh/separate-embrasures.js?v=LATEST';
 
 export const TO_KONKRETNI_SWITCHERS = [
   {
@@ -210,6 +211,7 @@ export function computeTOKonkretniSpec(rawOpts = {}) {
     grassMound: false,
     earthMound: false,
     removableArmor: false,
+    separateEmbrasures: false,
     ...(rawOpts.details || {}),
   };
   const equipment = rawOpts.lego
@@ -1326,7 +1328,10 @@ export function buildTOKonkretniModel(spec, csg = null) {
     const ops = new Map();
     const pushOp = (seg, op) => { if (!seg) return; if (!ops.has(seg.idx)) ops.set(seg.idx, []); ops.get(seg.idx).push(op); };
 
-    for (const em of embrasures) {
+    const useSepEmbr = Boolean(details.separateEmbrasures) && isSeparateEmbrasuresScaleAllowed(spec.scaleDenom);
+    const embrCol = useSepEmbr ? new EmbrasurePlateCollector(mmPerM) : null;
+    for (let ei = 0; ei < embrasures.length; ei++) {
+      const em = embrasures[ei];
       const seg = findSegmentContaining(outer, em.outXY[0], em.outXY[1], 0.22);
       if (!seg) continue;
       const du = (em.concreteOuterW / 2) / seg.len;
@@ -1336,10 +1341,19 @@ export function buildTOKonkretniModel(spec, csg = null) {
       const dx = seg.b[0] - seg.a[0], dy = seg.b[1] - seg.a[1];
       const dirU = [dx / seg.len, dy / seg.len], normalIn = [-dy / seg.len, dx / seg.len];
       const cXY = [seg.a[0] + seg.u * dx, seg.a[1] + seg.u * dy];
-      const r1 = centeredRectRing(cXY, dirU, normalIn, em.wallT * 0.80, em.concreteOuterW - 0.02, em.z, em.concreteOuterH - 0.02);
-      concrete.addSteppedTunnel([r0, r1], true);
       const steps = details.embrasureSteps ? em.steps : [em.steps[0], em.steps[em.steps.length - 1]];
-      addSteppedEmbrasureInsert(em.concreteSteps ? concrete : metal, cXY, dirU, normalIn, em.z, em.wallT, steps, em.concreteOuterW - 0.01, em.concreteOuterH - 0.01, true);
+      if (embrCol && !em.concreteSteps) {
+        embrCol.addEmbrasure(concrete, {
+          rOut: r0, rInner: null, centerXY: cXY, dirU, normalIn, zMid: em.z,
+          wallT: em.wallT, steps, closedBack: true,
+          segMarginM: Math.min(op.u0, 1 - op.u1) * seg.len,
+          label: em.label || `S${ei + 1}`,
+        });
+      } else {
+        const r1 = centeredRectRing(cXY, dirU, normalIn, em.wallT * 0.80, em.concreteOuterW - 0.02, em.z, em.concreteOuterH - 0.02);
+        concrete.addSteppedTunnel([r0, r1], true);
+        addSteppedEmbrasureInsert(em.concreteSteps ? concrete : metal, cXY, dirU, normalIn, em.z, em.wallT, steps, em.concreteOuterW - 0.01, em.concreteOuterH - 0.01, true);
+      }
     }
 
     if (cfg.door) {
@@ -1449,13 +1463,17 @@ export function buildTOKonkretniModel(spec, csg = null) {
         submeshes: [{ key: 'grass', color: MATERIAL_COLORS.grass, positionsMm: grass.toPositionArray(mmPerM) }],
       };
     }
+    if (embrCol) { const ep = embrCol.buildPart(); if (ep) parts.embrasures = ep; }
   } else {
+    const useSepEmbr = Boolean(details.separateEmbrasures) && isSeparateEmbrasuresScaleAllowed(spec.scaleDenom);
+    const embrCol = useSepEmbr ? new EmbrasurePlateCollector(mmPerM) : null;
     const holeRoom = ensureCW(spec.roomPolyCCW);
     const outerOps = new Map(), roomOps = new Map();
     const pushOp = (m, seg, op) => { if (!seg) return; if (!m.has(seg.idx)) m.set(seg.idx, []); m.get(seg.idx).push(op); };
 
     const addEmbrasuresAndDoorTo = (cMb, mMb) => {
-      for (const em of embrasures) {
+      for (let ei = 0; ei < embrasures.length; ei++) {
+        const em = embrasures[ei];
         const sOut = findSegmentContaining(outer, em.outXY[0], em.outXY[1], 0.22);
         const sIn  = findSegmentContaining(holeRoom, em.inXY[0], em.inXY[1], 0.30);
         if (!sOut || !sIn) continue;
@@ -1465,12 +1483,22 @@ export function buildTOKonkretniModel(spec, csg = null) {
         pushOp(roomOps,  sIn,  opIn);
         const rOut = openingRingOnSegment(sOut.a, sOut.b, opOut.u0, opOut.u1, opOut.z0, opOut.z1);
         const rInRaw = openingRingOnSegment(sIn.a, sIn.b, opIn.u0, opIn.u1, opIn.z0, opIn.z1);
-        cMb.addSteppedTunnel([rOut, [rInRaw[1], rInRaw[0], rInRaw[3], rInRaw[2]]], false);
+        const rIn = [rInRaw[1], rInRaw[0], rInRaw[3], rInRaw[2]];
         const dx = sOut.b[0] - sOut.a[0], dy = sOut.b[1] - sOut.a[1];
         const dirU = [dx / sOut.len, dy / sOut.len], normalIn = [-dy / sOut.len, dx / sOut.len];
         const cXY = [sOut.a[0] + sOut.u * dx, sOut.a[1] + sOut.u * dy];
         const steps = details.embrasureSteps ? em.steps : [em.steps[0], em.steps[em.steps.length - 1]];
-        addSteppedEmbrasureInsert(em.concreteSteps ? cMb : mMb, cXY, dirU, normalIn, em.z, em.wallT, steps, em.concreteOuterW - 0.01, em.concreteOuterH - 0.01, false);
+        if (embrCol && !em.concreteSteps) {
+          embrCol.addEmbrasure(cMb, {
+            rOut, rInner: rIn, centerXY: cXY, dirU, normalIn, zMid: em.z,
+            wallT: em.wallT, innerW: em.innerW, innerH: em.innerH, steps, closedBack: false,
+            segMarginM: Math.min(opOut.u0, 1 - opOut.u1) * sOut.len,
+            label: em.label || `S${ei + 1}`, attachedToUpper: Boolean(twoS),
+          });
+        } else {
+          cMb.addSteppedTunnel([rOut, rIn], false);
+          addSteppedEmbrasureInsert(em.concreteSteps ? cMb : mMb, cXY, dirU, normalIn, em.z, em.wallT, steps, em.concreteOuterW - 0.01, em.concreteOuterH - 0.01, false);
+        }
       }
       if (cfg.door) {
         const dOut = findSegmentContaining(outer, cfg.door.outXY[0], cfg.door.outXY[1], 0.25);
@@ -1772,6 +1800,7 @@ export function buildTOKonkretniModel(spec, csg = null) {
         submeshes: [{ key: 'grass', color: MATERIAL_COLORS.grass, positionsMm: roofGrass.toPositionArray(mmPerM) }],
       };
     }
+    if (embrCol) { const ep = embrCol.buildPart(); if (ep) parts.embrasures = ep; }
   }
 
   return { spec, parts };

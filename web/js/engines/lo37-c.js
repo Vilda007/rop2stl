@@ -21,6 +21,7 @@ import {
   addPeriscopesGeneric, addGunTableAndMG, addSoldier1938, addGenericBottomStamp,
   fmtM, fmtDual, ptsToPath, svgDefs, dimLineH, dimLineV,
 } from '../mesh/lo-shared.js?v=LATEST';
+import { isSeparateEmbrasuresScaleAllowed, EmbrasurePlateCollector } from '../mesh/separate-embrasures.js?v=LATEST';
 
 export const LO37_C_SWITCHERS = [
   {
@@ -55,6 +56,7 @@ export function computeLO37CSpec(userOpts = {}) {
     roofPins: true,
     grassMound: false,
     earthMound: false,
+    separateEmbrasures: false,
     ...(userOpts.details || {}),
   };
   const equipment = {
@@ -666,6 +668,8 @@ export function buildLO37CModel(spec, csg = null) {
     const pushOp = (seg, op) => { if (!seg) return; if (!ops.has(seg.idx)) ops.set(seg.idx, []); ops.get(seg.idx).push(op); };
 
     // Frontal embrasure recess
+    const useSepEmbr = Boolean(details.separateEmbrasures) && isSeparateEmbrasuresScaleAllowed(spec.scaleDenom);
+    const embrCol = useSepEmbr ? new EmbrasurePlateCollector(mmPerM) : null;
     const segFront = findSegmentContaining(outer, embrasure.outXY[0], embrasure.outXY[1], 0.06);
     if (segFront) {
       const du = (embrasure.concreteOuterW / 2) / segFront.len;
@@ -676,10 +680,18 @@ export function buildLO37CModel(spec, csg = null) {
       const dirU = [dx / segFront.len, dy / segFront.len];
       const normalIn = [-dy / segFront.len, dx / segFront.len];
       const cXY = [segFront.a[0] + segFront.u * dx, segFront.a[1] + segFront.u * dy];
-      const r1 = centeredRectRing(cXY, dirU, normalIn, tFront * 0.85, embrasure.concreteOuterW - 0.02, embrasure.z, embrasure.concreteOuterH - 0.02);
-      concrete.addSteppedTunnel([r0, r1], true);
       const steps = details.embrasureSteps ? embrasure.steps : [embrasure.steps[0], embrasure.steps[embrasure.steps.length - 1]];
-      addSteppedEmbrasureInsert(metal, cXY, dirU, normalIn, embrasure.z, tFront, steps, embrasure.concreteOuterW - 0.01, embrasure.concreteOuterH - 0.01, true);
+      if (embrCol) {
+        embrCol.addEmbrasure(concrete, {
+          rOut: r0, rInner: null, centerXY: cXY, dirU, normalIn, zMid: embrasure.z,
+          wallT: tFront, steps, closedBack: true,
+          segMarginM: Math.min(op.u0, 1 - op.u1) * segFront.len, label: 'Č',
+        });
+      } else {
+        const r1 = centeredRectRing(cXY, dirU, normalIn, tFront * 0.85, embrasure.concreteOuterW - 0.02, embrasure.z, embrasure.concreteOuterH - 0.02);
+        concrete.addSteppedTunnel([r0, r1], true);
+        addSteppedEmbrasureInsert(metal, cXY, dirU, normalIn, embrasure.z, tFront, steps, embrasure.concreteOuterW - 0.01, embrasure.concreteOuterH - 0.01, true);
+      }
     }
 
     // Open rear entry passage from stairwell into firing chamber (NO armored door, deep open passage!)
@@ -759,6 +771,7 @@ export function buildLO37CModel(spec, csg = null) {
         submeshes: [{ key: 'grass', color: MATERIAL_COLORS.grass, positionsMm: mound.toPositionArray(mmPerM) }],
       };
     }
+    if (embrCol) { const ep = embrCol.buildPart(); if (ep) parts.embrasures = ep; }
   } else {
     // INTERIOR MODE (korpus + removable roof + equipment)
     const korpC = new MeshBuilder(1e-5);
@@ -768,6 +781,8 @@ export function buildLO37CModel(spec, csg = null) {
     const pushOp = (m, seg, op) => { if (!seg) return; if (!m.has(seg.idx)) m.set(seg.idx, []); m.get(seg.idx).push(op); };
 
     // Pass-through frontal embrasure
+    const useSepEmbr = Boolean(details.separateEmbrasures) && isSeparateEmbrasuresScaleAllowed(spec.scaleDenom);
+    const embrCol = useSepEmbr ? new EmbrasurePlateCollector(mmPerM) : null;
     const sOut = findSegmentContaining(outer, embrasure.outXY[0], embrasure.outXY[1], 0.06);
     const sIn  = findSegmentContaining(holeRoom, embrasure.inXY[0], embrasure.inXY[1], 0.06);
     if (sOut && sIn) {
@@ -778,13 +793,21 @@ export function buildLO37CModel(spec, csg = null) {
       const rOut = openingRingOnSegment(sOut.a, sOut.b, opOut.u0, opOut.u1, opOut.z0, opOut.z1);
       const rInRaw = openingRingOnSegment(sIn.a, sIn.b, opIn.u0, opIn.u1, opIn.z0, opIn.z1);
       const rIn = [rInRaw[1], rInRaw[0], rInRaw[3], rInRaw[2]];
-      korpC.addSteppedTunnel([rOut, rIn], false);
       const dx = sOut.b[0] - sOut.a[0], dy = sOut.b[1] - sOut.a[1];
       const dirU = [dx / sOut.len, dy / sOut.len];
       const normalIn = [-dy / sOut.len, dx / sOut.len];
       const cXY = [sOut.a[0] + sOut.u * dx, sOut.a[1] + sOut.u * dy];
       const steps = details.embrasureSteps ? embrasure.steps : [embrasure.steps[0], embrasure.steps[embrasure.steps.length - 1]];
-      addSteppedEmbrasureInsert(korpM, cXY, dirU, normalIn, embrasure.z, tFront, steps, embrasure.concreteOuterW - 0.01, embrasure.concreteOuterH - 0.01, false);
+      if (embrCol) {
+        embrCol.addEmbrasure(korpC, {
+          rOut, rInner: rIn, centerXY: cXY, dirU, normalIn, zMid: embrasure.z,
+          wallT: tFront, innerW: embrasure.innerW, innerH: embrasure.innerH, steps, closedBack: false,
+          segMarginM: Math.min(opOut.u0, 1 - opOut.u1) * sOut.len, label: 'Č',
+        });
+      } else {
+        korpC.addSteppedTunnel([rOut, rIn], false);
+        addSteppedEmbrasureInsert(korpM, cXY, dirU, normalIn, embrasure.z, tFront, steps, embrasure.concreteOuterW - 0.01, embrasure.concreteOuterH - 0.01, false);
+      }
     }
 
     // Rear pass-through into the open-top stairwell (flush with chamber floor, NO armored door!).
@@ -1010,6 +1033,7 @@ export function buildLO37CModel(spec, csg = null) {
     if (roofGrass) parts.grass = { label: 'Trávník na střeše', mesh: roofGrass, qa: roofGrass.verifyManifold(), attachedToRoof: true, submeshes: [{ key: 'grass', color: MATERIAL_COLORS.grass, positionsMm: roofGrass.toPositionArray(mmPerM) }] };
     if (mound) parts.mound = { label: 'Boční zához zkosení (samostatný díl)', mesh: mound, qa: mound.verifyManifold(), submeshes: [{ key: 'grass', color: MATERIAL_COLORS.grass, positionsMm: mound.toPositionArray(mmPerM) }] };
     if (sliceShellMb) Object.defineProperty(parts, 'sliceShell', { value: { mesh: sliceShellMb }, enumerable: false });
+    if (embrCol) { const ep = embrCol.buildPart(); if (ep) parts.embrasures = ep; }
   }
 
   return { spec, parts };

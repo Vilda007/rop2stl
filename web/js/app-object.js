@@ -28,6 +28,7 @@ import {
 import {
   loadManifold, computePrintablePartsMetrics, computeApproxMeshMetrics, estimateFilamentFromVolumeAndArea,
 } from './mesh/csg-manifold.js?v=LATEST';
+import { isSeparateEmbrasuresScaleAllowed } from './mesh/separate-embrasures.js?v=LATEST';
 
 const STORAGE_KEY = 'rop2stl_custom_objects_v1';
 
@@ -101,6 +102,7 @@ function statParams(spec, piece) {
     o.mode || 'interior',
     o.lego ? 'LECO' : '',
     d.removableArmor ? 'pancir' : '',
+    (d.separateEmbrasures && isSeparateEmbrasuresScaleAllowed(spec.scaleDenom)) ? 'strilny' : '',
     (d.doorsGrille && spec.doorsRecommended && o.mode === 'interior') ? 'panty' : '',
   ].filter(Boolean);
   return {
@@ -217,10 +219,11 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
     const hasUpper = !isExt && Boolean(parts.horniPatro);
     if (isExt) {
       if (parts.exterior?.mesh) entries.push({ key: 'exterior', label: 'Exteriér', mesh: parts.exterior.mesh });
-      if (parts.poklop?.mesh)   entries.push({ key: 'poklop',   label: 'Poklop PAO', mesh: parts.poklop.mesh });
-      if (parts.pancir?.mesh)   entries.push({ key: 'pancir',   label: 'Pancíře', mesh: parts.pancir.mesh });
-      if (parts.grass?.mesh)    entries.push({ key: 'grass',    label: 'Zához', mesh: parts.grass.mesh });
-      if (parts.mound?.mesh)    entries.push({ key: 'mound',    label: 'Násep', mesh: parts.mound.mesh });
+      if (parts.poklop?.mesh)      entries.push({ key: 'poklop',     label: 'Poklop PAO', mesh: parts.poklop.mesh });
+      if (parts.pancir?.mesh)      entries.push({ key: 'pancir',     label: 'Pancíře', mesh: parts.pancir.mesh });
+      if (parts.embrasures?.mesh)  entries.push({ key: 'embrasures', label: 'Střílny', mesh: parts.embrasures.mesh });
+      if (parts.grass?.mesh)       entries.push({ key: 'grass',      label: 'Zához', mesh: parts.grass.mesh });
+      if (parts.mound?.mesh)       entries.push({ key: 'mound',      label: 'Násep', mesh: parts.mound.mesh });
       return entries;
     }
     if (hasUpper) {
@@ -247,6 +250,7 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
       }
     }
     if (parts.pancir?.mesh)      entries.push({ key: 'pancir',      label: 'Pancíře', mesh: parts.pancir.mesh });
+    if (parts.embrasures?.mesh)  entries.push({ key: 'embrasures',  label: 'Střílny', mesh: parts.embrasures.mesh });
     if (parts.doorsGrille?.mesh) entries.push({ key: 'doorsGrille', label: 'Mříž + dveře', mesh: parts.doorsGrille.mesh });
     if (parts.poklop?.mesh)      entries.push({ key: 'poklop',      label: 'Poklop PAO', mesh: parts.poklop.mesh });
     if (parts.grass?.mesh)       entries.push({ key: 'grass',       label: 'Zához', mesh: parts.grass.mesh });
@@ -569,6 +573,7 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
     .filter(sw => sw.options.length > 0);
   state.details.earthMound = false;
   state.details.removableArmor = qp.get('pancir') === '1';
+  state.details.separateEmbrasures = qp.get('strilny') === '1';
   state.angleDeg = 180;
   if (objData && objData.generator) {
     const g = objData.generator;
@@ -656,6 +661,7 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
   let roofViewMode = qp.get('viewroof') || 'assembled'; // 'assembled' | 'open' | 'hidden'
   let upperViewMode = qp.get('viewupper') || 'assembled'; // 'assembled' | 'open' | 'hidden'
   let armorViewMode = qp.get('viewarmor') || 'assembled'; // 'assembled' | 'open' | 'hidden'
+  let embrasureViewMode = qp.get('viewembr') || 'assembled'; // 'assembled' | 'open' | 'hidden'
   let show3DDims = qp.get('koty') === '1';
   let activeDrawingTab = 'plan'; // 'plan' | 'sec1' | 'sec2' | 'all'
   let mergeEquipmentInKorpus = true;
@@ -818,6 +824,7 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
   let equipUpperObj = null;
   let doorsGrilleObj = null;
   let pancirObj = null;
+  let embrasureObj = null;
   let cameraInitialized = false;
 
   function makeThreeGroup(submeshes, offsetXY) {
@@ -836,6 +843,9 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
       });
       const mesh = new THREE.Mesh(geom, mat);
       mesh.position.set(-offsetXY[0], -offsetXY[1], 0);
+      mesh.userData.basePos = [-offsetXY[0], -offsetXY[1], 0];
+      if (sm.explodeDir) mesh.userData.explodeDir = sm.explodeDir;
+      if (sm.attachedToUpper) mesh.userData.attachedToUpper = true;
       grp.add(mesh);
     }
     return grp;
@@ -1038,15 +1048,18 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
     const roofBtns = document.getElementById('roof-view-controls');
     const upperBtns = document.getElementById('upper-floor-controls');
     const armorBtns = document.getElementById('armor-view-controls');
+    const embrBtns = document.getElementById('embrasure-view-controls');
     if (legalizeActive || moldActive) {
       if (roofBtns) roofBtns.style.display = 'none';
       if (upperBtns) upperBtns.style.display = 'none';
       if (armorBtns) armorBtns.style.display = 'none';
+      if (embrBtns) embrBtns.style.display = 'none';
     } else if (currentBuild) {
       const s = currentBuild.spec, p = currentBuild.parts, isI = s.opts.mode === 'interior';
       if (roofBtns) roofBtns.style.display = (isI && Boolean(p.strecha)) ? 'flex' : 'none';
       if (upperBtns) upperBtns.style.display = (isI && Boolean(p.horniPatro)) ? 'flex' : 'none';
       if (armorBtns) armorBtns.style.display = Boolean(p.pancir) ? 'flex' : 'none';
+      if (embrBtns) embrBtns.style.display = Boolean(p.embrasures) ? 'flex' : 'none';
     }
 
     clearGroup(legalizeGroup);
@@ -1057,7 +1070,11 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
       return;
     }
 
-    const { spec, parts } = currentBuild;
+    // For Lečalizuj!, always slice/voxelize a fused bunker with embrasures in place!
+    const legBuild = (state.details.separateEmbrasures && currentBuild.parts && currentBuild.parts.embrasures)
+      ? engine.buildModel(engine.computeSpec({ ...state, details: { ...state.details, separateEmbrasures: false } }), socketCsg)
+      : currentBuild;
+    const { spec, parts } = legBuild;
     const isSlice = legalizeMode === 'slice';
     const fitOpts = getLegalizeFit();
     legalizeKit = isSlice
@@ -1367,15 +1384,18 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
     const roofBtns = document.getElementById('roof-view-controls');
     const upperBtns = document.getElementById('upper-floor-controls');
     const armorBtns = document.getElementById('armor-view-controls');
+    const embrBtns = document.getElementById('embrasure-view-controls');
     if (moldActive || legalizeActive) {
       if (roofBtns) roofBtns.style.display = 'none';
       if (upperBtns) upperBtns.style.display = 'none';
       if (armorBtns) armorBtns.style.display = 'none';
+      if (embrBtns) embrBtns.style.display = 'none';
     } else if (currentBuild) {
       const s = currentBuild.spec, p = currentBuild.parts, isI = s.opts.mode === 'interior';
       if (roofBtns) roofBtns.style.display = (isI && Boolean(p.strecha)) ? 'flex' : 'none';
       if (upperBtns) upperBtns.style.display = (isI && Boolean(p.horniPatro)) ? 'flex' : 'none';
       if (armorBtns) armorBtns.style.display = Boolean(p.pancir) ? 'flex' : 'none';
+      if (embrBtns) embrBtns.style.display = Boolean(p.embrasures) ? 'flex' : 'none';
     }
 
     if (!moldActive || !currentBuild) {
@@ -1555,6 +1575,23 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
       pancirObj.position.z = baseZ + (armorViewMode === 'open' ? liftStep * 0.80 : 0);
     }
 
+    if (embrasureObj) {
+      const embrHidden = embrasureViewMode === 'hidden';
+      const explodeDist = embrasureViewMode === 'open' ? Math.max(18, Math.min(48, s.mmPerM * 0.95)) : 0;
+      embrasureObj.visible = !embrHidden;
+      for (const ch of embrasureObj.children) {
+        const bp = ch.userData.basePos || [0, 0, 0];
+        const ed = ch.userData.explodeDir || [0, 0, 0];
+        const onUpper = Boolean(ch.userData.attachedToUpper) && hasUpper;
+        ch.visible = !embrHidden && (!onUpper || !upperHidden);
+        ch.position.set(
+          bp[0] + ed[0] * explodeDist,
+          bp[1] + ed[1] * explodeDist,
+          bp[2] + (onUpper ? upperLift : 0)
+        );
+      }
+    }
+
     const grassGrp = meshGroup.getObjectByName('grassMound');
     if (grassGrp) grassGrp.visible = (!upperHidden && roofViewMode === 'assembled');
 
@@ -1586,6 +1623,7 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
     equipUpperObj = null;
     doorsGrilleObj = null;
     pancirObj = null;
+    embrasureObj = null;
 
     // Center X=0, Y=-dTotal/2 so model sits centered on build plate
     const centerXY = [0, -spec.dimsMm.dTotal / 2];
@@ -1595,6 +1633,10 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
       if (parts.pancir) {
         pancirObj = makeThreeGroup(parts.pancir.submeshes, centerXY);
         meshGroup.add(pancirObj);
+      }
+      if (parts.embrasures) {
+        embrasureObj = makeThreeGroup(parts.embrasures.submeshes, centerXY);
+        meshGroup.add(embrasureObj);
       }
       applyRoofMode();
     } else {
@@ -1621,6 +1663,10 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
       if (parts.pancir) {
         pancirObj = makeThreeGroup(parts.pancir.submeshes, centerXY);
         meshGroup.add(pancirObj);
+      }
+      if (parts.embrasures) {
+        embrasureObj = makeThreeGroup(parts.embrasures.submeshes, centerXY);
+        meshGroup.add(embrasureObj);
       }
       if (parts.doorsGrille) {
         if (parts.horniPatro && !parts.doorsGrille.attachedToLower) {
@@ -1707,7 +1753,12 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
     const isInt = spec.opts.mode === 'interior';
     const hasUpperFloor = isInt && Boolean(parts.horniPatro);
     const hasPancir = Boolean(parts.pancir);
+    const hasEmbrasures = Boolean(parts.embrasures);
     const isTOEngine = ['to-srub', 'to-konkretni', 'to-tvrz'].includes(engine.id) && spec.tvrzObject !== 'zvon';
+    const supportsSepEmbr = engine.id !== 'lo36'
+      && !(engine.id === 'to-tvrz' && (spec.tvrzObject === 'zvon' || spec.tvrzObject === 'vez-ro'))
+      && !(engine.id === 'lo37-atyp' && spec.atypType === 'C-180');
+    const sepEmbrAllowed = supportsSepEmbr && isSeparateEmbrasuresScaleAllowed(spec.scaleDenom);
     document.querySelectorAll('.interior-only').forEach(el => {
       el.classList.toggle('disabled-group', !isInt);
     });
@@ -1717,8 +1768,27 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
     if (upperBtns) upperBtns.style.display = hasUpperFloor ? 'flex' : 'none';
     const armorBtns = document.getElementById('armor-view-controls');
     if (armorBtns) armorBtns.style.display = hasPancir ? 'flex' : 'none';
+    const embrBtns = document.getElementById('embrasure-view-controls');
+    if (embrBtns) embrBtns.style.display = hasEmbrasures ? 'flex' : 'none';
     const remArmorWrap = document.getElementById('det-removable-armor-wrap');
     if (remArmorWrap) remArmorWrap.style.display = isTOEngine ? '' : 'none';
+    const sepEmbrWrap = document.getElementById('det-separate-embrasures-wrap');
+    const sepEmbrChk = document.getElementById('det-separate-embrasures');
+    const sepEmbrHint = document.getElementById('separate-embrasures-hint');
+    if (sepEmbrWrap) {
+      sepEmbrWrap.style.display = supportsSepEmbr ? '' : 'none';
+      sepEmbrWrap.classList.toggle('disabled-group', !sepEmbrAllowed);
+      sepEmbrWrap.title = sepEmbrAllowed
+        ? 'Tisk ocelolitinových střílen zvlášť z jiného filamentu (čelem vzhůru na Z=0 bez podpor). Uchycení: vůle 0,20 mm + 4 třecí žebírka + 2 boční 45° západky + zadní doraz.'
+        : 'Dostupné pouze od měřítka 1:48 a výše (1:48, 1:35, 1:24…)';
+    }
+    if (sepEmbrChk) {
+      sepEmbrChk.disabled = !sepEmbrAllowed;
+      sepEmbrChk.checked = sepEmbrAllowed && Boolean(state.details.separateEmbrasures);
+    }
+    if (sepEmbrHint) {
+      sepEmbrHint.style.display = (sepEmbrAllowed && hasEmbrasures) ? '' : 'none';
+    }
     const intModeBtn = document.querySelector('[data-mode="interior"]');
     if (intModeBtn) {
       intModeBtn.textContent = hasUpperFloor
@@ -1807,11 +1877,16 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
       const hasDoors = Boolean(parts.doorsGrille);
       const hasPoklop = Boolean(parts.poklop);
       const hasPancir = Boolean(parts.pancir);
+      const hasEmbrasures = Boolean(parts.embrasures);
+      const embrBtnHtml = hasEmbrasures
+        ? `<button class="btn-secondary" id="dl-embrasures">⬇ Samostatné střílny STL (${parts.embrasures.count || ''} ks · na plocho čelem vzhůru)</button>`
+        : '';
       const hasUpper = Boolean(parts.horniPatro);
       const hasEquipLow = Boolean(parts.equipmentLower);
       if (spec.opts.mode === 'exterior') {
         dlEl.innerHTML = `
           <button class="btn-primary" id="dl-exterior">⬇ Stáhnout Exteriér STL (1 díl · ${spec.dimsMm.wEars}×${spec.dimsMm.dTotal} mm)</button>
+          ${embrBtnHtml}
           ${hasPoklop ? `<button class="btn-secondary" id="dl-poklop">⬇ Ocelový poklop šachty PAO STL (otočný na 2 pantech, na plocho)</button>` : ''}
           ${hasPancir ? `<button class="btn-primary btn-amber" id="dl-pancir">⬇ Stáhnout Pancéřové prvky STL (zvony/kopule)</button>` : ''}
           ${hasGrass ? `<button class="btn-secondary" id="dl-grass">⬇ Stáhnout Zához / tráva STL</button>` : ''}
@@ -1831,6 +1906,7 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
           <button class="btn-primary" id="dl-korpus">⬇ Stáhnout 1. DOLNÍ PATRO STL${hasEquipLow && mergeEquipmentInKorpus ? ' (+ vybavení)' : ''}</button>
           <button class="btn-primary" id="dl-horni">⬇ Stáhnout 2. HORNÍ PATRO STL${hasDoors ? ' (+ panty)' : ''}${hasEquip && mergeEquipmentInKorpus ? ' (+ výzbroj)' : ''}</button>
           ${hasStrechaP ? `<button class="btn-primary btn-amber" id="dl-strecha">⬇ Stáhnout 3. STROPNICI STL${flipRoofForPrint ? ' (vzhůru nohama)' : ''}</button>` : ''}
+          ${embrBtnHtml}
           ${hasPancir ? `<button class="btn-secondary" id="dl-pancir">⬇ Stáhnout Pancéřové prvky STL (zvony/kopule)</button>` : ''}
           ${hasDoors ? `<button class="btn-secondary" id="dl-doors">⬇ Otočná mříž R238 + dveře R239 STL (na plocho)</button>` : ''}
           ${hasEquipLow ? `<button class="btn-secondary" id="dl-equip-low">⬇ Vybavení dolního patra zvlášť STL</button>` : ''}
@@ -1886,6 +1962,7 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
         dlEl.innerHTML = `
           <button class="btn-primary" id="dl-korpus">${podKorpusLabel}</button>
           ${hasStrechaP ? `<button class="btn-primary btn-amber" id="dl-strecha">⬇ Stáhnout Střecha STL${flipRoofForPrint ? ' (vzhůru nohama)' : ''}</button>` : ''}
+          ${embrBtnHtml}
           ${hasPancir ? `<button class="btn-secondary" id="dl-pancir">⬇ Stáhnout Pancéřové prvky STL (zvony/kopule)</button>` : ''}
           ${hasDoors ? `<button class="btn-secondary" id="dl-doors">⬇ Otočná mříž R238 + dveře R239 STL (na plocho)</button>` : ''}
           ${hasPoklop ? `<button class="btn-secondary" id="dl-poklop">⬇ Ocelový poklop šachty PAO STL (otočný na 2 pantech, na plocho)</button>` : ''}
@@ -1917,6 +1994,18 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
             });
             triggerDownload(stl, `${tag}-vybaveni.stl`);
             trackDl(spec, 'vybaveni');
+          };
+        }
+      }
+      if (hasEmbrasures) {
+        const eBtn = document.getElementById('dl-embrasures');
+        if (eBtn) {
+          eBtn.onclick = () => {
+            const stl = meshToBinarySTL(parts.embrasures.mesh, spec.mmPerM, {
+              headerText: `rop2stl ${varId} ${spec.opts.provedeni} strilny 1:${spec.scaleDenom}`,
+            });
+            triggerDownload(stl, `${tag}-strilny.stl`);
+            trackDl(spec, 'strilny');
           };
         }
       }
@@ -2180,6 +2269,14 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
     btn.onclick = () => {
       armorViewMode = btn.dataset.armorview;
       document.querySelectorAll('[data-armorview]').forEach(b => b.classList.toggle('active', b === btn));
+      applyRoofMode();
+    };
+  });
+  document.querySelectorAll('[data-embrview]').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.embrview === embrasureViewMode);
+    btn.onclick = () => {
+      embrasureViewMode = btn.dataset.embrview;
+      document.querySelectorAll('[data-embrview]').forEach(b => b.classList.toggle('active', b === btn));
       applyRoofMode();
     };
   });
@@ -2500,6 +2597,7 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
     el.addEventListener('change', () => { setter(el.checked); rebuildAll(); });
   };
   bindCheck('det-embrasure', () => state.details.embrasureSteps, v => { state.details.embrasureSteps = v; });
+  bindCheck('det-separate-embrasures', () => Boolean(state.details.separateEmbrasures), v => { state.details.separateEmbrasures = v; });
   bindCheck('det-chute',     () => state.details.grenadeChute,   v => { state.details.grenadeChute = v; });
   bindCheck('det-periscopes',() => state.details.periscopes,     v => { state.details.periscopes = v; });
   bindCheck('det-curb',      () => state.details.roofCurb,       v => { state.details.roofCurb = v; });
