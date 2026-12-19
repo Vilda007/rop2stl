@@ -29,6 +29,7 @@ Konfigurace (env přepíše defaulty):
 import ftplib
 import html
 import io
+import json
 import os
 import re
 import subprocess
@@ -75,7 +76,55 @@ def deploy_stamp():
 
 
 GITHUB_REPO_URL = 'https://github.com/Vilda007/rop2stl'
+LECO_CORE_REPO_URL = 'https://github.com/Vilda007/leco-core'
+LECO_CORE_VERSION_FILE = os.path.join(BASE, 'web', 'js', 'leco-core', 'VERSION.json')
 BUILD_INFO_TOKEN = '__ROP_BUILD_INFO__'
+
+
+def _leco_core_meta():
+    """Načte identifikaci releasu a commitu sdíleného jádra `leco-core` z VERSION.json."""
+    meta = {}
+    if os.path.isfile(LECO_CORE_VERSION_FILE):
+        try:
+            with open(LECO_CORE_VERSION_FILE, encoding='utf-8') as fp:
+                meta = json.load(fp)
+        except Exception:
+            meta = {}
+    repo = meta.get('repo') or LECO_CORE_REPO_URL
+    rel = os.environ.get('ROP_LECO_CORE_RELEASE') or meta.get('release') or ''
+    ahead = int(meta.get('ahead') or 0)
+    full_sha = meta.get('commit') or ''
+    short_sha = meta.get('shortCommit') or (full_sha[:7] if full_sha else '')
+    if not rel and not short_sha:
+        return '', ''
+    if rel and rel != 'dev':
+        rel_plain = f'{rel}+{ahead}' if ahead > 0 else rel
+        rel_html = (
+            f'<a href="{html.escape(repo, True)}/releases/tag/{html.escape(rel, True)}" '
+            f'target="_blank" rel="noopener">{html.escape(rel)}</a>'
+            + (f'+{ahead}' if ahead > 0 else '')
+        )
+    else:
+        rel_plain = rel or 'dev'
+        rel_html = html.escape(rel_plain)
+    if short_sha:
+        if full_sha:
+            sha_html = (
+                f' (<a href="{html.escape(repo, True)}/commit/{html.escape(full_sha, True)}" '
+                f'target="_blank" rel="noopener"><code>{html.escape(short_sha)}</code></a>)'
+            )
+        else:
+            sha_html = f' (<code>{html.escape(short_sha)}</code>)'
+        sha_plain = f' ({short_sha})'
+    else:
+        sha_html = ''
+        sha_plain = ''
+    plain = f'leco-core {rel_plain}{sha_plain}'
+    rendered = (
+        f'<a href="{html.escape(repo, True)}" target="_blank" rel="noopener">leco-core</a> '
+        f'{rel_html}{sha_html}'
+    )
+    return plain, rendered
 
 
 def _git_out(args):
@@ -139,10 +188,14 @@ def build_info_meta(stamp):
     else:
         sha_html = f'<code>{html.escape(sha_label)}</code>'
 
-    plain = f'Release {rel_plain} · build {sha_label} ({stamp}) · nasazeno {deployed_at}'
+    leco_plain, leco_html = _leco_core_meta()
+    leco_plain_seg = f' · {leco_plain}' if leco_plain else ''
+    leco_html_seg = f' · {leco_html}' if leco_html else ''
+
+    plain = f'Release {rel_plain} · build {sha_label} ({stamp}){leco_plain_seg} · nasazeno {deployed_at}'
     rendered = (
         f'Release {rel_html} · build {sha_html} ({html.escape(stamp)})'
-        f' · nasazeno {html.escape(deployed_at)}'
+        f'{leco_html_seg} · nasazeno {html.escape(deployed_at)}'
     )
     return plain, rendered
 
@@ -203,6 +256,7 @@ DEFAULT_WEB_FILES = [
     'js/leco-core/csg-manifold.js',
     'js/leco-core/legalize-core.js',
     'js/leco-core/legalize-slice-core.js',
+    'js/leco-core/VERSION.json',
     'js/geometry/polygon-ops.js',
     'js/geometry/font-arial-black.js',
     'js/geometry/bottom-stamp.js',
