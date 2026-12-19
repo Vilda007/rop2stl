@@ -79,6 +79,7 @@ GITHUB_REPO_URL = 'https://github.com/Vilda007/rop2stl'
 LECO_CORE_REPO_URL = 'https://github.com/Vilda007/leco-core'
 LECO_CORE_VERSION_FILE = os.path.join(BASE, 'web', 'js', 'leco-core', 'VERSION.json')
 BUILD_INFO_TOKEN = '__ROP_BUILD_INFO__'
+BUILD_INFO_PLAIN_TOKEN = '__ROP_BUILD_INFO_PLAIN__'
 
 
 def _leco_core_meta():
@@ -351,6 +352,7 @@ def ensure_remote_dirs(ftp, home_dir, base_remote, rel_dir):
 def main():
     stamp = deploy_stamp()
     build_plain, build_html = build_info_meta(stamp)
+    build_plain_attr = html.escape(build_plain, True)
     # Nahraj nejdřív assety (JS/WASM/data), PHP/HTML až AŽ NAPAKONCI — prohlížeč
     # nikdy nesmí zobrazit nové HTML s původními JS (deploy race z issue #3).
     ordered = sorted(FILES, key=lambda r: (r.endswith('.php') or r.endswith('.html'),))
@@ -410,10 +412,14 @@ def main():
                 text = fp.read()
             nrefs = text.count('?v=LATEST')
             nbld = text.count(BUILD_INFO_TOKEN)
-            if nrefs or nbld:
+            nbldp = text.count(BUILD_INFO_PLAIN_TOKEN)
+            if nrefs or nbld or nbldp:
                 if nrefs:
                     text = text.replace('?v=LATEST', '?v=' + stamp)
                     total_busted += nrefs
+                if nbldp:
+                    text = text.replace(BUILD_INFO_PLAIN_TOKEN, build_plain_attr)
+                    total_build_meta += nbldp
                 if nbld:
                     text = text.replace(BUILD_INFO_TOKEN, build_html)
                     total_build_meta += nbld

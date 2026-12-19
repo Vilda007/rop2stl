@@ -70,7 +70,7 @@ if (is_file($file)) {
     $l = trim($l);
     if ($l === '') continue;
     $parts = explode(chr(31), $l);
-    if (count($parts) == 9) $rows[] = $parts;
+    if (count($parts) >= 9) $rows[] = $parts;
   }
 }
 $rows = array_reverse($rows);
@@ -89,7 +89,8 @@ for ($i = 0; $i < count($rows); $i++) {
   if ($stavF == 'ceka') { $ok = ($p[8] == 'nové' || $p[8] == 'nove' || $p[8] == ''); }
   if ($ok && $stavF == 'vyrizeno') { $ok = !($p[8] == 'nové' || $p[8] == 'nove' || $p[8] == ''); }
   if ($ok && $q != '') {
-    $hay = $p[0] . ' ' . $p[1] . ' ' . $p[3] . ' ' . $p[4] . ' ' . $p[5] . ' ' . $p[6] . ' ' . $p[8];
+    $buildCol = (count($p) >= 10) ? $p[9] : '';
+    $hay = $p[0] . ' ' . $p[1] . ' ' . $p[3] . ' ' . $p[4] . ' ' . $p[5] . ' ' . $p[6] . ' ' . $p[8] . ' ' . $buildCol;
     $ok = (stristr($hay, $q) !== false);
   }
   if ($ok) { $filtered[] = $p; }
@@ -131,6 +132,7 @@ if (!count($rows)) {
       $stavHtml = $stvMatch !== ''
         ? '<a class="back" href="https://github.com/Vilda007/rop2stl/issues/' . $stvMatch . '" target="_blank" rel="noopener">issue #' . $stvMatch . ' ↗</a>'
         : '<span class="' . $stavCls . '">' . f_esc($stav) . '</span>';
+      $buildCol = (count($p) >= 10 && $p[9] !== '') ? '<br><small>' . f_esc($p[9]) . '</small>' : '';
       echo '<tr><td>' . f_esc($p[0]) . '</td>'
          . '<td><a class="back" href="objekt.php?id=' . f_esc($p[3]) . '">' . f_esc($p[3]) . '</a></td>'
          . '<td>' . f_esc($p[4]) . '</td>'
@@ -138,7 +140,7 @@ if (!count($rows)) {
          . '<td>' . f_render_field($p[6]) . '</td>'
          . '<td>' . ($p[7] !== '' ? '<span class="b-done">Ano</span>' : '<span class="b-wait">Ne</span>') . '</td>'
          . '<td>' . $stavHtml . '</td>'
-         . '<td><small>' . f_esc($p[1]) . '</small></td></tr>';
+         . '<td><small>' . f_esc($p[1]) . '</small>' . $buildCol . '</td></tr>';
     }
     echo '</tbody></table>';
 
