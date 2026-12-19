@@ -130,6 +130,7 @@ DEFAULT_WEB_FILES = [
     'js/mesh/stl-exporter.js',
     'js/mesh/legalize.js',
     'js/mesh/legalize-slice.js',
+    'js/mesh/csg-manifold.js',
     'js/mesh/mold.js',
     'js/mesh/pin-sockets.js',
     'js/vendor/manifold/manifold.js',

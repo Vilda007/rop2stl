@@ -11,9 +11,10 @@
 
 import { ENGINE_REGISTRY } from '../web/js/engines/registry.js';
 import {
-  isMoldScaleAllowed, loadManifold, generateCastingMold,
+  isMoldScaleAllowed, generateCastingMold,
   exportMoldHalfSTL, exportPinSTL, exportPinsPlateSTL, buildMoldZip,
 } from '../web/js/mesh/mold.js';
+import { loadManifold, mbToManifold } from '../web/js/mesh/csg-manifold.js';
 
 let passed = 0;
 let failed = 0;
@@ -27,24 +28,7 @@ function assert(cond, msg) {
   }
 }
 
-function mbToMf(wasm, mb) {
-  const nV = mb.verts.length, nF = mb.faces.length;
-  const vp = new Float32Array(nV * 3);
-  for (let i = 0; i < nV; i++) {
-    vp[i * 3] = mb.verts[i][0];
-    vp[i * 3 + 1] = mb.verts[i][1];
-    vp[i * 3 + 2] = mb.verts[i][2];
-  }
-  const tv = new Uint32Array(nF * 3);
-  for (let i = 0; i < nF; i++) {
-    tv[i * 3] = mb.faces[i][0];
-    tv[i * 3 + 1] = mb.faces[i][1];
-    tv[i * 3 + 2] = mb.faces[i][2];
-  }
-  const m = new wasm.Mesh({ numProp: 3, vertProperties: vp, triVerts: tv });
-  m.merge();
-  return new wasm.Manifold(m);
-}
+const mbToMf = (wasm, mb) => mbToManifold(wasm, mb, 1.0);
 
 function isManifoldOk(qa) {
   return Boolean(qa && qa.watertight && qa.boundaryEdges === 0 && qa.nonManifoldEdges === 0 && qa.triangles > 0);
