@@ -27,8 +27,10 @@ Konfigurace (env přepíše defaulty):
   ROP_BACKUPDIR    = <repo>/../rop-ftp-backups
 """
 import ftplib
+import html
 import io
 import os
+import re
 import subprocess
 import sys
 from datetime import datetime
@@ -70,6 +72,79 @@ def deploy_stamp():
     except Exception:
         pass
     return datetime.now().strftime('%Y%m%d%H%M')
+
+
+GITHUB_REPO_URL = 'https://github.com/Vilda007/rop2stl'
+BUILD_INFO_TOKEN = '__ROP_BUILD_INFO__'
+
+
+def _git_out(args):
+    try:
+        res = subprocess.run(
+            ['git'] + args,
+            cwd=BASE, capture_output=True, text=True, timeout=10,
+        )
+        if res.returncode == 0:
+            return res.stdout.strip()
+    except Exception:
+        pass
+    return ''
+
+
+def build_info_meta(stamp):
+    """Sestaví identifikaci nasazeného releasu, buildu (git commit + stamp) a data/času nasazení."""
+    desc = _git_out(['describe', '--tags', '--long', '--always'])
+    short_sha = _git_out(['rev-parse', '--short', 'HEAD']) or 'unknown'
+    full_sha = _git_out(['rev-parse', 'HEAD'])
+    dirty = bool(_git_out(['status', '--porcelain']))
+
+    tag = ''
+    ahead = 0
+    m = re.match(r'^(.+)-(\d+)-g([0-9a-f]+)$', desc)
+    if m:
+        tag = m.group(1)
+        ahead = int(m.group(2))
+        short_sha = m.group(3)
+    elif desc and desc != short_sha:
+        tag = desc
+
+    override_rel = os.environ.get('ROP_RELEASE')
+    if override_rel:
+        tag = override_rel
+        ahead = 0
+
+    now = datetime.now()
+    deployed_at = os.environ.get('ROP_DEPLOY_TIME') or (
+        f'{now.day}. {now.month}. {now.year} {now:%H:%M}'
+    )
+    dirty_suffix = '-dirty' if dirty else ''
+
+    if tag:
+        rel_plain = f'{tag}+{ahead}' if ahead > 0 else tag
+        rel_html = (
+            f'<a href="{GITHUB_REPO_URL}/releases/tag/{html.escape(tag, True)}" '
+            f'target="_blank" rel="noopener">{html.escape(tag)}</a>'
+            + (f'+{ahead}' if ahead > 0 else '')
+        )
+    else:
+        rel_plain = 'dev'
+        rel_html = 'dev'
+
+    sha_label = short_sha + dirty_suffix
+    if full_sha and not dirty:
+        sha_html = (
+            f'<a href="{GITHUB_REPO_URL}/commit/{html.escape(full_sha, True)}" '
+            f'target="_blank" rel="noopener"><code>{html.escape(sha_label)}</code></a>'
+        )
+    else:
+        sha_html = f'<code>{html.escape(sha_label)}</code>'
+
+    plain = f'Release {rel_plain} · build {sha_label} ({stamp}) · nasazeno {deployed_at}'
+    rendered = (
+        f'Release {rel_html} · build {sha_html} ({html.escape(stamp)})'
+        f' · nasazeno {html.escape(deployed_at)}'
+    )
+    return plain, rendered
 
 # Výchozí seznam souborů v16 web aplikace (bez zastaralého 580 kB meshes-a180.js z v11)
 DEFAULT_WEB_FILES = [
@@ -173,6 +248,7 @@ FILES = [
 # nutnosti upravovat seznam. NIKDY data/.ht-* (produkční data formulářů)!
 if os.path.isdir('web/data/objects'):
     FILES = FILES + ['data/objects/' + f for f in sorted(os.listdir('web/data/objects')) if f.endswith('.json')]
+FILES = list(dict.fromkeys(FILES))
 
 
 def load_creds():
@@ -211,10 +287,12 @@ def ensure_remote_dirs(ftp, home_dir, base_remote, rel_dir):
 
 def main():
     stamp = deploy_stamp()
+    build_plain, build_html = build_info_meta(stamp)
     # Nahraj nejdřív assety (JS/WASM/data), PHP/HTML až AŽ NAPAKONCI — prohlížeč
     # nikdy nesmí zobrazit nové HTML s původními JS (deploy race z issue #3).
     ordered = sorted(FILES, key=lambda r: (r.endswith('.php') or r.endswith('.html'),))
-    print(f'=== deploy-ftp.py (v17) | stamp ?v={stamp} | source={LOCALDIR} -> /{REMOTE}/ ===')
+    print(f'=== deploy-ftp.py (v18) | stamp ?v={stamp} | source={LOCALDIR} -> /{REMOTE}/ ===')
+    print(f'=== {build_plain} ===')
     missing = False
     total_bytes = 0
     for rel in ordered:
@@ -255,21 +333,28 @@ def main():
 
     ok = True
     total_busted = 0
+    total_build_meta = 0
     for rel in ordered:
         src = os.path.join(LOCALDIR, *rel.split('/'))
         n_raw = os.path.getsize(src)
         rel_dir, fname = os.path.split(rel)
         ensure_remote_dirs(ftp, home_dir, REMOTE, rel_dir)
 
-        # Přepiš cache-buster tokeny, ať se razítko nikdy neztrácí v git historii.
+        # Přepiš cache-buster tokeny a identifikaci buildu, ať se razítko nikdy neztrácí v git historii.
         data = None
         if rel.endswith(TEXT_EXTS):
             with open(src, encoding='utf-8') as fp:
                 text = fp.read()
             nrefs = text.count('?v=LATEST')
-            if nrefs:
-                data = text.replace('?v=LATEST', '?v=' + stamp).encode('utf-8')
-                total_busted += nrefs
+            nbld = text.count(BUILD_INFO_TOKEN)
+            if nrefs or nbld:
+                if nrefs:
+                    text = text.replace('?v=LATEST', '?v=' + stamp)
+                    total_busted += nrefs
+                if nbld:
+                    text = text.replace(BUILD_INFO_TOKEN, build_html)
+                    total_build_meta += nbld
+                data = text.encode('utf-8')
         n = len(data) if data is not None else n_raw
 
         try:
@@ -301,6 +386,7 @@ def main():
 
     ftp.quit()
     print(f'\nCache-buster: ?v={stamp} (přepsáno {total_busted} refů ?v=LATEST)')
+    print(f'Build patička: {build_plain} (přepsáno {total_build_meta} výskytů {BUILD_INFO_TOKEN})')
     print(f'Backup uložen do: {bak}')
     print('DEPLOY ' + ('OK ✓' if ok else 'S CHYBOU ✗'))
     sys.exit(0 if ok else 1)
