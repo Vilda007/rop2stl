@@ -10,12 +10,12 @@
 // strop soketu ~1 mm nad temenem čepu → střecha dosedne na rovinu zdiva, čep ji přesně
 // vystředí a jde sundat. Nic neprochází skrz povrch střechy.
 //
-// WASM modul se načítá LAZY+ASYNCNĚ (loadManifold z mold.js, self-hosted + CDN fallback,
+// WASM modul se načítá LAZY+ASYNCNĚ (loadManifold z csg-manifold.js, self-hosted + CDN fallback,
 // v Node přes fs) a PŘEDÁVÁ SE do engine.buildModel(spec, csg) — samotný carve je pak
 // SYNCHRONNÍ (engine pipeline se nemusí měnit na async). Bez modulu (csg=null) engine
 // vybuilduje plnou střechu bez soketů (watertight fallback).
 
-import { loadManifold } from './mold.js?v=LATEST';
+import { loadManifold, createCsgScope, mbToManifold } from './csg-manifold.js?v=LATEST';
 
 /** Preload manifold wasm modulu (async, cacheované; fail → reject, caller řeší fallback). */
 export { loadManifold as loadSocketCsg };
@@ -34,44 +34,25 @@ export function carveRoofPinSockets(wasm, mb, spec, hKorpus, outerRing) {
   const pins = spec.pins;
   if (!pins || !pins.list || !pins.list.length || !wasm) return false;
 
-  // MeshBuilder (m) → manifold (mm). Manifold garantuje 2-manifold výstup z watertight vstupu.
-  const nV = mb.verts.length, nF = mb.faces.length;
-  const vp = new Float32Array(nV * 3);
-  for (let i = 0; i < nV; i++) {
-    vp[i * 3] = mb.verts[i][0] * mmPerM;
-    vp[i * 3 + 1] = mb.verts[i][1] * mmPerM;
-    vp[i * 3 + 2] = mb.verts[i][2] * mmPerM;
-  }
-  const tv = new Uint32Array(nF * 3);
-  for (let i = 0; i < nF; i++) {
-    tv[i * 3] = mb.faces[i][0]; tv[i * 3 + 1] = mb.faces[i][1]; tv[i * 3 + 2] = mb.faces[i][2];
-  }
-  // (wasm.Mesh je JS obálka bez .delete — jako v mold.js: vlastnictví přebírá Manifold)
-  const mesh = new wasm.Mesh({ numProp: 3, vertProperties: vp, triVerts: tv });
-  mesh.merge();
-  const roofMf = new wasm.Manifold(mesh);
-
-  // Slepé válcové frézy nad čepy (mm). Kvalita 24 segmentů — jemné kružnice i v 1:160.
-  const clearRealM = 0.2 / mmPerM;                       // 0,2 mm vytištěno → metry reálné
-  const sockRmm = (pins.r + clearRealM) * mmPerM;
-  const zMouthMm = (hKorpus - 0.004) * mmPerM;
-  const zCeilMm = (hKorpus + pins.h + 0.001) * mmPerM;
-  const cutters = pins.list.map((p) => {
-    const cyl = wasm.Manifold.cylinder(zCeilMm - zMouthMm, sockRmm, -1, 24);
-    return cyl.translate([p.x * mmPerM, p.y * mmPerM, zMouthMm]);
-  });
-
-  let diff;
+  const scope = createCsgScope();
   try {
-    diff = wasm.Manifold.difference([roofMf, ...cutters]);
-  } finally {
-    roofMf.delete();
-    for (const c of cutters) c.delete();
-  }
+    // MeshBuilder (m) → manifold (mm). Manifold garantuje 2-manifold výstup z watertight vstupu.
+    const roofMf = mbToManifold(wasm, mb, mmPerM, scope);
 
-  // Manifold (mm) → MeshBuilder (m). Výměna obsahu pole = následné merge/submeshy
-  // v engine pipeline pracují s novou geometrií.
-  try {
+    // Slepé válcové frézy nad čepy (mm). Kvalita 24 segmentů — jemné kružnice i v 1:160.
+    const clearRealM = 0.2 / mmPerM;                       // 0,2 mm vytištěno → metry reálné
+    const sockRmm = (pins.r + clearRealM) * mmPerM;
+    const zMouthMm = (hKorpus - 0.004) * mmPerM;
+    const zCeilMm = (hKorpus + pins.h + 0.001) * mmPerM;
+    const cutters = pins.list.map((p) => {
+      const cyl = scope.track(wasm.Manifold.cylinder(zCeilMm - zMouthMm, sockRmm, -1, 24));
+      return scope.track(cyl.translate([p.x * mmPerM, p.y * mmPerM, zMouthMm]));
+    });
+
+    const diff = scope.track(wasm.Manifold.difference([roofMf, ...cutters]));
+
+    // Manifold (mm) → MeshBuilder (m). Výměna obsahu pole = následné merge/submeshy
+    // v engine pipeline pracují s novou geometrií.
     const out = diff.getMesh();
     const stride = out.numProp || 3;
     const newVerts = [];
@@ -90,6 +71,6 @@ export function carveRoofPinSockets(wasm, mb, spec, hKorpus, outerRing) {
     mb.faces = newFaces;
     return true;
   } finally {
-    diff.delete();
+    scope.dispose();
   }
 }
