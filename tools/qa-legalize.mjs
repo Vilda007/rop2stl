@@ -18,6 +18,7 @@ import {
 import {
   sliceModelIntoLegoPieces, buildSlicedPrintPlate, buildSlicedLayerMesh, buildSlicedBomText, buildSlicedZip,
 } from '../web/js/mesh/legalize-slice.js';
+import { loadManifold, unionMbToManifold, createCsgScope, measureSolidOverlap, countMeshShells } from '../web/js/mesh/csg-manifold.js';
 import { meshToBinarySTL } from '../web/js/mesh/stl-exporter.js';
 import { computeA180Spec } from '../web/js/geometry/lo37-a.js';
 import { buildA180Model } from '../web/js/mesh/a180-builder.js';
@@ -25,6 +26,8 @@ import { computeLO37DSpec, buildLO37DModel } from '../web/js/engines/lo37-d.js';
 import { computeLO37CSpec, buildLO37CModel } from '../web/js/engines/lo37-c.js';
 import { computeLO37AtypSpec, buildLO37AtypModel } from '../web/js/engines/lo37-atyp.js';
 import { computeTOSrubSpec, buildTOSrubModel } from '../web/js/engines/to-srub.js';
+
+const wasm = await loadManifold();
 
 let pass = 0, fail = 0;
 function check(cond, msg) {
@@ -167,20 +170,26 @@ for (const [label, make] of testCases) {
 
 console.log('\n=== 4. MODE 2: EXACT SLICED LEČO PIECES (ZERO HOLES + 1:1 INTERLOCK + 2D/3D CONTAINMENT) ===');
 function refVolMm3(spec, parts) {
-  const s3 = spec.mmPerM ** 3;
-  let v = 0;
-  if (spec.opts.mode === 'exterior') {
-    if (parts.exterior?.mesh) v += parts.exterior.mesh.verifyManifold().volume * s3;
-  } else if (parts.sliceShell?.mesh) {
-    v += parts.sliceShell.mesh.verifyManifold().volume * s3;
-  } else {
-    for (const k of ['korpus', 'horniPatro', 'strecha']) {
-      if (parts[k]?.mesh) v += parts[k].mesh.verifyManifold().volume * s3;
+  const scope = createCsgScope();
+  try {
+    const meshes = [];
+    if (spec.opts.mode === 'exterior') {
+      if (parts.exterior?.mesh) meshes.push(parts.exterior.mesh);
+    } else if (parts.sliceShell?.mesh) {
+      meshes.push(parts.sliceShell.mesh);
+    } else {
+      for (const k of ['korpus', 'horniPatro', 'strecha']) {
+        if (parts[k]?.mesh) meshes.push(parts[k].mesh);
+      }
     }
+    if (parts.grass?.mesh) meshes.push(parts.grass.mesh);
+    if (parts.mound?.mesh) meshes.push(parts.mound.mesh);
+    let v = 0;
+    for (const m of meshes) v += unionMbToManifold(wasm, m, spec.mmPerM, scope, 0.01).volume();
+    return v;
+  } finally {
+    scope.dispose();
   }
-  if (parts.grass?.mesh) v += parts.grass.mesh.verifyManifold().volume * s3;
-  if (parts.mound?.mesh) v += parts.mound.mesh.verifyManifold().volume * s3;
-  return v;
 }
 
 const mode2Cases = [
@@ -375,6 +384,56 @@ console.log('\n=== 6. SHRINKAGE COMPENSATION SLIDERS (4.50..5.50 mm) & CALIBRATI
   check(
     cpq.watertight && calPlate.count === LEGO_CALIB_DIAMS.length * 2 && calPlate.heightMm === 3.2 && calStl.byteLength > 100000,
     `Calibration plate (${LEGO_CALIB_DIAMS.length * 2} pcs, ${calPlate.widthMm}×${calPlate.depthMm}×${calPlate.heightMm} mm): watertight (bnd=0 nm=0) & valid STL (${(calStl.byteLength / 1024).toFixed(1)} KB)`
+  );
+}
+
+console.log('\n=== 7. 3D MANIFOLD CSG VERIFICATION (ZERO COLLISIONS, SINGLE-SHELL DOME STUDS, JS FALLBACK) ===');
+{
+  const csgCases = [
+    ['A-180 N 1:48 int+grass+roofStuds', () => buildA180Model(computeA180Spec({ provedeni: 'N', scaleDenom: 48, mode: 'interior', details: { grassMound: true, periscopes: true } })), 'grass'],
+    ['LO37-C1 plech 1:48 int+grass+roofStuds', () => buildLO37CModel(computeLO37CSpec({ subVariant: 'C1', roofType: 'plech', scaleDenom: 48, mode: 'interior', details: { grassMound: true, periscopes: true } }), wasm), 'all'],
+    ['A-sikmy 10% 1:48 int+grass+roofStuds', () => buildLO37AtypModel(computeLO37AtypSpec({ atypType: 'A-sikmy', provedeni: 'N', scaleDenom: 48, mode: 'interior', details: { grassMound: true, periscopes: true } })), 'grass'],
+    ['TO-Srub I 1:48 ext (128-shell pre-union)', () => buildTOSrubModel(computeTOSrubSpec({ layout: 'oboustranny', odolnost: 'I', scaleDenom: 48, mode: 'exterior' })), null],
+  ];
+
+  for (const [label, make, shellCheck] of csgCases) {
+    const { spec, parts } = make();
+    const kit = sliceModelIntoLegoPieces(spec, parts, { roofStuds: true });
+    const pcs = kit.pieces.filter(p => p.role !== 'periscope' && p.role !== 'hatch');
+    let realOverlaps = 0, maxOv = 0;
+    for (let i = 0; i < pcs.length; i++) {
+      for (let j = i + 1; j < pcs.length; j++) {
+        const a = pcs[i].bbox, b = pcs[j].bbox;
+        if (a.maxX <= b.minX || b.maxX <= a.minX || a.maxY <= b.minY || b.maxY <= a.minY || a.maxZ <= b.minZ || b.maxZ <= a.minZ) continue;
+        const ov = measureSolidOverlap(wasm, pcs[i].mesh, pcs[j].mesh, 1.0);
+        const minSpan = Math.min(...ov.overlapSpanMm);
+        if (ov.overlapMm3 > 0.05 && minSpan > 0.05) {
+          realOverlaps++;
+          if (ov.overlapMm3 > maxOv) maxOv = ov.overlapMm3;
+        }
+      }
+    }
+    check(
+      kit.usedWasm === true && realOverlaps === 0 && kit.interlockAudit.unresolved === 0,
+      `${label}: usedWasm=true, 0 real 3D piece collisions (ov=${maxOv.toFixed(2)} mm³), unresolved=${kit.interlockAudit.unresolved}`
+    );
+    if (shellCheck === 'grass') {
+      const grassPcs = pcs.filter(p => p.mat === 'grass');
+      const allSingleShell = grassPcs.length > 0 && grassPcs.every(p => countMeshShells(p.mesh) === 1);
+      check(allSingleShell, `${label}: all ${grassPcs.length} grass pieces are clean single-shell 2-manifolds (no self-intersecting addLimb studs)`);
+    } else if (shellCheck === 'all') {
+      const allSingleShell = pcs.length > 0 && pcs.every(p => countMeshShells(p.mesh) === 1);
+      check(allSingleShell, `${label}: all ${pcs.length} pieces are clean single-shell 2-manifolds (0 overlapping vault/sheet sub-shells)`);
+    }
+  }
+
+  // Verify pure-JS fallback (`csg: null`) remains 100% functional when WASM is unavailable
+  const sFb = computeA180Spec({ provedeni: 'N', scaleDenom: 48, mode: 'interior', details: { grassMound: true, periscopes: true } });
+  const bFb = buildA180Model(sFb);
+  const kFb = sliceModelIntoLegoPieces(sFb, bFb.parts, { roofStuds: true, csg: null });
+  check(
+    kFb.usedWasm === false && kFb.pieces.every(p => p.qa.watertight) && kFb.interlockAudit.unresolved === 0,
+    `Pure-JS fallback (csg: null): ${kFb.totalPieces} watertight pieces, unresolved=${kFb.interlockAudit.unresolved}`
   );
 }
 
