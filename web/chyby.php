@@ -60,6 +60,7 @@ td small{color:#8ea3b5}
 <p class="fine">Přehled nahlášených chyb k 3D modelům a výkresům. Zpracování řídí redakce mimo web; opravy se propisují do karet a modelů. Aktuální stav vždy ve sloupci „Stav“.</p>
 <p><a class="back" href="index.php">← Zpět do katalogu</a></p>
 <?php
+// (Vilda 19.12. 12:10) stránkování po 10 + hledání + filtr stavu (PHP4-safe)
 $file = dirname(__FILE__) . '/data/.ht-chyby.ndjson';
 $rows = array();
 if (is_file($file)) {
@@ -70,32 +71,84 @@ if (is_file($file)) {
     if (count($parts) == 9) $rows[] = $parts;
   }
 }
+$rows = array_reverse($rows);
+
+$perPage = 10;
+$q = '';
+$stavF = 'vse';
+if (isset($_GET['q'])) { $q = trim($_GET['q']); }
+if (isset($_GET['stav']) && $_GET['stav'] != '') { $stavF = $_GET['stav']; }
+if ($stavF != 'ceka' && $stavF != 'vyrizeno') { $stavF = 'vse'; }
+
+$filtered = array();
+for ($i = 0; $i < count($rows); $i++) {
+  $p = $rows[$i];
+  $ok = true;
+  if ($stavF == 'ceka') { $ok = ($p[8] == 'nové' || $p[8] == 'nove' || $p[8] == ''); }
+  if ($ok && $stavF == 'vyrizeno') { $ok = !($p[8] == 'nové' || $p[8] == 'nove' || $p[8] == ''); }
+  if ($ok && $q != '') {
+    $hay = $p[0] . ' ' . $p[1] . ' ' . $p[3] . ' ' . $p[4] . ' ' . $p[5] . ' ' . $p[6] . ' ' . $p[8];
+    $ok = (stristr($hay, $q) !== false);
+  }
+  if ($ok) { $filtered[] = $p; }
+}
+
+$qUrl = urlencode($q);
+$qs = 'q=' . $qUrl . '&stav=' . urlencode($stavF);
+$total = count($filtered);
+$pages = ($total > 0) ? ceil($total / $perPage) : 1;
+if ($pages < 1) { $pages = 1; }
+$page = (isset($_GET['p']) && intval($_GET['p']) > 0) ? intval($_GET['p']) : 1;
+if ($page > $pages) { $page = $pages; }
+$from = ($page - 1) * $perPage;
+$pageRows = array_slice($filtered, $from, $perPage);
+
 if (!count($rows)) {
   echo '<p>Zatím nejsou žádná hlášení. Našli jste chybu? Použijte formulář „Nahlásit chybu“ na kartě objektu s 3D modelem.</p>';
 } else {
-  echo '<table><thead><tr><th>#</th><th>Objekt</th><th>Oblast</th><th>Co je špatně</th><th>Jak to má být správně</th><th>Kontakt (e-mail)?</th><th>Stav</th><th>Datum</th></tr></thead><tbody>';
-  $rows = array_reverse($rows);
-  $n = 1;
-  foreach ($rows as $p) {
-    $stav = $p[8];
-    $stavCls = ($stav == 'vyřízeno' || $stav == 'opraveno') ? 'b-done' : 'b-wait';
-    $stvMatch = '';
-    if (preg_match('/^issue #(\\d+)$/', $stav, $mIssue)) { $stvMatch = $mIssue[1]; }
-    $stavHtml = $stvMatch !== ''
-      ? '<a class="back" href="https://github.com/Vilda007/rop2stl/issues/' . $stvMatch . '" target="_blank" rel="noopener">issue #' . $stvMatch . ' ↗</a>'
-      : '<span class="' . $stavCls . '">' . f_esc($stav) . '</span>';
-    echo '<tr><td>' . f_esc($p[0]) . '</td>'
-       . '<td><a class="back" href="objekt.php?id=' . f_esc($p[3]) . '">' . f_esc($p[3]) . '</a></td>'
-       . '<td>' . f_esc($p[4]) . '</td>'
-       . '<td>' . f_render_field($p[5]) . '</td>'
-       . '<td>' . f_render_field($p[6]) . '</td>'
-       . '<td>' . ($p[7] !== '' ? '<span class="b-done">Ano</span>' : '<span class="b-wait">Ne</span>') . '</td>'
-       . '<td>' . $stavHtml . '</td>'
-       . '<td><small>' . f_esc($p[1]) . '</small></td></tr>';
-    $n++;
+  echo '<form method="get" action="chyby.php" style="margin:14px 0;display:flex;gap:8px;flex-wrap:wrap;align-items:center">'
+     . '<input type="text" name="q" value="' . f_esc($q) . '" placeholder="Hledat v hlášeních…" style="flex:1;min-width:170px;padding:7px 9px;background:#132433;border:1px solid #24384e;color:#e8e4d8;border-radius:6px">'
+     . '<select name="stav" style="padding:7px;background:#132433;border:1px solid #24384e;color:#e8e4d8;border-radius:6px">'
+     . '<option value="vse"' . ($stavF == 'vse' ? ' selected' : '') . '>Všechny stavy</option>'
+     . '<option value="ceka"' . ($stavF == 'ceka' ? ' selected' : '') . '>Čeká na vyřízení</option>'
+     . '<option value="vyrizeno"' . ($stavF == 'vyrizeno' ? ' selected' : '') . '>Vyřízeno / opraveno</option>'
+     . '</select>'
+     . '<button type="submit" style="padding:7px 14px;background:#d9a441;color:#0b1622;border:0;border-radius:6px;font-weight:600;cursor:pointer">Hledat</button>'
+     . ($q != '' || $stavF != 'vse' ? '<a class="back fine" href="chyby.php">✕ Zrušit filtry</a>' : '')
+     . '</form>';
+
+  if (!count($pageRows)) {
+    echo '<p>Žádná hlášení neodpovídají filtru.</p>';
+  } else {
+    echo '<table><thead><tr><th>#</th><th>Objekt</th><th>Oblast</th><th>Co je špatně</th><th>Jak to má být správně</th><th>Kontakt (e-mail)?</th><th>Stav</th><th>Datum</th></tr></thead><tbody>';
+    foreach ($pageRows as $p) {
+      $stav = $p[8];
+      $stavCls = ($stav != 'nové' && $stav != 'nove' && $stav != '') ? 'b-done' : 'b-wait';
+      $stvMatch = '';
+      if (preg_match('/^issue #(\\d+)$/', $stav, $mIssue)) { $stvMatch = $mIssue[1]; }
+      $stavHtml = $stvMatch !== ''
+        ? '<a class="back" href="https://github.com/Vilda007/rop2stl/issues/' . $stvMatch . '" target="_blank" rel="noopener">issue #' . $stvMatch . ' ↗</a>'
+        : '<span class="' . $stavCls . '">' . f_esc($stav) . '</span>';
+      echo '<tr><td>' . f_esc($p[0]) . '</td>'
+         . '<td><a class="back" href="objekt.php?id=' . f_esc($p[3]) . '">' . f_esc($p[3]) . '</a></td>'
+         . '<td>' . f_esc($p[4]) . '</td>'
+         . '<td>' . f_render_field($p[5]) . '</td>'
+         . '<td>' . f_render_field($p[6]) . '</td>'
+         . '<td>' . ($p[7] !== '' ? '<span class="b-done">Ano</span>' : '<span class="b-wait">Ne</span>') . '</td>'
+         . '<td>' . $stavHtml . '</td>'
+         . '<td><small>' . f_esc($p[1]) . '</small></td></tr>';
+    }
+    echo '</tbody></table>';
+
+    if ($pages > 1) {
+      echo '<p class="fine" style="margin-top:14px">';
+      if ($page > 1) { echo '<a class="back" href="chyby.php?p=' . ($page - 1) . '&' . $qs . '">← Předchozí</a> · '; }
+      echo 'Strana ' . $page . ' z ' . $pages;
+      if ($page < $pages) { echo ' · <a class="back" href="chyby.php?p=' . ($page + 1) . '&' . $qs . '">Další →</a>'; }
+      echo '</p>';
+    }
   }
-  echo '</tbody></table>';
-  echo '<p class="fine">Celkem ' . count($rows) . ' hlášení.</p>';
+  echo '<p class="fine">Zobrazeno ' . count($pageRows) . ' z ' . $total . ' hlášení' . ($total != count($rows) ? ' (filtrováno z ' . count($rows) . ')' : '') . '.</p>';
 }
 ?>
 </div>
