@@ -234,10 +234,8 @@ export function buildLegoSlopeTemplateMm(kind, wStuds, dir = '+y', fitOpts = {})
     for (let k = 0; k < skCW.length; k++) {
       base.addVerticalWall(skCW[k], skCW[(k + 1) % skCW.length], 0, sockH);
     }
-    base.addHorizontalCap(stUnwrap(skCCW), [], sockH, false);
+    base.addHorizontalCap(skCCW, [], sockH, false);
   }
-
-  function stUnwrap(r) { return r; }
 
   // Back wall (y = y0, normal -Y) and front toe wall (y = y1, normal +Y)
   base.addVerticalWall([x0, y0], [x1, y0], 0, H);
