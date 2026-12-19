@@ -35,6 +35,7 @@ function getLocalBuildInfoHtml() {
   }
 }
 const LOCAL_BUILD_INFO = getLocalBuildInfoHtml();
+const LOCAL_BUILD_INFO_PLAIN = LOCAL_BUILD_INFO.replace(/<[^>]+>/g, '');
 
 const MIME = {
   '.html': 'text/html; charset=utf-8',
@@ -64,6 +65,7 @@ const server = http.createServer((req, res) => {
   if (ext === '.php') {
     const html = fs.readFileSync(full, 'utf8')
       .replace(/^<\?php[\s\S]*?\?>\s*/m, '')
+      .replaceAll('__ROP_BUILD_INFO_PLAIN__', LOCAL_BUILD_INFO_PLAIN)
       .replaceAll('__ROP_BUILD_INFO__', LOCAL_BUILD_INFO);
     res.end(html);
   } else {

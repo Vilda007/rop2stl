@@ -28,6 +28,7 @@ async function initHlaseni() {
         else if (k === 'viewroof') bits.push(v === 'open' ? 'střecha otevřená' : (v === 'hidden' ? 'střecha skrytá' : ''));
         else if (k === 'koty') bits.push('kóty');
         else if (k === 'pancir') bits.push('pancíř: zobrazený');
+        else if (k === 'strilny') bits.push('samostatné střílny: zapnuto');
         else bits.push(k + '=' + v);            // obecné switchery enginů (typ/side/side2/grade…)
       }
       const ctx = (title ? (subtitle ? title + ' — ' + subtitle : title) : (form.dataset.objText || ''));
@@ -52,6 +53,13 @@ async function initHlaseni() {
       body.append('ts0', form.querySelector('input[name=ts0]').value);
       body.append('token', form.querySelector('input[name=token]').value);
       body.append('cid', form.querySelector('input[name=cid]').value);
+      const bInp = form.querySelector('input[name=build]');
+      let buildVal = (bInp && bInp.value) ? bInp.value.trim() : '';
+      if (!buildVal || buildVal.indexOf('__ROP_BUILD_') === 0) {
+        const ft = ((document.querySelector('.build-meta, .build-info') || {}).textContent || '').trim();
+        buildVal = (ft && ft.indexOf('__ROP_BUILD_') !== 0) ? ft : '';
+      }
+      if (buildVal) body.set('build', buildVal);
       const res = await fetch('formular-api.php', {
         method: 'POST',
         headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=utf-8' },
