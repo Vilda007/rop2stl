@@ -3,7 +3,7 @@
   "category": "to",
   "engine": "to-tvrz",
   "preserveMetadata": true,
-  "defaults": { "tvrzObject": "vez-ro", "turretPos": "vysunuta", "scaleDenom": 160 },
+  "defaults": { "tvrzObject": "vez-ro", "turretPos": "vysunuta", "scaleDenom": 48 },
   "hideSwitchers": ["tvrzObject", "zvonMount"],
   "title": "TO — T-S 75 (Tvrz Stachelberg · dělostřelecká věž RO)",
   "subtitle": "Tvrzový objekt pro otočnou a výsuvnou dělostřeleckou věž RO (2× 10cm houfnice) · IV. stupeň odolnosti",

@@ -3,7 +3,7 @@
   "category": "to",
   "engine": "to-konkretni",
   "preserveMetadata": true,
-  "defaults": { "toObject": "ts-80", "scaleDenom": 160 },
+  "defaults": { "toObject": "ts-80", "scaleDenom": 48 },
   "hideSwitchers": ["toObject", "turretPos"],
   "title": "TO — T-S 80 (Tvrz Stachelberg · minometná kopule G/JA)",
   "subtitle": "Unikátní tvrzový objekt pro otočnou minometnou kopuli G/JA (2× 120 mm B-12) · IV. stupeň odolnosti",

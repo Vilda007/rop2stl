@@ -199,7 +199,7 @@ export function computeTOKonkretniSpec(rawOpts = {}) {
   const turretPos = rawOpts.turretPos === 'zasunuta' ? 'zasunuta' : 'vysunuta';
   const isRaised = turretPos === 'vysunuta';
   const mode = rawOpts.mode === 'interior' ? 'interior' : 'exterior';
-  const scaleDenom = Math.max(5, Number(rawOpts.scaleDenom) || 160);
+  const scaleDenom = Math.max(5, Number(rawOpts.scaleDenom) || 48);
   const mmPerM = 1000 / scaleDenom;
 
   const details = {

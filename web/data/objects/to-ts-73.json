@@ -3,7 +3,7 @@
   "category": "to",
   "engine": "to-konkretni",
   "preserveMetadata": true,
-  "defaults": { "toObject": "ts-73", "scaleDenom": 160 },
+  "defaults": { "toObject": "ts-73", "scaleDenom": 48 },
   "hideSwitchers": ["toObject", "turretPos"],
   "title": "TO — T-S 73 „Polom“ (Tvrz Stachelberg)",
   "subtitle": "Největší pěchotní srub ČSR · IV. stupeň odolnosti · 31,0 × 15,3 m · 3 167 m³ betonu · 4 pancéřové prvky",

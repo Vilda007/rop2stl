@@ -198,7 +198,7 @@ export function computeTOTvrzSpec(rawOpts = {}) {
   const turretPos  = rawOpts.turretPos === 'zasunuta' ? 'zasunuta' : 'vysunuta';
   const zvonMount  = rawOpts.zvonMount === 'samostatny' ? 'samostatny' : 's-betonem';
   const mode       = rawOpts.mode === 'interior' ? 'interior' : 'exterior';
-  const defaultScale = tvrzObject === 'zvon' ? 72 : 160;
+  const defaultScale = 48;
   const scaleDenom = Math.max(5, Number(rawOpts.scaleDenom) || defaultScale);
   const mmPerM     = 1000 / scaleDenom;
 

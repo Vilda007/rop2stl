@@ -647,7 +647,7 @@ export function computeTOSrubSpec(rawOpts = {}) {
   const odolnost = GRADE_PARAMS[rawOpts.odolnost] ? rawOpts.odolnost : 'II';
   const zvony    = ['2z', '1z1k', '2z1k'].includes(rawOpts.zvony) ? rawOpts.zvony : '2z';
   const mode     = rawOpts.mode === 'interior' ? 'interior' : 'exterior';
-  const scaleDenom = Math.max(5, Number(rawOpts.scaleDenom) || 160);
+  const scaleDenom = Math.max(5, Number(rawOpts.scaleDenom) || 48);
   const mmPerM   = 1000 / scaleDenom;
   const g        = GRADE_PARAMS[odolnost];
 
