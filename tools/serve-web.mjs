@@ -5,11 +5,26 @@
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
+import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const REPO_DIR = path.resolve(__dirname, '..');
 const WEB_DIR = path.resolve(__dirname, '..', 'web');
 const PORT = Number(process.argv[2]) || 8080;
+
+function getLocalBuildInfoHtml() {
+  try {
+    const desc = execFileSync('git', ['describe', '--tags', '--long', '--always'], { cwd: REPO_DIR, encoding: 'utf8' }).trim();
+    const m = desc.match(/^(.+)-(\d+)-g([0-9a-f]+)$/);
+    const rel = m ? (Number(m[2]) > 0 ? `${m[1]}+${m[2]}` : m[1]) : 'dev';
+    const sha = m ? m[3] : (desc || 'dev');
+    return `Release ${rel} · build <code>${sha}</code> (lokální vývoj)`;
+  } catch (_) {
+    return 'Release dev · lokální vývoj';
+  }
+}
+const LOCAL_BUILD_INFO = getLocalBuildInfoHtml();
 
 const MIME = {
   '.html': 'text/html; charset=utf-8',
@@ -37,7 +52,9 @@ const server = http.createServer((req, res) => {
   const ext = path.extname(full).toLowerCase();
   res.writeHead(200, { 'Content-Type': MIME[ext] || 'application/octet-stream', 'Cache-Control': 'no-cache' });
   if (ext === '.php') {
-    const html = fs.readFileSync(full, 'utf8').replace(/^<\?php[\s\S]*?\?>\s*/m, '');
+    const html = fs.readFileSync(full, 'utf8')
+      .replace(/^<\?php[\s\S]*?\?>\s*/m, '')
+      .replaceAll('__ROP_BUILD_INFO__', LOCAL_BUILD_INFO);
     res.end(html);
   } else {
     fs.createReadStream(full).pipe(res);

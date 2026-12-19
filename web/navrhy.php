@@ -48,6 +48,8 @@ h1{color:#d9a441;margin:0 0 6px}.fine{color:#8ea3b5;font-size:.88rem}
 .back{color:#7fb2e0}
 .site-footer{background:#101c29;border-top:1px solid #24384e;padding:18px 0;margin-top:30px}
 .site-footer a{color:#7fb2e0}
+.site-footer .build-meta{font-size:.78rem;opacity:.82;margin-top:.3rem}
+.site-footer .build-meta code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.95em}
 .fine{color:#8ea3b5;font-size:.88rem}
 </style>
 </head>
@@ -149,6 +151,7 @@ if (!count($rows)) {
   <div class="wrap">
     <p>ŘOP2STL · <a href="https://klepeto.kuzelovi.cz/rop">klepeto.kuzelovi.cz/rop</a> · data z primárních pramenů · <a href="statistiky.php">📊 Statistiky</a> · <a href="ropiky.php">📖 Registr ŘOPíků</a> · <a href="registr-to.php">🏛️ Registr TO</a> · <a href="navrhy.php">📥 Navržené objekty</a> · <a href="chyby.php">🐞 Hlášení chyb</a> · <a href="https://github.com/Vilda007/rop2stl" target="_blank" rel="noopener">GitHub</a> · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener" title="Creative Commons Attribution-NonCommercial-ShareAlike 4.0">CC BY-NC-SA 4.0</a></p>
     <p class="fine">Historický a modelářský projekt. Všechny výkresy a 3D modely jsou generovány z jednoho parametrického zdroje.</p>
+    <p class="fine build-meta">__ROP_BUILD_INFO__</p>
   </div>
 </footer>
 </body></html>
