@@ -337,5 +337,34 @@ function countVerticalHits(mesh, px, py) {
   }
 }
 
+// 11. LO vz. 37 typ C (C1 / C2): vějířovité schody na výkresech (Půdorys, Řez I–I', Řez II–II') dle SSOT a Denkschrift 1941
+{
+  for (const subVariant of ['C1', 'C2']) {
+    total++;
+    const s = computeLO37CSpec({ subVariant, roofType: 'plech', mode: 'interior' });
+    const plan = renderLO37CPlanSVG(s);
+    const sec1 = renderLO37CSection1SVG(s);
+    const sec2 = renderLO37CSection2SVG(s);
+    // Plan: 3 radial riser lines radiating from single pivot point (NOT parallel vertical lines!)
+    const riserMatches = [...plan.matchAll(/<line class="stair-riser" x1="([0-9.]+)" y1="([0-9.]+)" x2="([0-9.]+)" y2="([0-9.]+)"/g)];
+    const samePivot = riserMatches.length === 3
+      && riserMatches.every(m => m[1] === riserMatches[0][1] && m[2] === riserMatches[0][2])
+      && riserMatches.every(m => Math.abs(Number(m[3]) - Number(m[1])) > 5);
+    const hasFanLabel = plan.includes('4 vějíř. schody');
+    // Section 1: rear doorway elevation + stair bands visible inside firing room
+    const sec1HasDoor = sec1.includes('>vchod</text>');
+    // Section 2: stepped stair polygon + open doorway without lintel (yD1 === yKorp)
+    const sec2HasSteps = /<polygon points="[^"]+" fill="url\(#hatch-sec2\)" stroke="#d9a441" stroke-width="1\.3"\/>/.test(sec2);
+    const sec2HasSill = sec2.includes('práh 0,96');
+    const sec2NoLintel = /<rect x="349\.2" y="144\.2" width="27\.2" height="132\.6" fill="#141920" stroke="#e8e6e3"/.test(sec2);
+    if (samePivot && hasFanLabel && sec1HasDoor && sec2HasSteps && sec2HasSill && sec2NoLintel) {
+      console.log(`  ✓ LO37-${subVariant} výkresy schodů: 3 vějířové hrany z pivotu (${riserMatches[0][1]}, ${riserMatches[0][2]}), Řez I–I' + stupňovitý Řez II–II' bez překladu OK`);
+    } else {
+      fails++;
+      console.log(`FAIL LO37-${subVariant} výkresy schodů: risers=${riserMatches.length} samePivot=${samePivot} fanLbl=${hasFanLabel} sec1Door=${sec1HasDoor} sec2Steps=${sec2HasSteps} sill=${sec2HasSill} noLintel=${sec2NoLintel}`);
+    }
+  }
+}
+
 console.log(fails === 0 ? `ALL ${total} CONFIGURATIONS (LO vz. 37 C/B/D/E/Atypy + vz. 36 + TO Srub/Tvrze, vč. os hlavně, otvorů v trávě a dveří R239) PASS ✓` : `FAILED: ${fails}/${total}`);
 process.exit(fails === 0 ? 0 : 1);
