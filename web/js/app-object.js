@@ -26,7 +26,7 @@ import {
   generateCastingMold, exportMoldHalfSTL, exportPinSTL, exportPinsPlateSTL, buildMoldZip,
 } from './mesh/mold.js?v=LATEST';
 import {
-  loadManifold, computePrintablePartsMetrics,
+  loadManifold, computePrintablePartsMetrics, computeApproxMeshMetrics, estimateFilamentFromVolumeAndArea,
 } from './mesh/csg-manifold.js?v=LATEST';
 
 const STORAGE_KEY = 'rop2stl_custom_objects_v1';
@@ -316,6 +316,9 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
       rebuildAll();
     } else {
       scheduleVolumeMetricsUpdate(sp, currentBuild.parts);
+      if (legalizeActive && legalizeMode === 'slice' && legalizeKit && !legalizeKit.usedWasm) {
+        rebuildLegalizeSceneAndUI();
+      }
     }
   }).catch((e) => {
     console.warn('manifold CSG modul nedostupný — sokety čepů střechy se negenerují, objem je orientační.', e);
@@ -669,7 +672,6 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
   let legalizeLayerMax = 999;
   let legalizeExplodePct = lecalizParam ? (Number(qp.get('explode')) || 0) : 0;
   let legalizeDistinctColors = true;
-  const DEAD_loadSavedLegoDiam = null;
   // Výchozí rozměry spojů LEČO: study 5,00 mm / anti-study 5,20 mm (volitelný override přes ?stud= / ?sock=).
   const initFit = normalizeLegoFit({
     studDiamMm: qp.get('stud'),
@@ -971,6 +973,47 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
     }
   }
 
+  function formatLegalizeStatsText(kit) {
+    if (!kit) return '';
+    const fitTag = `stud Ø ${legalizeStudDiamMm.toFixed(2).replace('.', ',')} / anti-stud Ø ${legalizeSockDiamMm.toFixed(2).replace('.', ',')} mm`;
+    let volCm3 = 0, areaCm2 = 0;
+    if (kit.mode === 'slice') {
+      for (const p of (kit.pieces || [])) {
+        if (!p.mesh) continue;
+        const m = computeApproxMeshMetrics(p.mesh, 1.0);
+        volCm3 += m.volumeCm3;
+        areaCm2 += m.surfaceAreaCm2;
+      }
+      const fdm = estimateFilamentFromVolumeAndArea(volCm3, areaCm2);
+      const plaTag = volCm3 > 0 ? ` · ~${fdm.plaGrams.toFixed(fdm.plaGrams >= 10 ? 0 : 1).replace('.', ',')} g PLA` : '';
+      const ia = kit.interlockAudit;
+      const iaTxt = ia && ia.unresolved ? ` · ⚠ napojení: ${ia.unresolved}` : ' · napojení ✓';
+      const periTxt = kit.periscopeCount ? ` · ${kit.periscopeCount} samostatných periskopů` : '';
+      const csgTag = kit.usedWasm ? ' · 3D CSG ✓' : '';
+      return `${kit.totalPieces} dílků · ${kit.nLayers} vrstev (~${kit.dzMm} mm) · ${kit.totalStuds} LEČO spojů (${fitTag})${periTxt}${iaTxt}${plaTag}${csgTag}`;
+    }
+    const tplMetricCache = new Map();
+    const fit = getLegalizeFit();
+    for (const b of (kit.bricks || [])) {
+      const tk = `${b.kind}_${b.sx}x${b.sy}_${b.dir || ''}`;
+      let m = tplMetricCache.get(tk);
+      if (!m) {
+        const tpl = buildLegoPartTemplateMm(b.kind, b.sx, b.sy, b.dir, fit);
+        m = computeApproxMeshMetrics(tpl, 1.0);
+        tplMetricCache.set(tk, m);
+      }
+      volCm3 += m.volumeCm3;
+      areaCm2 += m.surfaceAreaCm2;
+    }
+    const fdm = estimateFilamentFromVolumeAndArea(volCm3, areaCm2);
+    const plaTag = volCm3 > 0 ? ` · ~${fdm.plaGrams.toFixed(fdm.plaGrams >= 10 ? 0 : 1).replace('.', ',')} g PLA` : '';
+    const kc = kit.kindCounts || {};
+    const bricks = (kc.brick || 0) + (kc.brick_smooth || 0);
+    const plates = (kc.plate || 0) + (kc.tile || 0);
+    const slopes = (kc.slope45 || 0) + (kc.slope45_smooth || 0) + (kc.slope2 || 0) + (kc.slope1 || 0);
+    return `${kit.totalBricks} dílků (${bricks} kostek, ${plates} destiček, ${slopes} klínů · ${kit.uniqueTypes.length} typů) · ${fitTag}${plaTag}`;
+  }
+
   function rebuildLegalizeSceneAndUI() {
     const allowed = isLegalizeScaleAllowed(state.scaleDenom);
     if (!allowed) legalizeActive = false;
@@ -1017,7 +1060,9 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
     const { spec, parts } = currentBuild;
     const isSlice = legalizeMode === 'slice';
     const fitOpts = getLegalizeFit();
-    legalizeKit = isSlice ? sliceModelIntoLegoPieces(spec, parts, fitOpts) : legalizeModel(spec, parts, fitOpts);
+    legalizeKit = isSlice
+      ? sliceModelIntoLegoPieces(spec, parts, { ...fitOpts, csg: socketCsg })
+      : legalizeModel(spec, parts, fitOpts);
     legalizeReport(legalizeKit, isSlice ? 'slice' : 'bricks');
     const hasItems = isSlice
       ? (legalizeKit && legalizeKit.totalPieces > 0)
@@ -1095,20 +1140,8 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
 
     // Populate stats & BOM
     const statsEl = document.getElementById('legalize-stats');
-    const fitTag = `stud Ø ${legalizeStudDiamMm.toFixed(2).replace('.', ',')} / anti-stud Ø ${legalizeSockDiamMm.toFixed(2).replace('.', ',')} mm`;
     if (statsEl) {
-      if (isSlice) {
-        const ia = legalizeKit.interlockAudit;
-        const iaTxt = ia && ia.unresolved ? ` · ⚠ napojení: ${ia.unresolved}` : ' · napojení ✓';
-        const periTxt = legalizeKit.periscopeCount ? ` · ${legalizeKit.periscopeCount} samostatných periskopů` : '';
-        statsEl.textContent = `${legalizeKit.totalPieces} dílků · ${nz} vrstev (~${legalizeKit.dzMm} mm) · ${legalizeKit.totalStuds} LEČO spojů (${fitTag})${periTxt}${iaTxt} · 100% vodotěsné`;
-      } else {
-        const kc = legalizeKit.kindCounts || {};
-        const bricks = (kc.brick || 0) + (kc.brick_smooth || 0);
-        const plates = (kc.plate || 0) + (kc.tile || 0);
-        const slopes = (kc.slope45 || 0) + (kc.slope45_smooth || 0) + (kc.slope2 || 0) + (kc.slope1 || 0);
-        statsEl.textContent = `${legalizeKit.totalBricks} dílků (${bricks} kostek, ${plates} destiček, ${slopes} klínů · ${legalizeKit.uniqueTypes.length} typů) · ${fitTag}`;
-      }
+      statsEl.textContent = formatLegalizeStatsText(legalizeKit);
     }
     const bomEl = document.getElementById('legalize-bom');
     if (bomEl) {
@@ -2313,12 +2346,7 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
       }
       const statsEl = document.getElementById('legalize-stats');
       if (statsEl) {
-        const kc = legalizeKit.kindCounts || {};
-        const bricks = (kc.brick || 0) + (kc.brick_smooth || 0);
-        const plates = (kc.plate || 0) + (kc.tile || 0);
-        const slopes = (kc.slope45 || 0) + (kc.slope45_smooth || 0) + (kc.slope2 || 0) + (kc.slope1 || 0);
-        const fitTag = `stud Ø ${legalizeStudDiamMm.toFixed(2).replace('.', ',')} / anti-stud Ø ${legalizeSockDiamMm.toFixed(2).replace('.', ',')} mm`;
-        statsEl.textContent = `${legalizeKit.totalBricks} dílků (${bricks} kostek, ${plates} destiček, ${slopes} klínů · ${legalizeKit.uniqueTypes.length} typů) · ${fitTag}`;
+        statsEl.textContent = formatLegalizeStatsText(legalizeKit);
       }
       return;
     }
