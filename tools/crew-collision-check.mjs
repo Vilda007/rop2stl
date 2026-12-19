@@ -1,24 +1,30 @@
 #!/usr/bin/env node
-// crew-collision-check.mjs — deterministický test kolizí osádky vs. vybavení/stěny/dveře (standard celého katalogu).
+// crew-collision-check.mjs — deterministický 3D CSG (manifold-3d WASM) test kolizí osádky
+// vs. vybavení/stěny/dveře (standard celého katalogu).
 //
-// Kontroluje (Møllera tri-tri):
+// Kontroluje (exact 3D Manifold solid intersection + minGap):
 //   1. počet figur == spec.crew.count (historicky správná osádka — pravidlo Vildy 8.12.2026 pro VŠECHNY objekty),
 //   2. žádná figurka neproniká do stěn (korpus), vybavení (stolky/lafeta/ventilátor/bedny/výdřeva),
 //      ani do listu otevřených dveří R239/mříže R238 (doorOpenDeg/grilleOpenDeg v opts),
-//   3. vzájemný odstup figur (bez průniku; min. clearance 0,10 m).
+//   3. vzájemný odstup figur (bez průniku; min. clearance FIG_GAP).
 //
 // Použití: node tools/crew-collision-check.mjs [--dump-boxes] [--provedeni N|Z] [--door-deg 90] [--grille-deg 85]
 // Modul:   import { runCrewCollisionCheck } from './crew-collision-check.mjs'
 
 import { computeA180Spec } from '../web/js/geometry/lo37-a.js';
 import { buildA180Model, buildInteriorEquipmentGroups } from '../web/js/mesh/a180-builder.js';
+import { loadManifold, createCsgScope, unionMbToManifold } from '../web/js/mesh/csg-manifold.js';
+
+// Top-level await keeps `runCrewCollisionCheck(...)` 100% synchronous for callers like tools/qa-a180.mjs!
+const wasm = await loadManifold();
 
 const PEN_TOL = 0.0015; // m — tolerovaná kontaktní kolize (< 1,5 mm = svařovací hrany/společné plochy)
-const FIG_GAP = 0.05;   // m — minimální vzájemný odstup figur (bbox clearance); střídavě se postavy dotýkají
-                        //     (reálná osádka u zbraně stojí těsně — kontaktní rozestup, nikoli průnik)
+const FIG_GAP = 0.05;   // m — minimální vzájemný odstup figur; střídavě se postavy dotýkají
 const CONTACT_Z = 1.05; // m — rolový toleranční model: nad touto výškou jsou ruce/rukáv v kontaktní zóně
 const CONTACT_TOL = 0.03; // m — povolený průnik ruky/rukávu do kovu (ruce na lafetě/zbrani; [FOTO] střelci)
 const GROUND_ZMAX = 0.02; // m — trs pod podrážkou (kotvení na podlaze) nekvituje jako kolize do stěn
+const SCALE_MM = 1000;    // CSG v reálných milimetrech (1 m = 1000 mm)
+const MIN_VOL_MM3 = 1e-2; // < 0.01 mm³ = numerický dotyk ploch bez objemového průniku
 
 export function boxesAndTris(mb) {
   const b = [], t = [];
@@ -32,128 +38,26 @@ export function boxesAndTris(mb) {
   return { b, t };
 }
 
-const sub = (A, B) => [A[0] - B[0], A[1] - B[1], A[2] - B[2]];
-const cross = (A, B) => [A[1] * B[2] - A[2] * B[1], A[2] * B[0] - A[0] * B[2], A[0] * B[1] - A[1] * B[0]];
-const dot = (A, B) => A[0] * B[0] + A[1] * B[1] + A[2] * B[2];
-
-/** Møller tri-tri; koproplanární případ řešen 2D sign testem hran. */
-export function triTriIntersect(T1, T2) {
-  const [p1, q1, r1] = T1, [p2, q2, r2] = T2;
-  const planeOf = (T) => cross(sub(T[1], T[0]), sub(T[2], T[0]));
-
-  function segInTri(hit, Tri) {
-    const E1 = sub(Tri[1], Tri[0]);
-    const E2 = sub(Tri[2], Tri[0]);
-    const V0 = sub(hit, Tri[0]);
-    const d20 = dot(V0, E1), d22 = dot(V0, E2);
-    const dd = dot(E1, E1) * dot(E2, E2) - dot(E1, E2) * dot(E1, E2);
-    if (Math.abs(dd) < 1e-14) return false;
-    const u = (dot(E2, E2) * d20 - dot(E1, E2) * d22) / dd;
-    const v = (dot(E1, E1) * d22 - dot(E1, E2) * d20) / dd;
-    return u >= -1e-9 && v >= -1e-9 && u + v <= 1 + 1e-9;
+/** Measure exact 3D solid penetration depth (shortest intersection bbox span in meters) between two Manifolds. */
+function measurePenetrationM(mfA, mfB, scope) {
+  if (!mfA || !mfB || mfA.isEmpty() || mfB.isEmpty()) return 0;
+  const bbA = mfA.boundingBox();
+  const bbB = mfB.boundingBox();
+  if (
+    bbA.max[0] <= bbB.min[0] || bbA.min[0] >= bbB.max[0] ||
+    bbA.max[1] <= bbB.min[1] || bbA.min[1] >= bbB.max[1] ||
+    bbA.max[2] <= bbB.min[2] || bbA.min[2] >= bbB.max[2]
+  ) {
+    return 0;
   }
-
-  function coplanarOverlap(A, B, N) {
-    // projekce do roviny dominantní osy normály a 2D překrytí hran
-    const n = [Math.abs(N[0]), Math.abs(N[1]), Math.abs(N[2])];
-    let drop = 0;
-    if (n[1] >= n[0] && n[1] >= n[2]) drop = 1;
-    else if (n[2] >= n[0] && n[2] >= n[1]) drop = 2;
-    const flat = (P) => { const r = [P[0], P[1], P[2]]; r.splice(drop, 1); return r; };
-    const FA = A.map(flat), FB = B.map(flat);
-    const sgn = (a, b, c) => (a[0] - c[0]) * (b[1] - c[1]) - (b[0] - c[0]) * (a[1] - c[1]);
-    const areaA = sgn(FA[0], FA[1], FA[2]);
-    const areaB = sgn(FB[0], FB[1], FB[2]);
-    if (Math.abs(areaA) < 1e-14 || Math.abs(areaB) < 1e-14) return false;
-    const VA = areaA < 0 ? [...FA].reverse() : FA;
-    const VB = areaB < 0 ? [...FB].reverse() : FB;
-    const seg2d = (p0, p1, T) => {
-      // 2D segment-triangle overlap (seřazené CCW)
-      for (let i = 0; i < 3; i++) {
-        const q0 = T[i], q1 = T[(i + 1) % 3];
-        const d0 = sgn(p0, p1, q0) * sgn(p0, p1, q1);
-        if (d0 < 0) return true; // hrany z obou stran = segment protíná hranu trojúhelníku (nebo vrchol)
-      }
-      // segment zcela uvnitř?
-      const inside = sgn(q0 => 0, p0, T[0]) === undefined; // placeholder, řeší bodový test níže
-      void inside;
-      const inA = sgn(p0, T[1], T[2]) >= 0 && sgn(T[1], p0, T[0]) >= 0 && sgn(T[2], T[1], p0) >= 0;
-      if (inA) return true;
-      const inB = sgn(q0 => 0, 0, 0) === undefined;
-      void inB;
-      return false;
-    };
-    void seg2d;
-    // přehlednější: bodový test + hranové protětí
-    const pointIn = (p, T) => (sgn(p, T[0], T[1]) >= 0 && sgn(p, T[1], T[2]) >= 0 && sgn(p, T[2], T[0]) >= 0);
-    for (const p of VA) if (pointIn(p, VB)) return true;
-    for (const p of VB) if (pointIn(p, VA)) return true;
-    for (let i = 0; i < 3; i++) {
-      const a0 = VA[i], a1 = VA[(i + 1) % 3];
-      for (let j = 0; j < 3; j++) {
-        const b0 = VB[j], b1 = VB[(j + 1) % 3];
-        // 2D protnutí úseček (orientace)
-        const d1 = sgn(b0, b1, a0), d2 = sgn(b0, b1, a1);
-        const d3 = sgn(a0, a1, b0), d4 = sgn(a0, a1, b1);
-        if (((d1 > 0 && d2 < 0) || (d1 < 0 && d2 > 0)) && ((d3 > 0 && d4 < 0) || (d3 < 0 && d4 > 0))) return true;
-      }
-    }
-    return false;
-  }
-
-  for (const [TA, TB] of [[T1, T2], [T2, T1]]) {
-    const N = planeOf(TA);
-    const len = Math.hypot(N[0], N[1], N[2]);
-    if (len < 1e-14) continue;
-    const d = TB.map((V) => dot(N, sub(V, TA[0])));
-    if (d[0] > 1e-12 && d[1] > 1e-12 && d[2] > 1e-12) return false;
-    if (d[0] < -1e-12 && d[1] < -1e-12 && d[2] < -1e-12) return false;
-    if (d.every((x) => Math.abs(x) < 1e-11)) {
-      return coplanarOverlap([p1, q1, r1], [p2, q2, r2], N);
-    }
-  }
-  // roviny neoddělují — protnutí hran s protější rovinou
-  let hit = false;
-  for (const [TA, TB] of [[T1, T2], [T2, T1]]) {
-    const N = planeOf(TB);
-    if (Math.hypot(N[0], N[1], N[2]) < 1e-14) continue;
-    for (let i = 0; i < 3; i++) {
-      const p0 = TA[i], p1 = TA[(i + 1) % 3];
-      const d0 = dot(N, sub(p0, TB[0]));
-      const d1 = dot(N, sub(p1, TB[0]));
-      if ((d0 > 0 && d1 > 0) || (d0 < 0 && d1 < 0)) continue;
-      if (Math.abs(d0 - d1) < 1e-14) continue;
-      const t = d0 / (d0 - d1);
-      const pt = [p0[0] + t * (p1[0] - p0[0]), p0[1] + t * (p1[1] - p0[1]), p0[2] + t * (p1[2] - p0[2])];
-      if (segInTri(pt, TB)) hit = true;
-    }
-  }
-  return hit;
+  const inter = scope.track(mfA.intersect(mfB));
+  if (inter.isEmpty() || inter.volume() < MIN_VOL_MM3) return 0;
+  const ib = inter.boundingBox();
+  const penMm = Math.min(ib.max[0] - ib.min[0], ib.max[1] - ib.min[1], ib.max[2] - ib.min[2]);
+  return penMm / SCALE_MM;
 }
 
-/** Pro pár trojúhelníkových množin vrátí nejhlubší potvrzený průnik (m) — 0 = žádný. */
-export function deepestPairOverlap(A, B, { excludeTris = null } = {}) {
-  let worst = 0;
-  for (let i = 0; i < A.b.length; i++) {
-    if (excludeTris && excludeTris(A.t[i])) continue;
-    const a = A.b[i];
-    for (let j = 0; j < B.b.length; j++) {
-      const b = B.b[j];
-      const ox = Math.min(a[1], b[1]) - Math.max(a[0], b[0]);
-      if (ox <= 0) continue;
-      const oy = Math.min(a[3], b[3]) - Math.max(a[2], b[2]);
-      if (oy <= 0) continue;
-      const oz = Math.min(a[5], b[5]) - Math.max(a[4], b[4]);
-      if (oz <= 0) continue;
-      const boxPen = Math.min(ox, oy, oz);
-      if (boxPen <= worst) continue; // AABB už horší než nalezené worst
-      if (triTriIntersect(A.t[i], B.t[j])) worst = boxPen;
-    }
-  }
-  return worst;
-}
-
-/** Hlavní kontrola — volatelné i z QA. */
+/** Hlavní kontrola — volatelné synchronně z QA (např. tools/qa-a180.mjs). */
 export function runCrewCollisionCheck({ provedeni = 'N', scaleDenom = 87, doorOpenDeg = 0, grilleOpenDeg = 0, dumpBoxes = false } = {}) {
   const spec = computeA180Spec({
     provedeni, mode: 'interior', scaleDenom, doorOpenDeg, grilleOpenDeg,
@@ -168,83 +72,113 @@ export function runCrewCollisionCheck({ provedeni = 'N', scaleDenom = 87, doorOp
   }
 
   const hFloor = spec.dimsM.hFloor;
-  const targets = [
+  const rawTargets = [
     ['korpus (stěny)', model.parts.korpus.mesh],
     ['kov (zbraně/ventilátor)', eq.metal],
     ['nábytek+bedny', eq.woodFurniture],
     ['výdřeva', eq.woodLining],
   ];
   if (model.parts.doorsGrille) {
-    targets.push([`mříž+dveře (${spec.opts.grilleOpenDeg}/${spec.opts.doorOpenDeg}°)`, model.parts.doorsGrille.mesh]);
+    rawTargets.push([
+      `mříž+dveře (${spec.opts.grilleOpenDeg}/${spec.opts.doorOpenDeg}°)`,
+      model.parts.doorsGrille.assembledMesh || model.parts.doorsGrille.mesh,
+    ]);
   }
 
   const figStats = [];
   const contactNotes = [];
-  for (const cp of eq.crewParts) {
-    const A = boxesAndTris(cp.mb);
-    let worst = { pen: 0, target: '' };
-    for (const [tName, tMb] of targets) {
-      let pen = 0;
+  const scope = createCsgScope();
+
+  try {
+    // Convert target environments once into Manifold solids (real mm)
+    const targetMfs = [];
+    for (const [tName, tMb] of rawTargets) {
+      if (!tMb || !tMb.faces.length) continue;
+      const mf = unionMbToManifold(wasm, tMb, SCALE_MM, scope, 0.01);
       if (tName.startsWith('kov')) {
-        // rolový toleranční model kovu: trs pod CONTACT_Z (lafeta, stěny zbraně) přísně;
-        // trs nad CONTACT_Z (hlavice, horní rám lafety) smí ruce/rukáv proniknout do CONTACT_TOL —
-        // střelec má ruce NA zbrani ([FOTO] stachelberg.cz/bazos.cz) — fyzický kontakt je správně.
-        const B = boxesAndTris(tMb);
-        const below = { b: [], t: [] }, above = { b: [], t: [] };
-        for (let k = 0; k < B.t.length; k++) {
-          if (B.b[k][5] > CONTACT_Z && B.b[k][4] > CONTACT_Z) { above.b.push(B.b[k]); above.t.push(B.t[k]); }
-          else { below.b.push(B.b[k]); below.t.push(B.t[k]); }
-        }
-        const upperFig = { b: [], t: [] };
-        for (let k = 0; k < A.t.length; k++) {
-          if (A.b[k][4] > CONTACT_Z) { upperFig.b.push(A.b[k]); upperFig.t.push(A.t[k]); }
-        }
-        const penBelow = below.b.length ? deepestPairOverlap(A, below) : 0;
-        const penAbove = above.b.length && upperFig.b.length ?
-          Math.max(0, deepestPairOverlap(upperFig, above) - CONTACT_TOL) : 0;
-        pen = Math.max(penBelow, penAbove);
+        const [above, below] = mf.splitByPlane([0, 0, 1], CONTACT_Z * SCALE_MM);
+        scope.track(above);
+        scope.track(below);
+        targetMfs.push({ name: tName, mf, above, below, isMetal: true, isKorpus: false });
       } else {
-        const excl = (tri) => tName.startsWith('korpus') && Math.max(tri[0][2], tri[1][2], tri[2][2]) <= hFloor + GROUND_ZMAX;
-        const B = boxesAndTris(tMb);
-        pen = deepestPairOverlap(A, B, { excludeTris: excl });
-      }
-    if (pen > worst.pen) worst = { pen, target: tName };
-    }
-    figStats.push({ role: cp.role, x: cp.x, y: cp.y, worst });
-    if (worst.pen > PEN_TOL) {
-      problems.push(`FIGURKA "${cp.role}" @ (${cp.x.toFixed(2)}, ${cp.y.toFixed(2)}): kolize ${worst.pen.toFixed(4)} m s "${worst.target}"`);
-    } else if (worst.pen > 0) {
-      contactNotes.push(`kontakt ${worst.pen.toFixed(4)} m "${cp.role}" ~ "${worst.target}" (≤ PEN_TOL ${PEN_TOL} m — povolen)`);
-    }
-  }
-
-  // figure–figure
-  for (let i = 0; i < eq.crewParts.length; i++) {
-    for (let j = i + 1; j < eq.crewParts.length; j++) {
-      const A = boxesAndTris(eq.crewParts[i].mb);
-      const B = boxesAndTris(eq.crewParts[j].mb);
-      const figPen = deepestPairOverlap(A, B);
-      if (figPen > PEN_TOL) problems.push(`FIGURY "${eq.crewParts[i].role}" × "${eq.crewParts[j].role}": průnik ${figPen.toFixed(4)} m`);
-      const gb = (S) => S.b.reduce((m, x) => m.map((v, k) => (k % 2 === 0 ? Math.min(v, x[k]) : Math.max(v, x[k]))), S.b[0]);
-      const ra = gb(A), rb = gb(B);
-      const gap = Math.max(
-        Math.max(ra[0], rb[0]) - Math.min(ra[1], rb[1]),
-        Math.max(ra[2], rb[2]) - Math.min(ra[3], rb[3]),
-        Math.max(ra[4], rb[4]) - Math.min(ra[5], rb[5]),
-      );
-      if (gap > 0 && gap < FIG_GAP) {
-        problems.push(`FIGURY "${eq.crewParts[i].role}"–"${eq.crewParts[j].role}": clearance jen ${gap.toFixed(3)} m`);
+        targetMfs.push({ name: tName, mf, isMetal: false, isKorpus: tName.startsWith('korpus') });
       }
     }
-  }
 
-  if (dumpBoxes) {
-    for (const [name, mb] of [...targets, ...eq.crewParts.map((c) => [`FIG:${c.role}`, c.mb])]) {
-      const S = boxesAndTris(mb);
-      if (!S.b.length) continue;
-      const all = S.b.reduce((m, x) => m.map((v, k) => (k % 2 === 0 ? Math.min(v, x[k]) : Math.max(v, x[k]))), S.b[0]);
-      console.log(`  BOX ${name}:`, all.map((v) => v.toFixed(2)).join(' .. '));
+    // Convert every crew figure into a Manifold solid + floor-trimmed & upper-contact slices
+    const figMfs = eq.crewParts.map((cp) => {
+      const mf = unionMbToManifold(wasm, cp.mb, SCALE_MM, scope, 0.01);
+      const aboveFloor = scope.track(mf.trimByPlane([0, 0, 1], (hFloor + GROUND_ZMAX) * SCALE_MM));
+      const aboveContact = scope.track(mf.trimByPlane([0, 0, 1], CONTACT_Z * SCALE_MM));
+      return { cp, mf, aboveFloor, aboveContact };
+    });
+
+    for (const f of figMfs) {
+      const { cp } = f;
+      let worst = { pen: 0, target: '' };
+      for (const t of targetMfs) {
+        let pen = 0;
+        if (t.isMetal) {
+          // Rolový toleranční model kovu: pod CONTACT_Z přísně; nad CONTACT_Z ruce/rukáv smí kontaktovat zbraň do CONTACT_TOL.
+          const penBelow = measurePenetrationM(f.mf, t.below, scope);
+          const penAbove = Math.max(0, measurePenetrationM(f.aboveContact, t.above, scope) - CONTACT_TOL);
+          pen = Math.max(penBelow, penAbove);
+        } else if (t.isKorpus) {
+          // Podrážky kotvené na podlaze (z <= hFloor + GROUND_ZMAX) se nevyhodnocují jako kolize se stěnou.
+          pen = measurePenetrationM(f.aboveFloor, t.mf, scope);
+        } else {
+          pen = measurePenetrationM(f.mf, t.mf, scope);
+        }
+        if (pen > worst.pen) worst = { pen, target: t.name };
+      }
+      figStats.push({ role: cp.role, x: cp.x, y: cp.y, worst });
+      if (worst.pen > PEN_TOL) {
+        problems.push(`FIGURKA "${cp.role}" @ (${cp.x.toFixed(2)}, ${cp.y.toFixed(2)}): kolize ${worst.pen.toFixed(4)} m s "${worst.target}"`);
+      } else if (worst.pen > 0) {
+        contactNotes.push(`kontakt ${worst.pen.toFixed(4)} m "${cp.role}" ~ "${worst.target}" (≤ PEN_TOL ${PEN_TOL} m — povolen)`);
+      }
     }
+
+    // Figure-to-figure penetration + exact surface-to-surface minGap check
+    const figGapMm = FIG_GAP * SCALE_MM;
+    for (let i = 0; i < figMfs.length; i++) {
+      for (let j = i + 1; j < figMfs.length; j++) {
+        const fi = figMfs[i], fj = figMfs[j];
+        const figPen = measurePenetrationM(fi.mf, fj.mf, scope);
+        if (figPen > PEN_TOL) {
+          problems.push(`FIGURY "${fi.cp.role}" × "${fj.cp.role}": průnik ${figPen.toFixed(4)} m`);
+        } else if (figPen === 0 && typeof fi.mf.minGap === 'function') {
+          const gapMm = fi.mf.minGap(fj.mf, figGapMm + 10);
+          if (gapMm > 0 && gapMm < figGapMm) {
+            // Match prior AABB-separation rule: only flag if their bounding boxes are separated by < FIG_GAP
+            const ra = fi.mf.boundingBox(), rb = fj.mf.boundingBox();
+            const aabbGapM = Math.max(
+              Math.max(ra.min[0], rb.min[0]) - Math.min(ra.max[0], rb.max[0]),
+              Math.max(ra.min[1], rb.min[1]) - Math.min(ra.max[1], rb.max[1]),
+              Math.max(ra.min[2], rb.min[2]) - Math.min(ra.max[2], rb.max[2]),
+            ) / SCALE_MM;
+            if (aabbGapM > 0 && aabbGapM < FIG_GAP) {
+              problems.push(`FIGURY "${fi.cp.role}"–"${fj.cp.role}": clearance jen ${(gapMm / SCALE_MM).toFixed(3)} m`);
+            }
+          }
+        }
+      }
+    }
+
+    if (dumpBoxes) {
+      for (const t of targetMfs) {
+        const b = t.mf.boundingBox();
+        const vals = [b.min[0], b.max[0], b.min[1], b.max[1], b.min[2], b.max[2]].map(v => (v / SCALE_MM).toFixed(2));
+        console.log(`  BOX ${t.name}:`, vals.join(' .. '));
+      }
+      for (const f of figMfs) {
+        const b = f.mf.boundingBox();
+        const vals = [b.min[0], b.max[0], b.min[1], b.max[1], b.min[2], b.max[2]].map(v => (v / SCALE_MM).toFixed(2));
+        console.log(`  BOX FIG:${f.cp.role}:`, vals.join(' .. '));
+      }
+    }
+  } finally {
+    scope.dispose();
   }
 
   return { pass: problems.length === 0, problems, contactNotes, spec, figStats };
