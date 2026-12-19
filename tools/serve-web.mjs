@@ -14,14 +14,24 @@ const WEB_DIR = path.resolve(__dirname, '..', 'web');
 const PORT = Number(process.argv[2]) || 8080;
 
 function getLocalBuildInfoHtml() {
+  let lecoPart = '';
+  try {
+    const vPath = path.join(WEB_DIR, 'js', 'leco-core', 'VERSION.json');
+    if (fs.existsSync(vPath)) {
+      const m = JSON.parse(fs.readFileSync(vPath, 'utf8'));
+      const lr = m.ahead > 0 ? `${m.release}+${m.ahead}` : (m.release || 'dev');
+      const ls = m.shortCommit ? ` (<code>${m.shortCommit}</code>)` : '';
+      lecoPart = ` · leco-core ${lr}${ls}`;
+    }
+  } catch (_) { /* ignore */ }
   try {
     const desc = execFileSync('git', ['describe', '--tags', '--long', '--always'], { cwd: REPO_DIR, encoding: 'utf8' }).trim();
     const m = desc.match(/^(.+)-(\d+)-g([0-9a-f]+)$/);
     const rel = m ? (Number(m[2]) > 0 ? `${m[1]}+${m[2]}` : m[1]) : 'dev';
     const sha = m ? m[3] : (desc || 'dev');
-    return `Release ${rel} · build <code>${sha}</code> (lokální vývoj)`;
+    return `Release ${rel} · build <code>${sha}</code>${lecoPart} (lokální vývoj)`;
   } catch (_) {
-    return 'Release dev · lokální vývoj';
+    return `Release dev${lecoPart} · lokální vývoj`;
   }
 }
 const LOCAL_BUILD_INFO = getLocalBuildInfoHtml();

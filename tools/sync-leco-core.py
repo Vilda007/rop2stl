@@ -9,8 +9,11 @@ Použití:
   LECO_CORE_DIR=/path/to/leco-core py -3.12 tools/sync-leco-core.py --pull
 """
 import filecmp
+import json
 import os
+import re
 import shutil
+import subprocess
 import sys
 
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -28,6 +31,50 @@ CORE_FILES = [
     'legalize-core.js',
     'legalize-slice-core.js',
 ]
+
+
+VERSION_FILE = os.path.join(DEST, 'VERSION.json')
+LECO_CORE_REPO_URL = 'https://github.com/Vilda007/leco-core'
+
+
+def read_leco_core_git_version(repo_dir):
+    def _git(args):
+        try:
+            r = subprocess.run(['git'] + args, cwd=repo_dir, capture_output=True, text=True, timeout=10)
+            if r.returncode == 0:
+                return r.stdout.strip()
+        except Exception:
+            pass
+        return ''
+
+    desc = _git(['describe', '--tags', '--long', '--always'])
+    full_sha = _git(['rev-parse', 'HEAD'])
+    short_sha = _git(['rev-parse', '--short', 'HEAD']) or 'unknown'
+    tag = ''
+    ahead = 0
+    m = re.match(r'^(.+)-(\d+)-g([0-9a-f]+)$', desc)
+    if m:
+        tag = m.group(1)
+        ahead = int(m.group(2))
+        short_sha = m.group(3)
+    elif desc and desc != short_sha:
+        tag = desc
+    return {
+        'repo': LECO_CORE_REPO_URL,
+        'release': tag or 'dev',
+        'ahead': ahead,
+        'commit': full_sha,
+        'shortCommit': short_sha,
+    }
+
+
+def write_version_file(repo_dir):
+    meta = read_leco_core_git_version(repo_dir)
+    with open(VERSION_FILE, 'w', encoding='utf-8', newline='\n') as fp:
+        json.dump(meta, fp, indent=2, ensure_ascii=False)
+        fp.write('\n')
+    rel = f"{meta['release']}+{meta['ahead']}" if meta['ahead'] > 0 else meta['release']
+    print(f"  updated VERSION.json ({rel} @ {meta['shortCommit']})")
 
 
 def main():
@@ -59,6 +106,8 @@ def main():
     for fn in CORE_FILES:
         shutil.copy2(os.path.join(src_dir, fn), os.path.join(dst_dir, fn))
         print(f'  copied {fn}')
+    if mode == '--pull':
+        write_version_file(SRC_ROOT)
     print(f'Hotovo ({mode}): {src_dir} -> {dst_dir}')
 
 
