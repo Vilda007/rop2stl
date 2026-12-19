@@ -8,6 +8,9 @@
 //   6. mjs-13a — MJ-S 13a „Hrádek“ (Šatov · III. st. · otevřená dělová hala 3× Y + 1,0 m podélná zeď se 3 dveřmi + L1 + schodiště)
 //   7. stm-s33 — StM-S 33 „Lesík“ (Staré Město · arab 2 · dvoupatrový s ocelovým žebříkem · 490 m³ · 0,8 m zdi bez chodeb)
 //   8. ks-14   — K-S 14 „U cihelny“ (Králíky · III. st. · zalomené pravé křídlo, 2× L1 + 2× M + 4× LK + ZD + ZN, 2 patra)
+//   9. ks-15   — K-S 15 „U Lípy“ (Králíky · II. st. · symetrický oboustranný srub, 2× L1 + 2× M + 4× LK + ZN + ZD, 2 patra)
+//  10. ts-70   — T-S 70 (Stachelberg · II. st. · levostranný srub, d4-k + 2k + K2k + Zlk + r, 2 patra)
+//  11. ts-71   — T-S 71 (Stachelberg · IV. st. · tvrzový srub, Vý-II + 2× K2k + Zp + Zlk + d4-k, 2 patra)
 
 import {
   MeshBuilder, ensureCCW, ensureCW, addLegoFloorTop, LEGO_PLATE_MIN_H,
@@ -44,6 +47,9 @@ export const TO_KONKRETNI_SWITCHERS = [
       { value: 'mjs-13a', label: 'MJ-S 13a „Hrádek“ (III · 3× Y + L1)' },
       { value: 'stm-s33', label: 'StM-S 33 „Lesík“ (arab 2 · žebřík)' },
       { value: 'ks-14',   label: 'K-S 14 „U cihelny“ (III · 2 zvony)' },
+      { value: 'ks-15',   label: 'K-S 15 „U Lípy“ (II · 2 zvony)' },
+      { value: 'ts-70',   label: 'T-S 70 (II · levostranný · K2k + Zlk)' },
+      { value: 'ts-71',   label: 'T-S 71 (IV · tvrzový · 2× K2k + Zp + Zlk)' },
     ],
   },
   {
@@ -195,7 +201,7 @@ function makeEmbr(id, kind, outXY, inXY, fireDir, z, wallT) {
 // SSOT SPEC COMPUTATION FOR ALL 7 CONCRETE HISTORICAL TO OBJECTS
 // ============================================================================
 export function computeTOKonkretniSpec(rawOpts = {}) {
-  const validIds = ['ts-20', 'ts-73', 'ts-72', 'ts-76a', 'ts-80', 'mjs-13a', 'stm-s33', 'ks-14'];
+  const validIds = ['ts-20', 'ts-73', 'ts-72', 'ts-76a', 'ts-80', 'mjs-13a', 'stm-s33', 'ks-14', 'ks-15', 'ts-70', 'ts-71'];
   const toObject = validIds.includes(rawOpts.toObject) ? rawOpts.toObject : 'ts-20';
   const turretPos = rawOpts.turretPos === 'zasunuta' ? 'zasunuta' : 'vysunuta';
   const isRaised = turretPos === 'vysunuta';
@@ -873,8 +879,8 @@ export function computeTOKonkretniSpec(rawOpts = {}) {
         0.50,
       ],
       roofWallTexts: [
-        { p0: [-4.2, -13.1], p1: [+2.8, -13.1], text: 'BYLI JSME A BUDEM!' },
-        { p0: [+2.8, -13.1], p1: [+8.9, -9.3], text: 'VYTRVÁME!' },
+        { p0: [-4.2, -13.1], p1: [+2.8, -13.1], text: 'BYLI JSME A BUDEM!', maxHeightM: 0.44 },
+        { p0: [+2.8, -13.1], p1: [+8.9, -9.3], text: 'VYTRVÁME!', maxHeightM: 0.44 },
       ],
       footingChains: [
         [[-8.8, -6.40], [-8.8, -7.22]],
@@ -904,6 +910,426 @@ export function computeTOKonkretniSpec(rawOpts = {}) {
         { x: -2.0, y: -5.9, facing: Math.PI / 2, pose: 'commander' },
       ],
       stampCenter: [-0.5, -7.8], stampBox: [11.5, 2.4],
+    };
+  } else if (toObject === 'ks-15') {
+    // K-S 15 „U Lípy“ — docs/plany/k-s-15/horni-patro.jpg (odolnost II, ~29,1 × 12,5 m, 2 patra, 2 zvony: ZN vlevo + ZD vpravo)
+    const hFloor = 0.00, hInt = 2.40, hKorpus = 2.40, hRoof = 2.00, hTotal = 4.40, rRoof = 0.36;
+    const tBase = 0.50, hLower = 2.40, tSlabLow = 0.50;
+    const zBaseBot = -(tBase + hLower + tSlabLow); // -3,40 m
+    const zLowerBot = zBaseBot + tBase;            // -2,90 m
+    const arcPts = (cx, cy, r, deg0, deg1, n = 10) => {
+      const out = [];
+      for (let i = 0; i <= n; i++) {
+        const a = ((deg0 + (deg1 - deg0) * (i / n)) * Math.PI) / 180;
+        out.push([+(cx + r * Math.cos(a)).toFixed(3), +(cy + r * Math.sin(a)).toFixed(3)]);
+      }
+      return out;
+    };
+    const znArc = arcPts(-11.6, -4.2, 2.95, 108, 252, 10);
+    const zdArc = arcPts(+11.6, -4.2, 2.95, -72, +72, 10);
+    const rawOuter = ensureCCW([
+      ...znArc,
+      [-9.2, -6.5], [-8.2, -6.2],
+      [-7.6, -11.4], [-4.4, -12.5], [-2.2, -12.5], [-1.9, -11.4],
+      [+1.9, -11.4], [+2.2, -12.5], [+4.4, -12.5], [+7.6, -11.4],
+      [+8.2, -6.2], [+9.2, -6.5],
+      ...zdArc,
+      [+7.6, 0.0], [-7.6, 0.0],
+    ]);
+    const cornerRadii = [
+      ...znArc.map(() => 0.08),
+      0.35, 0.25, 0.35, 0.30, 0.20, 0.20,
+      0.20, 0.20, 0.30, 0.35, 0.25, 0.35,
+      ...zdArc.map(() => 0.08),
+      0.50, 0.50,
+    ];
+    const roomPolyCCW = ensureCCW([
+      [-12.6, -3.3], [-12.6, -5.2], [-8.4, -5.6], [-7.1, -6.2],
+      [-6.6, -10.4], [-4.1, -11.4], [-2.0, -11.4], [-2.0, -10.4],
+      [+2.0, -10.4], [+2.0, -11.4], [+4.1, -11.4], [+6.6, -10.4],
+      [+7.1, -6.2], [+8.4, -5.6], [+12.6, -5.2], [+12.6, -3.3],
+      [+7.2, -2.3], [-7.2, -2.3],
+    ]);
+    const lowerRoomPolyCCW = ensureCCW([
+      [-7.0, -10.5], [+7.0, -10.5], [+7.0, -2.3], [-7.0, -2.3],
+    ]);
+    const mkConcreteLK = (id, outXY, inXY, fireDir, z) => ({
+      ...makeEmbr(id, 'LK', outXY, inXY, fireDir, z, 1.05),
+      concreteOuterW: 0.88,
+      concreteOuterH: 0.64,
+      concreteSteps: true,
+      steps: [
+        { d: 0.08, w: 0.86, h: 0.62 },
+        { d: 0.16, w: 0.74, h: 0.53 },
+        { d: 0.24, w: 0.62, h: 0.44 },
+        { d: 0.32, w: 0.50, h: 0.36 },
+        { d: 0.40, w: 0.38, h: 0.28 },
+        { d: 0.48, w: 0.26, h: 0.20 },
+      ],
+    });
+    const embrasures = [
+      makeEmbr('L1-L',  'L1', [-8.02, -7.75], [-6.93, -7.62], [-0.993, -0.115], hFloor + 1.28, 1.10),
+      makeEmbr('M-L',   'TK', [-7.78, -9.85], [-6.69, -9.72], [-0.993, -0.115], hFloor + 1.28, 1.10),
+      mkConcreteLK('LK-L0', [-10.0, -6.70], [-9.6, -5.50], [-0.30, -0.95], hFloor + 1.22),
+      mkConcreteLK('LK-L',  [-3.30, -12.50], [-3.05, -11.40], [-0.65, -0.76], hFloor + 1.40),
+      mkConcreteLK('LK-R',  [+3.30, -12.50], [+3.05, -11.40], [+0.65, -0.76], hFloor + 1.40),
+      makeEmbr('M-R',   'TK', [+7.78, -9.85], [+6.69, -9.72], [+0.993, -0.115], hFloor + 1.28, 1.10),
+      makeEmbr('L1-R',  'L1', [+8.02, -7.75], [+6.93, -7.62], [+0.993, -0.115], hFloor + 1.28, 1.10),
+      mkConcreteLK('LK-R0', [+10.0, -6.70], [+9.6, -5.50], [+0.30, -0.95], hFloor + 1.22),
+    ];
+    const interiorWalls = [
+      // Transverse 0.90 m load-bearing walls separating casemates from central SAS/R and staircase
+      { x0: -2.40, y0: -11.35, x1: -2.40, y1: -6.20, t: 0.90, kind: 'load', doors: [{ s: 4.10, w: 0.90, h: 2.00 }] },
+      { x0: +2.40, y0: -11.35, x1: +2.40, y1: -6.20, t: 0.90, kind: 'load', doors: [{ s: 4.10, w: 0.90, h: 2.00 }] },
+      { x0: -1.10, y0: -5.10, x1: -1.10, y1: -2.35, t: 0.70, kind: 'load', doors: [] },
+      { x0: +1.10, y0: -5.10, x1: +1.10, y1: -2.35, t: 0.70, kind: 'load', doors: [] },
+      // Longitudinal corridor walls (front utility rooms vs rear casemates & SAS)
+      { x0: -7.15, y0: -5.10, x1: -1.45, y1: -5.10, t: 0.45, kind: 'secondary', doors: [{ s: 1.10, w: 0.80, h: 1.95 }, { s: 3.80, w: 0.85, h: 2.00 }] },
+      { x0: +1.45, y0: -5.10, x1: +7.15, y1: -5.10, t: 0.45, kind: 'secondary', doors: [{ s: 1.10, w: 0.85, h: 2.00 }, { s: 3.80, w: 0.80, h: 1.95 }] },
+      { x0: -7.05, y0: -6.20, x1: -2.85, y1: -6.20, t: 0.55, kind: 'secondary', doors: [{ s: 2.10, w: 0.90, h: 2.00 }] },
+      { x0: +2.85, y0: -6.20, x1: +7.05, y1: -6.20, t: 0.55, kind: 'secondary', doors: [{ s: 2.10, w: 0.90, h: 2.00 }] },
+      // SAS / R divider & armored door into main corridor + entrance defense loophole R
+      { x0: -1.95, y0: -6.20, x1: +1.95, y1: -6.20, t: 0.55, kind: 'secondary', doors: [{ s: 0.85, w: 0.28, h: 0.36, sillZ: 1.14, loophole: true }, { s: 2.35, w: 0.90, h: 2.00, armored: true }] },
+      { x0: -0.20, y0: -10.35, x1: -0.20, y1: -6.48, t: 0.35, kind: 'secondary', doors: [{ s: 2.40, w: 0.80, h: 1.95 }] },
+      // Front utility room partitions (WC/Umývárna | Md4 | Sklad proviantu | SV | T)
+      { x0: -5.00, y0: -4.85, x1: -5.00, y1: -2.35, t: 0.20, kind: 'partition', doors: [] },
+      { x0: +3.40, y0: -4.85, x1: +3.40, y1: -2.35, t: 0.20, kind: 'partition', doors: [] },
+      { x0: +5.40, y0: -4.85, x1: +5.40, y1: -2.35, t: 0.15, kind: 'partition', doors: [{ s: 1.20, w: 0.75, h: 1.95 }] },
+    ];
+    const lowerWalls = [
+      { x0: -2.40, y0: -10.45, x1: -2.40, y1: -2.35, t: 0.90, kind: 'load', doors: [{ s: 4.90, w: 0.90, h: 2.00 }] },
+      { x0: +2.40, y0: -10.45, x1: +2.40, y1: -2.35, t: 0.90, kind: 'load', doors: [{ s: 4.90, w: 0.90, h: 2.00 }] },
+      { x0: -6.95, y0: -5.60, x1: -2.85, y1: -5.60, t: 0.45, kind: 'secondary', doors: [{ s: 2.10, w: 0.85, h: 1.95 }] },
+      { x0: +2.85, y0: -5.60, x1: +6.95, y1: -5.60, t: 0.45, kind: 'secondary', doors: [{ s: 2.10, w: 0.85, h: 1.95 }] },
+      { x0: -1.95, y0: -5.60, x1: +1.95, y1: -5.60, t: 0.45, kind: 'secondary', doors: [{ s: 1.95, w: 0.85, h: 1.95 }] },
+    ];
+    const interiorRooms = [
+      { code: 'S', sub: 'L1+M', x: -4.6, y: -8.8, size: 9.5 },
+      { code: 'S', sub: 'L1+M', x: +4.6, y: -8.8, size: 9.5 },
+      { code: 'SAS·E', x: +0.65, y: -8.8, color: '#e6b85c' },
+      { code: 'R·Mk', x: -1.1, y: -8.8 },
+      { code: 'WC·Um', x: -6.1, y: -3.7 },
+      { code: 'Md4', x: -3.0, y: -3.7 },
+      { code: 'Schody', x: 0.0, y: -3.7, color: '#d9a441' },
+      { code: 'Prov.', x: +2.25, y: -3.7 },
+      { code: 'SV·T', x: +5.2, y: -3.7 },
+    ];
+    cfg = {
+      id: 'to-ks-15', code: 'K-S 15', shortStamp: 'K-S 15 U Lipy II',
+      name: 'TO — K-S 15 „U Lípy“ (Králíky · 2 patra · odolnost II)',
+      odolnost: 'II', tFront: 2.25, tSide: 1.00, tRear: 1.00,
+      hFloor, hInt, hKorpus, hRoof, hTotal, rRoof,
+      twoStory: {
+        kind: 'stairs', tBase, hLower, tSlabLow, zBaseBot, zLowerBot,
+        opening: { x0: -0.95, y0: -4.85, x1: +0.95, y1: -2.65 },
+        lowerRoomPolyCCW, lowerWalls,
+      },
+      rawOuter, cornerRadii, roomPolyCCW, embrasures,
+      interiorWalls, interiorRooms,
+      door: { outXY: [+0.65, -11.4], inXY: [+0.65, -10.4], w: 1.00, h: 1.90, sillZ: hFloor + 0.06, dir: [0, -1], noWingWall: true, fullPorchApron: [-2.20, -12.50, +2.20, -11.36] },
+      grenadeChute: { outXY: [-1.10, -11.40], inXY: [-1.10, -10.40], zOut: hFloor + 0.56, zIn: hFloor + 1.08, r: 0.105 },
+      bells: [
+        { kind: 'ZN (LK vz.26)', isCupola: false, x: -11.6, y: -4.2, rOuter: 1.04, rInner: 0.66, hExposed: 1.00 },
+        { kind: 'ZD (TK vz.37)', isCupola: false, x: +11.6, y: -4.2, rOuter: 1.08, rInner: 0.68, hExposed: 1.06 },
+      ],
+      vents: [],
+      overhangsX: [],
+      angledDitches: [
+        {
+          pRear: [-7.6, -11.4], pFront: [-8.2, -6.2], nOut: [-0.993, -0.115], w: 3.10, lipT: 0.90, chamfer: 0.34,
+          noFrontLip: true, zRimOverride: hFloor,
+        },
+        {
+          pRear: [+7.6, -11.4], pFront: [+8.2, -6.2], nOut: [+0.993, -0.115], w: 3.10, lipT: 0.90, chamfer: 0.34,
+          noFrontLip: true, zRimOverride: hFloor,
+        },
+      ],
+      roofRawOuter: ensureCCW([
+        ...znArc,
+        [-9.2, -6.5], [-8.2, -6.2],
+        [-7.6, -11.4], [-4.4, -12.5],
+        [+4.4, -12.5], [+7.6, -11.4],
+        [+8.2, -6.2], [+9.2, -6.5],
+        ...zdArc,
+        [+7.6, 0.0], [-7.6, 0.0],
+      ]),
+      roofCornerRadii: [
+        ...znArc.map(() => 0.08),
+        0.35, 0.25, 0.35, 0.30,
+        0.30, 0.35, 0.25, 0.35,
+        ...zdArc.map(() => 0.08),
+        0.50, 0.50,
+      ],
+      footingChains: [
+        [[-8.2, -6.2], [-7.6, -11.4], [-4.4, -12.5], [-2.2, -12.5], [-1.9, -11.4], [+1.9, -11.4], [+2.2, -12.5], [+4.4, -12.5], [+7.6, -11.4], [+8.2, -6.2]],
+      ],
+      lowerThickeningChains: [
+        [[-8.2, -6.2], [-7.6, -11.4], [-4.4, -12.5], [-2.2, -12.5]],
+        [[+2.2, -12.5], [+4.4, -12.5], [+7.6, -11.4], [+8.2, -6.2]],
+      ],
+      ditchesX: [],
+      pinsList: [{ x: -6.8, y: -1.1 }, { x: +6.8, y: -1.1 }, { x: -6.4, y: -11.0 }, { x: +6.4, y: -11.0 }],
+      crew: [
+        { x: -4.8, y: -8.8, facing: Math.PI, pose: 'gunner' },
+        { x: +4.8, y: -8.8, facing: 0, pose: 'gunner' },
+        { x: 0.0, y: -5.6, facing: Math.PI / 2, pose: 'commander' },
+      ],
+      stampCenter: [0, -7.2], stampBox: [11.5, 2.4],
+    };
+  } else if (toObject === 'ts-70') {
+    // T-S 70 — docs/zdroje/stachelberg/{t-s-70.md, imgy/t-s-70-pudorys.jpg} (odolnost II, levostranný, K2k + Zlk, 2 patra)
+    const hFloor = 0.00, hInt = 2.40, hKorpus = 2.40, hRoof = 2.00, hTotal = 4.40, rRoof = 0.36;
+    const tBase = 0.50, hLower = 2.40, tSlabLow = 0.50;
+    const zBaseBot = -(tBase + hLower + tSlabLow); // -3,40 m
+    const zLowerBot = zBaseBot + tBase;            // -2,90 m
+    const arcPts = (cx, cy, r, deg0, deg1, n = 10) => {
+      const out = [];
+      for (let i = 0; i <= n; i++) {
+        const a = ((deg0 + (deg1 - deg0) * (i / n)) * Math.PI) / 180;
+        out.push([+(cx + r * Math.cos(a)).toFixed(3), +(cy + r * Math.sin(a)).toFixed(3)]);
+      }
+      return out;
+    };
+    const zlkArc = arcPts(-7.0, -3.8, 2.55, 100, 240, 10);
+    const k2kArc = arcPts(+5.8, -2.1, 2.65, -20, 150, 10);
+    const rawOuter = ensureCCW([
+      ...zlkArc,
+      [-4.6, -6.2], [-2.8, -6.6], [-2.8, -11.4],
+      [+1.4, -11.4], [+1.7, -10.8], [+5.4, -10.8], [+7.8, -9.2],
+      ...k2kArc,
+      [+3.0, -2.0], [-4.8, -1.6],
+    ]);
+    const cornerRadii = [
+      ...zlkArc.map(() => 0.08),
+      0.30, 0.25, 0.30,
+      0.25, 0.20, 0.45, 0.80,
+      ...k2kArc.map(() => 0.08),
+      0.35, 0.35,
+    ];
+    const roomPolyCCW = ensureCCW([
+      [-8.0, -3.0], [-8.0, -4.7], [-4.2, -5.7], [-1.7, -6.0],
+      [-1.7, -10.4], [+1.5, -10.4], [+1.7, -9.8], [+5.4, -9.8],
+      [+6.8, -8.5], [+6.8, -1.4], [+4.8, -1.4], [+4.8, -3.0],
+      [-4.8, -3.0],
+    ]);
+    const lowerRoomPolyCCW = ensureCCW([
+      [-1.7, -10.3], [+6.2, -10.3], [+6.2, -3.1], [-1.7, -3.1],
+    ]);
+    const mkConcreteLK = (id, outXY, inXY, fireDir, z) => ({
+      ...makeEmbr(id, 'LK', outXY, inXY, fireDir, z, 1.05),
+      concreteOuterW: 0.88,
+      concreteOuterH: 0.64,
+      concreteSteps: true,
+      steps: [
+        { d: 0.08, w: 0.86, h: 0.62 },
+        { d: 0.16, w: 0.74, h: 0.53 },
+        { d: 0.24, w: 0.62, h: 0.44 },
+        { d: 0.32, w: 0.50, h: 0.36 },
+        { d: 0.40, w: 0.38, h: 0.28 },
+        { d: 0.48, w: 0.26, h: 0.20 },
+      ],
+    });
+    const embrasures = [
+      makeEmbr('L1-L', 'L1', [-2.80, -8.00], [-1.70, -8.00], [-1, 0], hFloor + 1.28, 1.10),
+      makeEmbr('M-L',  'TK', [-2.80, -9.75], [-1.70, -9.75], [-1, 0], hFloor + 1.28, 1.10),
+      mkConcreteLK('LK-L0', [-3.70, -6.40], [-3.20, -5.45], [-0.55, -0.84], hFloor + 1.22),
+      mkConcreteLK('LK-R',  [+0.60, -11.40], [+0.60, -10.40], [+0.60, -0.80], hFloor + 1.38),
+    ];
+    const interiorWalls = [
+      // Transverse 0.90 m load-bearing wall separating casemate S from center/right block
+      { x0: +1.50, y0: -10.35, x1: +1.50, y1: -3.05, t: 0.90, kind: 'load', doors: [{ s: 4.80, w: 0.90, h: 2.00 }] },
+      // Corridor longitudinal walls
+      { x0: -4.20, y0: -4.85, x1: +1.05, y1: -4.85, t: 0.30, kind: 'secondary', doors: [{ s: 1.30, w: 0.80, h: 1.95 }] },
+      { x0: +1.95, y0: -4.85, x1: +6.75, y1: -4.85, t: 0.30, kind: 'secondary', doors: [{ s: 1.00, w: 0.85, h: 1.95 }, { s: 3.40, w: 0.85, h: 1.95 }] },
+      { x0: -1.65, y0: -6.00, x1: +1.05, y1: -6.00, t: 0.55, kind: 'secondary', doors: [{ s: 1.35, w: 0.90, h: 2.00 }] },
+      // E / SAS / T / r walls on right rear
+      { x0: +1.95, y0: -8.60, x1: +5.60, y1: -8.60, t: 0.45, kind: 'secondary', doors: [{ s: 0.70, w: 0.28, h: 0.36, sillZ: 1.14, loophole: true }, { s: 2.40, w: 0.85, h: 2.00, armored: true }] },
+      { x0: +3.35, y0: -9.75, x1: +3.35, y1: -8.82, t: 0.45, kind: 'secondary', doors: [{ s: 0.46, w: 0.72, h: 1.90, armored: true }] },
+      { x0: +3.35, y0: -8.35, x1: +3.35, y1: -6.00, t: 0.20, kind: 'partition', doors: [{ s: 1.15, w: 0.75, h: 1.95 }] },
+      // Front utility partitions (Mk/Md4 | N2 | SV | Mk)
+      { x0: -2.20, y0: -4.70, x1: -2.20, y1: -3.05, t: 0.20, kind: 'partition', doors: [] },
+      { x0: -0.40, y0: -4.70, x1: -0.40, y1: -3.05, t: 0.30, kind: 'secondary', doors: [] },
+      { x0: +3.80, y0: -4.70, x1: +3.80, y1: -3.05, t: 0.20, kind: 'partition', doors: [] },
+    ];
+    const lowerWalls = [
+      { x0: +1.50, y0: -10.25, x1: +1.50, y1: -3.15, t: 0.90, kind: 'load', doors: [{ s: 4.50, w: 0.90, h: 2.00 }] },
+      { x0: -1.65, y0: -5.50, x1: +1.05, y1: -5.50, t: 0.45, kind: 'secondary', doors: [{ s: 1.35, w: 0.85, h: 1.95 }] },
+      { x0: +1.95, y0: -5.50, x1: +6.15, y1: -5.50, t: 0.45, kind: 'secondary', doors: [{ s: 2.10, w: 0.85, h: 1.95 }] },
+    ];
+    const interiorRooms = [
+      { code: 'S', sub: 'd4-k+2k', x: -0.1, y: -8.3, size: 9.5 },
+      { code: 'Zlk', x: -7.0, y: -3.8, color: '#8fb8d8' },
+      { code: 'Md4', x: -3.3, y: -3.8 },
+      { code: 'N2', sub: 'schody', x: -1.3, y: -3.8, color: '#d9a441' },
+      { code: 'SV', x: +2.6, y: -3.8 },
+      { code: 'Mk', x: +4.8, y: -3.8 },
+      { code: 'K2k', x: +5.8, y: -2.1, color: '#d9a441' },
+      { code: 'E', x: +2.6, y: -9.3, color: '#f09579' },
+      { code: 'SAS', x: +4.4, y: -9.3, color: '#e6b85c' },
+      { code: 'r·T', x: +4.4, y: -7.0 },
+    ];
+    cfg = {
+      id: 'to-ts-70', code: 'T-S 70', shortStamp: 'T-S 70 Stach. II',
+      name: 'TO — T-S 70 (Stachelberg · levostranný · K2k + Zlk · 2 patra)',
+      odolnost: 'II', tFront: 2.25, tSide: 1.10, tRear: 1.00,
+      hFloor, hInt, hKorpus, hRoof, hTotal, rRoof,
+      twoStory: {
+        kind: 'stairs', tBase, hLower, tSlabLow, zBaseBot, zLowerBot,
+        opening: { x0: -2.05, y0: -4.65, x1: -0.55, y1: -3.15 },
+        lowerRoomPolyCCW, lowerWalls,
+      },
+      rawOuter, cornerRadii, roomPolyCCW, embrasures,
+      interiorWalls, interiorRooms,
+      door: { outXY: [+2.55, -10.80], inXY: [+2.55, -9.80], w: 0.96, h: 1.90, sillZ: hFloor + 0.06, dir: [0, -1], noWingWall: true, fullPorchApron: [+1.60, -11.45, +3.60, -10.76] },
+      bells: [
+        { kind: 'Zlk (LK vz.26)', isCupola: false, x: -7.0, y: -3.8, rOuter: 1.04, rInner: 0.66, hExposed: 1.00 },
+        { kind: 'K2k (2× TK)',  isCupola: true,  x: +5.8, y: -2.1, rOuter: 1.22, rInner: 0.76, hExposed: 0.96, fireAngleRad: 2.05 },
+      ],
+      vents: [],
+      overhangsX: [
+        { xWall: -2.80, side: -1, y1: -11.30, y2: -6.70, proj: 1.15 },
+      ],
+      angledDitches: [
+        {
+          pRear: [-2.80, -11.40], pFront: [-2.80, -6.60], nOut: [-1, 0], w: 2.80, lipT: 0.85, chamfer: 0.34,
+          noFrontLip: true, zRimOverride: hFloor,
+        },
+      ],
+      footingChains: [
+        [[-2.80, -11.40], [+1.40, -11.40], [+1.70, -10.80], [+5.40, -10.80], [+7.80, -9.20]],
+      ],
+      lowerThickeningChains: [
+        [[-2.80, -11.40], [+1.40, -11.40]],
+        [[+3.60, -10.80], [+5.40, -10.80]],
+      ],
+      ditchesX: [],
+      pinsList: [{ x: -3.8, y: -2.2 }, { x: +4.0, y: -2.2 }, { x: -2.2, y: -10.9 }, { x: +4.8, y: -10.3 }],
+      crew: [
+        { x: -0.2, y: -8.2, facing: Math.PI, pose: 'gunner' },
+        { x: -0.2, y: -9.6, facing: Math.PI, pose: 'gunner' },
+        { x: +2.6, y: -4.0, facing: Math.PI / 2, pose: 'commander' },
+      ],
+      stampCenter: [+1.5, -6.8], stampBox: [9.0, 2.2],
+    };
+  } else if (toObject === 'ts-71') {
+    // T-S 71 — docs/zdroje/stachelberg/{t-s-71.md, imgy/t-s-71-pudorys.jpg} (IV. st., tvrzový srub s Vý-II, 2× K2k + Zp + Zlk + d4-k)
+    const hFloor = 0.50, hInt = 2.40, hKorpus = 2.90, hRoof = 3.50, hTotal = 6.40, rRoof = 0.42;
+    const tBase = 0.50, hLower = 2.40, tSlabLow = 0.50;
+    const zLowerBot = hFloor - tSlabLow - hLower;
+    const zBaseBot = zLowerBot - tBase;
+    const arcPts = (cx, cy, r, deg0, deg1, n = 8) => {
+      const out = [];
+      for (let i = 0; i <= n; i++) {
+        const a = ((deg0 + (deg1 - deg0) * (i / n)) * Math.PI) / 180;
+        out.push([+(cx + r * Math.cos(a)).toFixed(3), +(cy + r * Math.sin(a)).toFixed(3)]);
+      }
+      return out;
+    };
+    const k2kLArc = arcPts(-8.2, -7.2, 3.0, 95, 240, 8);
+    const zlkArc  = arcPts(-0.4, -14.8, 2.5, 195, 345, 8);
+    const zpArc   = arcPts(+7.4, -10.8, 2.6, -75, 55, 8);
+    const k2kRArc = arcPts(+2.4, -2.6, 2.9, 10, 155, 8);
+    const rawOuter = ensureCCW([
+      ...k2kLArc,
+      [-6.5, -12.6], [-3.2, -12.6], [-2.8, -13.6],
+      ...zlkArc,
+      [+2.4, -13.6], [+5.4, -13.2],
+      ...zpArc,
+      [+5.8, -4.5],
+      ...k2kRArc,
+      [-1.0, -4.0], [-4.5, -4.0],
+    ]);
+    const cornerRadii = [
+      ...k2kLArc.map(() => 0.10),
+      0.30, 0.30, 0.30,
+      ...zlkArc.map(() => 0.10),
+      0.35, 0.40,
+      ...zpArc.map(() => 0.10),
+      0.40,
+      ...k2kRArc.map(() => 0.10),
+      0.40, 0.40,
+    ];
+    const roomPolyCCW = ensureCCW([
+      [-9.2, -6.2], [-9.2, -8.2], [-6.2, -8.4], [-6.2, -11.4],
+      [-3.5, -11.4], [-2.4, -12.4], [-1.4, -12.4], [-1.4, -15.6],
+      [+0.6, -15.6], [+0.6, -12.8], [+4.8, -12.8], [+5.8, -11.8],
+      [+8.2, -11.8], [+8.2, -9.8], [+5.8, -9.8], [+5.6, -6.0],
+      [+3.4, -5.6], [+3.4, -1.8], [+1.4, -1.8], [+1.4, -5.6],
+      [-4.2, -5.6],
+    ]);
+    const mkConcreteLK = (id, outXY, inXY, fireDir, z) => ({
+      ...makeEmbr(id, 'LK', outXY, inXY, fireDir, z, 1.05),
+      concreteOuterW: 0.88, concreteOuterH: 0.64, concreteSteps: true,
+      steps: [
+        { d: 0.08, w: 0.86, h: 0.62 }, { d: 0.16, w: 0.74, h: 0.53 },
+        { d: 0.24, w: 0.62, h: 0.44 }, { d: 0.32, w: 0.50, h: 0.36 },
+        { d: 0.40, w: 0.38, h: 0.28 }, { d: 0.48, w: 0.26, h: 0.20 },
+      ],
+    });
+    const embrasures = [
+      makeEmbr('L1-S', 'L1', [-4.8, -12.6], [-4.8, -11.4], [0, -1], hFloor + 1.32, 1.20),
+      mkConcreteLK('LK-S', [-2.8, -13.6], [-2.2, -12.4], [-0.78, -0.62], hFloor + 1.28),
+    ];
+    const interiorWalls = [
+      // 1,00 m load-bearing walls around central Vý-II & casemate S
+      { x0: -2.80, y0: -11.80, x1: -2.80, y1: -5.65, t: 1.00, kind: 'load', doors: [{ s: 3.80, w: 0.90, h: 2.00 }] },
+      { x0: -0.20, y0: -12.75, x1: -0.20, y1: -5.65, t: 1.00, kind: 'load', doors: [{ s: 4.50, w: 0.90, h: 2.00 }] },
+      { x0: -6.15, y0: -8.50, x1: -0.70, y1: -8.50, t: 0.90, kind: 'load', doors: [{ s: 4.40, w: 0.90, h: 2.00 }] },
+      // Corridor & SAS walls around Vý-II
+      { x0: +0.30, y0: -7.90, x1: +5.40, y1: -7.90, t: 0.45, kind: 'secondary', doors: [{ s: 1.60, w: 0.85, h: 2.00 }, { s: 3.80, w: 0.85, h: 2.00 }] },
+      { x0: +3.80, y0: -12.75, x1: +3.80, y1: -8.15, t: 0.45, kind: 'secondary', doors: [{ s: 1.50, w: 0.85, h: 2.00, armored: true }] },
+      // Front SV / N3 / T / Udd partitions
+      { x0: -1.40, y0: -7.65, x1: -1.40, y1: -5.65, t: 0.20, kind: 'partition', doors: [] },
+      { x0: +3.80, y0: -7.65, x1: +3.80, y1: -5.65, t: 0.20, kind: 'partition', doors: [] },
+    ];
+    const lowerWalls = [
+      { x0: -2.80, y0: -11.80, x1: -2.80, y1: -5.65, t: 1.00, kind: 'load', doors: [{ s: 3.80, w: 0.90, h: 2.00 }] },
+      { x0: -0.20, y0: -12.75, x1: -0.20, y1: -5.65, t: 1.00, kind: 'load', doors: [{ s: 4.50, w: 0.90, h: 2.00 }] },
+      { x0: -6.15, y0: -8.50, x1: -0.70, y1: -8.50, t: 0.90, kind: 'load', doors: [{ s: 4.40, w: 0.90, h: 2.00 }] },
+      { x0: +0.30, y0: -7.90, x1: +5.40, y1: -7.90, t: 0.45, kind: 'secondary', doors: [{ s: 1.60, w: 0.85, h: 2.00 }, { s: 3.80, w: 0.85, h: 2.00 }] },
+    ];
+    const interiorRooms = [
+      { code: 'K2k', sub: '2k+Sk', x: -7.2, y: -7.2, color: '#d9a441' },
+      { code: 'S', sub: 'd4-k', x: -4.6, y: -10.0, size: 9.5 },
+      { code: 'SV·N3', x: -1.5, y: -6.8 },
+      { code: 'Vý II', sub: 'šachta', x: +1.8, y: -10.4, color: '#d9a441', size: 9.0 },
+      { code: 'SAS·Upd', x: +4.8, y: -10.4, color: '#e6b85c' },
+      { code: 'K2k', sub: '2k+Sk', x: +2.4, y: -3.8, color: '#d9a441' },
+      { code: 'Udd', x: +4.6, y: -6.8 },
+      { code: 'Zp', sub: 'pozor.', x: +7.4, y: -10.8, color: '#8fb8d8' },
+      { code: 'Zlk', x: -0.4, y: -14.8, color: '#8fb8d8' },
+    ];
+    cfg = {
+      id: 'to-ts-71', code: 'T-S 71', shortStamp: 'T-S 71 Stach. IV',
+      name: 'TO — T-S 71 (Tvrz Stachelberg · Vý-II · 2× K2k + Zp + Zlk)',
+      odolnost: 'IV', tFront: 3.50, tSide: 1.50, tRear: 1.25,
+      hFloor, hInt, hKorpus, hRoof, hTotal, rRoof,
+      twoStory: {
+        kind: 'vy', tBase, hLower, tSlabLow, zBaseBot, zLowerBot,
+        opening: { x0: +0.55, y0: -11.65, x1: +3.05, y1: -9.15 },
+        lowerRoomPolyCCW: roomPolyCCW, lowerWalls,
+      },
+      rawOuter, cornerRadii, roomPolyCCW, embrasures,
+      interiorWalls, interiorRooms,
+      vyShaft: { cx: +1.80, cy: -10.40, wX: 3.10, dY: 2.90, doorSide: 'N', dualLift: false },
+      door: null,
+      bells: [
+        { kind: 'K2k (vlevo)', isCupola: true,  x: -8.2, y: -7.2, rOuter: 1.24, rInner: 0.74, hExposed: 0.96, fireAngleRad: -2.05 },
+        { kind: 'K2k (vpravo)', isCupola: true, x: +2.4, y: -2.6, rOuter: 1.24, rInner: 0.74, hExposed: 0.96, fireAngleRad: 1.25 },
+        { kind: 'Zp (pozor.)', isCupola: false, x: +7.4, y: -10.8, rOuter: 1.08, rInner: 0.68, hExposed: 1.04 },
+        { kind: 'Zlk (týl)', isCupola: false,   x: -0.4, y: -14.8, rOuter: 1.04, rInner: 0.66, hExposed: 1.00 },
+      ],
+      vents: [{ x: +0.4, y: -11.2 }],
+      overhangsX: [],
+      frontOverhangY: { x1: -6.1, x2: -3.4, yWall: -12.6, sideY: -1, proj: 1.15 },
+      frontDitchY: { x0: -6.2, y0: -14.4, x1: -3.4, y1: -12.6 },
+      ditchesX: [],
+      pinsList: [{ x: -3.8, y: -4.6 }, { x: +4.6, y: -4.6 }, { x: -5.2, y: -11.8 }, { x: +5.2, y: -12.4 }],
+      crew: [
+        { x: -4.8, y: -10.2, facing: -Math.PI / 2, pose: 'gunner' },
+        { x: -1.4, y: -6.8, facing: Math.PI / 2, pose: 'commander' },
+      ],
+      stampCenter: [-0.2, -9.2], stampBox: [9.5, 2.2],
     };
   } else {
     // StM-S 33 „Lesík“ — opevneni-stm.cz & NPÚ (arab 2 · DVOUPATROVÝ s ocelovým žebříkem · 490 m³ · 0,80 m zdi bez chodeb!)
@@ -1090,7 +1516,11 @@ export function buildTOKonkretniModel(spec, csg = null) {
         const proj = (p) => ((p[0] - wt.p0[0]) * dx + (p[1] - wt.p0[1]) * dy) / l2;
         const dist = (p) => Math.abs((p[0] - wt.p0[0]) * dy - (p[1] - wt.p0[1]) * dx) / Math.sqrt(l2);
         if (dist(a) < 0.05 && dist(b) < 0.05 && proj(a) > -0.05 && proj(b) < 1.05 && proj(b) > proj(a)) {
-          addDebossedWallText(mb, a, b, z0, z1, wt.text, { depthM: 0.05 });
+          addDebossedWallText(mb, a, b, z0, z1, wt.text, {
+            depthM: 0.05,
+            ...(wt.maxHeightM != null ? { maxHeightM: wt.maxHeightM } : {}),
+            ...(wt.maxWidthM != null ? { maxWidthM: wt.maxWidthM } : {}),
+          });
           return;
         }
       }

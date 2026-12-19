@@ -77,6 +77,7 @@ const cases = [
   { eng: 'lo37-atyp', name: 'A-160X int 1:48', opts: { atypType: 'A-160X', mode: 'interior', scaleDenom: 48 }, expectCount: 2 },
   { eng: 'lo37-atyp', name: 'A-160X ext 1:48', opts: { atypType: 'A-160X', mode: 'exterior', scaleDenom: 48 }, expectCount: 2 },
   { eng: 'lo37-atyp', name: 'K-pozorovatelna int 1:48', opts: { atypType: 'K-pozorovatelna', mode: 'interior', scaleDenom: 48 }, expectCount: 3 },
+  { eng: 'lo37-atyp', name: 'Brno-1-31 int 1:48', opts: { atypType: 'Brno-1-31', mode: 'interior', scaleDenom: 48 }, expectCount: 1 },
   { eng: 'lo37-atyp', name: 'H-40-A120-PAO int 1:48', opts: { atypType: 'H-40-A120-PAO', mode: 'interior', scaleDenom: 48 }, expectCount: 3 },
   // TO engines
   { eng: 'to-srub', name: 'TO-Srub II int 1:48', opts: { layout: 'oboustranny', odolnost: 'II', zvony: '2z', podlazi: 'vse', mode: 'interior', scaleDenom: 48 }, expectCount: 5 },
@@ -84,6 +85,9 @@ const cases = [
   { eng: 'to-konkretni', name: 'T-S 20 int 1:48', opts: { toObject: 'ts-20', mode: 'interior', scaleDenom: 48 }, expectCount: 6 },
   { eng: 'to-konkretni', name: 'T-S 20 ext 1:48', opts: { toObject: 'ts-20', mode: 'exterior', scaleDenom: 48 }, expectCount: 6 },
   { eng: 'to-konkretni', name: 'K-S 14 int 1:48 (skips concreteSteps)', opts: { toObject: 'ks-14', mode: 'interior', scaleDenom: 48 }, minCount: 2 },
+  { eng: 'to-konkretni', name: 'K-S 15 int 1:48 (skips concreteSteps)', opts: { toObject: 'ks-15', mode: 'interior', scaleDenom: 48 }, minCount: 2 },
+  { eng: 'to-konkretni', name: 'T-S 70 int 1:48 (skips concreteSteps)', opts: { toObject: 'ts-70', mode: 'interior', scaleDenom: 48 }, minCount: 2 },
+  { eng: 'to-konkretni', name: 'T-S 71 int 1:48 (skips concreteSteps)', opts: { toObject: 'ts-71', mode: 'interior', scaleDenom: 48 }, minCount: 1 },
   { eng: 'to-tvrz', name: 'TO-Tvrz del-srub int 1:48', opts: { tvrzObject: 'del-srub', mode: 'interior', scaleDenom: 48 }, expectCount: 3 },
   { eng: 'to-tvrz', name: 'TO-Tvrz vchodovy int 1:48', opts: { tvrzObject: 'vchodovy', mode: 'interior', scaleDenom: 48 }, expectCount: 2 },
 ];

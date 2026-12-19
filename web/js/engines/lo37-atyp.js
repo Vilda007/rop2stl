@@ -43,6 +43,7 @@ export const LO37_ATYP_SWITCHERS = [
       { value: 'H-40-A120',      label: 'H-40/16/A-120 (Sušice–Kašperské Hory · štola 80/180)' },
       { value: 'H-40-A120-PAO',  label: 'H-40/16/A-120 (Sušice–Kašperské Hory · štola 80/180) poválečná PAO' },
       { value: 'A-160X',         label: '5/1242/A-160X (Vranov · zeslabená 2P · vstup pod střílnou)' },
+      { value: 'Brno-1-31',      label: 'Brno/1/31 (ZVV Brno 1936 · jednostřílnový atyp)' },
     ],
   },
   {
@@ -104,7 +105,7 @@ function liftMeshZ(mb, dz) {
 }
 
 export function computeLO37AtypSpec(userOpts = {}) {
-  const validTypes = ['A-sikmy', 'C-180', 'A-dvoupatrovy', 'K-pozorovatelna', 'H-40-A120', 'H-40-A120-PAO', 'A-160X'];
+  const validTypes = ['A-sikmy', 'C-180', 'A-dvoupatrovy', 'K-pozorovatelna', 'H-40-A120', 'H-40-A120-PAO', 'A-160X', 'Brno-1-31'];
   const atypType = validTypes.includes(userOpts.atypType) ? userOpts.atypType : 'A-sikmy';
   const provedeni = userOpts.provedeni === 'Z' ? 'Z' : 'N';
   const scaleDenom = Math.max(5, Math.min(1000, Number(userOpts.scaleDenom) || 48));
@@ -1063,6 +1064,115 @@ export function computeLO37AtypSpec(userOpts = {}) {
       rawBodyOuter, bodyCornerRadii, bodyOuterRing, roomPolyCCW,
       embrasures, periscopes, pins, crew, warnings: [], doorsRecommended: false, frontHeroCamera: true,
       variant: { id: 'C-180', angleDeg: 180 },
+    };
+  }
+
+  if (atypType === 'Brno-1-31') {
+    // --- Branch 8: Brno/1/31 (1936 ZVV Brno · jednostřílnový atyp, Podyjí/Vranov, docs/zdroje/brno-1-31/README.md) ---
+    const tFront = 0.70, tSide = 0.60, tRear = 0.50;
+    const halfW = 1.60, wBody = 3.20;
+    const halfWIn = halfW - tSide; // 1.00 m -> wInt = 2.00 m
+    const yFrontOut = 0.00, yFrontIn = -tFront;
+    const ySideBend = -0.95;
+    const yRearIn = -2.40;
+    const yRearBodyOut = yRearIn - tRear; // -2.90
+    const yRearExtOut = yRearBodyOut - 0.95; // -3.85
+    const dBody = -yRearBodyOut;
+    const dTotal = -yRearExtOut;
+    const dInt = yFrontIn - yRearIn; // 1.70 m
+    const hFloor = 0.45, hInt = 2.00, hRoof = 0.60, rRoof = 0.34;
+    const hKorpus = hFloor + hInt; // 2.45 m
+    const hTotal = hKorpus + hRoof; // 3.05 m
+
+    const rawBodyOuter = ensureCCW([
+      [-halfW, yRearBodyOut],
+      [+halfW, yRearBodyOut],
+      [+halfW, ySideBend],
+      [+0.95, yFrontOut],
+      [-0.95, yFrontOut],
+      [-halfW, ySideBend],
+    ]);
+    const bodyCornerRadii = [0.22, 0.22, 0.20, 0.20, 0.20, 0.20];
+    const bodyOuterRing = roundPolygonCorners(rawBodyOuter, bodyCornerRadii, 3);
+    const roomPolyCCW = insetPolygonCCW(rawBodyOuter, 0.60);
+
+    const embrasures = [
+      {
+        outXY: [0, yFrontOut],
+        inXY: [0, -0.60],
+        fireDir: [0, 1],
+        z: hFloor + 1.32,
+        wallT: 0.60,
+        concreteOuterW: 0.90,
+        concreteOuterH: 0.62,
+        innerW: 0.62,
+        innerH: 0.44,
+        steps: [
+          { d: 0.00, w: 0.82, h: 0.54 },
+          { d: 0.18, w: 0.60, h: 0.40 },
+          { d: 0.36, w: 0.40, h: 0.28 },
+          { d: 0.52, w: 0.24, h: 0.18 },
+        ],
+      },
+    ];
+
+    const doorOuterW = 0.65, doorOuterH = 1.65, doorOuterSillZ = hFloor + 0.12;
+    const entrShieldCCW = ensureCCW([
+      [-0.82, yRearExtOut],
+      [+0.82, yRearExtOut],
+      [+0.82, yRearExtOut + 0.32],
+      [-0.46, yRearExtOut + 0.32],
+      [-0.46, yRearBodyOut + 0.02],
+      [-0.82, yRearBodyOut + 0.02],
+    ]);
+
+    const periscopes = [
+      { x: 0.0, y: -1.65, r: Math.max(0.075, 0.65 / mmPerM) },
+    ];
+    const pins = {
+      r: Math.min(0.11, Math.max(0.08, 0.9 / mmPerM)),
+      h: Math.min(0.22, Math.max(0.14, 2.0 / mmPerM)),
+      clearR: 0.20 / mmPerM,
+      clearH: 0.30 / mmPerM,
+      list: [
+        { x: -1.20, y: -2.60 },
+        { x: +1.20, y: -2.60 },
+        { x: -0.60, y: -0.35 },
+        { x: +0.60, y: -0.35 },
+      ],
+    };
+    const crew = {
+      count: 2,
+      positions: [
+        { role: 'střelec (čelo)', pose: 'gunner', x: 0.0, y: -1.28, facing: Math.PI / 2 },
+        { role: 'nabíječ / pozorovatel', pose: 'loader', x: +0.58, y: -1.75, facing: Math.PI / 2 + 0.4 },
+      ],
+    };
+
+    return {
+      id: 'brno-1-31',
+      engine: 'lo37-atyp',
+      atypType,
+      name: 'LO 1936 — Brno/1/31 (jednostřílnový atyp ZVV Brno)',
+      scaleDenom, mmPerM,
+      opts: { mode, scaleDenom, provedeni: 'N', atypType, details, equipment, lego: !!userOpts.lego },
+      dimsM: {
+        wEars: wBody, wBody, wInt: 2 * halfWIn, dTotal, dBody, dInt,
+        tFront, tSide, tRear, hFloor, hInt, hRoof, hKorpus, hTotal, rRoof,
+        doorOuterW, doorOuterH, doorOuterSillZ,
+      },
+      dimsMm: {
+        wEars: +(wBody * mmPerM).toFixed(1), wBody: +(wBody * mmPerM).toFixed(1), wInt: +(2 * halfWIn * mmPerM).toFixed(1),
+        dTotal: +(dTotal * mmPerM).toFixed(1), dInt: +(dInt * mmPerM).toFixed(1),
+        tFront: +(tFront * mmPerM).toFixed(1), tSide: +(tSide * mmPerM).toFixed(1), tRear: +(tRear * mmPerM).toFixed(1),
+        hFloor: +(hFloor * mmPerM).toFixed(1), hInt: +(hInt * mmPerM).toFixed(1), hRoof: +(hRoof * mmPerM).toFixed(1),
+        hKorpus: +(hKorpus * mmPerM).toFixed(1), hTotal: +(hTotal * mmPerM).toFixed(1),
+        doorOuterW: +(doorOuterW * mmPerM).toFixed(1), doorOuterH: +(doorOuterH * mmPerM).toFixed(1),
+      },
+      coords: { halfW, yFrontOut, yFrontIn, yRearIn, yRearBodyOut, yRearExtOut },
+      rawBodyOuter, bodyCornerRadii, bodyOuterRing, roomPolyCCW, entrShieldCCW,
+      embrasures, periscopes, pins, crew, warnings: [], doorsRecommended: false, frontHeroCamera: true,
+      variant: { id: 'Brno-1-31', angleDeg: 180 },
     };
   }
 

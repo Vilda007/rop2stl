@@ -53,8 +53,10 @@ export function addInteriorWallWithDoors(concreteMb, metalMb, wall, zBot, zTop, 
     .map(d => ({
       s0: Math.max(0.06, d.s - d.w / 2),
       s1: Math.min(L - 0.06, d.s + d.w / 2),
-      h: Math.min(d.h || 1.95, z1 - zBot - 0.18),
+      h: Math.min(d.h || 1.95, z1 - zBot - (d.sillZ || 0) - 0.18),
+      sillZ: d.sillZ || 0,
       armored: Boolean(d.armored),
+      loophole: Boolean(d.loophole),
     }))
     .filter(d => d.s1 > d.s0 + 0.10)
     .sort((a, b) => a.s0 - b.s0);
@@ -67,10 +69,19 @@ export function addInteriorWallWithDoors(concreteMb, metalMb, wall, zBot, zTop, 
       const mid = (cur + d.s0) / 2;
       concreteMb.addRotatedBox(x0 + ux * mid, y0 + uy * mid, segLen, t, ang, z0, z1);
     }
-    // Overhead doorway lintel (slightly inset in thickness & top to guarantee zero coplanar z-fighting)
+    // Sill wall below loophole / raised opening (slightly inset to avoid coplanar z-fighting)
     const dLen = (d.s1 - d.s0) + 0.012;
     const dMid = (d.s0 + d.s1) / 2;
-    const zLintelBot = zBot + d.h;
+    const zSillTop = zBot + d.sillZ;
+    if (d.sillZ > 0.05) {
+      concreteMb.addRotatedBox(
+        x0 + ux * dMid, y0 + uy * dMid,
+        dLen, Math.max(0.08, t - 0.018), ang,
+        z0, zSillTop
+      );
+    }
+    // Overhead doorway / loophole lintel
+    const zLintelBot = zSillTop + d.h;
     if (z1 - zLintelBot > 0.08) {
       concreteMb.addRotatedBox(
         x0 + ux * dMid, y0 + uy * dMid,
@@ -78,8 +89,16 @@ export function addInteriorWallWithDoors(concreteMb, metalMb, wall, zBot, zTop, 
         zLintelBot, z1 - 0.008
       );
     }
-    // Armored steel jambs for heavy E / SAS / blast doorways
-    if (d.armored && metalMb) {
+    // Armored steel jambs for heavy E / SAS / blast doorways, or steel frame for entrance loophole
+    if (d.loophole && metalMb) {
+      const jt = Math.min(t + 0.04, 0.24);
+      const jw = 0.045;
+      for (const sJ of [d.s0 + jw * 0.5, d.s1 - jw * 0.5]) {
+        metalMb.addRotatedBox(x0 + ux * sJ, y0 + uy * sJ, jw, jt, ang, zSillTop + 0.004, zLintelBot - 0.006);
+      }
+      metalMb.addRotatedBox(x0 + ux * dMid, y0 + uy * dMid, d.s1 - d.s0 - 0.008, jt - 0.01, ang, zSillTop + 0.004, zSillTop + 0.045);
+      metalMb.addRotatedBox(x0 + ux * dMid, y0 + uy * dMid, d.s1 - d.s0 - 0.008, jt - 0.01, ang, zLintelBot - 0.045, zLintelBot - 0.004);
+    } else if (d.armored && metalMb) {
       const jt = Math.min(t + 0.04, 0.24);
       const jw = 0.07;
       for (const sJ of [d.s0 + jw * 0.5, d.s1 - jw * 0.5]) {
@@ -217,7 +236,7 @@ export function renderInteriorWallsSVG(walls, rooms, mapFn, scalePxPerM) {
     const sw = w.kind === 'load' ? 1.2 : (w.kind === 'secondary' ? 1.0 : 0.7);
 
     const sortedDoors = [...(w.doors || [])]
-      .map(d => ({ s0: Math.max(0.05, d.s - d.w / 2), s1: Math.min(L - 0.05, d.s + d.w / 2), armored: Boolean(d.armored) }))
+      .map(d => ({ s0: Math.max(0.05, d.s - d.w / 2), s1: Math.min(L - 0.05, d.s + d.w / 2), armored: Boolean(d.armored), loophole: Boolean(d.loophole) }))
       .filter(d => d.s1 > d.s0 + 0.08)
       .sort((a, b) => a.s0 - b.s0);
 
@@ -225,7 +244,7 @@ export function renderInteriorWallsSVG(walls, rooms, mapFn, scalePxPerM) {
     let cur = 0;
     for (const d of sortedDoors) {
       if (d.s0 > cur + 0.03) segs.push({ a: cur, b: d.s0, door: false });
-      segs.push({ a: d.s0, b: d.s1, door: true, armored: d.armored });
+      segs.push({ a: d.s0, b: d.s1, door: true, armored: d.armored, loophole: d.loophole });
       cur = Math.max(cur, d.s1);
     }
     if (L - cur > 0.03) segs.push({ a: cur, b: L, door: false });
@@ -236,6 +255,12 @@ export function renderInteriorWallsSVG(walls, rooms, mapFn, scalePxPerM) {
       if (seg.door) {
         const [p0x, p0y] = mapFn(ax, ay);
         const [p1x, p1y] = mapFn(bx, by);
+        if (seg.loophole) {
+          const mx = (ax + bx) / 2, my = (ay + by) / 2;
+          const [mpx, mpy] = mapFn(mx, my);
+          const [fx, fy] = mapFn(mx, my - 2.6);
+          return `<line x1="${p0x.toFixed(1)}" y1="${p0y.toFixed(1)}" x2="${p1x.toFixed(1)}" y2="${p1y.toFixed(1)}" stroke="#f09579" stroke-width="2.4"/><line x1="${mpx.toFixed(1)}" y1="${mpy.toFixed(1)}" x2="${fx.toFixed(1)}" y2="${fy.toFixed(1)}" stroke="#e06b50" stroke-width="1.2" stroke-dasharray="4,2"/>`;
+        }
         return `<line x1="${p0x.toFixed(1)}" y1="${p0y.toFixed(1)}" x2="${p1x.toFixed(1)}" y2="${p1y.toFixed(1)}" stroke="${seg.armored ? '#e6a84c' : '#6c8096'}" stroke-width="${seg.armored ? 2.0 : 1.1}" stroke-dasharray="${seg.armored ? 'none' : '2,2'}"/>`;
       }
       const ht = t / 2;
@@ -493,7 +518,7 @@ function buildTOSrubInteriorPlan(hasLeft, hasRight, xInLeft, xInRight, yFrontIn,
     pushBoth({
       x0: xInLeft + 0.02, y0: yCorrN + 0.08, x1: xEnd, y1: yCorrN + 0.08,
       t: 0.15, kind: 'partition',
-      doors: [{ s: lenL * 0.55, w: 0.65, h: 1.85 }],
+      doors: [{ s: lenL * 0.55, w: 0.70, h: 1.90 }],
     });
     upperRooms.push({ code: 'M47', sub: 'Mk·zvon', x: (xInLeft + xEnd) / 2, y: yFrontMid });
     lowerRooms.push({ code: 'Um4', sub: 'Gr', x: (xInLeft + xEnd) / 2, y: yFrontMid });
@@ -514,6 +539,15 @@ function buildTOSrubInteriorPlan(hasLeft, hasRight, xInLeft, xInRight, yFrontIn,
       t: 0.15, kind: 'partition',
       doors: [{ s: lenR * 0.45, w: 0.85, h: 2.00 }],
     });
+    // 0,15 m WC partition at far right of L+WC upper room (outside cylindrical bell shaft!)
+    const xWcDiv = xInRight - 1.15;
+    if (xWcDiv > xStart + 2.20) {
+      upperWalls.push({
+        x0: xWcDiv, y0: yCorrN + 0.16, x1: xWcDiv, y1: yFrontIn - 0.02,
+        t: 0.15, kind: 'partition',
+        doors: [{ s: (yFrontIn - yCorrN) * 0.45, w: 0.65, h: 1.85 }],
+      });
+    }
     upperRooms.push({ code: 'L+WC', sub: 'Mk·zvon', x: (xStart + xInRight) / 2, y: yFrontMid });
     lowerRooms.push({ code: 'A', sub: 'strojovna+B', x: (xStart + xInRight) / 2, y: yFrontMid });
   }
@@ -577,8 +611,11 @@ function buildTOSrubInteriorPlan(hasLeft, hasRight, xInLeft, xInRight, yFrontIn,
   const eOuterWallX = sasSide > 0 ? (eMinX - 0.25) : (eMaxX + 0.25);
   const sasOuterWallX = sasSide > 0 ? (sasMaxX + 0.25) : (sasMinX - 0.25);
 
-  // Upper floor: solid wall closes north end of E (forces 90° turn!), armored door opens from SAS into main corridor!
-  const cCorrDoorsUpper = [{ s: Math.max(0.55, Math.min(cW - 0.55, sasMidX - cMinX)), w: 0.85, h: 2.00, armored: true }];
+  // Upper floor: entrance defense loophole (vchodová střílna) in north wall of E + armored door from SAS into main corridor!
+  const cCorrDoorsUpper = [
+    { s: Math.max(0.40, Math.min(cW - 0.40, eMidX - cMinX)), w: 0.28, h: 0.36, sillZ: 1.14, loophole: true },
+    { s: Math.max(0.55, Math.min(cW - 0.55, sasMidX - cMinX)), w: 0.85, h: 2.00, armored: true },
+  ];
   const leftBayEnd = sasSide > 0 ? eOuterWallX - 0.18 : sasOuterWallX - 0.18;
   const rightBayStart = sasSide > 0 ? sasOuterWallX + 0.18 : eOuterWallX + 0.18;
   const leftBayX = (leftBayEnd - cMinX >= 0.85) ? (cMinX + leftBayEnd) / 2 : null;
@@ -921,14 +958,15 @@ export function computeTOSrubSpec(rawOpts = {}) {
 }
 
 /**
- * Watertight cantilevered overhang (krakorec) over an active flanking firing wall.
+ * Watertight cantilevered overhang (krakorec) over an active flanking firing wall,
+ * with sloped soffit, 45° top bevel, and tapered end returns.
  */
 export function addKrakorecOverhang(concreteMb, xWall, sideSign, y1, y2, zKorpus, zTop, projW) {
   const xIn  = xWall - sideSign * 0.14;
   const xOut = xWall + sideSign * projW;
-  const zSoffitBot = zKorpus + 0.05;
-  const zSoffitTop = Math.min(zTop - 0.35, zKorpus + Math.min(projW * 0.72, 0.90));
-  const zTopChamfer = zTop - 0.22;
+  const zSoffitBot = zKorpus + 0.04;
+  const zSoffitTop = Math.min(zTop - 0.42, zKorpus + Math.min(projW * 0.72, 0.90));
+  const zTopChamfer = zTop - 0.20;
   const xTopIn = xOut - sideSign * 0.22;
 
   const prof = sideSign > 0
@@ -936,9 +974,15 @@ export function addKrakorecOverhang(concreteMb, xWall, sideSign, y1, y2, zKorpus
     : [[xIn, zSoffitBot], [xWall, zSoffitBot], [xOut, zSoffitTop], [xOut, zTopChamfer], [xTopIn, zTop], [xIn, zTop]];
 
   const yMin = Math.min(y1, y2), yMax = Math.max(y1, y2);
+  const taper = Math.min(0.45, (yMax - yMin) * 0.10);
   const n = prof.length;
-  const ringA = prof.map(([x, z]) => concreteMb.addVertex(x, yMin, z));
-  const ringB = prof.map(([x, z]) => concreteMb.addVertex(x, yMax, z));
+  const mapEnd = (y, isEnd) => prof.map(([x, z]) => {
+    const t = isEnd ? (Math.abs(x - xIn) > 0.25 ? taper : 0) : 0;
+    const yy = y === yMin ? y + t : y - t;
+    return concreteMb.addVertex(x, yy, z);
+  });
+  const ringA = mapEnd(yMin, true);
+  const ringB = mapEnd(yMax, true);
 
   for (let i = 0; i < n; i++) {
     const j = (i + 1) % n;
@@ -951,21 +995,55 @@ export function addKrakorecOverhang(concreteMb, xWall, sideSign, y1, y2, zKorpus
 }
 
 /**
- * Watertight recessed concrete diamond ditch (diamantový příkop) directly under an active flank firing wall.
+ * Watertight recessed concrete diamond ditch (diamantový příkop) directly under an active flank firing wall,
+ * with continuous L/U-shaped retaining wall, 45° outer-rear chamfer, and optional open front into the ear.
  */
-export function addDiamondDitch(concreteMb, xWall, sideSign, y1, y2, zFloor, zRim, ditchW) {
+export function addDiamondDitch(concreteMb, xWall, sideSign, y1, y2, zFloor, zRim, ditchW, opts = {}) {
   const yMin = Math.min(y1, y2), yMax = Math.max(y1, y2);
-  const x0 = Math.min(xWall - sideSign * 0.08, xWall + sideSign * ditchW);
-  const x1 = Math.max(xWall - sideSign * 0.08, xWall + sideSign * ditchW);
-  const lipT = 0.34;
-  concreteMb.addBox(x0, yMin, zFloor, x1, yMax, zFloor + 0.10);
-  if (sideSign > 0) {
-    concreteMb.addBox(x1 - lipT, yMin + 0.008, zFloor + 0.09, x1 - 0.004, yMax - 0.008, zRim);
-  } else {
-    concreteMb.addBox(x0 + 0.004, yMin + 0.008, zFloor + 0.09, x0 + lipT, yMax - 0.008, zRim);
+  const lipT = opts.lipT || 0.44;
+  const ch = opts.chamfer != null ? opts.chamfer : 0.32;
+  const xIn = xWall - sideSign * 0.08;
+  const xOut = xWall + sideSign * ditchW;
+  const xOutIn = xOut - sideSign * lipT;
+  const zFloorTop = zFloor + 0.16;
+
+  const addPrism = (ptsXY, za, zb) => {
+    const ring = ensureCCW(ptsXY);
+    concreteMb.addHorizontalCap(ring, [], za, false);
+    concreteMb.addHorizontalCap(ring, [], zb, true);
+    for (let i = 0; i < ring.length; i++) concreteMb.addVerticalWall(ring[i], ring[(i + 1) % ring.length], za, zb);
+  };
+
+  // Ditch floor slab (with 45° outer-rear chamfer at yMin)
+  if (!opts.skipFloor) {
+    addPrism([
+      [xIn, yMin],
+      [xOut - sideSign * ch, yMin],
+      [xOut, yMin + ch],
+      [xOut, yMax],
+      [xIn, yMax],
+    ], zFloor, zFloorTop);
   }
-  concreteMb.addBox(x0 + 0.012, yMax - lipT, zFloor + 0.08, x1 - 0.012, yMax - 0.004, zRim - 0.006);
-  concreteMb.addBox(x0 + 0.012, yMin + 0.004, zFloor + 0.08, x1 - 0.012, yMin + lipT, zRim - 0.006);
+
+  // Continuous L-shaped outer + rear retaining wall (with 45° outer-rear chamfer)
+  const zWallBot = opts.skipFloor ? zFloor : (zFloorTop - 0.02);
+  if (zRim > zWallBot + 0.02) {
+    addPrism([
+      [xIn + sideSign * 0.01, yMin],
+      [xOut - sideSign * ch, yMin],
+      [xOut, yMin + ch],
+      [xOut, yMax],
+      [xOutIn, yMax],
+      [xOutIn, yMin + lipT],
+      [xIn + sideSign * 0.01, yMin + lipT],
+    ], zWallBot, zRim);
+
+    if (!opts.noFrontLip) {
+      const xA = Math.min(xIn + sideSign * 0.02, xOutIn - sideSign * 0.01);
+      const xB = Math.max(xIn + sideSign * 0.02, xOutIn - sideSign * 0.01);
+      concreteMb.addBox(xA, yMax - lipT, zWallBot, xB, yMax - 0.006, zRim - 0.006);
+    }
+  }
 }
 
 /**
@@ -1062,14 +1140,63 @@ export function buildTOSrubModel(spec) {
 
   const addEntranceApron = (concreteMb, metalMb, zApronBot = zCut) => {
     const zB = Math.min(zApronBot, zCut);
-    const zMid1 = zB + (doorOuterSillZ - zB) * 0.36;
-    const zMid2 = zB + (doorOuterSillZ - zB) * 0.70;
-    concreteMb.addBox(doorX - 1.15, yRearOut - 1.35, zB, doorX + 1.15, yRearOut + 0.04, zMid1);
-    concreteMb.addBox(doorX - 1.05, yRearOut - 0.95, zMid1 - 0.01, doorX + 1.05, yRearOut + 0.04, zMid2);
-    concreteMb.addBox(doorX - 0.95, yRearOut - 0.55, zMid2 - 0.01, doorX + 0.95, yRearOut + 0.03, doorOuterSillZ + 0.02);
-    concreteMb.addBox(doorX + 1.08, yRearOut - 1.33, zB, doorX + 1.45, yRearOut + 0.06, doorOuterSillZ + 1.15);
+    const nSteps = 4;
+    const stepD = 0.34;
+    const stepW = 2.10;
+    const dz = (doorOuterSillZ + 0.02 - zB) / nSteps;
+    for (let s = 0; s < nSteps; s++) {
+      const y0 = yRearOut - (nSteps - s) * stepD;
+      const y1 = yRearOut + 0.04;
+      const z0 = s === 0 ? zB : (zB + s * dz - 0.01);
+      const z1 = zB + (s + 1) * dz;
+      const wHalf = stepW * 0.5 - s * 0.04;
+      concreteMb.addBox(doorX - wHalf, y0, z0, doorX + wHalf, y1, z1);
+    }
+    // Protective concrete wing wall (ušní zídka) on exposed side of entrance with sloped top
+    const wx0 = doorX + 1.04, wx1 = doorX + 1.44;
+    const wy0 = yRearOut - nSteps * stepD + 0.02, wy1 = yRearOut + 0.06;
+    const wzTop = doorOuterSillZ + 1.25;
+    concreteMb.addBox(wx0, wy0 + 0.25, zB, wx1, wy1, wzTop);
+    concreteMb.addBox(wx0, wy0, zB, wx1, wy0 + 0.28, wzTop - 0.28);
     if (details.periscopes && metalMb) {
       metalMb.addCylinder(doorX - 1.50, yRearOut - 0.04, 0.14, hKorpus - 0.45, hKorpus - 0.15, 10);
+    }
+  };
+
+  // Cylindrical concrete bell shaft chamber (válcovitý prostor pod zvonem) in upper floor with -Y doorway + steel ladder
+  const addBellShaftChambers = (concreteMb, metalMb) => {
+    const segs = 16;
+    // Arc from -40 deg to +220 deg (leaving -140..-40 deg open facing -Y toward corridor!)
+    const a0 = (-40 * Math.PI) / 180;
+    const a1 = (220 * Math.PI) / 180;
+    for (const b of bells) {
+      const rIn = (b.rInner || 0.68) + 0.04;
+      const rOut = rIn + 0.26;
+      const pts = [];
+      for (let k = 0; k <= segs; k++) {
+        const a = a0 + (a1 - a0) * (k / segs);
+        pts.push([b.x + rOut * Math.cos(a), b.y + rOut * Math.sin(a)]);
+      }
+      for (let k = segs; k >= 0; k--) {
+        const a = a0 + (a1 - a0) * (k / segs);
+        pts.push([b.x + rIn * Math.cos(a), b.y + rIn * Math.sin(a)]);
+      }
+      const ring = ensureCCW(pts);
+      concreteMb.addHorizontalCap(ring, [], hFloor, false);
+      concreteMb.addHorizontalCap(ring, [], hKorpus, true);
+      for (let i = 0; i < ring.length; i++) {
+        concreteMb.addVerticalWall(ring[i], ring[(i + 1) % ring.length], hFloor, hKorpus);
+      }
+      // Steel climbing ladder inside the cylindrical bell well (on the +Y inner wall)
+      if (metalMb) {
+        const ly = b.y + rIn - 0.12;
+        for (const sx of [-0.16, +0.16]) {
+          metalMb.addCylinder(b.x + sx, ly, 0.025, hFloor + 0.04, hKorpus - 0.05, 8);
+        }
+        for (let rz = hFloor + 0.35; rz < hKorpus - 0.15; rz += 0.32) {
+          metalMb.addBox(b.x - 0.16, ly - 0.02, rz, b.x + 0.16, ly + 0.02, rz + 0.04);
+        }
+      }
     }
   };
 
@@ -1123,11 +1250,14 @@ export function buildTOSrubModel(spec) {
     if (hasRight) addKrakorecOverhang(concreteMb, xRightFlank, +1, yEarBack - 0.08, yFlankRear + 0.08, hKorpus, hTotal, overhangW);
   };
 
-  const addDitches = (concreteMb, zRimOverride = null) => {
-    const zFloor = spec.opts.mode === 'exterior' ? spec.dimsM.zCut - 0.12 : spec.dimsM.zLowerBot;
-    const zRim   = zRimOverride != null ? zRimOverride : spec.dimsM.ditchRim;
-    if (hasLeft)  addDiamondDitch(concreteMb, xLeftFlank,  -1, yEarBack - 0.10, yFlankRear + 0.10, zFloor, zRim, ditchW);
-    if (hasRight) addDiamondDitch(concreteMb, xRightFlank, +1, yEarBack - 0.10, yFlankRear + 0.10, zFloor, zRim, ditchW);
+  const addDitches = (concreteMb, zRimOverride = null, ditchOpts = {}) => {
+    const zFloor = ditchOpts.zFloorOverride != null
+      ? ditchOpts.zFloorOverride
+      : (spec.opts.mode === 'exterior' ? spec.dimsM.zCut - 0.12 : spec.dimsM.zLowerBot);
+    const zRim = zRimOverride != null ? zRimOverride : spec.dimsM.ditchRim;
+    const opts = { noFrontLip: true, ...ditchOpts };
+    if (hasLeft)  addDiamondDitch(concreteMb, xLeftFlank,  -1, yEarBack - 0.10, yFlankRear + 0.10, zFloor, zRim, ditchW, opts);
+    if (hasRight) addDiamondDitch(concreteMb, xRightFlank, +1, yEarBack - 0.10, yFlankRear + 0.10, zFloor, zRim, ditchW, opts);
   };
 
   const addUpperInteriorWalls = (concreteMb, metalMb) => {
@@ -1167,14 +1297,18 @@ export function buildTOSrubModel(spec) {
     }
     if (equipment.crates) {
       if (hasLeft) {
-        const m0 = xInLeft + 0.40, m1 = Math.min(xInLeft + 2.60, zones.xLoadL - 0.85);
-        for (let l = 0; l < 2; l++) {
-          eqWood.addBox(m0, yFrontSafe - 0.85, zF + 0.44 * l, m1, yFrontSafe - 0.14, zF + 0.36 + 0.44 * l);
+        const m0 = xInLeft + 0.35, m1 = Math.min(xInLeft + 1.45, zones.xLoadL - 0.85);
+        if (m1 > m0 + 0.35) {
+          for (let l = 0; l < 2; l++) {
+            eqWood.addBox(m0, yFrontSafe - 0.85, zF + 0.44 * l, m1, yFrontSafe - 0.14, zF + 0.36 + 0.44 * l);
+          }
         }
       }
       if (hasRight) {
-        const w0 = zones.xLoadR + 0.80, w1 = Math.min(w0 + 1.80, xInRight - 0.40);
-        eqWood.addBox(w0, yFrontSafe - 0.80, zF, w1, yFrontSafe - 0.16, zF + 0.86);
+        const w0 = Math.max(zones.xLoadR + 0.70, xInRight - 1.05), w1 = xInRight - 0.25;
+        if (w1 > w0 + 0.30) {
+          eqWood.addBox(w0, yFrontSafe - 0.80, zF, w1, yFrontSafe - 0.16, zF + 0.86);
+        }
       }
     }
     if (equipment.crew && eqCrew) {
@@ -1374,6 +1508,8 @@ export function buildTOSrubModel(spec) {
     const horniRimLegoPts = addKorpusTopRimWithJoints(korpC, outer, [holeRoom], hKorpus, spec.dimsM.hRoof, spec);
 
     addUpperInteriorWalls(korpC, korpM);
+    addBellShaftChambers(korpC, korpM);
+    addDitches(korpC, spec.dimsM.ditchRim, { zFloorOverride: zSplit, skipFloor: true });
     addEntranceApron(korpC, korpM, zSplit);
 
     const eqMetal = new MeshBuilder(1e-5), eqWood = new MeshBuilder(1e-5), eqCrew = new MeshBuilder(1e-5);
@@ -1633,9 +1769,16 @@ export function renderTOSrubPlanSVG(spec) {
 
   const bellsSvg = spec.bells.map(b => {
     const [bx, by] = map(b.x, b.y);
+    const rIn = ((b.rInner || 0.68) + 0.04) * s;
+    const rOut = rIn + 0.26 * s;
+    const a0 = (-40 * Math.PI) / 180, a1 = (220 * Math.PI) / 180;
+    const p0x = bx + rOut * Math.cos(a0), p0y = by - rOut * Math.sin(a0);
+    const p1x = bx + rOut * Math.cos(a1), p1y = by - rOut * Math.sin(a1);
+    const q1x = bx + rIn * Math.cos(a1),  q1y = by - rIn * Math.sin(a1);
+    const q0x = bx + rIn * Math.cos(a0),  q0y = by - rIn * Math.sin(a0);
     return `
-      <circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="${((b.rOuter + 0.35) * s).toFixed(1)}" fill="none" stroke="#8ea0b5" stroke-dasharray="3,2" stroke-width="1"/>
-      <circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="${(b.rOuter * s).toFixed(1)}" fill="#3e4b59" fill-opacity="0.55" stroke="#c8d4e0" stroke-width="1.4"/>
+      <path d="M ${p0x.toFixed(1)},${p0y.toFixed(1)} A ${rOut.toFixed(1)},${rOut.toFixed(1)} 0 1 0 ${p1x.toFixed(1)},${p1y.toFixed(1)} L ${q1x.toFixed(1)},${q1y.toFixed(1)} A ${rIn.toFixed(1)},${rIn.toFixed(1)} 0 1 1 ${q0x.toFixed(1)},${q0y.toFixed(1)} Z" fill="#394654" stroke="#c5d0dc" stroke-width="1.1"/>
+      <circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="${(b.rOuter * s).toFixed(1)}" fill="#3e4b59" fill-opacity="0.45" stroke="#c8d4e0" stroke-dasharray="3,2" stroke-width="1.2"/>
       <text x="${bx.toFixed(1)}" y="${(by + 3).toFixed(1)}" text-anchor="middle" font-size="8" font-weight="700" fill="#e6ecf2">${b.kind}</text>`;
   }).join('');
 

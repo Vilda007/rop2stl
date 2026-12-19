@@ -1,0 +1,33 @@
+{
+  "id": "to-ts-71",
+  "category": "to",
+  "engine": "to-konkretni",
+  "preserveMetadata": true,
+  "defaults": { "toObject": "ts-71", "scaleDenom": 48 },
+  "hideSwitchers": ["toObject", "turretPos"],
+  "title": "TO — T-S 71 (Tvrz Stachelberg · tvrzový pěchotní srub)",
+  "subtitle": "Tvrzový pěchotní srub IV. st. odolnosti · šachta Vý-II · 2× kopule K2k + zvon Zp + Zlk",
+  "status": "ready",
+  "provenance": "Geometrie půdorysu, levé kasematy S (d4-k) s krakorcem a diamantovým příkopem, dvojice kopulí K2k, dělostřeleckého pozorovacího zvonu Zp, zvonu Zlk i výtahové šachty Vý-II + SAS vychází z plánu v docs/zdroje/stachelberg/imgy/t-s-71-pudorys.jpg.",
+  "desc": "Tvrzový pěchotní srub T-S 71 na pravém křídle tvrze Stachelberg (IV. stupeň odolnosti, čelní stěna a stropnice 3,50 m). Objekt zůstal rozestavěný (vybetonována základová deska a 24 m hluboká šachta Vý-II do podzemí). Hlavní výzbroj tvořily dvě kulometné kopule K2k (vlevo a vpravo vpředu), 4cm kanón d4-k v týlové kasematě S, dělostřelecký pozorovací zvon Zp pro řízení palby tvrzové minometné kopule T-S 80 a zvon Zlk.",
+  "tags": [
+    "TO",
+    "T-S 71",
+    "Tvrz Stachelberg",
+    "Odolnost IV",
+    "Šachta Vý-II",
+    "2× K2k + Zp + Zlk"
+  ],
+  "specs": [
+    { "k": "Stavební úsek", "v": "ŽSV VI. Trutnov · Tvrz Stachelberg (pravé křídlo)" },
+    { "k": "Odolnost ŘOP", "v": "IV. stupeň (čelo 3,50 m · stropnice 3,50 m · 2 patra + Vý-II)" },
+    { "k": "Výzbroj", "v": "4cm kanón d4-k + LK v kasematě S · 2× dvojče TK v kopulích K2k" },
+    { "k": "Pancéře", "v": "2× kopule K2k · pozorovací zvon Zp · zvon Zlk" }
+  ],
+  "variants": [
+    { "code": "T-S 71", "wN": "22,3 × 17,6 × 5,9 m", "note": "Tvrzový srub IV. st. se šachtou Vý-II, 2× K2k, Zp a Zlk", "active": true }
+  ],
+  "links": [
+    { "label": "Stachelberg.cz — T-S 71", "url": "https://www.stachelberg.cz/areal/velke-bunkry/t-s-71/", "desc": "Historie, výzbroj a půdorys tvrzového pěchotního srubu T-S 71" }
+  ]
+}

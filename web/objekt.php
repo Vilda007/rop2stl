@@ -250,6 +250,7 @@ $jUrl   = rop_json_str($ogUrl);
         <button type="button" data-cam="side">Z boku</button>
         <button type="button" id="cam-dims">Kóty</button>
         <span class="sep"></span>
+        <button type="button" id="btn-model-3d" class="btn-model-3d active" title="Klasický 3D model objektu">🧊 3D model</button>
         <span id="btn-legalize-wrap" class="btn-legalize-wrap is-disabled" title="funguje pouze od měřítka 1:48 a výše">
           <button type="button" id="btn-legalize" class="btn-legalize" disabled title="funguje pouze od měřítka 1:48 a výše">🧱 Lečalizuj!</button>
         </span>
