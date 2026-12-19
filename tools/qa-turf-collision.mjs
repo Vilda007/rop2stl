@@ -1,99 +1,75 @@
 #!/usr/bin/env node
-// QA: kolize záhozu (tráva) vs střechy (plech/klenba) — Lečalizace invariant.
-// (Vilda 18.12. 17:41: „díl záhozu sedí NA střeše VŽDY BEZ KOLIZE; při kolizi se upravuje pouze zához, nikdy beton.")
-// Metoda: per sloupec (5 cm bucket grid + dense 2.5 mm samples + wave-crest aligned) vezme
-// max horní plochu střechy a min spodek záhozu; kolize = tráva minZ < střecha maxZ − 0.05 mm (tolerance numeriky).
-import { computeLO37CSpec, buildLO37CModel } from '../web/js/engines/lo37-c.js';
-import { MeshBuilder } from '../web/js/geometry/polygon-ops.js';
+// qa-turf-collision.mjs — Exact 3D CSG (manifold-3d WASM) collision QA: zához (tráva) vs střecha (plech/klenba/beton).
+// (Vilda 18.12. 17:41: „díl záhozu sedí NA střeše VŽDY BEZ KOLIZE; při kolizi se upravuje pouze zához, nikdy beton.“)
+//
+// Uses exact 3D Manifold solid intersection (`measureSolidOverlap`) + `minGap` across all 10 engines
+// instead of approximate 2D ray-sampling buckets.
 
-const bucket = (mb) => {
-  let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
-  for (const [x, y] of mb.verts) { if (x < minX) minX = x; if (x > maxX) maxX = x; if (y < minY) minY = y; if (y > maxY) maxY = y; }
-  const cell = 0.05; // 5 cm buckety (m)
-  const map = new Map();
-  const key = (bx, by) => bx + '|' + by;
-  for (const f of mb.faces) {
-    const tri = [mb.verts[f[0]], mb.verts[f[1]], mb.verts[f[2]]];
-    // bbox do buckety
-    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
-    for (const p of tri) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); }
-    for (let bx = Math.floor((x0 - minX) / cell); bx <= Math.ceil((x1 - minX) / cell); bx++) {
-      for (let by = Math.floor((y0 - minY) / cell); by <= Math.ceil((y1 - minY) / cell); by++) {
-        const k = key(bx, by);
-        if (!map.has(k)) map.set(k, []);
-        map.get(k).push(tri);
-      }
-    }
-  }
-  return { minX, minY, cell, map, trisAt(x, y) { return map.get(key(Math.floor((x - minX) / cell), Math.floor((y - minY) / cell))) || []; } };
-};
+import { ENGINE_REGISTRY } from '../web/js/engines/registry.js';
+import { loadManifold, measureSolidOverlap } from '../web/js/mesh/csg-manifold.js';
 
-// max Z povrchu mesh v (x,y): hledá trojúhelníky obsahující (x,y), spočte z na hraně
-function maxZAt(bucketed, x, y) {
-  let z = null;
-  for (const tri of bucketed.trisAt(x, y)) {
-    const [a, b, c] = tri;
-    const d = (b[0] - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (b[1] - a[1]);
-    if (Math.abs(d) < 1e-12) continue;
-    const w1 = ((c[1] - a[1]) * (x - a[0]) + (a[0] - c[0]) * (y - a[1])) / d;
-    const w2 = ((a[1] - b[1]) * (x - a[0]) + (b[0] - a[0]) * (y - a[1])) / d;
-    if (w1 < -1e-9 || w2 < -1e-9 || w1 + w2 > 1 + 1e-9) continue;
-    const zi = a[2] + w1 * (b[2] - a[2]) + w2 * (c[2] - a[2]);
-    if (z === null || zi > z) z = zi;
-  }
-  return z;
-}
+const wasm = await loadManifold();
 
-const roams = [
-  { id: 'LO37-C1-plech', s: { subVariant: 'C1', roofType: 'plech', mode: 'interior', details: { grassMound: true } }, scaleDenom: 87 },
-  { id: 'LO37-C1-plech-60', s: { subVariant: 'C1', roofType: 'plech', mode: 'interior', details: { grassMound: true } }, scaleDenom: 60 },
-  { id: 'LO37-C2-plech', s: { subVariant: 'C2', roofType: 'plech', mode: 'interior', details: { grassMound: true } }, scaleDenom: 87 },
+const cases = [
+  // LO vz. 37 C — wavy corrugated steel roof + flat concrete roof
+  { id: 'LO37-C1-plech 1:87',     eng: 'lo37-c',       opts: { subVariant: 'C1', roofType: 'plech', mode: 'interior', scaleDenom: 87, details: { grassMound: true, roofPins: true } } },
+  { id: 'LO37-C1-plech 1:60',     eng: 'lo37-c',       opts: { subVariant: 'C1', roofType: 'plech', mode: 'interior', scaleDenom: 60, details: { grassMound: true, roofPins: true } } },
+  { id: 'LO37-C2-plech 1:87',     eng: 'lo37-c',       opts: { subVariant: 'C2', roofType: 'plech', mode: 'interior', scaleDenom: 87, details: { grassMound: true, roofPins: true } } },
+  { id: 'LO37-C1-beton 1:87',     eng: 'lo37-c',       opts: { subVariant: 'C1', roofType: 'beton', mode: 'interior', scaleDenom: 87, details: { grassMound: true, periscopes: true } } },
+  // LO vz. 37 A family (rovny, N/Z, lomeny ll/lp)
+  { id: 'LO37-A180-N 1:87',       eng: 'lo37-a',       opts: { angleDeg: 180, provedeni: 'N', mode: 'interior', scaleDenom: 87, details: { grassMound: true, periscopes: true } } },
+  { id: 'LO37-A180-Z 1:87',       eng: 'lo37-a',       opts: { angleDeg: 180, provedeni: 'Z', mode: 'interior', scaleDenom: 87, details: { grassMound: true, periscopes: true } } },
+  { id: 'LO37-A120-N 1:87',       eng: 'lo37-a',       opts: { angleDeg: 120, provedeni: 'N', mode: 'interior', scaleDenom: 87, details: { grassMound: true, periscopes: true } } },
+  { id: 'LO37-A180-ll-flat 1:87', eng: 'lo37-a',       opts: { angleDeg: 180, provedeni: 'N', slopeMode: 'lomeny_levy', baseMode: 'flat', mode: 'interior', scaleDenom: 87, details: { grassMound: true, periscopes: true } } },
+  { id: 'LO37-A180-lp-flat 1:87', eng: 'lo37-a',       opts: { angleDeg: 180, provedeni: 'N', slopeMode: 'lomeny_pravy', baseMode: 'flat', mode: 'interior', scaleDenom: 87, details: { grassMound: true, periscopes: true } } },
+  // LO vz. 37 B / D / E & LO vz. 36
+  { id: 'LO37-B1-90-N 1:87',      eng: 'lo37-b',       opts: { side: 'B1', bAngle: 90, provedeni: 'N', mode: 'interior', scaleDenom: 87, details: { grassMound: true, periscopes: true } } },
+  { id: 'LO37-D1-N 1:87',         eng: 'lo37-d',       opts: { side: 'D1', provedeni: 'N', mode: 'interior', scaleDenom: 87, details: { grassMound: true, periscopes: true } } },
+  { id: 'LO37-E-N 1:87',          eng: 'lo37-e',       opts: { provedeni: 'N', mode: 'interior', scaleDenom: 87, details: { grassMound: true, periscopes: true } } },
+  { id: 'LO36-A-I 1:87',          eng: 'lo36',         opts: { vz36Type: 'A', grade: 'I', mode: 'interior', scaleDenom: 87, details: { grassMound: true } } },
+  { id: 'LO36-B-I 1:87',          eng: 'lo36',         opts: { vz36Type: 'B', grade: 'I', mode: 'interior', scaleDenom: 87, details: { grassMound: true } } },
+  // LO vz. 37 Atypy
+  { id: 'ATYP-A-sikmy 1:87',      eng: 'lo37-atyp',    opts: { atypType: 'A-sikmy', provedeni: 'N', mode: 'interior', scaleDenom: 87, details: { grassMound: true, periscopes: true } } },
+  { id: 'ATYP-LI27-A140Z 1:87',   eng: 'lo37-atyp',    opts: { atypType: 'A-dvoupatrovy', provedeni: 'Z', mode: 'interior', scaleDenom: 87, details: { grassMound: true, periscopes: true } } },
+  { id: 'ATYP-K-pozor 1:87',      eng: 'lo37-atyp',    opts: { atypType: 'K-pozorovatelna', provedeni: 'N', mode: 'interior', scaleDenom: 87, details: { grassMound: true, periscopes: true } } },
+  { id: 'ATYP-H40-A120 1:87',     eng: 'lo37-atyp',    opts: { atypType: 'H-40-A120', provedeni: 'N', mode: 'interior', scaleDenom: 87, details: { grassMound: true, periscopes: true } } },
+  // TO Srub, Konkretni, Tvrze
+  { id: 'TO-Srub-II-2z 1:160',    eng: 'to-srub',      opts: { layout: 'oboustranny', odolnost: 'II', zvony: '2z', mode: 'interior', scaleDenom: 160, details: { grassMound: true, periscopes: true } } },
+  { id: 'TO-TS20 1:160',          eng: 'to-konkretni', opts: { toObject: 'ts-20', mode: 'interior', scaleDenom: 160, details: { earthMound: true, periscopes: true } } },
+  { id: 'TO-TS73 1:160',          eng: 'to-konkretni', opts: { toObject: 'ts-73', mode: 'interior', scaleDenom: 160, details: { earthMound: true, periscopes: true } } },
+  { id: 'TO-DelSrub 1:160',       eng: 'to-tvrz',      opts: { tvrzObject: 'del-srub', mode: 'interior', scaleDenom: 160, details: { grassMound: true, periscopes: true } } },
+  { id: 'TO-Vchodovy 1:160',      eng: 'to-tvrz',      opts: { tvrzObject: 'vchodovy', mode: 'interior', scaleDenom: 160, details: { grassMound: true, periscopes: true } } },
 ];
-let fail = 0, run = 0;
-for (const { id, s, scaleDenom } of roams) {
-  run++;
-  const spec = computeLO37CSpec({ ...s, scaleDenom });
-  const { parts } = buildLO37CModel(spec);
-  const roof = (parts.strecha && parts.strecha.mesh) || parts.korpus?.mesh; // plech/klenba pod trávníkem
-  const grass = parts.grass?.mesh;
-  if (!roof || !grass) { console.log(`SKIP ${id}: parts`, Object.keys(parts)); continue; }
-  const rb = bucket(roof);
-  let worst = null;
-  // dense grid 2.5 cm + wave crest alignment
-  let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
-  for (const [x, y] of grass.verts) { if (x < minX) minX = x; if (x > maxX) maxX = x; if (y < minY) minY = y; if (y > maxY) maxY = y; }
-  // spodní bbox trávy (bottom = min z per sloupec)
-  const grassBot = (x, y) => {
-    let z = null;
-    for (const tri of bucket(grass).trisAt(x, y)) {
-      // only faces with downward orientation? — use min z of hit
-      const [a, b, c] = tri;
-      const d = (b[0] - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (b[1] - a[1]);
-      if (Math.abs(d) < 1e-12) continue;
-      const w1 = ((c[1] - a[1]) * (x - a[0]) + (a[0] - c[0]) * (y - a[1])) / d;
-      const w2 = ((a[1] - b[1]) * (x - a[0]) + (b[0] - a[0]) * (y - a[1])) / d;
-      if (w1 < -1e-9 || w2 < -1e-9 || w1 + w2 > 1 + 1e-9) continue;
-      const zi = a[2] + w1 * (b[2] - a[2]) + w2 * (c[2] - a[2]);
-      if (z === null || zi < z) z = zi;
-    }
-    return z;
+
+const MAX_OVERLAP_MM3 = 0.05;
+let fail = 0;
+let run = 0;
+
+console.log('=== QA TURF COLLISION (EXACT 3D MANIFOLD CSG ACROSS ALL 10 ENGINES) ===');
+for (const tc of cases) {
+  const engine = ENGINE_REGISTRY[tc.eng];
+  const mergedOpts = {
+    ...(engine.defaults || {}),
+    ...tc.opts,
+    details: { ...((engine.defaults && engine.defaults.details) || {}), ...(tc.opts.details || {}) },
   };
-  const step = 0.025;
-  for (let x = minX + step / 2; x < maxX; x += step) {
-    for (let y = minY + step / 2; y < maxY; y += step) {
-      const gBot = grassBot(x, y);
-      if (gBot == null) continue;
-      const rZ = maxZAt(rb, x, y);
-      if (rZ == null) continue;
-      const pen = rZ - gBot; // >0 = kolize
-      if (worst === null || pen > worst.pen) worst = { pen, x, y, gBot, rZ };
-    }
+  const spec = engine.computeSpec(mergedOpts);
+  const { parts } = engine.buildModel(spec, wasm);
+  const roof = parts.strecha?.mesh || parts.korpus?.mesh;
+  const grass = parts.grass?.mesh;
+  if (!roof || !grass) {
+    console.log(`  SKIP ${tc.id.padEnd(24)} (missing roof or grass part)`);
+    continue;
   }
-  if (!worst) { console.log(`${id}: NO OVERLAP — grass column without roof ray`); continue; }
-  const tol = 0.00005 * scaleDenom / 87; // 0.05 mm na 1:87
-  const ok = worst.pen <= Math.max(tol, 0.00005);
+  run++;
+  const res = measureSolidOverlap(wasm, roof, grass, spec.mmPerM, { searchGapMm: 10.0 });
+  const ok = res.overlapMm3 < MAX_OVERLAP_MM3;
   if (!ok) fail++;
-  console.log(`${id}: worst pen = ${(worst.pen * 1000 * scaleDenom).toFixed(2)} ${scaleDenom === 87 ? 'mm(v m)': 'm'} @ (${worst.x.toFixed(2)}, ${worst.y.toFixed(2)}) gBot=${worst.gBot.toFixed(4)} roof=${worst.rZ.toFixed(4)} → ${ok ? 'OK' : 'KOLIZE'}`);
+  const gapStr = res.overlapMm3 > 0
+    ? `overlap=${res.overlapMm3.toFixed(3)} mm³ span=(${res.overlapSpanMm.map(v => v.toFixed(2)).join('×')} mm)`
+    : `overlap=0.000 mm³ minGap=${res.minGapMm.toFixed(3)} mm`;
+  console.log(`  ${ok ? 'OK  ' : 'FAIL'} ${tc.id.padEnd(24)} ${gapStr}`);
 }
-console.log(fail ? `QA TURF COLLISION: FAILED ${fail}/${run}` : 'QA TURF COLLISION: ALL PASS');
+
+console.log(fail ? `\nQA TURF COLLISION: FAILED ${fail}/${run}` : `\nQA TURF COLLISION: ALL PASS (${run}/${run})`);
 process.exit(fail ? 1 : 0);
