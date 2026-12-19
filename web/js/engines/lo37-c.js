@@ -495,12 +495,105 @@ function addConcreteArchGables(mb, spec, ring, zWallTop, zSheetBase) {
 }
 
 
+// Shared SSOT helper: clip a 2D polygon against axis-aligned box [xMin, xMax] × [yMin, yMax]
+function clipPolyRect(poly, xMin, xMax, yMin, yMax) {
+  const clipAxis = (arr, axis, bound, keepGe) => {
+    const out = [];
+    for (let j = 0; j < arr.length; j++) {
+      const p = arr[j], q = arr[(j + 1) % arr.length];
+      const pin = keepGe ? (p[axis] >= bound) : (p[axis] <= bound);
+      const qin = keepGe ? (q[axis] >= bound) : (q[axis] <= bound);
+      if (pin) out.push(p);
+      if (pin !== qin) {
+        const t = (bound - p[axis]) / (q[axis] - p[axis]);
+        out.push([p[0] + t * (q[0] - p[0]), p[1] + t * (q[1] - p[1])]);
+      }
+    }
+    return out;
+  };
+  let out = clipAxis(poly, 0, xMin, true);
+  out = clipAxis(out, 0, xMax, false);
+  out = clipAxis(out, 1, yMin, true);
+  out = clipAxis(out, 1, yMax, false);
+  return out;
+}
+
+// Shared SSOT geometry for LO vz. 37 typ C open-top rear stairwell & 4 fan-shaped winding steps
+// Used identically by 3D `addEntranceStairwell` and 2D CAD SVG renderers (`Plan`, `Section1`, `Section2`).
+function computeStairwellGeometry(spec, { forMesh = false } = {}) {
+  const { hFloor, entrSillH, tSide } = spec.dimsM;
+  const { halfWBody, yRearBodyOut, yRearExtOut, isLeftEntr, shaftWallT, entrEdgeX } = spec.coords;
+  const sillW = 0.24;
+  const sillX0 = isLeftEntr ? (entrEdgeX - sillW) : entrEdgeX;
+  const sillX1 = isLeftEntr ? entrEdgeX : (entrEdgeX + sillW);
+  const pivotX = isLeftEntr ? (entrEdgeX - sillW) : (entrEdgeX + sillW);
+  const pivotY = forMesh ? (yRearBodyOut + 0.04) : yRearBodyOut;
+  const yInnerN = forMesh ? (yRearExtOut + shaftWallT - 0.01) : (yRearExtOut + shaftWallT);
+  const xInnerL = isLeftEntr
+    ? (-halfWBody + tSide + (forMesh ? 0.002 : 0))
+    : (forMesh ? (entrEdgeX - 0.002) : (entrEdgeX + sillW));
+  const xInnerR = isLeftEntr
+    ? (forMesh ? (entrEdgeX - 0.002) : (entrEdgeX - sillW))
+    : (+halfWBody - tSide - (forMesh ? 0.002 : 0));
+
+  const stepsN = 4;
+  const dA = (Math.PI / 2) / stepsN;
+  const epsA = forMesh ? 0.006 : 0;
+  const riseStep = (entrSillH - hFloor) / stepsN;
+  const rBig = 2.5;
+  const arc = (r, a) => [pivotX + r * Math.cos(a), pivotY + r * Math.sin(a)];
+
+  const wedges = [];
+  for (let i = 0; i < stepsN; i++) {
+    const a0 = isLeftEntr ? (-Math.PI / 2 - i * dA) : (-Math.PI / 2 + i * dA);
+    const a1 = isLeftEntr ? (-Math.PI / 2 - (i + 1) * dA) : (-Math.PI / 2 + (i + 1) * dA);
+    const lo = Math.min(a0, a1), hi = Math.max(a0, a1);
+    const loEps = (i === 0 && !isLeftEntr) ? 0 : epsA;
+    const hiEps = (i === 0 && isLeftEntr) ? 0 : epsA;
+    const alo = lo + loEps, ahi = hi - hiEps;
+    const rawTri = [[pivotX, pivotY], arc(rBig, alo), arc(rBig, ahi)];
+    const poly = clipPolyRect(rawTri, xInnerL, xInnerR, yInnerN, pivotY + 1e-6);
+    const zTop = entrSillH - (i + 1) * riseStep; // 0.82 / 0.68 / 0.54 / 0.40 (floor)
+    wedges.push({ idx: i, isFloor: i === stepsN - 1, a0, a1, zTop, poly });
+  }
+
+  // Exact radial riser line endpoints (3 visible step edges between 0.82/0.68, 0.68/0.54, 0.54/0.40)
+  const riserRays = [];
+  for (let k = 1; k < stepsN; k++) {
+    const ang = isLeftEntr ? (-Math.PI / 2 - k * dA) : (-Math.PI / 2 + k * dA);
+    const dx = Math.cos(ang), dy = Math.sin(ang);
+    let tHit = Infinity;
+    const xBound = isLeftEntr ? xInnerL : xInnerR;
+    if (Math.abs(dx) > 1e-9) {
+      const tx = (xBound - pivotX) / dx;
+      if (tx > 0 && tx < tHit) tHit = tx;
+    }
+    if (Math.abs(dy) > 1e-9) {
+      const ty = (yInnerN - pivotY) / dy;
+      if (ty > 0 && ty < tHit) tHit = ty;
+    }
+    riserRays.push({
+      k,
+      ang,
+      p0: [pivotX, pivotY],
+      p1: [pivotX + tHit * dx, pivotY + tHit * dy],
+      zHi: entrSillH - k * riseStep,
+      zLo: entrSillH - (k + 1) * riseStep,
+    });
+  }
+
+  return {
+    sillW, sillX0, sillX1, pivotX, pivotY, yInnerN, xInnerL, xInnerR,
+    stepsN, dA, riseStep, wedges, riserRays,
+  };
+}
+
 function addEntranceStairwell(concrete, spec, zWallTop) {
   // (hlášení Vildy 19.12. 12:10 — schody zmizely) BUGFIX: tSide žije v dimsM, NE v coords
   // (18:09 verze četla coords.tSide = undefined → xInnerL = NaN → clip x≥NaN vymazal C1
   // klíny; u C2 navíc maxX clip na xInnerL (západní hrana) vymazal vše východně od ní).
-  const { hFloor, entrSillH, doorOuterW, tSide } = spec.dimsM;
-  const { halfWBody, yRearBodyOut, yRearExtOut, isLeftEntr, shaftWallT, entrEdgeX, doorCenterX } = spec.coords;
+  const { hFloor, entrSillH } = spec.dimsM;
+  const { halfWBody, yRearBodyOut, yRearExtOut, isLeftEntr, shaftWallT, entrEdgeX } = spec.coords;
   const eps = 0.003;
   const xMin = isLeftEntr ? -halfWBody + eps : entrEdgeX;
   const xMax = isLeftEntr ? entrEdgeX : +halfWBody - eps;
@@ -510,92 +603,17 @@ function addEntranceStairwell(concrete, spec, zWallTop) {
   const lWall = insetPolygonCCW(spec.entrLWallCCW, 0.002);
   concrete.addExtrudedPoly(lWall, [], hFloor - 0.02, zWallTop);
 
+  const st = computeStairwellGeometry(spec, { forMesh: true });
   // Raised side entry threshold sill / trench parapet along the open inner edge of the stairwell!
   // Leaves z = entrSillH .. zWallTop COMPLETELY OPEN for entry (matching real typ C stairwell profile!)
-  const sillW = 0.24;
-  const sillX0 = isLeftEntr ? (entrEdgeX - sillW) : entrEdgeX;
-  const sillX1 = isLeftEntr ? entrEdgeX : (entrEdgeX + sillW);
-  concrete.addBox(sillX0 + 0.002, yRearExtOut + shaftWallT - 0.01, hFloor - 0.02, sillX1 - 0.002, yRearBodyOut + 0.04, entrSillH);
+  concrete.addBox(st.sillX0 + 0.002, yRearExtOut + shaftWallT - 0.01, hFloor - 0.02, st.sillX1 - 0.002, yRearBodyOut + 0.04, entrSillH);
 
-  // (hlášení Vildy 18.12. 16:43 + 17:36 + plán C2/C1) 4 schody VĚJÍROVITÉ, SPRÁVNĚ
-  // ORIENTOVANÉ: pivot = severní konec SVISLÉHO LÍCE VSTUPNÍHO PRAHU — nejvyšší klín
-  // (0.82) přilepí svislou hranou PŘESNĚ na líc prahu (sestup 0.96 → 0.40 se stáčí o 90°:
-  // C1 PO SMĚRU hodinových ručiček od prahu do vchodu, C2 PROTI — zrcadlově). 4. stupeň =
-  // podlaha šachty (flush) — na plánu 3 viditelné hrany + rovina podlahy = 4 schody.
-  // 3 zvýšené klíny (0.82/0.68/0.54); hrana líce prahu u klínu 0 bez úhlové mezery (NALEP).
-  const pivotX = isLeftEntr ? (entrEdgeX - sillW) : (entrEdgeX + sillW); // líc prahu (sill box je +2 mm)
-  const pivotY = yRearBodyOut + 0.04;                                   // severní konec líce prahu
-  const r0 = 0.05;
-  const r1 = pivotY - (yRearExtOut + shaftWallT - 0.01);                // délka líce prahu ≈ 0.55
-  const stepsN = 4;
-  const dA = (Math.PI / 2) / stepsN;
-  const epsA = 0.006;
-  const riseStep = (entrSillH - hFloor) / stepsN;
-  for (let i = 0; i < stepsN - 1; i++) { // 4. stupeň = podlaha (flush, bez geometrie)
-    // C1: sektory od líce prahu (−90°) CW na západ (−180°); C2 zrcadlově CCW na východ (0°)
-    const a0 = isLeftEntr ? (-Math.PI / 2 - i * dA) : (-Math.PI / 2 + i * dA);
-    const a1 = isLeftEntr ? (-Math.PI / 2 - (i + 1) * dA) : (-Math.PI / 2 + (i + 1) * dA);
-    const lo = Math.min(a0, a1), hi = Math.max(a0, a1);
-    // líc prahu (−90°) je u klínu 0: C1 na hi straně intervalu, C2 na lo straně — bez eps (NALEP);
-    // sdílené hrany mezi klíny mají mezeru epsA (žádné koincidenční stěny)
-    const loEps = (i === 0 && !isLeftEntr) ? 0 : epsA;
-    const hiEps = (i === 0 && isLeftEntr) ? 0 : epsA;
-    const alo = lo + loEps, ahi = hi - hiEps;
-    const arc = (r, a) => [pivotX + r * Math.cos(a), pivotY + r * Math.sin(a)];
-    // (hlášení Vildy 18.12. 18:09 — vnější oblouk schodiště neexistuje: schod končí ZA protější zdí!)
-    // klín = velký trojúhelník (rBig) ořezaný na vnitřní recess šachty (2 půlrovinové clipy):
-    // vnější hrany = přímé řezové hrany NA stěnách (bez oblouku), pivot = líc prahu.
-    const rBig = 2.5;
-    const xInnerL = isLeftEntr ? (-halfWBody + tSide + 0.002) : (entrEdgeX - 0.002);
-    const xInnerR = isLeftEntr ? (entrEdgeX - 0.002) : (+halfWBody - tSide - 0.002);
-    const yInnerN = yRearExtOut + shaftWallT - 0.01;
-    let poly = [[pivotX, pivotY], arc(rBig, alo), arc(rBig, ahi)];
-    // clip: x >= xInnerL
-    const clipX0 = (a, b, min) => {
-      const out = [];
-      for (let j = 0; j < poly.length; j++) {
-        const p = poly[j], q = poly[(j + 1) % poly.length];
-        const pin = p[0] >= min, qin = q[0] >= min;
-        if (pin) out.push(p);
-        if (pin !== qin) {
-          const t = (min - p[0]) / (q[0] - p[0]);
-          out.push([p[0] + t * (q[0] - p[0]), p[1] + t * (q[1] - p[1])]);
-        }
-      }
-      return out;
-    };
-    const clipY0 = (a, b, min) => {
-      const out = [];
-      for (let j = 0; j < poly.length; j++) {
-        const p = poly[j], q = poly[(j + 1) % poly.length];
-        const pin = p[1] >= min, qin = q[1] >= min;
-        if (pin) out.push(p);
-        if (pin !== qin) {
-          const t = (min - p[1]) / (q[1] - p[1]);
-          out.push([p[0] + t * (q[0] - p[0]), p[1] + t * (q[1] - p[1])]);
-        }
-      }
-      return out;
-    };
-    // clipy: x >= levý vnitřní, x <= pravý vnitřní, y >= severní vnitřní
-    const maxXInner = xInnerR; // vnitřní hrana šachty na straně vchodu (C1 −0.06 / C2 +0.90)
-    poly = clipX0(null, null, xInnerL);
-    poly = (function clipXMax(arr, max) {
-      const out = [];
-      for (let j = 0; j < arr.length; j++) {
-        const p = arr[j], q = arr[(j + 1) % arr.length];
-        const pin = p[0] <= max, qin = q[0] <= max;
-        if (pin) out.push(p);
-        if (pin !== qin) {
-          const t = (max - p[0]) / (q[0] - p[0]);
-          out.push([p[0] + t * (q[0] - p[0]), p[1] + t * (q[1] - p[1])]);
-        }
-      }
-      return out;
-    })(poly, maxXInner);
-    poly = clipY0(null, null, yInnerN);
-    const zTop = entrSillH - (i + 1) * riseStep; // 0.82 / 0.68 / 0.54
-    if (poly.length >= 3) concrete.addExtrudedPoly(ensureCCW(poly), [], hFloor - 0.02, zTop);
+  // (hlášení Vildy 18.12. 16:43 + 17:36 + 18:09 + plán C2/C1) 4 schody VĚJÍROVITÉ:
+  // 3 zvýšené klíny (0.82 / 0.68 / 0.54 m) oříznuté přímými hranami na vnitřní recess šachty;
+  // 4. stupeň = podlaha šachty (0.40 m, flush).
+  for (const w of st.wedges) {
+    if (w.isFloor) continue;
+    if (w.poly.length >= 3) concrete.addExtrudedPoly(ensureCCW(w.poly), [], hFloor - 0.02, w.zTop);
   }
 }
 
@@ -1014,24 +1032,42 @@ export function renderLO37CPlanSVG(spec) {
   el.push(`<path d="${ptsToPath(spec.entrLWallCCW, map)}" fill="url(#hatch-plan)" stroke="#d9a441" stroke-width="1.6"/>`);
   el.push(`<path d="${ptsToPath(spec.roomPolyCCW, map)}" fill="#171c24" fill-opacity="0.78" stroke="#8a95a5" stroke-width="1.1"/>`);
 
-  // Raised side entry sill + 4 descending concrete steps in open stairwell (matching Denkschrift C1/C2!)
-  const sillW = 0.24;
-  const sillX0 = isLeftEntr ? (entrEdgeX - sillW) : entrEdgeX;
-  const sillX1 = isLeftEntr ? entrEdgeX : (entrEdgeX + sillW);
-  const [slL, slTop] = map(sillX0, yRearBodyOut);
-  const [slR, slBot] = map(sillX1, yRearExtOut + shaftWallT);
-  el.push(`<rect x="${Math.min(slL, slR).toFixed(1)}" y="${slTop.toFixed(1)}" width="${Math.abs(slR - slL).toFixed(1)}" height="${(slBot - slTop).toFixed(1)}" fill="rgba(217,164,65,0.22)" stroke="#d9a441" stroke-width="1"/>`);
+  // Raised side entry sill + 4 fan-shaped winding steps in open stairwell (exact SSOT matching 3D & Denkschrift C1/C2!)
+  const st = computeStairwellGeometry(spec, { forMesh: false });
+  const [slL, slTop] = map(st.sillX0, yRearBodyOut);
+  const [slR, slBot] = map(st.sillX1, st.yInnerN);
+  el.push(`<rect x="${Math.min(slL, slR).toFixed(1)}" y="${slTop.toFixed(1)}" width="${Math.abs(slR - slL).toFixed(1)}" height="${(slBot - slTop).toFixed(1)}" fill="rgba(217,164,65,0.28)" stroke="#d9a441" stroke-width="1.1"/>`);
 
-  const stepX0 = isLeftEntr ? (-halfWBody + tSide) : (entrEdgeX + sillW);
-  const stepX1 = isLeftEntr ? (entrEdgeX - sillW) : (+halfWBody - tSide);
-  for (let i = 1; i <= 4; i++) {
-    const xSt = stepX0 + ((stepX1 - stepX0) * i) / 4;
-    const [sx, sy0] = map(xSt, yRearExtOut + shaftWallT);
-    const [, sy1] = map(xSt, yRearBodyOut);
-    el.push(`<line x1="${sx.toFixed(1)}" y1="${sy0.toFixed(1)}" x2="${sx.toFixed(1)}" y2="${sy1.toFixed(1)}" stroke="#d9a441" stroke-width="1.1"/>`);
+  // Step fills (progressive shading from highest wedge 0.82 m down to stairwell floor 0.40 m)
+  const wedgeFills = ['rgba(217,164,65,0.20)', 'rgba(217,164,65,0.13)', 'rgba(217,164,65,0.07)', '#171c24'];
+  for (const w of st.wedges) {
+    if (w.poly.length < 3) continue;
+    el.push(`<path d="${ptsToPath(ensureCCW(w.poly), map)}" fill="${wedgeFills[w.idx] || '#171c24'}" stroke="none"/>`);
   }
-  const [stLblX, stLblY] = map((stepX0 + stepX1) / 2, yRearExtOut - 0.18);
-  el.push(`<text x="${stLblX.toFixed(1)}" y="${stLblY.toFixed(1)}" text-anchor="middle" fill="#d9a441" font-size="8.5" font-family="JetBrains Mono, monospace">otevřený vstup · 4 schody</text>`);
+  // Stairwell recess outline + 3 radial step riser edges radiating from inner sill corner (pivot)
+  const [rcL, rcTop] = map(st.xInnerL, yRearBodyOut);
+  const [rcR, rcBot] = map(st.xInnerR, st.yInnerN);
+  el.push(`<rect x="${Math.min(rcL, rcR).toFixed(1)}" y="${rcTop.toFixed(1)}" width="${Math.abs(rcR - rcL).toFixed(1)}" height="${(rcBot - rcTop).toFixed(1)}" fill="none" stroke="#8a95a5" stroke-width="0.9"/>`);
+  for (const r of st.riserRays) {
+    const [rx0, ry0] = map(r.p0[0], r.p0[1]);
+    const [rx1, ry1] = map(r.p1[0], r.p1[1]);
+    el.push(`<line class="stair-riser" x1="${rx0.toFixed(1)}" y1="${ry0.toFixed(1)}" x2="${rx1.toFixed(1)}" y2="${ry1.toFixed(1)}" stroke="#d9a441" stroke-width="1.2"/>`);
+  }
+  // Walking line (výstupní čára) curving 90° from side entry sill down through the 4 winding steps into chamber
+  const rWalk = 0.28;
+  const walkA0 = isLeftEntr ? -Math.PI / 2 : -Math.PI / 2;
+  const walkA1 = isLeftEntr ? -Math.PI : 0;
+  const [wkX0, wkY0] = map(st.pivotX + rWalk * Math.cos(walkA0), st.pivotY + rWalk * Math.sin(walkA0));
+  const [wkX1, wkY1] = map(st.pivotX + rWalk * Math.cos(walkA1), st.pivotY + rWalk * Math.sin(walkA1));
+  const [wkEntryX, wkEntryY] = map(isLeftEntr ? (st.sillX1 + 0.08) : (st.sillX0 - 0.08), st.pivotY - rWalk);
+  const sweepFlag = isLeftEntr ? 1 : 0; // SVG Y-down: C1 goes down-left-up (CW in screen = sweep 1), C2 goes down-right-up (CCW in screen = sweep 0)
+  const rWalkPx = rWalk * s;
+  el.push(`<path d="M ${wkEntryX.toFixed(1)},${wkEntryY.toFixed(1)} L ${wkX0.toFixed(1)},${wkY0.toFixed(1)} A ${rWalkPx.toFixed(1)},${rWalkPx.toFixed(1)} 0 0,${sweepFlag} ${wkX1.toFixed(1)},${wkY1.toFixed(1)} L ${wkX1.toFixed(1)},${(wkY1 - 12).toFixed(1)}" fill="none" stroke="#8a95a5" stroke-width="0.9" stroke-dasharray="2.5,2"/>`);
+  // Small arrowhead pointing north (+Y, up in SVG) into the firing chamber
+  el.push(`<polygon points="${wkX1.toFixed(1)},${(wkY1 - 16).toFixed(1)} ${(wkX1 - 3.2).toFixed(1)},${(wkY1 - 9.5).toFixed(1)} ${(wkX1 + 3.2).toFixed(1)},${(wkY1 - 9.5).toFixed(1)}" fill="#8a95a5"/>`);
+
+  const [stLblX, stLblY] = map((st.xInnerL + st.xInnerR) / 2, yRearExtOut - 0.18);
+  el.push(`<text x="${stLblX.toFixed(1)}" y="${stLblY.toFixed(1)}" text-anchor="middle" fill="#d9a441" font-size="8.5" font-family="JetBrains Mono, monospace">otevřený vstup · 4 vějíř. schody</text>`);
 
   // Frontal 60° firing cone & stepped embrasure
   const [ex, eyOut] = map(embrasure.x, yFrontOut);
@@ -1096,6 +1132,35 @@ export function renderLO37CSection1SVG(spec) {
   }
   const [iL, yCeil] = map(-halfWIn, hKorpus), [iR, yFl] = map(+halfWIn, hFloor);
   el.push(`<rect x="${iL.toFixed(1)}" y="${yCeil.toFixed(1)}" width="${(iR - iL).toFixed(1)}" height="${(yFl - yCeil).toFixed(1)}" fill="#141920" stroke="#8a95a5" stroke-width="1.1"/>`);
+  // Background elevation of open rear doorway (no lintel, full height hFloor..hKorpus) & descending winding steps visible behind it
+  {
+    const { doorOuterW, entrSillH } = spec.dimsM;
+    const { doorCenterX, isLeftEntr } = spec.coords;
+    const st = computeStairwellGeometry(spec, { forMesh: false });
+    const [dL, yDTop] = map(doorCenterX - doorOuterW / 2, hKorpus);
+    const [dR, yDBot] = map(doorCenterX + doorOuterW / 2, hFloor);
+    el.push(`<rect x="${dL.toFixed(1)}" y="${yDTop.toFixed(1)}" width="${(dR - dL).toFixed(1)}" height="${(yDBot - yDTop).toFixed(1)}" fill="rgba(26,34,46,0.55)" stroke="#8a95a5" stroke-width="0.9" stroke-dasharray="3,2"/>`);
+    // Stair elevation at mid-depth of stairwell (dy = 0.25 m south of rear wall): sill -> 3 steps -> floor
+    const dyMid = 0.25;
+    const dir = isLeftEntr ? -1 : +1;
+    const xClampL = doorCenterX - doorOuterW / 2;
+    const xClampR = doorCenterX + doorOuterW / 2;
+    const clampX = (x) => Math.max(xClampL, Math.min(xClampR, x));
+    const bands = [
+      { x0: clampX(st.sillX0), x1: clampX(st.sillX1), z: entrSillH, fill: 'rgba(217,164,65,0.22)' },
+      { x0: clampX(st.pivotX), x1: clampX(st.pivotX + dir * dyMid * Math.tan(st.dA)), z: st.wedges[0].zTop, fill: 'rgba(217,164,65,0.18)' },
+      { x0: clampX(st.pivotX + dir * dyMid * Math.tan(st.dA)), x1: clampX(st.pivotX + dir * dyMid * Math.tan(2 * st.dA)), z: st.wedges[1].zTop, fill: 'rgba(217,164,65,0.13)' },
+      { x0: clampX(st.pivotX + dir * dyMid * Math.tan(2 * st.dA)), x1: isLeftEntr ? xClampL : xClampR, z: st.wedges[2].zTop, fill: 'rgba(217,164,65,0.08)' },
+    ];
+    for (const b of bands) {
+      const xMinB = Math.min(b.x0, b.x1), xMaxB = Math.max(b.x0, b.x1);
+      if (xMaxB - xMinB < 0.01) continue;
+      const [bx0, byTop] = map(xMinB, b.z);
+      const [bx1] = map(xMaxB, hFloor);
+      el.push(`<rect x="${bx0.toFixed(1)}" y="${byTop.toFixed(1)}" width="${(bx1 - bx0).toFixed(1)}" height="${(yDBot - byTop).toFixed(1)}" fill="${b.fill}" stroke="#d9a441" stroke-width="0.85"/>`);
+    }
+    el.push(`<text x="${((dL + dR) / 2).toFixed(1)}" y="${(yDTop + 13).toFixed(1)}" text-anchor="middle" fill="#8f9aa8" font-size="7.5" font-family="JetBrains Mono, monospace">vchod</text>`);
+  }
   if (spec.opts.mode === 'interior') el.push(`<line x1="${(bL - 10).toFixed(1)}" y1="${yCeil.toFixed(1)}" x2="${(bR + 10).toFixed(1)}" y2="${yCeil.toFixed(1)}" stroke="#e07a5f" stroke-width="1.2" stroke-dasharray="6,3"/>`);
   el.push(dimLineV(bR + 24, yFl, yBot, fmtM(hFloor), bR, '#9aa5b4'));
   el.push(dimLineV(bR + 24, yCeil, yFl, fmtM(hInt), bR, '#9aa5b4'));
@@ -1142,12 +1207,40 @@ export function renderLO37CSection2SVG(spec) {
     el.push(`<path d="${bodyPath}" fill="url(#hatch-sec2)" stroke="#d9a441" stroke-width="1.8"/>`);
   }
 
-  // Open-top rear stairwell: rear splinter shield wall + raised entry sill + open top!
-  const [xShaftIn] = map(yRearExtOut + shaftWallT, 0);
+  // Open-top rear stairwell: continuous floor slab (0..hFloor), rear splinter shield wall,
+  // raised side entry threshold sill (0.96 m in background elevation), and 4 descending winding steps!
+  const st = computeStairwellGeometry(spec, { forMesh: false });
+  const [xShaftIn] = map(st.yInnerN, 0);
   const [, ySill] = map(0, entrSillH);
-  el.push(`<rect x="${xRearBody.toFixed(1)}" y="${ySill.toFixed(1)}" width="${(xShaftIn - xRearBody).toFixed(1)}" height="${(yGround - ySill).toFixed(1)}" fill="rgba(45,54,67,0.45)" stroke="#8a95a5" stroke-width="1.1"/>`);
+  // Open stairwell cavity + background elevation of the raised side entry sill (entrSillH = 0.96 m)
+  el.push(`<rect x="${xRearBody.toFixed(1)}" y="${yKorp.toFixed(1)}" width="${(xShaftIn - xRearBody).toFixed(1)}" height="${(yFl - yKorp).toFixed(1)}" fill="rgba(20,25,32,0.45)" stroke="none"/>`);
+  el.push(`<rect x="${xRearBody.toFixed(1)}" y="${ySill.toFixed(1)}" width="${(xShaftIn - xRearBody).toFixed(1)}" height="${(yFl - ySill).toFixed(1)}" fill="rgba(217,164,65,0.11)" stroke="#d9a441" stroke-width="0.9" stroke-dasharray="3,2"/>`);
+  // Stairwell base slab (0 .. hFloor), continuous with firing chamber floor slab
+  el.push(`<rect x="${xRearBody.toFixed(1)}" y="${yFl.toFixed(1)}" width="${(xShaftIn - xRearBody).toFixed(1)}" height="${(yGround - yFl).toFixed(1)}" fill="url(#hatch-sec2)" stroke="#d9a441" stroke-width="1.3"/>`);
+  // True stepped profile of the winding concrete wedges cut along x = pivotX ± 0.16 m (inside doorway):
+  // Floor (0.40) -> step 3 (0.54) -> step 2 (0.68) -> step 1 (0.82) up to rear shield wall (and sill 0.96 behind)
+  const dxCut = 0.16;
+  const yRiser3 = Math.max(st.yInnerN, yRearBodyOut - dxCut * Math.tan(st.dA));     // 0.40 -> 0.54
+  const yRiser2 = Math.max(st.yInnerN, yRearBodyOut - dxCut * Math.tan(2 * st.dA)); // 0.54 -> 0.68
+  const yRiser1 = Math.max(st.yInnerN, yRearBodyOut - dxCut * Math.tan(3 * st.dA)); // 0.68 -> 0.82
+  const [xSt3, ySt3] = map(yRiser3, st.wedges[2].zTop);
+  const [xSt2, ySt2] = map(yRiser2, st.wedges[1].zTop);
+  const [xSt1, ySt1] = map(yRiser1, st.wedges[0].zTop);
+  const stairProfilePts = [
+    `${xRearBody.toFixed(1)},${yFl.toFixed(1)}`,
+    `${xSt3.toFixed(1)},${yFl.toFixed(1)}`,
+    `${xSt3.toFixed(1)},${ySt3.toFixed(1)}`,
+    `${xSt2.toFixed(1)},${ySt3.toFixed(1)}`,
+    `${xSt2.toFixed(1)},${ySt2.toFixed(1)}`,
+    `${xSt1.toFixed(1)},${ySt2.toFixed(1)}`,
+    `${xSt1.toFixed(1)},${ySt1.toFixed(1)}`,
+    `${xShaftIn.toFixed(1)},${ySt1.toFixed(1)}`,
+    `${xShaftIn.toFixed(1)},${yFl.toFixed(1)}`,
+  ].join(' ');
+  el.push(`<polygon points="${stairProfilePts}" fill="url(#hatch-sec2)" stroke="#d9a441" stroke-width="1.3"/>`);
   el.push(`<rect x="${xShaftIn.toFixed(1)}" y="${yKorp.toFixed(1)}" width="${(xRearExt - xShaftIn).toFixed(1)}" height="${(yGround - yKorp).toFixed(1)}" fill="url(#hatch-sec2)" stroke="#d9a441" stroke-width="1.5"/>`);
   el.push(`<text x="${((xRearBody + xShaftIn) / 2).toFixed(1)}" y="${(yKorp + 16).toFixed(1)}" text-anchor="middle" fill="#d9a441" font-size="8" font-family="JetBrains Mono, monospace">otevřený vstup</text>`);
+  el.push(`<text x="${((xRearBody + xShaftIn) / 2).toFixed(1)}" y="${(ySill - 5).toFixed(1)}" text-anchor="middle" fill="#8f9aa8" font-size="7.2" font-family="JetBrains Mono, monospace">práh ${fmtM(entrSillH)}</text>`);
 
   const [xFIn] = map(yFrontIn, 0), [xRIn] = map(yRearIn, 0);
   el.push(`<rect x="${xFIn.toFixed(1)}" y="${yKorp.toFixed(1)}" width="${(xRIn - xFIn).toFixed(1)}" height="${(yFl - yKorp).toFixed(1)}" fill="#141920" stroke="#8a95a5" stroke-width="1.1"/>`);
@@ -1155,8 +1248,8 @@ export function renderLO37CSection2SVG(spec) {
   const [, yE1] = map(0, spec.embrasure.z + spec.embrasure.concreteOuterH / 2);
   const [, yE2] = map(0, spec.embrasure.z - spec.embrasure.concreteOuterH / 2);
   el.push(`<rect x="${xFront.toFixed(1)}" y="${yE1.toFixed(1)}" width="${(xFIn - xFront).toFixed(1)}" height="${(yE2 - yE1).toFixed(1)}" fill="#141920" stroke="#6b9ac4" stroke-width="1.2"/>`);
-  // Open rear passage cutout (flush with floor, no door!)
-  const [, yD1] = map(0, doorOuterSillZ + doorOuterH), [, yD2] = map(0, doorOuterSillZ);
+  // Open rear passage cutout (flush with floor, NO lintel — open all the way to hKorpus, matching 3D!)
+  const [, yD1] = map(0, hKorpus), [, yD2] = map(0, doorOuterSillZ);
   el.push(`<rect x="${xRIn.toFixed(1)}" y="${yD1.toFixed(1)}" width="${(xRearBody - xRIn).toFixed(1)}" height="${(yD2 - yD1).toFixed(1)}" fill="#141920" stroke="#e8e6e3" stroke-width="1.1"/>`);
 
   el.push(dimLineH(xFront, xRearBody, yGround + 24, `tělo ${fmtM(dBody)} m`, yGround, '#6b9ac4'));
