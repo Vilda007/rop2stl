@@ -101,7 +101,9 @@ web/
   js/
     app-catalog.js                — katalog, filtry a formulář + Přidat objekt
     app-object.js                 — Three.js scéna, přepínače, 3dílný rozstřel, Lečalizuj!, STL/SVG/ZIP export
-    geometry/
+    leco-core/                    — sdílené generické LEČO jádro (synchronizováno z Vilda007/leco-core)
+      polygon-ops.js, font-arial-black.js, bottom-stamp.js, cone-logo.js, stl-exporter.js, csg-manifold.js, legalize-core.js, legalize-slice-core.js
+    geometry/                     — re-exporty z leco-core + ŘOP geometrie
       polygon-ops.js              — 2D triangulace s děrami, MeshBuilder, verifyManifold, LEČO podlahy/spoje
       font-arial-black.js         — vektorové glyphy Arial Black (103 znaků vč. české diakritiky)
       bottom-stamp.js             — 3řádkové spodní negativní razítko 0,50 mm (KLEPETO / typ / URL)
@@ -109,9 +111,9 @@ web/
     mesh/
       a180-builder.js             — 3D builder rodiny LO vz. 37 typ A
       lo-shared.js                — sdílené 3D a SVG primitivy (střechy, otvory pro periskopy, panty dveří, šachty zvonů)
-      stl-exporter.js             — binární STL serializér (automatické usazení na Z=0)
-      legalize.js                 — Lečalizuj! Režim 1 (kostky, destičky, hladké dílky, 45°/nízké/klínové šikminy, tiskové desky, čistě JS ZIP)
-      legalize-slice.js           — Lečalizuj! Režim 2 (přesný kolineárně-bezpečný řezač s garantovanými LEČO spoji a periskopy)
+      stl-exporter.js             — binární STL serializér (re-export z leco-core)
+      legalize.js                 — tenký ŘOP2STL adaptér pro Lečalizuj! Režim 1 (nad leco-core/legalize-core.js)
+      legalize-slice.js           — tenký ŘOP2STL adaptér pro Lečalizuj! Režim 2 (nad leco-core/legalize-slice-core.js)
     drawings/
       svg-a180.js                 — CAD SVG výkresy rodiny A
     engines/
@@ -126,7 +128,9 @@ tools/
   qa-lego.mjs                     — QA LEČO podlah, spojů pater a záhozu napříč všemi motory
   qa-bell-reachability.mjs        — BFS test dosažitelnosti všech zvonů/kopulí/věží + 3dílný split dvoupatrových objektů
   qa-legalize.mjs                 — QA Lečalizuj! (měřítka ≤1:48, všechny šablony, oba režimy, objem 95–105 %, 1:1 interlock, 0 děr)
+  qa-leco-core.mjs                — samostatná QA generického leco-core (legalizeMesh / legalizeSliceMesh bez ŘOP2STL)
   qa-h40.mjs                      — QA atypu H-40/16/A-120 (1937 štola + poválečná PAO šachta se sklopným poklopem)
+  sync-leco-core.py               — synchronizace a kontrola web/js/leco-core/ oproti Vilda007/leco-core
   deploy-ftp.py                   — rekurzivní bezpečný FTP deploy (záloha → STOR → SIZE kontrola)
 .agents/skills/rop2stl/SKILL.md   — komplexní inženýrský skill pro AI agenty
 docs/                             — technická dokumentace, analýzy plánů, metodologie a prameny
@@ -149,7 +153,11 @@ node tools/qa-to-srub.mjs
 node tools/qa-lego.mjs
 node tools/qa-bell-reachability.mjs
 node tools/qa-legalize.mjs
+node tools/qa-leco-core.mjs
 node tools/qa-h40.mjs
+
+# 3. Synchronizace sdíleného jádra leco-core (volitelně)
+python tools/sync-leco-core.py --check
 
 # 3. Kontrola souborů pro FTP nasazení bez nahrání
 python tools/deploy-ftp.py --dry-run
@@ -188,5 +196,4 @@ Obsah repa (parametrické modely, generované výkresy, dokumentace webová apli
 úplný text viz [LICENSE](LICENSE). Historické plány a fotografie třetích stran zůstávají pod svými licencemi;
 každá kota je v katalogu opatřena proveniencí [DENK]/[KST]/[VUA]/[FOTO]/[≈].
 
-Související projekt: **[STL2LEČO](https://github.com/Vilda007/stl2leco)** — online převodník STL/OBJ/3MF
-na stavebnici LEČO (web <https://klepeto.kuzelovi.cz/leco/>), postavený na jádru tohoto projektu.
+Související projekty: **[leco-core](https://github.com/Vilda007/leco-core)** (sdílené LEČO jádro) a **[STL2LEČO](https://github.com/Vilda007/stl2leco)** — online převodník STL/OBJ/3MF na stavebnici LEČO (web <https://klepeto.kuzelovi.cz/leco/>) nad stejným jádrem.
