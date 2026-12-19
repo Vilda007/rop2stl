@@ -100,4 +100,15 @@ Všechny invarianty ověřuje sada:
 
 ```bash
 node tools/qa-legalize.mjs
+node tools/qa-leco-core.mjs
 ```
+
+---
+
+## 7. Architektura sdíleného jádra `leco-core`
+
+Od 19. 12. 2026 je generický LEČO engine sdílen mezi **ŘOP2STL** a **[STL2LEČO](https://github.com/Vilda007/stl2leco)** přes samostatný repozitář **[`Vilda007/leco-core`](https://github.com/Vilda007/leco-core)**:
+
+- **`web/js/leco-core/`** (8 generických modulů bez závislosti na ŘOPících): `polygon-ops.js`, `font-arial-black.js`, `bottom-stamp.js`, `cone-logo.js`, `stl-exporter.js`, `csg-manifold.js`, `legalize-core.js` (`legalizeVoxelGroups`, `legalizeMesh`) a `legalize-slice-core.js` (`sliceShellsIntoLegoPieces`, `legalizeSliceMesh`).
+- **`web/js/mesh/legalize.js` & `legalize-slice.js`**: tenké opevňovací adaptéry pro ŘOP2STL (`korpus` / `horniPatro` / `strecha` / `záhóz`, samostatné periskopy `R246`, poklop `PK01`, měřítka `≤ 1:48`).
+- **Synchronizace:** `python tools/sync-leco-core.py --check` (případně `--pull` / `--push`) udržuje `web/js/leco-core/` v 100% shodě s `leco-core/src/`.
