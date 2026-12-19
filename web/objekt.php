@@ -385,7 +385,7 @@ $jUrl   = rop_json_str($ogUrl);
         <div class="custom-scale-row">
           <label for="scale-custom">Volné měřítko:</label>
           <strong>1 :</strong>
-          <input type="number" id="scale-custom" min="5" max="1000" step="1" value="87">
+          <input type="number" id="scale-custom" min="5" max="1000" step="1" value="48">
         </div>
       </div>
 

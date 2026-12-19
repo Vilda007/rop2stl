@@ -127,7 +127,7 @@ export const ENGINE_REGISTRY = {
     renderSec1: renderTOSrubSection1SVG,
     renderSec2: renderTOSrubSection2SVG,
     switchers: TO_SRUB_SWITCHERS,
-    defaults: { layout: 'oboustranny', odolnost: 'II', zvony: '2z', podlazi: 'vse', scaleDenom: 160 },
+    defaults: { layout: 'oboustranny', odolnost: 'II', zvony: '2z', podlazi: 'vse', scaleDenom: 48 },
   },
   'to-tvrz': {
     id: 'to-tvrz',
@@ -137,7 +137,7 @@ export const ENGINE_REGISTRY = {
     renderSec1: renderTOTvrzSection1SVG,
     renderSec2: renderTOTvrzSection2SVG,
     switchers: TO_TVRZ_SWITCHERS,
-    defaults: { tvrzObject: 'vez-ro', turretPos: 'vysunuta', zvonMount: 's-betonem', scaleDenom: 160 },
+    defaults: { tvrzObject: 'vez-ro', turretPos: 'vysunuta', zvonMount: 's-betonem', scaleDenom: 48 },
   },
   'to-konkretni': {
     id: 'to-konkretni',
@@ -147,7 +147,7 @@ export const ENGINE_REGISTRY = {
     renderSec1: renderTOKonkretniSection1SVG,
     renderSec2: renderTOKonkretniSection2SVG,
     switchers: TO_KONKRETNI_SWITCHERS,
-    defaults: { toObject: 'ts-20', turretPos: 'vysunuta', scaleDenom: 160 },
+    defaults: { toObject: 'ts-20', turretPos: 'vysunuta', scaleDenom: 48 },
   },
 };
 

@@ -100,12 +100,12 @@ for (const atypType of ['A-sikmy', 'A-dvoupatrovy', 'A-160X', 'C-180', 'K-pozoro
   checkLego(`ATYP-${atypType}-${mode} lego`, { atypType, mode, ...DET_EQ }, computeLO37AtypSpec, buildLO37AtypModel);
 // TO Srub (všechny 3 layouty × odolnosti I/II + rozdělená patra dolni/horni)
 for (const layout of ['oboustranny', 'levostranny', 'pravostranny']) for (const odolnost of ['I', 'II']) for (const mode of ['interior', 'exterior'])
-  checkLego(`TO-${layout}-${odolnost}-${mode} lego`, { layout, odolnost, mode, ...DET_EQ }, computeTOSrubSpec, buildTOSrubModel);
+  checkLego(`TO-${layout}-${odolnost}-${mode} lego`, { layout, odolnost, mode, scaleDenom: 160, ...DET_EQ }, computeTOSrubSpec, buildTOSrubModel);
 for (const podlazi of ['dolni', 'horni'])
-  checkLego(`TO-oboustranny-II-${podlazi} lego`, { layout: 'oboustranny', odolnost: 'II', mode: 'interior', podlazi, ...DET_EQ }, computeTOSrubSpec, buildTOSrubModel);
+  checkLego(`TO-oboustranny-II-${podlazi} lego`, { layout: 'oboustranny', odolnost: 'II', mode: 'interior', podlazi, scaleDenom: 160, ...DET_EQ }, computeTOSrubSpec, buildTOSrubModel);
 // TO Tvrz (všechny 4 reálné tvrzové objekty — u zvonu malá šachta bez LEGO podlahy)
 for (const tvrzObject of ['vez-ro', 'del-srub', 'vchodovy']) for (const mode of ['interior', 'exterior'])
-  checkLego(`TO-TVRZ-${tvrzObject}-${mode} lego`, { tvrzObject, mode, ...DET_EQ }, computeTOTvrzSpec, buildTOTvrzModel);
+  checkLego(`TO-TVRZ-${tvrzObject}-${mode} lego`, { tvrzObject, mode, scaleDenom: 160, ...DET_EQ }, computeTOTvrzSpec, buildTOTvrzModel);
 // TO Konkrétní historické objekty (všech 7 dle dokumentace · 1:160 s trávou)
 const DET_EQ_TO = { details: { ...fullDet, earthMound: true }, equipment: fullEq };
 for (const toObject of ['ts-20', 'ts-73', 'ts-72', 'ts-76a', 'ts-80', 'mjs-13a', 'stm-s33', 'ks-14']) for (const mode of ['interior', 'exterior'])

@@ -3,7 +3,7 @@
   "category": "to",
   "engine": "to-tvrz",
   "preserveMetadata": true,
-  "defaults": { "tvrzObject": "vchodovy", "scaleDenom": 160 },
+  "defaults": { "tvrzObject": "vchodovy", "scaleDenom": 48 },
   "hideSwitchers": ["tvrzObject", "turretPos", "zvonMount"],
   "title": "TO — T-S 80a (Tvrz Stachelberg · vchodový objekt)",
   "subtitle": "Logistický vchodový objekt dělostřelecké tvrze · IV. stupeň odolnosti · vjezd 3,70 m · překladiště 600 mm",
