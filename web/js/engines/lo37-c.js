@@ -496,8 +496,11 @@ function addConcreteArchGables(mb, spec, ring, zWallTop, zSheetBase) {
 
 
 function addEntranceStairwell(concrete, spec, zWallTop) {
-  const { hFloor, entrSillH, doorOuterW } = spec.dimsM;
-  const { halfWBody, tSide, yRearBodyOut, yRearExtOut, isLeftEntr, shaftWallT, entrEdgeX, doorCenterX } = spec.coords;
+  // (hlášení Vildy 19.12. 12:10 — schody zmizely) BUGFIX: tSide žije v dimsM, NE v coords
+  // (18:09 verze četla coords.tSide = undefined → xInnerL = NaN → clip x≥NaN vymazal C1
+  // klíny; u C2 navíc maxX clip na xInnerL (západní hrana) vymazal vše východně od ní).
+  const { hFloor, entrSillH, doorOuterW, tSide } = spec.dimsM;
+  const { halfWBody, yRearBodyOut, yRearExtOut, isLeftEntr, shaftWallT, entrEdgeX, doorCenterX } = spec.coords;
   const eps = 0.003;
   const xMin = isLeftEntr ? -halfWBody + eps : entrEdgeX;
   const xMax = isLeftEntr ? entrEdgeX : +halfWBody - eps;
@@ -575,8 +578,8 @@ function addEntranceStairwell(concrete, spec, zWallTop) {
       return out;
     };
     // clipy: x >= levý vnitřní, x <= pravý vnitřní, y >= severní vnitřní
-    const maxXInner = isLeftEntr ? xInnerR : xInnerL;
-    poly = clipX0(null, null, isLeftEntr ? xInnerL : xInnerL);
+    const maxXInner = xInnerR; // vnitřní hrana šachty na straně vchodu (C1 −0.06 / C2 +0.90)
+    poly = clipX0(null, null, xInnerL);
     poly = (function clipXMax(arr, max) {
       const out = [];
       for (let j = 0; j < arr.length; j++) {
