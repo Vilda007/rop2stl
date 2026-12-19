@@ -106,7 +106,7 @@ export function computeLO37AtypSpec(userOpts = {}) {
   const validTypes = ['A-sikmy', 'C-180', 'A-dvoupatrovy', 'K-pozorovatelna', 'H-40-A120', 'H-40-A120-PAO', 'A-160X'];
   const atypType = validTypes.includes(userOpts.atypType) ? userOpts.atypType : 'A-sikmy';
   const provedeni = userOpts.provedeni === 'Z' ? 'Z' : 'N';
-  const scaleDenom = Math.max(5, Math.min(1000, Number(userOpts.scaleDenom) || 87));
+  const scaleDenom = Math.max(5, Math.min(1000, Number(userOpts.scaleDenom) || 48));
   const mmPerM = 1000 / scaleDenom;
   const mode = userOpts.mode === 'exterior' ? 'exterior' : 'interior';
   const details = {

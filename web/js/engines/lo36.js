@@ -38,7 +38,7 @@ export function computeLO36Spec(userOpts = {}) {
   const vz36Type = ['A', 'B', 'C'].includes(userOpts.vz36Type) ? userOpts.vz36Type : 'A';
   const grade = userOpts.grade === 'II' ? 'II' : 'I';
   const isII = grade === 'II';
-  const scaleDenom = Math.max(5, Math.min(1000, Number(userOpts.scaleDenom) || 87));
+  const scaleDenom = Math.max(5, Math.min(1000, Number(userOpts.scaleDenom) || 48));
   const mmPerM = 1000 / scaleDenom;
   const mode = userOpts.mode === 'exterior' ? 'exterior' : 'interior';
   const details = {

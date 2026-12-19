@@ -85,7 +85,7 @@ export function resolveVariantA(angleDeg) {
 
 export const DEFAULT_OPTIONS = {
   provedeni: 'N',          // 'N' (Normální) | 'Z' (Zesílený)
-  scaleDenom: 87,          // 1:87 (H0) default; any positive number allowed
+  scaleDenom: 48,          // 1:48 default; any positive number allowed
   mode: 'interior',        // 'exterior' (1 solid piece) | 'interior' (korpus + oddělávací střecha)
   minWallMm: 0.8,          // minimum printable feature/wall thickness in mm when protection enabled
   minWallProtect: true,    // automatically protect fragile features at small scales (N/TT)
@@ -129,7 +129,7 @@ export function computeA180Spec(userOpts = {}) {
   const variantRow = resolveVariantA(angleDeg);
 
   const isZ = opts.provedeni === 'Z';
-  const scaleDenom = Math.max(5, Math.min(1000, Number(opts.scaleDenom) || 87));
+  const scaleDenom = Math.max(5, Math.min(1000, Number(opts.scaleDenom) || 48));
   const mmPerM = 1000 / scaleDenom;
 
   // --- Primary wall & slab dimensions (m) ---

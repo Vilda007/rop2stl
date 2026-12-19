@@ -575,7 +575,7 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
     if (Number.isFinite(Number(g.angleDeg))) state.angleDeg = Math.round(Number(g.angleDeg));
     if (g.crewPlaced === false) state.equipment.crew = false;
   }
-  if (qp.get('scale')) state.scaleDenom = Math.max(5, Number(qp.get('scale')) || 87);
+  if (qp.get('scale')) state.scaleDenom = Math.max(5, Number(qp.get('scale')) || 48);
   if (qp.get('prov') === 'Z') state.provedeni = 'Z';
   if (qp.get('mode') === 'exterior') state.mode = 'exterior';
   state.lego = (qp.get('leco') || qp.get('lego')) === '1'; // LEČO podlahy (studs pro figurky)
