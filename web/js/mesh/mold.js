@@ -17,6 +17,12 @@
 import { MeshBuilder } from '../geometry/polygon-ops.js?v=LATEST';
 import { meshToBinarySTL } from './stl-exporter.js?v=LATEST';
 import { buildZipArchive } from './legalize.js?v=LATEST';
+import {
+  loadManifold, createCsgScope, mbToManifold, manifoldToMb, unionDecomposed,
+  estimateFilamentFromVolumeAndArea,
+} from './csg-manifold.js?v=LATEST';
+
+export { loadManifold };
 
 export const MOLD_MIN_SCALE_DENOM = 48; // povoleno pro 1:48 a větší (1:35, 1:24, ...)
 
@@ -58,123 +64,11 @@ export function normalizeMoldOpts(raw = {}) {
 }
 
 // ============================================================================
-// 1. LAZY MANIFOLD-3D WASM LOADER (Browser self-hosted + CDN fallback, Node fs)
+// 1. SHARED MANIFOLD-3D HELPERS (imported from csg-manifold.js)
 // ============================================================================
-const CDN_MANIFOLD_WASM = 'https://cdn.jsdelivr.net/npm/manifold-3d@4.0.0/manifold.wasm';
-let _wasmPromise = null;
-
-export function loadManifold() {
-  if (_wasmPromise) return _wasmPromise;
-  _wasmPromise = (async () => {
-    if (typeof WebAssembly === 'undefined') {
-      throw new Error('Tento prohlížeč nepodporuje WebAssembly, které je potřeba pro generování 3D formy.');
-    }
-    const isNode = typeof process !== 'undefined' && process.versions && process.versions.node;
-    const modUrl = new URL(`../vendor/manifold/manifold.js?v=LATEST`, import.meta.url);
-    const wasmUrl = new URL(`../vendor/manifold/manifold.wasm?v=LATEST`, import.meta.url);
-    const mod = await import(modUrl.href);
-    const ModuleFactory = mod.default;
-
-    let wasmBinary;
-    if (isNode) {
-      const { readFileSync } = await import('node:fs');
-      const rawPath = new URL('../vendor/manifold/manifold.wasm', import.meta.url);
-      wasmBinary = new Uint8Array(readFileSync(rawPath));
-    } else {
-      let resp = await fetch(wasmUrl.href).catch(() => null);
-      if (!resp || !resp.ok) {
-        resp = await fetch(CDN_MANIFOLD_WASM);
-      }
-      if (!resp || !resp.ok) {
-        throw new Error(`Nepodařilo se načíst CSG modul manifold.wasm (HTTP ${resp ? resp.status : 'network error'}).`);
-      }
-      wasmBinary = new Uint8Array(await resp.arrayBuffer());
-    }
-
-    const wasm = await ModuleFactory({ wasmBinary });
-    wasm.setup();
-    return wasm;
-  })().catch((err) => {
-    _wasmPromise = null;
-    throw err;
-  });
-  return _wasmPromise;
-}
-
-// Deterministic WASM heap disposal scope (prevents mobile/browser memory leaks!)
-function createScope() {
-  const items = [];
-  return {
-    track(obj) {
-      if (obj && typeof obj.delete === 'function') items.push(obj);
-      return obj;
-    },
-    dispose() {
-      for (let i = items.length - 1; i >= 0; i--) {
-        try { items[i].delete(); } catch (_) { /* ignore double delete */ }
-      }
-      items.length = 0;
-    },
-  };
-}
-
-// ============================================================================
-// 2. MESHBUILDER <-> MANIFOLD CONVERSION (ALL CSG IN MILLIMETERS)
-// ============================================================================
-function mbToManifoldMm(wasm, mb, scaleMmPerM, scope) {
-  const verts = mb.verts;
-  const faces = mb.faces;
-  const nV = verts.length;
-  const nF = faces.length;
-  const vp = new Float32Array(nV * 3);
-  for (let i = 0; i < nV; i++) {
-    vp[i * 3]     = verts[i][0] * scaleMmPerM;
-    vp[i * 3 + 1] = verts[i][1] * scaleMmPerM;
-    vp[i * 3 + 2] = verts[i][2] * scaleMmPerM;
-  }
-  const tv = new Uint32Array(nF * 3);
-  for (let i = 0; i < nF; i++) {
-    tv[i * 3]     = faces[i][0];
-    tv[i * 3 + 1] = faces[i][1];
-    tv[i * 3 + 2] = faces[i][2];
-  }
-  const mesh = new wasm.Mesh({ numProp: 3, vertProperties: vp, triVerts: tv });
-  mesh.merge();
-  return scope.track(new wasm.Manifold(mesh));
-}
-
-function manifoldToMbMm(mf) {
-  const mesh = mf.getMesh();
-  const vp = mesh.vertProperties;
-  const tv = mesh.triVerts;
-  const stride = mesh.numProp || 3;
-  const nV = vp.length / stride;
-  const nF = tv.length / 3;
-  // Weld at 1e-4 mm (0.1 micron) while keeping exact vertex indices from Manifold
-  const mb = new MeshBuilder(1e-4);
-  const idxMap = new Int32Array(nV);
-  for (let i = 0; i < nV; i++) {
-    const o = i * stride;
-    idxMap[i] = mb.addVertex(vp[o], vp[o + 1], vp[o + 2]);
-  }
-  for (let t = 0; t < nF; t++) {
-    const o = t * 3;
-    mb.addTri(idxMap[tv[o]], idxMap[tv[o + 1]], idxMap[tv[o + 2]]);
-  }
-  return mb;
-}
-
-function unionDecomposed(wasm, rawMf, scope, minVolMm3 = 0.05) {
-  const comps = rawMf.decompose();
-  const valid = [];
-  for (const c of comps) {
-    scope.track(c);
-    if (!c.isEmpty() && c.volume() >= minVolMm3) valid.push(c);
-  }
-  if (!valid.length) return scope.track(wasm.Manifold.union([]));
-  if (valid.length === 1) return valid[0];
-  return scope.track(wasm.Manifold.union(valid));
-}
+const createScope = createCsgScope;
+const mbToManifoldMm = (wasm, mb, scaleMmPerM, scope) => mbToManifold(wasm, mb, scaleMmPerM, scope);
+const manifoldToMbMm = (mf) => manifoldToMb(mf, 1.0, 1e-4);
 
 // Column-major 4x4 matrix mapping local (s, u, v) -> world (x, y, z)
 //   s = along fVec (outward firing direction)
@@ -1157,6 +1051,13 @@ export async function generateCastingMold(engine, baseUserOpts, rawMoldOpts = {}
 
     const totalPinPairsConnected = pinResults.filter(p => p.connectedTo.length > 0).length;
 
+    const moldVolCm3Raw = (halfA.volume() + halfB.volume()) / 1000;
+    const moldAreaCm2Raw = (halfA.surfaceArea() + halfB.surfaceArea()) / 100;
+    const moldFilament = estimateFilamentFromVolumeAndArea(moldVolCm3Raw, moldAreaCm2Raw, {
+      infillRatio: 0.18,
+      shellThicknessMm: 1.4, // 3-4 perimetry pro vodotěsnou formu
+    });
+
     return {
       spec,
       opts,
@@ -1180,7 +1081,9 @@ export async function generateCastingMold(engine, baseUserOpts, rawMoldOpts = {}
         w: +bW.toFixed(1), d: +bD.toFixed(1), h: +bH.toFixed(1),
       },
       bunkerVolumeCm3: +(bunkerUni.volume() / 1000).toFixed(1),
-      moldVolumeCm3: +((halfA.volume() + halfB.volume()) / 1000).toFixed(1),
+      moldVolumeCm3: +moldVolCm3Raw.toFixed(1),
+      moldPlaGrams: +moldFilament.plaGrams.toFixed(0),
+      moldFilamentMeters: +moldFilament.filamentMeters.toFixed(1),
       connectedPinCount: totalPinPairsConnected,
       halfA: {
         label: halfALabel,
@@ -1289,7 +1192,7 @@ export function buildMoldReadmeText(kit) {
     `Měřítko:          1:${kit.scaleDenom} (1 m = ${kit.mmPerM.toFixed(2)} mm)`,
     `Rozměr formy:     ${kit.moldBbox.w} × ${kit.moldBbox.d} × ${kit.moldBbox.h} mm`,
     `Objem dutiny:     ~${kit.bunkerVolumeCm3} ml (orientační spotřeba silikonu)`,
-    `Spotřeba plastu:  ~${kit.moldVolumeCm3} cm³ (forma bez výplně / 100 % objemu)`,
+    `Spotřeba plastu:  ~${kit.moldVolumeCm3} cm³ (~${kit.moldPlaGrams} g PLA / ~${kit.moldFilamentMeters} m filamentu při 18 % výplni)`,
     `Dělení formy:     ${splitLbl} (${kit.keyCount}× lícovací kolík)`,
     `Tloušťka stěny:   ${kit.opts.wallMm.toFixed(1)} mm`,
     `Vůle čepů/kolíků: ${kit.opts.clearanceMm.toFixed(2)} mm`,
