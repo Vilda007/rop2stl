@@ -24,8 +24,10 @@ import {
 import {
   isMoldScaleAllowed, MOLD_DEFAULTS, normalizeMoldOpts,
   generateCastingMold, exportMoldHalfSTL, exportPinSTL, exportPinsPlateSTL, buildMoldZip,
-  loadManifold,
 } from './mesh/mold.js?v=LATEST';
+import {
+  loadManifold, computePrintablePartsMetrics,
+} from './mesh/csg-manifold.js?v=LATEST';
 
 const STORAGE_KEY = 'rop2stl_custom_objects_v1';
 
@@ -200,14 +202,124 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
   let baseObjData = objData;
   const engine = getEngine(objData.engine);
 
-  // (Vilda 18.12. 17:02) Přednačtení CSG modulu pro sokety čepů střech (async, neblokuje UI;
-  // selhání = tichý fallback bez soketů — střecha zůstane watertight plná).
+  // (Vilda 18.12. 17:02) Neblokující přednačtení CSG WASM modulu na pozadí:
+  // první 3D render proběhne okamžitě; po načtení WASM se bez přerušení doplní
+  // přesný CSG objem / hmotnost PLA a pro objekty s CSG sokety (lo37-c plech) se
+  // přepočte model se slepými sokety čepů.
   let socketCsg = null;
-  try {
-    socketCsg = await loadManifold();
-  } catch (e) {
-    console.warn('manifold CSG modul nedostupný — sokety čepů střechy se negenerují.', e);
+  let volumeMetricsTimer = null;
+  let volumeMetricsReqId = 0;
+
+  function collectPrintablePartsForMetrics(spec, parts) {
+    const entries = [];
+    if (!spec || !parts) return entries;
+    const isExt = spec.opts && spec.opts.mode === 'exterior';
+    const hasUpper = !isExt && Boolean(parts.horniPatro);
+    if (isExt) {
+      if (parts.exterior?.mesh) entries.push({ key: 'exterior', label: 'Exteriér', mesh: parts.exterior.mesh });
+      if (parts.poklop?.mesh)   entries.push({ key: 'poklop',   label: 'Poklop PAO', mesh: parts.poklop.mesh });
+      if (parts.pancir?.mesh)   entries.push({ key: 'pancir',   label: 'Pancíře', mesh: parts.pancir.mesh });
+      if (parts.grass?.mesh)    entries.push({ key: 'grass',    label: 'Zához', mesh: parts.grass.mesh });
+      if (parts.mound?.mesh)    entries.push({ key: 'mound',    label: 'Násep', mesh: parts.mound.mesh });
+      return entries;
+    }
+    if (hasUpper) {
+      const korpMesh = (parts.equipmentLower && mergeEquipmentInKorpus && parts.korpus?.combinedMesh)
+        ? parts.korpus.combinedMesh : parts.korpus?.mesh;
+      const horniMesh = (parts.equipment && mergeEquipmentInKorpus && parts.horniPatro?.combinedMesh)
+        ? parts.horniPatro.combinedMesh : parts.horniPatro?.mesh;
+      if (korpMesh) entries.push({ key: 'korpus', label: '1. Dolní patro', mesh: korpMesh });
+      if (horniMesh) entries.push({ key: 'horniPatro', label: '2. Horní patro', mesh: horniMesh });
+      if (parts.strecha?.mesh) entries.push({ key: 'strecha', label: '3. Stropnice', mesh: parts.strecha.mesh });
+      if (parts.equipmentLower?.mesh && !mergeEquipmentInKorpus) {
+        entries.push({ key: 'equipmentLower', label: 'Vybavení 1. p.', mesh: parts.equipmentLower.mesh });
+      }
+      if (parts.equipment?.mesh && !mergeEquipmentInKorpus) {
+        entries.push({ key: 'equipment', label: 'Výzbroj 2. p.', mesh: parts.equipment.mesh });
+      }
+    } else {
+      const korpMesh = (parts.equipment && mergeEquipmentInKorpus && parts.korpus?.combinedMesh)
+        ? parts.korpus.combinedMesh : parts.korpus?.mesh;
+      if (korpMesh) entries.push({ key: 'korpus', label: 'Korpus', mesh: korpMesh });
+      if (parts.strecha?.mesh) entries.push({ key: 'strecha', label: 'Střecha', mesh: parts.strecha.mesh });
+      if (parts.equipment?.mesh && !mergeEquipmentInKorpus) {
+        entries.push({ key: 'equipment', label: 'Vybavení', mesh: parts.equipment.mesh });
+      }
+    }
+    if (parts.pancir?.mesh)      entries.push({ key: 'pancir',      label: 'Pancíře', mesh: parts.pancir.mesh });
+    if (parts.doorsGrille?.mesh) entries.push({ key: 'doorsGrille', label: 'Mříž + dveře', mesh: parts.doorsGrille.mesh });
+    if (parts.poklop?.mesh)      entries.push({ key: 'poklop',      label: 'Poklop PAO', mesh: parts.poklop.mesh });
+    if (parts.grass?.mesh)       entries.push({ key: 'grass',       label: 'Zához', mesh: parts.grass.mesh });
+    if (parts.mound?.mesh)       entries.push({ key: 'mound',       label: 'Násep', mesh: parts.mound.mesh });
+    return entries;
   }
+
+  function formatVolumePill(metrics) {
+    const fmtCz = (v, dec) => v.toFixed(dec).replace('.', ',');
+    const volDec = metrics.volumeCm3 >= 100 ? 0 : 1;
+    const gDec = metrics.plaGrams >= 10 ? 0 : 1;
+    const approxPrefix = metrics.exact ? '' : '~';
+    const volTxt = `${approxPrefix}${fmtCz(metrics.volumeCm3, volDec)} cm³`;
+    const plaTxt = `~${fmtCz(metrics.plaGrams, gDec)} g`;
+    const partLines = metrics.parts.map(p =>
+      `${p.label}: ${fmtCz(p.volumeCm3, p.volumeCm3 >= 100 ? 0 : 1)} cm³ (~${fmtCz(p.plaGrams, p.plaGrams >= 10 ? 0 : 1)} g PLA)`
+    );
+    const titleLines = [
+      metrics.exact
+        ? `Přesný 3D CSG objem (bez dvojitého započtení překryvů): ${fmtCz(metrics.volumeCm3, 1)} cm³ (= ml pro SLA resin)`
+        : `Orientační objem (WASM se načítá / nedostupné): ~${fmtCz(metrics.volumeCm3, 1)} cm³`,
+      `Povrch: ${fmtCz(metrics.surfaceAreaCm2, 1)} cm²`,
+      `Odhad FDM PLA (${metrics.infillPct} % výplň, ~1,2 mm stěny): ~${fmtCz(metrics.plaGrams, 1)} g (~${fmtCz(metrics.filamentMeters, 1)} m filamentu 1,75 mm; 100 % plný tisk: ${fmtCz(metrics.solidPlaGrams, 1)} g)`,
+    ];
+    if (partLines.length > 1) titleLines.push(`Díly: ${partLines.join(' · ')}`);
+    return {
+      html: `Objem: <strong>${volTxt}</strong> · PLA <strong>${plaTxt}</strong>`,
+      title: titleLines.join('\n'),
+    };
+  }
+
+  function scheduleVolumeMetricsUpdate(spec, parts) {
+    if (volumeMetricsTimer) {
+      clearTimeout(volumeMetricsTimer);
+      volumeMetricsTimer = null;
+    }
+    const reqId = ++volumeMetricsReqId;
+    if (!socketCsg || !spec || !parts) return;
+    volumeMetricsTimer = setTimeout(() => {
+      volumeMetricsTimer = null;
+      if (reqId !== volumeMetricsReqId || !socketCsg) return;
+      const pill = document.getElementById('qa-volume-pill');
+      if (!pill) return;
+      const entries = collectPrintablePartsForMetrics(spec, parts);
+      const exactMetrics = computePrintablePartsMetrics(socketCsg, entries, spec.mmPerM);
+      if (reqId !== volumeMetricsReqId) return;
+      const fmt = formatVolumePill(exactMetrics);
+      pill.innerHTML = fmt.html;
+      pill.title = fmt.title;
+    }, 80);
+  }
+
+  loadManifold().then((wasm) => {
+    socketCsg = wasm;
+    if (!currentBuild) return;
+    const sp = currentBuild.spec;
+    const needsCsgRebuild = (
+      engine && engine.id === 'lo37-c' &&
+      sp && sp.isCorrugated && sp.opts && sp.opts.mode === 'interior' &&
+      sp.opts.details && sp.opts.details.roofPins
+    ) || (
+      engine && engine.id === 'to-konkretni' &&
+      sp && sp.opts && sp.opts.mode === 'interior' &&
+      sp.opts.details && sp.opts.details.earthMound
+    );
+    if (needsCsgRebuild) {
+      rebuildAll();
+    } else {
+      scheduleVolumeMetricsUpdate(sp, currentBuild.parts);
+    }
+  }).catch((e) => {
+    console.warn('manifold CSG modul nedostupný — sokety čepů střechy se negenerují, objem je orientační.', e);
+  });
 
   // Helper: fill static header / metadata + dynamic adaptation for active variant/resistance/slope/roof!
   function applyObjectMetadata(data, spec = null) {
@@ -1291,9 +1403,10 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
       const qaOk = kit.halfA.qa.watertight && kit.halfB.qa.watertight && kit.pins.every(p => p.qa.watertight);
       const splitTxt = kit.splitAxis === 'x' ? 'X (L/P)' : 'Y (Z/P)';
       if (statsEl) {
+        const plaInfo = kit.moldPlaGrams ? ` · forma ~${kit.moldPlaGrams} g PLA` : '';
         statsEl.textContent =
           `${kit.moldBbox.w} × ${kit.moldBbox.d} × ${kit.moldBbox.h} mm · dělení ${splitTxt} (${kit.keyCount}× kolík) · ` +
-          `dutina ~${kit.bunkerVolumeCm3} ml silikonu · ${kit.pins.length}× čep střílen · ` +
+          `dutina ~${kit.bunkerVolumeCm3} ml silikonu${plaInfo} · ${kit.pins.length}× čep střílen · ` +
           `${qaOk ? '100% vodotěsné ✓' : '⚠ chyba sítě'} (${kit.buildMs} ms)`;
       }
 
@@ -1629,13 +1742,18 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
     const hDispMm = isLom ? +(sl.hTotalMaxM * spec.mmPerM).toFixed(1) : spec.dimsMm.hTotal;
 
     if (qaEl) {
+      const approxEntries = collectPrintablePartsForMetrics(spec, parts);
+      const fastMetrics = computePrintablePartsMetrics(null, approxEntries, spec.mmPerM);
+      const fastFmt = formatVolumePill(fastMetrics);
       qaEl.innerHTML = `
         <span class="qa-pill ${allWatertight ? 'qa-ok' : 'qa-err'}">${allWatertight ? '✓ Vodotěsný STL (0 děr)' : '✗ Chyba sítě'}</span>
         <span class="qa-pill">Měřítko <strong>1:${spec.scaleDenom}</strong></span>
         <span class="qa-pill">Rozměr: <strong>${spec.dimsMm.wEars} × ${spec.dimsMm.dTotal} × ${hDispMm} mm</strong></span>
         ${isLom ? `<span class="qa-pill">Svah: <strong>${esc(sl.label)} · ${esc(sl.baseLabel)}</strong></span>` : ''}
+        <span class="qa-pill" id="qa-volume-pill" title="${esc(fastFmt.title)}">${fastFmt.html}</span>
         <span class="qa-pill">${totalTris.toLocaleString('cs-CZ')} trojúhelníků</span>
       `;
+      scheduleVolumeMetricsUpdate(spec, parts);
     }
 
     if (warnEl) {
