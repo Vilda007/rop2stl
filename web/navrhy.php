@@ -56,6 +56,7 @@ h1{color:#d9a441;margin:0 0 6px}.fine{color:#8ea3b5;font-size:.88rem}
 <p class="fine">Objekty vložené čtenáři formulářem „Přidat objekt → Odeslat návrh ke schválení“. Zpracování řídí redakce mimo web — schválené objekty přibývá do katalogu se statusem dle rozvrhu.</p>
 <p><a class="back" href="index.php">← Zpět do katalogu</a></p>
 <?php
+// (Vilda 19.12. 12:10) stránkování po 10 + hledání + filtr stavu (PHP4-safe)
 $file = dirname(__FILE__) . '/data/.ht-navrhy.ndjson';
 $rows = array();
 if (is_file($file)) {
@@ -66,27 +67,81 @@ if (is_file($file)) {
     if (count($parts) == 11) $rows[] = $parts;
   }
 }
+$rows = array_reverse($rows);
+
+$perPage = 10;
+$q = '';
+$stavF = 'vse';
+if (isset($_GET['q'])) { $q = trim($_GET['q']); }
+if (isset($_GET['stav']) && $_GET['stav'] != '') { $stavF = $_GET['stav']; }
+if ($stavF != 'ceka' && $stavF != 'zarazeno') { $stavF = 'vse'; }
+
+$filtered = array();
+for ($i = 0; $i < count($rows); $i++) {
+  $p = $rows[$i];
+  $ok = true;
+  $ceka = ($p[10] == 'nové' || $p[10] == 'nove' || $p[10] == '');
+  if ($ok && $stavF == 'ceka') { $ok = $ceka; }
+  if ($ok && $stavF == 'zarazeno') { $ok = !$ceka; }
+  if ($ok && $q != '') {
+    $hay = $p[0] . ' ' . $p[1] . ' ' . $p[3] . ' ' . $p[4] . ' ' . $p[5] . ' ' . $p[6] . ' ' . $p[7] . ' ' . $p[8] . ' ' . $p[9] . ' ' . $p[10];
+    $ok = (stristr($hay, $q) !== false);
+  }
+  if ($ok) { $filtered[] = $p; }
+}
+
+$qs = 'q=' . urlencode($q) . '&stav=' . urlencode($stavF);
+$total = count($filtered);
+$pages = ($total > 0) ? ceil($total / $perPage) : 1;
+if ($pages < 1) { $pages = 1; }
+$page = (isset($_GET['p']) && intval($_GET['p']) > 0) ? intval($_GET['p']) : 1;
+if ($page > $pages) { $page = $pages; }
+$from = ($page - 1) * $perPage;
+$pageRows = array_slice($filtered, $from, $perPage);
+
 if (!count($rows)) {
   echo '<p>Zatím žádné navrhy. Objekt můžeš navrhnout tlačítkem „+ Přidat objekt“ v katalogu (odeslat návrh ke schválení).</p>';
 } else {
-  $rows = array_reverse($rows);
-  foreach ($rows as $p) {
-    $stav = $p[10];
-    $stavCls = ($stav == 'zařazeno' || $stav == 'zpracováno') ? 'b-done' : 'b-wait';
-    $reg = $p[6];
-    $kat = $p[7];
-    echo '<div class="obj">'
-       . '<h3>#' . n_esc($p[0]) . ' · ' . n_esc($p[3]) . '</h3>'
-       . '<p class="fine" style="margin:0">' . n_esc($p[4]) . '</p>'
-       . '<p class="desc">' . nl2br(n_esc($p[5])) . '</p>'
-       . '<p class="mline">Oblast: ' . n_esc($reg) . ' · Kategorie: ' . n_esc($kat)
-       . ($p[8] !== '' ? ' · Rozměry: ' . n_esc($p[8]) : '')
-       . '</p>';
-    if ($p[9] !== '') echo '<p class="mline">Odkazy: ' . n_esc($p[9]) . '</p>';
-    echo '<p class="mline">Stav: <span class="' . $stavCls . '">' . n_esc($stav) . '</span> · ' . n_esc($p[1]) . '</p>'
-       . '</div>';
+  echo '<form method="get" action="navrhy.php" style="margin:14px 0;display:flex;gap:8px;flex-wrap:wrap;align-items:center">'
+     . '<input type="text" name="q" value="' . n_esc($q) . '" placeholder="Hledat v návrzích…" style="flex:1;min-width:170px;padding:7px 9px;background:#132433;border:1px solid #24384e;color:#e8e4d8;border-radius:6px">'
+     . '<select name="stav" style="padding:7px;background:#132433;border:1px solid #24384e;color:#e8e4d8;border-radius:6px">'
+     . '<option value="vse"' . ($stavF == 'vse' ? ' selected' : '') . '>Všechny stavy</option>'
+     . '<option value="ceka"' . ($stavF == 'ceka' ? ' selected' : '') . '>Čeká na schválení</option>'
+     . '<option value="zarazeno"' . ($stavF == 'zarazeno' ? ' selected' : '') . '>Zařazeno / zpracováno</option>'
+     . '</select>'
+     . '<button type="submit" style="padding:7px 14px;background:#d9a441;color:#0b1622;border:0;border-radius:6px;font-weight:600;cursor:pointer">Hledat</button>'
+     . ($q != '' || $stavF != 'vse' ? '<a class="back fine" href="navrhy.php">✕ Zrušit filtry</a>' : '')
+     . '</form>';
+
+  if (!count($pageRows)) {
+    echo '<p>Žádné návrhy neodpovídají filtru.</p>';
+  } else {
+    foreach ($pageRows as $p) {
+      $stav = $p[10];
+      $stavCls = ($stav != 'nové' && $stav != 'nove' && $stav != '') ? 'b-done' : 'b-wait';
+      $reg = $p[6];
+      $kat = $p[7];
+      echo '<div class="obj">'
+         . '<h3>#' . n_esc($p[0]) . ' · ' . n_esc($p[3]) . '</h3>'
+         . '<p class="fine" style="margin:0">' . n_esc($p[4]) . '</p>'
+         . '<p class="desc">' . nl2br(n_esc($p[5])) . '</p>'
+         . '<p class="mline">Oblast: ' . n_esc($reg) . ' · Kategorie: ' . n_esc($kat)
+         . ($p[8] !== '' ? ' · Rozměry: ' . n_esc($p[8]) : '')
+         . '</p>';
+      if ($p[9] !== '') echo '<p class="mline">Odkazy: ' . n_esc($p[9]) . '</p>';
+      echo '<p class="mline">Stav: <span class="' . $stavCls . '">' . n_esc($stav) . '</span> · ' . n_esc($p[1]) . '</p>'
+         . '</div>';
+    }
+
+    if ($pages > 1) {
+      echo '<p class="fine" style="margin-top:14px">';
+      if ($page > 1) { echo '<a class="back" href="navrhy.php?p=' . ($page - 1) . '&' . $qs . '">← Předchozí</a> · '; }
+      echo 'Strana ' . $page . ' z ' . $pages;
+      if ($page < $pages) { echo ' · <a class="back" href="navrhy.php?p=' . ($page + 1) . '&' . $qs . '">Další →</a>'; }
+      echo '</p>';
+    }
   }
-  echo '<p class="fine">Celkem ' . count($rows) . ' návrhů.</p>';
+  echo '<p class="fine">Zobrazeno ' . count($pageRows) . ' z ' . $total . ' návrhů' . ($total != count($rows) ? ' (filtrováno z ' . count($rows) . ')' : '') . '.</p>';
 }
 ?>
 </div>
