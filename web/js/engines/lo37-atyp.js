@@ -1068,84 +1068,83 @@ export function computeLO37AtypSpec(userOpts = {}) {
   }
 
   if (atypType === 'Brno-1-31') {
-    // --- Branch 8: Brno/1/31 (1936 ZVV Brno · jednostřílnový atyp, Podyjí/Vranov, docs/zdroje/brno-1-31/README.md) ---
-    const tFront = 0.70, tSide = 0.60, tRear = 0.50;
-    const halfW = 1.60, wBody = 3.20;
+    // --- Branch 8: Brno/1/31 (1936 ZVV Brno · jednostřílnový atyp svislou šachtou, Podyjí/Vranov) ---
+    const tFront = 0.65, tSide = 0.55, tRear = 0.45;
+    const halfW = 1.55, wBody = 3.10;
     const halfWIn = halfW - tSide; // 1.00 m -> wInt = 2.00 m
     const yFrontOut = 0.00, yFrontIn = -tFront;
-    const ySideBend = -0.95;
-    const yRearIn = -2.40;
-    const yRearBodyOut = yRearIn - tRear; // -2.90
-    const yRearExtOut = yRearBodyOut - 0.95; // -3.85
+    const ySideBend = -0.75;
+    const yRearIn = -2.20;
+    const yRearBodyOut = yRearIn - tRear; // -2.65 m
+    // Enclosed 4-sided vertical entrance shaft on rear-right (+X) side
+    const shaft = { x0: -0.05, x1: +1.35, y0: -4.05, y1: yRearBodyOut, wallT: 0.35, hTop: 2.45 };
+    const yRearExtOut = shaft.y0; // -4.05 m
     const dBody = -yRearBodyOut;
     const dTotal = -yRearExtOut;
-    const dInt = yFrontIn - yRearIn; // 1.70 m
-    const hFloor = 0.45, hInt = 2.00, hRoof = 0.60, rRoof = 0.34;
-    const hKorpus = hFloor + hInt; // 2.45 m
-    const hTotal = hKorpus + hRoof; // 3.05 m
+    const dInt = yFrontIn - yRearIn; // 1.55 m
+    const hFloor = 0.45, hInt = 1.80, hKorpus = hFloor + hInt; // 2.25 m
+    const hTotalFront = 2.95, hTotalRear = 2.45, rRoof = 0.15;
+    const hTotal = hTotalFront;
 
     const rawBodyOuter = ensureCCW([
       [-halfW, yRearBodyOut],
       [+halfW, yRearBodyOut],
       [+halfW, ySideBend],
-      [+0.95, yFrontOut],
-      [-0.95, yFrontOut],
+      [+0.85, yFrontOut],
+      [-0.85, yFrontOut],
       [-halfW, ySideBend],
     ]);
-    const bodyCornerRadii = [0.22, 0.22, 0.20, 0.20, 0.20, 0.20];
-    const bodyOuterRing = roundPolygonCorners(rawBodyOuter, bodyCornerRadii, 3);
-    const roomPolyCCW = insetPolygonCCW(rawBodyOuter, 0.60);
+    // Sharp corners (minimal 0.04 m rounding)
+    const bodyCornerRadii = [0.04, 0.04, 0.04, 0.04, 0.04, 0.04];
+    const bodyOuterRing = roundPolygonCorners(rawBodyOuter, bodyCornerRadii, 2);
+    const roomPolyCCW = ensureCCW([
+      [-halfWIn, yRearIn],
+      [+halfWIn, yRearIn],
+      [+halfWIn, -0.85],
+      [+0.68, yFrontIn],
+      [-0.68, yFrontIn],
+      [-halfWIn, -0.85],
+    ]);
 
     const embrasures = [
       {
         outXY: [0, yFrontOut],
-        inXY: [0, -0.60],
+        inXY: [0, yFrontIn],
         fireDir: [0, 1],
-        z: hFloor + 1.32,
-        wallT: 0.60,
-        concreteOuterW: 0.90,
-        concreteOuterH: 0.62,
+        z: hFloor + 1.24,
+        wallT: tFront,
+        concreteOnly: true,
+        concreteOuterW: 1.04,
+        concreteOuterH: 0.56,
         innerW: 0.62,
-        innerH: 0.44,
+        innerH: 0.34,
         steps: [
-          { d: 0.00, w: 0.82, h: 0.54 },
-          { d: 0.18, w: 0.60, h: 0.40 },
-          { d: 0.36, w: 0.40, h: 0.28 },
-          { d: 0.52, w: 0.24, h: 0.18 },
+          { d: 0.00, w: 1.04, h: 0.56 },
+          { d: 0.25, w: 0.72, h: 0.38 },
+          { d: 0.55, w: 0.62, h: 0.34 },
         ],
       },
     ];
 
-    const doorOuterW = 0.65, doorOuterH = 1.65, doorOuterSillZ = hFloor + 0.12;
-    const entrShieldCCW = ensureCCW([
-      [-0.82, yRearExtOut],
-      [+0.82, yRearExtOut],
-      [+0.82, yRearExtOut + 0.32],
-      [-0.46, yRearExtOut + 0.32],
-      [-0.46, yRearBodyOut + 0.02],
-      [-0.82, yRearBodyOut + 0.02],
-    ]);
-
-    const periscopes = [
-      { x: 0.0, y: -1.65, r: Math.max(0.075, 0.65 / mmPerM) },
-    ];
+    const doorOuterW = 0.66, doorOuterH = 1.65, doorOuterSillZ = hFloor + 0.02;
+    const periscopes = [];
     const pins = {
       r: Math.min(0.11, Math.max(0.08, 0.9 / mmPerM)),
       h: Math.min(0.22, Math.max(0.14, 2.0 / mmPerM)),
       clearR: 0.20 / mmPerM,
       clearH: 0.30 / mmPerM,
       list: [
-        { x: -1.20, y: -2.60 },
-        { x: +1.20, y: -2.60 },
-        { x: -0.60, y: -0.35 },
-        { x: +0.60, y: -0.35 },
+        { x: -1.20, y: -2.42 },
+        { x: +1.20, y: -2.42 },
+        { x: -0.60, y: -0.32 },
+        { x: +0.60, y: -0.32 },
       ],
     };
     const crew = {
       count: 2,
       positions: [
-        { role: 'střelec (čelo)', pose: 'gunner', x: 0.0, y: -1.28, facing: Math.PI / 2 },
-        { role: 'nabíječ / pozorovatel', pose: 'loader', x: +0.58, y: -1.75, facing: Math.PI / 2 + 0.4 },
+        { role: 'střelec (čelo)', pose: 'gunner', x: 0.0, y: -1.25, facing: Math.PI / 2 },
+        { role: 'nabíječ', pose: 'loader', x: -0.58, y: -1.65, facing: Math.PI / 2 - 0.3 },
       ],
     };
 
@@ -1153,24 +1152,27 @@ export function computeLO37AtypSpec(userOpts = {}) {
       id: 'brno-1-31',
       engine: 'lo37-atyp',
       atypType,
-      name: 'LO 1936 — Brno/1/31 (jednostřílnový atyp ZVV Brno)',
+      name: 'LO 1936 — Brno/1/31 (jednostřílnový atyp se šachtou)',
       scaleDenom, mmPerM,
       opts: { mode, scaleDenom, provedeni: 'N', atypType, details, equipment, lego: !!userOpts.lego },
       dimsM: {
         wEars: wBody, wBody, wInt: 2 * halfWIn, dTotal, dBody, dInt,
-        tFront, tSide, tRear, hFloor, hInt, hRoof, hKorpus, hTotal, rRoof,
+        tFront, tSide, tRear, hFloor, hInt, hRoof: hTotalFront - hKorpus, hKorpus, hTotal,
+        hTotalFront, hTotalRear, rRoof,
         doorOuterW, doorOuterH, doorOuterSillZ,
       },
       dimsMm: {
         wEars: +(wBody * mmPerM).toFixed(1), wBody: +(wBody * mmPerM).toFixed(1), wInt: +(2 * halfWIn * mmPerM).toFixed(1),
         dTotal: +(dTotal * mmPerM).toFixed(1), dInt: +(dInt * mmPerM).toFixed(1),
         tFront: +(tFront * mmPerM).toFixed(1), tSide: +(tSide * mmPerM).toFixed(1), tRear: +(tRear * mmPerM).toFixed(1),
-        hFloor: +(hFloor * mmPerM).toFixed(1), hInt: +(hInt * mmPerM).toFixed(1), hRoof: +(hRoof * mmPerM).toFixed(1),
+        hFloor: +(hFloor * mmPerM).toFixed(1), hInt: +(hInt * mmPerM).toFixed(1), hRoof: +((hTotalFront - hKorpus) * mmPerM).toFixed(1),
         hKorpus: +(hKorpus * mmPerM).toFixed(1), hTotal: +(hTotal * mmPerM).toFixed(1),
         doorOuterW: +(doorOuterW * mmPerM).toFixed(1), doorOuterH: +(doorOuterH * mmPerM).toFixed(1),
       },
-      coords: { halfW, yFrontOut, yFrontIn, yRearIn, yRearBodyOut, yRearExtOut },
-      rawBodyOuter, bodyCornerRadii, bodyOuterRing, roomPolyCCW, entrShieldCCW,
+      coords: { halfW, halfWIn, yFrontOut, yFrontIn, yRearIn, yRearBodyOut, yRearExtOut },
+      shaft,
+      gutter: { x0: -0.95, x1: +0.95, y0: -2.18, y1: -1.96, depth: 0.08 },
+      rawBodyOuter, bodyCornerRadii, bodyOuterRing, roomPolyCCW,
       embrasures, periscopes, pins, crew, warnings: [], doorsRecommended: false, frontHeroCamera: true,
       variant: { id: 'Brno-1-31', angleDeg: 180 },
     };
@@ -1692,6 +1694,9 @@ function buildLI27TwoStoryModel(spec) {
     concreteMb.addExtrudedPoly(outerPlinth, [innerPlinth], 0.002, 0.36);
   };
 
+  const roofLegoPts = spec.opts.lego ? computeRoofLegoStuds(spec.rawBodyOuter, spec.bodyCornerRadii, rRoof, 0.14, 2, mmPerM, []) : [];
+  const roofLegoOpts = spec.opts.lego ? { lego: true, mmPerM, studPts: roofLegoPts } : null;
+
   if (spec.opts.mode === 'exterior') {
     const concrete = new MeshBuilder(1e-5);
     const metal = new MeshBuilder(1e-5);
@@ -2168,6 +2173,9 @@ function buildA160XModel(spec) {
     }
   };
 
+  const roofLegoPts = spec.opts.lego ? computeRoofLegoStuds(spec.rawBodyOuter, spec.bodyCornerRadii, rRoof, 0.14, 2, mmPerM, []) : [];
+  const roofLegoOpts = spec.opts.lego ? { lego: true, mmPerM, studPts: roofLegoPts } : null;
+
   if (spec.opts.mode === 'exterior') {
     const concrete = new MeshBuilder(1e-5);
     const metal = new MeshBuilder(1e-5);
@@ -2525,6 +2533,9 @@ function buildCompactAtypModel(spec) {
     // Horní betonový překlad kryjící zalomenou vstupní chodbičku
     concreteMb.addBox(-0.82, yRearExtOut + 0.02, hKorpus - 0.28, +0.82, yRearBodyOut - 0.008, hKorpus - 0.06);
   };
+
+  const roofLegoPts = spec.opts.lego ? computeRoofLegoStuds(spec.rawBodyOuter, spec.bodyCornerRadii, rRoof, 0.14, 2, mmPerM, []) : [];
+  const roofLegoOpts = spec.opts.lego ? { lego: true, mmPerM, studPts: roofLegoPts } : null;
 
   if (spec.opts.mode === 'exterior') {
     const concrete = new MeshBuilder(1e-5);
@@ -3156,6 +3167,264 @@ function buildC180Model(spec) {
   return { spec, parts };
 }
 
+function buildBrno131Model(spec) {
+  const { mmPerM, embrasures, pins, crew, shaft, gutter } = spec;
+  const { hFloor, hKorpus, hTotalFront, hTotalRear, rRoof, doorOuterW, doorOuterH, doorOuterSillZ } = spec.dimsM;
+  const { yFrontOut, yRearBodyOut } = spec.coords;
+  const { details } = spec.opts;
+  const equipment = spec.opts.lego ? {} : spec.opts.equipment;
+  const outer = ensureCCW(spec.bodyOuterRing);
+  const parts = {};
+
+  // Slope function: front (y = 0) -> hTotalFront (2.95 m), rear body (y = yRearBodyOut) -> hTotalRear (2.45 m)
+  const roofZAtY = (y) => {
+    const t = Math.max(0, Math.min(1, (yFrontOut - y) / Math.max(0.1, yFrontOut - yRearBodyOut)));
+    return hTotalFront + (hTotalRear - hTotalFront) * t;
+  };
+  const slopeRoofVerts = (mb, zMinRef) => {
+    for (let i = 0; i < mb.verts.length; i++) {
+      const [x, y, z] = mb.verts[i];
+      if (z > zMinRef + 0.02) {
+        const dz = roofZAtY(y) - hTotalFront;
+        const frac = Math.min(1, (z - zMinRef) / Math.max(0.1, hTotalFront - zMinRef));
+        mb.verts[i][2] = z + dz * frac;
+      }
+    }
+  };
+
+  // Enclosed 4-sided vertical entrance shaft (open on top at shaft.hTop) + rear wall ladder rungs (kramle)
+  const addEntranceShaft = (concreteMb, metalMb, zBot) => {
+    const { x0, x1, y0, y1, wallT, hTop } = shaft;
+    const shOuter = ensureCCW([[x0, y0], [x1, y0], [x1, y1], [x0, y1]]);
+    // Inner shaft cavity + passage opening through y1 (into combat room doorway)
+    const shInner = ensureCW([
+      [x0 + wallT, y0 + wallT],
+      [x1 - wallT, y0 + wallT],
+      [x1 - wallT, y1 + 0.01],
+      [x0 + wallT, y1 + 0.01],
+    ]);
+    // Shaft floor slab (zBot .. hFloor)
+    concreteMb.addHorizontalCap(shOuter, [], zBot, false);
+    concreteMb.addHorizontalCap(shOuter, [], hFloor, true);
+    for (let i = 0; i < 4; i++) concreteMb.addVerticalWall(shOuter[i], shOuter[(i + 1) % 4], zBot, hFloor);
+    // 3 enclosing walls (left, rear, right) from hFloor to hTop (open at front y1 above doorway!)
+    const wt = wallT;
+    concreteMb.addBox(x0 + 0.004, y0 + 0.004, hFloor - 0.005, x0 + wt, y1 - 0.004, hTop); // left wall
+    concreteMb.addBox(x1 - wt, y0 + 0.004, hFloor - 0.005, x1 - 0.004, y1 - 0.004, hTop); // right wall
+    concreteMb.addBox(x0 + wt - 0.004, y0 + 0.004, hFloor - 0.005, x1 - wt + 0.004, y0 + wt, hTop); // rear wall
+    // Overhead lintel above doorway into combat room (hFloor + doorOuterH .. hTop)
+    concreteMb.addBox(x0 + wt - 0.004, y1 - 0.45, hFloor + doorOuterH, x1 - wt + 0.004, y1 - 0.004, hTop);
+
+    // Rear wall steel ladder rungs (kramle)
+    if (metalMb) {
+      const cx = (x0 + x1) / 2;
+      const yWall = y0 + wt;
+      for (const rz of [0.72, 1.06, 1.40, 1.74, 2.08]) {
+        if (rz < hTop - 0.15) {
+          metalMb.addBox(cx - 0.18, yWall - 0.01, rz, cx + 0.18, yWall + 0.12, rz + 0.035);
+        }
+      }
+    }
+  };
+
+  // Recessed floor gutter (žlábek) behind the doorway across the room width
+  const addFloorWithGutter = (concreteMb) => {
+    const { x0, x1, y0, y1, depth } = gutter;
+    const roomCCW = ensureCCW(spec.roomPolyCCW);
+    const gutterHoleCW = ensureCW([[x0, y0], [x1, y0], [x1, y1], [x0, y1]]);
+    if (spec.opts.lego) {
+      addLegoFloorTop(concreteMb, roomCCW, [], hFloor, true, mmPerM);
+      return;
+    }
+    concreteMb.addHorizontalCap(roomCCW, [gutterHoleCW], hFloor, true);
+    concreteMb.addHorizontalCap(ensureCCW([[x0, y0], [x1, y0], [x1, y1], [x0, y1]]), [], hFloor - depth, true);
+    for (let i = 0; i < 4; i++) {
+      concreteMb.addVerticalWall(gutterHoleCW[i], gutterHoleCW[(i + 1) % 4], hFloor - depth, hFloor);
+    }
+  };
+
+  // Left-hinged door between shaft and combat room, swung 50° INTO the combat room
+  const addShaftDoor = (metalMb) => {
+    if (!metalMb) return;
+    const hingeX = shaft.x0 + shaft.wallT + 0.02;
+    const hingeY = spec.coords.yRearIn + 0.02;
+    const ang = (52 * Math.PI) / 180; // swings +X, +Y into combat room!
+    const len = Math.min(0.66, doorOuterW - 0.04);
+    const midX = hingeX + Math.cos(ang) * (len / 2);
+    const midY = hingeY + Math.sin(ang) * (len / 2);
+    metalMb.addRotatedBox(midX, midY, len, 0.045, ang, hFloor + 0.02, hFloor + doorOuterH - 0.02);
+    metalMb.addCylinder(hingeX, hingeY, 0.03, hFloor + 0.02, hFloor + doorOuterH - 0.02, 8);
+  };
+
+  // Simple concrete-only embrasure (no steel stepped insert!)
+  const addSimpleConcreteEmbrasure = (concreteMb, em, closedBack) => {
+    const segOut = findSegmentContaining(outer, em.outXY[0], em.outXY[1], 0.12);
+    if (!segOut) return null;
+    const duOut = (em.concreteOuterW / 2) / segOut.len;
+    const opOut = { u0: segOut.u - duOut, u1: segOut.u + duOut, z0: em.z - em.concreteOuterH / 2, z1: em.z + em.concreteOuterH / 2 };
+    const rOut = openingRingOnSegment(segOut.a, segOut.b, opOut.u0, opOut.u1, opOut.z0, opOut.z1);
+    const dx = segOut.b[0] - segOut.a[0], dy = segOut.b[1] - segOut.a[1];
+    const dirU = [dx / segOut.len, dy / segOut.len], normalIn = [-dy / segOut.len, dx / segOut.len];
+    const cXY = [segOut.a[0] + segOut.u * dx, segOut.a[1] + segOut.u * dy];
+    const rMid = centeredRectRing(cXY, dirU, normalIn, 0.24, 0.72, em.z, 0.38);
+    if (closedBack) {
+      const rBack = centeredRectRing(cXY, dirU, normalIn, em.wallT * 0.85, em.innerW, em.z, em.innerH);
+      concreteMb.addSteppedTunnel([rOut, rMid, rBack], true);
+      return { segOut, opOut, segIn: null, opIn: null };
+    }
+    const holeRoom = ensureCW(spec.roomPolyCCW);
+    const segIn = findSegmentContaining(holeRoom, em.inXY[0], em.inXY[1], 0.12);
+    if (!segIn) return null;
+    const duIn = (em.innerW / 2) / segIn.len;
+    const opIn = { u0: segIn.u - duIn, u1: segIn.u + duIn, z0: em.z - em.innerH / 2, z1: em.z + em.innerH / 2 };
+    const rInRaw = openingRingOnSegment(segIn.a, segIn.b, opIn.u0, opIn.u1, opIn.z0, opIn.z1);
+    const rIn = [rInRaw[1], rInRaw[0], rInRaw[3], rInRaw[2]];
+    concreteMb.addSteppedTunnel([rOut, rMid, rIn], false);
+    return { segOut, opOut, segIn, opIn };
+  };
+
+  const roofLegoPts = spec.opts.lego ? computeRoofLegoStuds(spec.rawBodyOuter, spec.bodyCornerRadii, rRoof, 0.14, 2, mmPerM, []) : [];
+  const roofLegoOpts = spec.opts.lego ? { lego: true, mmPerM, studPts: roofLegoPts } : null;
+
+  if (spec.opts.mode === 'exterior') {
+    const concrete = new MeshBuilder(1e-5);
+    const metal = new MeshBuilder(1e-5);
+    const zFillet = hTotalFront - rRoof;
+
+    addGenericBottomStamp(concrete, outer, 'Brno/1/31', mmPerM, {
+      centerX: 0, centerY: -1.45, maxWidthM: 2.20, maxHeightM: 0.90, zBase: 0,
+    });
+    const emInfo = addSimpleConcreteEmbrasure(concrete, embrasures[0], true);
+    for (let i = 0; i < outer.length; i++) {
+      const ops = (emInfo && emInfo.segOut.idx === i) ? [emInfo.opOut] : [];
+      addWallWithMultiOpenings(concrete, outer[i], outer[(i + 1) % outer.length], 0, zFillet, ops);
+    }
+    addRoundedRoofLoft(concrete, spec.rawBodyOuter, spec.bodyCornerRadii, zFillet, hTotalFront, rRoof, 4, 2, roofLegoOpts);
+    slopeRoofVerts(concrete, hKorpus);
+    addEntranceShaft(concrete, metal, 0);
+
+    const printable = mergeAll([concrete, metal]);
+    parts.exterior = {
+      label: 'Exteriér (1 díl)',
+      mesh: printable, qa: printable.verifyManifold(),
+      submeshes: [
+        { key: 'concrete', color: MATERIAL_COLORS.concrete, positionsMm: concrete.toPositionArray(mmPerM) },
+        { key: 'metal',    color: MATERIAL_COLORS.metal,    positionsMm: metal.toPositionArray(mmPerM) },
+      ],
+    };
+    if (details.grassMound) {
+      const grass = new MeshBuilder(1e-5);
+      addRoofGrassCap(grass, spec.rawBodyOuter, spec.bodyCornerRadii, hTotalFront, rRoof, 0.14, 0.22, 2, [], roofLegoOpts);
+      slopeRoofVerts(grass, hTotalFront - rRoof);
+      parts.grass = {
+        label: 'Terénní zához na stropnici (tráva)',
+        mesh: grass, qa: grass.verifyManifold(),
+        submeshes: [{ key: 'grass', color: MATERIAL_COLORS.grass, positionsMm: grass.toPositionArray(mmPerM) }],
+      };
+    }
+    return { spec, parts };
+  }
+
+  // INTERIOR MODE (korpus + removable sloped strecha)
+  const korpC = new MeshBuilder(1e-5);
+  const korpM = new MeshBuilder(1e-5);
+  const holeRoom = ensureCW(spec.roomPolyCCW);
+
+  addGenericBottomStamp(korpC, outer, 'Brno/1/31', mmPerM, {
+    centerX: 0, centerY: -1.45, maxWidthM: 2.20, maxHeightM: 0.90, zBase: 0,
+  });
+  addFloorWithGutter(korpC);
+
+  const emInfo = addSimpleConcreteEmbrasure(korpC, embrasures[0], false);
+  // Doorway opening between combat room (yRearIn) and vertical entrance shaft (yRearBodyOut)
+  const doorMidX = 0.63;
+  const segDoorOut = findSegmentContaining(outer, doorMidX, yRearBodyOut, 0.12);
+  const segDoorIn = findSegmentContaining(holeRoom, doorMidX, spec.coords.yRearIn, 0.12);
+  let opDoorOut = null, opDoorIn = null;
+  if (segDoorOut && segDoorIn) {
+    const duOut = (doorOuterW / 2) / segDoorOut.len;
+    const duIn = (doorOuterW / 2) / segDoorIn.len;
+    opDoorOut = { u0: segDoorOut.u - duOut, u1: segDoorOut.u + duOut, z0: doorOuterSillZ, z1: hFloor + doorOuterH };
+    opDoorIn = { u0: segDoorIn.u - duIn, u1: segDoorIn.u + duIn, z0: doorOuterSillZ, z1: hFloor + doorOuterH };
+    const rOut = openingRingOnSegment(segDoorOut.a, segDoorOut.b, opDoorOut.u0, opDoorOut.u1, opDoorOut.z0, opDoorOut.z1);
+    const rInRaw = openingRingOnSegment(segDoorIn.a, segDoorIn.b, opDoorIn.u0, opDoorIn.u1, opDoorIn.z0, opDoorIn.z1);
+    const rIn = [rInRaw[1], rInRaw[0], rInRaw[3], rInRaw[2]];
+    korpC.addSteppedTunnel([rOut, rIn], false);
+  }
+  for (let i = 0; i < outer.length; i++) {
+    const ops = [];
+    if (emInfo && emInfo.segOut.idx === i) ops.push(emInfo.opOut);
+    if (segDoorOut && segDoorOut.idx === i && opDoorOut) ops.push(opDoorOut);
+    addWallWithMultiOpenings(korpC, outer[i], outer[(i + 1) % outer.length], 0, hKorpus, ops);
+  }
+  for (let i = 0; i < holeRoom.length; i++) {
+    const ops = [];
+    if (emInfo && emInfo.segIn && emInfo.segIn.idx === i) ops.push(emInfo.opIn);
+    if (segDoorIn && segDoorIn.idx === i && opDoorIn) ops.push(opDoorIn);
+    addWallWithMultiOpenings(korpC, holeRoom[i], holeRoom[(i + 1) % holeRoom.length], hFloor, hKorpus, ops);
+  }
+
+  const korpusRimLegoPts = addKorpusTopRimWithJoints(korpC, outer, [holeRoom], hKorpus, spec.dimsM.hRoof, spec);
+  addEntranceShaft(korpC, korpM, 0);
+  addShaftDoor(korpM);
+
+  const eqMetal = new MeshBuilder(1e-5), eqWood = new MeshBuilder(1e-5), eqCrew = new MeshBuilder(1e-5);
+  if (equipment.tables) {
+    const em = embrasures[0];
+    addGunTableAndMG(eqMetal, eqWood, em.inXY, em.fireDir, hFloor, em.z, mmPerM);
+  }
+  if (equipment.crew) {
+    for (const cp of crew.positions) addSoldier1938(eqCrew, cp.x, cp.y, cp.facing, hFloor, cp.pose);
+  }
+
+  const korpusBare = mergeAll([korpC, korpM]);
+  const korpusFull = mergeAll([korpC, korpM, eqMetal, eqWood, eqCrew]);
+  parts.korpus = {
+    label: '1. Spodní část (stěny, šachta s žebříkem, žlábek, dveře)',
+    mesh: korpusBare, combinedMesh: korpusFull,
+    qa: korpusBare.verifyManifold(), combinedQa: korpusFull.verifyManifold(),
+    submeshes: [
+      { key: 'concrete', color: MATERIAL_COLORS.concrete, positionsMm: korpC.toPositionArray(mmPerM) },
+      ...(korpM.faces.length ? [{ key: 'metal', color: MATERIAL_COLORS.metal, positionsMm: korpM.toPositionArray(mmPerM) }] : []),
+    ],
+  };
+
+  const eqSubs = [];
+  if (eqWood.faces.length)  eqSubs.push({ key: 'woodFurniture', color: MATERIAL_COLORS.woodFurniture, positionsMm: eqWood.toPositionArray(mmPerM) });
+  if (eqMetal.faces.length) eqSubs.push({ key: 'metal', color: MATERIAL_COLORS.metal, positionsMm: eqMetal.toPositionArray(mmPerM) });
+  if (eqCrew.faces.length)  eqSubs.push({ key: 'crew', color: MATERIAL_COLORS.crew, positionsMm: eqCrew.toPositionArray(mmPerM) });
+  if (eqSubs.length) {
+    const eqOnly = mergeAll([eqMetal, eqWood, eqCrew]);
+    parts.equipment = { label: 'Vybavení & osádka', mesh: eqOnly, qa: eqOnly.verifyManifold(), submeshes: eqSubs };
+  }
+
+  // Removable sloped roof (hKorpus -> hTotalFront..hTotalRear)
+  const roofC = new MeshBuilder(1e-5);
+  const zFillet = hTotalFront - rRoof;
+  for (let i = 0; i < outer.length; i++) roofC.addVerticalWall(outer[i], outer[(i + 1) % outer.length], hKorpus, zFillet);
+  addRoundedRoofLoft(roofC, spec.rawBodyOuter, spec.bodyCornerRadii, zFillet, hTotalFront, rRoof, 4, 2, roofLegoOpts);
+  slopeRoofVerts(roofC, hKorpus);
+  addRoofBottomWithJoints(roofC, outer, hKorpus, spec.dimsM.hRoof, spec, korpusRimLegoPts, pins);
+
+  const roofSubs = [{ key: 'concreteRoof', color: MATERIAL_COLORS.concreteRoof, positionsMm: roofC.toPositionArray(mmPerM) }];
+  if (details.grassMound) {
+    const roofGrass = new MeshBuilder(1e-5);
+    addRoofGrassCap(roofGrass, spec.rawBodyOuter, spec.bodyCornerRadii, hTotalFront, rRoof, 0.14, 0.22, 2, [], roofLegoOpts);
+    slopeRoofVerts(roofGrass, hTotalFront - rRoof);
+    roofSubs.push({ key: 'grass', color: MATERIAL_COLORS.grass, positionsMm: roofGrass.toPositionArray(mmPerM) });
+    parts.grass = {
+      label: 'Terénní zához na stropnici (tráva)',
+      mesh: roofGrass, qa: roofGrass.verifyManifold(), attachedToRoof: true,
+      submeshes: [{ key: 'grass', color: MATERIAL_COLORS.grass, positionsMm: roofGrass.toPositionArray(mmPerM) }],
+    };
+  }
+  parts.strecha = {
+    label: '2. Šikmá stropnice (oddělávací)',
+    mesh: roofC, qa: roofC.verifyManifold(), submeshes: roofSubs,
+  };
+  return { spec, parts };
+}
+
 export function buildLO37AtypModel(spec) {
   const { atypType, mmPerM } = spec;
 
@@ -3217,6 +3486,9 @@ export function buildLO37AtypModel(spec) {
 
   if (atypType === 'C-180') {
     return buildC180Model(spec);
+  }
+  if (atypType === 'Brno-1-31') {
+    return buildBrno131Model(spec);
   }
 
   return buildCompactAtypModel(spec);
@@ -3616,6 +3888,77 @@ export function renderLO37AtypPlanSVG(spec) {
     el.push(`<text x="18" y="${H - 14}" fill="#8f9aa8" font-size="9.5" font-family="Inter, sans-serif">5/1201 Oslnovice · Brno/5/1214 Bítov (Vranov) · Stěny ${fmtM(tFront)} m · Bez dalších otvorů a bez periskopů [V. Pažourek 2007]</text>`);
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Půdorys ${spec.name}">${svgDefs('plan')}${el.join('\n')}</svg>`;
   }
+  if (spec.atypType === 'Brno-1-31') {
+    const W = 760, H = 490, s = 72, cx = W / 2 - 20, cyFront = 115;
+    const map = (x, y) => [cx + x * s, cyFront - y * s];
+    const { wBody, wInt, dTotal, dBody, tFront, tSide, tRear } = spec.dimsM;
+    const { yFrontOut, yRearBodyOut, yRearExtOut } = spec.coords;
+    const sh = spec.shaft;
+    const gt = spec.gutter;
+    const el = [];
+    el.push(`<rect width="${W}" height="${H}" fill="#12161c"/>`, `<rect width="${W}" height="${H}" fill="url(#grid-plan)"/>`);
+    el.push(`<text x="18" y="24" fill="#e8e6e3" font-size="13" font-weight="600" font-family="Inter, sans-serif">PŮDORYS — ${spec.name}</text>`);
+    el.push(`<text x="18" y="40" fill="#8f9aa8" font-size="10" font-family="JetBrains Mono, monospace">Měřítko 1:${spec.scaleDenom} · 1 m = ${spec.mmPerM.toFixed(2)} mm · jednoduchá betonová střílna · svislá vstupní šachta s žebříkem</text>`);
+    el.push(`<text x="${cx}" y="62" text-anchor="middle" fill="#d97762" font-size="10.5" font-weight="600">▲ SMĚR PALBY (PŘÍMÝ) ▲</text>`);
+
+    // Body + interior
+    el.push(`<path d="${ptsToPath(spec.bodyOuterRing, map)} ${ptsToPath(spec.roomPolyCCW, map)}" fill="url(#hatch-plan)" fill-rule="evenodd" stroke="#d9a441" stroke-width="1.8"/>`);
+    el.push(`<path d="${ptsToPath(spec.roomPolyCCW, map)}" fill="#171c24" fill-opacity="0.78" stroke="#8a95a5" stroke-width="1.1"/>`);
+
+    // Enclosed vertical entrance shaft (4-sided walls, open interior)
+    const shOut = [[sh.x0, sh.y0], [sh.x1, sh.y0], [sh.x1, sh.y1], [sh.x0, sh.y1]];
+    const shIn = [[sh.x0 + sh.wallT, sh.y0 + sh.wallT], [sh.x1 - sh.wallT, sh.y0 + sh.wallT], [sh.x1 - sh.wallT, sh.y1 - sh.wallT], [sh.x0 + sh.wallT, sh.y1 - sh.wallT]];
+    el.push(`<path d="${ptsToPath(shOut, map)} ${ptsToPath(shIn, map)}" fill="url(#hatch-plan)" fill-rule="evenodd" stroke="#d9a441" stroke-width="1.6"/>`);
+    el.push(`<path d="${ptsToPath(shIn, map)}" fill="#141820" fill-opacity="0.85" stroke="#8a95a5" stroke-width="1.0"/>`);
+    // Ladder rungs on rear wall of shaft
+    const [ladL, ladY] = map(sh.x0 + sh.wallT + 0.14, sh.y0 + sh.wallT + 0.08);
+    const [ladR] = map(sh.x1 - sh.wallT - 0.14, sh.y0 + sh.wallT + 0.08);
+    el.push(`<line x1="${ladL.toFixed(1)}" y1="${ladY.toFixed(1)}" x2="${ladR.toFixed(1)}" y2="${ladY.toFixed(1)}" stroke="#c9964c" stroke-width="2.2"/>`);
+    const [shCx, shCy] = map((sh.x0 + sh.x1) / 2, (sh.y0 + sh.y1) / 2);
+    el.push(`<text x="${shCx.toFixed(1)}" y="${(shCy + 3).toFixed(1)}" text-anchor="middle" fill="#c7d0da" font-size="8.5" font-family="Inter, sans-serif">šachta</text>`);
+
+    // Doorway between shaft and combat room (hinges on left = x0+wallT, opening INTO room at 52 deg)
+    const doorX0 = 0.30, doorW = spec.dimsM.doorOuterW;
+    const [dL, dYOut] = map(doorX0, sh.y1);
+    const [dR, dYIn] = map(doorX0 + doorW, spec.coords.yRearIn);
+    el.push(`<rect x="${dL.toFixed(1)}" y="${dYIn.toFixed(1)}" width="${(dR - dL).toFixed(1)}" height="${(dYOut - dYIn).toFixed(1)}" fill="#171c24" stroke="#6b9ac4" stroke-width="0.9"/>`);
+    const [hX, hY] = map(doorX0, spec.coords.yRearIn);
+    const doorAng = 52 * Math.PI / 180;
+    const leafLen = doorW * s;
+    const leafEndX = hX + leafLen * Math.cos(doorAng);
+    const leafEndY = hY - leafLen * Math.sin(doorAng);
+    el.push(`<line x1="${hX.toFixed(1)}" y1="${hY.toFixed(1)}" x2="${leafEndX.toFixed(1)}" y2="${leafEndY.toFixed(1)}" stroke="#c9964c" stroke-width="2.0"/>`);
+    el.push(`<path d="M ${(hX + leafLen).toFixed(1)},${hY.toFixed(1)} A ${leafLen.toFixed(1)},${leafLen.toFixed(1)} 0 0,0 ${leafEndX.toFixed(1)},${leafEndY.toFixed(1)}" fill="none" stroke="#c9964c" stroke-width="0.8" stroke-dasharray="3,2"/>`);
+
+    // Recessed floor gutter (žlábek) across room behind door
+    const [gL, gTop] = map(gt.x0, gt.y1);
+    const [gR, gBot] = map(gt.x1, gt.y0);
+    el.push(`<rect x="${gL.toFixed(1)}" y="${gTop.toFixed(1)}" width="${(gR - gL).toFixed(1)}" height="${(gBot - gTop).toFixed(1)}" fill="rgba(107,154,196,0.22)" stroke="#6b9ac4" stroke-width="1.0" stroke-dasharray="3,2"/>`);
+    el.push(`<text x="${((gL + gR) / 2).toFixed(1)}" y="${((gTop + gBot) / 2 + 3).toFixed(1)}" text-anchor="middle" fill="#6b9ac4" font-size="8" font-family="Inter, sans-serif">žlábek</text>`);
+
+    // Simple concrete embrasure
+    for (const em of spec.embrasures) {
+      const [ox, oy] = map(em.outXY[0], em.outXY[1]);
+      const [ix, iy] = map(em.inXY[0], em.inXY[1]);
+      el.push(`<line x1="${ix.toFixed(1)}" y1="${iy.toFixed(1)}" x2="${ox.toFixed(1)}" y2="${oy.toFixed(1)}" stroke="#d9a441" stroke-width="6"/>`);
+      const ang = Math.atan2(em.fireDir[1], em.fireDir[0]);
+      const coneL = 1.1 * s;
+      const a1 = ang - Math.PI / 6, a2 = ang + Math.PI / 6;
+      const x1 = ox + coneL * Math.cos(a1), y1 = oy - coneL * Math.sin(a1);
+      const x2 = ox + coneL * Math.cos(a2), y2 = oy - coneL * Math.sin(a2);
+      el.push(`<path d="M ${ox.toFixed(1)},${oy.toFixed(1)} L ${x1.toFixed(1)},${y1.toFixed(1)} A ${coneL.toFixed(1)},${coneL.toFixed(1)} 0 0,0 ${x2.toFixed(1)},${y2.toFixed(1)} Z" fill="rgba(107,154,196,0.09)" stroke="#6b9ac4" stroke-width="0.9" stroke-dasharray="4,3"/>`);
+    }
+
+    const [bL, yTop] = map(-wBody / 2, yFrontOut);
+    const [bR, yBotB] = map(+wBody / 2, yRearBodyOut);
+    const [, yBotE] = map(0, yRearExtOut);
+    el.push(dimLineH(bL, bR, yBotE + 26, `šířka ${fmtDual(wBody, spec)} (interiér ${fmtM(wInt)} m)`, yBotE));
+    el.push(dimLineV(bR + 34, yTop, yBotB, `tělo ${fmtM(dBody)} m`, bR, '#8a95a5'));
+    el.push(dimLineV(bR + 68, yTop, yBotE, `celkem ${fmtDual(dTotal, spec)}`, bR, '#d9a441'));
+    el.push(`<text x="18" y="${H - 14}" fill="#8f9aa8" font-size="9.5" font-family="Inter, sans-serif">Brno/1/31 · Čelo ${fmtM(tFront)} · Bok ${fmtM(tSide)} · Týl ${fmtM(tRear)} m · Vstupní šachta s kramlemi · Dveře dovnitř</text>`);
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Půdorys ${spec.name}">${svgDefs('plan')}${el.join('\n')}</svg>`;
+  }
+
   const W = 760, H = 470, s = 68, cx = W / 2 - 15, cyFront = 110;
   const map = (x, y) => [cx + x * s, cyFront - y * s];
   const { wBody, wInt, dTotal, dBody, tFront, tSide, tRear } = spec.dimsM;
@@ -3821,6 +4164,27 @@ export function renderLO37AtypSection1SVG(spec) {
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Řez I-I' ${spec.name}">${svgDefs('sec1')}${el.join('\n')}</svg>`;
   }
 
+  if (spec.atypType === 'Brno-1-31') {
+    const W = 760, H = 390, s = 64, cx = W / 2 - 15, yGround = 304;
+    const map = (x, z) => [cx + x * s, yGround - z * s];
+    const { wBody, wInt, hFloor, hKorpus, hTotalFront, rRoof } = spec.dimsM;
+    const el = [];
+    el.push(`<rect width="${W}" height="${H}" fill="#12161c"/>`, `<rect width="${W}" height="${H}" fill="url(#grid-sec1)"/>`);
+    el.push(`<text x="18" y="24" fill="#e8e6e3" font-size="13" font-weight="600" font-family="Inter, sans-serif">PŘÍČNÝ ŘEZ I–I' — ${spec.name}</text>`);
+    el.push(`<line x1="20" y1="${yGround}" x2="${W - 20}" y2="${yGround}" stroke="#4e5968" stroke-width="1" stroke-dasharray="6,3"/>`);
+    const [bL, yTop] = map(-wBody / 2, hTotalFront), [bR, yBot] = map(+wBody / 2, 0), [, yFil] = map(0, hTotalFront - rRoof);
+    const rPx = rRoof * s;
+    el.push(`<path d="M ${bL.toFixed(1)},${yBot.toFixed(1)} L ${bL.toFixed(1)},${yFil.toFixed(1)} A ${rPx.toFixed(1)},${rPx.toFixed(1)} 0 0,1 ${(bL + rPx).toFixed(1)},${yTop.toFixed(1)} L ${(bR - rPx).toFixed(1)},${yTop.toFixed(1)} A ${rPx.toFixed(1)},${rPx.toFixed(1)} 0 0,1 ${bR.toFixed(1)},${yFil.toFixed(1)} L ${bR.toFixed(1)},${yBot.toFixed(1)} Z" fill="url(#hatch-sec1)" stroke="#d9a441" stroke-width="1.8"/>`);
+    const [iL, yCeil] = map(-wInt / 2, hKorpus), [iR, yFl] = map(+wInt / 2, hFloor);
+    el.push(`<rect x="${iL.toFixed(1)}" y="${yCeil.toFixed(1)}" width="${(iR - iL).toFixed(1)}" height="${(yFl - yCeil).toFixed(1)}" fill="#141920" stroke="#8a95a5" stroke-width="1.1"/>`);
+    const gt = spec.gutter;
+    const [gL, gTop] = map(gt.x0, hFloor), [gR, gBot] = map(gt.x1, hFloor - gt.depth);
+    el.push(`<rect x="${gL.toFixed(1)}" y="${gTop.toFixed(1)}" width="${(gR - gL).toFixed(1)}" height="${(gBot - gTop).toFixed(1)}" fill="#141920" stroke="#6b9ac4" stroke-width="1.0"/>`);
+    el.push(dimLineV(bR + 40, yTop, yBot, `čelo ${fmtDual(hTotalFront, spec)}`, bR, '#d9a441'));
+    el.push(dimLineH(bL, bR, yGround + 30, `šířka ${fmtDual(wBody, spec)} (r=${fmtM(rRoof)} m)`, yGround));
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Řez I-I' ${spec.name}">${svgDefs('sec1')}${el.join('\n')}</svg>`;
+  }
+
   const W = 760, H = 390, s = 62, cx = W / 2 - 15, yGround = 304;
   const map = (x, z) => [cx + x * s, yGround - z * s];
   const { wBody, wInt, hFloor, hInt, hRoof, hKorpus, hTotal, rRoof } = spec.dimsM;
@@ -3960,6 +4324,56 @@ export function renderLO37AtypSection2SVG(spec) {
     el.push(dimLineV(xRearB + 28, yTop, yGround, fmtDual(hTotal, spec), xRearB, '#d9a441'));
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Řez II-II' ${spec.name}">${svgDefs('sec2')}${el.join('\n')}</svg>`;
   }
+  if (spec.atypType === 'Brno-1-31') {
+    const W = 760, H = 390, s = 64, xFront = 220, yGround = 304;
+    const map = (yM, z) => [xFront + (-yM) * s, yGround - z * s];
+    const { dTotal, dBody, hFloor, hKorpus, hTotalFront, hTotalRear, rRoof } = spec.dimsM;
+    const { yFrontIn, yRearIn, yRearBodyOut, yRearExtOut } = spec.coords;
+    const sh = spec.shaft;
+    const gt = spec.gutter;
+    const el = [];
+    el.push(`<rect width="${W}" height="${H}" fill="#12161c"/>`, `<rect width="${W}" height="${H}" fill="url(#grid-sec2)"/>`);
+    el.push(`<text x="18" y="24" fill="#e8e6e3" font-size="13" font-weight="600" font-family="Inter, sans-serif">PODÉLNÝ ŘEZ II–II' — ${spec.name} (svislá šachta &amp; spádovaná stropnice)</text>`);
+    el.push(`<line x1="20" y1="${yGround}" x2="${W - 20}" y2="${yGround}" stroke="#4e5968" stroke-width="1" stroke-dasharray="6,3"/>`);
+
+    // Sloped body profile (front hTotalFront -> rear edge of body hTotalRear) + shaft (hTop)
+    const [bL, yTopF] = map(0, hTotalFront), [bR, yTopR] = map(yRearBodyOut, hTotalRear);
+    const [, yBot] = map(0, 0), [, yFilF] = map(0, hTotalFront - rRoof);
+    const rPx = rRoof * s;
+    const [shR, yShTop] = map(sh.y0, sh.hTop);
+    el.push(`<path d="M ${bL.toFixed(1)},${yBot.toFixed(1)} L ${bL.toFixed(1)},${yFilF.toFixed(1)} A ${rPx.toFixed(1)},${rPx.toFixed(1)} 0 0,1 ${(bL + rPx).toFixed(1)},${yTopF.toFixed(1)} L ${bR.toFixed(1)},${yTopR.toFixed(1)} L ${bR.toFixed(1)},${yShTop.toFixed(1)} L ${shR.toFixed(1)},${yShTop.toFixed(1)} L ${shR.toFixed(1)},${yBot.toFixed(1)} Z" fill="url(#hatch-sec2)" stroke="#d9a441" stroke-width="1.8"/>`);
+
+    // Combat room
+    const [iL, yCeil] = map(yFrontIn, hKorpus), [iR, yFl] = map(yRearIn, hFloor);
+    el.push(`<rect x="${iL.toFixed(1)}" y="${yCeil.toFixed(1)}" width="${(iR - iL).toFixed(1)}" height="${(yFl - yCeil).toFixed(1)}" fill="#141920" stroke="#8a95a5" stroke-width="1.1"/>`);
+
+    // Gutter
+    const [gL, gTop] = map(gt.y1, hFloor), [gR, gBot] = map(gt.y0, hFloor - gt.depth);
+    el.push(`<rect x="${gL.toFixed(1)}" y="${gTop.toFixed(1)}" width="${(gR - gL).toFixed(1)}" height="${(gBot - gTop).toFixed(1)}" fill="#141920" stroke="#6b9ac4" stroke-width="1.0"/>`);
+
+    // Shaft interior + ladder rungs
+    const [siL, ySiTop] = map(sh.y1 - sh.wallT, sh.hTop), [siR, ySiBot] = map(sh.y0 + sh.wallT, hFloor - 0.15);
+    el.push(`<rect x="${siL.toFixed(1)}" y="${ySiTop.toFixed(1)}" width="${(siR - siL).toFixed(1)}" height="${(ySiBot - ySiTop).toFixed(1)}" fill="#141920" stroke="#8a95a5" stroke-width="1.0"/>`);
+    for (let z = 0.65; z <= 2.25; z += 0.35) {
+      const [rx0, rz] = map(sh.y0 + sh.wallT, z);
+      const [rx1] = map(sh.y0 + sh.wallT + 0.14, z);
+      el.push(`<line x1="${rx0.toFixed(1)}" y1="${rz.toFixed(1)}" x2="${rx1.toFixed(1)}" y2="${rz.toFixed(1)}" stroke="#c9964c" stroke-width="2.0"/>`);
+    }
+
+    // Simple concrete embrasure opening
+    const em = spec.embrasures[0];
+    if (em) {
+      const [eL, eT] = map(0, em.z + em.concreteOuterH / 2);
+      const [eR, eB] = map(yFrontIn, em.z - em.concreteOuterH / 2);
+      el.push(`<rect x="${eL.toFixed(1)}" y="${eT.toFixed(1)}" width="${(eR - eL).toFixed(1)}" height="${(eB - eT).toFixed(1)}" fill="#141920" stroke="#d9a441" stroke-width="1.2"/>`);
+    }
+
+    el.push(dimLineV(bL - 36, yTopF, yBot, `čelo ${fmtDual(hTotalFront, spec)}`, bL, '#d9a441'));
+    el.push(dimLineV(shR + 36, yShTop, yBot, `šachta ${fmtDual(sh.hTop, spec)}`, shR, '#6b9ac4'));
+    el.push(dimLineH(bL, shR, yGround + 30, `celková hloubka ${fmtDual(dTotal, spec)} (tělo ${fmtM(dBody)} m)`, yGround));
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Řez II-II' ${spec.name}">${svgDefs('sec2')}${el.join('\n')}</svg>`;
+  }
+
   const W = 760, H = 390, s = 62, xFront = 200, yGround = 304;
   const map = (yM, z) => [xFront + (-yM) * s, yGround - z * s];
   const { dTotal, dBody, hFloor, hKorpus, hTotal, rRoof } = spec.dimsM;

@@ -245,13 +245,13 @@
       "category": "atypy",
       "badge": "Brno/1/31",
       "title": "LO 1936 — Brno/1/31 (jednostřílnový atyp)",
-      "subtitle": "ZVV Brno 1936 · Podyjí / Vranov · 1 čelní střílna + lomený vchod",
-      "desc": "Jednostřílnový lehký objekt Brno/1/31 z rané výstavby ZVV Brno (1936) v oblasti Vranova s jednou čelní 4stupňovou střílnou, periskopem a týlovým vchodem s ochrannou L-zídkou.",
+      "subtitle": "ZVV Brno 1936 · Podyjí / Vranov · jednoduchá střílna + vstupní šachta",
+      "desc": "Jednostřílnový lehký objekt Brno/1/31 z rané výstavby ZVV Brno (1936) v oblasti Vranova se spádovanou stropnicí (2,95 → 2,45 m), jednoduchou betonovou střílnou, žlábkem a svislou týlovou vstupní šachtou s žebříkem z kramlí.",
       "status": "ready",
       "engine": "lo37-atyp",
       "dataFile": "data/objects/brno-1-31.json",
       "meta": [
-        "3,20 × 3,85 × 3,05 m · 1 střílna",
+        "3,10 × 4,05 × 2,95 m · 1 střílna",
         "ZVV Brno 1936 · Podyjí",
         "Exteriér + interiér + SVG"
       ],

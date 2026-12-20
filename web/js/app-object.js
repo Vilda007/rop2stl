@@ -680,8 +680,8 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
   let legalizeDistinctColors = true;
   // Výchozí rozměry spojů LEČO: study 5,00 mm / anti-study 5,20 mm (volitelný override přes ?stud= / ?sock=).
   const initFit = normalizeLegoFit({
-    studDiamMm: qp.get('stud'),
-    sockDiamMm: qp.get('sock'),
+    studDiamMm: qp.get('stud') ?? undefined,
+    sockDiamMm: qp.get('sock') ?? undefined,
   });
   let legalizeStudDiamMm = initFit.studDiamMm;
   let legalizeSockDiamMm = initFit.sockDiamMm;
