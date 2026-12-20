@@ -186,6 +186,48 @@ for (const [label, spec] of barrelSpecs) {
     fails++;
     console.log(`FAIL LO37-ATYP-A-sikmy: mezera pod vybavením ${gap.toFixed(3)} m (podlaha ${flZMinR.toFixed(2)}, výbava ${eqZMinR.toFixed(2)})`);
   }
+  // 7b. A-sikmy: vodorovný (nezkosený) práh a nadpraží vchodu R238 i pravoúhlá křídla R238/R239 (0° i 85°)
+  for (const openDeg of [0, 85]) {
+    total++;
+    const sDoor = computeLO37AtypSpec({
+      atypType: 'A-sikmy', provedeni: 'N', mode: 'interior', scaleDenom: 48,
+      doorOpenDeg: openDeg, grilleOpenDeg: openDeg,
+      details: { ...fullDet, doorsGrille: true }, equipment: fullEq,
+    });
+    const rDoor = buildLO37AtypModel(sDoor);
+    const km = rDoor.parts.korpus.mesh;
+    let maxDZ238 = 0, r238Cnt = 0;
+    for (const [ia, ib, ic] of km.faces) {
+      const va = km.verts[ia], vb = km.verts[ib], vc = km.verts[ic];
+      const cx = (va[0] + vb[0] + vc[0]) / 3, cy = (va[1] + vb[1] + vc[1]) / 3, cz = (va[2] + vb[2] + vc[2]) / 3;
+      if (Math.abs(cx) < 0.30 && cy < -2.96 && cy > -3.44 && cz > 0.8 && cz < 2.8) {
+        const ux = vb[0] - va[0], uy = vb[1] - va[1], uz = vb[2] - va[2];
+        const vx = vc[0] - va[0], vy = vc[1] - va[1], vz = vc[2] - va[2];
+        const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+        const l = Math.hypot(nx, ny, nz);
+        if (l > 1e-9 && Math.abs(nz / l) > 0.5) {
+          r238Cnt++;
+          maxDZ238 = Math.max(maxDZ238, Math.max(va[2], vb[2], vc[2]) - Math.min(va[2], vb[2], vc[2]));
+        }
+      }
+    }
+    let slopedDoorFaces = 0;
+    const dm = rDoor.parts.doorsGrille.assembledMesh;
+    for (const [ia, ib, ic] of dm.faces) {
+      const va = dm.verts[ia], vb = dm.verts[ib], vc = dm.verts[ic];
+      const ux = vb[0] - va[0], uy = vb[1] - va[1], uz = vb[2] - va[2];
+      const vx = vc[0] - va[0], vy = vc[1] - va[1], vz = vc[2] - va[2];
+      const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+      const l = Math.hypot(nx, ny, nz);
+      if (l > 1e-9 && Math.abs(nz / l) > 0.5 && Math.abs(nz / l) < 0.9999) slopedDoorFaces++;
+    }
+    if (r238Cnt >= 4 && maxDZ238 < 1e-4 && slopedDoorFaces === 0 && rDoor.parts.korpus.qa.watertight && rDoor.parts.doorsGrille.assembledQa.watertight) {
+      console.log(`  ✓ LO37-ATYP-A-sikmy (${openDeg}°): vchod R238 vodorovný (maxDZ=${maxDZ238.toFixed(5)} m) a dveře R238/R239 pravoúhlé (0 šikmých ploch)`);
+    } else {
+      fails++;
+      console.log(`FAIL LO37-ATYP-A-sikmy (${openDeg}°): r238Cnt=${r238Cnt} maxDZ=${maxDZ238.toFixed(4)} slopedDoorFaces=${slopedDoorFaces}`);
+    }
+  }
 }
 
 // 8. Průchozí otvory v dílu trávy/záhozu pro zapnuté periskopy, zvony a věž RO (jinak díl nejde nasadit!)

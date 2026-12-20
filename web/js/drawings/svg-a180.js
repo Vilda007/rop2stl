@@ -671,6 +671,8 @@ function renderSection1LomenySVG(spec, sl) {
   elements.push(`<polyline points="${trL.toFixed(1)},${trLY.toFixed(1)} ${trM1.toFixed(1)},${trM1Y.toFixed(1)} ${trM2.toFixed(1)},${trM2Y.toFixed(1)} ${trR.toFixed(1)},${trRY.toFixed(1)}" fill="none" stroke="#6ea354" stroke-width="1.1" stroke-dasharray="4,3" opacity="0.7"/>`);
 
   // Stepped protective ears behind cut plane (stepped foundation vs unified flat Z=0 base!)
+  const xBaseLo = sl.xBaseLow != null ? sl.xBaseLow : sl.xRampLow;
+  const xBaseHi = sl.xBaseHigh != null ? sl.xBaseHigh : sl.xRampHigh;
   const earPoly = [
     [lowSign * halfWEars, 0],
     [lowSign * halfWEars, hTotal - rRoof],
@@ -680,7 +682,7 @@ function renderSection1LomenySVG(spec, sl) {
     [highSign * (halfWEars - rRoof), hTotalMax],
     [highSign * halfWEars, hTotalMax - rRoof],
     ...(sl.steppedBase
-      ? [[highSign * halfWEars, drop], [sl.xRampHigh, drop], [sl.xRampLow, 0]]
+      ? [[highSign * halfWEars, drop], [xBaseHi, drop], [xBaseLo, 0]]
       : [[highSign * halfWEars, 0]]),
   ];
   elements.push(`<path d="${ptsToPath(earPoly, map)}" fill="#1a2029" stroke="#536070" stroke-width="1.2" stroke-dasharray="5,3"/>`);
@@ -727,14 +729,14 @@ function renderSection1LomenySVG(spec, sl) {
   bodyPoly.push([highSign * halfWBody, hTotalMax - rRoof]);
   if (sl.steppedBase) {
     bodyPoly.push([highSign * halfWBody, drop]);
-    bodyPoly.push([sl.xRampHigh, drop]);
-    bodyPoly.push([sl.xRampLow, 0]);
+    bodyPoly.push([xBaseHi, drop]);
+    bodyPoly.push([xBaseLo, 0]);
   } else {
     bodyPoly.push([highSign * halfWBody, 0]);
   }
   elements.push(`<path d="${ptsToPath(bodyPoly, map)}" fill="url(#hatch-sec1)" stroke="#d9a441" stroke-width="1.8" stroke-linejoin="round"/>`);
 
-  // Stepped interior room cavity + 4 concrete stairs (4 × 25/25 cm descending along sl.stairDir)
+  // Stepped interior room cavity + 4 risers / 3 treads (4 × 25/25 cm descending along sl.stairDir)
   const dir = sl.stairDir || -1;
   const roomSec = [
     [lowSign * halfWInt, hFloor],
@@ -745,13 +747,14 @@ function renderSection1LomenySVG(spec, sl) {
     [highSign * halfWInt, hFloor + drop],
     [sl.stairStartX, hFloor + drop],
   ];
-  for (let i = 0; i < sl.stairSteps; i++) {
+  for (let i = 0; i < sl.stairSteps - 1; i++) {
     const xA = sl.stairStartX + dir * i * sl.stairStepW;
     const xB = sl.stairStartX + dir * (i + 1) * sl.stairStepW;
     const zNext = hFloor + drop - (i + 1) * sl.stairStepH;
     roomSec.push([xA, zNext]);
     roomSec.push([xB, zNext]);
   }
+  roomSec.push([sl.stairEndX, hFloor]);
   elements.push(`<path d="${ptsToPath(roomSec, map)}" fill="#141920" stroke="${spec.opts.mode === 'interior' && eq.lining ? '#c9964c' : '#8a95a5'}" stroke-width="${spec.opts.mode === 'interior' && eq.lining ? '2.4' : '1.1'}"/>`);
 
   // Central baffle piers on UPPER (±0) level
