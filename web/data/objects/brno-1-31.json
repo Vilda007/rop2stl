@@ -5,28 +5,29 @@
   "preserveMetadata": true,
   "defaults": { "atypType": "Brno-1-31", "scaleDenom": 48 },
   "hideSwitchers": ["atypType", "provedeni", "hatchOpenDeg"],
-  "title": "LO 1936 — Brno/1/31 (jednostřílnový atyp ZVV Brno)",
-  "subtitle": "Jednostřílnový lehký atyp z r. 1936 · oblast Podyjí / Vranovská přehrada · 3,10 × 4,05 m",
+  "title": "LO 1936 — Brno/1/31 AKA Jemnice/30/E (jednostřílnový atyp ZVV Brno)",
+  "subtitle": "Jednostřílnový lehký atyp z r. 1936 · oblast Podyjí / Vranovská přehrada · 2,45 × 3,80 m",
   "status": "ready",
-  "provenance": "Parametrický 3D model vychází z podkladů v docs/zdroje/brno-1-31/README.md a plánů Ivo Vondrovského / Oldřicha Gregara (jednostřílnový atyp ZVV Brno z r. 1936 v okolí Vranova/Cornštejna).",
-  "desc": "Jednostřílnový lehký objekt Brno/1/31 z rané výstavby ZVV Brno (1936) v oblasti Vranovské přehrady. Šestiboké těleso (3,10 × 2,65 m) s ostrými hranami a malým zaoblením stropnice (r = 15 cm), spádovanou stropnicí (2,95 m vpředu na 2,45 m vzadu), jednou jednoduchou betonovou čelní střílnou, odvodňovacím žlábkem za prahem a svislou týlovou vstupní šachtou se žebříkem z kramlí (celkem 3,10 × 4,05 m).",
+  "provenance": "Parametrický 3D model vychází z podkladů v docs/zdroje/brno-1-31/README.md a plánů Ivo Vondrovského / Oldřicha Gregara (jednostřílnový atyp ZVV Brno z r. 1936 v okolí Vranova/Cornštejna, ropiky.net Jemnice/30/E id=1075718381).",
+  "desc": "Jednostřílnový lehký objekt Brno/1/31 (AKA Jemnice/30/E) z rané výstavby ZVV Brno (1936) v oblasti Vranovské přehrady. Šestiboké těleso (2,45 × 2,70 m, stěny 25 cm / čelo 55 cm) s ostrými hranami a malým zaoblením stropnice (r = 15 cm), spádovanou stropnicí (2,85 m vpředu na 2,50 m vzadu), jednou jednoduchou betonovou čelní střílnou, odvodňovacím žlábkem za prahem a svislou týlovou vstupní šachtou se žebříkem z kramlí (celkem 2,45 × 3,80 m).",
   "tags": [
     "LO 1936",
     "Brno/1/31",
+    "Jemnice/30/E",
     "Jednostřílnový atyp",
     "ZVV Brno",
     "Vranov"
   ],
   "specs": [
     { "k": "Stavební úsek", "v": "ZVV Brno · Podyjí / Vranovská přehrada (1936)" },
-    { "k": "Rozměry (reál)", "v": "3,10 × 4,05 × 2,95 m (tělo 2,65 m · interiér 2,00 × 1,55 m)" },
+    { "k": "Rozměry (reál)", "v": "2,45 × 3,80 × 2,85 m (tělo 2,70 m · interiér 1,95 × 1,90 m)" },
     { "k": "Výzbroj", "v": "1× jednoduchá betonová čelní střílna + průzor" },
     { "k": "Vchod", "v": "Uzavřená svislá vstupní šachta s kramlemi + dveře dovnitř + žlábek" }
   ],
   "variants": [
-    { "code": "Brno/1/31", "wN": "3,10 × 4,05 × 2,95 m", "note": "Jednostřílnový atyp ZVV Brno (1936)", "active": true }
+    { "code": "Brno/1/31 · Jemnice/30/E", "wN": "2,45 × 3,80 × 2,85 m", "note": "Jednostřílnový atyp ZVV Brno (1936)", "active": true }
   ],
   "links": [
-    { "label": "Ropiky.net — Jemnice/30/E (obdobný atyp)", "url": "https://www.ropiky.net/objekt.php?id=1075718381", "desc": "Karta obdobného jednostřílnového atypu ZVV Brno 1936" }
+    { "label": "Ropiky.net — Jemnice/30/E", "url": "https://www.ropiky.net/objekt.php?id=1075718381", "desc": "Karta objektu Jemnice/30/E (Brno/1/31) v databázi ropiky.net" }
   ]
 }
