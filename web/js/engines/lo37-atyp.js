@@ -43,7 +43,7 @@ export const LO37_ATYP_SWITCHERS = [
       { value: 'H-40-A120',      label: 'H-40/16/A-120 (Sušice–Kašperské Hory · štola 80/180)' },
       { value: 'H-40-A120-PAO',  label: 'H-40/16/A-120 (Sušice–Kašperské Hory · štola 80/180) poválečná PAO' },
       { value: 'A-160X',         label: '5/1242/A-160X (Vranov · zeslabená 2P · vstup pod střílnou)' },
-      { value: 'Brno-1-31',      label: 'Brno/1/31 (ZVV Brno 1936 · jednostřílnový atyp)' },
+      { value: 'Brno-1-31',      label: 'Brno/1/31 AKA Jemnice/30/E (ZVV Brno 1936 · jednostřílnový atyp)' },
     ],
   },
   {
@@ -1069,29 +1069,29 @@ export function computeLO37AtypSpec(userOpts = {}) {
 
   if (atypType === 'Brno-1-31') {
     // --- Branch 8: Brno/1/31 (1936 ZVV Brno · jednostřílnový atyp svislou šachtou, Podyjí/Vranov) ---
-    const tFront = 0.65, tSide = 0.55, tRear = 0.45;
-    const halfW = 1.55, wBody = 3.10;
-    const halfWIn = halfW - tSide; // 1.00 m -> wInt = 2.00 m
+    const tFront = 0.55, tSide = 0.25, tRear = 0.25;
+    const halfW = 1.225, wBody = 2.45;
+    const halfWIn = halfW - tSide; // 0.975 m -> wInt = 1.95 m
     const yFrontOut = 0.00, yFrontIn = -tFront;
-    const ySideBend = -1.35;
-    const yRearIn = -2.20;
-    const yRearBodyOut = yRearIn - tRear; // -2.65 m
+    const ySideBend = -1.40;
+    const yRearIn = -2.45;
+    const yRearBodyOut = yRearIn - tRear; // -2.70 m
     // Enclosed 3-sided vertical entrance shaft on rear-right (+X) side (front wall = bunker rear wall)
-    const shaft = { x0: -0.05, x1: +1.35, y0: -4.05, y1: yRearBodyOut, wallT: 0.35, hTop: 2.45 };
-    const yRearExtOut = shaft.y0; // -4.05 m
-    const dBody = -yRearBodyOut;
-    const dTotal = -yRearExtOut;
-    const dInt = yFrontIn - yRearIn; // 1.55 m
-    const hFloor = 0.45, hInt = 1.80, hKorpus = hFloor + hInt; // 2.25 m
-    const hTotalFront = 2.95, hTotalRear = 2.45, rRoof = 0.15;
+    const shaft = { x0: -0.025, x1: +1.225, y0: -3.80, y1: yRearBodyOut, wallT: 0.25, hTop: 2.50 };
+    const yRearExtOut = shaft.y0; // -3.80 m
+    const dBody = -yRearBodyOut; // 2.70 m
+    const dTotal = -yRearExtOut; // 3.80 m
+    const dInt = yFrontIn - yRearIn; // 1.90 m
+    const hFloor = 0.30, hInt = 1.80, hKorpus = hFloor + hInt; // 2.10 m
+    const hTotalFront = 2.85, hTotalRear = 2.50, rRoof = 0.15;
     const hTotal = hTotalFront;
 
     const rawBodyOuter = ensureCCW([
       [-halfW, yRearBodyOut],
       [+halfW, yRearBodyOut],
       [+halfW, ySideBend],
-      [+0.58, yFrontOut],
-      [-0.58, yFrontOut],
+      [+0.55, yFrontOut],
+      [-0.55, yFrontOut],
       [-halfW, ySideBend],
     ]);
     // Sharp corners (minimal 0.04 m rounding)
@@ -1100,10 +1100,10 @@ export function computeLO37AtypSpec(userOpts = {}) {
     const roomPolyCCW = ensureCCW([
       [-halfWIn, yRearIn],
       [+halfWIn, yRearIn],
-      [+halfWIn, -1.52],
-      [+0.38, yFrontIn],
-      [-0.38, yFrontIn],
-      [-halfWIn, -1.52],
+      [+halfWIn, -1.50],
+      [+0.36, yFrontIn],
+      [-0.36, yFrontIn],
+      [-halfWIn, -1.50],
     ]);
 
     const embrasures = [
@@ -1111,22 +1111,22 @@ export function computeLO37AtypSpec(userOpts = {}) {
         outXY: [0, yFrontOut],
         inXY: [0, yFrontIn],
         fireDir: [0, 1],
-        z: hFloor + 1.24,
+        z: hFloor + 1.18,
         wallT: tFront,
         concreteOnly: true,
-        concreteOuterW: 1.04,
-        concreteOuterH: 0.56,
-        innerW: 0.62,
-        innerH: 0.34,
+        concreteOuterW: 0.96,
+        concreteOuterH: 0.52,
+        innerW: 0.58,
+        innerH: 0.32,
         steps: [
-          { d: 0.00, w: 1.04, h: 0.56 },
-          { d: 0.25, w: 0.72, h: 0.38 },
-          { d: 0.55, w: 0.62, h: 0.34 },
+          { d: 0.00, w: 0.96, h: 0.52 },
+          { d: 0.22, w: 0.68, h: 0.36 },
+          { d: 0.50, w: 0.58, h: 0.32 },
         ],
       },
     ];
 
-    const doorOuterW = 0.66, doorOuterH = 1.65, doorOuterSillZ = hFloor + 0.02;
+    const doorOuterW = 0.65, doorOuterH = 1.65, doorOuterSillZ = hFloor + 0.02;
     const periscopes = [];
     const pins = {
       r: Math.min(0.11, Math.max(0.08, 0.9 / mmPerM)),
@@ -1134,17 +1134,17 @@ export function computeLO37AtypSpec(userOpts = {}) {
       clearR: 0.20 / mmPerM,
       clearH: 0.30 / mmPerM,
       list: [
-        { x: -1.20, y: -2.42 },
-        { x: +1.20, y: -2.42 },
-        { x: -1.20, y: -1.45 },
-        { x: +1.20, y: -1.45 },
+        { x: -1.08, y: -2.55 },
+        { x: +1.08, y: -2.55 },
+        { x: -1.08, y: -1.48 },
+        { x: +1.08, y: -1.48 },
       ],
     };
     const crew = {
       count: 2,
       positions: [
-        { role: 'střelec (čelo)', pose: 'gunner', x: 0.0, y: -1.25, facing: Math.PI / 2 },
-        { role: 'nabíječ', pose: 'loader', x: -0.58, y: -1.65, facing: Math.PI / 2 - 0.3 },
+        { role: 'střelec (čelo)', pose: 'gunner', x: 0.0, y: -1.35, facing: Math.PI / 2 },
+        { role: 'nabíječ', pose: 'loader', x: -0.52, y: -1.80, facing: Math.PI / 2 - 0.3 },
       ],
     };
 
@@ -1152,7 +1152,7 @@ export function computeLO37AtypSpec(userOpts = {}) {
       id: 'brno-1-31',
       engine: 'lo37-atyp',
       atypType,
-      name: 'LO 1936 — Brno/1/31 (jednostřílnový atyp se šachtou)',
+      name: 'LO 1936 — Brno/1/31 AKA Jemnice/30/E (jednostřílnový atyp se šachtou)',
       scaleDenom, mmPerM,
       opts: { mode, scaleDenom, provedeni: 'N', atypType, details, equipment, lego: !!userOpts.lego },
       dimsM: {
@@ -1171,7 +1171,7 @@ export function computeLO37AtypSpec(userOpts = {}) {
       },
       coords: { halfW, halfWIn, yFrontOut, yFrontIn, yRearIn, yRearBodyOut, yRearExtOut },
       shaft,
-      gutter: { x0: -0.95, x1: +0.95, y0: -2.18, y1: -1.96, depth: 0.08 },
+      gutter: { x0: -0.92, x1: +0.92, y0: -2.42, y1: -2.20, depth: 0.08 },
       rawBodyOuter, bodyCornerRadii, bodyOuterRing, roomPolyCCW,
       embrasures, periscopes, pins, crew, warnings: [], doorsRecommended: false, frontHeroCamera: true,
       variant: { id: 'Brno-1-31', angleDeg: 180 },
@@ -3290,7 +3290,7 @@ function buildBrno131Model(spec) {
     const zFillet = hTotalFront - rRoof;
 
     addGenericBottomStamp(concrete, outer, 'Brno/1/31', mmPerM, {
-      centerX: 0, centerY: -1.45, maxWidthM: 2.20, maxHeightM: 0.90, zBase: 0,
+      centerX: 0, centerY: -1.50, maxWidthM: 1.75, maxHeightM: 0.80, zBase: 0,
     });
     const emInfo = addSimpleConcreteEmbrasure(concrete, embrasures[0], true);
     for (let i = 0; i < outer.length; i++) {
@@ -3329,13 +3329,13 @@ function buildBrno131Model(spec) {
   const holeRoom = ensureCW(spec.roomPolyCCW);
 
   addGenericBottomStamp(korpC, outer, 'Brno/1/31', mmPerM, {
-    centerX: 0, centerY: -1.45, maxWidthM: 2.20, maxHeightM: 0.90, zBase: 0,
+    centerX: 0, centerY: -1.50, maxWidthM: 1.75, maxHeightM: 0.80, zBase: 0,
   });
   addFloorWithGutter(korpC);
 
   const emInfo = addSimpleConcreteEmbrasure(korpC, embrasures[0], false);
   // Doorway opening between combat room (yRearIn) and vertical entrance shaft (yRearBodyOut)
-  const doorMidX = 0.63;
+  const doorMidX = 0.58;
   const segDoorOut = findSegmentContaining(outer, doorMidX, yRearBodyOut, 0.12);
   const segDoorIn = findSegmentContaining(holeRoom, doorMidX, spec.coords.yRearIn, 0.12);
   let opDoorOut = null, opDoorIn = null;
@@ -3916,7 +3916,7 @@ export function renderLO37AtypPlanSVG(spec) {
     el.push(`<text x="${shCx.toFixed(1)}" y="${(shCy + 3).toFixed(1)}" text-anchor="middle" fill="#c7d0da" font-size="8.5" font-family="Inter, sans-serif">šachta</text>`);
 
     // Doorway between shaft and combat room (hinges on left = x0+wallT, opening INTO room at 52 deg)
-    const doorX0 = 0.30, doorW = spec.dimsM.doorOuterW;
+    const doorX0 = sh.x0 + sh.wallT + 0.02, doorW = spec.dimsM.doorOuterW;
     const [dL, dYOut] = map(doorX0, sh.y1);
     const [dR, dYIn] = map(doorX0 + doorW, spec.coords.yRearIn);
     el.push(`<rect x="${dL.toFixed(1)}" y="${dYIn.toFixed(1)}" width="${(dR - dL).toFixed(1)}" height="${(dYOut - dYIn).toFixed(1)}" fill="#171c24" stroke="#6b9ac4" stroke-width="0.9"/>`);
