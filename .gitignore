@@ -29,6 +29,7 @@ data/vua/.dl-log
 # Runtime data počítadla/statistik (NIKDY necommitovat, live dir sousedí s web/)
 rop-stats/
 web/api/*.lock
+web/data/chyby-img/
 
 # Foto/modely z modely-opevneni.cz (autorská fotka eshopu) — jen index JSON v repu; obrázky stahuje tools/mos-fetch.py lokálně
 data/mos-modely/

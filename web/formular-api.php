@@ -240,6 +240,37 @@ if ($action === 'chyba') {
   }
   $file = $dataDir . '/.ht-chyby.ndjson';
   $n = fa_count_lines($file) + 1;
+
+  // Volitelné přílohy: až 3 obrázky JPG nebo PNG (max 5 MB / soubor)
+  $savedImgs = array();
+  if (isset($_FILES['obrazky']) && is_array($_FILES['obrazky']['tmp_name'])) {
+    $tmpNames = $_FILES['obrazky']['tmp_name'];
+    $errors = $_FILES['obrazky']['error'];
+    $sizes = $_FILES['obrazky']['size'];
+    $imgCount = 0;
+    for ($fi = 0; $fi < count($tmpNames); $fi++) {
+      $err = isset($errors[$fi]) ? intval($errors[$fi]) : UPLOAD_ERR_NO_FILE;
+      if ($err === UPLOAD_ERR_NO_FILE) continue;
+      if ($err !== UPLOAD_ERR_OK) { fa_out('err', 'chyba při nahrávání obrázku #' . ($fi + 1), 0); }
+      $imgCount++;
+      if ($imgCount > 3) { fa_out('err', 'lze přiložit nejvýše 3 obrázky', 0); }
+      $tmp = $tmpNames[$fi];
+      $sz = isset($sizes[$fi]) ? intval($sizes[$fi]) : 0;
+      if ($sz <= 0 || $sz > 5 * 1024 * 1024) { fa_out('err', 'obrázek #' . $imgCount . ' musí mít nejvýše 5 MB', 0); }
+      if (!is_uploaded_file($tmp)) { fa_out('err', 'neplatný nahraný soubor', 0); }
+      $info = @getimagesize($tmp);
+      if (!$info || ($info[2] != 2 && $info[2] != 3)) { fa_out('err', 'povoleny jsou pouze obrázky JPG nebo PNG', 0); }
+      $ext = ($info[2] == 3) ? 'png' : 'jpg';
+      $imgDir = $dataDir . '/chyby-img';
+      if (!is_dir($imgDir)) { @mkdir($imgDir, 0755); }
+      $fname = 'chyba-' . $n . '-' . $imgCount . '.' . $ext;
+      if (!@move_uploaded_file($tmp, $imgDir . '/' . $fname)) { fa_out('err', 'server: uložení obrázku se nepovedlo', 0); }
+      @chmod($imgDir . '/' . $fname, 0644);
+      $savedImgs[] = $fname;
+    }
+  }
+  $imgsCol = implode(',', $savedImgs);
+
   $row = implode(chr(31), array(
     strval($n),
     date('Y-m-d H:i') . ' (' . date('T') . ')',
@@ -250,9 +281,18 @@ if ($action === 'chyba') {
     fa_row_esc($jak),
     fa_row_esc($kontakt),
     'čeká',
-    fa_row_esc($build)
+    fa_row_esc($build),
+    fa_row_esc($imgsCol)
   ));
   if (!fa_line_append($file, $row)) { fa_out('err', 'server: zápis se nepovedl', 0); }
+  $imgMail = '';
+  if (count($savedImgs) > 0) {
+    $imgMail = "Přiložené obrázky:\r\n";
+    for ($si = 0; $si < count($savedImgs); $si++) {
+      $imgMail .= "  https://klepeto.kuzelovi.cz/rop/data/chyby-img/" . $savedImgs[$si] . "\r\n";
+    }
+    $imgMail .= "\r\n";
+  }
   fa_mail_notify($dataDir,
     'ŘOP2STL: Hlášení #' . $n . ' — ' . $cid . ' (' . $typ . ')',
     "Nové hlášení chyby #" . $n . "\r\n"
@@ -261,6 +301,7 @@ if ($action === 'chyba') {
     . ($build === '' ? '' : "Verze: " . $build . "\r\n")
     . "Co je špatně:\r\n" . $co . "\n\r\n"
     . "Jak by to mělo být správně:\r\n" . $jak . "\n\r\n"
+    . $imgMail
     . "Kontakt: " . ($kontakt === '' ? '—' : $kontakt) . "\n\r\n"
     . "Karta: https://klepeto.kuzelovi.cz/rop/objekt.php?id=" . $cid . "\r\n"
     . "Sekce: https://klepeto.kuzelovi.cz/rop/chyby.php\r\n");

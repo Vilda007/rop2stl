@@ -16,10 +16,11 @@ async function initHlaseni() {
       const qp = new URLSearchParams(location.search);
       const skip = new Set(['id', 'diag', 'token', 'ts0']);
       const bits = [];
+      let hasScale = false;
       for (const [k, raw] of qp) {
         const v = String(raw);
         if (skip.has(k) || !v) continue;
-        if (k === 'scale') { bits.push('měřítko 1:' + v); continue; }
+        if (k === 'scale') { hasScale = true; bits.push('měřítko 1:' + v); continue; }
         if (k === 'prov') { bits.push('provedení ' + v); continue; }
         if (k === 'mode') { bits.push('zobrazení ' + (v === 'exterior' ? 'exterior (bez vnitřku)' : v)); continue; }
         if (k === 'slope') { bits.push(v === 'll' ? 'lomený levý (ll)' : 'lomený pravý (lp)'); continue; }
@@ -31,6 +32,17 @@ async function initHlaseni() {
         else if (k === 'strilny') bits.push('samostatné střílny: zapnuto');
         else bits.push(k + '=' + v);            // obecné switchery enginů (typ/side/side2/grade…)
       }
+      if (!hasScale) {
+        let curScale = (form.dataset.scaleDenom || '').trim();
+        if (!curScale) {
+          const pills = document.querySelectorAll('.qa-pill');
+          for (const pl of pills) {
+            const m = (pl.textContent || '').match(/Měřítko\s+1:(\d+(?:\.\d+)?)/i);
+            if (m) { curScale = m[1]; break; }
+          }
+        }
+        if (curScale) bits.unshift('měřítko 1:' + curScale);
+      }
       const ctx = (title ? (subtitle ? title + ' — ' + subtitle : title) : (form.dataset.objText || ''));
       coTa.value = 'Objekt: ' + (ctx || '—') + ' · parametry: ' + (bits.filter(Boolean).join(', ') || 'výchozí') + '\nChyba: ';
       if (typeof coTa.setSelectionRange === 'function') {
@@ -40,30 +52,55 @@ async function initHlaseni() {
     });
   }
 
+  const filesInp = document.getElementById('hlaseni-files');
+  const filesInfo = document.getElementById('hlaseni-files-info');
+  const validateFiles = () => {
+    if (!filesInp || !filesInp.files || !filesInp.files.length) {
+      if (filesInfo) filesInfo.textContent = '';
+      return null;
+    }
+    const fl = filesInp.files;
+    if (fl.length > 3) return 'Lze přiložit nejvýše 3 obrázky.';
+    const names = [];
+    for (let i = 0; i < fl.length; i++) {
+      const f = fl[i];
+      const okExt = /\.(jpe?g|png)$/i.test(f.name || '');
+      const okMime = !f.type || f.type === 'image/jpeg' || f.type === 'image/png';
+      if (!okExt || !okMime) return 'Povoleny jsou pouze obrázky JPG nebo PNG (' + (f.name || 'soubor') + ').';
+      if (f.size > 5 * 1024 * 1024) return 'Obrázek ' + f.name + ' přesahuje limit 5 MB.';
+      names.push(f.name + ' (' + Math.max(1, Math.round(f.size / 1024)) + ' KB)');
+    }
+    if (filesInfo) filesInfo.textContent = 'Vybráno: ' + names.join(', ');
+    return null;
+  };
+  if (filesInp) filesInp.addEventListener('change', () => {
+    const err = validateFiles();
+    if (err && filesInfo) filesInfo.textContent = '⚠️ ' + err;
+  });
+
   form.addEventListener('submit', async (ev) => {
     ev.preventDefault();
+    const fErr = validateFiles();
+    if (fErr) {
+      if (st) st.textContent = '⚠️ ' + fErr;
+      return;
+    }
     const btn = form.querySelector('button[type=submit]');
     if (btn) btn.disabled = true;
     if (st) { st.textContent = '… odesílám'; }
     try {
       const fd = new FormData(form);
-      const body = new URLSearchParams();
-      for (const [k, v] of fd.entries()) body.append(k, String(v));
-      body.append('action', 'chyba');
-      body.append('ts0', form.querySelector('input[name=ts0]').value);
-      body.append('token', form.querySelector('input[name=token]').value);
-      body.append('cid', form.querySelector('input[name=cid]').value);
+      fd.set('action', 'chyba');
       const bInp = form.querySelector('input[name=build]');
       let buildVal = (bInp && bInp.value) ? bInp.value.trim() : '';
       if (!buildVal || buildVal.indexOf('__ROP_BUILD_') === 0) {
         const ft = ((document.querySelector('.build-meta, .build-info') || {}).textContent || '').trim();
         buildVal = (ft && ft.indexOf('__ROP_BUILD_') !== 0) ? ft : '';
       }
-      if (buildVal) body.set('build', buildVal);
+      if (buildVal) fd.set('build', buildVal);
       const res = await fetch('formular-api.php', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=utf-8' },
-        body: body.toString(),
+        body: fd,
       });
       const txt = await res.text();
       const data = JSON.parse(txt);
@@ -76,6 +113,7 @@ async function initHlaseni() {
         }
         try { window.alert('Hlášení odesláno ✅\n\nVaše hlášení má číslo #' + data.n + '.\nDěkujeme — stav opravy uvidíte na stránce „Hlášení chyb“.'); } catch (e) {}
         form.reset();
+        if (filesInfo) filesInfo.textContent = '';
         prefillDone = false;        // další hlášení se zpředvyplní znovu
       } else if (st) {
         st.innerHTML = '';

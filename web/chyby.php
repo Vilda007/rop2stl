@@ -133,10 +133,23 @@ if (!count($rows)) {
         ? '<a class="back" href="https://github.com/Vilda007/rop2stl/issues/' . $stvMatch . '" target="_blank" rel="noopener">issue #' . $stvMatch . ' ↗</a>'
         : '<span class="' . $stavCls . '">' . f_esc($stav) . '</span>';
       $buildCol = (count($p) >= 10 && $p[9] !== '') ? '<br><small>' . f_esc($p[9]) . '</small>' : '';
+      $imgsHtml = '';
+      if (count($p) >= 11 && trim($p[10]) !== '') {
+        $imgList = explode(',', trim($p[10]));
+        $thumbs = '';
+        for ($ii = 0; $ii < count($imgList); $ii++) {
+          $fn = trim($imgList[$ii]);
+          if (preg_match('/^chyba-\d+-[1-3]\.(jpg|png)$/', $fn)) {
+            $url = 'data/chyby-img/' . $fn;
+            $thumbs .= '<a href="' . f_esc($url) . '" target="_blank" rel="noopener" style="display:inline-block;margin:4px 6px 0 0"><img src="' . f_esc($url) . '" alt="Screenshot" style="max-width:92px;max-height:68px;border:1px solid #24384e;border-radius:4px;vertical-align:middle"></a>';
+          }
+        }
+        if ($thumbs !== '') $imgsHtml = '<div style="margin-top:4px">' . $thumbs . '</div>';
+      }
       echo '<tr><td>' . f_esc($p[0]) . '</td>'
          . '<td><a class="back" href="objekt.php?id=' . f_esc($p[3]) . '">' . f_esc($p[3]) . '</a></td>'
          . '<td>' . f_esc($p[4]) . '</td>'
-         . '<td>' . f_render_field($p[5]) . '</td>'
+         . '<td>' . f_render_field($p[5]) . $imgsHtml . '</td>'
          . '<td>' . f_render_field($p[6]) . '</td>'
          . '<td>' . ($p[7] !== '' ? '<span class="b-done">Ano</span>' : '<span class="b-wait">Ne</span>') . '</td>'
          . '<td>' . $stavHtml . '</td>'
