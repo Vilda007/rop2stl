@@ -18,7 +18,7 @@ Zdroj článku: [ropiky.net „Objekt vz.37 D"](https://www.ropiky.net/clanky_it
 | `imgy/img-1083743178.png` | 640×480 | půdorys **D2** (zrcadlo D1) |
 | `imgy/img-1083743195.png` | 640×480 | půdorys D1 — varianta (jiné znázornění opláštění/násepu) |
 | `imgy/img-1083743213.png` | 640×480 | půdorys D2 — varianta (výměna opláštění/násepu) |
-| `imgy/screenshot-ropiky-1083678752.html` + `rozbor-clanku-1083678752.txt` | — | HTML článku + vyvedený text |
+| *HTML článku* | — | Lokálně uchováno, v repozitáři nesdíleno (obsah ropiky.net). |
 
 ## Kalibrované měření plánu D1 (img-1083743162, 51,2 px/m)
 

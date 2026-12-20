@@ -1,7 +1,7 @@
 # A-160X — objekt 5/1242/A-160X (zeslabená A-160, atyp)
 
 Zdroje: ropiky.net karta https://www.ropiky.net/dbase_objekt.php?id=1075726535
-(vytěřeno 11.12.2026, HTML: screenshot-ropiky-1075726535.html) + nákres zaslaný Vildou.
+(vytěřeno 11.12.2026; uložená HTML kopie karty je jen lokální, v repozitáři nesdílena) + nákres zaslaný Vildou.
 
 ## Soubory
 - `imgy/nakres-a-160x.png` — nákres zaslaný Vildou (849×627): půdorys bojového patra, Řez B-B',

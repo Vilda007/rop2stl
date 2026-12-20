@@ -52,3 +52,8 @@ data/hel/
 data/ropiky-*
 data/opevneni-*
 tools/ropiky-gps-fetch.py
+
+# Scrapery (harvest návod) a uložené HTML/nákresy z ropiky.net — jen lokálně, nikdy v repu
+scrapers/
+docs/zdroje/*/imgy/screenshot-ropiky-*.html
+docs/plany/*/plan-ropiky.jpg

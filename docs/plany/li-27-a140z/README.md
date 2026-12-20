@@ -1,6 +1,6 @@
 # LI/27/A-140Z — Dvoupatrový inundační atyp LO vz. 37
 
-- **Zdroj:** [ropiky.net — LI/27/A-140Z](https://www.ropiky.net/dbase_objekt.php?id=1075728845), plán `plan-ropiky.jpg` (zaměřil 04/1992 Tomáš Svoboda, kreslil Oldřich Gregar).
+- **Zdroj:** [ropiky.net — LI/27/A-140Z](https://www.ropiky.net/dbase_objekt.php?id=1075728845), plán (zaměřil 04/1992 Tomáš Svoboda, kreslil Oldřich Gregar; sken uchován jen lokálně, v repozitáři nesdílen).
 - **Poloha:** VII. armádní sbor, stavební úsek LI (přechody řeky Moravy), pod klenbou inundačního železničního mostu na trati Devínská Nová Ves – Marchegg (betonáž 1.–3. 8. 1938).
 - **Hlavní atypické parametry:**
   - **Bez ochranných uší** (čelo `5,20 m` stojí přímo před kamenným pilířem železničního mostu, úhel střílen `140°`, azimuty `338°` a `198°`).
