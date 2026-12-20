@@ -741,10 +741,11 @@ export function buildGenericArticulatedDoors(spec, opts = {}) {
 
   // --- 1. Entry Lattice Grille R238 ---
   const p238 = r238Pivot;
-  const z238UpperBot = Math.max(p238.zBot + 0.80, Math.min(hKorpus - 0.008 - upperH, p238.zTop));
-  const z238 = p238.zBot + 0.015;
+  const zOff238 = p238.zOffset || 0;
+  const z238UpperBot = Math.max(p238.zBot + 0.80, Math.min(hKorpus - 0.008 - upperH, p238.zTop)) + zOff238;
+  const z238 = p238.zBot + 0.015 + zOff238;
   const h238 = Math.max(0.85, (z238UpperBot - headroom) - z238);
-  const topPin238 = Math.max(0.10, (hKorpus - 0.025) - (z238 + h238));
+  const topPin238 = Math.max(0.10, (hKorpus + zOff238 - 0.025) - (z238 + h238));
   const w238 = Math.max(0.42, (p238.leafW != null ? p238.leafW : (doorOuterW - 0.03)));
   const t238 = Math.max(0.052, barR * 2.4, pivotR * 2.15);
   const fW   = Math.max(0.048, barR * 2.6, pivotR * 2.05);
@@ -776,10 +777,11 @@ export function buildGenericArticulatedDoors(spec, opts = {}) {
 
   // --- 2. Inner Gas-Tight Armored Door R239 ---
   const p239 = r239Pivot;
-  const z239UpperBot = Math.max(p239.zBot + 0.80, Math.min(hKorpus - 0.008 - upperH, p239.zTop));
-  const z239 = p239.zBot + 0.015;
+  const zOff239 = p239.zOffset || 0;
+  const z239UpperBot = Math.max(p239.zBot + 0.80, Math.min(hKorpus - 0.008 - upperH, p239.zTop)) + zOff239;
+  const z239 = p239.zBot + 0.015 + zOff239;
   const h239 = Math.max(0.85, (z239UpperBot - headroom) - z239);
-  const topPin239 = Math.max(0.10, (hKorpus - 0.025) - (z239 + h239));
+  const topPin239 = Math.max(0.10, (hKorpus + zOff239 - 0.025) - (z239 + h239));
   const w239 = Math.max(0.42, (p239.leafW != null ? p239.leafW : (doorInnerW - 0.04)));
   const t239 = Math.max(0.056, barR * 2.6, pivotR * 2.15);
   const baseAng239 = p239.closedAngle != null ? p239.closedAngle : (-Math.PI / 2);

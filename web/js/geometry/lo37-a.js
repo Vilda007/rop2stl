@@ -164,11 +164,15 @@ export function computeA180Spec(userOpts = {}) {
       label: slopeMode === 'lomeny_levy' ? 'lomený levý (ll)' : (isLP ? 'lomený pravý (lp)' : 'rovný'),
       shortCode: slopeMode === 'lomeny_levy' ? 'll' : (isLP ? 'lp' : ''),
       dropM: isLomeny ? 1.00 : 0.0,
-      // Pro 'll' klesá podlaha doleva (-0.80 -> -1.80), pro 'lp' klesá doprava (+0.80 -> +1.80) [KST 4×25/25 cm]
-      xRampHigh: isLP ? +0.80 : -0.80,
-      xRampLow:  isLP ? +1.80 : -1.80,
-      stairStartX: isLP ? +0.80 : -0.80,
-      stairEndX:   isLP ? +1.80 : -1.80,
+      // Pro 'll' klesá úroveň doleva (hrana pilíře -0.825 -> -1.825), pro 'lp' doprava (+0.825 -> +1.825)
+      // Podlaha nižší místnosti je VŽDY zcela vodorovná (-1,00 m) až k pilíři ±0.825; v čelní chodbě jsou 4 stupně 25/25 cm [KST A160Z_ll & A200N_lp]
+      xStep:     isLP ? +0.825 : -0.825,
+      xRampHigh: isLP ? +0.825 : -0.825,
+      xRampLow:  isLP ? +1.825 : -1.825,
+      xBaseLow:  isLP ? +0.825 : -0.825,
+      xBaseHigh: isLP ? +0.45  : -0.45,
+      stairStartX: isLP ? +0.825 : -0.825,
+      stairEndX:   isLP ? +1.575 : -1.575,
       stairDir:    isLP ? +1 : -1,
       stairSteps: 4,
       stairStepW: 0.25,

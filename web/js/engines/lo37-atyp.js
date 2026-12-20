@@ -3432,13 +3432,52 @@ export function buildLO37AtypModel(spec) {
     spec.__lecoStudPtsMm = [];
     const xMinRef = -spec.baseSpec.coords.halfWEars;
     const slope = spec.slopeRatio;
+    const baseD = spec.baseSpec.dimsM;
+    const hasDoors = Boolean(spec.opts.mode === 'interior' && spec.opts.details.doorsGrille && spec.baseSpec.doorsRecommended && spec.baseSpec.doors);
+    const p238Base = hasDoors ? spec.baseSpec.doors.r238Pivot : null;
+    const p239Base = hasDoors ? spec.baseSpec.doors.r239Pivot : null;
+    const dz238 = p238Base ? Math.max(0, (p238Base.x - xMinRef) * slope) : 0;
+    const dz239 = p239Base ? Math.max(0, (p239Base.x - xMinRef) * slope) : 0;
+    // Plumb, unsheared hinge mounts matching the level R238 & R239 concrete doorways!
+    const hingeMb = hasDoors ? new MeshBuilder(1e-5) : null;
+    if (hingeMb) {
+      const hMetrics = computeDoorHingeMetrics(mmPerM);
+      addRobustDoorHingeMount(hingeMb, { ...p238Base, zBot: p238Base.zBot + dz238, zTop: p238Base.zTop + dz238 }, hMetrics, baseD.hFloor + dz238, baseD.hKorpus + dz238);
+      addRobustDoorHingeMount(hingeMb, { ...p239Base, zBot: p239Base.zBot + dz239, zTop: p239Base.zTop + dz239 }, hMetrics, baseD.hFloor + dz239, baseD.hKorpus + dz239);
+    }
     const outParts = {};
     for (const [k, part] of Object.entries(built.parts)) {
+      if (k === 'doorsGrille' && hasDoors) {
+        // Strictly rectangular, level & plumb R238 grille + R239 armored door matching printPlate 1:1 (ZERO shear!)
+        const doorSpec = {
+          ...spec.baseSpec,
+          doors: {
+            ...spec.baseSpec.doors,
+            r238Pivot: { ...p238Base, zOffset: dz238 },
+            r239Pivot: { ...p239Base, zOffset: dz239 },
+          },
+        };
+        const d = buildGenericArticulatedDoors(doorSpec);
+        outParts[k] = {
+          ...part,
+          mesh: d.printPlate,
+          assembledMesh: d.assembled,
+          qa: d.printPlate.verifyManifold(),
+          assembledQa: d.assembled.verifyManifold(),
+          submeshes: [{ key: 'metal', color: MATERIAL_COLORS.metal, positionsMm: d.assembled.toPositionArray(mmPerM) }],
+        };
+        continue;
+      }
       const keepBot = (k === 'exterior' || k === 'korpus' || k === 'mound');
       const isFlatPlatePart = (k === 'embrasures' || k === 'doorsGrille');
-      const newMesh = isFlatPlatePart ? part.mesh : shearMeshSlopeX(part.mesh, slope, xMinRef, keepBot);
-      const newComb = part.combinedMesh ? shearMeshSlopeX(part.combinedMesh, slope, xMinRef, keepBot) : null;
+      let newMesh = isFlatPlatePart ? part.mesh : shearMeshSlopeX(part.mesh, slope, xMinRef, keepBot);
+      let newComb = part.combinedMesh ? shearMeshSlopeX(part.combinedMesh, slope, xMinRef, keepBot) : null;
       const newAssembled = part.assembledMesh ? shearMeshSlopeX(part.assembledMesh, slope, xMinRef, false) : null;
+      if (k === 'korpus' && hingeMb) {
+        newMesh = mergeAll([newMesh, hingeMb]);
+        if (newComb) newComb = mergeAll([newComb, hingeMb]);
+      }
+      const hingePosMm = (k === 'korpus' && hingeMb) ? hingeMb.toPositionArray(mmPerM) : null;
       const newSubs = (part.submeshes || []).map(sm => {
         const arr = new Float32Array(sm.positionsMm.length);
         const xMinMm = xMinRef * mmPerM;
@@ -3448,6 +3487,12 @@ export function buildLO37AtypModel(spec) {
           const x = sm.positionsMm[i], y = sm.positionsMm[i + 1], z = sm.positionsMm[i + 2];
           const dz = Math.max(0, (x - xMinMm) * slope);
           arr[i] = x; arr[i + 1] = y; arr[i + 2] = (keepSub && z <= zCutMm) ? z : (z + dz);
+        }
+        if (hingePosMm && sm.key === 'concrete') {
+          const merged = new Float32Array(arr.length + hingePosMm.length);
+          merged.set(arr, 0);
+          merged.set(hingePosMm, arr.length);
+          return { ...sm, positionsMm: merged };
         }
         return { ...sm, positionsMm: arr };
       });
@@ -3463,6 +3508,7 @@ export function buildLO37AtypModel(spec) {
     if (spec.opts.mode === 'interior') {
       const sliceG = buildKorpusGroups(spec.baseSpec, { unifiedRoof: true });
       sliceG.concrete = shearMeshSlopeX(sliceG.concrete, slope, xMinRef, true);
+      if (hingeMb) sliceG.concrete = mergeAll([sliceG.concrete, hingeMb]);
       sliceG.metal = shearMeshSlopeX(sliceG.metal, slope, xMinRef, false);
       const sliceShell = mergeAll([sliceG.concrete, sliceG.metal]);
       Object.defineProperty(outParts, 'sliceShell', {

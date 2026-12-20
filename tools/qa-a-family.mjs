@@ -98,6 +98,37 @@ for (const [slopeMode, baseMode] of slopeCases) {
               ok = false; bad.push(`ray_${name}(z=${zA.toFixed(2)})_hits=${hits.length}(${hits.slice(0,2).map(h=>h.toFixed(2)).join(',')})`);
             }
           }
+          // Regression check: lomený (ll/lp) MUST have 100% flat horizontal lower & upper chamber floors (0 sloped floor triangles inside room!)
+          if (sl.isLomeny) {
+            const poly = spec.roomPolyCCW;
+            const inRoom = (px, py) => {
+              let inside = false;
+              for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+                const xi = poly[i][0], yi = poly[i][1], xj = poly[j][0], yj = poly[j][1];
+                if (((yi > py) !== (yj > py)) && (px < ((xj - xi) * (py - yi)) / (yj - yi) + xi)) inside = !inside;
+              }
+              return inside;
+            };
+            let slopedFloorTris = 0;
+            const km = parts.korpus.mesh;
+            for (const [ia, ib, ic] of km.faces) {
+              const a = km.verts[ia], b = km.verts[ib], c = km.verts[ic];
+              const avgX = (a[0] + b[0] + c[0]) / 3, avgY = (a[1] + b[1] + c[1]) / 3;
+              const minZ = Math.min(a[2], b[2], c[2]), maxZ = Math.max(a[2], b[2], c[2]);
+              if (minZ < 0.45 || maxZ > 1.55 || !inRoom(avgX, avgY)) continue;
+              const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2];
+              const vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
+              const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+              const len = Math.hypot(nx, ny, nz);
+              if (len > 1e-9 && (nz / len) > 0.3 && (nz / len) < 0.999) slopedFloorTris++;
+            }
+            if (slopedFloorTris > 0) {
+              ok = false; bad.push(`slopedFloorTris=${slopedFloorTris}`);
+            }
+            if (!parts.sliceShell || !parts.sliceShell.qa.watertight) {
+              ok = false; bad.push(`sliceShell_not_wt`);
+            }
+          }
         }
         if (!ok) {
           fails++;
