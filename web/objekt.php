@@ -538,7 +538,7 @@ openscad -o a180-h0.stl -D 'scale_denom=87' -D 'provedeni="N"' -D 'part="korpus"
         <strong>(1) co je špatně</strong> — kde přesně v objektu (místnost, střílna, zbrojník, úroveň), v jaké variantě/měřítku a co přesně nesedí (rozměr, tvar, počet, chybný odkaz);
         <strong>(2) jak by to mělo být správně</strong> — správné rozměry/poměry/tvar, ideálně s odkazem na pramen (kniha, web, fotografie). Čím přesnější popis, tím rychlejší oprava.
       </p>
-      <form id="hlaseni-form" style="margin-top:12px" novalidate data-obj-id="<?php echo htmlspecialchars($objId, ENT_QUOTES); ?>">
+      <form id="hlaseni-form" style="margin-top:12px" novalidate enctype="multipart/form-data" data-obj-id="<?php echo htmlspecialchars($objId, ENT_QUOTES); ?>">
         <input type="hidden" name="cid" value="<?php echo htmlspecialchars($objId, ENT_QUOTES); ?>">
         <input type="hidden" name="token" value="<?php echo htmlspecialchars($faTok, ENT_QUOTES); ?>">
         <input type="hidden" name="ts0" value="<?php echo time(); ?>">
@@ -563,6 +563,10 @@ openscad -o a180-h0.stl -D 'scale_denom=87' -D 'provedeni="N"' -D 'part="korpus"
         <label style="display:block;font-size:.9rem;margin-top:10px">Kontakt (nepovinné — e-mail, jen pokud si přejete odpověď)
           <input type="text" name="kontakt" maxlength="120" style="width:100%;max-width:420px">
         </label>
+        <label style="display:block;font-size:.9rem;margin-top:10px">Screenshoty / obrázky (nepovinné — až 3 soubory JPG nebo PNG, max. 5 MB / soubor)
+          <input type="file" name="obrazky[]" id="hlaseni-files" accept=".jpg,.jpeg,.png,image/jpeg,image/png" multiple style="display:block;margin-top:4px;font-size:.86rem">
+        </label>
+        <div id="hlaseni-files-info" style="font-size:.82rem;color:#8ea3b5;margin-top:4px"></div>
         <div style="margin-top:12px;display:flex;gap:12px;align-items:center;flex-wrap:wrap">
           <button type="submit" class="btn-primary">Odeslat hlášení</button>
           <span id="hlaseni-status" style="font-size:.9rem;color:var(--text-dim)"></span>

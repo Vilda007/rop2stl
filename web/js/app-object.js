@@ -1871,6 +1871,9 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
       scheduleVolumeMetricsUpdate(spec, parts);
     }
 
+    const hf = document.getElementById('hlaseni-form');
+    if (hf) hf.dataset.scaleDenom = String(spec.scaleDenom || '');
+
     if (warnEl) {
       warnEl.innerHTML = spec.warnings.length
         ? spec.warnings.map(w => `<div class="warn-item">⚠ ${esc(w)}</div>`).join('')
