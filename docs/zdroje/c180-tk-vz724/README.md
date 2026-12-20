@@ -22,7 +22,7 @@ Materiál poslal Vilda 11.12.2026 (7 souborů) jako doplnění podkladů k typu 
 | `c180-tk-06.png` | 2048×1152 | Foto exteriér: C-180 ve svahu u vody (přehrada), vchod z přední stěny. |
 | `c180-tk-07.png` | 2048×1152 | Foto exteriér: objekt v lese, čelo s vyvýšenou střelnicí. |
 | `imgy/img-1291947*.jpg` (20) | 640×480 | Kompletní galerie článku (fotky zkoušek TK vz.07/24 + LK vz.26, 28.3.2009). `imgy/1291969406.jpg` = verze schématu 2007 z článku (nízká rozlišovací schopnost — pro detail použivá `c180-tk-01.png`). |
-| `imgy/screenshot-ropiky-1291893064.html` | — | Uložené HTML článku. |
+| *HTML článku* | — | Uložené HTML je jen v lokální kopii (v repozitáři nesdíleno, obsah ropiky.net). |
 | `imgy/rozbor-clanku-1291893064.txt` | — | Vyvedený text článku (utf-8). |
 
 ## Přepis schématu 2007 (klíčové míry; [≈] — read z obrázku modelem, 2 čtení se shodly na číslech, interpretace štítků se liší)
