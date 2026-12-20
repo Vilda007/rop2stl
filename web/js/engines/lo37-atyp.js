@@ -1073,10 +1073,10 @@ export function computeLO37AtypSpec(userOpts = {}) {
     const halfW = 1.55, wBody = 3.10;
     const halfWIn = halfW - tSide; // 1.00 m -> wInt = 2.00 m
     const yFrontOut = 0.00, yFrontIn = -tFront;
-    const ySideBend = -0.75;
+    const ySideBend = -1.35;
     const yRearIn = -2.20;
     const yRearBodyOut = yRearIn - tRear; // -2.65 m
-    // Enclosed 4-sided vertical entrance shaft on rear-right (+X) side
+    // Enclosed 3-sided vertical entrance shaft on rear-right (+X) side (front wall = bunker rear wall)
     const shaft = { x0: -0.05, x1: +1.35, y0: -4.05, y1: yRearBodyOut, wallT: 0.35, hTop: 2.45 };
     const yRearExtOut = shaft.y0; // -4.05 m
     const dBody = -yRearBodyOut;
@@ -1090,8 +1090,8 @@ export function computeLO37AtypSpec(userOpts = {}) {
       [-halfW, yRearBodyOut],
       [+halfW, yRearBodyOut],
       [+halfW, ySideBend],
-      [+0.85, yFrontOut],
-      [-0.85, yFrontOut],
+      [+0.58, yFrontOut],
+      [-0.58, yFrontOut],
       [-halfW, ySideBend],
     ]);
     // Sharp corners (minimal 0.04 m rounding)
@@ -1100,10 +1100,10 @@ export function computeLO37AtypSpec(userOpts = {}) {
     const roomPolyCCW = ensureCCW([
       [-halfWIn, yRearIn],
       [+halfWIn, yRearIn],
-      [+halfWIn, -0.85],
-      [+0.68, yFrontIn],
-      [-0.68, yFrontIn],
-      [-halfWIn, -0.85],
+      [+halfWIn, -1.52],
+      [+0.38, yFrontIn],
+      [-0.38, yFrontIn],
+      [-halfWIn, -1.52],
     ]);
 
     const embrasures = [
@@ -1136,8 +1136,8 @@ export function computeLO37AtypSpec(userOpts = {}) {
       list: [
         { x: -1.20, y: -2.42 },
         { x: +1.20, y: -2.42 },
-        { x: -0.60, y: -0.32 },
-        { x: +0.60, y: -0.32 },
+        { x: -1.20, y: -1.45 },
+        { x: +1.20, y: -1.45 },
       ],
     };
     const crew = {
@@ -3207,13 +3207,11 @@ function buildBrno131Model(spec) {
     concreteMb.addHorizontalCap(shOuter, [], zBot, false);
     concreteMb.addHorizontalCap(shOuter, [], hFloor, true);
     for (let i = 0; i < 4; i++) concreteMb.addVerticalWall(shOuter[i], shOuter[(i + 1) % 4], zBot, hFloor);
-    // 3 enclosing walls (left, rear, right) from hFloor to hTop (open at front y1 above doorway!)
+    // 3 enclosing walls (left, rear, right) from hFloor to hTop; front wall is formed by the bunker's own rear wall
     const wt = wallT;
     concreteMb.addBox(x0 + 0.004, y0 + 0.004, hFloor - 0.005, x0 + wt, y1 - 0.004, hTop); // left wall
     concreteMb.addBox(x1 - wt, y0 + 0.004, hFloor - 0.005, x1 - 0.004, y1 - 0.004, hTop); // right wall
     concreteMb.addBox(x0 + wt - 0.004, y0 + 0.004, hFloor - 0.005, x1 - wt + 0.004, y0 + wt, hTop); // rear wall
-    // Overhead lintel above doorway into combat room (hFloor + doorOuterH .. hTop)
-    concreteMb.addBox(x0 + wt - 0.004, y1 - 0.45, hFloor + doorOuterH, x1 - wt + 0.004, y1 - 0.004, hTop);
 
     // Rear wall steel ladder rungs (kramle)
     if (metalMb) {
@@ -3905,9 +3903,9 @@ export function renderLO37AtypPlanSVG(spec) {
     el.push(`<path d="${ptsToPath(spec.bodyOuterRing, map)} ${ptsToPath(spec.roomPolyCCW, map)}" fill="url(#hatch-plan)" fill-rule="evenodd" stroke="#d9a441" stroke-width="1.8"/>`);
     el.push(`<path d="${ptsToPath(spec.roomPolyCCW, map)}" fill="#171c24" fill-opacity="0.78" stroke="#8a95a5" stroke-width="1.1"/>`);
 
-    // Enclosed vertical entrance shaft (4-sided walls, open interior)
+    // Vertical entrance shaft (3 own walls: left, rear, right; front wall is the bunker rear wall at sh.y1)
     const shOut = [[sh.x0, sh.y0], [sh.x1, sh.y0], [sh.x1, sh.y1], [sh.x0, sh.y1]];
-    const shIn = [[sh.x0 + sh.wallT, sh.y0 + sh.wallT], [sh.x1 - sh.wallT, sh.y0 + sh.wallT], [sh.x1 - sh.wallT, sh.y1 - sh.wallT], [sh.x0 + sh.wallT, sh.y1 - sh.wallT]];
+    const shIn = [[sh.x0 + sh.wallT, sh.y0 + sh.wallT], [sh.x1 - sh.wallT, sh.y0 + sh.wallT], [sh.x1 - sh.wallT, sh.y1], [sh.x0 + sh.wallT, sh.y1]];
     el.push(`<path d="${ptsToPath(shOut, map)} ${ptsToPath(shIn, map)}" fill="url(#hatch-plan)" fill-rule="evenodd" stroke="#d9a441" stroke-width="1.6"/>`);
     el.push(`<path d="${ptsToPath(shIn, map)}" fill="#141820" fill-opacity="0.85" stroke="#8a95a5" stroke-width="1.0"/>`);
     // Ladder rungs on rear wall of shaft
@@ -4351,8 +4349,8 @@ export function renderLO37AtypSection2SVG(spec) {
     const [gL, gTop] = map(gt.y1, hFloor), [gR, gBot] = map(gt.y0, hFloor - gt.depth);
     el.push(`<rect x="${gL.toFixed(1)}" y="${gTop.toFixed(1)}" width="${(gR - gL).toFixed(1)}" height="${(gBot - gTop).toFixed(1)}" fill="#141920" stroke="#6b9ac4" stroke-width="1.0"/>`);
 
-    // Shaft interior + ladder rungs
-    const [siL, ySiTop] = map(sh.y1 - sh.wallT, sh.hTop), [siR, ySiBot] = map(sh.y0 + sh.wallT, hFloor - 0.15);
+    // Shaft interior (extends right up to bunker rear wall sh.y1) + ladder rungs
+    const [siL, ySiTop] = map(sh.y1, sh.hTop), [siR, ySiBot] = map(sh.y0 + sh.wallT, hFloor - 0.15);
     el.push(`<rect x="${siL.toFixed(1)}" y="${ySiTop.toFixed(1)}" width="${(siR - siL).toFixed(1)}" height="${(ySiBot - ySiTop).toFixed(1)}" fill="#141920" stroke="#8a95a5" stroke-width="1.0"/>`);
     for (let z = 0.65; z <= 2.25; z += 0.35) {
       const [rx0, rz] = map(sh.y0 + sh.wallT, z);
