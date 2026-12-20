@@ -916,6 +916,10 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
         } else if (p.role === 'hatch' && p.hatchWorldMm) {
           const hw = p.hatchWorldMm;
           ch.position.set(hw.x - midX + radialX, hw.y - midY + radialY, hw.zBot - minZ + liftZ);
+        } else if (p.role === 'embrasure') {
+          const ed = p.explodeDir || [0, 0, 0];
+          const emPush = t * 28;
+          ch.position.set(-midX + radialX + ed[0] * emPush, -midY + radialY + ed[1] * emPush, -minZ + liftZ + ed[2] * emPush);
         } else {
           ch.position.set(-midX + radialX, -midY + radialY, -minZ + liftZ);
         }
@@ -1076,12 +1080,12 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
       return;
     }
 
-    // For Lečalizuj!, always slice/voxelize a fused bunker with embrasures in place!
-    const legBuild = (state.details.separateEmbrasures && currentBuild.parts && currentBuild.parts.embrasures)
+    const isSlice = legalizeMode === 'slice';
+    // In Mode 1 (bricks), fuse embrasures into walls; in Mode 2 (exact slice), preserve separateEmbrasures as standalone metal parts!
+    const legBuild = (!isSlice && state.details.separateEmbrasures && currentBuild.parts && currentBuild.parts.embrasures)
       ? engine.buildModel(engine.computeSpec({ ...state, details: { ...state.details, separateEmbrasures: false } }), socketCsg)
       : currentBuild;
     const { spec, parts } = legBuild;
-    const isSlice = legalizeMode === 'slice';
     const fitOpts = getLegalizeFit();
     legalizeKit = isSlice
       ? sliceModelIntoLegoPieces(spec, parts, { ...fitOpts, csg: socketCsg })
@@ -1104,7 +1108,8 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
     if (isSlice) {
       // Exact sliced pieces with interlocking LEGO studs & blind sockets
       for (const p of legalizeKit.pieces) {
-        const pos = p.mesh.toPositionArray(1.0);
+        const geomSrc = (p.role === 'embrasure' && p.assembledMeshMm) ? p.assembledMeshMm : p.mesh;
+        const pos = geomSrc.toPositionArray(1.0);
         const geom = new THREE.BufferGeometry();
         geom.setAttribute('position', new THREE.BufferAttribute(pos, 3));
         geom.computeVertexNormals();

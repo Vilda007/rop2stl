@@ -4,6 +4,7 @@
 import { ENGINE_REGISTRY } from '../web/js/engines/registry.js';
 import { isSeparateEmbrasuresScaleAllowed } from '../web/js/mesh/separate-embrasures.js';
 import { loadManifold, measureSolidOverlap } from '../web/js/mesh/csg-manifold.js';
+import { sliceModelIntoLegoPieces, buildSlicedBomText } from '../web/js/mesh/legalize-slice.js';
 
 const wasm = await loadManifold();
 
@@ -158,6 +159,31 @@ for (const tc of cases) {
     `${tc.name}: 3D CSG overlap with ${worstHost} = ${maxOverlap.toFixed(4)} mm³ (expected 0.000 mm³)`
   );
   console.log(`  ${maxOverlap <= 0.001 ? '✓' : '✗'} ${tc.name}: ${ep.count} ks | plate=${ep.qa.triangles} tris | overlap=${maxOverlap.toFixed(4)} mm³`);
+}
+
+// 3. Mode 2 (Lečalizuj! Přesný řez na díly) + separateEmbrasures
+console.log('\n=== Mode 2 (Lečalizuj! Přesný řez) + separateEmbrasures ===');
+for (const tc of [
+  { eng: 'lo37-a', name: 'A-180 N int 1:48 + LEČO slice', opts: { angleDeg: 180, provedeni: 'N', mode: 'interior', scaleDenom: 48 }, expectCount: 3, maxZeroConn: 0 },
+  { eng: 'lo37-b', name: 'LO37-B1 int 1:48 + LEČO slice', opts: { side: 'B1', bAngle: 90, provedeni: 'N', mode: 'interior', scaleDenom: 48 }, expectCount: 2, maxZeroConn: 0 },
+  { eng: 'to-srub', name: 'TO-Srub II int 1:48 + LEČO slice', opts: { layout: 'oboustranny', odolnost: 'II', zvony: '2z', podlazi: 'vse', mode: 'interior', scaleDenom: 48 }, expectCount: 5, maxZeroConn: 4 },
+]) {
+  const eng = ENGINE_REGISTRY[tc.eng];
+  const spec = eng.computeSpec({
+    ...(eng.defaults || {}),
+    ...tc.opts,
+    details: { separateEmbrasures: true, embrasureSteps: true, roofPins: true, periscopes: true, grassMound: false },
+  });
+  const { parts } = eng.buildModel(spec, wasm);
+  const kit = sliceModelIntoLegoPieces(spec, parts, { csg: wasm });
+  const emPieces = kit.pieces.filter(p => p.role === 'embrasure');
+  check(emPieces.length === tc.expectCount, `${tc.name}: embrasure pieces=${emPieces.length} (expected ${tc.expectCount})`);
+  check(emPieces.every(p => p.qa?.watertight && p.qa.boundaryEdges === 0 && p.qa.nonManifoldEdges === 0), `${tc.name}: all embrasure pieces watertight`);
+  check(emPieces.every((p, i) => p.code === `ST${String(i + 1).padStart(2, '0')}`), `${tc.name}: codes ST01..`);
+  check(kit.interlockAudit.zeroConn <= tc.maxZeroConn && kit.interlockAudit.unmatedCovered === 0, `${tc.name}: zeroConn=${kit.interlockAudit.zeroConn} (max ${tc.maxZeroConn}) unmatedCovered=${kit.interlockAudit.unmatedCovered}`);
+  const bom = buildSlicedBomText(kit);
+  check(bom.includes('ST01') && bom.includes('samostatná ocelolitinová střílna'), `${tc.name}: BOM lists ST01 embrasure`);
+  console.log(`  ✓ ${tc.name}: ${emPieces.length}× STxx | total=${kit.totalPieces} pcs | zeroConn=${kit.interlockAudit.zeroConn}`);
 }
 
 console.log(`\nQA Separate Embrasures: ${passed} passed, ${failed} failed.`);

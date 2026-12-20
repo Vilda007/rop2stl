@@ -296,6 +296,54 @@ export function sliceModelIntoLegoPieces(spec, parts, fitOpts = {}) {
           });
         }
       }
+
+      // Pass 6c: Standalone printable cast-steel embrasures (when separateEmbrasures is enabled)
+      if (parts.embrasures && Array.isArray(parts.embrasures.items) && parts.embrasures.items.length > 0) {
+        for (const it of parts.embrasures.items) {
+          if (!it.plateMb || !it.assembledMb) continue;
+          const eFlatMb = scaleMeshToMm(it.plateMb, mmPerM, [0, 0], 0);
+          const eFlatQa = eFlatMb.verifyManifold();
+          if (!eFlatQa.watertight) continue;
+          const fBb = meshBBox(eFlatMb);
+          const fCx = (fBb.minX + fBb.maxX) / 2, fCy = (fBb.minY + fBb.maxY) / 2;
+          const centeredMb = new MeshBuilder(1e-4);
+          for (const v of eFlatMb.verts) centeredMb.verts.push([v[0] - fCx, v[1] - fCy, v[2] - fBb.minZ]);
+          for (const f of eFlatMb.faces) centeredMb.faces.push([f[0], f[1], f[2]]);
+          const cBb = meshBBox(centeredMb);
+
+          const aMb = scaleMeshToMm(it.assembledMb, mmPerM, centerXY, globalMinZ);
+          const aBb = meshBBox(aMb);
+          pieces.push({
+            id: pieces.length,
+            iz: periIz,
+            role: 'embrasure',
+            mat: 'metal',
+            embrasureLabel: it.label || '',
+            mesh: centeredMb,
+            assembledMeshMm: aMb,
+            explodeDir: it.explodeDir || [0, 0, 0],
+            qa: centeredMb.verifyManifold(),
+            bbox: cBb,
+            botSockets: 0,
+            topStuds: 0,
+            topSlots: 0,
+            botPegs: 0,
+            botJointPts: [],
+            topJointPts: [],
+            exposedTopStudPts: [],
+            slotPts: [],
+            hadBotCut: false,
+            hadTopCut: false,
+            components: [{ minX: cBb.minX, maxX: cBb.maxX, minY: cBb.minY, maxY: cBb.maxY, minZ: cBb.minZ, maxZ: cBb.maxZ, botSockets: 0, topStuds: 0 }],
+            wMm: +(cBb.maxX - cBb.minX).toFixed(1),
+            dMm: +(cBb.maxY - cBb.minY).toFixed(1),
+            hMm: +(cBb.maxZ - cBb.minZ).toFixed(1),
+            cxMm: (aBb.minX + aBb.maxX) / 2,
+            cyMm: (aBb.minY + aBb.maxY) / 2,
+            czMm: (aBb.minZ + aBb.maxZ) / 2,
+          });
+        }
+      }
     },
   });
 }
