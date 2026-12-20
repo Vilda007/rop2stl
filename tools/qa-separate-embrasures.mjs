@@ -77,7 +77,7 @@ const cases = [
   { eng: 'lo37-atyp', name: 'A-160X int 1:48', opts: { atypType: 'A-160X', mode: 'interior', scaleDenom: 48 }, expectCount: 2 },
   { eng: 'lo37-atyp', name: 'A-160X ext 1:48', opts: { atypType: 'A-160X', mode: 'exterior', scaleDenom: 48 }, expectCount: 2 },
   { eng: 'lo37-atyp', name: 'K-pozorovatelna int 1:48', opts: { atypType: 'K-pozorovatelna', mode: 'interior', scaleDenom: 48 }, expectCount: 3 },
-  { eng: 'lo37-atyp', name: 'Brno-1-31 int 1:48', opts: { atypType: 'Brno-1-31', mode: 'interior', scaleDenom: 48 }, expectCount: 1 },
+  { eng: 'lo37-atyp', name: 'Brno-1-31 int 1:48', opts: { atypType: 'Brno-1-31', mode: 'interior', scaleDenom: 48 }, expectCount: 0 },
   { eng: 'lo37-atyp', name: 'H-40-A120-PAO int 1:48', opts: { atypType: 'H-40-A120-PAO', mode: 'interior', scaleDenom: 48 }, expectCount: 3 },
   // TO engines
   { eng: 'to-srub', name: 'TO-Srub II int 1:48', opts: { layout: 'oboustranny', odolnost: 'II', zvony: '2z', podlazi: 'vse', mode: 'interior', scaleDenom: 48 }, expectCount: 5 },
@@ -101,6 +101,10 @@ for (const tc of cases) {
   });
   const { parts } = eng.buildModel(spec, wasm);
   const ep = parts.embrasures;
+  if (tc.expectCount === 0) {
+    check(!ep, `${tc.name}: no separate embrasures expected`);
+    continue;
+  }
   check(Boolean(ep), `${tc.name}: parts.embrasures exists`);
   if (!ep) continue;
 

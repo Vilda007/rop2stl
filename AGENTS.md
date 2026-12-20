@@ -13,7 +13,7 @@ Before modifying any 3D geometry engine, mesh builder, Lečalizuj! LEČO engine/
    - Every piece MUST have `>= 1` (pref. `>= 2`) stud/anti-stud connections (`zeroConn === 0`), 1-to-1 upper/lower mating (`unmatedCovered === 0`), 2D/3D stud & anti-stud containment (`outsideStuds === 0`, `exposedSockets === 0`), and adhere to `roofStuds` × `grassMound` rules.
    - Mode 2 exact slicer MUST preserve **95–105% volume (zero holes / zero dropped pieces)** including sloped/stepped/corrugated variants and separate printable periscopes (`R246`) / PAO hatch (`PK01`).
 5. **PHP 4.3.8 Compatibility**: All `web/*.php` and `web/api/*.php` files MUST remain strictly PHP 4.3.8 compatible (no `??`, no `[]`, no `json_encode`, no `__DIR__`).
-6. **Run All 7 QA Suites Before Commit**:
+6. **Run All 8 QA Suites Before Commit** (and always run `qa-controls.mjs` on UI/control changes or `leco-core` updates):
    - `node tools/qa-a180.mjs`
    - `node tools/qa-lo-all.mjs`
    - `node tools/qa-to-srub.mjs`
@@ -21,4 +21,5 @@ Before modifying any 3D geometry engine, mesh builder, Lečalizuj! LEČO engine/
    - `node tools/qa-bell-reachability.mjs`
    - `node tools/qa-legalize.mjs`
    - `node tools/qa-h40.mjs`
+   - `node tools/qa-controls.mjs`
 7. **Cache-Busters & Deploy**: Bump `?v=YYYYMMDDHHMM` on modified ES modules, keep `tools/deploy-ftp.py` `DEFAULT_WEB_FILES` in sync, deploy via `python tools/deploy-ftp.py`, and verify live HTTP 200.

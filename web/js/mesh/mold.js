@@ -46,6 +46,7 @@ export const MOLD_DEFAULTS = {
 
 export function normalizeMoldOpts(raw = {}) {
   const clamp = (v, lo, hi, fb) => {
+    if (v === null || v === undefined || v === '') return fb;
     const n = Number(v);
     return Number.isFinite(n) ? Math.max(lo, Math.min(hi, n)) : fb;
   };

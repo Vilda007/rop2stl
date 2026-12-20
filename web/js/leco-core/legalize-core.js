@@ -28,6 +28,7 @@ export const LEGO_CALIB_DIAMS       = [4.5, 4.6, 4.7, 4.8, 4.9, 5.0, 5.1, 5.2, 5
 
 export function normalizeLegoFit(opts = {}) {
   const clampStep = (v, def) => {
+    if (v === null || v === undefined || v === '') return def;
     const n = Number(v);
     if (!Number.isFinite(n)) return def;
     const snapped = Math.round(n / LEGO_STUD_DIAM_STEP) * LEGO_STUD_DIAM_STEP;
