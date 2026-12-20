@@ -4442,18 +4442,20 @@ export function buildSlicedBomText(kit) {
 }
 
 export function buildSlicedPartsOnlyZip(kit, tag = 'rop2stl-leco-rez') {
+  const prefix = (kit.meta && kit.meta.stlPrefix) || (kit.spec ? 'rop2stl' : 'stl2leco');
   const entries = [{ name: 'soupiska-a-navod-BOM.txt', data: buildSlicedBomText(kit) }];
   for (const p of kit.pieces) {
     const matLabel = p.role === 'periscope' ? 'periskop' : (p.role === 'hatch' ? 'poklop' : (p.role === 'embrasure' ? 'strilna' : p.mat));
     entries.push({
       name: `dily/${p.code}_${matLabel}.stl`,
-      data: meshToBinarySTL(p.mesh, 1.0, { headerText: `rop2stl lecalizuj-slice ${tag} ${p.code}` }),
+      data: meshToBinarySTL(p.mesh, 1.0, { headerText: `${prefix} lecalizuj-slice ${tag} ${p.code}` }),
     });
   }
   return buildZipArchive(entries);
 }
 
 export function buildSlicedZip(kit, tag = 'rop2stl-leco-rez') {
+  const prefix = (kit.meta && kit.meta.stlPrefix) || (kit.spec ? 'rop2stl' : 'stl2leco');
   const entries = [];
   entries.push({ name: 'soupiska-a-navod-BOM.txt', data: buildSlicedBomText(kit) });
 
@@ -4463,7 +4465,7 @@ export function buildSlicedZip(kit, tag = 'rop2stl-leco-rez') {
     const suf = plates.length > 1 ? `-p${pi + 1}` : '';
     entries.push({
       name: `desky/${tag}-deska${suf}.stl`,
-      data: meshToBinarySTL(p.mesh, 1.0, { headerText: `rop2stl lecalizuj-slice ${tag} plate${suf} (${p.count} pcs)` }),
+      data: meshToBinarySTL(p.mesh, 1.0, { headerText: `${prefix} lecalizuj-slice ${tag} plate${suf} (${p.count} pcs)` }),
     });
   }
 
@@ -4473,7 +4475,7 @@ export function buildSlicedZip(kit, tag = 'rop2stl-leco-rez') {
     const n2 = String(iz + 1).padStart(2, '0');
     entries.push({
       name: `vrstvy/vrstva-${n2}_${layer.count}ks.stl`,
-      data: meshToBinarySTL(layer.mesh, 1.0, { headerText: `rop2stl lecalizuj-slice ${tag} layer-${n2}` }),
+      data: meshToBinarySTL(layer.mesh, 1.0, { headerText: `${prefix} lecalizuj-slice ${tag} layer-${n2}` }),
     });
   }
 
@@ -4481,7 +4483,7 @@ export function buildSlicedZip(kit, tag = 'rop2stl-leco-rez') {
     const matLabel = p.role === 'periscope' ? 'periskop' : (p.role === 'hatch' ? 'poklop' : (p.role === 'embrasure' ? 'strilna' : p.mat));
     entries.push({
       name: `dily/${p.code}_${matLabel}.stl`,
-      data: meshToBinarySTL(p.mesh, 1.0, { headerText: `rop2stl lecalizuj-slice ${tag} ${p.code}` }),
+      data: meshToBinarySTL(p.mesh, 1.0, { headerText: `${prefix} lecalizuj-slice ${tag} ${p.code}` }),
     });
   }
 
