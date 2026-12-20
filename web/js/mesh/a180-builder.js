@@ -540,6 +540,7 @@ function addRoofShellWithRecessedBasin(concreteMb, spec, zBase, layers = 10) {
     if (spec.opts.lego) {
       const roofPts = computeA180RoofLegoPts(spec);
       addLegoStudCap(concreteMb, ensureCCW(top2D), [], hTotal, roofPts, spec.mmPerM);
+      if (spec.__accLecoJoints) spec.__accLecoJoints(roofPts, hTotal, 1.7);
     } else {
       concreteMb.addHorizontalCap(top2D, [], hTotal, true);
     }
@@ -586,6 +587,7 @@ function addRoofShellWithRecessedBasin(concreteMb, spec, zBase, layers = 10) {
   if (spec.opts.lego) {
     const roofPts = computeA180RoofLegoPts(spec);
     addLegoStudCap(concreteMb, ensureCCW(pIn), [], zBasin, roofPts, spec.mmPerM);
+    if (spec.__accLecoJoints) spec.__accLecoJoints(roofPts, zBasin, 1.7);
   } else {
     concreteMb.addHorizontalCap(pIn, [], zBasin, true);
   }
@@ -1419,7 +1421,9 @@ function addRoofTurfCap(mb, spec, capToFront) {
     mb.addLoft(capRings, false, false);
     if (roofLegoPts.length > 0) {
       addLegoSocketCap(mb, botRing, holeRingsCW, zBot, roofLegoPts, spec.mmPerM);
+      if (spec.__accLecoJoints) spec.__accLecoJoints(roofLegoPts, zBot, 2.1, 'down');
       addLegoStudCap(mb, topRing, holeRingsCW, zTop, roofLegoPts, spec.mmPerM);
+      if (spec.__accLecoJoints) spec.__accLecoJoints(roofLegoPts, zTop, 1.7);
     } else {
       mb.addHorizontalCap(botRing, holeRingsCW, zBot, false);
       mb.addHorizontalCap(topRing, holeRingsCW, zTop, true);
@@ -1879,8 +1883,9 @@ export function buildKorpusGroups(spec, opts = {}) {
 
   // Main concrete shell (bottom cap at z = 0 with 0.5 mm Arial Black negative deboss stamp)
   addA180BottomStamp(concrete, outer, spec);
-  addLegoFloorTop(concrete, ensureCCW(spec.roomPolyCCW), [], hFloor, unifiedRoof ? false : spec.opts.lego, spec.mmPerM);
-  addLegoFloorTop(concrete, ensureCCW(spec.vestibulePolyCCW), [], hFloor, unifiedRoof ? false : spec.opts.lego, spec.mmPerM);
+  const fl1 = addLegoFloorTop(concrete, ensureCCW(spec.roomPolyCCW), [], hFloor, unifiedRoof ? false : spec.opts.lego, spec.mmPerM);
+  const fl2 = addLegoFloorTop(concrete, ensureCCW(spec.vestibulePolyCCW), [], hFloor, unifiedRoof ? false : spec.opts.lego, spec.mmPerM);
+  if (spec.__accLecoJoints) { spec.__accLecoJoints(fl1, hFloor, 1.7); spec.__accLecoJoints(fl2, hFloor, 1.7); }
   let rimLegoPts = [];
   if (unifiedRoof) {
     concrete.addHorizontalCap(ensureCCW(spec.roomPolyCCW), [], hKorpus, false);
@@ -1891,6 +1896,7 @@ export function buildKorpusGroups(spec, opts = {}) {
     if (rimLegoPts.length > 0) {
       const { studHMm } = computeLegoRimDepths(spec.dimsM.hRoof, spec.mmPerM);
       addLegoStudCap(concrete, outer, [holeRoom, holeVest], hKorpus, rimLegoPts, spec.mmPerM, studHMm);
+      if (spec.__accLecoJoints) spec.__accLecoJoints(rimLegoPts, hKorpus, studHMm);
     } else {
       concrete.addHorizontalCap(outer, [holeRoom, holeVest], hKorpus, true);
     }
@@ -1982,6 +1988,7 @@ export function buildRoofGroups(spec) {
   if (rimLegoPts.length > 0) {
     const { sockHMm } = computeLegoRimDepths(spec.dimsM.hRoof, spec.mmPerM);
     addLegoSocketCap(concrete, botOuter, [], hKorpus, rimLegoPts, spec.mmPerM, sockHMm);
+    if (spec.__accLecoJoints) spec.__accLecoJoints(rimLegoPts, hKorpus, sockHMm, 'down');
   } else if (details.roofPins) {
     const { list, r, h, clearR, clearH } = spec.pins;
     const rHole = r + clearR;
@@ -2096,6 +2103,17 @@ function mergeAll(list) {
 export function buildA180Model(spec) {
   const mmPerM = spec.mmPerM;
   const parts = {};
+  // Hlášení #9: sběr pozic engine studů/socketů (LEČO systém) — pro x/y/z řezy Lečalizuj (slice).
+  if (spec.opts.lego) {
+    if (!Array.isArray(spec.__lecoStudAccum)) spec.__lecoStudAccum = [];
+    spec.__lecoStudAccum.length = 0;
+    spec.__accLecoJoints = (pts, zBaseM, hMm, dir = 'up') => {
+      if (!pts || !pts.length) return;
+      const z0 = dir === 'up' ? zBaseM : zBaseM - hMm / mmPerM;
+      const z1 = dir === 'up' ? zBaseM + hMm / mmPerM : zBaseM;
+      for (const [x, y] of pts) spec.__lecoStudAccum.push([x, y, z0, z1]);
+    };
+  }
   const sl = spec.variant && spec.variant.slope;
   const isLom = Boolean(sl && sl.isLomeny);
   const concreteLomMode = (sl && sl.steppedBase) ? 'full' : 'keepBottom';
@@ -2272,5 +2290,11 @@ export function buildA180Model(spec) {
     }
   }
 
+  if (spec.opts.lego) {
+    // NA SPEC (ne parts): lo37-atyp i další konzumenti iterují Object.entries(parts) a
+    // pole bez .mesh by je rozbilo (qa-lego ATYP-A-sikmy EXC).
+    spec.__lecoStudPtsMm = isLom ? [] : (spec.__lecoStudAccum || []).map(([x, y, z0, z1]) => [x * mmPerM, y * mmPerM, z0 * mmPerM, z1 * mmPerM]);
+    delete spec.__accLecoJoints;
+  }
   return { spec, parts };
 }

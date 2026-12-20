@@ -1145,6 +1145,35 @@ function nudgeCutsAwayFromPoints(cuts, pts, minClearMm, minBound, maxBound) {
   return out.sort((a, b) => a - b);
 }
 
+/**
+ * Hlášení rop2stl #9: move x/y piece cut planes into the nearest JOINT GAP between
+ * engine-placed stud centers so a cut never bisects a stud ring (minClear around every
+ * center). Deterministic: the gap position closest to the original plane wins; planes
+ * already clear stay put.
+ */
+function nudgeCutsBetweenJointGaps(cuts, pts, minClearMm, minBound, maxBound) {
+  if (!pts || !pts.length) return cuts;
+  const sorted = [...new Set(pts.map((v) => Math.round(v * 1000) / 1000))].sort((a, b) => a - b);
+  const gaps = [];
+  for (let i = 0; i + 1 < sorted.length; i++) {
+    if (sorted[i + 1] - sorted[i] >= minClearMm * 2 + 0.05) gaps.push((sorted[i] + sorted[i + 1]) / 2);
+  }
+  gaps.unshift(sorted[0] - minClearMm - 8);
+  gaps.push(sorted[sorted.length - 1] + minClearMm + 8);
+  const loB = minBound + 14, hiB = maxBound - 14;
+  const out = [];
+  for (const c0 of cuts) {
+    if (c0 >= loB && c0 <= hiB && sorted.every((p) => Math.abs(c0 - p) >= minClearMm)) { out.push(c0); continue; }
+    let best = null, bestD = Infinity;
+    for (const g of gaps) {
+      const d = Math.abs(g - c0);
+      if (d < bestD && g >= loB && g <= hiB && sorted.every((p) => Math.abs(g - p) >= minClearMm)) { best = g; bestD = d; }
+    }
+    out.push(best !== null ? best : c0);
+  }
+  return out.sort((a, b) => a - b);
+}
+
 // ============================================================================
 // 3. UNIFIED MULTI-STORY SLICER WITH AUTOMATIC SLIVER MERGING & 100% CONNECTORS
 // ============================================================================
@@ -1938,12 +1967,15 @@ function clipSingleBodyWithJoints(xyBodyMb, zBotCut, zTopCut, botPts, topPts, pr
   let topJointPts = [];
   const studR = (fit && fit.studR) || LEGO_STUD_R;
   const sockR = (fit && fit.sockR) || LEGO_SOCK_R;
+  // Joint-edge clearance: ring must fit INSIDE the piece footprint (hlášení #9 — half-studs at piece seams).
+  // Old constant 2.4 mm dates from Ø4.5 joints; with studs Ø5.00/sockets Ø5.20 the ring radius is 2.5/2.6!
+  const jR = Math.max(studR, sockR) + 0.36;
   const hadBotCut = zBotCut !== null && (preserveHangingBot ? (b0.minZ <= zBotCut + 0.08 && b0.maxZ > zBotCut + 0.5) : (b0.minZ < zBotCut - 0.02));
   const hadTopCut = zTopCut !== null && b0.maxZ > zTopCut + 0.02;
 
   if (hadBotCut) {
     const subBot = botPts.filter(([gx, gy]) =>
-      gx > b0.minX + 2.4 && gx < b0.maxX - 2.4 && gy > b0.minY + 2.4 && gy < b0.maxY - 2.4
+      gx > b0.minX + jR && gx < b0.maxX - jR && gy > b0.minY + jR && gy < b0.maxY - jR
     );
     const botRay = (!preserveHangingBot && subBot.length > 0) ? buildPieceRay(mb, b0) : null;
     const resB = preserveHangingBot
@@ -1958,7 +1990,7 @@ function clipSingleBodyWithJoints(xyBodyMb, zBotCut, zTopCut, botPts, topPts, pr
   let preTopMb = mb;
   if (hadTopCut) {
     const subTop = topPts.filter(([gx, gy]) =>
-      gx > b0.minX + 2.4 && gx < b0.maxX - 2.4 && gy > b0.minY + 2.4 && gy < b0.maxY - 2.4
+      gx > b0.minX + jR && gx < b0.maxX - jR && gy > b0.minY + jR && gy < b0.maxY - jR
     );
     const resT = clipMeshByPlane(mb, 2, zTopCut, false, { mode: 'studs', candidatePts: subTop, studR, sockR });
     mb = resT.mesh;
@@ -2356,6 +2388,13 @@ function _sliceShellsIntoLegoPiecesImpl(concreteRaw, topAddonRaw, fitOpts, csg) 
   const isCorrugated = Boolean(fitOpts && fitOpts.isCorrugated);
   const allowMultiLayerRoofStuds = Boolean(fitOpts && fitOpts.allowMultiLayerRoofStuds);
   const thinDenseCore = Boolean(fitOpts && fitOpts.thinDenseCore);
+  // Hlášení rop2stl #9: engine-placed LEČO studs/sockets ([x,y,z0,z1] mm) that the x/y
+  // piece cuts must NOT bisect — cuts are nudged into the joint gaps instead.
+  const avoidJointPts = Array.isArray(fitOpts && fitOpts.avoidJointPts)
+    ? fitOpts.avoidJointPts.filter((a) => Array.isArray(a) && a.length >= 4 &&
+        Number.isFinite(a[0]) && Number.isFinite(a[1]) && Number.isFinite(a[2]) && Number.isFinite(a[3]))
+    : [];
+  const jointClearMm = Math.max(fit.studR, fit.sockR) + 0.36;
 
   const allRaw = [...concreteRaw, ...topAddonRaw];
   if (!allRaw.length) return null;
@@ -2477,7 +2516,13 @@ function _sliceShellsIntoLegoPiecesImpl(concreteRaw, topAddonRaw, fitOpts, csg) 
     const shSpan = Math.max(1, zEnd - zStart);
 
     const minCourseH = 9.6;
-    const internalCuts = chooseOptimalZCutPlanes(sh, zStart, zEnd, targetDz, minCourseH);
+    let internalCuts = chooseOptimalZCutPlanes(sh, zStart, zEnd, targetDz, minCourseH);
+    // Hlášení rop2stl #9: a horizontal z-cut slicing straight through a standing engine stud
+    // (z-cand inside the stud band at its xy) is avoided when alternatives exist.
+    if (avoidJointPts.length && internalCuts.length) {
+      const safe = internalCuts.filter((z) => !avoidJointPts.some(([, , z0, z1]) => z > z0 + 0.15 && z < z1 - 0.1));
+      if (safe.length) internalCuts = safe;
+    }
     const nCourses = internalCuts.length + 1;
 
     for (let ci = 0; ci < nCourses; ci++) {
@@ -2522,6 +2567,18 @@ function _sliceShellsIntoLegoPiecesImpl(concreteRaw, topAddonRaw, fitOpts, csg) 
       const Lsh = layers[iz].sh;
       xc = nudgeCutsAwayFromParallelWalls(xc, 0, Lsh.mb, 5.8, Lsh.bb.minX, Lsh.bb.maxX, Lsh.role === 'strecha' ? null : [layers[iz].zBotCut, layers[iz].zTopCut]);
       yc = nudgeCutsAwayFromParallelWalls(yc, 1, Lsh.mb, 5.8, Lsh.bb.minY, Lsh.bb.maxY, Lsh.role === 'strecha' ? null : [layers[iz].zBotCut, layers[iz].zTopCut]);
+      // Hlášení rop2stl #9: the layer's x/y cuts must fall between engine studs whose
+      // z-band overlaps this layer — otherwise the vertical cut bisects the stud ring.
+      if (avoidJointPts.length) {
+        const zLo = (layers[iz].zBotCut != null ? layers[iz].zBotCut : Lsh.bb.minZ) - 0.4;
+        const zHi = (layers[iz].zTopCut != null ? layers[iz].zTopCut : Lsh.bb.maxZ) + 0.4;
+        const sxPts = [], syPts = [];
+        for (const [px, py, pz0, pz1] of avoidJointPts) {
+          if (pz1 >= zLo && pz0 <= zHi) { sxPts.push(px); syPts.push(py); }
+        }
+        if (sxPts.length) xc = nudgeCutsBetweenJointGaps(xc, sxPts, jointClearMm, gMinX, gMaxX);
+        if (syPts.length) yc = nudgeCutsBetweenJointGaps(yc, syPts, jointClearMm, gMinY, gMaxY);
+      }
       layerXCuts.push(xc);
       layerYCuts.push(yc);
     }
@@ -2647,6 +2704,8 @@ function _sliceShellsIntoLegoPiecesImpl(concreteRaw, topAddonRaw, fitOpts, csg) 
   }
 
   // Pass 2: Symmetric 2-way concrete-to-concrete 1-to-1 seam synchronization!
+  // Repair carves (studs/sockets) must keep the full joint ring inside the piece footprint (hlášení #9).
+  const jE = Math.max(fit.studR, fit.sockR) + 0.36;
   let interlockRepaired = 0;
   for (let iz = 0; iz < layers.length - 1; iz++) {
     const lows = pieces.filter(p => p.iz === iz);
@@ -2678,7 +2737,7 @@ function _sliceShellsIntoLegoPiecesImpl(concreteRaw, topAddonRaw, fitOpts, csg) 
         // 2) Covered solidly by an upper piece without socket yet? Try carving!
         const coverHr = highRays.find(hr => {
           const hb = hr.p.bbox;
-          if (sx < hb.minX + 0.1 || sx > hb.maxX - 0.1 || sy < hb.minY + 0.1 || sy > hb.maxY - 0.1) return false;
+          if (sx < hb.minX + jE || sx > hb.maxX - jE || sy < hb.minY + jE || sy > hb.maxY - jE) return false;
           const hh = verticalRayHits(hr.ray, sx, sy);
           return hh && hh.length >= 2 && Math.abs(hh[0] - zS) <= 0.45;
         });
@@ -2717,7 +2776,7 @@ function _sliceShellsIntoLegoPiecesImpl(concreteRaw, topAddonRaw, fitOpts, csg) 
         }
         const coverLr = lowRays.find(lr => {
           const lb = lr.p.bbox;
-          return bx > lb.minX + 2.4 && bx < lb.maxX - 2.4 && by > lb.minY + 2.4 && by < lb.maxY - 2.4 && lr.p.hadTopCut;
+          return bx > lb.minX + jE && bx < lb.maxX - jE && by > lb.minY + jE && by < lb.maxY - jE && lr.p.hadTopCut;
         });
         if (coverLr && coverLr.p.zTopCut !== null) {
           const resS = carvePlanarSurfaceJoints(coverLr.p.mesh, coverLr.ray, 'top', [{ x: bx, y: by, r: fit.studR, depth: LEGO_STUD_H, isStud: true }], { zTarget: coverLr.p.zTopCut, zTol: 0.14 });
