@@ -1557,6 +1557,7 @@ export function buildZipArchive(entries) {
 }
 
 export function buildPartsOnlyZip(kit, tag = 'rop2stl-leco') {
+  const prefix = (kit.meta && kit.meta.stlPrefix) || (kit.spec ? 'rop2stl' : 'stl2leco');
   const fitOpts = { studDiamMm: kit.studDiamMm, sockDiamMm: kit.sockDiamMm, hollowBottoms: Boolean(kit.hollowBottoms) };
   const entries = [{ name: 'soupiska-a-navod-BOM.txt', data: buildBomText(kit) }];
   for (const tk of kit.uniqueTypes) {
@@ -1568,13 +1569,14 @@ export function buildPartsOnlyZip(kit, tag = 'rop2stl-leco') {
     const cnt = kit.bomTotal.get(tk) || 0;
     entries.push({
       name: `dily/${partFileSlug(tk)}_${cnt}ks.stl`,
-      data: meshToBinarySTL(tpl, 1.0, { headerText: `rop2stl LECO ${tk} (${cnt}x)` }),
+      data: meshToBinarySTL(tpl, 1.0, { headerText: `${prefix} LECO ${tk} (${cnt}x)` }),
     });
   }
   return buildZipArchive(entries);
 }
 
 export function buildLegalizeZip(kit, tag = 'rop2stl-leco') {
+  const prefix = (kit.meta && kit.meta.stlPrefix) || (kit.spec ? 'rop2stl' : 'stl2leco');
   const fitOpts = { studDiamMm: kit.studDiamMm, sockDiamMm: kit.sockDiamMm, hollowBottoms: Boolean(kit.hollowBottoms) };
   const entries = [];
   entries.push({ name: 'soupiska-a-navod-BOM.txt', data: buildBomText(kit) });
@@ -1586,7 +1588,7 @@ export function buildLegalizeZip(kit, tag = 'rop2stl-leco') {
     const suf = fullPlates.length > 1 ? `-p${pi + 1}` : '';
     entries.push({
       name: `desky/${tag}-deska-vse${suf}.stl`,
-      data: meshToBinarySTL(p.mesh, 1.0, { headerText: `rop2stl lecalizuj ${tag} plate-all${suf} (${p.count} pcs)` }),
+      data: meshToBinarySTL(p.mesh, 1.0, { headerText: `${prefix} lecalizuj ${tag} plate-all${suf} (${p.count} pcs)` }),
     });
   }
 
@@ -1600,7 +1602,7 @@ export function buildLegalizeZip(kit, tag = 'rop2stl-leco') {
       const suf = plates.length > 1 ? `-p${pi + 1}` : '';
       entries.push({
         name: `desky/${tag}-deska-${LEGO_PALETTE[mKey].slug}${suf}.stl`,
-        data: meshToBinarySTL(p.mesh, 1.0, { headerText: `rop2stl lecalizuj ${tag} ${mKey}${suf} (${p.count} pcs)` }),
+        data: meshToBinarySTL(p.mesh, 1.0, { headerText: `${prefix} lecalizuj ${tag} ${mKey}${suf} (${p.count} pcs)` }),
       });
     }
   }
@@ -1615,7 +1617,7 @@ export function buildLegalizeZip(kit, tag = 'rop2stl-leco') {
     const cnt = kit.bomTotal.get(tk) || 0;
     entries.push({
       name: `dily/${partFileSlug(tk)}_${cnt}ks.stl`,
-      data: meshToBinarySTL(tpl, 1.0, { headerText: `rop2stl LECO ${tk} (8mm pitch)` }),
+      data: meshToBinarySTL(tpl, 1.0, { headerText: `${prefix} LECO ${tk} (8mm pitch)` }),
     });
   }
 
@@ -1626,7 +1628,7 @@ export function buildLegalizeZip(kit, tag = 'rop2stl-leco') {
     const n2 = String(st + 1).padStart(2, '0');
     entries.push({
       name: `vrstvy/krok-${n2}_${layer.count}ks.stl`,
-      data: meshToBinarySTL(layer.mesh, 1.0, { headerText: `rop2stl lecalizuj ${tag} step ${n2} (${layer.count} pcs)` }),
+      data: meshToBinarySTL(layer.mesh, 1.0, { headerText: `${prefix} lecalizuj ${tag} step ${n2} (${layer.count} pcs)` }),
     });
   }
 
