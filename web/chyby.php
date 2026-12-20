@@ -86,8 +86,11 @@ $filtered = array();
 for ($i = 0; $i < count($rows); $i++) {
   $p = $rows[$i];
   $ok = true;
-  if ($stavF == 'ceka') { $ok = ($p[8] == 'nové' || $p[8] == 'nove' || $p[8] == ''); }
-  if ($ok && $stavF == 'vyrizeno') { $ok = !($p[8] == 'nové' || $p[8] == 'nove' || $p[8] == ''); }
+  $s8 = strtolower(trim((string)$p[8]));
+  $s8n = strtr($s8, array('č'=>'c','ě'=>'e','š'=>'s','ř'=>'r','ž'=>'z','ý'=>'y','á'=>'a','í'=>'i','é'=>'e','ů'=>'u','ú'=>'u','ť'=>'t','ď'=>'d','ň'=>'n','ó'=>'o'));
+  $isCeka = ($s8n === '' || $s8n === 'nove' || $s8n === 'ceka');
+  if ($stavF == 'ceka') { $ok = $isCeka; }
+  if ($ok && $stavF == 'vyrizeno') { $ok = !$isCeka; }
   if ($ok && $q != '') {
     $buildCol = (count($p) >= 10) ? $p[9] : '';
     $hay = $p[0] . ' ' . $p[1] . ' ' . $p[3] . ' ' . $p[4] . ' ' . $p[5] . ' ' . $p[6] . ' ' . $p[8] . ' ' . $buildCol;

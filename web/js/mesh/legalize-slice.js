@@ -177,6 +177,9 @@ export function sliceModelIntoLegoPieces(spec, parts, fitOpts = {}) {
     ...fitOpts,
     spec,
     mmPerM,
+    // Hlášení #9: engine-placed LEČO studs/sockets — x/y/z řezy musí padat mezi study.
+    // (A-sikmy/lomený: shear/transformy mění souřadnice → prázdný seznam, follow-up.)
+    avoidJointPts: Array.isArray(spec.__lecoStudPtsMm) ? spec.__lecoStudPtsMm : [],
     centerXY,
     scaleDenom: spec.scaleDenom,
     isCorrugated: Boolean(spec && spec.isCorrugated),
