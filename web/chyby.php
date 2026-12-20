@@ -86,9 +86,11 @@ $filtered = array();
 for ($i = 0; $i < count($rows); $i++) {
   $p = $rows[$i];
   $ok = true;
-  $s8 = strtolower(trim((string)$p[8]));
-  $s8n = strtr($s8, array('č'=>'c','ě'=>'e','š'=>'s','ř'=>'r','ž'=>'z','ý'=>'y','á'=>'a','í'=>'i','é'=>'e','ů'=>'u','ú'=>'u','ť'=>'t','ď'=>'d','ň'=>'n','ó'=>'o'));
-  $isCeka = ($s8n === '' || $s8n === 'nove' || $s8n === 'ceka');
+  // PHP 4.3 + ne-UTF-8 locale: strtolower mrví UTF-8 bajty (0xC4→0xE4) — strip diakritiky NEJDRÍV, pak ASCII strtolower.
+  $s8raw = trim((string)$p[8]);
+  $s8n = strtr($s8raw, array('č'=>'c','ě'=>'e','š'=>'s','ř'=>'r','ž'=>'z','ý'=>'y','á'=>'a','í'=>'i','é'=>'e','ů'=>'u','ú'=>'u','ť'=>'t','ď'=>'d','ň'=>'n','ó'=>'o'));
+  $s8n = strtolower($s8n);
+  $isCeka = ($s8n === '' || $s8n === 'nove' || $s8n === 'ceka' || substr($s8n, 0, 5) === 'issue');
   if ($stavF == 'ceka') { $ok = $isCeka; }
   if ($ok && $stavF == 'vyrizeno') { $ok = !$isCeka; }
   if ($ok && $q != '') {
