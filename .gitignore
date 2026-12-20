@@ -46,3 +46,8 @@ data/podpora/
 
 # Hel research databáze (index ve repu, media lokálně; tools/hel-fetch.py)
 data/hel/
+
+# Databáze objektů stažené z ropiky.net a opevneni.cz + stahovací skript (pouze lokálně)
+data/ropiky-*
+data/opevneni-*
+tools/ropiky-gps-fetch.py
