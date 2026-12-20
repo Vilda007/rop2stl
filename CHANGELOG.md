@@ -4,6 +4,15 @@ Formát: každá tvarová i architektonická iterace modelu a generátoru = jede
 [docs/LECALIZUJ.md](docs/LECALIZUJ.md), [docs/PIPELINE-A-KVALITA.md](docs/PIPELINE-A-KVALITA.md),
 [docs/HISTORIE-MODELU-A-180.md](docs/HISTORIE-MODELU-A-180.md) a [specs/a-180-v16/spec.md](specs/a-180-v16/spec.md).
 
+## 20. 12. 2026 — purge historie (ropiky.net / opevneni.cz databáze + scrapery) a re-notarizace v1.0.0–v1.3.0
+
+Z kompletní git historie byly odstraněny surové harvest databáze (`data/ropiky-*`, `data/opevneni-*`, `tools/ropiky-gps-fetch.py`), nástroje scrapingu (`scrapers/`) a uložené HTML/nákresy z ropiky.net (citace převedeny na čisté URL). Historie přepsána (`git filter-repo`, 292→285 commitů) a force-pushnuta; 4 release tagy postaveny na přepsaných commitech, release archivy postaveny znovu z přepsaných tagů a vše re-notarizováno (hash-only, handle Klepeto; původní certifikáty odkazují na archivy, které na GitHubu již nejsou):
+
+- v1.0.0 — [certifikát](https://deusproof.com/verify/9cc5dd03-1d9c-445a-9dd4-9b1893530114)
+- v1.1.0 — [certifikát](https://deusproof.com/verify/73677e5a-7bef-4f32-96d1-8f42ba4fa62e)
+- v1.2.0 — [certifikát](https://deusproof.com/verify/00e6fdde-7ea3-484b-ac6e-1a99ec04afa9)
+- v1.3.0 — [certifikát](https://deusproof.com/verify/bd2e6aab-f713-43ae-b08e-09b08c0f1646)
+
 ## 19. 12. 2026 — v1.3.0 — Sdílené LEČO jádro (`Vilda007/leco-core` v1.0.0), výchozí měřítko 1:48 a verze jádra v patičce
 - **Sdílené jádro `web/js/leco-core/` (`Vilda007/leco-core` v1.0.0 @ `590b0d5`, #17):** vyčleněno 8 generických modulů (`polygon-ops.js`, `font-arial-black.js`, `bottom-stamp.js`, `cone-logo.js`, `stl-exporter.js`, `csg-manifold.js`, `legalize-core.js`, `legalize-slice-core.js`) do samostatného repozitáře [`Vilda007/leco-core`](https://github.com/Vilda007/leco-core) (`CC BY-NC-SA 4.0`).
 - **Tenké ŘOP2STL adaptéry:** `web/js/mesh/legalize.js` a `legalize-slice.js` ztenčeny na opevňovací orchestraci (`korpus`/`horniPatro`/`strecha`/`záhóz`, periskopy `R246`, poklop `PK01`, měřítka `≤ 1:48`); původní cesty v `geometry/` a `mesh/` zachovávají re-exporty.
