@@ -369,5 +369,45 @@ function countVerticalHits(mesh, px, py) {
   }
 }
 
+// 12. Ověření reálných 3D rozměrů (bounding box exterior meshe v m vs. rozměry z výkresů/plánů)
+// Zabraňuje nechtěnému „ujetí“ velikosti objektu při následných úpravách geometrie.
+{
+  const bboxM = (mesh) => {
+    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity, z0 = Infinity, z1 = -Infinity;
+    for (const [x, y, z] of mesh.verts) {
+      if (x < x0) x0 = x; if (x > x1) x1 = x;
+      if (y < y0) y0 = y; if (y > y1) y1 = y;
+      if (z < z0) z0 = z; if (z > z1) z1 = z;
+    }
+    return { w: x1 - x0, d: y1 - y0, h: z1 - z0 };
+  };
+  const noExtra = { periscopes: false, grassMound: false, earthMound: false };
+  const dimChecks = [
+    ['LO37-A-180-N',         computeA180Spec({ angleDeg: 180, provedeni: 'N', mode: 'exterior', details: noExtra }), buildA180Model,       { w: 8.70, d: 3.45, h: 3.10 }],
+    ['LO37-C1-beton',        computeLO37CSpec({ subVariant: 'C1', roofType: 'beton', mode: 'exterior', details: noExtra }), buildLO37CModel, null],
+    ['LO37-D1-N',            computeLO37DSpec({ side: 'D1', provedeni: 'N', mode: 'exterior', details: noExtra }), buildLO37DModel,      null],
+    ['LO37-E-N',             computeLO37ESpec({ provedeni: 'N', mode: 'exterior', details: noExtra }), buildLO37EModel,                  null],
+    ['LO36-A-I',             computeLO36Spec({ vz36Type: 'A', grade: 'I', mode: 'exterior', details: noExtra }), buildLO36Model,         null],
+    ['ATYP-C-180',           computeLO37AtypSpec({ atypType: 'C-180', mode: 'exterior', details: noExtra }), buildLO37AtypModel,         { w: 3.50, d: 3.00, h: 2.80 }],
+    ['ATYP-K-pozorovatelna', computeLO37AtypSpec({ atypType: 'K-pozorovatelna', mode: 'exterior', details: noExtra }), buildLO37AtypModel, null],
+    ['ATYP-Brno-1-31',       computeLO37AtypSpec({ atypType: 'Brno-1-31', mode: 'exterior', details: noExtra }), buildLO37AtypModel,     { w: 2.45, d: 3.80, h: 2.85 }],
+    ['ATYP-H-40-A120',       computeLO37AtypSpec({ atypType: 'H-40-A120', mode: 'exterior', details: noExtra }), buildLO37AtypModel,     { w: 7.64, d: 5.01, h: 3.10 }],
+  ];
+  for (const [label, spec, builder, refExp] of dimChecks) {
+    total++;
+    const { parts } = builder(spec);
+    const b = bboxM(parts.exterior.mesh);
+    const exp = refExp || { w: spec.dimsM.wEars || spec.dimsM.wBody, d: spec.dimsM.dTotal, h: spec.dimsM.hTotal };
+    const tol = 0.06;
+    const ok = Math.abs(b.w - exp.w) <= tol && Math.abs(b.d - exp.d) <= tol && Math.abs(b.h - exp.h) <= tol;
+    if (ok) {
+      console.log(`  ✓ ${label} 3D rozměry OK: ${b.w.toFixed(2)} × ${b.d.toFixed(2)} × ${b.h.toFixed(2)} m (oček. ${exp.w.toFixed(2)} × ${exp.d.toFixed(2)} × ${exp.h.toFixed(2)} m)`);
+    } else {
+      fails++;
+      console.log(`FAIL ${label} 3D rozměry: zjištěno ${b.w.toFixed(2)} × ${b.d.toFixed(2)} × ${b.h.toFixed(2)} m, očekáváno ${exp.w.toFixed(2)} × ${exp.d.toFixed(2)} × ${exp.h.toFixed(2)} m`);
+    }
+  }
+}
+
 console.log(fails === 0 ? `ALL ${total} CONFIGURATIONS (LO vz. 37 C/B/D/E/Atypy + vz. 36 + TO Srub/Tvrze, vč. os hlavně, otvorů v trávě a dveří R239) PASS ✓` : `FAILED: ${fails}/${total}`);
 process.exit(fails === 0 ? 0 : 1);

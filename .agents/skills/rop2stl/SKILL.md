@@ -52,6 +52,10 @@ Every bunker type is driven by a **Single Source of Truth (SSOT)** module: one `
 5. **Roof grass & earth mounds**:
    - Whenever periscopes, vents, or armored bells protrude through the roof, the separate grass cap (`parts.grass`) MUST punch clean through-holes (`addLoftedCapWithHoles` / `periscopeCutouts`) with `>= 0.25 mm` print clearance so the grass part can physically slide over them.
    - In exterior mode, rear/side embankments must blend smoothly into concrete walls without unintended protruding corners.
+6. **Mandatory Scale-Bar Measurement from Blueprints (Never Eyeball Dimensions)**:
+   - Whenever creating or modifying an object from raster drawings/blueprints (`docs/zdroje/`, `docs/plany/`, user-uploaded plans) that carry a graphical scale bar (`0–3 m`, `0–4 m`, `0–10 m`, etc.) without full numeric callouts, **measure pixel coordinates directly** (e.g., via Python `PIL.Image` to get `px/m` from the scale ticks and read outer width, body depth, total depth incl. shaft, wall thicknesses `tFront/tSide/tRear`, interior dimensions, and front/rear heights in meters).
+   - Never guess or eyeball wall thicknesses or outer envelope dimensions.
+   - Record the measured envelope in `spec.dimsM` AND add/verify an explicit 3D bounding-box check (`maxX - minX`, `maxY - minY`, `maxZ - minZ` in meters) in `tools/qa-lo-all.mjs` (section 12) so later edits cannot silently drift the object's real-world size.
 
 ---
 
