@@ -543,6 +543,12 @@ export class EmbrasurePlateCollector {
       label: `Samostatné střílny (${this.items.length} ks · na plocho čelem vzhůru)`,
       count: this.items.length,
       labels: this.items.map(it => it.label),
+      items: this.items.map(it => ({
+        label: it.label,
+        plateMb: it.plateMb,
+        assembledMb: it.assembledMb,
+        explodeDir: it.explodeDir,
+      })),
       mesh: printPlate,
       assembledMesh: assembledAll,
       qa: printPlate.verifyManifold(),
