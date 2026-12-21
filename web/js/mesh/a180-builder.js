@@ -111,6 +111,65 @@ function zRampAtX(x, sl) {
   return (sl.dropM * (x - sl.xRampLow)) / (sl.xRampHigh - sl.xRampLow);
 }
 
+function zBaseLomAtX(x, sl) {
+  if (!sl || !sl.isLomeny || !sl.steppedBase) return 0;
+  const lowSign = sl.isLP ? +1 : -1;
+  const ax = lowSign * x;
+  const xLo = Math.abs(sl.xBaseLow != null ? sl.xBaseLow : sl.xRampHigh);
+  const xHi = Math.abs(sl.xBaseHigh != null ? sl.xBaseHigh : 0.45);
+  if (ax >= xLo) return 0;
+  if (ax <= xHi) return sl.dropM;
+  return (sl.dropM * (xLo - ax)) / (xLo - xHi);
+}
+
+function splitRoomPolyAtXStep(roomPolyCCW, xStep, lowSign) {
+  const pts = subdivideRingAtX(ensureCCW(roomPolyCCW), [xStep]);
+  const n = pts.length;
+  const stepAbs = Math.abs(xStep);
+  const isOnStep = (p) => Math.abs(p[0] - xStep) < 1e-5;
+  const isStrictlyHigh = (p) => lowSign * p[0] < stepAbs - 1e-5;
+  let idxEnterHigh = -1, idxExitHigh = -1;
+  for (let i = 0; i < n; i++) {
+    if (!isOnStep(pts[i])) continue;
+    if (isStrictlyHigh(pts[(i + 1) % n])) idxEnterHigh = i;
+    if (isStrictlyHigh(pts[(i - 1 + n) % n])) idxExitHigh = i;
+  }
+  const walk = (iStart, iEnd) => {
+    const out = [];
+    let i = iStart;
+    for (let guard = 0; guard <= n; guard++) {
+      out.push(pts[i]);
+      if (i === iEnd) break;
+      i = (i + 1) % n;
+    }
+    return out;
+  };
+  const roomHighCCW = ensureCCW(walk(idxEnterHigh, idxExitHigh));
+  const roomLowCCW  = ensureCCW(walk(idxExitHigh, idxEnterHigh));
+  // Closing edge of roomHighCCW along x = xStep -> addVerticalWall(pA, pB, zLow, zHigh) faces INTO lower chamber!
+  const riserEdge = [pts[idxExitHigh], pts[idxEnterHigh]];
+  return { roomLowCCW, roomHighCCW, riserEdge };
+}
+
+function zLomenyFloorAt(x, y, spec) {
+  const { hFloor } = spec.dimsM;
+  const sl = spec.variant && spec.variant.slope;
+  if (!sl || !sl.isLomeny) return hFloor;
+  const lowSign = sl.isLP ? +1 : -1;
+  const xStepAbs = Math.abs(sl.xStep != null ? sl.xStep : spec.coords.pierHalfW);
+  const ax = lowSign * x;
+  if (ax <= xStepAbs + 1e-6) return hFloor + sl.dropM;
+  if (y > spec.coords.yWingFront) {
+    const numTreads = Math.max(1, (sl.stairSteps || 4) - 1);
+    const d = ax - xStepAbs;
+    if (d >= 0 && d < numTreads * sl.stairStepW) {
+      const idx = Math.min(numTreads - 1, Math.floor(d / sl.stairStepW));
+      return hFloor + sl.dropM - (idx + 1) * sl.stairStepH;
+    }
+  }
+  return hFloor;
+}
+
 function subdivideRingAtX(ring, xCuts) {
   let pts = ring.map(p => [p[0], p[1]]);
   const EPS = 1e-6;
@@ -243,8 +302,10 @@ export function splitMeshAtZPlanes(mb, zCuts) {
 
 function transformMeshLomeny(mb, sl, mode = 'full', zScaleRef = 3.10) {
   if (!mb || !mb.faces.length || !sl || !sl.isLomeny) return mb;
-  let split = splitMeshAtXPlanes(mb, [sl.xRampLow, sl.xRampHigh]);
-  if (mode === 'keepBottom') {
+  const xCuts = [sl.xRampLow, sl.xRampHigh];
+  if (mode === 'exteriorStepped' && sl.xBaseHigh != null) xCuts.push(sl.xBaseHigh);
+  let split = splitMeshAtXPlanes(mb, xCuts);
+  if (mode === 'keepBottom' || mode === 'exteriorStepped') {
     split = splitMeshAtZPlanes(split, [0.045, 0.36]);
   }
   const out = new MeshBuilder(mb.eps || 1e-5);
@@ -255,6 +316,17 @@ function transformMeshLomeny(mb, sl, mode = 'full', zScaleRef = 3.10) {
       // while [0.045 .. 0.36] ramps continuously & monotonically up to full slope (hFloor = 0.50 m)!
       if (z <= 0.045) return [x, y, z];
       if (z < 0.36) return [x, y, z + dz * ((z - 0.045) / (0.36 - 0.045))];
+      return [x, y, z + dz];
+    }
+    if (mode === 'exteriorStepped') {
+      // Stepped foundation (zBase <= zRamp everywhere -> strictly monotonic in Z!):
+      // bottom stays at Z=0 under the full lower chamber and steps to +1.00 under central pier / upper half!
+      const dzBot = zBaseLomAtX(x, sl);
+      if (z <= 0.045) return [x, y, z + dzBot];
+      if (z < 0.36) {
+        const t = (z - 0.045) / (0.36 - 0.045);
+        return [x, y, z + dzBot + (dz - dzBot) * t];
+      }
       return [x, y, z + dz];
     }
     if (mode === 'scaleFromZero') {
@@ -283,20 +355,21 @@ function addLomenyConcreteStairs(concreteMb, spec) {
   const y1 = yFrontIn - (isChevron ? 0.14 : 0.01);
   if (y1 - y0 < 0.20) return;
 
-  // 4 concrete stairs (4 × 25/25 cm per KST A160Z_ll & A200N_lp) descending along sl.stairDir (-1 ll, +1 lp)!
-  // Each step sits ABOVE the sloped floor slab (zTop = 1.50, 1.25, 1.00, 0.75 m -> 4 crisp risers down to 0.50 m at xRampLow)
-  // and extends down into the 0.50 m sloped concrete slab without ever poking below a stepped foundation!
+  // 4 concrete risers / 3 treads (4 × 25/25 cm per KST A160Z_ll & A200N_lp) descending along sl.stairDir (-1 ll, +1 lp)
+  // directly from the vertical central-pier step (xStart = ±0.825 m, z = 1.50 m) onto the FLAT lower floor (z = 0.50 m)!
+  // Tread tops: 1.25, 1.00, 0.75 m -> 4 crisp 25 cm risers down to 0.50 m!
   const stepW = sl.stairStepW; // 0.25 m
   const stepH = sl.stairStepH; // 0.25 m
   const xStart = sl.stairStartX;
   const dir = sl.stairDir || -1;
-  for (let i = 0; i < sl.stairSteps; i++) {
+  const numTreads = Math.max(1, (sl.stairSteps || 4) - 1);
+  const zBot = Math.max(0.15, hFloor - 0.05);
+  for (let i = 0; i < numTreads; i++) {
     const xA = xStart + dir * i * stepW;
     const xB = xStart + dir * (i + 1) * stepW;
-    const xMin = Math.min(xA, xB) - (dir > 0 ? 0.01 : 0);
-    const xMax = Math.max(xA, xB) + (dir < 0 ? 0.01 : 0);
-    const zTop = hFloor + sl.dropM - i * stepH; // 1.50, 1.25, 1.00, 0.75 m (4 risers down to 0.50 m!)
-    const zBot = Math.max(0.15, zTop - 0.35);
+    const xMin = Math.min(xA, xB) - (dir > 0 ? 0.008 : 0);
+    const xMax = Math.max(xA, xB) + (dir < 0 ? 0.008 : 0);
+    const zTop = hFloor + sl.dropM - (i + 1) * stepH; // 1.25, 1.00, 0.75 m
     concreteMb.addBox(xMin, y0, zBot, xMax, y1, zTop);
   }
 }
@@ -622,8 +695,9 @@ function addPeriscopes(metalMb, spec) {
  * Add FLUSH dark-gray exterior exhaust vent grilles (`výdechy odvodu zplodin` lícující s vnější fasádou!).
  * Placed strictly flush inside the recessed concrete wall opening (ZERO protruding box on the facade!).
  */
-function addFlushExteriorExhaustVents(metalMb, spec) {
+function addFlushExteriorExhaustVents(metalMb, spec, dzFn = null) {
   for (const v of spec.exhaustVents) {
+    const zV = v.z + (dzFn ? dzFn(v) : 0);
     // Use the EXACT outward unit normal of the exterior rear bevel wall (0.00° strictly parallel & flush with wall!)
     const bevel = v.side < 0 ? spec.coords.lb : spec.coords.rb;
     const nx = bevel.nx, ny = bevel.ny;
@@ -636,24 +710,24 @@ function addFlushExteriorExhaustVents(metalMb, spec) {
     const cy = v.outXY[1] - ny * (frameD * 0.50);
     const barT = 0.022;
     // 4 flush perimeter frame bars (no overlap)
-    metalMb.addRotatedBox(cx, cy, sz, frameD, ang, v.z - sz / 2, v.z - sz / 2 + barT);
-    metalMb.addRotatedBox(cx, cy, sz, frameD, ang, v.z + sz / 2 - barT, v.z + sz / 2);
+    metalMb.addRotatedBox(cx, cy, sz, frameD, ang, zV - sz / 2, zV - sz / 2 + barT);
+    metalMb.addRotatedBox(cx, cy, sz, frameD, ang, zV + sz / 2 - barT, zV + sz / 2);
     const tx = -ny, ty = nx; // tangent strictly parallel to exterior concrete wall
     const sideOff = sz / 2 - barT / 2;
-    metalMb.addRotatedBox(cx - tx * sideOff, cy - ty * sideOff, barT, frameD * 0.92, ang, v.z - sz / 2 + barT + 0.002, v.z + sz / 2 - barT - 0.002);
-    metalMb.addRotatedBox(cx + tx * sideOff, cy + ty * sideOff, barT, frameD * 0.92, ang, v.z - sz / 2 + barT + 0.002, v.z + sz / 2 - barT - 0.002);
+    metalMb.addRotatedBox(cx - tx * sideOff, cy - ty * sideOff, barT, frameD * 0.92, ang, zV - sz / 2 + barT + 0.002, zV + sz / 2 - barT - 0.002);
+    metalMb.addRotatedBox(cx + tx * sideOff, cy + ty * sideOff, barT, frameD * 0.92, ang, zV - sz / 2 + barT + 0.002, zV + sz / 2 - barT - 0.002);
 
     // Horizontal flush louver slats recessed slightly (-0.006 m) behind concrete facade plane
     const lCx = v.outXY[0] - nx * 0.016;
     const lCy = v.outXY[1] - ny * 0.016;
     for (const dz of [-0.048, 0, +0.048]) {
-      metalMb.addRotatedBox(lCx, lCy, sz - barT * 2 - 0.008, 0.020, ang, v.z + dz - 0.010, v.z + dz + 0.010);
+      metalMb.addRotatedBox(lCx, lCy, sz - barT * 2 - 0.008, 0.020, ang, zV + dz - 0.010, zV + dz + 0.010);
     }
     // Exhaust pipe stub perpendicular through concrete wall stopping well short of interior face (no weld with interior duct!)
     const wallT = spec.dimsM.tRear;
     metalMb.addLimb(
-      [v.outXY[0] - nx * (wallT - 0.08), v.outXY[1] - ny * (wallT - 0.08), v.z],
-      [v.outXY[0] - nx * 0.03, v.outXY[1] - ny * 0.03, v.z],
+      [v.outXY[0] - nx * (wallT - 0.08), v.outXY[1] - ny * (wallT - 0.08), zV],
+      [v.outXY[0] - nx * 0.03, v.outXY[1] - ny * 0.03, zV],
       v.r * 0.94, v.r * 0.94, 12
     );
   }
@@ -1026,17 +1100,21 @@ export function addCzechSoldier1938(crewMb, x, y, facingAngle, hFloor, pose = 'g
  */
 function addWallTimberLining(woodLiningMb, spec) {
   if (!spec.opts.equipment.lining || spec.opts.lego) return; // LEGO studs: výdřeva u stěn kolizní
-  const { hFloor, hInt, yEmbrAxis, zEmbrAxis, doorInnerW, doorInnerH, doorInnerSillZ } = spec.dimsM;
-  const { halfWInt, yFrontIn, yRearIn, yVestFront, yBaffleFront, vestHalfW, pierHalfW } = spec.coords;
+  const { hFloor, hInt, hKorpus, yEmbrAxis, zEmbrAxis, doorInnerW, doorInnerH, doorInnerSillZ } = spec.dimsM;
+  const { halfWInt, yFrontIn, yRearIn, yVestFront, yBaffleFront, yWingFront, vestHalfW, pierHalfW } = spec.coords;
   const { embrasure, entrEmbr, grenadeChute, exhaustVents } = spec;
+  const sl = spec.variant && spec.variant.slope;
+  const isLom = Boolean(sl && sl.isLomeny);
+  const isLP = Boolean(sl && sl.isLP);
+  const lowSign = isLP ? +1 : -1;
+  const xStep = isLom ? (sl.xStep != null ? sl.xStep : lowSign * pierHalfW) : 0;
+  const drop = isLom ? sl.dropM : 0;
 
   const plankT = Math.max(0.038, 0.55 / spec.mmPerM);
   const plankH = 0.22;
   const gap = 0.025;
-  const zStart = hFloor + 0.04;
-  const zEnd = hFloor + hInt - 0.04;
 
-  const lineWallSegment = (p0, p1, cutouts = []) => {
+  const lineWallSegment = (p0, p1, cutouts = [], segDz = 0) => {
     const dx = p1[0] - p0[0], dy = p1[1] - p0[1];
     const len = Math.hypot(dx, dy);
     if (len < 0.15) return;
@@ -1045,10 +1123,49 @@ function addWallTimberLining(woodLiningMb, spec) {
     const ang = Math.atan2(dy, dx);
     const margin = 0.05;
 
-    for (let z = zStart; z + 0.08 <= zEnd; z += plankH + gap) {
-      const z0 = z, z1 = Math.min(z + plankH, zEnd);
+    const zStart = hFloor + segDz + 0.04;
+    const zCeil0 = hKorpus + (isLom ? zRampAtX(p0[0], sl) : 0) - 0.04;
+    const zCeil1 = hKorpus + (isLom ? zRampAtX(p1[0], sl) : 0) - 0.04;
+    const zEndMax = Math.max(zCeil0, zCeil1);
+    const isFrontStairWall = isLom && segDz === 0 && (p0[1] > yWingFront + 0.05 || p1[1] > yWingFront + 0.05);
+
+    for (let z = zStart; z + 0.08 <= zEndMax; z += plankH + gap) {
+      const z0 = z, z1 = Math.min(z + plankH, zEndMax);
       const zMid = (z0 + z1) / 2;
       let spans = [[margin / len, 1 - margin / len]];
+      // Clip plank horizontally beneath the sloped ceiling in lomený transition zone (and clear of stairs on front wall)
+      if (isLom && Math.abs(zCeil1 - zCeil0) > 1e-4) {
+        const nextSpans = [];
+        const dzC = zCeil1 - zCeil0;
+        const uClip = (z1 - zCeil0) / dzC;
+        for (const [s0, s1] of spans) {
+          const c0 = zCeil0 + dzC * s0, c1 = zCeil0 + dzC * s1;
+          if (c0 < z1 && c1 < z1) continue;
+          if (c0 >= z1 && c1 >= z1) { nextSpans.push([s0, s1]); continue; }
+          if (dzC > 0) nextSpans.push([Math.max(s0, uClip), s1]);
+          else nextSpans.push([s0, Math.min(s1, uClip)]);
+        }
+        spans = nextSpans;
+      }
+      if (isFrontStairWall && z0 < hFloor + drop - 0.01) {
+        const numTreads = Math.max(1, (sl.stairSteps || 4) - 1);
+        const stepIdx = Math.floor((hFloor + drop - z0) / sl.stairStepH);
+        if (stepIdx >= 0 && stepIdx < numTreads) {
+          const xClearAbs = Math.abs(xStep) + (numTreads - stepIdx) * sl.stairStepW + 0.03;
+          const xCut = lowSign * xClearAbs;
+          if (Math.abs(dx) > 1e-5) {
+            const uCut = (xCut - p0[0]) / dx;
+            const keepHigh = (p1[0] - p0[0]) * lowSign > 0;
+            const nextSpans = [];
+            for (const [s0, s1] of spans) {
+              const a0 = keepHigh ? Math.max(s0, uCut) : s0;
+              const a1 = keepHigh ? s1 : Math.min(s1, uCut);
+              if (a1 - a0 > 0.02) nextSpans.push([a0, a1]);
+            }
+            spans = nextSpans;
+          }
+        }
+      }
       for (const co of cutouts) {
         if (zMid >= co.z0 && zMid <= co.z1) {
           const nextSpans = [];
@@ -1071,10 +1188,13 @@ function addWallTimberLining(woodLiningMb, spec) {
     }
   };
 
-  const room = ensureCCW(spec.roomPolyCCW);
+  const roomRaw = ensureCCW(spec.roomPolyCCW);
+  const room = isLom ? subdivideRingAtX(roomRaw, [xStep]) : roomRaw;
   for (let i = 0; i < room.length; i++) {
     const a = room[i], b = room[(i + 1) % room.length];
     const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    const isLowSeg = isLom && (lowSign * ((a[0] + b[0]) / 2) >= Math.abs(xStep) - 1e-5);
+    const segDz = isLom ? (isLowSeg ? 0 : drop) : 0;
     const cuts = [];
 
     const wingsList = spec.variant && spec.variant.wings
@@ -1088,22 +1208,21 @@ function addWallTimberLining(woodLiningMb, spec) {
         const px = a[0] + u * dx, py = a[1] + u * dy;
         if (Math.hypot(ex - px, ey - py) < 0.04) {
           const du = (embrasure.innerW / 2 + 0.06) / len;
-          cuts.push({ u0: u - du, u1: u + du, z0: zEmbrAxis - embrasure.innerH / 2 - 0.06, z1: zEmbrAxis + embrasure.innerH / 2 + 0.06 });
+          cuts.push({ u0: u - du, u1: u + du, z0: zEmbrAxis + segDz - embrasure.innerH / 2 - 0.06, z1: zEmbrAxis + segDz + embrasure.innerH / 2 + 0.06 });
         }
       }
     }
     if (Math.abs(a[1] - yBaffleFront) < 0.02 && Math.abs(b[1] - yBaffleFront) < 0.02) {
       const u = (entrEmbr.xRoom - a[0]) / (b[0] - a[0]);
       const du = (entrEmbr.innerW / 2 + 0.08) / len;
-      cuts.push({ u0: u - du, u1: u + du, z0: entrEmbr.z - entrEmbr.innerH / 2 - 0.06, z1: entrEmbr.z + entrEmbr.innerH / 2 + 0.06 });
+      cuts.push({ u0: u - du, u1: u + du, z0: entrEmbr.z + segDz - entrEmbr.innerH / 2 - 0.06, z1: entrEmbr.z + segDz + entrEmbr.innerH / 2 + 0.06 });
     }
-    const isLP = Boolean(spec.variant && spec.variant.slope && spec.variant.slope.isLP);
     const r239WallX = isLP ? -spec.coords.r239RoomX : +spec.coords.r239RoomX;
     if (Math.abs(a[0] - r239WallX) < 0.02 && Math.abs(b[0] - r239WallX) < 0.02) {
       const yDoorMid = (yRearIn + yVestFront) / 2;
       const u = (yDoorMid - a[1]) / (b[1] - a[1]);
       const du = (doorInnerW / 2 + 0.06) / len;
-      cuts.push({ u0: u - du, u1: u + du, z0: doorInnerSillZ - 0.05, z1: doorInnerSillZ + doorInnerH + 0.06 });
+      cuts.push({ u0: u - du, u1: u + du, z0: doorInnerSillZ + segDz - 0.05, z1: doorInnerSillZ + segDz + doorInnerH + 0.06 });
     }
     if (Math.abs(a[1] - yRearIn) < 0.02 && Math.abs(b[1] - yRearIn) < 0.02) {
       const foldX0 = isLP ? (-spec.coords.r239RoomX - doorInnerW - 0.14) : spec.coords.r239RoomX;
@@ -1113,7 +1232,7 @@ function addWallTimberLining(woodLiningMb, spec) {
       const uLo = Math.max(0, Math.min(u0, u1));
       const uHi = Math.min(1, Math.max(u0, u1));
       if (uHi > uLo + 0.02) {
-        cuts.push({ u0: uLo, u1: uHi, z0: doorInnerSillZ - 0.06, z1: doorInnerSillZ + doorInnerH + 0.08 });
+        cuts.push({ u0: uLo, u1: uHi, z0: doorInnerSillZ + segDz - 0.06, z1: doorInnerSillZ + segDz + doorInnerH + 0.08 });
       }
     }
     // Cutouts on left rear bevel (left exhaust vent + grenade chute C when !isLP)
@@ -1128,7 +1247,7 @@ function addWallTimberLining(woodLiningMb, spec) {
       const ev = exhaustVents[0];
       const uE = ((ev.inXY[0] - a[0]) * dx + (ev.inXY[1] - a[1]) * dy) / (len * len);
       const duE = (ev.r + 0.08) / len;
-      cuts.push({ u0: uE - duE, u1: uE + duE, z0: ev.z - ev.r - 0.08, z1: ev.z + ev.r + 0.08 });
+      cuts.push({ u0: uE - duE, u1: uE + duE, z0: ev.z + segDz - ev.r - 0.08, z1: ev.z + segDz + ev.r + 0.08 });
     }
     // Cutouts on right rear bevel (right exhaust vent + grenade chute C when isLP!)
     if (mx > 1.1 && my < yFrontIn - 1.3 && Math.abs(a[0] - b[0]) > 0.2) {
@@ -1141,9 +1260,9 @@ function addWallTimberLining(woodLiningMb, spec) {
       const ev = exhaustVents[1];
       const uE = ((ev.inXY[0] - a[0]) * dx + (ev.inXY[1] - a[1]) * dy) / (len * len);
       const duE = (ev.r + 0.08) / len;
-      cuts.push({ u0: uE - duE, u1: uE + duE, z0: ev.z - ev.r - 0.08, z1: ev.z + ev.r + 0.08 });
+      cuts.push({ u0: uE - duE, u1: uE + duE, z0: ev.z + segDz - ev.r - 0.08, z1: ev.z + segDz + ev.r + 0.08 });
     }
-    lineWallSegment(a, b, cuts);
+    lineWallSegment(a, b, cuts, segDz);
   }
   // Note: NO timber lining (výdřeva) in the entrance vestibule (vstupní chodbička zůstává čistý beton!).
 }
@@ -1303,8 +1422,8 @@ export function buildInteriorEquipmentGroups(spec) {
   if (eq.crew) {
     for (const p of (spec.crew && spec.crew.positions) || []) {
       const mb = new MeshBuilder(1e-5);
-      // In lomený mode, each soldier stands on their exact local floor elevation (-100 vs ±0 for both ll and lp)!
-      const pZFloor = isLom ? (hFloor + zRampAtX(p.x, sl)) : hFloor;
+      // In lomený mode, each soldier stands on the exact flat lower/upper floor (or flat stair tread in the front corridor)!
+      const pZFloor = isLom ? zLomenyFloorAt(p.x, p.y, spec) : hFloor;
       addCzechSoldier1938(mb, p.x, p.y, p.facing, pZFloor, p.pose);
       crewParts.push({ role: p.role || 'osádka', pose: p.pose, x: p.x, y: p.y, mb });
     }
@@ -1564,6 +1683,50 @@ export function buildGrassMoundMesh(spec, includeFrontSlope = true) {
 /**
  * Build Part: EXTERIOR (1 solid watertight printable piece).
  */
+function openingRingOnSegmentSloped(a, b, u0, u1, z0L, z0R, z1L, z1R) {
+  const p0 = [a[0] + (b[0] - a[0]) * u0, a[1] + (b[1] - a[1]) * u0];
+  const p1 = [a[0] + (b[0] - a[0]) * u1, a[1] + (b[1] - a[1]) * u1];
+  return [
+    [p0[0], p0[1], z0L],
+    [p1[0], p1[1], z0R],
+    [p1[0], p1[1], z1R],
+    [p0[0], p0[1], z1L],
+  ];
+}
+
+function addVerticalWallWithPossiblySlopedOpenings(mb, a, b, zBot, zTop, openings) {
+  if (!openings || openings.length === 0) {
+    mb.addVerticalWall(a, b, zBot, zTop);
+    return;
+  }
+  const hasSloped = openings.some(op => op.z0L != null);
+  if (!hasSloped) {
+    mb.addVerticalWallWithOpenings(a, b, zBot, zTop, openings);
+    return;
+  }
+  const lerp = (u) => [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u];
+  const sorted = [...openings].sort((p, q) => p.u0 - q.u0);
+  for (let k = 0; k < sorted.length; k++) {
+    const op = sorted[k];
+    const uL = k === 0 ? 0 : (sorted[k - 1].u1 + op.u0) / 2;
+    const uR = k === sorted.length - 1 ? 1 : (op.u1 + sorted[k + 1].u0) / 2;
+    const pL = lerp(uL), pR = lerp(uR);
+    const o0 = lerp(op.u0), o1 = lerp(op.u1);
+    const bl = [pL[0], pL[1], zBot], br = [pR[0], pR[1], zBot];
+    const tr = [pR[0], pR[1], zTop], tl = [pL[0], pL[1], zTop];
+    const z0L = op.z0L != null ? op.z0L : op.z0;
+    const z0R = op.z0R != null ? op.z0R : op.z0;
+    const z1L = op.z1L != null ? op.z1L : op.z1;
+    const z1R = op.z1R != null ? op.z1R : op.z1;
+    const ibl = [o0[0], o0[1], z0L], ibr = [o1[0], o1[1], z0R];
+    const itr = [o1[0], o1[1], z1R], itl = [o0[0], o0[1], z1L];
+    mb.addQuadPts(bl, br, ibr, ibl);
+    mb.addQuadPts(br, tr, itr, ibr);
+    mb.addQuadPts(tr, tl, itl, itr);
+    mb.addQuadPts(tl, bl, ibl, itl);
+  }
+}
+
 export function buildExteriorGroups(spec) {
   const concrete = new MeshBuilder(1e-5);
   const metal = new MeshBuilder(1e-5);
@@ -1653,14 +1816,28 @@ export function buildExteriorGroups(spec) {
   if (segRear) {
     const du = (doorOuterW / 2) / segRear.len;
     const z0 = doorOuterSillZ, z1 = doorOuterSillZ + doorOuterH;
-    const op = { u0: segRear.u - du, u1: segRear.u + du, z0, z1 };
+    const slopeXExt = spec.opts._slopeX || 0;
+    const xRef238Ext = (spec.doors && spec.doors.r238Pivot) ? spec.doors.r238Pivot.x : (-doorOuterW / 2 - 0.02);
+    const u0 = segRear.u - du, u1 = segRear.u + du;
+    const x0 = segRear.a[0] + (segRear.b[0] - segRear.a[0]) * u0;
+    const x1 = segRear.a[0] + (segRear.b[0] - segRear.a[0]) * u1;
+    const z0L = z0 - (x0 - xRef238Ext) * slopeXExt;
+    const z0R = z0 - (x1 - xRef238Ext) * slopeXExt;
+    const z1L = z1 - (x0 - xRef238Ext) * slopeXExt;
+    const z1R = z1 - (x1 - xRef238Ext) * slopeXExt;
+    const op = slopeXExt ? { u0, u1, z0L, z0R, z1L, z1R } : { u0, u1, z0, z1 };
     addRectOp(segRear, op);
-    const r0 = openingRingOnSegment(segRear.a, segRear.b, op.u0, op.u1, z0, z1);
+    const r0 = slopeXExt
+      ? openingRingOnSegmentSloped(segRear.a, segRear.b, u0, u1, z0L, z0R, z1L, z1R)
+      : openingRingOnSegment(segRear.a, segRear.b, u0, u1, z0, z1);
     const dx = segRear.b[0] - segRear.a[0], dy = segRear.b[1] - segRear.a[1];
     const dirU = [dx / segRear.len, dy / segRear.len];
     const normalIn = [-dy / segRear.len, dx / segRear.len];
     const centerXY = [segRear.a[0] + segRear.u * dx, segRear.a[1] + segRear.u * dy];
-    const r1 = centeredRectRing(centerXY, dirU, normalIn, tRear * 0.78, doorOuterW, (z0 + z1) / 2, doorOuterH);
+    const r1Raw = centeredRectRing(centerXY, dirU, normalIn, tRear * 0.78, doorOuterW, (z0 + z1) / 2, doorOuterH);
+    const r1 = slopeXExt
+      ? r1Raw.map(([px, py, pz]) => [px, py, pz - (px - xRef238Ext) * slopeXExt])
+      : r1Raw;
     concrete.addSteppedTunnel([r0, r1], true);
   }
 
@@ -1682,7 +1859,7 @@ export function buildExteriorGroups(spec) {
       const ringBack = ringOut.map(p => [p[0] + nx * depth, p[1] + ny * depth, p[2] + depth * 1.15]);
       concrete.addPolyTunnel([ringOut, ringBack], true);
     } else {
-      concrete.addVerticalWallWithOpenings(a, b, 0, zWallTop, rectOps.get(i));
+      addVerticalWallWithPossiblySlopedOpenings(concrete, a, b, 0, zWallTop, rectOps.get(i));
     }
   }
 
@@ -1705,17 +1882,35 @@ export function buildExteriorGroups(spec) {
  */
 export function buildKorpusGroups(spec, opts = {}) {
   const unifiedRoof = Boolean(opts && opts.unifiedRoof);
-  const concrete = new MeshBuilder(1e-5);
+  let concrete = new MeshBuilder(1e-5);
   const metal = new MeshBuilder(1e-5);
   const { hFloor, hKorpus, yEmbrAxis, zEmbrAxis, doorOuterW, doorOuterH, doorOuterSillZ, doorInnerW, doorInnerH, doorInnerSillZ, tSide, tRear } = spec.dimsM;
   const { halfWBody, halfWInt, yRearOut, yRearIn, yVestFront, yBaffleFront, vestHalfW, pierHalfW } = spec.coords;
   const { embrasure, entrEmbr, grenadeChute } = spec;
   const { details } = spec.opts;
+  const sl = spec.variant && spec.variant.slope;
+  const isLom = Boolean(sl && sl.isLomeny);
+  const isLPKorp = Boolean(sl && sl.isLP);
+  const lowSign = isLPKorp ? +1 : -1;
+  const drop = isLom ? sl.dropM : 0;
+  const xStep = isLom ? (sl.xStep != null ? sl.xStep : lowSign * pierHalfW) : 0;
+  const xBaseHigh = isLom && sl.xBaseHigh != null ? sl.xBaseHigh : lowSign * 0.45;
+  const isLowSeg = (a, b) => isLom && (lowSign * ((a[0] + b[0]) / 2) >= Math.abs(xStep) - 1e-5);
+  const dzSide = (side) => (isLom ? (side === lowSign ? 0 : drop) : 0);
+  const dzUpper = isLom ? drop : 0;
+
   const useSepEmbr = !unifiedRoof && Boolean(details.separateEmbrasures) && isSeparateEmbrasuresScaleAllowed(spec.scaleDenom);
   const embrCol = useSepEmbr ? new EmbrasurePlateCollector(spec.mmPerM, { slopeX: spec.opts._slopeX || 0 }) : null;
 
-  const outer = ensureCCW(spec.outerRing);
-  const holeRoom = ensureCW(spec.roomPolyCCW);
+  const outerRaw = ensureCCW(spec.outerRing);
+  const xOuterGuard = isLom ? (sl.steppedBase ? xBaseHigh : lowSign * 0.60) : 0;
+  const outer = isLom
+    ? ensureCCW(subdivideRingAtX(outerRaw, [xStep, xOuterGuard]))
+    : outerRaw;
+  const holeRoomRaw = ensureCW(spec.roomPolyCCW);
+  const holeRoom = isLom
+    ? ensureCW(subdivideRingAtX(ensureCCW(spec.roomPolyCCW), [xStep]))
+    : holeRoomRaw;
   const holeVest = ensureCW(spec.vestibulePolyCCW);
 
   const outerOps = new Map();
@@ -1728,22 +1923,23 @@ export function buildKorpusGroups(spec, opts = {}) {
   };
 
   // --- 1. Main Embrasures R245: Concrete Pass-Through Recess + DARK-GRAY 5-Step Cast-Steel Insert! ---
-  const buildThroughEmbrasure = (outXY, inXY, label) => {
+  const buildThroughEmbrasure = (outXY, inXY, label, dzOff = 0) => {
     const sOut = findSegmentContaining(outer, outXY[0], outXY[1]);
     const sIn  = findSegmentContaining(holeRoom, inXY[0], inXY[1]);
     if (!sOut || !sIn) return;
 
+    const zMidE = zEmbrAxis + dzOff;
     const opOut = {
       u0: sOut.u - (embrasure.concreteOuterW / 2) / sOut.len,
       u1: sOut.u + (embrasure.concreteOuterW / 2) / sOut.len,
-      z0: zEmbrAxis - embrasure.concreteOuterH / 2,
-      z1: zEmbrAxis + embrasure.concreteOuterH / 2,
+      z0: zMidE - embrasure.concreteOuterH / 2,
+      z1: zMidE + embrasure.concreteOuterH / 2,
     };
     const opIn = {
       u0: sIn.u - (embrasure.innerW / 2) / sIn.len,
       u1: sIn.u + (embrasure.innerW / 2) / sIn.len,
-      z0: zEmbrAxis - embrasure.innerH / 2,
-      z1: zEmbrAxis + embrasure.innerH / 2,
+      z0: zMidE - embrasure.innerH / 2,
+      z1: zMidE + embrasure.innerH / 2,
     };
     pushOp(outerOps, sOut, opOut);
     pushOp(roomOps,  sIn,  opIn);
@@ -1764,32 +1960,58 @@ export function buildKorpusGroups(spec, opts = {}) {
     if (embrCol) {
       const segMarginM = Math.min(opOut.u0, 1 - opOut.u1) * sOut.len;
       embrCol.addEmbrasure(concrete, {
-        rOut: rOuter, rInner, centerXY, dirU, normalIn, zMid: zEmbrAxis,
+        rOut: rOuter, rInner, centerXY, dirU, normalIn, zMid: zMidE,
         wallT: tSide, innerW: embrasure.innerW, innerH: embrasure.innerH,
         steps, closedBack: false, segMarginM, label,
       });
     } else {
       concrete.addSteppedTunnel([rOuter, rInner], false);
       addCastSteelEmbrasureInsert(
-        metal, centerXY, dirU, normalIn, zEmbrAxis, tSide, steps,
+        metal, centerXY, dirU, normalIn, zMidE, tSide, steps,
         embrasure.concreteOuterW - 0.01, embrasure.concreteOuterH - 0.01, false, 0
       );
     }
   };
   const wL = spec.variant && spec.variant.wings ? spec.variant.wings.left : { embrOutXY: [-halfWBody, yEmbrAxis], embrInXY: [-halfWInt, yEmbrAxis] };
   const wR = spec.variant && spec.variant.wings ? spec.variant.wings.right : { embrOutXY: [+halfWBody, yEmbrAxis], embrInXY: [+halfWInt, yEmbrAxis] };
-  buildThroughEmbrasure(wL.embrOutXY, wL.embrInXY, 'L');
-  buildThroughEmbrasure(wR.embrOutXY, wR.embrInXY, 'P');
+  buildThroughEmbrasure(wL.embrOutXY, wL.embrInXY, 'L', dzSide(-1));
+  buildThroughEmbrasure(wR.embrOutXY, wR.embrInXY, 'P', dzSide(+1));
 
-  // Helper for pass-through doors
-  const buildThroughDoor = (mapA, segA, mapB, segB, w, z0, z1) => {
+  // Helper for pass-through doors (supports pre-compensation for A-sikmy _slopeX so doorways stay strictly LEVEL & rectangular!)
+  const slopeXKorp = spec.opts._slopeX || 0;
+  const buildThroughDoor = (mapA, segA, mapB, segB, w, z0, z1, xRef = 0) => {
     if (!segA || !segB) return;
-    const opA = { u0: segA.u - (w / 2) / segA.len, u1: segA.u + (w / 2) / segA.len, z0, z1 };
-    const opB = { u0: segB.u - (w / 2) / segB.len, u1: segB.u + (w / 2) / segB.len, z0, z1 };
+    const uA0 = segA.u - (w / 2) / segA.len, uA1 = segA.u + (w / 2) / segA.len;
+    const uB0 = segB.u - (w / 2) / segB.len, uB1 = segB.u + (w / 2) / segB.len;
+    if (!slopeXKorp) {
+      const opA = { u0: uA0, u1: uA1, z0, z1 };
+      const opB = { u0: uB0, u1: uB1, z0, z1 };
+      pushOp(mapA, segA, opA);
+      pushOp(mapB, segB, opB);
+      const rA = openingRingOnSegment(segA.a, segA.b, opA.u0, opA.u1, opA.z0, opA.z1);
+      const rBRaw = openingRingOnSegment(segB.a, segB.b, opB.u0, opB.u1, opB.z0, opB.z1);
+      const rB = [rBRaw[1], rBRaw[0], rBRaw[3], rBRaw[2]];
+      concrete.addSteppedTunnel([rA, rB], false);
+      return;
+    }
+    const xA0 = segA.a[0] + (segA.b[0] - segA.a[0]) * uA0;
+    const xA1 = segA.a[0] + (segA.b[0] - segA.a[0]) * uA1;
+    const xB0 = segB.a[0] + (segB.b[0] - segB.a[0]) * uB0;
+    const xB1 = segB.a[0] + (segB.b[0] - segB.a[0]) * uB1;
+    const opA = {
+      u0: uA0, u1: uA1,
+      z0L: z0 - (xA0 - xRef) * slopeXKorp, z0R: z0 - (xA1 - xRef) * slopeXKorp,
+      z1L: z1 - (xA0 - xRef) * slopeXKorp, z1R: z1 - (xA1 - xRef) * slopeXKorp,
+    };
+    const opB = {
+      u0: uB0, u1: uB1,
+      z0L: z0 - (xB0 - xRef) * slopeXKorp, z0R: z0 - (xB1 - xRef) * slopeXKorp,
+      z1L: z1 - (xB0 - xRef) * slopeXKorp, z1R: z1 - (xB1 - xRef) * slopeXKorp,
+    };
     pushOp(mapA, segA, opA);
     pushOp(mapB, segB, opB);
-    const rA = openingRingOnSegment(segA.a, segA.b, opA.u0, opA.u1, opA.z0, opA.z1);
-    const rBRaw = openingRingOnSegment(segB.a, segB.b, opB.u0, opB.u1, opB.z0, opB.z1);
+    const rA = openingRingOnSegmentSloped(segA.a, segA.b, opA.u0, opA.u1, opA.z0L, opA.z0R, opA.z1L, opA.z1R);
+    const rBRaw = openingRingOnSegmentSloped(segB.a, segB.b, opB.u0, opB.u1, opB.z0L, opB.z0R, opB.z1L, opB.z1R);
     const rB = [rBRaw[1], rBRaw[0], rBRaw[3], rBRaw[2]];
     concrete.addSteppedTunnel([rA, rB], false);
   };
@@ -1797,32 +2019,34 @@ export function buildKorpusGroups(spec, opts = {}) {
   // --- 2. Outer Entrance Door R238 (+18 cm outer threshold) & Inner Door R239 (+14 cm inner threshold) ---
   const segDoorOut = findSegmentContaining(outer, 0, yRearOut);
   const segDoorIn  = findSegmentContaining(holeVest, 0, yRearIn);
-  buildThroughDoor(outerOps, segDoorOut, vestOps, segDoorIn, doorOuterW, doorOuterSillZ, doorOuterSillZ + doorOuterH);
+  const xRef238 = (spec.doors && spec.doors.r238Pivot) ? spec.doors.r238Pivot.x : (-doorOuterW / 2 - 0.02);
+  buildThroughDoor(outerOps, segDoorOut, vestOps, segDoorIn, doorOuterW, doorOuterSillZ + dzUpper, doorOuterSillZ + doorOuterH + dzUpper, xRef238);
 
-  const isLPKorp = Boolean(spec.variant && spec.variant.slope && spec.variant.slope.isLP);
   const yDoorR239 = (yRearIn + yVestFront) / 2;
   // Left vestibule wall is recessed to -vestRecessX (-0.44 m) for R238 grille fold-back; right wall is +vestHalfW (+0.36 m)
   const r239VestX = isLPKorp ? -spec.coords.vestRecessX : +vestHalfW;
   const r239WallX = isLPKorp ? -spec.coords.r239RoomX : +spec.coords.r239RoomX;
   const segR239Vest = findSegmentContaining(holeVest, r239VestX, yDoorR239);
   const segR239Room = findSegmentContaining(holeRoom, r239WallX, yDoorR239);
-  buildThroughDoor(vestOps, segR239Vest, roomOps, segR239Room, doorInnerW, doorInnerSillZ, doorInnerSillZ + doorInnerH);
+  const xRef239 = (spec.doors && spec.doors.r239Pivot) ? spec.doors.r239Pivot.x : (+spec.coords.r239RoomX + 0.055);
+  buildThroughDoor(vestOps, segR239Vest, roomOps, segR239Room, doorInnerW, doorInnerSillZ + dzUpper, doorInnerSillZ + doorInnerH + dzUpper, xRef239);
 
   // --- 3. Asymmetric Stepped Entrance Embrasure R241A (RIGHT of baffle, DARK-GRAY steel casting!) ---
   const segR241Vest = findSegmentContaining(holeVest, entrEmbr.xVest, yVestFront);
   const segR241Room = findSegmentContaining(holeRoom, entrEmbr.xRoom, yBaffleFront);
   if (segR241Vest && segR241Room) {
+    const zEntr = entrEmbr.z + dzUpper;
     const opV = {
       u0: segR241Vest.u - (entrEmbr.w / 2) / segR241Vest.len,
       u1: segR241Vest.u + (entrEmbr.w / 2) / segR241Vest.len,
-      z0: entrEmbr.z - entrEmbr.h / 2,
-      z1: entrEmbr.z + entrEmbr.h / 2,
+      z0: zEntr - entrEmbr.h / 2,
+      z1: zEntr + entrEmbr.h / 2,
     };
     const opR = {
       u0: segR241Room.u - (entrEmbr.innerW / 2) / segR241Room.len,
       u1: segR241Room.u + (entrEmbr.innerW / 2) / segR241Room.len,
-      z0: entrEmbr.z - entrEmbr.innerH / 2,
-      z1: entrEmbr.z + entrEmbr.innerH / 2,
+      z0: zEntr - entrEmbr.innerH / 2,
+      z1: zEntr + entrEmbr.innerH / 2,
     };
     pushOp(vestOps, segR241Vest, opV);
     pushOp(roomOps, segR241Room, opR);
@@ -1845,14 +2069,14 @@ export function buildKorpusGroups(spec, opts = {}) {
       const segMarginM = Math.min(opV.u0, 1 - opV.u1) * segR241Vest.len;
       const signX = dirU[0] >= 0 ? 1 : -1;
       embrCol.addEmbrasure(concrete, {
-        rOut: rV, rInner: rR, centerXY, dirU, normalIn, zMid: entrEmbr.z,
+        rOut: rV, rInner: rR, centerXY, dirU, normalIn, zMid: zEntr,
         wallT: baffleThick, innerW: entrEmbr.innerW, innerH: entrEmbr.innerH,
         steps, closedBack: false, signX, segMarginM, label: 'V',
       });
     } else {
       concrete.addSteppedTunnel([rV, rR], false);
       addAsymmetricSteelEmbrasureInsert(
-        metal, centerXY, dirU, normalIn, entrEmbr.z, baffleThick, steps,
+        metal, centerXY, dirU, normalIn, zEntr, baffleThick, steps,
         -entrEmbr.w / 2 + 0.004, +entrEmbr.w / 2 - 0.004, entrEmbr.h - 0.008
       );
     }
@@ -1862,96 +2086,309 @@ export function buildKorpusGroups(spec, opts = {}) {
   for (const ev of spec.exhaustVents) {
     const segEv = findSegmentContaining(outer, ev.outXY[0], ev.outXY[1], 0.07);
     if (!segEv) continue;
+    const zEv = ev.z + dzSide(ev.side);
     const sz = Math.min(0.24, Math.max(0.20, ev.r * 2.4)) + 0.008;
     const du = (sz / 2) / segEv.len;
-    const op = { u0: segEv.u - du, u1: segEv.u + du, z0: ev.z - sz / 2, z1: ev.z + sz / 2 };
+    const op = { u0: segEv.u - du, u1: segEv.u + du, z0: zEv - sz / 2, z1: zEv + sz / 2 };
     pushOp(outerOps, segEv, op);
     const r0 = openingRingOnSegment(segEv.a, segEv.b, op.u0, op.u1, op.z0, op.z1);
     const dx = segEv.b[0] - segEv.a[0], dy = segEv.b[1] - segEv.a[1];
     const dirU = [dx / segEv.len, dy / segEv.len];
     const normalIn = [-dy / segEv.len, dx / segEv.len];
     const centerXY = [segEv.a[0] + segEv.u * dx, segEv.a[1] + segEv.u * dy];
-    const r1 = centeredRectRing(centerXY, dirU, normalIn, 0.08, sz - 0.01, ev.z, sz - 0.01);
+    const r1 = centeredRectRing(centerXY, dirU, normalIn, 0.08, sz - 0.01, zEv, sz - 0.01);
     concrete.addSteppedTunnel([r0, r1], true);
   }
 
-  // Circular steep grenade chute C at exact confirmed KST location beside entrance!
+  // Circular steep grenade chute C at exact confirmed KST location beside entrance (always in LOWER chamber -> dz = 0!)
   const segChuteOut = details.grenadeChute
     ? findSegmentContaining(outer, grenadeChute.outXY[0], grenadeChute.outXY[1], 0.07) : null;
   const segChuteIn = details.grenadeChute
     ? findSegmentContaining(holeRoom, grenadeChute.inXY[0], grenadeChute.inXY[1], 0.07) : null;
 
-  // Main concrete shell (bottom cap at z = 0 with 0.5 mm Arial Black negative deboss stamp)
-  addA180BottomStamp(concrete, outer, spec);
-  const fl1 = addLegoFloorTop(concrete, ensureCCW(spec.roomPolyCCW), [], hFloor, unifiedRoof ? false : spec.opts.lego, spec.mmPerM);
-  const fl2 = addLegoFloorTop(concrete, ensureCCW(spec.vestibulePolyCCW), [], hFloor, unifiedRoof ? false : spec.opts.lego, spec.mmPerM);
-  if (spec.__accLecoJoints) { spec.__accLecoJoints(fl1, hFloor, 1.7); spec.__accLecoJoints(fl2, hFloor, 1.7); }
   let rimLegoPts = [];
-  if (unifiedRoof) {
-    concrete.addHorizontalCap(ensureCCW(spec.roomPolyCCW), [], hKorpus, false);
-    concrete.addHorizontalCap(ensureCCW(spec.vestibulePolyCCW), [], hKorpus, false);
-    addRoofShellWithRecessedBasin(concrete, { ...spec, opts: { ...spec.opts, lego: false } }, hKorpus, 10);
+  if (!isLom) {
+    // --- Standard flat (`rovny`) korpus shell ---
+    addA180BottomStamp(concrete, outer, spec);
+    const fl1 = addLegoFloorTop(concrete, ensureCCW(spec.roomPolyCCW), [], hFloor, unifiedRoof ? false : spec.opts.lego, spec.mmPerM);
+    const fl2 = addLegoFloorTop(concrete, ensureCCW(spec.vestibulePolyCCW), [], hFloor, unifiedRoof ? false : spec.opts.lego, spec.mmPerM);
+    if (spec.__accLecoJoints) { spec.__accLecoJoints(fl1, hFloor, 1.7); spec.__accLecoJoints(fl2, hFloor, 1.7); }
+    if (unifiedRoof) {
+      concrete.addHorizontalCap(ensureCCW(spec.roomPolyCCW), [], hKorpus, false);
+      concrete.addHorizontalCap(ensureCCW(spec.vestibulePolyCCW), [], hKorpus, false);
+      addRoofShellWithRecessedBasin(concrete, { ...spec, opts: { ...spec.opts, lego: false } }, hKorpus, 10);
+    } else {
+      rimLegoPts = computeA180RimLegoPts(spec);
+      if (rimLegoPts.length > 0) {
+        const { studHMm } = computeLegoRimDepths(spec.dimsM.hRoof, spec.mmPerM);
+        addLegoStudCap(concrete, outer, [holeRoom, holeVest], hKorpus, rimLegoPts, spec.mmPerM, studHMm);
+        if (spec.__accLecoJoints) spec.__accLecoJoints(rimLegoPts, hKorpus, studHMm);
+      } else {
+        concrete.addHorizontalCap(outer, [holeRoom, holeVest], hKorpus, true);
+      }
+    }
+
+    let chuteRingOut = null, chuteRingIn = null;
+    for (let i = 0; i < outer.length; i++) {
+      const a = outer[i], b = outer[(i + 1) % outer.length];
+      if (segChuteOut && segChuteIn && i === segChuteOut.idx) {
+        chuteRingOut = concrete.addVerticalWallWithCircularOpening(
+          a, b, 0, hKorpus, segChuteOut.u, grenadeChute.zOut,
+          grenadeChute.r / segChuteOut.len, grenadeChute.r * 1.18, 12, outerOps.get(i)
+        );
+      } else {
+        addVerticalWallWithPossiblySlopedOpenings(concrete, a, b, 0, hKorpus, outerOps.get(i));
+      }
+    }
+    for (let i = 0; i < holeRoom.length; i++) {
+      const a = holeRoom[i], b = holeRoom[(i + 1) % holeRoom.length];
+      if (segChuteOut && segChuteIn && i === segChuteIn.idx) {
+        chuteRingIn = concrete.addVerticalWallWithCircularOpening(
+          a, b, hFloor, hKorpus, segChuteIn.u, grenadeChute.zIn,
+          grenadeChute.r / segChuteIn.len, grenadeChute.r * 1.18, 12
+        );
+      } else {
+        addVerticalWallWithPossiblySlopedOpenings(concrete, a, b, hFloor, hKorpus, roomOps.get(i));
+      }
+    }
+    for (let i = 0; i < holeVest.length; i++) {
+      addVerticalWallWithPossiblySlopedOpenings(concrete, holeVest[i], holeVest[(i + 1) % holeVest.length], hFloor, hKorpus, vestOps.get(i));
+    }
+    if (chuteRingOut && chuteRingIn) {
+      const N = chuteRingIn.length;
+      const matchedIn = [];
+      for (let k = 0; k < N; k++) matchedIn.push(chuteRingIn[(N / 2 - k + N) % N]);
+      concrete.addPolyTunnel([chuteRingOut, matchedIn], false);
+    }
   } else {
-    rimLegoPts = computeA180RimLegoPts(spec);
-    if (rimLegoPts.length > 0) {
-      const { studHMm } = computeLegoRimDepths(spec.dimsM.hRoof, spec.mmPerM);
-      addLegoStudCap(concrete, outer, [holeRoom, holeVest], hKorpus, rimLegoPts, spec.mmPerM, studHMm);
-      if (spec.__accLecoJoints) spec.__accLecoJoints(rimLegoPts, hKorpus, studHMm);
-    } else {
-      concrete.addHorizontalCap(outer, [holeRoom, holeVest], hKorpus, true);
-    }
-  }
+    // --- Native 2-level WATERTIGHT lomený (`ll`/`lp`) korpus:
+    //     100% FLAT lower chamber floor (z = hFloor = 0.50 m) right up to central pier (±0.825 m),
+    //     100% FLAT upper chamber + vestibule floor (z = hFloor + 1.00 = 1.50 m),
+    //     clean vertical step at x = xStep (with 4×25/25 cm stairs in front corridor),
+    //     and sloped top rim matching removable roof (`strecha`) bit-for-bit! ---
+    const { roomLowCCW, roomHighCCW, riserEdge } = splitRoomPolyAtXStep(spec.roomPolyCCW, xStep, lowSign);
+    const isAtXStep = (p) => Math.abs(p[0] - xStep) < 1e-5;
+    const addEndSplitWall = (mb, a, b, zLo, zHi, zBreaksAtStep, ops) => {
+      if (ops && ops.length) {
+        mb.addVerticalWallWithOpenings(a, b, zLo, zHi, ops);
+        return;
+      }
+      const za = [zLo, ...(isAtXStep(a) ? zBreaksAtStep.filter(z => z > zLo + 1e-5 && z < zHi - 1e-5) : []), zHi].sort((p, q) => p - q);
+      const zb = [zLo, ...(isAtXStep(b) ? zBreaksAtStep.filter(z => z > zLo + 1e-5 && z < zHi - 1e-5) : []), zHi].sort((p, q) => p - q);
+      if (za.length === 2 && zb.length === 2) {
+        mb.addVerticalWall(a, b, zLo, zHi);
+        return;
+      }
+      // Conformal zipper triangulation between left column (a, za[]) and right column (b, zb[])
+      let ia = 0, ib = 0;
+      while (ia < za.length - 1 || ib < zb.length - 1) {
+        const va = [a[0], a[1], za[ia]], vb = [b[0], b[1], zb[ib]];
+        const canA = ia < za.length - 1, canB = ib < zb.length - 1;
+        if (canA && (!canB || za[ia + 1] <= zb[ib + 1])) {
+          const va2 = [a[0], a[1], za[ia + 1]];
+          mb.addTri(mb.addVertex(va[0], va[1], va[2]), mb.addVertex(vb[0], vb[1], vb[2]), mb.addVertex(va2[0], va2[1], va2[2]));
+          ia++;
+        } else {
+          const vb2 = [b[0], b[1], zb[ib + 1]];
+          mb.addTri(mb.addVertex(va[0], va[1], va[2]), mb.addVertex(vb[0], vb[1], vb[2]), mb.addVertex(vb2[0], vb2[1], vb2[2]));
+          ib++;
+        }
+      }
+    };
 
-  let chuteRingOut = null, chuteRingIn = null;
-  for (let i = 0; i < outer.length; i++) {
-    const a = outer[i], b = outer[(i + 1) % outer.length];
-    if (segChuteOut && segChuteIn && i === segChuteOut.idx) {
-      chuteRingOut = concrete.addVerticalWallWithCircularOpening(
-        a, b, 0, hKorpus, segChuteOut.u, grenadeChute.zOut,
-        grenadeChute.r / segChuteOut.len, grenadeChute.r * 1.18, 12, outerOps.get(i)
-      );
-    } else {
-      concrete.addVerticalWallWithOpenings(a, b, 0, hKorpus, outerOps.get(i));
-    }
-  }
-  for (let i = 0; i < holeRoom.length; i++) {
-    const a = holeRoom[i], b = holeRoom[(i + 1) % holeRoom.length];
-    if (segChuteOut && segChuteIn && i === segChuteIn.idx) {
-      chuteRingIn = concrete.addVerticalWallWithCircularOpening(
-        a, b, hFloor, hKorpus, segChuteIn.u, grenadeChute.zIn,
-        grenadeChute.r / segChuteIn.len, grenadeChute.r * 1.18, 12
-      );
-    } else {
-      concrete.addVerticalWallWithOpenings(a, b, hFloor, hKorpus, roomOps.get(i));
-    }
-  }
-  for (let i = 0; i < holeVest.length; i++) {
-    concrete.addVerticalWallWithOpenings(holeVest[i], holeVest[(i + 1) % holeVest.length], hFloor, hKorpus, vestOps.get(i));
-  }
+    // 1. Collect all geometry that meets the x = xRampLow split plane into `lowerSyncMb` so bottom cap,
+    //    lower floor, lower walls, and lower openings/tunnels split identically at x = xRampLow (0 T-junctions!).
+    let lowerSyncMb = new MeshBuilder(1e-5);
+    // Note: move already-added lower embrasure/exhaust tunnels into lowerSyncMb?
+    // Even cleaner: merge `concrete` (which currently only holds tunnels!) into lowerSyncMb,
+    // split ONLY at xRampLow (upper tunnels are far from xRampLow and unaffected!), then replace `concrete`.
+    lowerSyncMb.mergeFrom(concrete, 1.0);
+    concrete = new MeshBuilder(1e-5);
 
-  if (chuteRingOut && chuteRingIn) {
-    const N = chuteRingIn.length;
-    const matchedIn = [];
-    for (let k = 0; k < N; k++) matchedIn.push(chuteRingIn[(N / 2 - k + N) % N]);
-    concrete.addPolyTunnel([chuteRingOut, matchedIn], false);
+    // Bottom cap (flat at z = 0, or stepped foundation stepping under central pier [xStep .. xBaseHigh])
+    let botMb = new MeshBuilder(1e-5);
+    addA180BottomStamp(botMb, outer, spec);
+    if (sl.steppedBase) {
+      botMb = splitMeshAtXPlanes(botMb, [sl.xBaseLow != null ? sl.xBaseLow : xStep, xBaseHigh]);
+      const liftedBot = new MeshBuilder(1e-5);
+      for (const [ia, ib, ic] of botMb.faces) {
+        const va = botMb.verts[ia], vb = botMb.verts[ib], vc = botMb.verts[ic];
+        liftedBot.addTri(
+          liftedBot.addVertex(va[0], va[1], va[2] + zBaseLomAtX(va[0], sl)),
+          liftedBot.addVertex(vb[0], vb[1], vb[2] + zBaseLomAtX(vb[0], sl)),
+          liftedBot.addVertex(vc[0], vc[1], vc[2] + zBaseLomAtX(vc[0], sl))
+        );
+      }
+      botMb = liftedBot;
+    }
+    lowerSyncMb.mergeFrom(botMb, 1.0);
+
+    // 2. Two strictly flat horizontal floor caps + vertical floor riser along x = xStep
+    const useFloorLego = unifiedRoof ? false : spec.opts.lego;
+    addLegoFloorTop(lowerSyncMb, roomLowCCW, [], hFloor, false, spec.mmPerM);
+    addLegoFloorTop(concrete, roomHighCCW, [], hFloor + drop, useFloorLego, spec.mmPerM);
+    addLegoFloorTop(concrete, ensureCCW(spec.vestibulePolyCCW), [], hFloor + drop, useFloorLego, spec.mmPerM);
+    concrete.addVerticalWall(riserEdge[0], riserEdge[1], hFloor, hFloor + drop);
+
+    // 3. Sloped top rim cap (or unifiedRoof ceiling+roof for Mode 2 sliceShell) matching roofG bit-for-bit!
+    let topMb = new MeshBuilder(1e-5);
+    if (unifiedRoof) {
+      let roofShellMb = new MeshBuilder(1e-5);
+      addRoofShellWithRecessedBasin(roofShellMb, { ...spec, opts: { ...spec.opts, lego: false } }, hKorpus, 10);
+      roofShellMb = splitMeshAtXPlanes(roofShellMb, [xOuterGuard]);
+      topMb.mergeFrom(roofShellMb, 1.0);
+      topMb.addHorizontalCap(ensureCCW(holeRoom), [], hKorpus, false);
+      topMb.addHorizontalCap(ensureCCW(spec.vestibulePolyCCW), [], hKorpus, false);
+    } else {
+      rimLegoPts = computeA180RimLegoPts(spec);
+      if (rimLegoPts.length > 0) {
+        const { studHMm } = computeLegoRimDepths(spec.dimsM.hRoof, spec.mmPerM);
+        addLegoStudCap(topMb, outer, [holeRoom, holeVest], hKorpus, rimLegoPts, spec.mmPerM, studHMm);
+      } else {
+        topMb.addHorizontalCap(outer, [holeRoom, holeVest], hKorpus, true);
+      }
+    }
+    topMb = transformMeshLomeny(topMb, sl, 'full');
+    concrete.mergeFrom(topMb, 1.0);
+
+    // 4. Lower walls (zBot .. hKorpus) + sloped collar (hKorpus .. hKorpus + zRamp) + Upper walls (zBot .. hKorpus + drop)
+    const collarMb = new MeshBuilder(1e-5);
+    const upperWallsMb = new MeshBuilder(1e-5);
+    const zSeamOuter = sl.steppedBase ? [drop, hKorpus] : [hKorpus];
+    const zSeamRoom  = [hFloor + drop, hKorpus];
+
+    const addSlopedCollar = (a, b) => {
+      const pts = [a];
+      const da = a[0] - sl.xRampLow, db = b[0] - sl.xRampLow;
+      if ((da < -1e-6 && db > 1e-6) || (da > 1e-6 && db < -1e-6)) {
+        const [p0, p1] = a[0] <= b[0] ? [a, b] : [b, a];
+        const t = (sl.xRampLow - p0[0]) / (p1[0] - p0[0]);
+        pts.push([sl.xRampLow, p0[1] + t * (p1[1] - p0[1])]);
+      }
+      pts.push(b);
+      for (let k = 0; k + 1 < pts.length; k++) {
+        const p = pts[k], q = pts[k + 1];
+        const dzP = zRampAtX(p[0], sl), dzQ = zRampAtX(q[0], sl);
+        if (dzP <= 1e-6 && dzQ <= 1e-6) continue;
+        const pBot = [p[0], p[1], hKorpus], qBot = [q[0], q[1], hKorpus];
+        const pTop = [p[0], p[1], hKorpus + dzP], qTop = [q[0], q[1], hKorpus + dzQ];
+        if (dzP > 1e-6 && dzQ > 1e-6) {
+          collarMb.addQuadPts(pBot, qBot, qTop, pTop);
+        } else if (dzP > 1e-6) {
+          collarMb.addTri(
+            collarMb.addVertex(pBot[0], pBot[1], pBot[2]),
+            collarMb.addVertex(qBot[0], qBot[1], qBot[2]),
+            collarMb.addVertex(pTop[0], pTop[1], pTop[2])
+          );
+        } else {
+          collarMb.addTri(
+            collarMb.addVertex(pBot[0], pBot[1], pBot[2]),
+            collarMb.addVertex(qBot[0], qBot[1], qBot[2]),
+            collarMb.addVertex(qTop[0], qTop[1], qTop[2])
+          );
+        }
+      }
+    };
+
+    let chuteRingOut = null, chuteRingIn = null;
+    for (let i = 0; i < outer.length; i++) {
+      const a = outer[i], b = outer[(i + 1) % outer.length];
+      const ops = outerOps.get(i);
+      if (isLowSeg(a, b)) {
+        if (segChuteOut && segChuteIn && i === segChuteOut.idx) {
+          chuteRingOut = lowerSyncMb.addVerticalWallWithCircularOpening(
+            a, b, 0, hKorpus, segChuteOut.u, grenadeChute.zOut,
+            grenadeChute.r / segChuteOut.len, grenadeChute.r * 1.18, 12, ops
+          );
+        } else {
+          addEndSplitWall(lowerSyncMb, a, b, 0, hKorpus, zSeamOuter, ops);
+        }
+        addSlopedCollar(a, b);
+      } else if (sl.steppedBase) {
+        const zBA = zBaseLomAtX(a[0], sl), zBB = zBaseLomAtX(b[0], sl);
+        if (Math.abs(zBA - drop) < 1e-5 && Math.abs(zBB - drop) < 1e-5) {
+          addEndSplitWall(upperWallsMb, a, b, drop, hKorpus + drop, zSeamOuter, ops);
+        } else {
+          // Stepped-base transition segment [xBaseLow .. xBaseHigh] on front/rear wall (zero openings!)
+          addEndSplitWall(upperWallsMb, a, b, drop, hKorpus + drop, zSeamOuter, ops);
+          const aBot = [a[0], a[1], zBA], bBot = [b[0], b[1], zBB];
+          const aMid = [a[0], a[1], drop], bMid = [b[0], b[1], drop];
+          if (zBA < drop - 1e-5 && zBB < drop - 1e-5) {
+            upperWallsMb.addQuadPts(aBot, bBot, bMid, aMid);
+          } else if (zBA < drop - 1e-5) {
+            upperWallsMb.addTri(
+              upperWallsMb.addVertex(aBot[0], aBot[1], aBot[2]),
+              upperWallsMb.addVertex(bBot[0], bBot[1], bBot[2]),
+              upperWallsMb.addVertex(aMid[0], aMid[1], aMid[2])
+            );
+          } else if (zBB < drop - 1e-5) {
+            upperWallsMb.addTri(
+              upperWallsMb.addVertex(aBot[0], aBot[1], aBot[2]),
+              upperWallsMb.addVertex(bBot[0], bBot[1], bBot[2]),
+              upperWallsMb.addVertex(bMid[0], bMid[1], bMid[2])
+            );
+          }
+        }
+      } else {
+        addEndSplitWall(upperWallsMb, a, b, 0, hKorpus + drop, zSeamOuter, ops);
+      }
+    }
+    for (let i = 0; i < holeRoom.length; i++) {
+      const a = holeRoom[i], b = holeRoom[(i + 1) % holeRoom.length];
+      const ops = roomOps.get(i);
+      if (isLowSeg(a, b)) {
+        if (segChuteOut && segChuteIn && i === segChuteIn.idx) {
+          chuteRingIn = lowerSyncMb.addVerticalWallWithCircularOpening(
+            a, b, hFloor, hKorpus, segChuteIn.u, grenadeChute.zIn,
+            grenadeChute.r / segChuteIn.len, grenadeChute.r * 1.18, 12
+          );
+        } else {
+          addEndSplitWall(lowerSyncMb, a, b, hFloor, hKorpus, zSeamRoom, ops);
+        }
+        addSlopedCollar(a, b);
+      } else {
+        addEndSplitWall(upperWallsMb, a, b, hFloor + drop, hKorpus + drop, zSeamRoom, ops);
+      }
+    }
+    for (let i = 0; i < holeVest.length; i++) {
+      upperWallsMb.addVerticalWallWithOpenings(holeVest[i], holeVest[(i + 1) % holeVest.length], hFloor + drop, hKorpus + drop, vestOps.get(i));
+    }
+
+    if (chuteRingOut && chuteRingIn) {
+      const N = chuteRingIn.length;
+      const matchedIn = [];
+      for (let k = 0; k < N; k++) matchedIn.push(chuteRingIn[(N / 2 - k + N) % N]);
+      lowerSyncMb.addPolyTunnel([chuteRingOut, matchedIn], false);
+    }
+
+    // Split lowerSyncMb consistently along x = xRampLow so bottom cap, lower floor, lower walls & chute share exact vertices with collarMb!
+    lowerSyncMb = splitMeshAtXPlanes(lowerSyncMb, [sl.xRampLow]);
+
+    concrete.mergeFrom(lowerSyncMb, 1.0);
+    concrete.mergeFrom(collarMb, 1.0);
+    concrete.mergeFrom(upperWallsMb, 1.0);
   }
 
   // 4 male alignment pins (samec) on top perimeter wall rim (replaced by LEGO studs when lego=true & rim fits)
   if (!unifiedRoof && details.roofPins && rimLegoPts.length === 0) {
     const { list, r, h } = spec.pins;
     for (const p of list) {
-      concrete.addFrustum(p.x, p.y, r, r * 0.84, hKorpus - 0.02, hKorpus + h, 14);
+      const zPinBase = hKorpus + (isLom ? zRampAtX(p.x, sl) : 0);
+      concrete.addFrustum(p.x, p.y, r, r * 0.84, zPinBase - 0.02, zPinBase + h, 14);
     }
   }
 
   // Flush dark-gray exterior exhaust vents on BOTH rear beveled walls!
-  addFlushExteriorExhaustVents(metal, spec);
+  addFlushExteriorExhaustVents(metal, spec, isLom ? ((v) => dzSide(v.side)) : null);
 
   // Robust roof-locked lift-and-drop hinge mounts built directly into the CONCRETE korpus jambs!
-  if (details.doorsGrille && spec.doorsRecommended && spec.doors) {
+  // For A-sikmy (_slopeX !== 0), hinge mounts are added post-shear in lo37-atyp.js so pivot bores stay strictly plumb & circular!
+  if (!slopeXKorp && details.doorsGrille && spec.doorsRecommended && spec.doors) {
     const hMetrics = computeDoorHingeMetrics(spec.mmPerM);
-    addRobustDoorHingeMount(concrete, spec.doors.r238Pivot, hMetrics, hFloor, hKorpus);
-    addRobustDoorHingeMount(concrete, spec.doors.r239Pivot, hMetrics, hFloor, hKorpus);
+    const p238 = isLom ? { ...spec.doors.r238Pivot, zBot: spec.doors.r238Pivot.zBot + dzUpper, zTop: spec.doors.r238Pivot.zTop + dzUpper } : spec.doors.r238Pivot;
+    const p239 = isLom ? { ...spec.doors.r239Pivot, zBot: spec.doors.r239Pivot.zBot + dzUpper, zTop: spec.doors.r239Pivot.zTop + dzUpper } : spec.doors.r239Pivot;
+    addRobustDoorHingeMount(concrete, p238, hMetrics, hFloor + dzUpper, hKorpus + dzUpper);
+    addRobustDoorHingeMount(concrete, p239, hMetrics, hFloor + dzUpper, hKorpus + dzUpper);
   }
 
   return { concrete, metal, embrCol };
@@ -2051,9 +2488,11 @@ function addSteppedTerrainBed(mb, spec, sl) {
   for (let i = 0; i <= layers; i++) {
     const t = i / layers; // 0 = ground (Z=0), 1 = terrace under raised bunker (Z=0.996)
     const z = zTop * t;
-    // Inner diagonal edge strictly follows the bunker's step (0.012 m clearance so it never clips lower concrete!)
-    const xStepAbs = Math.abs(sl.xRampLow) - 0.012 - (Math.abs(sl.xRampLow) - Math.abs(sl.xRampHigh)) * t;
-    const xInner = sideS * (-xStepAbs); // -1.788..-0.788 for ll; +1.788..+0.788 for lp!
+    // Inner diagonal edge strictly follows the bunker's stepped foundation (0.012 m clearance so it never clips lower concrete!)
+    const xBaseLoAbs = Math.abs(sl.xBaseLow != null ? sl.xBaseLow : sl.xRampHigh);
+    const xBaseHiAbs = Math.abs(sl.xBaseHigh != null ? sl.xBaseHigh : 0.45);
+    const xStepAbs = xBaseLoAbs - 0.012 - (xBaseLoAbs - xBaseHiAbs) * t;
+    const xInner = sideS * (-xStepAbs); // -0.813..-0.438 for ll; +0.813..+0.438 for lp!
     // Natural hillside embankment flare on upper flank and rear: wider at Z=0, snug terrace at Z=zTop!
     const flare = 0.25 + 1.05 * Math.pow(1 - t, 1.15);
     const xFrontOuter = sideS * Math.min(halfWEars - 0.06, halfWEars - 0.08 * t);
@@ -2116,7 +2555,7 @@ export function buildA180Model(spec) {
   }
   const sl = spec.variant && spec.variant.slope;
   const isLom = Boolean(sl && sl.isLomeny);
-  const concreteLomMode = (sl && sl.steppedBase) ? 'full' : 'keepBottom';
+  const exteriorLomMode = (sl && sl.steppedBase) ? 'exteriorStepped' : 'keepBottom';
   // Front mound ALWAYS starts flat on build plate Z = 0 across full width; on stepped base we also add
   // the sloped hillside terrain pedestal underneath the raised upper half of the bunker!
   const moundLomMode = 'scaleFromZero';
@@ -2125,7 +2564,7 @@ export function buildA180Model(spec) {
   if (spec.opts.mode === 'exterior') {
     const g = buildExteriorGroups(spec);
     if (isLom) {
-      g.concrete = transformMeshLomeny(g.concrete, sl, concreteLomMode);
+      g.concrete = transformMeshLomeny(g.concrete, sl, exteriorLomMode);
       g.metal    = transformMeshLomeny(g.metal, sl, 'full');
       if (g.embrCol) g.embrCol.transformAssembled(mb => transformMeshLomeny(mb, sl, 'full'));
       addPeriscopes(g.metal, spec);
@@ -2171,14 +2610,9 @@ export function buildA180Model(spec) {
     const roofG = buildRoofGroups(spec);
 
     if (isLom) {
-      korpusG.concrete = transformMeshLomeny(korpusG.concrete, sl, concreteLomMode);
+      // korpusG.concrete, korpusG.metal, korpusG.embrCol & eq.woodLining are ALREADY built natively
+      // at flat lower/upper floor elevations (zero sloped floor!) with sloped top rim matching roofG!
       addLomenyConcreteStairs(korpusG.concrete, spec);
-      korpusG.metal = transformMeshLomeny(korpusG.metal, sl, 'full');
-      if (korpusG.embrCol) korpusG.embrCol.transformAssembled(mb => transformMeshLomeny(mb, sl, 'full'));
-
-      // Rigid equipment (tables, guns, R244, crates, crew) is built directly at flat lower/upper chamber elevations
-      // without shearing; only wall timber lining spans the sloped connecting corridor.
-      eq.woodLining = transformMeshLomeny(eq.woodLining, sl, 'full');
 
       roofG.concrete   = transformMeshLomeny(roofG.concrete, sl, 'full');
       roofG.metal      = transformMeshLomeny(roofG.metal, sl, 'full');
@@ -2198,9 +2632,7 @@ export function buildA180Model(spec) {
 
     if (isLom) {
       const sliceG = buildKorpusGroups(spec, { unifiedRoof: true });
-      sliceG.concrete = transformMeshLomeny(sliceG.concrete, sl, concreteLomMode);
       addLomenyConcreteStairs(sliceG.concrete, spec);
-      sliceG.metal = transformMeshLomeny(sliceG.metal, sl, 'full');
       const sliceShell = mergeAll([sliceG.concrete, sliceG.metal]);
       Object.defineProperty(parts, 'sliceShell', {
         value: { label: 'Monolitický plášť pro řezání', mesh: sliceShell, qa: sliceShell.verifyManifold() },
