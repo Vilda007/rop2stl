@@ -58,6 +58,7 @@ jobs:
       - name: Run Lečalizuj!, Mold & CSG collision QA suites
         run: |
           node tools/qa-legalize.mjs
+          node tools/qa-leco-engine-studs.mjs
           node tools/qa-mold.mjs
           node tools/qa-turf-collision.mjs
           node tools/qa-csg-collisions.mjs

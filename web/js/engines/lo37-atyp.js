@@ -3428,8 +3428,6 @@ export function buildLO37AtypModel(spec) {
 
   if (atypType === 'A-sikmy') {
     const built = buildA180Model(spec.baseSpec);
-    // Hlášení #9: shear mění souřadnice studů — avoidance seznam musí zůstat prázdný.
-    spec.__lecoStudPtsMm = [];
     const xMinRef = -spec.baseSpec.coords.halfWEars;
     const slope = spec.slopeRatio;
     const baseD = spec.baseSpec.dimsM;

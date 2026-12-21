@@ -47,6 +47,9 @@ function mirrorMeshX(mb) {
     const va = mb.verts[a], vb = mb.verts[b], vc = mb.verts[c];
     out.addTri(out.addVertex(-va[0], va[1], va[2]), out.addVertex(-vc[0], vc[1], vc[2]), out.addVertex(-vb[0], vb[1], vb[2]));
   }
+  if (Array.isArray(mb._lecoJoints) && mb._lecoJoints.length) {
+    out._lecoJoints = mb._lecoJoints.map(j => ({ ...j, x: -j.x }));
+  }
   return out;
 }
 
