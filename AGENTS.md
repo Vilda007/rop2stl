@@ -24,3 +24,4 @@ Before modifying any 3D geometry engine, mesh builder, CAD SVG renderer, web UI,
    - `node tools/qa-h40.mjs`
    - `node tools/qa-controls.mjs`
 7. **Cache-Busters & Deploy**: Bump `?v=YYYYMMDDHHMM` on modified ES modules, keep `tools/deploy-ftp.py` `DEFAULT_WEB_FILES` in sync, deploy via `python tools/deploy-ftp.py`, and verify live HTTP 200.
+8. **No Direct Commits to `main` — PR Only**: Every change (humans AND AI agents, even one-line hotfixes) goes through a feature branch + pull request. Merge ONLY after the GitHub Actions `QA` workflow is green (all four jobs), via PR merge (no force pushes, no direct pushes).
