@@ -1,4 +1,7 @@
-# Lečalizuj! — Převod ŘOPíků na stavebnici LEČO (Režim 1 i Režim 2)
+# Lečalizuj! — Integrace jádra `leco-core` v ŘOP2STL
+
+> **Důležité architektonické pravidlo:** Veškerý vývoj, algoritmy, opravy a testování samotné **lečalizace** (Režim 1 voxelizér, Režim 2 přesný řezač, šablony dílků, interlock stud ↔ anti-stud, značení kuželem `cone-logo`) se přesunuly do samostatného projektu **[`Vilda007/leco-core`](https://github.com/Vilda007/leco-core)**. Nic, co se týká vývoje jádra lečalizace, už do repa `rop2stl` nepatří.
+> V `rop2stl` zůstává pouze **synchronizovaná kopie jádra** (`web/js/leco-core/`), **tenké adaptéry** (`legalize.js`, `legalize-slice.js`) pro napojení ŘOP objektů (vč. samostatných periskopů `R246` a poklopu `PK01`) a **uživatelské rozhraní** (pro měřítka `≤ 1:48`).
 
 Funkce **🧱 Lečalizuj!** převádí libovolný parametrický objekt ŘOP2STL ve všech měřítcích **`1:48` a větších (`≤ 1:48`, včetně vlastních ručních měřítek jako `1:35`, `1:24`, `1:16`)** na tisknutelnou stavebnici kompatibilní se systémem **LEČO** (bez použití ochranných známek v uživatelském rozhraní, výstupech ani dokumentaci).
 
@@ -107,8 +110,8 @@ node tools/qa-leco-core.mjs
 
 ## 7. Architektura sdíleného jádra `leco-core`
 
-Od 19. 12. 2026 je generický LEČO engine sdílen mezi **ŘOP2STL** a **[STL2LEČO](https://github.com/Vilda007/stl2leco)** přes samostatný repozitář **[`Vilda007/leco-core`](https://github.com/Vilda007/leco-core)**:
+Od 19. 12. 2026 je generický LEČO engine přesunut do samostatného repozitáře **[`Vilda007/leco-core`](https://github.com/Vilda007/leco-core)** (sdíleného mezi **ŘOP2STL** a **[STL2LEČO](https://github.com/Vilda007/stl2leco)**):
 
-- **`web/js/leco-core/`** (8 generických modulů bez závislosti na ŘOPících): `polygon-ops.js`, `font-arial-black.js`, `bottom-stamp.js`, `cone-logo.js`, `stl-exporter.js`, `csg-manifold.js`, `legalize-core.js` (`legalizeVoxelGroups`, `legalizeMesh`) a `legalize-slice-core.js` (`sliceShellsIntoLegoPieces`, `legalizeSliceMesh`).
+- **`web/js/leco-core/`** (8 generických modulů bez závislosti na ŘOPících): `polygon-ops.js`, `font-arial-black.js`, `bottom-stamp.js`, `cone-logo.js`, `stl-exporter.js`, `csg-manifold.js`, `legalize-core.js` (`legalizeVoxelGroups`, `legalizeMesh`) a `legalize-slice-core.js` (`sliceShellsIntoLegoPieces`, `legalizeSliceMesh`). **Tyto soubory se v `rop2stl` přímo neupravují** — změny se dělají výhradně v `leco-core`.
 - **`web/js/mesh/legalize.js` & `legalize-slice.js`**: tenké opevňovací adaptéry pro ŘOP2STL (`korpus` / `horniPatro` / `strecha` / `záhóz`, samostatné periskopy `R246`, poklop `PK01`, měřítka `≤ 1:48`).
-- **Synchronizace:** `python tools/sync-leco-core.py --check` (případně `--pull` / `--push`) udržuje `web/js/leco-core/` v 100% shodě s `leco-core/src/`.
+- **Synchronizace:** `python tools/sync-leco-core.py --pull` stáhne novou verzi z `leco-core/src/` a aktualizuje `VERSION.json`; `python tools/sync-leco-core.py --check` (i v CI `leco-core-sync`) ověřuje 100% shodu.

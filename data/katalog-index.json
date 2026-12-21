@@ -3,7 +3,6 @@
     "katalog": "ŘOP — hlavní index (LO + TO)",
     "aktualizace": "2026-10-23 22:4x (rešerše #1)",
     "zdroje": [
-      "ropiky.cz/typologie (12 kategorií, kompletní scrape)",
       "Denkschrift OKH 1941 scany (lo37-typ-a/b/c-d.jpg, pechotni-srub-*.jpg)",
       "ropiky.cz SVG půdorysy/schéma (8 ks, parsované)",
       "ropiky.net KST archiv (B-90 atyp vz. 36 výkres analyzován)",
@@ -22,7 +21,7 @@
     },
     "atypy": {
       "stav": "TODO",
-      "poznamka": "Jednotlivé atypy (velmi odlišné objekty, ZVV Brno/Slovensko specifika, modifikace na stavbě) — budu čerpat z ropiky.net databáze objektů + KST výkresů případ od případu."
+      "poznamka": "Jednotlivé atypy (velmi odlišné objekty, ZVV Brno/Slovensko specifika, modifikace na stavbě) — dle archivních KST výkresů případ od případu."
     },
     "planovane_nedostavene": {
       "stav": "TODO",
@@ -48,7 +47,7 @@
     "1. Dohledat rozměry typ E (Denkschrift TO/LO díl nebo KST)",
     "2. LO vz. 36 půdorysné rozměry (KST ZVV sekce na ropiky.net)",
     "3. Denkschrift extrakce pěch. srubů (scany staženy: pechotni-srub-dvoupatr.jpg, pechotni-srub-oboustr.jpg)",
-    "4. Atypy: projít ropiky.net dbase_index.php per ZVV",
+    "4. Atypy: doplňovat dle archivních KST výkresů per ZVV",
     "5. Vilda review katalogu → pak SCAD modely dle schváleného pilota"
   ]
 }

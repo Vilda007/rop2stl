@@ -101,7 +101,7 @@ web/
   js/
     app-catalog.js                — katalog, filtry a formulář + Přidat objekt
     app-object.js                 — Three.js scéna, přepínače, 3dílný rozstřel, Lečalizuj!, STL/SVG/ZIP export
-    leco-core/                    — sdílené generické LEČO jádro (synchronizováno z Vilda007/leco-core)
+    leco-core/                    — synchronizovaná kopie jádra z Vilda007/leco-core (samotná lečalizace se vyvíjí tam, zde neupravovat)
       polygon-ops.js, font-arial-black.js, bottom-stamp.js, cone-logo.js, stl-exporter.js, csg-manifold.js, legalize-core.js, legalize-slice-core.js
     geometry/                     — re-exporty z leco-core + ŘOP geometrie
       polygon-ops.js              — 2D triangulace s děrami, MeshBuilder, verifyManifold, LEČO podlahy/spoje

@@ -18,13 +18,13 @@ Every bunker type is driven by a **Single Source of Truth (SSOT)** module: one `
 3. The **UI metadata / dimensions table** (`web/js/app-object.js`).
 
 ### Key Directories & Files
-- `web/js/leco-core/` — Shared generic LEČO core synced from `Vilda007/leco-core` (`polygon-ops.js`, `font-arial-black.js`, `bottom-stamp.js`, `cone-logo.js`, `stl-exporter.js`, `csg-manifold.js`, `legalize-core.js`, `legalize-slice-core.js`).
+- `web/js/leco-core/` — **Read-only synced mirror** of generic LEČO core from [`Vilda007/leco-core`](https://github.com/Vilda007/leco-core) (`polygon-ops.js`, `font-arial-black.js`, `bottom-stamp.js`, `cone-logo.js`, `stl-exporter.js`, `csg-manifold.js`, `legalize-core.js`, `legalize-slice-core.js`). **Never edit these files in `rop2stl`** — all lečalizace development happens in `leco-core` and is pulled via `python tools/sync-leco-core.py --pull`.
 - `web/js/geometry/polygon-ops.js` — Re-export shim from `leco-core/polygon-ops.js` (`MeshBuilder`, earcut triangulation, `ensureCCW`/`ensureCW`, LEČO stud/socket caps, `LEGO_PLATE_MIN_H = 3.2 mm`).
 - `web/js/geometry/lo37-a.js` — SSOT for LO vz. 37 Type A family (`A-120..A-220`, `N`/`Z`, `rovny`/`ll`/`lp`, flat/stepped base).
 - `web/js/mesh/a180-builder.js` — 3D builder for LO vz. 37 Type A (incl. homeomorphic shear & `sliceShell` for Lečalizuj! Mode 2).
 - `web/js/mesh/lo-shared.js` — Shared watertight primitives: rounded roof lofts, perforated grass caps (`addLoftedCapWithHoles`), LEČO joints, roof bell shafts (`buildRoofBellShafts`), robust lift-and-drop door hinges (`computeDoorHingeMetrics`, `addRobustDoorHingeMount`, `buildGenericArticulatedDoors`), gun tables, crew figures, bottom stamps, SVG helpers.
-- `web/js/mesh/legalize.js` — **Lečalizuj! Mode 1**: fine `8.0 × 8.0 × 3.2 mm` plate-grid voxelizer & 3D running-bond multi-part LEČO packer (Bricks `9.6 mm`, Smooth Bricks, Plates `3.2 mm`, Tiles, 45° Slopes `9.6 mm` / Smooth, Low Slopes `6.4 mm`, Wedge Slopes `slope1` `3.2 mm`), constrained non-overhanging grass with periscope holes, Z=0 print-plate shelf packer, pure-JS `STORE + CRC32` ZIP archive builder.
-- `web/js/mesh/legalize-slice.js` — **Lečalizuj! Mode 2**: exact analytical half-space watertight mesh slicer with topological integer-ID edge chaining (`stitchDirectedLoopsById`), per-component plane capping, union-depth vertical ray casting, signed-area sub-shell classification (`buildPolygonHierarchy`), collinear-preserving cap triangulation (`triangulateCapWatertight` + chord-anchored `collapseCollinearRing`), unified multi-story seam alignment (`korpus → horniPatro → strecha`), 2D/3D stud & anti-stud containment, separate printable periscopes (`R246`) & PAO hatch (`PK01`), and zero-connection sliver merging.
+- `web/js/mesh/legalize.js` — **Thin ŘOP2STL adapter** for Lečalizuj! Mode 1 over `leco-core/legalize-core.js` (passes bunker parts, periscope cutouts, scale gating, and ZIP/BOM packaging).
+- `web/js/mesh/legalize-slice.js` — **Thin ŘOP2STL adapter** for Lečalizuj! Mode 2 over `leco-core/legalize-slice-core.js` (aligns story/roof seams `korpus → horniPatro → strecha` and extracts standalone ŘOP periscopes `R246` & PAO hatch `PK01`).
 - `web/js/geometry/bottom-stamp.js` — 3-line 0.50 mm debossed Arial Black bottom stamp (`KLEPETO` / object label / `https://klepeto.kuzelovi.cz/rop/`).
 - `web/js/engines/` — Modular engines registered in `registry.js`:
   - `lo37-b.js`, `lo37-c.js`, `lo37-d.js`, `lo37-e.js`, `lo36.js`, `lo37-atyp.js` (A-šikmý 10 %, C-180 Vranov, LI/27/A-140Z 2-story, K-pozorovatelna, H-40-A120 1937 open 80/180 portal & H-40-A120-PAO shaft + hinged hatch `parts.poklop`)
@@ -123,22 +123,13 @@ const q = mesh.verifyManifold();
 - Conflicting interior equipment is automatically suppressed when `lego === true`.
 - Stud exclusion cutouts (`cuts`) MUST include every periscope, vent, and armored bell/turret radius.
 
-### 7.2 „Lečalizuj!“ (`legalize.js` & `legalize-slice.js`, see `docs/LECALIZUJ.md`)
-- **Naming Policy**: Use **LEČO** / **Lečalizuj!** (`stavebnice LEČO`, `LEČO kostičky`) across all user-facing UI, BOMs, ZIPs, and docs; retain legacy JS filenames, internal symbols, and URL query fallbacks (`?legalizuj`/`?legmode`/`?legstudy`/`?lego`).
-- **Scale Gating & Tooltip**: Allowed for ALL scales `1:48` and larger via `isLegalizeScaleAllowed(scaleDenom)` (`scaleDenom > 0 && scaleDenom <= 48`, including custom manual scales such as `1:24`, `1:16`). `#btn-legalize` is wrapped in `#btn-legalize-wrap` (`pointer-events: none` on `:disabled`) so the tooltip `"funguje pouze od měřítka 1:48 a výše"` remains visible even when disabled at smaller scales.
-- **Strict Interlock & Containment Invariants (Both Modes)**:
-  - Every generated piece MUST have `>= 1` (pref. `>= 2`) stud/anti-stud connection (`zeroConn === 0`).
-  - Every upper piece covering a lower stud MUST have a matching anti-stud (`unmatedCovered === 0`).
-  - Every stud's 2D base footprint MUST lie inside its piece surface (`outsideStuds === 0`), and every anti-stud's 3D cylinder MUST lie inside its piece solid volume (`exposedSockets === 0`).
-  - `grassMound` × `roofStuds` 4-state rules: smooth top when `roofStuds=false`; grass fits strictly over concrete without overhanging edges, mates via studs/anti-studs, and preserves open periscope holes.
-- **Mode 1 (`legalize.js`)**:
-  - Uses `8.0 × 8.0 × 3.2 mm` plate-grid voxelization with Bricks (`9.6 mm`), Smooth Bricks, Plates (`3.2 mm`), Tiles, 45° Roof Slopes (`9.6 mm`) / Smooth, Low Slopes (`6.4 mm`), and Gentle Wedge Slopes (`slope1`, `6.4 → 2.6 mm`, `LEGO_WEDGE_TOE = 2.60 mm`).
-  - Every canonical template (`brick`, `brick_smooth`, `plate`, `tile`, `slope45`, `slope45_smooth`, `slope2`, `slope1` in all 4 cardinal directions) MUST be 100% watertight (`bnd=0, nm=0`).
-- **Mode 2 (`legalize-slice.js`)**:
-  - **NEVER** hash cut-plane loop endpoints with float rounding (`Math.round(x/eps)`) — ALWAYS cache cut vertices by canonical undirected edge `{min(ia,ib), max(ia,ib)}` and chain loops by exact integer vertex ID (`stitchDirectedLoopsById`).
-  - **ALWAYS** cap per-component in `clipMeshByPlane` (`extractTriangleComponents`), classify loops by signed area (`keepPositive ? area < 0 : area > 0`), and use union-depth `verticalRayHits` so overlapping sub-shells never cancel out.
-  - **ALWAYS** use chord-anchored `collapseCollinearRing` (`epsDist = 1e-5`) & `triangulateCapWatertight`, plus `sliceShell` on sloped/stepped/corrugated variants (`A-180 ll/lp`, `A-sikmy`, `C1/C2-plech`) so multi-plane cuts preserve **95–105% volume** (zero holes!).
-  - **ALWAYS** export separate printable periscopes (`R246`, blind slot in roof concrete + peg `pegDiam < slotDiam < grassHoleDiam`) and PAO hatch (`PK01`), align horizontal cuts to story/roof seams (`korpus → horniPatro → strecha`), and merge any zero-connection sliver.
+### 7.2 „Lečalizuj!“ Integration (Engine Moved to `leco-core`)
+- **Boundary Rule**: **All lečalizace engine logic, algorithms, bugfixes, and features (Mode 1 voxelizer, Mode 2 exact slicer, stud/anti-stud interlocks, cone-logo, templates) have moved to [`Vilda007/leco-core`](https://github.com/Vilda007/leco-core).** Nothing concerning lečalizace development belongs in `rop2stl` anymore.
+- **Sync Workflow**: Never edit `web/js/leco-core/*` directly in `rop2stl`. Make all lečalizace changes in `leco-core` and pull them via `python tools/sync-leco-core.py --pull` (verified by CI `leco-core-sync` against `web/js/leco-core/VERSION.json`).
+- **ŘOP2STL Responsibility Only**:
+  - **Naming Policy**: Use **LEČO** / **Lečalizuj!** (`stavebnice LEČO`, `LEČO kostičky`) across all user-facing UI, BOMs, ZIPs, and docs; retain legacy JS filenames, internal symbols, and URL query fallbacks (`?legalizuj`/`?legmode`/`?legstudy`/`?lego`).
+  - **Scale Gating & Tooltip**: Allowed for ALL scales `1:48` and larger via `isLegalizeScaleAllowed(scaleDenom)` (`scaleDenom > 0 && scaleDenom <= 48`, including custom manual scales such as `1:24`, `1:16`). `#btn-legalize` is wrapped in `#btn-legalize-wrap` (`pointer-events: none` on `:disabled`) so the tooltip `"funguje pouze od měřítka 1:48 a výše"` remains visible even when disabled at smaller scales.
+  - **Bunker Adapter (`legalize.js` & `legalize-slice.js`)**: Pass `korpus` / `horniPatro` / `strecha` / `grass` (and `sliceShell` on sloped/stepped/corrugated variants), align story/roof seams, and extract ŘOP-specific standalone printable periscopes (`R246`) & PAO hatch (`PK01`).
 
 ---
 
@@ -158,7 +149,7 @@ const q = mesh.verifyManifold();
 
 ## 9. Mandatory QA & Deployment Checklist
 
-Before EVERY commit and deployment, run ALL 7 QA suites and require **0 failures**:
+Before EVERY commit and deployment, run ALL QA suites and require **0 failures**:
 ```bash
 node tools/qa-a180.mjs
 node tools/qa-lo-all.mjs
@@ -168,6 +159,7 @@ node tools/qa-bell-reachability.mjs
 node tools/qa-legalize.mjs
 node tools/qa-leco-core.mjs
 node tools/qa-h40.mjs
+node tools/qa-controls.mjs
 ```
 
 ### Git & FTP Deployment

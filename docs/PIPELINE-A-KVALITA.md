@@ -16,9 +16,9 @@ SSOT motory (web/js/geometry/lo37-a.js + web/js/engines/lo37-{b,c,d,e,atyp}.js, 
         │    3D Mesh Buildery (a180-builder.js + engines/*.js)
         │        │
         │        ├──▶ Three.js r187 3D scéna (web/js/app-object.js)
-        │        ├──▶ web/js/mesh/stl-exporter.js    (binární STL na Z=0, volitelné otočení stropnice)
-        │        ├──▶ web/js/mesh/legalize.js        (Lečalizuj! Režim 1: kostky, destičky, klíny/šikminy + ZIP)
-        │        └──▶ web/js/mesh/legalize-slice.js  (Lečalizuj! Režim 2: přesný řezač s garantovanými LEČO spoji + ZIP)
+        │        ├──▶ web/js/mesh/stl-exporter.js    (binární STL na Z=0, re-export z leco-core)
+        │        ├──▶ web/js/mesh/legalize.js        (tenký ŘOP2STL adaptér nad leco-core/legalize-core.js)
+        │        └──▶ web/js/mesh/legalize-slice.js  (tenký ŘOP2STL adaptér nad leco-core/legalize-slice-core.js)
         │
         ├──▶ Živé CAD SVG výkresy (svg-a180.js + render*SVG v engines/*.js)
         └──▶ 7 automatických QA sad (tools/qa-*.mjs)
@@ -36,7 +36,9 @@ Díky čistě klientskému provedení (bez serverového OpenSCADu či Node.js) b
 | `tools/qa-to-srub.mjs` | QA těžkých objektů TO (pěchotní sruby `I–III`, tvrze, konkrétní objekty, odnímatelné pancíře, SVG) | `node tools/qa-to-srub.mjs` |
 | `tools/qa-lego.mjs` | QA LEČO podlah, spojů korpus/patra/střecha i trávy napříč všemi motory | `node tools/qa-lego.mjs` |
 | `tools/qa-bell-reachability.mjs` | 2D BFS test vnitřní dosažitelnosti všech pancéřových zvonů/kopulí/věží z `E`/`Vý` + kontrola 3dílného rozstřelu všech dvoupatrových objektů | `node tools/qa-bell-reachability.mjs` |
-| `tools/qa-legalize.mjs` | QA funkce **🧱 Lečalizuj!** (brána měřítek `≤ 1:48`, vodotěsnost všech šablon vč. hladkých a klínů `slope1`, oba režimy vč. lomených/šikmých/vlnitých variant, **zachování objemu 95–105 %**, **0 odpojených dílků**, 1:1 stud↔anti-stud, samostatné periskopy, validní ZIP) | `node tools/qa-legalize.mjs` |
+| `tools/qa-legalize.mjs` | QA integrace **🧱 Lečalizuj!** v ŘOP2STL (brána měřítek `≤ 1:48`, napojení na `leco-core`, periskopy `R246`, poklop `PK01`, ZIP) | `node tools/qa-legalize.mjs` |
+| `tools/qa-leco-core.mjs` | Kouřová QA synchronizovaného jádra `web/js/leco-core/` (samotný vývoj lečalizace probíhá v `Vilda007/leco-core`) | `node tools/qa-leco-core.mjs` |
+| `tools/sync-leco-core.py` | Kontrola a stažení sdíleného jádra `web/js/leco-core/` z `Vilda007/leco-core` | `python tools/sync-leco-core.py --check` |
 | `tools/qa-h40.mjs` | QA atypu `H-40/16/A-120` — obě varianty: **1937** (průchozí štola 80/180 s rovným otvorem u střílny) i **PAO** (výstupní šachta + pantovaný ocelový poklop `PK01`), palebný vějíř a SVG | `node tools/qa-h40.mjs` |
 | `tools/deploy-ftp.py` | Rekurzivní bezpečný FTP deploy celého `web/` na `klepeto.kuzelovi.cz/rop/` (`MDTM` → `RETR` záloha → `STOR` → `SIZE` aserce) | `python tools/deploy-ftp.py [--dry-run]` |
 
