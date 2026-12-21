@@ -269,6 +269,8 @@ DEFAULT_WEB_FILES = [
     'js/geometry/lo37-a.js',
     'js/mesh/a180-builder.js',
     'js/mesh/lo-shared.js',
+    'js/mesh/crew-library.js',
+    'js/mesh/equipment-export.js',
     'js/mesh/stl-exporter.js',
     'js/mesh/legalize.js',
     'js/mesh/legalize-slice.js',

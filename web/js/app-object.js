@@ -11,6 +11,7 @@ import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer
 import { SCALE_PRESETS, DEFAULT_OPTIONS } from './geometry/lo37-a.js?v=LATEST';
 import { getEngine } from './engines/registry.js?v=LATEST';
 import { meshToBinarySTL, triggerDownload as rawTriggerDownload } from './mesh/stl-exporter.js?v=LATEST';
+import { buildEquipmentPartsZip } from './mesh/equipment-export.js?v=LATEST';
 import {
   isLegalizeScaleAllowed, LEGO_PALETTE, LEGO_PLATE_H,
   LEGO_STUD_DIAM_DEFAULT, LEGO_SOCK_DIAM_DEFAULT, normalizeLegoFit,
@@ -1924,8 +1925,8 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
           ${embrBtnHtml}
           ${hasPancir ? `<button class="btn-secondary" id="dl-pancir">⬇ Stáhnout Pancéřové prvky STL (zvony/kopule)</button>` : ''}
           ${hasDoors ? `<button class="btn-secondary" id="dl-doors">⬇ Otočná mříž R238 + dveře R239 STL (na plocho)</button>` : ''}
-          ${hasEquipLow ? `<button class="btn-secondary" id="dl-equip-low">⬇ Vybavení dolního patra zvlášť STL</button>` : ''}
-          ${hasEquip ? `<button class="btn-secondary" id="dl-equip">⬇ Výzbroj horního patra zvlášť STL</button>` : ''}
+          ${hasEquipLow ? `<button class="btn-secondary" id="dl-equip-low">⬇ Vybavení dolního patra zvlášť (ZIP po dílech)</button>` : ''}
+          ${hasEquip ? `<button class="btn-secondary" id="dl-equip">⬇ Výzbroj horního patra zvlášť (ZIP po dílech)</button>` : ''}
           ${hasGrass ? `<button class="btn-secondary" id="dl-grass">⬇ Zához / tráva STL</button>` : ''}
           ${hasMound ? `<button class="btn-secondary" id="dl-mound">⬇ Stáhnout Násep STL (oblý, samostatný díl)</button>` : ''}
         `;
@@ -1954,17 +1955,17 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
           trackDl(spec, 'strecha');
         };
         if (hasEquipLow) document.getElementById('dl-equip-low').onclick = () => {
-          const stl = meshToBinarySTL(parts.equipmentLower.mesh, spec.mmPerM, {
-            headerText: `rop2stl ${varId} ${spec.opts.provedeni} vybaveni-dolni 1:${spec.scaleDenom}`,
+          const { zipBytes } = buildEquipmentPartsZip(parts.equipmentLower, {
+            varId, provedeni: spec.opts.provedeni, scaleDenom: spec.scaleDenom, section: 'vybaveni-dolni',
           });
-          triggerDownload(stl, `${tag}-vybaveni-dolni.stl`);
+          triggerDownload(zipBytes, `${tag}-vybaveni-dolni.zip`);
           trackDl(spec, 'vybaveni-dolni');
         };
         if (hasEquip) document.getElementById('dl-equip').onclick = () => {
-          const stl = meshToBinarySTL(parts.equipment.mesh, spec.mmPerM, {
-            headerText: `rop2stl ${varId} ${spec.opts.provedeni} vybaveni-horni 1:${spec.scaleDenom}`,
+          const { zipBytes } = buildEquipmentPartsZip(parts.equipment, {
+            varId, provedeni: spec.opts.provedeni, scaleDenom: spec.scaleDenom, section: 'vybaveni-horni',
           });
-          triggerDownload(stl, `${tag}-vybaveni-horni.stl`);
+          triggerDownload(zipBytes, `${tag}-vybaveni-horni.zip`);
           trackDl(spec, 'vybaveni');
         };
       } else {
@@ -1981,7 +1982,7 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
           ${hasPancir ? `<button class="btn-secondary" id="dl-pancir">⬇ Stáhnout Pancéřové prvky STL (zvony/kopule)</button>` : ''}
           ${hasDoors ? `<button class="btn-secondary" id="dl-doors">⬇ Otočná mříž R238 + dveře R239 STL (na plocho)</button>` : ''}
           ${hasPoklop ? `<button class="btn-secondary" id="dl-poklop">⬇ Ocelový poklop šachty PAO STL (otočný na 2 pantech, na plocho)</button>` : ''}
-          ${hasEquip ? `<button class="btn-secondary" id="dl-equip">⬇ Vybavení zvlášť STL</button>` : ''}
+          ${hasEquip ? `<button class="btn-secondary" id="dl-equip">⬇ Vybavení zvlášť (ZIP po dílech)</button>` : ''}
           ${hasGrass ? `<button class="btn-secondary" id="dl-grass">⬇ Zához / tráva STL</button>` : ''}
           ${hasMound ? `<button class="btn-secondary" id="dl-mound">⬇ Stáhnout Násep STL (oblý, samostatný díl)</button>` : ''}
         `;
@@ -2004,10 +2005,10 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
         };
         if (hasEquip) {
           document.getElementById('dl-equip').onclick = () => {
-            const stl = meshToBinarySTL(parts.equipment.mesh, spec.mmPerM, {
-              headerText: `rop2stl ${varId} ${spec.opts.provedeni} vybaveni 1:${spec.scaleDenom}`,
+            const { zipBytes } = buildEquipmentPartsZip(parts.equipment, {
+              varId, provedeni: spec.opts.provedeni, scaleDenom: spec.scaleDenom, section: 'vybaveni',
             });
-            triggerDownload(stl, `${tag}-vybaveni.stl`);
+            triggerDownload(zipBytes, `${tag}-vybaveni.zip`);
             trackDl(spec, 'vybaveni');
           };
         }

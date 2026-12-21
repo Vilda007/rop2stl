@@ -1,0 +1,141 @@
+// crew-library.js — Cached, 100% watertight, printable 1938 ČS soldier figure library.
+// Every pose is built once in local coordinates (origin at feet, facing +X) and cached.
+// All joints (ankles, knees, hips/waist, shoulders, elbows, wrists, collar/neck/head/helmet)
+// overlap generously so there are ZERO floating gaps when 3D printed.
+
+import { MeshBuilder } from '../geometry/polygon-ops.js?v=LATEST';
+
+const _templateCache = new Map();
+
+/**
+ * Build a canonical 1938 ČS soldier template in local coordinates:
+ * facing +X, feet at z = 0, bare head crown = 1.750 m, vz. 32 helmet top = 1.792 m.
+ */
+function buildSoldierTemplate(pose = 'loader') {
+  const mb = new MeshBuilder(1e-5);
+  const H = 1.042;
+  const pt = (lx, ly, lz) => [lx, ly, lz * H];
+  const lean = pose === 'gunner' ? 0.04 : 0.015;
+
+  // 1. Boots, puttees (ovinky), calves, knees & thighs (extending deep into pelvis)
+  for (const sy of [-1, +1]) {
+    const sx = sy < 0 ? -0.03 : +0.03;
+    const by = sy * 0.10;
+    // Flat-soled boot + heel + rounded toe cap
+    mb.addRotatedBox(sx + 0.04, by, 0.225, 0.098, 0, -0.004, 0.068 * H);
+    mb.addRotatedBox(sx - 0.035, by, 0.075, 0.094, 0, -0.004, 0.080 * H);
+    mb.addSphere(sx + 0.135, by, 0.032 * H, 0.046, 5, 10);
+    // Ankle & puttee wrap (ovinka) overlapping boot & shin
+    mb.addCylinder(sx, by, 0.058, 0.045 * H, 0.22 * H, 12);
+    // Shin -> knee sphere -> shaped thigh (reaches z=0.91 inside pelvis!)
+    const knee = pt(sx + 0.028, by, 0.44);
+    mb.addLimb(pt(sx, by, 0.05), knee, 0.056, 0.065, 12);
+    mb.addSphere(knee[0], knee[1], knee[2], 0.067, 6, 10);
+    mb.addLimb(knee, pt(-0.01, sy * 0.088, 0.91), 0.066, 0.088, 12);
+  }
+
+  // 2. Pelvis & tunic skirt (blůza vz. 21/30) — generous overlap with thighs & torso
+  mb.addFrustum(-0.01, 0, 0.186, 0.150, 0.72 * H, 1.01 * H, 16);
+
+  // 3. Waist belt (opasek) + buckle + twin cartridge pouches (sumky vz. 24) + gas-mask + breadbag + bayonet
+  mb.addCylinder(0, 0, 0.158, 0.925 * H, 1.015 * H, 16);
+  // Belt buckle front
+  mb.addRotatedBox(0.152, 0, 0.032, 0.058, 0, 0.942 * H, 1.004 * H);
+  // Twin front leather cartridge pouches (sumky vz. 24)
+  mb.addRotatedBox(0.136, -0.09, 0.058, 0.086, 0, 0.905 * H, 1.032 * H);
+  mb.addRotatedBox(0.136, +0.09, 0.058, 0.086, 0, 0.905 * H, 1.032 * H);
+  // Gas-mask cylindrical canister (plechovka plynové masky) on left rear hip
+  mb.addLimb(pt(-0.11, -0.135, 0.79), pt(-0.145, -0.145, 0.99), 0.050, 0.050, 12);
+  // Breadbag (chlebník) on right rear hip
+  mb.addRotatedBox(-0.125, +0.105, 0.082, 0.132, 0, 0.785 * H, 0.945 * H);
+  // Bayonet scabbard (bodák) on left hip
+  mb.addLimb(pt(-0.05, -0.155, 0.66), pt(-0.09, -0.150, 0.95), 0.018, 0.020, 8);
+
+  // 4. Sculpted torso (starts at 0.91 -> 10 cm overlap with pelvis!) + chest pockets + shoulders + collar
+  mb.addLimb(pt(0, 0, 0.91), pt(lean, 0, 1.395), 0.144, 0.174, 16);
+  // Broad sculpted shoulder girdle
+  mb.addLimb(pt(lean, -0.185, 1.355), pt(lean, +0.185, 1.355), 0.074, 0.074, 12);
+  // Breast pockets with flaps
+  mb.addRotatedBox(lean + 0.134, -0.075, 0.032, 0.076, 0, 1.18 * H, 1.285 * H);
+  mb.addRotatedBox(lean + 0.134, +0.075, 0.032, 0.076, 0, 1.18 * H, 1.285 * H);
+  // Shoulder straps (nárameníky)
+  mb.addLimb(pt(lean, -0.085, 1.415), pt(lean, -0.185, 1.395), 0.024, 0.024, 8);
+  mb.addLimb(pt(lean, +0.085, 1.415), pt(lean, +0.185, 1.395), 0.024, 0.024, 8);
+  // Standing tunic collar (stojáček) overlapping deep into torso (1.34 < 1.395)
+  mb.addCylinder(lean + 0.01, 0, 0.078, 1.34 * H, 1.47 * H, 14);
+
+  // 5. Continuous articulated arms (overlapping shoulder, elbow & wrist spheres -> ZERO gaps!)
+  const addArm = (sh, el, hd) => {
+    mb.addSphere(sh[0], sh[1], sh[2], 0.066, 6, 10);
+    mb.addLimb(sh, el, 0.058, 0.049, 10);
+    mb.addSphere(el[0], el[1], el[2], 0.052, 6, 10);
+    mb.addLimb(el, hd, 0.047, 0.038, 10);
+    mb.addSphere(hd[0], hd[1], hd[2], 0.041, 6, 10);
+  };
+
+  if (pose === 'gunner') {
+    for (const sy of [-1, +1]) {
+      addArm(pt(lean, sy * 0.185, 1.355), pt(lean + 0.12, sy * 0.21, 1.18), pt(lean + 0.24, sy * 0.08, 1.24));
+    }
+  } else if (pose === 'ventilator') {
+    addArm(pt(lean, -0.185, 1.355), pt(lean + 0.12, -0.20, 1.18), pt(lean + 0.25, -0.10, 1.26));
+    addArm(pt(lean, +0.185, 1.355), pt(lean + 0.02, +0.23, 1.14), pt(lean + 0.10, +0.15, 0.98));
+  } else if (pose === 'commander') {
+    addArm(pt(lean, -0.185, 1.355), pt(lean + 0.12, -0.21, 1.20), pt(lean + 0.18, -0.07, 1.46));
+    addArm(pt(lean, +0.185, 1.355), pt(lean + 0.06, +0.22, 1.14), pt(lean + 0.16, +0.12, 1.06));
+    // Field binoculars (dalekohled) in raised right hand
+    mb.addLimb(pt(lean + 0.16, -0.095, 1.48), pt(lean + 0.23, -0.095, 1.49), 0.022, 0.026, 8);
+    mb.addLimb(pt(lean + 0.16, -0.045, 1.48), pt(lean + 0.23, -0.045, 1.49), 0.022, 0.026, 8);
+  } else {
+    // Loader holding compact ammo box (schránka na náboje)
+    for (const sy of [-1, +1]) {
+      addArm(pt(lean, sy * 0.185, 1.355), pt(lean + 0.10, sy * 0.20, 1.14), pt(lean + 0.21, sy * 0.11, 1.08));
+    }
+    mb.addRotatedBox(lean + 0.22, 0, 0.095, 0.20, 0, 1.02 * H, 1.14 * H);
+  }
+
+  // 6. Neck (overlaps deep into torso/collar AND head!) + sculpted face + Czech Přilba vz. 32
+  mb.addLimb(pt(lean + 0.01, 0, 1.36), pt(lean + 0.025, 0, 1.545), 0.062, 0.054, 12);
+  const headC = pt(lean + 0.03, 0, 1.59); // crown = 1.750 m
+  mb.addSphere(headC[0], headC[1], headC[2], 0.094, 8, 14);
+  // Jaw/chin + nose bridge + ears
+  const chin = pt(lean + 0.074, 0, 1.545);
+  mb.addSphere(chin[0], chin[1], chin[2], 0.049, 6, 10);
+  const nose = pt(lean + 0.118, 0, 1.585);
+  mb.addSphere(nose[0], nose[1], nose[2], 0.022, 5, 8);
+  // Iconic Czech vz. 32 helmet: smooth rounded dome + flared continuous rim (hříbek), top = 1.792 m
+  const helmC = pt(lean + 0.02, 0, 1.605);
+  mb.addHemisphere(helmC[0], helmC[1], helmC[2], 0.122, 8, 18);
+  mb.addFrustum(helmC[0], helmC[1], 0.144, 0.122, helmC[2] - 0.040, helmC[2] + 0.008, 18);
+
+  return { verts: mb.verts, faces: mb.faces };
+}
+
+/**
+ * Retrieve (and cache) the canonical template for a soldier pose.
+ */
+export function getSoldierTemplate(pose = 'loader') {
+  const key = (pose === 'gunner' || pose === 'ventilator' || pose === 'commander' || pose === 'loader') ? pose : 'loader';
+  let tpl = _templateCache.get(key);
+  if (!tpl) {
+    tpl = buildSoldierTemplate(key);
+    _templateCache.set(key, tpl);
+  }
+  return tpl;
+}
+
+/**
+ * Instantiate a cached 1938 ČS soldier figure into `crewMb` at (x, y, hFloor) rotated by `facingAngle`.
+ */
+export function addSoldierFromLibrary(crewMb, x, y, facingAngle, hFloor, pose = 'gunner') {
+  const tpl = getSoldierTemplate(pose);
+  const c = Math.cos(facingAngle);
+  const s = Math.sin(facingAngle);
+  const off = crewMb.verts.length;
+  for (const [lx, ly, lz] of tpl.verts) {
+    crewMb.addVertex(x + lx * c - ly * s, y + lx * s + ly * c, hFloor + lz);
+  }
+  for (const [i0, i1, i2] of tpl.faces) {
+    crewMb.faces.push([i0 + off, i1 + off, i2 + off]);
+  }
+}

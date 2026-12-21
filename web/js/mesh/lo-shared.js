@@ -8,6 +8,7 @@ import {
   computeLegoRimPoints, computeLegoRimDepths, addLegoStudCap, addLegoSocketCap,
 } from '../geometry/polygon-ops.js?v=LATEST';
 import { addBottomCapWithStamp, STAMP_URL } from '../geometry/bottom-stamp.js?v=LATEST';
+import { addSoldierFromLibrary } from './crew-library.js?v=LATEST';
 
 export const MATERIAL_COLORS = {
   concrete:      0x8e969f,
@@ -564,41 +565,10 @@ export function addGunTableAndMG(metalMb, woodMb, embrInXY, fireDir, hFloor, mmP
 }
 
 /**
- * Add 1938 ČS soldier figure (175 cm bare head, 179 cm vz. 32 helmet).
+ * Add 1938 ČS soldier figure (175 cm bare head, 179 cm vz. 32 helmet) from cached library.
  */
 export function addSoldier1938(crewMb, x, y, facingAngle, hFloor, pose = 'gunner') {
-  const c = Math.cos(facingAngle), s = Math.sin(facingAngle);
-  const H = 1.042;
-  const pt = (lx, ly, lz) => [x + lx * c - ly * s, y + lx * s + ly * c, hFloor + lz * H];
-  const lean = pose === 'gunner' ? 0.04 : 0.015;
-
-  for (const sy of [-1, +1]) {
-    const sx = sy < 0 ? -0.03 : +0.03;
-    const boot = pt(sx + 0.04, sy * 0.10, 0);
-    crewMb.addRotatedBox(boot[0], boot[1], 0.22, 0.095, facingAngle, hFloor - 0.005, hFloor + 0.065 * H);
-    const knee = pt(sx + 0.03, sy * 0.10, 0.44);
-    crewMb.addLimb(pt(sx, sy * 0.10, 0.05), knee, 0.054, 0.062, 10);
-    crewMb.addLimb(knee, pt(-0.01, sy * 0.09, 0.86), 0.064, 0.082, 10);
-  }
-  const hip = pt(-0.01, 0, 0);
-  crewMb.addFrustum(hip[0], hip[1], 0.18, 0.145, hFloor + 0.72 * H, hFloor + 0.96 * H, 12);
-  crewMb.addLimb(pt(0, 0, 0.96), pt(lean, 0, 1.38), 0.140, 0.170, 12);
-  crewMb.addLimb(pt(lean, -0.18, 1.36), pt(lean, +0.18, 1.36), 0.070, 0.070, 10);
-
-  for (const sy of [-1, +1]) {
-    const sh = pt(lean, sy * 0.19, 1.36);
-    const el = pt(lean + 0.11, sy * 0.20, 1.17);
-    const hd = pose === 'gunner' ? pt(lean + 0.24, sy * 0.08, 1.24) : pt(lean + 0.18, sy * 0.11, 1.08);
-    crewMb.addLimb(sh, el, 0.054, 0.045, 8);
-    crewMb.addLimb(el, hd, 0.043, 0.035, 8);
-  }
-  const neckTop = pt(lean + 0.02, 0, 1.52);
-  crewMb.addLimb(pt(lean + 0.01, 0, 1.44), neckTop, 0.054, 0.048, 8);
-  const headC = pt(lean + 0.03, 0, 1.59);
-  crewMb.addSphere(headC[0], headC[1], headC[2], 0.092, 6, 12);
-  const helmC = pt(lean + 0.02, 0, 1.605);
-  crewMb.addHemisphere(helmC[0], helmC[1], helmC[2], 0.120, 6, 14);
-  crewMb.addFrustum(helmC[0], helmC[1], 0.140, 0.120, helmC[2] - 0.038, helmC[2] + 0.006, 14);
+  addSoldierFromLibrary(crewMb, x, y, facingAngle, hFloor, pose);
 }
 
 /**

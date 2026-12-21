@@ -24,6 +24,7 @@ import {
 import {
   isSeparateEmbrasuresScaleAllowed, EmbrasurePlateCollector,
 } from './separate-embrasures.js?v=LATEST';
+import { addSoldierFromLibrary } from './crew-library.js?v=LATEST';
 
 function lomenyExcludePred(spec) {
   const sl = spec.variant && spec.variant.slope;
@@ -990,109 +991,11 @@ function addAuthenticVentilation(metalMb, spec) {
 }
 
 /**
- * Add highly detailed, anatomically proportioned 1938 Czechoslovak soldier figure:
- * EXACT 1:1 height = 175 cm bare head crown (1.75 m; 1.79 m to top of steel přilba vz. 32!).
- * Includes boots + soles, wrapped puttees (ovinovačky), shaped calves/knees/thighs, tunic skirt & standing collar,
- * shoulder straps, breast pockets, waist belt + twin cartridge pouches (sumky vz. 24) + gas-mask canister + breadbag,
- * multi-joint arms & gripped hands, sculpted head + authentic Czech vz. 32 helmet!
- * `pose`: 'gunner' | 'ventilator' | 'commander' | 'loader'
+ * Add highly detailed, anatomically proportioned 1938 Czechoslovak soldier figure
+ * from cached `crew-library.js` (exact 175 cm bare head crown, 179 cm vz. 32 helmet).
  */
 export function addCzechSoldier1938(crewMb, x, y, facingAngle, hFloor, pose = 'gunner') {
-  const c = Math.cos(facingAngle), s = Math.sin(facingAngle);
-  const H = 1.042; // vertical scale so bare head crown = exact 1.750 m (175 cm), helmet top = 1.79 m!
-  const pt = (lx, ly, lz) => [x + lx * c - ly * s, y + lx * s + ly * c, hFloor + lz * H];
-
-  const stanceX = pose === 'gunner' ? 0.05 : 0.02;
-  const lean    = pose === 'gunner' ? 0.04 : (pose === 'ventilator' ? 0.03 : 0.01);
-
-  // 1. Boots (bagančata) + heels + ankles + wrapped puttees (ovinovačky) + calves + knees + thighs
-  for (const sy of [-1, +1]) {
-    const sx = sy < 0 ? -stanceX : +stanceX;
-    // Boot sole & toe box
-    crewMb.addRotatedBox(pt(sx + 0.04, sy * 0.10, 0)[0], pt(sx + 0.04, sy * 0.10, 0)[1], 0.22, 0.095, facingAngle, hFloor - 0.005, hFloor + 0.065 * H);
-    // Ankle & wrapped puttee (ovinovačka)
-    crewMb.addLimb(pt(sx, sy * 0.10, 0.05), pt(sx + 0.02, sy * 0.10, 0.36), 0.054, 0.062, 12);
-    // Knee cap sphere
-    const knee = pt(sx + 0.03, sy * 0.10, 0.44);
-    crewMb.addLimb(pt(sx + 0.02, sy * 0.10, 0.35), knee, 0.062, 0.064, 12);
-    crewMb.addSphere(knee[0], knee[1], knee[2], 0.064, 5, 10);
-    // Shaped thigh
-    crewMb.addLimb(knee, pt(-0.01, sy * 0.09, 0.86), 0.065, 0.084, 12);
-  }
-
-  // 2. Tunic lower skirt (blůza vz. 21/30) + pelvis
-  const hip = pt(-0.01, 0, 0);
-  crewMb.addFrustum(hip[0], hip[1], 0.185, 0.145, hFloor + 0.72 * H, hFloor + 0.96 * H, 14);
-
-  // 3. Waist belt (opasek) + buckle + twin leather cartridge pouches (sumky vz. 24) + gas-mask canister + breadbag (chlebník)
-  const belt = pt(0, 0, 0);
-  crewMb.addCylinder(belt[0], belt[1], 0.152, hFloor + 0.94 * H, hFloor + 1.01 * H, 14);
-  // Belt buckle front
-  crewMb.addRotatedBox(pt(0.15, 0, 0)[0], pt(0.15, 0, 0)[1], 0.03, 0.055, facingAngle, hFloor + 0.945 * H, hFloor + 1.005 * H);
-  // Twin front cartridge pouches (sumky vz. 24)
-  crewMb.addRotatedBox(pt(0.135, -0.09, 0)[0], pt(0.135, -0.09, 0)[1], 0.055, 0.085, facingAngle, hFloor + 0.91 * H, hFloor + 1.03 * H);
-  crewMb.addRotatedBox(pt(0.135, +0.09, 0)[0], pt(0.135, +0.09, 0)[1], 0.055, 0.085, facingAngle, hFloor + 0.91 * H, hFloor + 1.03 * H);
-  // Gas-mask cylindrical canister (plechovka plynové masky) on left rear hip
-  const gm0 = pt(-0.12, -0.14, 0.80), gm1 = pt(-0.15, -0.15, 0.98);
-  crewMb.addLimb(gm0, gm1, 0.048, 0.048, 10);
-  // Breadbag (chlebník) on right rear hip
-  crewMb.addRotatedBox(pt(-0.13, +0.11, 0)[0], pt(-0.13, +0.11, 0)[1], 0.08, 0.13, facingAngle, hFloor + 0.79 * H, hFloor + 0.94 * H);
-
-  // 4. Sculpted torso (blůza) + chest contour + breast pockets + shoulder straps + standing collar (límec)
-  crewMb.addLimb(pt(0, 0, 0.97), pt(lean, 0, 1.38), 0.140, 0.172, 14);
-  // Broad sculpted shoulder girdle
-  crewMb.addLimb(pt(lean, -0.18, 1.36), pt(lean, +0.18, 1.36), 0.072, 0.072, 12);
-  // Breast pockets
-  crewMb.addRotatedBox(pt(lean + 0.135, -0.075, 0)[0], pt(lean + 0.135, -0.075, 0)[1], 0.03, 0.075, facingAngle, hFloor + 1.18 * H, hFloor + 1.28 * H);
-  crewMb.addRotatedBox(pt(lean + 0.135, +0.075, 0)[0], pt(lean + 0.135, +0.075, 0)[1], 0.03, 0.075, facingAngle, hFloor + 1.18 * H, hFloor + 1.28 * H);
-  // Shoulder straps (nárameníky)
-  crewMb.addLimb(pt(lean, -0.09, 1.43), pt(lean, -0.19, 1.41), 0.022, 0.022, 8);
-  crewMb.addLimb(pt(lean, +0.09, 1.43), pt(lean, +0.19, 1.41), 0.022, 0.022, 8);
-  // Standing tunic collar (stojáček)
-  const col = pt(lean + 0.01, 0, 0);
-  crewMb.addCylinder(col[0], col[1], 0.074, hFloor + 1.39 * H, hFloor + 1.46 * H, 12);
-
-  // 5. Multi-joint articulated arms (shoulder sphere -> upper arm -> elbow sphere -> forearm -> hand sphere)
-  const addArm = (sh, el, hd) => {
-    crewMb.addSphere(sh[0], sh[1], sh[2], 0.062, 5, 10);
-    crewMb.addLimb(sh, el, 0.056, 0.047, 10);
-    crewMb.addSphere(el[0], el[1], el[2], 0.046, 5, 10);
-    crewMb.addLimb(el, hd, 0.045, 0.036, 10);
-    crewMb.addSphere(hd[0], hd[1], hd[2], 0.038, 5, 10);
-  };
-
-  if (pose === 'gunner') {
-    // Both arms reaching cleanly forward onto TK vz. 37 spade grips!
-    for (const sy of [-1, +1]) {
-      addArm(pt(lean, sy * 0.19, 1.36), pt(lean + 0.12, sy * 0.21, 1.18), pt(lean + 0.24, sy * 0.08, 1.24));
-    }
-  } else if (pose === 'ventilator') {
-    // Right arm cranking hand ventilator R244, left hand braced on hip/thigh!
-    addArm(pt(lean, -0.19, 1.36), pt(lean + 0.12, -0.20, 1.18), pt(lean + 0.25, -0.10, 1.26));
-    addArm(pt(lean, +0.19, 1.36), pt(lean + 0.02, +0.23, 1.14), pt(lean + 0.10, +0.15, 0.98));
-  } else if (pose === 'commander') {
-    // Right hand raised to periscope / binoculars, left hand holding map/report
-    addArm(pt(lean, -0.19, 1.36), pt(lean + 0.12, -0.21, 1.20), pt(lean + 0.18, -0.07, 1.46));
-    addArm(pt(lean, +0.19, 1.36), pt(lean + 0.06, +0.22, 1.14), pt(lean + 0.16, +0.12, 1.06));
-  } else {
-    // Loader holding spare ammo box / belt ready
-    for (const sy of [-1, +1]) {
-      addArm(pt(lean, sy * 0.19, 1.36), pt(lean + 0.10, sy * 0.20, 1.14), pt(lean + 0.21, sy * 0.11, 1.08));
-    }
-  }
-
-  // 6. Neck, sculpted head (bare crown = exact 1.750 m = 175 cm!) & authentic Czech Přilba vz. 32 (top = 1.79 m)!
-  const neckTop = pt(lean + 0.02, 0, 1.52);
-  crewMb.addLimb(pt(lean + 0.01, 0, 1.44), neckTop, 0.056, 0.050, 10);
-  const headC = pt(lean + 0.03, 0, 1.59); // 1.59 * 1.042 = 1.657 + 0.093 = 1.750 m (exact 175 cm!)
-  crewMb.addSphere(headC[0], headC[1], headC[2], 0.093, 8, 14);
-  // Subtle jaw & chin contour facing forward
-  const chin = pt(lean + 0.075, 0, 1.545);
-  crewMb.addSphere(chin[0], chin[1], chin[2], 0.048, 5, 10);
-  // Iconic Czech vz. 32 helmet: smooth rounded dome + flared continuous rim (hříbek), top = 1.79 m
-  const helmC = pt(lean + 0.02, 0, 1.605); // 1.605 * 1.042 = 1.672 + 0.120 = 1.792 m
-  crewMb.addHemisphere(helmC[0], helmC[1], helmC[2], 0.120, 8, 18);
-  crewMb.addFrustum(helmC[0], helmC[1], 0.142, 0.120, helmC[2] - 0.040, helmC[2] + 0.006, 18);
+  addSoldierFromLibrary(crewMb, x, y, facingAngle, hFloor, pose);
 }
 
 /**
