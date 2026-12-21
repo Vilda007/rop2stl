@@ -167,3 +167,12 @@ node tools/qa-controls.mjs
 2. Verify any new web file is listed in `DEFAULT_WEB_FILES` in `tools/deploy-ftp.py` (including `js/mesh/legalize.js`, `js/mesh/legalize-slice.js`, `data/objects/h-40-a120-pao.json`, `hero-preview.jpg`, `podpora-qr.jpg`).
 3. Deploy via `python tools/deploy-ftp.py` (automatically creates remote backup in `../rop-ftp-backups/` and verifies uploaded `SIZE` byte-for-byte).
 4. Verify live HTTP 200 and live 3D rendering on updated pages (`index.php`, `objekt.php?id=...`, `statistiky.php`).
+
+---
+
+## 10. Git Flow Rules (Mandatory for Humans AND AI Agents)
+
+1. **EVERY change goes through a feature branch + pull request** — direct pushes to `main` are forbidden. This includes one-line hotfixes, docs edits and CI/workflow changes. Branch naming: `fix/<topic>`, `feat/<topic>`, `docs/<topic>`. Merge ONLY when the full `QA` workflow is green (all four jobs), through the PR merge button/API — no force pushes, no direct pushes.
+2. **The vendored core (`web/js/leco-core/`) is changed ONLY via `tools/sync-leco-core.py --pull`** (see §7.2 boundary rule and the mirror note in §1). A sync commit must include BOTH the refreshed vendored files AND the bumped `web/js/leco-core/VERSION.json`. Verify with `LECO_CORE_DIR=/path/to/leco-core python3 tools/sync-leco-core.py --check` before pushing — the `Ověření shody s leco-core (VERSION.json)` CI job byte-compares exactly this.
+3. **Anti-pattern (case study 2026‑12‑20):** a core hotfix committed straight into the vendored mirror on `main` (commit `70c7c5c`) diverged the pin and turned the shoda-check red on every later run until it was ported upstream into `leco-core` (`4b37847`) and re-synced (`98edd8f`). A partially-done sync (vendored without a matching `VERSION.json` bump) breaks the check the same way. Never repeat either.
+4. **One repo, one writer**: never run two bot sessions against the same checkout concurrently; coordinate through PRs, not the working tree.
