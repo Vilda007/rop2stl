@@ -105,6 +105,18 @@ export function computeLO37BSpec(userOpts = {}) {
   const yVestFront = yRearIn + 0.70;
   const yBaffleFront = yVestFront + 0.45;
 
+  // [A] Čelní klín – archivní výkres B2-90 (docs/plany/rop36-37-vykresy/54df25d9…jpg, sken 96a9010c…jpg, M 1:25):
+  // zesílení čelní stěny od odskoku čelní střílny k uchu NENÍ skok, ale plynulý klín.
+  // Změřeno na výkresu (kalibrace přes kóty 80+215+50=345 hloubka, 655 šířka): sklon ~22°,
+  // běh klínu od odskoku k plné tloušťce ~105 cm.
+  const kWedgeRun = 1.05;
+  // [A2] Vnitřní líc čelní stěny (obráácená do bojovny) se dle výkresu zesiluje plynule:
+  // sklon 21,5° – na výkresu vnitřní líc −0,74→−1,19 m mezi x=+1,15 m a levou stěnou.
+  const kInWedgeRun = 1.15;
+  const kInWedgeDepth = 0.45;
+  // [B] Zkosený roh pilíře u vestibulu (chamfer) obrácený k bojovně: měřeno 40 cm.
+  const kPierChamfer = 0.40;
+
   // Flanking wing slant angle relative to horizontal (-10° for B-100, 0° for B-90, +10° for B-80)
   const betaDeg = 90 - bAngle; // +10° (B-80 forward), 0° (B-90), -10° (B-100 rearward)
   const betaRad = (betaDeg * Math.PI) / 180;
@@ -125,13 +137,13 @@ export function computeLO37BSpec(userOpts = {}) {
     [mx(xDirectOut), yRearIn + 0.30],
     [mx(xDirectOut), yFrontDirOut],
     [mx(xFrontStep), yFrontDirOut],
-    [mx(xFrontStep), yFrontOut],
+    [mx(xFrontStep - kWedgeRun), yFrontOut], // [A] plynulý klín místo skoku (měř. běh ~105 cm, sklon ~22°)
     [mx(xEarTip), yFrontOut + yEarTipShift],
     [mx(xEarTip), earBackY],
     [mx(xFlankOut), earBackY],
     [mx(xFlankOut), yFlankRearCorner],
   ];
-  const baseOuterRadii = [0.22, 0.22, 0.25, 0.28, 0.06, 0.06, 0.34, 0.34, 0.08, 0.22];
+  const baseOuterRadii = [0.22, 0.22, 0.25, 0.28, 0.06, 0.06, 0.50, 0.50, 0.08, 0.22]; // [C] obloukový zatak křídla: poloměr 0,34→0,50 m (měř. ~48 cm na výkresu)
   const rawOuterB2 = dirSign > 0 ? rawOuterBase : [...rawOuterBase].reverse();
   const outerRadii = dirSign > 0 ? baseOuterRadii : [...baseOuterRadii].reverse();
   const outerRingB2 = roundPolygonCorners(rawOuterB2, outerRadii, 4);
@@ -142,7 +154,7 @@ export function computeLO37BSpec(userOpts = {}) {
     [mx(xDirectOut), yRearIn + 0.30],
     [mx(xDirectOut), yFrontDirOut],
     [mx(xFrontStep), yFrontDirOut],
-    [mx(xFrontStep), yFrontOut],
+    [mx(xFrontStep - kWedgeRun), yFrontOut], // [A] klín zrcadleně i v trávníkovém obrysu
     [mx(xFlankOut), yFrontOut],
     [mx(xFlankOut), yFlankRearCorner],
   ];
@@ -163,7 +175,8 @@ export function computeLO37BSpec(userOpts = {}) {
         [mx(xIntR - 0.55), yRearIn],
         [mx(xIntR), yRearIn + 0.55],
         [mx(xIntR), yFrontIn],
-        [mx(xIntL), yFrontIn],
+        [mx(xIntL + kInWedgeRun), yFrontIn], // [A2] vnitřní líc: plynulé zkosení k bojovně (měř. 21,5°)
+        [mx(xIntL), yFrontIn - kInWedgeDepth],
         [mx(xIntL), yRearIn + 0.62],
         [mx(xIntL + 0.55), yRearIn],
       ]
@@ -171,7 +184,8 @@ export function computeLO37BSpec(userOpts = {}) {
         [mx(xIntL + 0.55), yRearIn],
         [mx(xIntL), yRearIn + 0.62],
         [mx(xIntL), yFrontIn],
-        [mx(xIntR), yFrontIn],
+        [mx(xIntR - kInWedgeRun), yFrontIn], // [A2] zrcadlené zkosení vnitřní lice (B1)
+        [mx(xIntR), yFrontIn - kInWedgeDepth],
         [mx(xIntR), yRearIn + 0.55],
         [mx(xIntR - 0.55), yRearIn],
       ];
@@ -186,7 +200,8 @@ export function computeLO37BSpec(userOpts = {}) {
           [xPierL + wingCheekW, yWingFront],
           [xPierL + wingCheekW, yBaffleFront],
           [xPierR, yBaffleFront],
-          [xPierR, yVestFront + 0.04],
+          [xPierR, yVestFront + 0.04 + kPierChamfer], // [B] zkosený roh pilíře (měř. 40 cm)
+          [xPierR - kPierChamfer, yVestFront + 0.04],
           [xR239, yVestFront + 0.04],
           [xR239, yRearIn],
           ...roomRearSpan,
@@ -197,7 +212,8 @@ export function computeLO37BSpec(userOpts = {}) {
           [xPierR - wingCheekW, yBaffleFront],
           [xPierR - wingCheekW, yWingFront],
           [xPierR, yWingFront],
-          [xPierR, yVestFront + 0.04],
+          [xPierR, yVestFront + 0.04 + kPierChamfer], // [B] zkosený roh pilíře (měř. 40 cm, zrcadleno)
+          [xPierR - kPierChamfer, yVestFront + 0.04],
           [xR239, yVestFront + 0.04],
           [xR239, yRearIn],
           ...roomRearSpan,
