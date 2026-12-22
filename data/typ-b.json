@@ -15,9 +15,11 @@
     "B-100": {"sirka": 7.70, "hloubka": 3.65}
   },
   "spolecne": {
-    "sirka_vchodu": 0.65,
+    "sirka_vchodu": 0.70,
     "uhel_strielny": 60,
     "tloucky_viditelne": [0.60, 0.70, 0.80, 1.00, 1.10],
+    "vydechy_vyska_nad_podlahou": {"1937": 1.76, "1938": 1.35},
+    "granatovy_skluz": {"zdroj": "PO 11 (54df25d9, f7b3402e)", "ukonceni": "vnější příruba s klapkou + vnitřní litinové hrdlo s poklopem"},
     "rez": {"zaklad_sirka": 6.55, "vnitrni_sirka": 3.15, "vnitrni_vyska": 2.00, "uhly": [30, 30]}
   }
 }
