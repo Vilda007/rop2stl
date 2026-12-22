@@ -104,7 +104,6 @@ export const DEFAULT_OPTIONS = {
   depthM: null,            // hloubka m (null = výpočet ze stěn, default 3.45 N / 4.15 Z)
   grilleOpenDeg: 0,        // úhel otevření vstupní mříže R238 v 3D náhledu (0°–90°, nezávisle na dveřích!)
   doorOpenDeg: 0,          // úhel otevření vnitřních pancéřových dveří R239 v 3D náhledu (0°–90°)
-  doorHingeSide: 'right',  // panty vnitřních dveří R239: 'right' (u týlové stěny) | 'left' (u střední příčky, dle A-160 ŘOP 36)
   equipment: {
     tables: true,          // střelecké stolky (90 cm) + žlábky chlazení + TK vz. 37 na lafetě
     ventilator: true,      // ruční ventilátor R244 (osa kliky do chodby) + široké lapače zplodin + lícující výdechy
@@ -721,12 +720,6 @@ export function computeA180Spec(userOpts = {}) {
       const clrM = 0.35 / mmPerM; // 0.35 mm uniform print clearance on all 4 sides
       const yDoorMid = (yRearIn + yVestFront) / 2;
       const yDoor0 = yDoorMid - doorInnerW / 2;
-      const yDoor1 = yDoorMid + doorInnerW / 2;
-      const isLeftHinge = opts.doorHingeSide === 'left';
-      const r239Y = isLeftHinge ? (yDoor1 - wallClr) : (yDoor0 + wallClr);
-      const r239Closed = isLeftHinge ? (-Math.PI / 2) : (+Math.PI / 2);
-      const r239Swing = isLeftHinge ? (isLP180 ? -1 : +1) : (isLP180 ? +1 : -1);
-      const r239Handle = isLeftHinge ? (isLP180 ? +1 : -1) : (isLP180 ? -1 : +1);
       return {
         pivotR,
         socketClearR,
@@ -745,20 +738,19 @@ export function computeA180Spec(userOpts = {}) {
           closedAngle: 0,
           swingSign: +1,
         },
-        // R239 inner armored door: on RIGHT (+X) vestibule wall (LEFT -X only for lomený pravý lp where right room is -1,00 m),
-        // hinges configurable: 'right' (rear jamb u týlové stěny) or 'left' (front baffle jamb u střední příčky)!
+        // R239 inner armored door: ALWAYS hinged on the RIGHT side (rear jamb u týlové stěny), opening INWARD toward the rear wall!
         r239Pivot: {
           x: isLP180 ? (-r239RoomX - wallClr) : (+r239RoomX + wallClr),
-          y: r239Y,
+          y: yDoor0 + wallClr,
           zBot: doorInnerSillZ + clrM,
           zTop: doorInnerSillZ + doorInnerH - clrM,
-          anchorDir: [0, isLeftHinge ? +1 : -1],
+          anchorDir: [0, -1],
           anchorReach: wallClr + 0.08,
           leafStart: -(wallClr - clrM),
           leafW: doorInnerW - 2 * clrM,
-          closedAngle: r239Closed,
-          swingSign: r239Swing,
-          handleSide: r239Handle,
+          closedAngle: +Math.PI / 2,
+          swingSign: isLP180 ? +1 : -1,
+          handleSide: isLP180 ? -1 : +1,
         },
       };
     })(),
@@ -1525,12 +1517,6 @@ function buildAngledLO37ASpec({
       const clrM = 0.35 / mmPerM; // 0.35 mm uniform print clearance on all 4 sides
       const yDoorMid = (yRearIn + yVestFront) / 2;
       const yDoor0 = yDoorMid - doorInnerW / 2;
-      const yDoor1 = yDoorMid + doorInnerW / 2;
-      const isLeftHinge = opts.doorHingeSide === 'left';
-      const r239Y = isLeftHinge ? (yDoor1 - wallClr) : (yDoor0 + wallClr);
-      const r239Closed = isLeftHinge ? (-Math.PI / 2) : (+Math.PI / 2);
-      const r239Swing = isLeftHinge ? (isLP ? -1 : +1) : (isLP ? +1 : -1);
-      const r239Handle = isLeftHinge ? (isLP ? +1 : -1) : (isLP ? -1 : +1);
       return {
         pivotR,
         socketClearR,
@@ -1548,20 +1534,19 @@ function buildAngledLO37ASpec({
           closedAngle: 0,
           swingSign: +1,
         },
-        // R239 inner armored door: on RIGHT (+X) vestibule wall (LEFT -X only for lomený pravý lp where right room is -1,00 m),
-        // hinges configurable: 'right' (rear jamb u týlové stěny) or 'left' (front baffle jamb u střední příčky)!
+        // R239 inner armored door: ALWAYS hinged on the RIGHT side (rear jamb u týlové stěny), opening INWARD toward the rear wall!
         r239Pivot: {
           x: isLP ? (-r239RoomX - wallClr) : (+r239RoomX + wallClr),
-          y: r239Y,
+          y: yDoor0 + wallClr,
           zBot: doorInnerSillZ + clrM,
           zTop: doorInnerSillZ + doorInnerH - clrM,
-          anchorDir: [0, isLeftHinge ? +1 : -1],
+          anchorDir: [0, -1],
           anchorReach: wallClr + 0.08,
           leafStart: -(wallClr - clrM),
           leafW: doorInnerW - 2 * clrM,
-          closedAngle: r239Closed,
-          swingSign: r239Swing,
-          handleSide: r239Handle,
+          closedAngle: +Math.PI / 2,
+          swingSign: isLP ? +1 : -1,
+          handleSide: isLP ? -1 : +1,
         },
       };
     })(),

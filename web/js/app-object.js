@@ -2663,14 +2663,6 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
       rebuildAll();
     });
   }
-  const doorHingeSel = document.getElementById('door-hinge-select');
-  if (doorHingeSel) {
-    doorHingeSel.value = state.doorHingeSide === 'left' ? 'left' : 'right';
-    doorHingeSel.addEventListener('change', () => {
-      state.doorHingeSide = doorHingeSel.value === 'left' ? 'left' : 'right';
-      rebuildAll();
-    });
-  }
   bindCheck('det-grass',     () => state.details.grassMound,     v => { state.details.grassMound = v; });
   bindCheck('det-mound',     () => state.details.earthMound,      v => { state.details.earthMound = v; });   // issue #1
   bindCheck('det-removable-armor', () => state.details.removableArmor, v => { state.details.removableArmor = v; });

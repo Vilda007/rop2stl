@@ -21,4 +21,4 @@
   - Více-stupňové šikmé ostění střílen + boční uši s předsazením `40 cm`.
 - **Vstupní mříž R238 a pancéřové dveře R239:**
   - Vnější vstupní mříž (`R238`) je osazena **pár centimetrů za vnější úrovní týlové zdi** (`yRearOut + ~6–7 cm`) a otevírá se dovnitř vstupní chodbičky.
-  - Vnitřní pancéřové dveře (`R239`) mohou mít panty **vpravo (u týlové stěny)** i **vlevo (u střední příčky)** — na výkresu A-160 jsou zakresleny s otevíráním od příčky do místnosti.
+  - Vnitřní pancéřové dveře (`R239`) mají **vždy panty po pravé straně** (u týlové stěny) a **otevírají se směrem dovnitř k týlové stěně** (v týlové stěně může být malá kapsa na dveře). Na výkresu ŘOP 36 A-160 je otevírání zakresleno opačně (chyba výkresu).

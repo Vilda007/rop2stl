@@ -433,13 +433,6 @@ $jUrl   = rop_json_str($ogUrl);
             <input type="range" id="door-angle-slider" min="0" max="90" step="5" value="0" style="flex:1">
             <strong id="door-angle-val" style="min-width:34px;text-align:right">0°</strong>
           </div>
-          <div class="custom-scale-row" id="door-hinge-row">
-            <label for="door-hinge-select" style="min-width:165px">Panty dveří R239:</label>
-            <select id="door-hinge-select" style="flex:1">
-              <option value="right">Vpravo (u týlové stěny)</option>
-              <option value="left">Vlevo (u střední příčky)</option>
-            </select>
-          </div>
         </div>
       </div>
 
