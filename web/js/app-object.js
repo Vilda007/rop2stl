@@ -24,7 +24,7 @@ import {
 } from './mesh/legalize-slice.js?v=LATEST';
 import {
   isMoldScaleAllowed, MOLD_DEFAULTS, normalizeMoldOpts,
-  generateCastingMold, exportMoldHalfSTL, exportPinSTL, exportPinsPlateSTL, buildMoldZip,
+  generateCastingMold, exportMoldHalfSTL, exportMoldPartSTL, exportPinSTL, exportPinsPlateSTL, buildMoldZip,
 } from './mesh/mold.js?v=LATEST';
 import {
   loadManifold, computePrintablePartsMetrics, computeApproxMeshMetrics, estimateFilamentFromVolumeAndArea,
@@ -1318,23 +1318,61 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
     moldGroup.rotation.x = moldFlipView ? Math.PI : 0;
     moldGroup.position.z = moldFlipView ? (mb.maxZ - minZ) : 0;
 
+    const partOffsets = new Map();
     for (const ch of moldGroup.children) {
       const role = ch.userData && ch.userData.moldRole;
-      if (role === 'halfA') {
-        const dx = moldKit.splitAxis === 'x' ? -sep : 0;
-        const dy = moldKit.splitAxis === 'y' ? -sep : 0;
-        ch.position.set(-midX + dx, -midY + dy, -minZ);
-      } else if (role === 'halfB') {
-        const dx = moldKit.splitAxis === 'x' ? +sep : 0;
-        const dy = moldKit.splitAxis === 'y' ? +sep : 0;
-        ch.position.set(-midX + dx, -midY + dy, -minZ);
-      } else if (role === 'pin') {
-        const fd = ch.userData.fireDir || [1, 0, 0];
-        ch.position.set(-midX + fd[0] * pinSep, -midY + fd[1] * pinSep, -minZ + fd[2] * pinSep);
+      if (role === 'part') {
+        let dx = 0, dy = 0, dz = 0;
+        const lp = ch.userData.lPath;
+        if (lp && lp.dir1 && lp.dir2) {
+          // 2-step physical L-path withdrawal: first extract along dir1 (dist1Mm), then clear along dir2!
+          const t1 = Math.min(1, t / 0.35);
+          const t2 = Math.max(0, (t - 0.35) / 0.65);
+          const d1 = lp.dist1Mm * t1;
+          const d2 = sep * 1.15 * t2;
+          dx = lp.dir1[0] * d1 + lp.dir2[0] * d2;
+          dy = lp.dir1[1] * d1 + lp.dir2[1] * d2;
+          dz = lp.dir1[2] * d1 + lp.dir2[2] * d2;
+        } else {
+          const pd = ch.userData.pullDir || [1, 0, 0];
+          const k = ch.userData.partRole === 'roof' ? 1.10 : 1.0;
+          dx = pd[0] * sep * k;
+          dy = pd[1] * sep * k;
+          dz = pd[2] * sep * k;
+        }
+        if (ch.userData.partId) partOffsets.set(ch.userData.partId, [dx, dy, dz]);
+        ch.position.set(-midX + dx, -midY + dy, -minZ + dz);
       } else if (role === 'ghost') {
         ch.visible = moldShowGhost;
         ch.position.set(-midX, -midY, -minZ);
       }
+    }
+
+    // Move each embrasure pin coaxially in relation to the mold piece it pegs into!
+    const pinPullRel = t * Math.max(14, Math.min(48, Math.max(mb.w, mb.d) * 0.18));
+    for (const ch of moldGroup.children) {
+      if (!ch.userData || ch.userData.moldRole !== 'pin') continue;
+      const fd = ch.userData.fireDir || [1, 0, 0];
+      const weights = ch.userData.hostPartWeights;
+      let hx = 0, hy = 0, hz = 0;
+      let hasSingleHost = false;
+      if (Array.isArray(weights) && weights.length > 0) {
+        let wSum = 0;
+        for (const hw of weights) {
+          const off = partOffsets.get(hw.id);
+          if (!off) continue;
+          hx += off[0] * hw.w;
+          hy += off[1] * hw.w;
+          hz += off[2] * hw.w;
+          wSum += hw.w;
+        }
+        if (wSum > 0) {
+          hx /= wSum; hy /= wSum; hz /= wSum;
+          hasSingleHost = weights.length === 1;
+        }
+      }
+      const pullDist = hasSingleHost ? pinPullRel : pinSep;
+      ch.position.set(-midX + hx + fd[0] * pullDist, -midY + hy + fd[1] * pullDist, -minZ + hz + fd[2] * pullDist);
     }
 
     const expValEl = document.getElementById('mold-explode-val');
@@ -1422,7 +1460,7 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
 
     meshGroup.visible = false;
     if (panelM) panelM.style.display = '';
-    if (statsEl) statsEl.textContent = '⏳ Generuji dvoudílnou 3D formu (CSG WASM)…';
+    if (statsEl) statsEl.textContent = '⏳ Generuji rozebíratelnou vícedílnou 3D formu (CSG WASM)…';
     if (dlBox) dlBox.innerHTML = '';
 
     const reqId = ++moldReqId;
@@ -1443,49 +1481,76 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
         moldGroup.add(mesh);
       };
 
-      // Half A (cool steel-blue) & Half B (silicone-teal)
-      addPartMesh(kit.halfA.mesh, { color: 0x4d82a8, roughness: 0.48, metalness: 0.08 }, { moldRole: 'halfA' });
-      addPartMesh(kit.halfB.mesh, { color: 0x3f9b96, roughness: 0.48, metalness: 0.08 }, { moldRole: 'halfB' });
+      // Render every interlocked mold piece in its distinct color along its physical withdrawal path
+      const moldParts = Array.isArray(kit.parts) && kit.parts.length ? kit.parts : [kit.halfA, kit.halfB];
+      for (const part of moldParts) {
+        addPartMesh(
+          part.mesh,
+          { color: part.color || 0x4d82a8, roughness: 0.48, metalness: 0.08 },
+          {
+            moldRole: 'part',
+            partId: part.id,
+            partRole: part.role,
+            pullDir: part.pullDir || [1, 0, 0],
+            lPath: part.lPath || null,
+            stepOrder: part.stepOrder || 1,
+          }
+        );
+      }
 
       // Modular stepped embrasure pins (warm amber-gold so steps read clearly!)
       for (const p of kit.pins) {
         addPartMesh(
           p.assembledMesh,
           { color: 0xe5a93c, roughness: 0.36, metalness: 0.16 },
-          { moldRole: 'pin', fireDir: p.fireDir, pinId: p.id }
+          {
+            moldRole: 'pin',
+            fireDir: p.fireDir,
+            pinId: p.id,
+            hostPartId: p.hostPartId || null,
+            hostPartWeights: p.hostPartWeights || [],
+          }
         );
       }
 
-      // Optional translucent silicone cast preview inside the mold cavity
+      // Optional translucent cast preview inside the mold cavity (shows exact castable geometry!)
       addPartMesh(
-        kit.bunkerGhost,
+        kit.castForMoldGhost || kit.bunkerGhost,
         { color: 0xd8eaf6, roughness: 0.35, metalness: 0.02, transparent: true, opacity: 0.40, depthWrite: false },
         { moldRole: 'ghost' }
       );
 
       applyMoldViewTransform();
 
-      // Stats & pin summary chips
-      const qaOk = kit.halfA.qa.watertight && kit.halfB.qa.watertight && kit.pins.every(p => p.qa.watertight);
-      const splitTxt = kit.splitAxis === 'x' ? 'X (L/P)' : 'Y (Z/P)';
+      // Stats & extraction-order chips
+      const qaOk = moldParts.every(p => p.qa.watertight) && kit.pins.every(p => p.qa.watertight);
+      const stratTxt = kit.strategyLabel || (kit.splitAxis === 'x' ? 'X (L/P)' : 'Y (Z/P)');
       if (statsEl) {
         const plaInfo = kit.moldPlaGrams ? ` · forma ~${kit.moldPlaGrams} g PLA` : '';
         statsEl.textContent =
-          `${kit.moldBbox.w} × ${kit.moldBbox.d} × ${kit.moldBbox.h} mm · dělení ${splitTxt} (${kit.keyCount}× kolík) · ` +
-          `dutina ~${kit.bunkerVolumeCm3} ml silikonu${plaInfo} · ${kit.pins.length}× čep střílen · ` +
+          `${kit.moldBbox.w} × ${kit.moldBbox.d} × ${kit.moldBbox.h} mm · ${stratTxt} (${kit.keyCount}× kolík) · ` +
+          `dutina ~${kit.bunkerVolumeCm3} ml${plaInfo} · ${kit.pins.length}× čep střílen · ` +
           `${qaOk ? '100% vodotěsné ✓' : '⚠ chyba sítě'} (${kit.buildMs} ms)`;
       }
 
       if (pinsInfoEl) {
         const chips = [];
-        chips.push(`<span class="legalize-bom-chip"><strong>Díl A:</strong> ${kit.halfA.sizeMm.x}×${kit.halfA.sizeMm.y}×${kit.halfA.sizeMm.z} mm</span>`);
-        chips.push(`<span class="legalize-bom-chip"><strong>Díl B:</strong> ${kit.halfB.sizeMm.x}×${kit.halfB.sizeMm.y}×${kit.halfB.sizeMm.z} mm</span>`);
+        for (let i = 0; i < moldParts.length; i++) {
+          const mp = moldParts[i];
+          const hex = `#${((mp.color || 0x4d82a8) >>> 0).toString(16).padStart(6, '0')}`;
+          const pullTxt = mp.pullLabel ? ` · tah: ${mp.pullLabel}` : '';
+          chips.push(
+            `<span class="legalize-bom-chip"><i style="display:inline-block;width:9px;height:9px;border-radius:2px;background:${hex};margin-right:5px;vertical-align:middle"></i>` +
+            `<strong>${i + 1}. ${esc(mp.label.replace(/\s*\(díl \d+\)$/, ''))}:</strong> ${mp.sizeMm.x}×${mp.sizeMm.y}×${mp.sizeMm.z} mm${esc(pullTxt)}</span>`
+          );
+        }
         for (const p of kit.pins) {
           const conn = p.connectedTo.length ? ` ↔ ${p.connectedTo.join(', ')}` : ' (samostatný)';
           chips.push(`<span class="legalize-bom-chip"><strong>Čep ${esc(p.id)}:</strong> ${p.sizeMm.x}×${p.sizeMm.y}×${p.sizeMm.z} mm${esc(conn)}</span>`);
         }
-        const warnHtml = kit.warnings.length
-          ? kit.warnings.map(w => `<div class="warn-item" style="margin-top:6px">ℹ ${esc(w)}</div>`).join('')
+        const notesArr = [...(kit.notes || []), ...(kit.warnings || [])];
+        const warnHtml = notesArr.length
+          ? notesArr.map(w => `<div class="warn-item" style="margin-top:6px">ℹ ${esc(w)}</div>`).join('')
           : '';
         pinsInfoEl.innerHTML = `<div class="legalize-bom-group">${chips.join('')}</div>${warnHtml}`;
       }
@@ -1494,10 +1559,12 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
         const spec = kit.spec;
         const varCode = resolveStatModelCode(spec).toLowerCase().replace(/[^a-z0-9._-]+/g, '-');
         const tag = `${varCode}-1-${spec.scaleDenom}-forma`;
+        const partBtnsHtml = moldParts.map((mp, idx) =>
+          `<button type="button" class="btn-secondary" data-dl-mold-idx="${idx}">⬇ ${idx + 1}. ${esc(mp.label)} (.stl)</button>`
+        ).join('\n          ');
         dlBox.innerHTML = `
-          <button type="button" class="btn-primary" id="dl-mold-zip">📦 Stáhnout vše v ZIP (forma A+B${kit.pins.length ? ` + ${kit.pins.length}× čep` : ''} + návod)</button>
-          <button type="button" class="btn-secondary" id="dl-mold-a">⬇ ${esc(kit.halfA.label)} (.stl)</button>
-          <button type="button" class="btn-secondary" id="dl-mold-b">⬇ ${esc(kit.halfB.label)} (.stl)</button>
+          <button type="button" class="btn-primary" id="dl-mold-zip">📦 Stáhnout vše v ZIP (${moldParts.length} dílů formy${kit.pins.length ? ` + ${kit.pins.length}× čep` : ''} + návod)</button>
+          ${partBtnsHtml}
           ${kit.pinsPlate ? `<button type="button" class="btn-secondary" id="dl-mold-pins">⬇ Plát čepů střílen (${kit.pins.length} ks, .stl)</button>` : ''}
         `;
         document.getElementById('dl-mold-zip').onclick = () => {
@@ -1505,16 +1572,17 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
           triggerDownload(zipBytes, `${tag}.zip`, 'application/zip');
           trackDl(spec, 'forma-zip');
         };
-        document.getElementById('dl-mold-a').onclick = () => {
-          const stl = exportMoldHalfSTL(kit.halfA, `rop2stl ${tag} dil-A`);
-          triggerDownload(stl, `${tag}-dil-A.stl`);
-          trackDl(spec, 'forma-dil-A');
-        };
-        document.getElementById('dl-mold-b').onclick = () => {
-          const stl = exportMoldHalfSTL(kit.halfB, `rop2stl ${tag} dil-B`);
-          triggerDownload(stl, `${tag}-dil-B.stl`);
-          trackDl(spec, 'forma-dil-B');
-        };
+        dlBox.querySelectorAll('[data-dl-mold-idx]').forEach(btn => {
+          btn.onclick = () => {
+            const idx = Number(btn.dataset.dlMoldIdx);
+            const mp = moldParts[idx];
+            if (!mp) return;
+            const num = String(idx + 1).padStart(2, '0');
+            const stl = exportMoldPartSTL(mp, `rop2stl ${tag} ${num}-${mp.id}`);
+            triggerDownload(stl, `${tag}-${num}-${mp.id}.stl`);
+            trackDl(spec, `forma-${mp.id}`);
+          };
+        });
         const pinsBtn = document.getElementById('dl-mold-pins');
         if (pinsBtn) {
           pinsBtn.onclick = () => {

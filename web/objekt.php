@@ -321,15 +321,15 @@ $jUrl   = rop_json_str($ogUrl);
       <div id="mold-panel" class="mold-panel" style="display:none">
         <div class="mold-head">
           <div>
-            <strong>🫧 Forma na odlévání (silikon / sádra) — 2dílná + čepy střílen</strong>
+            <strong>🫧 Forma na odlévání (silikon / sádra / pryskyřice) — rozebíratelná + čepy střílen</strong>
             <div id="mold-stats" class="legalize-stats"></div>
           </div>
           <button type="button" id="btn-mold-exit" class="btn-secondary" style="padding:5px 10px;font-size:.8rem">✕ Zpět na klasický model</button>
         </div>
         <div class="btn-row" id="mold-split-row" style="margin-bottom:10px">
-          <button type="button" data-moldsplit="auto" class="active">⚙ Auto dělení</button>
-          <button type="button" data-moldsplit="x">↔ Levá / Pravá (X)</button>
-          <button type="button" data-moldsplit="y">↕ Zadní / Přední (Y)</button>
+          <button type="button" data-moldsplit="auto" class="active">⚙ Auto vícedílná</button>
+          <button type="button" data-moldsplit="x">↔ 2dílná X (silikon)</button>
+          <button type="button" data-moldsplit="y">↕ 2dílná Y (silikon)</button>
         </div>
         <div class="legalize-controls">
           <div class="legalize-row">
