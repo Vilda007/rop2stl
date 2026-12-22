@@ -51,6 +51,7 @@ export const TO_KONKRETNI_SWITCHERS = [
       { value: 'ts-70',   label: 'T-S 70 (II · levostranný · K2k + Zlk)' },
       { value: 'ts-71',   label: 'T-S 71 (IV · tvrzový · 2× K2k + Zp + Zlk)' },
       { value: 'ts-27',   label: 'T-S 27 „Nad vesnicí“ (I · 2 zvony ZN · 24 mužů)' },
+      { value: 'ts-28',   label: 'T-S 28 „Nad pramenem“ (I/II · Zp + Z LK · 22 mužů)' },
     ],
   },
   {
@@ -202,7 +203,7 @@ function makeEmbr(id, kind, outXY, inXY, fireDir, z, wallT) {
 // SSOT SPEC COMPUTATION FOR ALL 7 CONCRETE HISTORICAL TO OBJECTS
 // ============================================================================
 export function computeTOKonkretniSpec(rawOpts = {}) {
-  const validIds = ['ts-20', 'ts-73', 'ts-72', 'ts-76a', 'ts-80', 'mjs-13a', 'stm-s33', 'ks-14', 'ks-15', 'ts-70', 'ts-71', 'ts-27'];
+  const validIds = ['ts-20', 'ts-73', 'ts-72', 'ts-76a', 'ts-80', 'mjs-13a', 'stm-s33', 'ks-14', 'ks-15', 'ts-70', 'ts-71', 'ts-27', 'ts-28'];
   const toObject = validIds.includes(rawOpts.toObject) ? rawOpts.toObject : 'ts-20';
   const turretPos = rawOpts.turretPos === 'zasunuta' ? 'zasunuta' : 'vysunuta';
   const isRaised = turretPos === 'vysunuta';
@@ -1497,16 +1498,16 @@ export function computeTOKonkretniSpec(rawOpts = {}) {
       ],
     });
     const embrasures = [
-      // Left main M (2K 15/10 — twin TK vz. 37, firing left toward T-S 28)
+      // Left main M (2K 15/10 — twin TK vz. 37, firing left 180° toward T-S 28)
       makeEmbr('M-L',  'TK', scad(-5550, 1650), scad(-4550, 2000), [-1, 0], hFloor + 1.42, 1.00),
-      // Right main L1 (d3-K 12/20 — 4cm cannon + TK, firing right toward T-S 26)
+      // Right main L1 (d3-K 12/20 — 4cm cannon + TK, firing right-rear 214°31' toward T-S 26)
       makeEmbr('L1-R', 'L1', scad(4609, 80), scad(4110, 995), [+0.759, -0.651], hFloor + 1.42, 1.20),
-      // Left auxiliary N (LK 10/20)
+      // Left auxiliary N (LK 10/20, firing rear-left from left casemate S)
       mkConcreteLK('LK-L', scad(-4900, 350), scad(-4200, 1100), [-0.678, -0.735], hFloor + 1.42),
-      // Entry defense N (LK 10/20) covering entrance approach
-      mkConcreteLK('LK-E', scad(-1550, 250), scad(-1550, 1450), [0, -1], hFloor + 1.50),
-      // Right auxiliary N (LK 10/20) protecting right rear & entrance
-      mkConcreteLK('LK-R', scad(2650, -1650), scad(2925, -600), [0, -1], hFloor + 1.42),
+      // Entry-cover N (LK 10/20, firing rear-right across entrance E from left casemate S)
+      mkConcreteLK('LK-E', scad(-3225, 0), scad(-2975, 1125), [+0.237, -0.971], hFloor + 1.50),
+      // Right auxiliary N (LK 10/20, firing rear-left from right casemate S crossing fire before E)
+      mkConcreteLK('LK-R', scad(2650, -1650), scad(2925, -600), [-0.21, -0.978], hFloor + 1.42),
     ];
     const interiorWalls = [
       // Main transverse 0.80–1.00 m load-bearing walls (left MK/T/SV | N2/Schody | Up4/Md3/S_R)
@@ -1619,6 +1620,216 @@ export function computeTOKonkretniSpec(rawOpts = {}) {
         { x: +7.15, y: -5.75, facing: -0.7, pose: 'loader' },
       ],
       stampCenter: [-0.8, -4.5], stampBox: [11.0, 2.4],
+    };
+  } else if (toObject === 'ts-28') {
+    // T-S 28 „Nad pramenem“ (ŽSV VI. Trutnov, podúsek 4./VI. Odolov · I./II. st. · 14,50 × 10,75 m · 2 patra · 557 m³ · 22 mužů)
+    // Přesná geometrie dle VÚA/VAMO plánů P 5–P 8 (21. V. 1937 + rev. 8. XI. 1937), TS28-horní/dolní patro.png a popis-T-S-28.md.
+    // Transformace z lokálního CS (m): xM = x + 0.85 (střed), yM = y - 9.75 (rovná čelní stěna y = 0,00 m; pravý zvon Z LK předsazen +1,00 m vpřed).
+    const hFloor = 0.00, hInt = 2.10, hKorpus = 2.10, hRoof = 1.70, hTotal = 3.80, rRoof = 0.48;
+    const tBase = 0.30, hLower = 2.00, tSlabLow = 0.30;
+    const zLowerBot = hFloor - tSlabLow - hLower; // -2,30 m (628,545 m n. m.)
+    const zBaseBot = zLowerBot - tBase;           // -2,60 m (628,245 m n. m.)
+    const sc28 = (xM, yM) => [+(xM + 0.85).toFixed(3), +(yM - 9.75).toFixed(3)];
+    const arcPts = (cx, cy, r, deg0, deg1, n = 10) => {
+      const out = [];
+      for (let i = 0; i <= n; i++) {
+        const a = ((deg0 + (deg1 - deg0) * (i / n)) * Math.PI) / 180;
+        out.push([+(cx + r * Math.cos(a)).toFixed(3), +(cy + r * Math.sin(a)).toFixed(3)]);
+      }
+      return out;
+    };
+    const bellL = sc28(-5.60, 7.55); // [-4.75, -2.20] Zp (dělostřelecký pozorovací zvon Ø 150 cm)
+    const bellR = sc28(+3.95, 8.30); // [+4.80, -1.45] Z LK (4 střílny, předsazen +100 cm vpřed!)
+    const zpArc  = arcPts(bellL[0], bellL[1], 2.50, 78, 224, 12);
+    const zlkArc = arcPts(bellR[0], bellR[1], 2.45, -40, 122, 12);
+
+    const rawOuter = ensureCCW([
+      ...zpArc,
+      sc28(-6.05, 4.35), sc28(-5.15, 2.35),
+      sc28(-5.65, 1.35), sc28(-4.45, 0.15),
+      sc28(-2.55, 0.15), sc28(-0.65, 1.25),
+      sc28(-0.65, 2.15), sc28(+0.65, 2.15),
+      sc28(+0.65, 1.05), sc28(+2.45, 0.15),
+      sc28(+4.25, 1.15), sc28(+4.65, 2.45),
+      sc28(+3.65, 4.35), sc28(+5.55, 6.20),
+      ...zlkArc,
+      sc28(+1.75, 9.75), sc28(-3.65, 9.75),
+    ]);
+    const cornerRadii = [
+      ...zpArc.map(() => 0),
+      0.16, 0.14,
+      0.18, 0.22,
+      0.18, 0.08,
+      0.06, 0.06,
+      0.08, 0.22,
+      0.20, 0.14,
+      0.16, 0.18,
+      ...zlkArc.map(() => 0),
+      0.32, 0.32,
+    ];
+    const roofRawOuter = ensureCCW([
+      ...zpArc,
+      sc28(-6.95, 4.65), sc28(-6.15, 1.45),
+      sc28(-4.45, 0.15), sc28(-2.55, 0.15),
+      sc28(-0.65, 1.25), sc28(+0.65, 1.05),
+      sc28(+2.45, 0.15), sc28(+4.65, 1.15),
+      sc28(+5.75, 3.65), sc28(+6.15, 6.10),
+      ...zlkArc,
+      sc28(+1.75, 9.75), sc28(-3.65, 9.75),
+    ]);
+    const roofCornerRadii = [
+      ...zpArc.map(() => 0),
+      0.24, 0.24,
+      0.24, 0.22,
+      0.18, 0.18,
+      0.22, 0.24,
+      0.24, 0.20,
+      ...zlkArc.map(() => 0),
+      0.32, 0.32,
+    ];
+    // Continuous combat-floor interior envelope enclosing Zp, MK, Upd2, N2/Žv, Z LK, E, and both casemates S
+    const roomPolyCCW = ensureCCW([
+      sc28(-4.70, 8.00),
+      sc28(-6.45, 8.35), sc28(-6.45, 6.65), sc28(-4.75, 6.20),
+      sc28(-4.75, 4.55), sc28(-3.85, 2.75), sc28(-4.45, 1.65),
+      sc28(-3.85, 1.10), sc28(-2.25, 1.10), sc28(-0.70, 2.10),
+      sc28(-0.70, 3.15), sc28(+0.70, 3.15), sc28(+0.70, 2.10),
+      sc28(+2.15, 1.15), sc28(+3.35, 1.85), sc28(+3.60, 2.75),
+      sc28(+2.50, 4.55), sc28(+3.85, 6.65),
+      sc28(+4.75, 7.55), sc28(+4.75, 9.10), sc28(+3.15, 9.10),
+      sc28(+2.40, 8.00),
+    ]);
+    // Lower floor interior envelope (P under Zp, Studna, R, SV2, A+F, B/PHM, Um6/Up2, WC under Z LK)
+    const lowerRoomPolyCCW = ensureCCW([
+      sc28(-4.70, 8.00), sc28(-4.75, 4.55), sc28(-3.85, 2.75),
+      sc28(-4.45, 1.65), sc28(-3.85, 1.10), sc28(-2.25, 1.10),
+      sc28(-0.70, 2.10), sc28(-0.70, 3.15), sc28(+0.70, 3.15),
+      sc28(+0.70, 2.10), sc28(+2.15, 1.15), sc28(+3.35, 1.85),
+      sc28(+3.60, 2.75), sc28(+2.50, 4.55), sc28(+2.40, 8.00),
+    ]);
+    const mkConcreteLK = (id, outXY, inXY, fireDir, z) => ({
+      ...makeEmbr(id, 'LK', outXY, inXY, fireDir, z, 1.05),
+      concreteOuterW: 0.84, concreteOuterH: 0.62, concreteSteps: true,
+      steps: [
+        { d: 0.08, w: 0.82, h: 0.60 }, { d: 0.16, w: 0.70, h: 0.51 },
+        { d: 0.24, w: 0.58, h: 0.42 }, { d: 0.32, w: 0.46, h: 0.34 },
+        { d: 0.40, w: 0.34, h: 0.26 }, { d: 0.48, w: 0.24, h: 0.18 },
+      ],
+    });
+    const embrasures = [
+      // Left main M (2K 15/10 — twin TK vz. 37, firing toward T-S 29)
+      makeEmbr('M-L',  'TK', sc28(-5.60, 3.35), sc28(-4.30, 3.65), [-0.906, +0.423], hFloor + 1.335, 1.30),
+      // Right main M (2K 15/20 — twin TK vz. 37, historically rotated forward toward T-S 27)
+      makeEmbr('M-R',  'TK', sc28(+4.15, 3.40), sc28(+3.05, 3.65), [+0.914, +0.407], hFloor + 1.335, 1.15),
+      // N1 + N2 (left flank & left rear)
+      mkConcreteLK('N1-L', sc28(-5.40, 1.85), sc28(-4.15, 2.20), [-0.88, -0.47], hFloor + 1.335),
+      mkConcreteLK('N2-L', sc28(-5.05, 0.75), sc28(-4.15, 1.375), [-0.707, -0.707], hFloor + 1.335),
+      // N3 + N4 (cross-fire entrance defense covering E from left and right S)
+      mkConcreteLK('N3-E', sc28(-1.60, 0.70), sc28(-1.475, 1.60), [+0.50, -0.866], hFloor + 1.335),
+      mkConcreteLK('N4-E', sc28(+1.55, 0.60), sc28(+1.425, 1.625), [-0.45, -0.89], hFloor + 1.335),
+      // N5 (right rear/flank)
+      mkConcreteLK('N5-R', sc28(+3.35, 0.65), sc28(+2.75, 1.50), [+0.48, -0.87], hFloor + 1.335),
+    ];
+    const interiorWalls = [
+      // Central 0.80 m longitudinal load-bearing spine separating left (Zp/MK/Upd2/S_L) from right (N2/Žv/Z LK/S_R)
+      { x0: +0.95, y0: -6.55, x1: +0.95, y1: -1.80, t: 0.65, kind: 'load', doors: [{ s: 1.55, w: 0.90, h: 1.95 }] },
+      // Entrance E corridor walls (left & right of xM = +0.85, armored door turning RIGHT into right wing!)
+      { x0: +0.25, y0: -6.55, x1: +0.25, y1: -4.65, t: 0.35, kind: 'secondary', doors: [] },
+      { x0: +1.45, y0: -6.55, x1: +1.45, y1: -4.65, t: 0.35, kind: 'secondary', doors: [{ s: 1.35, w: 0.85, h: 1.95, armored: true }] },
+      // Front-to-corridor wall separating Upd2/MK from corridor & left S
+      { x0: -3.75, y0: -4.45, x1: +0.60, y1: -4.45, t: 0.30, kind: 'secondary', doors: [{ s: 2.35, w: 0.80, h: 1.90 }] },
+      // Corridor-to-left-S baffle wall
+      { x0: -3.75, y0: -5.45, x1: +0.10, y1: -5.45, t: 0.40, kind: 'secondary', doors: [{ s: 1.65, w: 0.85, h: 1.90 }] },
+      // Right corridor wall separating N2/Žv from right casemate S
+      { x0: +1.65, y0: -5.25, x1: +3.30, y1: -5.25, t: 0.40, kind: 'secondary', doors: [{ s: 0.82, w: 0.85, h: 1.90 }] },
+      // MK / Upd2 thin partition
+      { x0: -2.95, y0: -4.30, x1: -2.95, y1: -1.80, t: 0.15, kind: 'partition', doors: [] },
+    ];
+    const lowerWalls = [
+      { x0: +0.95, y0: -6.55, x1: +0.95, y1: -1.80, t: 0.65, kind: 'load', doors: [{ s: 1.75, w: 0.85, h: 1.85 }] },
+      { x0: -3.75, y0: -4.45, x1: +0.60, y1: -4.45, t: 0.30, kind: 'secondary', doors: [{ s: 1.45, w: 0.70, h: 1.80 }, { s: 3.15, w: 0.80, h: 1.85 }] },
+      { x0: -3.75, y0: -5.45, x1: +0.60, y1: -5.45, t: 0.35, kind: 'secondary', doors: [{ s: 1.85, w: 0.85, h: 1.85 }] },
+      { x0: -1.75, y0: -4.30, x1: -1.75, y1: -1.80, t: 0.15, kind: 'partition', doors: [] },
+    ];
+    const interiorRooms = [
+      { code: 'Zp', sub: 'pozor.', x: bellL[0], y: bellL[1], color: '#8fb8d8' },
+      { code: 'MK', x: -3.35, y: -3.05 },
+      { code: 'Upd2', x: -1.25, y: -3.05 },
+      { code: 'N2·Žv', x: +2.05, y: -3.35, color: '#d9a441' },
+      { code: 'Z LK', sub: '4 stř.', x: bellR[0], y: bellR[1], color: '#8fb8d8' },
+      { code: 'S', sub: '2K+3N', x: -2.45, y: -7.15, size: 9.5 },
+      { code: 'E', x: +0.85, y: -6.15, color: '#f09579' },
+      { code: 'S', sub: '2K+2N', x: +2.75, y: -7.05, size: 9.5 },
+    ];
+    cfg = {
+      id: 'to-ts-28', code: 'T-S 28', shortStamp: 'T-S 28 Nad pramenem',
+      name: 'TO — T-S 28 „Nad pramenem“ (Odolov · 2 patra · Zp + Z LK)',
+      odolnost: 'I', tFront: 1.75, tSide: 1.00, tRear: 1.00,
+      hFloor, hInt, hKorpus, hRoof, hTotal, rRoof,
+      twoStory: {
+        kind: 'stairs', tBase, hLower, tSlabLow, zBaseBot, zLowerBot,
+        opening: { x0: +1.55, y0: -4.35, x1: +2.65, y1: -3.15 },
+        lowerRoomPolyCCW, lowerWalls,
+      },
+      twoStoryLadder: { tBase, hLower, tSlabLow, zBaseBot, zLowerBot, hatch: { x0: +1.55, y0: -4.35, x1: +2.65, y1: -3.15 } },
+      rawOuter, cornerRadii, roomPolyCCW, embrasures,
+      interiorWalls, interiorRooms,
+      door: { outXY: sc28(0.0, 2.15), inXY: sc28(0.0, 3.15), w: 0.90, h: 1.94, sillZ: hFloor + 0.06, dir: [0, -1], noWingWall: true },
+      bells: [
+        { kind: 'Zp (pozorovací)', isCupola: false, x: bellL[0], y: bellL[1], rOuter: 1.08, rInner: 0.75, hExposed: 1.00 },
+        { kind: 'Z LK (4 střílny)', isCupola: false, x: bellR[0], y: bellR[1], rOuter: 1.04, rInner: 0.70, hExposed: 1.00 },
+      ],
+      vents: [],
+      overhangsX: [],
+      roofRawOuter,
+      roofCornerRadii,
+      angledDitches: [
+        { pRear: sc28(-5.15, 2.35), pFront: sc28(-6.05, 4.35), nOut: [-0.906, -0.423], w: 1.20, lipT: 0.80, chamfer: 0.22, noFrontLip: true, zRimOverride: hFloor },
+        { pRear: sc28(+4.65, 2.45), pFront: sc28(+3.65, 4.35), nOut: [+0.885, +0.466], w: 1.20, lipT: 0.80, chamfer: 0.22, noFrontLip: true, zRimOverride: hFloor },
+      ],
+      footingChains: [
+        [sc28(-5.65, 1.35), sc28(-4.45, 0.15), sc28(-2.55, 0.15), sc28(-0.65, 1.25)],
+        [sc28(+0.65, 1.05), sc28(+2.45, 0.15), sc28(+4.25, 1.15), sc28(+4.65, 2.45)],
+      ],
+      lowerThickeningChains: [
+        [sc28(-4.45, 0.15), sc28(-2.55, 0.15)],
+        [sc28(+0.65, 1.05), sc28(+2.45, 0.15)],
+      ],
+      ditchesX: [],
+      pinsList: [
+        { x: -1.85, y: -0.90 }, { x: +1.85, y: -0.90 },
+        { x: -2.75, y: -9.10 }, { x: +2.95, y: -9.00 },
+      ],
+      // Exact historical crew of T-S 28 = 22 men (Crew Parity Rule)
+      crew: [
+        // Left casemate S (2K + 3N): 6 men
+        { x: -2.95, y: -6.35, facing: 2.70, pose: 'gunner' },
+        { x: -2.35, y: -6.15, facing: 2.70, pose: 'loader' },
+        { x: -2.95, y: -7.45, facing: -2.4, pose: 'gunner' },
+        { x: -2.35, y: -7.65, facing: -2.2, pose: 'loader' },
+        { x: -1.35, y: -7.65, facing: -1.0, pose: 'gunner' },
+        { x: -1.85, y: -6.85, facing: -1.6, pose: 'loader' },
+        // Right casemate S (2K + 2N): 5 men
+        { x: +3.15, y: -6.35, facing: 0.42, pose: 'gunner' },
+        { x: +2.55, y: -6.15, facing: 0.42, pose: 'loader' },
+        { x: +2.25, y: -7.65, facing: -2.0, pose: 'gunner' },
+        { x: +3.25, y: -7.55, facing: -0.9, pose: 'gunner' },
+        { x: +2.75, y: -7.05, facing: -1.2, pose: 'loader' },
+        // Left Zp artillery observation bell + Right Z LK bell: 4 men
+        { x: bellL[0], y: bellL[1], facing: Math.PI / 2, pose: 'commander' },
+        { x: -3.95, y: -2.85, facing: Math.PI, pose: 'loader' },
+        { x: bellR[0], y: bellR[1], facing: Math.PI / 2, pose: 'gunner' },
+        { x: +3.65, y: -2.25, facing: 0.3, pose: 'loader' },
+        // Upd2 (observers/command), MK, N2/Žv, corridor & E: 7 men
+        { x: -1.85, y: -2.95, facing: Math.PI / 2, pose: 'commander' },
+        { x: -1.15, y: -3.25, facing: Math.PI / 2, pose: 'loader' },
+        { x: -0.45, y: -2.95, facing: Math.PI / 2, pose: 'loader' },
+        { x: -3.35, y: -3.15, facing: 0, pose: 'loader' },
+        { x: +2.15, y: -2.55, facing: Math.PI / 2, pose: 'commander' },
+        { x: -1.45, y: -4.95, facing: 0, pose: 'loader' },
+        { x: +0.85, y: -5.95, facing: -Math.PI / 2, pose: 'loader' },
+      ],
+      stampCenter: [0.0, -5.0], stampBox: [8.5, 2.2],
     };
   }
 

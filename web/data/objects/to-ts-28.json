@@ -1,0 +1,34 @@
+{
+  "id": "to-ts-28",
+  "category": "to",
+  "engine": "to-konkretni",
+  "preserveMetadata": true,
+  "defaults": { "toObject": "ts-28", "scaleDenom": 100 },
+  "hideSwitchers": ["toObject", "turretPos"],
+  "title": "TO — T-S 28 „Nad pramenem“ (Odolov)",
+  "subtitle": "Samostatný oboustranný pěchotní srub · odolnost I/II · 14,50 × 10,75 m · Zp + Z LK · 22 mužů",
+  "status": "ready",
+  "provenance": "Geometrie půdorysu obou pater (včetně revize dolního patra z 8. XI. 1937), přímé čelní stěny 175 cm s předsazeným pravým zvonem Z LK (+100 cm), pozorovacího zvonu Zp (Ø 150 cm), vytočeného pravého křídla, diamantových příkopů O a 7 střílen (2× M + 5× N) vychází z archivních plánů VÚA/VAMO P 5–P 8 (21. V. 1937) a CAD podkladů T-S-28.",
+  "desc": "Samostatný oboustranný dvoupatrový pěchotní srub T-S 28 „Nad pramenem“ v úseku ŽSV VI. Trutnov, podúsek 4./VI. Odolov (kubatura 557 m³ betonu, osádka 22 mužů, dochován ve stavu rozestavěného staveniště z roku 1938 v péči KVH Brendy). Objekt má přímou čelní stěnu tl. 175 cm (stropnice 150 + 20 cm, proměnná mezipatrová deska 20/50 cm) a nese výjimečnou kombinaci dělostřeleckého pozorovacího zvonu Zp (vlevo, směry HPS 1/HPS 2) a předsazeného 4střílnového pěchotního zvonu Z LK (vpravo). Hlavní výzbroj tvořila dvě dvojčata TK vz. 37 (M) a pět pomocných LK vz. 26 (N); pravé křídlo bylo historicky chybně vytočeno příliš vpřed (+24° k T-S 27).",
+  "tags": [
+    "TO",
+    "T-S 28 Nad pramenem",
+    "Odolnost I/II",
+    "Zp + Z LK (4 stř.)",
+    "2× M + 5× N",
+    "22 mužů"
+  ],
+  "specs": [
+    { "k": "Stavební úsek", "v": "ŽSV VI. Trutnov · podúsek 4./VI. Odolov (GPS bod T28 · KVH Brendy)" },
+    { "k": "Odolnost ŘOP", "v": "I. stupeň dle P 5–P 7 (čelo 175 cm · stropnice 150 + 20 cm · 557 m³ betonu)" },
+    { "k": "Půdorys (reál)", "v": "14,50 × 10,75 m · výška 6,40 m (základ 628,25 → strop 634,65 m n. m. + zvony)" },
+    { "k": "Výzbroj & pancíře", "v": "2× M (dvojče TK vz. 37) + 5× N (LK vz. 26) · děl. zvon Zp + pěch. zvon Z LK (4 stř.)" },
+    { "k": "Posádka & zázemí", "v": "22 mužů · 2 patra (průlez Žv, Upd2, N2, P, studna, R, SV2, A+F, B, Um6/Up2, WC)" }
+  ],
+  "variants": [
+    { "code": "T-S 28", "wN": "14,50 × 10,75 × 6,40 m", "note": "Oboustranný srub se zvonem Zp a předsazeným Z LK (+1 m), 2× M + 5× N, 2 patra", "active": true }
+  ],
+  "links": [
+    { "label": "VÚA/VAMO archivní výkresy P 5 – P 8", "url": "https://www.vuapraha.cz/", "desc": "Půdorysy obou pater (P 5, P 6 + rev. 8. XI. 1937), řezy I–I' až III–III' (P 7), situace (P 8)" }
+  ]
+}
