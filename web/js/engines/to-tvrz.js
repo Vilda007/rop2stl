@@ -129,15 +129,18 @@ function addArtilleryTurretRO(metalMb, concreteMb, cx, cy, zRoof, isRaised) {
   for (let k = 0; k < segs; k++) metalMb.addTri(rTop[k], rTop[(k + 1) % segs], topPole);
 
   // 4. When raised: protruding armored twin-howitzer embrasure shroud + twin 10cm howitzer barrels facing +Y!
+  // Report #11 (web-report issue #27): barrels are fixed-length and must NOT protrude
+  // beyond the turret cylinder silhouette — muzzles stay level with/inside the embrasure hood face.
   if (isRaised) {
     const zGun = zCylBot + 0.78;
     // Armored turret embrasure hood
     metalMb.addBox(cx - 0.92, cy + rTurret - 0.35, zGun - 0.32, cx + 0.92, cy + rTurret + 0.22, zGun + 0.32);
-    // Twin 10cm howitzer barrels (+Y firing direction, slightly elevated +8° visually represented cleanly)
+    // Twin 10cm howitzer barrels (+Y firing direction, elevated +8°): housings inside the turret,
+    // muzzles flush with the hood face (cy + rTurret + 0.10) — never past the cylinder silhouette.
     for (const sx of [-0.36, +0.36]) {
-      metalMb.addBox(cx + sx - 0.11, cy + rTurret + 0.05, zGun - 0.11, cx + sx + 0.11, cy + rTurret + 2.35, zGun + 0.11);
-      // Muzzle collar ring
-      metalMb.addBox(cx + sx - 0.15, cy + rTurret + 2.15, zGun - 0.15, cx + sx + 0.15, cy + rTurret + 2.40, zGun + 0.15);
+      metalMb.addBox(cx + sx - 0.11, cy + rTurret - 1.45, zGun - 0.11, cx + sx + 0.11, cy + rTurret + 0.10, zGun + 0.11);
+      // Muzzle collar ring at the barrel tip (inside the silhouette)
+      metalMb.addBox(cx + sx - 0.15, cy + rTurret - 0.05, zGun - 0.15, cx + sx + 0.15, cy + rTurret + 0.10, zGun + 0.15);
     }
     // Armored periscope sighting hood on turret crown
     metalMb.addCylinder(cx, cy - 0.45, 0.22, zCylTop + domeH - 0.12, zCylTop + domeH + 0.22, 14);
