@@ -329,12 +329,14 @@ export function computeLO37BSpec(userOpts = {}) {
       return {
         metrics: m,
         pivotR: m.pivotR, socketClearR: m.socketClearR, barR: m.barR,
+        // R238 entrance grille: hinged on LEFT (-X) jamb IN THE DOORWAY, right at the outer edge of the
+        // entrance (issue #26 / hlášení #10: mříž má být hned na kraji vstupu, ne až hluboko uvnitř vestibulu)!
         r238Pivot: {
           x: xEntrCenter - doorOuterW / 2 - 0.015,
-          y: yRearIn + wallClr,
+          y: yRearOut + wallClr,
           zBot: doorOuterSillZ + 0.015,
           zTop: doorOuterSillZ + doorOuterH - 0.015,
-          anchorDir: [0, -1],
+          anchorDir: [0, +1],
           anchorReach: wallClr + 0.08,
           closedAngle: 0,
           swingSign: +1,
