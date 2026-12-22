@@ -570,7 +570,7 @@ export function addPeriscopesGeneric(metalMb, periscopes, zRoofTop, hasGrass = f
  */
 /** Vilda 11.12.2026: hlaveň má procházet STŘEDEM otvoru střílny → `zAxisM` je osa otvoru střílny nad podlahou;
  *  výchozí 1,30 m zůstává pro zpětnou kompatibilitu. Vrací { zAxis } pro QA. */
-export function addGunTableAndMG(metalMb, woodMb, embrInXY, fireDir, hFloor, mmPerM, isHeavy = false, zAxisM = null) {
+export function addGunTableAndMG(metalMb, woodMb, embrInXY, fireDir, hFloor, mmPerM, isHeavy = false, zAxisM = null, skipGrooveCover = false) {
   const ux = fireDir[0], uy = fireDir[1]; // outward firing direction
   const fx = -uy, fy = ux;                 // tangent perpendicular to firing axis
   const ang = Math.atan2(-uy, -ux);        // inward axis (-u)
@@ -612,9 +612,100 @@ export function addGunTableAndMG(metalMb, woodMb, embrInXY, fireDir, hFloor, mmP
     box(metalMb, 0.50, 0.62, -0.09, -0.04, zAxis - 0.06, zAxis + 0.05);
     box(metalMb, 0.50, 0.62, +0.04, +0.09, zAxis - 0.06, zAxis + 0.05);
   }
-  // Cooling trench cover (chladicí drážka R 410: 85×15 cm flush wooden cover 10 cm from lining under table)
-  box(woodMb, 0.13, 0.28, -0.425, +0.425, hFloor - 0.005, hFloor + 0.003);
+  // Cooling trench cover (chladicí drážka R 410: 85×15 cm flush wooden cover 10 cm from lining under table;
+  // skipped when real recessed concrete cooling grooves are carved in the floor!)
+  if (!skipGrooveCover) {
+    box(woodMb, 0.13, 0.28, -0.425, +0.425, hFloor - 0.005, hFloor + 0.003);
+  }
   return { zAxis };
+}
+
+/**
+ * Authoritative ŘOP R 410 barrel-cooling floor groove (85 × 15 cm, 12–18 cm deep):
+ *   - 20 cm deep sump (s = 0.00..0.20 m): depth 18 cm
+ *   -  5 cm 45° bevel (s = 0.20..0.25 m): depth 18 -> 13 cm
+ *   - 60 cm sloped channel (s = 0.25..0.85 m): depth 13 -> 12 cm
+ * Returns 8-vertex CW hole polygon at z = zFloor for `addLegoFloorTop` / `addHorizontalCap`
+ * AND builds the exact matching watertight 2-manifold cavity (0 boundary, 0 non-manifold edges).
+ */
+export function coolingGrooveStations(g, zFloor = 0.50) {
+  const L = g.length || 0.85;
+  const W = g.width || 0.15;
+  const ang = g.angle || 0;
+  const ux = Math.cos(ang), uy = Math.sin(ang);
+  const vx = -uy, vy = ux;
+  const cx = g.cx, cy = g.cy;
+  const maxD = Math.min(0.18, Math.max(0.06, zFloor - 0.06));
+  const sc = maxD / 0.18;
+  const sArr = [-L / 2, -L / 2 + 0.20 * (L / 0.85), -L / 2 + 0.25 * (L / 0.85), +L / 2];
+  const dArr = [0.18 * sc, 0.18 * sc, 0.13 * sc, 0.12 * sc];
+  const pt = (u, v) => [cx + u * ux + v * vx, cy + u * uy + v * vy];
+  const A = sArr.map((u) => pt(u, -W / 2)); // -v side (sump -> shallow)
+  const B = sArr.map((u) => pt(u, +W / 2)); // +v side (sump -> shallow)
+  return { A, B, dArr };
+}
+
+export function makeCoolingGrooveHoleCW(g, zFloor = 0.50) {
+  const { A, B } = coolingGrooveStations(g, zFloor);
+  // CCW is A0->A1->A2->A3->B3->B2->B1->B0, so CW hole is B0->B1->B2->B3->A3->A2->A1->A0
+  return [B[0], B[1], B[2], B[3], A[3], A[2], A[1], A[0]];
+}
+
+export function filterValidCoolingGrooves(grooves, roomPolyCCW, margin = 0.02) {
+  if (!Array.isArray(grooves) || !grooves.length || !roomPolyCCW || roomPolyCCW.length < 3) return [];
+  const poly = ensureCCW(roomPolyCCW);
+  const valid = [];
+  for (const g of grooves) {
+    const { A, B } = coolingGrooveStations(g, 0.50);
+    const corners = [A[0], A[3], B[3], B[0]];
+    let ok = true;
+    for (const [x, y] of corners) {
+      if (!pointInPoly2D(x, y, poly) || minDistToPolyEdges(x, y, poly) < margin) {
+        ok = false;
+        break;
+      }
+    }
+    if (ok) valid.push(g);
+  }
+  return valid;
+}
+
+export function addCoolingGrooveCavity(mb, g, zFloor) {
+  const { A, B, dArr } = coolingGrooveStations(g, zFloor);
+  const quad = (p0, p1, p2, p3) => {
+    const i0 = mb.addVertex(p0[0], p0[1], p0[2]);
+    const i1 = mb.addVertex(p1[0], p1[1], p1[2]);
+    const i2 = mb.addVertex(p2[0], p2[1], p2[2]);
+    const i3 = mb.addVertex(p3[0], p3[1], p3[2]);
+    mb.addTri(i0, i1, i2);
+    mb.addTri(i0, i2, i3);
+  };
+  const rimCW = [B[0], B[1], B[2], B[3], A[3], A[2], A[1], A[0]];
+  const zBotCW = [
+    zFloor - dArr[0], zFloor - dArr[1], zFloor - dArr[2], zFloor - dArr[3],
+    zFloor - dArr[3], zFloor - dArr[2], zFloor - dArr[1], zFloor - dArr[0],
+  ];
+  // 8 vertical side quads matching CW hole rim edges 1-to-1 (opposite half-edge at zFloor)
+  for (let i = 0; i < 8; i++) {
+    const j = (i + 1) % 8;
+    const p = rimCW[i], q = rimCW[j];
+    quad(
+      [p[0], p[1], zBotCW[i]],
+      [q[0], q[1], zBotCW[j]],
+      [q[0], q[1], zFloor],
+      [p[0], p[1], zFloor]
+    );
+  }
+  // 3 bottom floor quads (sump, 45° bevel, sloped channel) with +Z upward normal
+  for (let k = 0; k < 3; k++) {
+    const z0 = zFloor - dArr[k], z1 = zFloor - dArr[k + 1];
+    quad(
+      [A[k][0], A[k][1], z0],
+      [A[k + 1][0], A[k + 1][1], z1],
+      [B[k + 1][0], B[k + 1][1], z1],
+      [B[k][0], B[k][1], z0]
+    );
+  }
 }
 
 /**

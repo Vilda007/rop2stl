@@ -410,6 +410,7 @@ $jUrl   = rop_json_str($ogUrl);
           <label class="check-item"><input type="checkbox" id="det-embrasure" checked> Ocelolitinové střílny R245 (úzká štěrbina) + asymetrická R241A</label>
           <label class="check-item" id="det-separate-embrasures-wrap"><input type="checkbox" id="det-separate-embrasures"> Tisknout střílny samostatně (jiný filament · západky + žebírka · od 1:48 výše)</label>
           <label class="check-item"><input type="checkbox" id="det-chute" checked> Kulatý skluz C (~50°, vedle vchodu) + poklop</label>
+          <label class="check-item interior-only"><input type="checkbox" id="det-cooling-grooves"> Žlábky na chlazení hlavní (R 410, zapuštěné v podlaze)</label>
           <label class="check-item"><input type="checkbox" id="det-periscopes" checked> Periskopy R246 s polokoulí (hříbek)</label>
           <label class="check-item"><input type="checkbox" id="det-curb" checked> Zapuštěná obruba záhozu stropu (otevřená vpředu)</label>
           <label class="check-item interior-only"><input type="checkbox" id="det-pins" checked> 4 čepy stropnice (samec/samice)</label>

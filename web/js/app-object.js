@@ -2625,6 +2625,7 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
   bindCheck('det-embrasure', () => state.details.embrasureSteps, v => { state.details.embrasureSteps = v; });
   bindCheck('det-separate-embrasures', () => Boolean(state.details.separateEmbrasures), v => { state.details.separateEmbrasures = v; });
   bindCheck('det-chute',     () => state.details.grenadeChute,   v => { state.details.grenadeChute = v; });
+  bindCheck('det-cooling-grooves', () => Boolean(state.details.coolingGrooves), v => { state.details.coolingGrooves = v; });
   bindCheck('det-periscopes',() => state.details.periscopes,     v => { state.details.periscopes = v; });
   bindCheck('det-curb',      () => state.details.roofCurb,       v => { state.details.roofCurb = v; });
   bindCheck('det-pins',      () => state.details.roofPins,       v => { state.details.roofPins = v; });

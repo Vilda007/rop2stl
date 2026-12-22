@@ -6,6 +6,7 @@
 !web/*.png
 !web/favicon.svg
 !docs/plany/lo37-typ-b/**/*.svg
+!docs/plany/r410-chladici-drazka/**/*.svg
 
 # Lokální přihlašovací údaje (NIKDY necommitovat!)
 .env
