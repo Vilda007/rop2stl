@@ -16,3 +16,4 @@ Uložené archivní podklady z `D:\Vilda\Dokumenty\ŘOP`:
 | `962479258_...jpg` | **Detail vstupní chodbičky 1:25** (`R238`, `R239`, `R241A`, `R244`) | `R238` za vnějším lícem týlu, `R239` panty vpravo s kapsou v týlu. |
 | `968557326_...jpg` | **Detail vstupní chodbičky 1:25** (`R238`, `R239`, `R241A`, `R244`) | `R238` `12 cm` za vnějším lícem, `R239` `60 cm` panty vpravo + kapsa `5–6 cm`. |
 | `965541459_...jpg` | **Půdorys A-120 Z** (`1:25`) | `120°` osy, `120 cm` čelo, `80 cm` boky/týl, `R238` + `R239` vpravo s kapsou. |
+| `f4cc42bc-01bb-4908-a745-ae03a4a38d36.jpg` | **Chladicí drážka `R 410`** (`Příloha č. 34`, `29. 1. 1938`, `1:5` / `1:100`) | Žlábek v podlaze pod sklápěcím stolkem na výměnu hlavně (`85 × 15 cm`, hloubka `10 cm + 1 cm` spád, jímka `20 × 16 cm`, dřevěný poklop `3/4"` s `2 cm` rámem a sklápěcím uchem, `10 cm` od šalování) + rozmístění pro typy `A, B₁, B₂, D₁, D₂, E`. |

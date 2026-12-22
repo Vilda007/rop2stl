@@ -561,6 +561,8 @@ export function addGunTableAndMG(metalMb, woodMb, embrInXY, fireDir, hFloor, mmP
     box(metalMb, 0.50, 0.62, -0.09, -0.04, zAxis - 0.06, zAxis + 0.05);
     box(metalMb, 0.50, 0.62, +0.04, +0.09, zAxis - 0.06, zAxis + 0.05);
   }
+  // Cooling trench cover (chladicí drážka R 410: 85×15 cm flush wooden cover 10 cm from lining under table)
+  box(woodMb, 0.13, 0.28, -0.425, +0.425, hFloor - 0.005, hFloor + 0.003);
   return { zAxis };
 }
 
