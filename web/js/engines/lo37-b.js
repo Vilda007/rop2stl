@@ -186,7 +186,8 @@ export function computeLO37BSpec(userOpts = {}) {
           [xPierL + wingCheekW, yWingFront],
           [xPierL + wingCheekW, yBaffleFront],
           [xPierR, yBaffleFront],
-          [xPierR, yVestFront + 0.04],
+          [xPierR, yVestFront + 0.44], // [B] zkosený roh pilíře (měř. 40 cm na výkresu)
+          [xPierR - 0.40, yVestFront + 0.04],
           [xR239, yVestFront + 0.04],
           [xR239, yRearIn],
           ...roomRearSpan,
@@ -197,7 +198,8 @@ export function computeLO37BSpec(userOpts = {}) {
           [xPierR - wingCheekW, yBaffleFront],
           [xPierR - wingCheekW, yWingFront],
           [xPierR, yWingFront],
-          [xPierR, yVestFront + 0.04],
+          [xPierR, yVestFront + 0.44], // [B] zkosený roh pilíře (měř. 40 cm, zrcadleno)
+          [xPierR - 0.40, yVestFront + 0.04],
           [xR239, yVestFront + 0.04],
           [xR239, yRearIn],
           ...roomRearSpan,
