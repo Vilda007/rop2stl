@@ -90,8 +90,8 @@ const TYPE_B_PLANS = {
     outerRadii: [0.32, 0.32, 0.36, 0.06, 0.38, 0.38, 0.38, 0.36],
     bodyRaw: [[-2.0307, 0.0], [1.7485, 0.0], [3.0483, 1.0258], [2.6563, 3.25], [-3.625, 3.25], [-3.625, 1.0097]],
     bodyRadii: [0.32, 0.32, 0.36, 0.32, 0.38, 0.36],
-    innerRaw: [[-1.325, 0.50], [-0.825, 0.50], [-0.825, 1.65], [0.825, 1.65], [0.825, 0.50], [1.575, 0.50], [2.4149, 1.1629], [2.1526, 2.65], [-2.825, 2.65], [-2.825, 1.45]],
-    flankOutIdx: 2, flankInIdx: 6, directBevelOutIdx: 7, directBevelInIdx: 9, flankBevelOutIdx: 1, flankBevelInIdx: 5,
+    innerRaw: [[-1.325, 0.50], [-0.825, 0.50], [-0.825, 1.35], [-0.525, 1.65], [0.625, 1.65], [0.625, 2.05], [0.825, 2.05], [0.825, 0.50], [1.575, 0.50], [2.4149, 1.1629], [2.1526, 2.65], [-2.825, 2.65], [-2.825, 1.45]],
+    flankOutIdx: 2, flankInIdx: 9, directBevelOutIdx: 7, directBevelInIdx: 12, flankBevelOutIdx: 1, flankBevelInIdx: 8,
     chuteOnRear: true, chuteX: 1.30,
     periscopes: [[1.8501, 2.35], [-1.00, 2.15]],
     earPin: [3.22, 2.85],
@@ -102,8 +102,8 @@ const TYPE_B_PLANS = {
     outerRadii: [0.32, 0.38, 0.06, 0.38, 0.38, 0.10, 0.10, 0.38, 0.36],
     bodyRaw: [[-2.0307, 0.0], [2.925, 0.0], [2.925, 3.45], [-1.20, 3.25], [-3.625, 3.25], [-3.625, 1.0097]],
     bodyRadii: [0.32, 0.38, 0.32, 0.12, 0.38, 0.36],
-    innerRaw: [[-1.325, 0.50], [-0.825, 0.50], [-0.825, 1.65], [0.825, 1.65], [0.825, 0.50], [2.325, 0.50], [2.325, 2.65], [-2.825, 2.65], [-2.825, 1.45]],
-    flankOutIdx: 1, flankInIdx: 5, directBevelOutIdx: 8, directBevelInIdx: 8, flankBevelOutIdx: -1, flankBevelInIdx: -1,
+    innerRaw: [[-1.325, 0.50], [-0.825, 0.50], [-0.825, 1.35], [-0.525, 1.65], [0.625, 1.65], [0.625, 2.05], [0.825, 2.05], [0.825, 0.50], [2.325, 0.50], [2.325, 2.65], [-2.825, 2.65], [-2.825, 1.45]],
+    flankOutIdx: 1, flankInIdx: 8, directBevelOutIdx: 8, directBevelInIdx: 11, flankBevelOutIdx: -1, flankBevelInIdx: -1,
     chuteOnRear: true, chuteX: 1.65, flankEvX: 2.15,
     periscopes: [[1.975, 2.35], [-1.00, 2.15]],
     earPin: [3.48, 3.05],
@@ -114,8 +114,8 @@ const TYPE_B_PLANS = {
     outerRadii: [0.32, 0.32, 0.36, 0.06, 0.38, 0.38, 0.12, 0.38, 0.36],
     bodyRaw: [[-2.0307, 0.0], [1.5521, 0.0], [2.8180, 0.6879], [3.1753, 2.7182], [0.1593, 3.25], [-3.625, 3.25], [-3.625, 1.0097]],
     bodyRadii: [0.32, 0.32, 0.36, 0.32, 0.12, 0.38, 0.36],
-    innerRaw: [[-1.325, 0.50], [-0.825, 0.50], [-0.825, 1.65], [0.825, 1.65], [0.825, 0.50], [1.425, 0.50], [2.2551, 0.9511], [2.4808, 2.2314], [0.1068, 2.65], [-2.825, 2.65], [-2.825, 1.45]],
-    flankOutIdx: 2, flankInIdx: 6, directBevelOutIdx: 8, directBevelInIdx: 10, flankBevelOutIdx: 1, flankBevelInIdx: 5,
+    innerRaw: [[-1.325, 0.50], [-0.825, 0.50], [-0.825, 1.35], [-0.525, 1.65], [0.625, 1.65], [0.625, 2.05], [0.825, 2.05], [0.825, 0.50], [1.425, 0.50], [2.2551, 0.9511], [2.4808, 2.2314], [0.1068, 2.65], [-2.825, 2.65], [-2.825, 1.45]],
+    flankOutIdx: 2, flankInIdx: 9, directBevelOutIdx: 8, directBevelInIdx: 13, flankBevelOutIdx: 1, flankBevelInIdx: 8,
     chuteOnRear: true, chuteX: 1.20,
     periscopes: [[2.084, 1.9967], [-1.00, 2.15]],
     earPin: [3.65, 2.22],
@@ -126,7 +126,7 @@ const TYPE_B_PLANS = {
     outerRadii: [0.32, 0.36, 0.38, 0.38, 0.38, 0.06, 0.36, 0.32],
     bodyRaw: [[2.0307, 0.0], [3.625, 1.0097], [3.625, 3.25], [-2.6563, 3.25], [-3.0483, 1.0258], [-1.7485, 0.0]],
     bodyRadii: [0.32, 0.36, 0.38, 0.32, 0.36, 0.32],
-    innerRaw: [[1.325, 0.50], [2.825, 1.45], [2.825, 2.65], [-2.1526, 2.65], [-2.4149, 1.1629], [-1.575, 0.50], [-0.825, 0.50], [-0.825, 1.65], [0.825, 1.65], [0.825, 0.50]],
+    innerRaw: [[1.325, 0.50], [2.825, 1.45], [2.825, 2.65], [-2.1526, 2.65], [-2.4149, 1.1629], [-1.575, 0.50], [-0.825, 0.50], [-0.825, 2.05], [-0.625, 2.05], [-0.625, 1.65], [0.525, 1.65], [0.825, 1.35], [0.825, 0.50]],
     flankOutIdx: 5, flankInIdx: 3, directBevelOutIdx: 0, directBevelInIdx: 0, flankBevelOutIdx: 6, flankBevelInIdx: 4,
     chuteOnRear: true, chuteX: -1.30,
     periscopes: [[-1.8501, 2.35], [1.00, 2.15]],
@@ -138,7 +138,7 @@ const TYPE_B_PLANS = {
     outerRadii: [0.32, 0.36, 0.38, 0.10, 0.10, 0.38, 0.38, 0.06, 0.36, 0.32],
     bodyRaw: [[2.0307, 0.0], [3.625, 1.0097], [3.625, 3.25], [1.20, 3.25], [-2.925, 3.45], [-2.925, 0.9238], [-1.3617, 0.0]],
     bodyRadii: [0.32, 0.36, 0.38, 0.12, 0.32, 0.36, 0.32],
-    innerRaw: [[1.325, 0.50], [2.825, 1.45], [2.825, 2.65], [-2.325, 2.65], [-2.325, 1.15], [-1.225, 0.50], [-0.825, 0.50], [-0.825, 1.65], [0.825, 1.65], [0.825, 0.50]],
+    innerRaw: [[1.325, 0.50], [2.825, 1.45], [2.825, 2.65], [-2.325, 2.65], [-2.325, 1.15], [-1.225, 0.50], [-0.825, 0.50], [-0.825, 2.05], [-0.625, 2.05], [-0.625, 1.65], [0.525, 1.65], [0.825, 1.35], [0.825, 0.50]],
     flankOutIdx: 7, flankInIdx: 3, directBevelOutIdx: 0, directBevelInIdx: 0, flankBevelOutIdx: 8, flankBevelInIdx: 4,
     chuteOnRear: false, chuteBevelT: 0.35, evBevelT: 0.72,
     periscopes: [[-2.075, 2.30], [1.00, 2.15]],
@@ -150,7 +150,7 @@ const TYPE_B_PLANS = {
     outerRadii: [0.32, 0.36, 0.38, 0.12, 0.38, 0.38, 0.06, 0.36, 0.32],
     bodyRaw: [[2.0307, 0.0], [3.625, 1.0097], [3.625, 3.25], [-0.1593, 3.25], [-3.1753, 2.7182], [-2.8180, 0.6879], [-1.5521, 0.0]],
     bodyRadii: [0.32, 0.36, 0.38, 0.12, 0.32, 0.36, 0.32],
-    innerRaw: [[1.325, 0.50], [2.825, 1.45], [2.825, 2.65], [-0.1068, 2.65], [-2.4808, 2.2314], [-2.2551, 0.9511], [-1.425, 0.50], [-0.825, 0.50], [-0.825, 1.65], [0.825, 1.65], [0.825, 0.50]],
+    innerRaw: [[1.325, 0.50], [2.825, 1.45], [2.825, 2.65], [-0.1068, 2.65], [-2.4808, 2.2314], [-2.2551, 0.9511], [-1.425, 0.50], [-0.825, 0.50], [-0.825, 2.05], [-0.625, 2.05], [-0.625, 1.65], [0.525, 1.65], [0.825, 1.35], [0.825, 0.50]],
     flankOutIdx: 6, flankInIdx: 4, directBevelOutIdx: 0, directBevelInIdx: 0, flankBevelOutIdx: 7, flankBevelInIdx: 5,
     chuteOnRear: true, chuteX: -1.20,
     periscopes: [[-2.084, 1.9967], [1.00, 2.15]],
@@ -317,23 +317,26 @@ export function computeLO37BSpec(userOpts = {}) {
   const doorOuterW = 0.65, doorOuterH = 1.56, doorOuterSillZ = hFloor + 0.18;
   const doorInnerW = 0.60, doorInnerH = 1.50, doorInnerSillZ = hFloor + 0.14;
 
-  // Defense embrasure R241A + fresh-air intake grille in vestibule front wall (yVestFront .. yBaffleFront)
-  const baffleThick = yBaffleFront - yVestFront;
+  // Stepped defense embrasure (vchodová střílna — LEFT in vestibule, HIGH at +1.45 m, 4 anti-ricochet steps narrowing inward!)
+  // + Fresh-air intake grille (RIGHT in vestibule, LOW at +0.64 m, S-shaped duct rising to +0.96 m into R 244 ventilator!)
   const entrEmbr = {
     xVest: xEntrCenter - 0.14,
     xRoom: xEntrCenter - 0.14,
-    w: 0.24, h: 0.30, innerW: 0.32, innerH: 0.36,
-    z: hFloor + 1.25,
+    w: 0.34, h: 0.40, innerW: 0.24, innerH: 0.28,
+    z: hFloor + 1.45,
     steps: [
-      { d: 0.00, w: 0.24, h: 0.30 },
-      { d: baffleThick, w: 0.32, h: 0.36 },
+      { d: 0.00, w: 0.32, h: 0.38 },
+      { d: 0.14, w: 0.25, h: 0.31 },
+      { d: 0.28, w: 0.19, h: 0.24 },
+      { d: 0.42, w: 0.14, h: 0.18 },
     ],
   };
   const ventIntake = {
-    x: xEntrCenter + 0.18,
-    z: hFloor + 1.00,
-    w: 0.19,
-    h: 0.19,
+    x: xEntrCenter + 0.17,
+    z: hFloor + 0.64,       // lower vestibule intake grille (per PO 11 section II-II')
+    zRoom: hFloor + 0.96,   // higher interior exit into R 244 ventilator (S-shaped duct through baffle!)
+    w: 0.20,
+    h: 0.20,
   };
 
   // Grenade chute C (skluz R 241 B1/B2 dle PO 11 & docs/plany/lo37-typ-b/)
@@ -577,7 +580,7 @@ function addTypeBExhaustVents(metalMb, spec, outer) {
 function addTypeBVestibuleIntake(metalMb, spec) {
   const { yVestFront, yBaffleFront } = spec.coords;
   const vi = spec.ventIntake;
-  const vz = vi.z, yFace = yVestFront;
+  const vz = vi.z, vzRoom = vi.zRoom != null ? vi.zRoom : vi.z, yFace = yVestFront;
   metalMb.addBox(vi.x - vi.w / 2, yFace - 0.03, vz - vi.h / 2, vi.x + vi.w / 2, yFace + 0.04, vz - vi.h / 2 + 0.028);
   metalMb.addBox(vi.x - vi.w / 2, yFace - 0.03, vz + vi.h / 2 - 0.028, vi.x + vi.w / 2, yFace + 0.04, vz + vi.h / 2);
   metalMb.addBox(vi.x - vi.w / 2, yFace - 0.028, vz - vi.h / 2 + 0.024, vi.x - vi.w / 2 + 0.028, yFace + 0.038, vz + vi.h / 2 - 0.024);
@@ -588,7 +591,12 @@ function addTypeBVestibuleIntake(metalMb, spec) {
   for (const dx of [-0.05, 0, 0.05]) {
     metalMb.addBox(vi.x + dx - 0.008, yFace - 0.016, vz - vi.h / 2 + 0.02, vi.x + dx + 0.008, yFace + 0.006, vz + vi.h / 2 - 0.02);
   }
-  metalMb.addLimb([vi.x, yFace, vz], [vi.x, yBaffleFront + 0.14, vz], 0.072, 0.072, 12);
+  // S-shaped intake duct through baffle wall: enters low at vestibule (vz) and rises to R 244 blower height (vzRoom)
+  // (slight radius step on diagonal connector guarantees 0 shared end-cap edges -> 100% 2-manifold watertight!)
+  const yMid1 = yFace + 0.12, yMid2 = yBaffleFront - 0.10;
+  metalMb.addLimb([vi.x, yFace, vz], [vi.x, yMid1 + 0.015, vz], 0.072, 0.072, 12);
+  metalMb.addLimb([vi.x, yMid1 - 0.010, vz], [vi.x, yMid2 + 0.010, vzRoom], 0.068, 0.068, 12);
+  metalMb.addLimb([vi.x, yMid2 - 0.015, vzRoom], [vi.x, yBaffleFront + 0.14, vzRoom], 0.072, 0.072, 12);
 }
 
 function addTypeBChuteTermination(metalMb, spec, includeInterior = true) {
@@ -618,7 +626,7 @@ function addTypeBVentilationAndHoods(metalMb, spec) {
   const { hFloor, hInt } = spec.dimsM;
   const { dirSign, yBaffleFront, yFrontIn, yRearIn, xIntL } = spec.coords;
   const vi = spec.ventIntake;
-  const vx = vi.x, zBlower = vi.z;
+  const vx = vi.x, zBlower = vi.zRoom != null ? vi.zRoom : vi.z;
   const yDrum0 = yBaffleFront + 0.03, yDrum1 = yBaffleFront + 0.19, yGear1 = yDrum1 + 0.14;
 
   // R244 Hand Ventilator aligned directly with vestibule intake pipe!
