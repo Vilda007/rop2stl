@@ -52,6 +52,112 @@ export const LO37_B_SWITCHERS = [
   },
 ];
 
+// Offset a CCW 2D polygon outward by per-edge distances (exact line-line intersections for Z-resistance thickening)
+function offsetPolygonEdgesCCW(pts, edgeDeltas) {
+  const n = pts.length;
+  const lines = [];
+  for (let i = 0; i < n; i++) {
+    const a = pts[i], b = pts[(i + 1) % n];
+    const dx = b[0] - a[0], dy = b[1] - a[1];
+    const len = Math.hypot(dx, dy) || 1;
+    const vx = dx / len, vy = dy / len;
+    const nx = dy / len, ny = -dx / len; // outward normal for CCW polygon
+    const d = edgeDeltas[i] || 0;
+    lines.push({ px: a[0] + nx * d, py: a[1] + ny * d, vx, vy });
+  }
+  const out = [];
+  for (let i = 0; i < n; i++) {
+    const l1 = lines[(i - 1 + n) % n];
+    const l2 = lines[i];
+    const det = l1.vx * l2.vy - l1.vy * l2.vx;
+    if (Math.abs(det) < 1e-8) {
+      out.push([l2.px, l2.py]);
+    } else {
+      const rx = l2.px - l1.px, ry = l2.py - l1.py;
+      const t = (rx * l2.vy - ry * l2.vx) / det;
+      out.push([l1.px + t * l1.vx, l1.py + t * l1.vy]);
+    }
+  }
+  return out;
+}
+
+// Authoritative 1937 ŘOP PO 11 / Příloha č. 20 floor-plan geometry (docs/plany/lo37-typ-b/)
+// Coordinates in meters (SCAD cm / 100): X=0 is vestibule axis, Y=0 is outer rear entrance face (+Y forward)
+const TYPE_B_PLANS = {
+  'B1-80': {
+    dTotalN: 3.25, wBodyN: 5.95, wEarsN: 7.30,
+    outerRaw: [[-2.0307, 0.0], [1.7485, 0.0], [3.0483, 1.0258], [2.7972, 2.45], [3.675, 2.45], [3.675, 3.25], [-3.625, 3.25], [-3.625, 1.0097]],
+    outerRadii: [0.32, 0.32, 0.36, 0.06, 0.38, 0.38, 0.38, 0.36],
+    bodyRaw: [[-2.0307, 0.0], [1.7485, 0.0], [3.0483, 1.0258], [2.6563, 3.25], [-3.625, 3.25], [-3.625, 1.0097]],
+    bodyRadii: [0.32, 0.32, 0.36, 0.32, 0.38, 0.36],
+    innerRaw: [[-1.325, 0.50], [-0.825, 0.50], [-0.825, 1.65], [0.825, 1.65], [0.825, 0.50], [1.575, 0.50], [2.4149, 1.1629], [2.1526, 2.65], [-2.825, 2.65], [-2.825, 1.45]],
+    flankOutIdx: 2, flankInIdx: 6, directBevelOutIdx: 7, directBevelInIdx: 9, flankBevelOutIdx: 1, flankBevelInIdx: 5,
+    chuteOnRear: true, chuteX: 1.30,
+    periscopes: [[1.8501, 2.35], [-1.00, 2.15]],
+    earPin: [3.22, 2.85],
+  },
+  'B1-90': {
+    dTotalN: 3.45, wBodyN: 6.55, wEarsN: 7.65,
+    outerRaw: [[-2.0307, 0.0], [2.925, 0.0], [2.925, 2.65], [4.025, 2.65], [4.025, 3.45], [2.325, 3.45], [-1.20, 3.25], [-3.625, 3.25], [-3.625, 1.0097]],
+    outerRadii: [0.32, 0.38, 0.06, 0.38, 0.38, 0.10, 0.10, 0.38, 0.36],
+    bodyRaw: [[-2.0307, 0.0], [2.925, 0.0], [2.925, 3.45], [-1.20, 3.25], [-3.625, 3.25], [-3.625, 1.0097]],
+    bodyRadii: [0.32, 0.38, 0.32, 0.12, 0.38, 0.36],
+    innerRaw: [[-1.325, 0.50], [-0.825, 0.50], [-0.825, 1.65], [0.825, 1.65], [0.825, 0.50], [2.325, 0.50], [2.325, 2.65], [-2.825, 2.65], [-2.825, 1.45]],
+    flankOutIdx: 1, flankInIdx: 5, directBevelOutIdx: 8, directBevelInIdx: 8, flankBevelOutIdx: -1, flankBevelInIdx: -1,
+    chuteOnRear: true, chuteX: 1.65, flankEvX: 2.15,
+    periscopes: [[1.975, 2.35], [-1.00, 2.15]],
+    earPin: [3.48, 3.05],
+  },
+  'B1-100': {
+    dTotalN: 3.25, wBodyN: 5.95, wEarsN: 7.90,
+    outerRaw: [[-2.0307, 0.0], [1.5521, 0.0], [2.8180, 0.6879], [3.0370, 1.9302], [4.275, 1.7119], [4.275, 2.5243], [0.1593, 3.25], [-3.625, 3.25], [-3.625, 1.0097]],
+    outerRadii: [0.32, 0.32, 0.36, 0.06, 0.38, 0.38, 0.12, 0.38, 0.36],
+    bodyRaw: [[-2.0307, 0.0], [1.5521, 0.0], [2.8180, 0.6879], [3.1753, 2.7182], [0.1593, 3.25], [-3.625, 3.25], [-3.625, 1.0097]],
+    bodyRadii: [0.32, 0.32, 0.36, 0.32, 0.12, 0.38, 0.36],
+    innerRaw: [[-1.325, 0.50], [-0.825, 0.50], [-0.825, 1.65], [0.825, 1.65], [0.825, 0.50], [1.425, 0.50], [2.2551, 0.9511], [2.4808, 2.2314], [0.1068, 2.65], [-2.825, 2.65], [-2.825, 1.45]],
+    flankOutIdx: 2, flankInIdx: 6, directBevelOutIdx: 8, directBevelInIdx: 10, flankBevelOutIdx: 1, flankBevelInIdx: 5,
+    chuteOnRear: true, chuteX: 1.20,
+    periscopes: [[2.084, 1.9967], [-1.00, 2.15]],
+    earPin: [3.65, 2.22],
+  },
+  'B2-80': {
+    dTotalN: 3.25, wBodyN: 5.95, wEarsN: 7.30,
+    outerRaw: [[2.0307, 0.0], [3.625, 1.0097], [3.625, 3.25], [-3.675, 3.25], [-3.675, 2.45], [-2.7972, 2.45], [-3.0483, 1.0258], [-1.7485, 0.0]],
+    outerRadii: [0.32, 0.36, 0.38, 0.38, 0.38, 0.06, 0.36, 0.32],
+    bodyRaw: [[2.0307, 0.0], [3.625, 1.0097], [3.625, 3.25], [-2.6563, 3.25], [-3.0483, 1.0258], [-1.7485, 0.0]],
+    bodyRadii: [0.32, 0.36, 0.38, 0.32, 0.36, 0.32],
+    innerRaw: [[1.325, 0.50], [2.825, 1.45], [2.825, 2.65], [-2.1526, 2.65], [-2.4149, 1.1629], [-1.575, 0.50], [-0.825, 0.50], [-0.825, 1.65], [0.825, 1.65], [0.825, 0.50]],
+    flankOutIdx: 5, flankInIdx: 3, directBevelOutIdx: 0, directBevelInIdx: 0, flankBevelOutIdx: 6, flankBevelInIdx: 4,
+    chuteOnRear: true, chuteX: -1.30,
+    periscopes: [[-1.8501, 2.35], [1.00, 2.15]],
+    earPin: [-3.22, 2.85],
+  },
+  'B2-90': {
+    dTotalN: 3.45, wBodyN: 6.55, wEarsN: 7.65,
+    outerRaw: [[2.0307, 0.0], [3.625, 1.0097], [3.625, 3.25], [1.20, 3.25], [-2.325, 3.45], [-4.025, 3.45], [-4.025, 2.65], [-2.925, 2.65], [-2.925, 0.9238], [-1.3617, 0.0]],
+    outerRadii: [0.32, 0.36, 0.38, 0.10, 0.10, 0.38, 0.38, 0.06, 0.36, 0.32],
+    bodyRaw: [[2.0307, 0.0], [3.625, 1.0097], [3.625, 3.25], [1.20, 3.25], [-2.925, 3.45], [-2.925, 0.9238], [-1.3617, 0.0]],
+    bodyRadii: [0.32, 0.36, 0.38, 0.12, 0.32, 0.36, 0.32],
+    innerRaw: [[1.325, 0.50], [2.825, 1.45], [2.825, 2.65], [-2.325, 2.65], [-2.325, 1.15], [-1.225, 0.50], [-0.825, 0.50], [-0.825, 1.65], [0.825, 1.65], [0.825, 0.50]],
+    flankOutIdx: 7, flankInIdx: 3, directBevelOutIdx: 0, directBevelInIdx: 0, flankBevelOutIdx: 8, flankBevelInIdx: 4,
+    chuteOnRear: false, chuteBevelT: 0.35, evBevelT: 0.72,
+    periscopes: [[-2.075, 2.30], [1.00, 2.15]],
+    earPin: [-3.48, 3.05],
+  },
+  'B2-100': {
+    dTotalN: 3.25, wBodyN: 5.95, wEarsN: 7.90,
+    outerRaw: [[2.0307, 0.0], [3.625, 1.0097], [3.625, 3.25], [-0.1593, 3.25], [-4.275, 2.5243], [-4.275, 1.7119], [-3.0370, 1.9302], [-2.8180, 0.6879], [-1.5521, 0.0]],
+    outerRadii: [0.32, 0.36, 0.38, 0.12, 0.38, 0.38, 0.06, 0.36, 0.32],
+    bodyRaw: [[2.0307, 0.0], [3.625, 1.0097], [3.625, 3.25], [-0.1593, 3.25], [-3.1753, 2.7182], [-2.8180, 0.6879], [-1.5521, 0.0]],
+    bodyRadii: [0.32, 0.36, 0.38, 0.12, 0.32, 0.36, 0.32],
+    innerRaw: [[1.325, 0.50], [2.825, 1.45], [2.825, 2.65], [-0.1068, 2.65], [-2.4808, 2.2314], [-2.2551, 0.9511], [-1.425, 0.50], [-0.825, 0.50], [-0.825, 1.65], [0.825, 1.65], [0.825, 0.50]],
+    flankOutIdx: 6, flankInIdx: 4, directBevelOutIdx: 0, directBevelInIdx: 0, flankBevelOutIdx: 7, flankBevelInIdx: 5,
+    chuteOnRear: true, chuteX: -1.20,
+    periscopes: [[-2.084, 1.9967], [1.00, 2.15]],
+    earPin: [-3.65, 2.22],
+  },
+};
+
 export function computeLO37BSpec(userOpts = {}) {
   const side = userOpts.side === 'B2' ? 'B2' : 'B1';
   const dirSign = side === 'B1' ? -1 : +1; // B2: flanking -X / direct +X; B1: flanking +X / direct -X (vestibul se NEZRCADLÍ!)
@@ -83,155 +189,82 @@ export function computeLO37BSpec(userOpts = {}) {
   };
   if (userOpts.lego) for (const k of Object.keys(equipment)) equipment[k] = false; // LEGO studs: vybavení na podlaze kolizní
 
-  // Exact Denkschrift 1941 dimensions (lo37-typ-b.jpg)
+  const plan = TYPE_B_PLANS[`${side}-${bAngle}`];
+
+  // Authoritative 1937 ŘOP PO 11 wall thicknesses (docs/plany/lo37-typ-b/)
   const tFront = isZ ? 1.15 : 0.80;      // ear / flanking side front thickness
-  const tFrontDir = isZ ? 0.85 : 0.60;   // thinner recessed front wall at direct-fire embrasure!
-  const tFlankSide = isZ ? 0.95 : 0.80;  // [SÍLY ZDÍ dle plánu B1-100] ušní stěna (křídlo) měřena ~0,79 m
-  const tDirectSide = isZ ? 1.00 : 0.80; // thick side wall next to direct-fire embrasure (0.80 in Denkschrift!)
-  const tRear = isZ ? 0.80 : 0.50;
-  const dInt = 2.15;                     // [HLOUBKA dle plánu B1-100] 80+215+50=345 cm platí i pro B-100 (770×345!)
-  const dTotal = tFront + dInt + tRear;
+  const tFrontDir = isZ ? 0.85 : 0.60;   // thinner front wall at direct-fire embrasure (60 cm N / 85 cm Z)
+  const tFlankSide = isZ ? 0.80 : 0.60;  // side wall with flanking embrasure (60 cm N / 80 cm Z)
+  const tDirectSide = isZ ? 1.00 : 0.80; // thick side wall & rear bevel of direct-fire room (80 cm N / 100 cm Z)
+  const tRear = isZ ? 0.80 : 0.50;       // rear entrance wall (50 cm N / 80 cm Z)
+  const dInt = 2.15;                     // 50+65+50+100 -> y_in: 0.50..2.65 m
   const hFloor = 0.50, hInt = 2.00, hRoof = isZ ? 1.00 : 0.60;
   const hKorpus = hFloor + hInt;         // 2.50 m
   const hTotal = hKorpus + hRoof;        // 3.10 / 3.50 m
   const rRoof = isZ ? 0.50 : 0.36;
 
-  // [ŠÍRKY + UCHO dle plánu B1-100] Celkové šířky kanonické (730/760/770 z přehledů B/B1); křídlo = kolmá stěna
-  // o síle tFlankSide na linii špičky ucha — žádný vysazený nub/earProj! Bojovna zasahuje až k ušní stěně
-  // (měřeno: vnitřní líc bojovny u ucha ≈ +3,06 m; celková 770×345 cm, střední řez ve výši střílen).
-  const wEars = bAngle === 80 ? 7.30 : (bAngle === 100 ? 7.70 : 7.60);
-  const xIntR = +2.30;
-  const xDirectOut = xIntR + tDirectSide;
-  const xEarTip = xDirectOut - wEars;      // linie ucha = vnejšší bod objektu
-  const xFlankOut = xEarTip;               // ušní stěna je kolmá, vnejší líc = špička ucha
-  const xIntL = xEarTip + tFlankSide;      // vnitřní líc bojovny k uchu (měř. +3,06 m)
-  const wInt = xIntR - xIntL;              // vnitřní šířka ≈ 6,0-6,1 m dle plánu
-  const wBody = xDirectOut - xFlankOut;
+  // Apply Z-resistance outward edge thickening cleanly if isZ
+  const computeEdgeOffsetsZ = (pts) => {
+    const n = pts.length;
+    const offs = [];
+    for (let i = 0; i < n; i++) {
+      const a = pts[i], b = pts[(i + 1) % n];
+      const dx = b[0] - a[0], dy = b[1] - a[1];
+      const len = Math.hypot(dx, dy) || 1;
+      const nx = dy / len, ny = -dx / len; // outward normal for CCW
+      const midY = (a[1] + b[1]) / 2;
+      if (ny < -0.95 && midY < 0.05) offs.push(0.30);          // rear entrance wall: 0.50 -> 0.80
+      else if (ny < -0.50 && midY > 1.50) offs.push(0.00);     // ear back edge: keep flush with inner front wall
+      else if (ny > 0.95 && Math.abs(midY - 3.25) < 0.02) offs.push(0.25); // direct-fire front wall: 0.60 -> 0.85
+      else if (ny > 0.50) offs.push(0.35);                     // ear / thickened front wall: 0.80 -> 1.15
+      else offs.push(0.20);                                    // side walls, ear tip & rear bevels: +0.20
+    }
+    return offs;
+  };
 
-  const yFrontOut = 0.00;
-  const yFrontIn = -tFront;
-  const yFrontDirOut = yFrontIn + tFrontDir; // -0.20 N / -0.30 Z — ustoupené tenčí čelo u čelní střílny [ŘOP 37 B-80/90/100]
-  const xFrontStep = -1.15;  // [A] tenké čelo sahá dle plánu až ≈ +0,40 m od osy — plynulé rozšíření odskoku
-  const yRearIn = yFrontIn - dInt;
-  const yRearOut = yRearIn - tRear;
-  const yVestFront = yRearIn + 0.70;
-  const yBaffleFront = yVestFront + 0.45;
-  // [B] chamfer (zkosený roh sloupku, značka '40' na výkresu): 40×40 cm, 45°
-  const kPierChamfer = 0.40;
-  // Issue #30 [B] — korekce Vildy (22.12 13:30): chamfer (značka '40' u pilíře na výkresu) je NA SLOUPKU
-  // NA OPAČNÉ STRANĚ OD VCHODU (pilíř mezi bojovnou a čelní střílnou), ne na dveřním sloupku u vchodu,
-  // jak implementoval c793089 na xPierR/yVestFront. Vchod se v obou variantách nakláání k přímé střelbě
-  // (nezrcadluje se), proto je protější sloupek vždy na ušní straně — stejným nemirrovaným výrazem v obou
-  // větvích (mx() zajistí zrcadlení). Chamfer 40×40 cm, 45°.
+  const outerScad = isZ ? offsetPolygonEdgesCCW(plan.outerRaw, computeEdgeOffsetsZ(plan.outerRaw)) : plan.outerRaw;
+  const bodyScad  = isZ ? offsetPolygonEdgesCCW(plan.bodyRaw,  computeEdgeOffsetsZ(plan.bodyRaw))  : plan.bodyRaw;
+  const innerScad = plan.innerRaw;
 
-  // Issue #30 [A]: skokové zesílení čelní stěny od odskoku čelní střílny k uchu je dle výkresu B₂-90
-  // (docs/plany/rop36-37-vykresy/54df25d9-*.jpg, měřeno pixel-analýzou na skenu 96a9010c-*.jpg)
-  // plynulý klín — venkovní líc: běh klínu ~105 cm dle výkresu (sklon dle výkresu ~22°; v modelu
-  // stoupá venkovní líc z 0,60 na 0,80 m N / 0,85 na 1,15 m Z → 10,8° N / 16° Z dle kánonických tlouštěk).
-  const kWedgeRunOut = 1.05;
-  // Issue #30 [A2]: vnitřní líc do bojovny zkosen plynule: 21,5°, běh 1,15 m, zesílení 45 cm
-  // (na výkresu vnitřní líc −0,74 → −1,19 m; v modelu z yFrontIn (=0,80 N / 1,15 Z) 45 cm hlouběji k uchu).
-  const kWedgeRunIn = 1.15;
-  const kWedgeDepthIn = 0.45;
-  // Flanking wing slant angle relative to horizontal (-10° for B-100, 0° for B-90, +10° for B-80)
-  const betaDeg = 90 - bAngle; // +10° (B-80 forward), 0° (B-90), -10° (B-100 rearward)
-  const betaRad = (betaDeg * Math.PI) / 180;
-  const flankNormal = [-Math.cos(betaRad), Math.sin(betaRad)]; // outward firing dir of flanking embrasure!
-  const yEarTipShift = 0; // [UCHO dle plánu B1-100] ušní čelo je ploché (kEarJut) — křídlo je kolmá stěna
+  // Center X around bounding box midpoint, and shift Y so maxY = 0.00 (frontmost outer face)
+  let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+  for (const [x, y] of outerScad) {
+    if (x < minX) minX = x; if (x > maxX) maxX = x;
+    if (y < minY) minY = y; if (y > maxY) maxY = y;
+  }
+  const xMid = (minX + maxX) / 2;
+  const yMaxScad = maxY;
+  const toModel = ([x, y]) => [x - xMid, y - yMaxScad];
 
-  // Outer perimeter polygon: B2 (ear on LEFT -X, direct-fire on RIGHT +X) / B1 (ear on RIGHT +X, direct-fire on LEFT -X).
-  // Entrance vestibule stays UN-MIRRORED in both B1 and B2 per archival plan lo37-typ-b.jpg!
-  const xMid = (xEarTip + xDirectOut) / 2;
-  const sx = (x) => x - xMid;
-  const mx = (x) => dirSign * sx(x);
-
-  const earBackY = yFrontIn - 0.12 + yEarTipShift;
-  const yFlankRearCorner = yRearIn + 0.35;
-  const kEarJut = 0.25;  // [UCHO] výčnělek ušního čela před osu fronty (měřeno ≈ 0,20–0,30 m na plánu B1-100)
-  const rawOuterBase = [
-    [mx(xDirectOut) - dirSign * 1.84, yRearOut], // tynlní stěna vedle vstupní chodbiček až k kosému rohu (plán B1-100: měř. −2,01 m v ose — zelená x−3,7..−1,7); było 0,90 → 1,84 (posun kosé stěny o 94 cm ke vchodu!)
-    [mx(xDirectOut), yRearIn + 0.30],
-    [mx(xDirectOut), yFrontDirOut],
-    [mx(xFrontStep), yFrontDirOut],
-    [mx(xFrontStep - kWedgeRunOut), yFrontOut + kEarJut], // [A] klín čela: stoupá do výčnělku ucha (měř. ~20°)
-    [mx(xEarTip), yFrontOut + kEarJut], // [C] ušní čelo: plochá hranа +0,25 — oblouk krídla r=0,50
-    [mx(xEarTip), yRearOut],            // křídlo: kolmá stěna v linii ucha až k týlní stěně (plán B1-100!)
-  ];
-  const baseOuterRadii = [0.22, 0.25, 0.28, 0.06, 0.06, 0.50, 0.50];
-  const rawOuterB2 = dirSign > 0 ? rawOuterBase : [...rawOuterBase].reverse();
-  const outerRadii = dirSign > 0 ? baseOuterRadii : [...baseOuterRadii].reverse();
+  const rawOuterB2 = outerScad.map(toModel);
+  const outerRadii = plan.outerRadii;
   const outerRingB2 = roundPolygonCorners(rawOuterB2, outerRadii, 4);
 
-  const rawBodyBase = [
-    [mx(xDirectOut) - dirSign * 1.84, yRearOut], // kosý roh trávníkového obrysu zrcadlené s outer (plán B1-100)
-    [mx(xDirectOut), yRearIn + 0.30],
-    [mx(xDirectOut), yFrontDirOut],
-    [mx(xFrontStep), yFrontDirOut],
-    [mx(xFrontStep - kWedgeRunOut), yFrontOut + kEarJut],
-    [mx(xEarTip), yFrontOut + kEarJut],
-    [mx(xEarTip), yRearOut],
-  ];
-  const baseBodyRadii = [0.22, 0.25, 0.28, 0.06, 0.06, 0.50, 0.50];
-  const rawBodyGrassB2 = dirSign > 0 ? rawBodyBase : [...rawBodyBase].reverse();
-  const bodyGrassRadii = dirSign > 0 ? baseBodyRadii : [...baseBodyRadii].reverse();
+  const rawBodyGrassB2 = bodyScad.map(toModel);
+  const bodyGrassRadii = plan.bodyRadii;
+  const roomPolyB2 = ensureCCW(innerScad.map(toModel));
 
-  // Room interior polygon (CCW) around UN-MIRRORED central vestibule U-block (R239 ALWAYS on RIGHT +X)!
-  const vestHalfW = 0.38;
-  const pierHalfW = 0.80;
-  const xEntrCenter = dirSign > 0 ? sx(-0.35) : (-sx(-0.10));
-  const xVestL = xEntrCenter - vestHalfW, xVestR = xEntrCenter + vestHalfW;
-  const xPierL = xEntrCenter - pierHalfW, xPierR = xEntrCenter + pierHalfW;
-  const xR239 = xVestR + 0.22;
+  const wEars = +(maxX - minX).toFixed(3);
+  const dTotal = +(maxY - minY).toFixed(3);
+  const wBody = +(plan.wBodyN + (isZ ? 0.40 : 0)).toFixed(3);
+  const wInt = 5.15;
 
-  const roomRearSpan = dirSign > 0
-    ? [
-        [mx(xIntR - 0.55), yRearIn],
-        [mx(xIntR), yRearIn + 0.55],
-        [mx(xIntR), yFrontIn],
-        [mx(xIntL + kWedgeRunIn), yFrontIn], // [A2] vnitřní líc: plynulé zkosení 21,5° (kotveno u boční stěny)
-        [mx(xIntL), yFrontIn - kWedgeDepthIn], // hlubší roh klínu u ucha — přesně zrcadleně varianty B1!
-        [mx(xIntL), yRearIn + 0.62],
-        [mx(xIntL + 0.55), yRearIn],
-      ]
-    : [
-        [mx(xIntL + 0.55), yRearIn],
-        [mx(xIntL), yRearIn + 0.62],
-        [mx(xIntL), yFrontIn - kWedgeDepthIn], // [A2] vnitřní líc: hlubší roh klínu u ucha
-        [mx(xIntL + kWedgeRunIn), yFrontIn], // začátek zkosení 21,5°, běh 1,15 m — zrcadlený výraz zachovává
-        [mx(xIntR), yFrontIn], //              roh čelní střílny (mx(xIntR−0.85), yFrontIn) NA rovné hraně!
-        [mx(xIntR), yRearIn + 0.55],
-        [mx(xIntR - 0.55), yRearIn],
-      ];
+  const yFrontOut = 0.0;
+  const yFrontIn = 2.65 - yMaxScad;
+  const yFrontDirOut = (isZ ? 3.50 : 3.25) - yMaxScad;
+  const yRearIn = 0.50 - yMaxScad;
+  const yRearOut = (isZ ? -0.30 : 0.0) - yMaxScad;
+  const yVestFront = 1.15 - yMaxScad;
+  const yBaffleFront = 1.65 - yMaxScad;
 
-  const yWingFront = yBaffleFront + 0.35;
-  const wingCheekW = 0.26;
-  const roomPolyB2 = ensureCCW(
-    dirSign > 0
-      ? [
-          [xPierL, yRearIn],
-          [xPierL, yWingFront + kPierChamfer], // [B] CHAMFER 40 cm na sloupku NA OPAČNÉ straně od vchodu (korekce Vildy 22.12 13:30 dle plánů)!
-          [xPierL + kPierChamfer, yWingFront],
-          [xPierL + kPierChamfer, yBaffleFront],
-          [xPierR, yBaffleFront],
-          [xPierR, yVestFront + 0.04], // dveřní sloupek u vchodu: hranatá čelná hrana (bez chamferu!)
-          [xR239, yVestFront + 0.04],
-          [xR239, yRearIn],
-          ...roomRearSpan,
-        ]
-      : [
-          [xPierL, yRearIn],
-          [xPierL, yWingFront + kPierChamfer], // [B] chamfer na protěžném sloupku (ušní strana) — mx() zrcadlí dle varianty
-          [xPierL + kPierChamfer, yWingFront],
-          [xPierL + kPierChamfer, yBaffleFront],
-          [xPierR - wingCheekW, yBaffleFront],
-          [xPierR - wingCheekW, yWingFront],
-          [xPierR, yWingFront],
-          [xPierR, yVestFront + 0.04], // dveřní sloupek u vchodu: hranatá čelná hrana (bez chamferu!)
-          [xR239, yVestFront + 0.04],
-          [xR239, yRearIn],
-          ...roomRearSpan,
-        ]
-  );
+  // Entrance vestibule (UN-MIRRORED: R238 at X=0, R239 ALWAYS on RIGHT +X pier!)
+  const xEntrCenter = 0.0 - xMid;
+  const vestHalfW = 0.36; // 0.72 m vestibule width (> 0.65 m doorOuterW -> clean non-degenerate jambs)
+  const xVestL = xEntrCenter - vestHalfW;
+  const xVestR = xEntrCenter + vestHalfW;
+  const xPierL = xEntrCenter - 0.825;
+  const xPierR = xEntrCenter + 0.825;
+  const xR239 = xPierR;
 
   const vestPolyB2 = ensureCCW([
     [xVestL, yRearIn],
@@ -240,10 +273,19 @@ export function computeLO37BSpec(userOpts = {}) {
     [xVestL, yVestFront],
   ]);
 
-  // Two 5-step main embrasures R245!
+  // Two 5-step main embrasures R245 (exact segment midpoints & normals from authoritative SCAD polygons!)
+  const lerp2 = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
   const zEmbrAxis = hFloor + 1.30;
-  const yFlankEmbr = yFrontIn - 0.82;
-  const xDirectEmbr = mx(xIntR - 0.85);
+  const fOutA = rawOuterB2[plan.flankOutIdx], fOutB = rawOuterB2[(plan.flankOutIdx + 1) % rawOuterB2.length];
+  const fInA  = roomPolyB2[plan.flankInIdx],  fInB  = roomPolyB2[(plan.flankInIdx + 1) % roomPolyB2.length];
+  const fDx = fOutB[0] - fOutA[0], fDy = fOutB[1] - fOutA[1], fLen = Math.hypot(fDx, fDy);
+  const fNx = fDy / fLen, fNy = -fDx / fLen; // exact outward unit normal of flanking wall!
+  const flankInMid = lerp2(fInA, fInB, 0.50);
+  // Project flankInMid onto outer flanking wall along outward normal so inner & outer apertures are strictly coaxial!
+  const fDot = (fOutA[0] - flankInMid[0]) * fNx + (fOutA[1] - flankInMid[1]) * fNy;
+  const flankOutMid = [flankInMid[0] + fNx * fDot, flankInMid[1] + fNy * fDot];
+
+  const xDirectEmbr = (dirSign < 0 ? -1.825 : +1.825) - xMid;
   const steps5 = [
     { d: 0.00, w: 0.66, h: 0.50 },
     { d: 0.16, w: 0.52, h: 0.39 },
@@ -253,10 +295,10 @@ export function computeLO37BSpec(userOpts = {}) {
   ];
   const embrFlank = {
     name: 'boční',
-    outXY: [mx(xFlankOut), yFlankEmbr],
-    inXY:  [mx(xIntL), yFlankEmbr],
-    fireDir: [dirSign * flankNormal[0], flankNormal[1]],
-    wallT: tFlankSide,
+    outXY: flankOutMid,
+    inXY:  flankInMid,
+    fireDir: [fNx, fNy],
+    wallT: Math.abs(fDot),
     z: zEmbrAxis,
     concreteOuterW: 0.74, concreteOuterH: 0.58, innerW: 0.52, innerH: 0.44,
     steps: steps5,
@@ -266,13 +308,13 @@ export function computeLO37BSpec(userOpts = {}) {
     outXY: [xDirectEmbr, yFrontDirOut],
     inXY:  [xDirectEmbr, yFrontIn],
     fireDir: [0, 1],
-    wallT: tFrontDir,
+    wallT: yFrontDirOut - yFrontIn,
     z: zEmbrAxis,
     concreteOuterW: 0.74, concreteOuterH: 0.58, innerW: 0.52, innerH: 0.44,
     steps: steps5,
   };
 
-  const doorOuterW = 0.70, doorOuterH = 1.58, doorOuterSillZ = hFloor + 0.18; // [R238] dle výkresů PO 11/962479258/968557326: větší mříž lépe vyplňuje profil chodbičky (Jamb zbytky 3 cm tisknutelné); clearance pro otevírání ≥ 2–3 mm v modelu
+  const doorOuterW = 0.65, doorOuterH = 1.56, doorOuterSillZ = hFloor + 0.18;
   const doorInnerW = 0.60, doorInnerH = 1.50, doorInnerSillZ = hFloor + 0.14;
 
   // Defense embrasure R241A + fresh-air intake grille in vestibule front wall (yVestFront .. yBaffleFront)
@@ -294,68 +336,86 @@ export function computeLO37BSpec(userOpts = {}) {
     h: 0.19,
   };
 
-  // Grenade chute C (skluz R 241 B1/B2 dle PO 11 54df25d9 & f7b3402e): through flanking rear wall beside entrance
-  const xChute = mx(xIntL + 0.90);
+  // Grenade chute C (skluz R 241 B1/B2 dle PO 11 & docs/plany/lo37-typ-b/)
+  let chuteOutXY, chuteInXY;
+  if (plan.chuteOnRear) {
+    const cx = plan.chuteX - xMid;
+    chuteOutXY = [cx, yRearOut];
+    chuteInXY  = [cx, yRearIn];
+  } else {
+    const fbOutA = rawOuterB2[plan.flankBevelOutIdx], fbOutB = rawOuterB2[(plan.flankBevelOutIdx + 1) % rawOuterB2.length];
+    const fbInA  = roomPolyB2[plan.flankBevelInIdx],  fbInB  = roomPolyB2[(plan.flankBevelInIdx + 1) % roomPolyB2.length];
+    chuteOutXY = lerp2(fbOutA, fbOutB, plan.chuteBevelT);
+    chuteInXY  = lerp2(fbInA,  fbInB,  plan.chuteBevelT);
+  }
   const grenadeChute = {
-    outXY: [xChute, yRearOut],
-    inXY:  [xChute, yRearIn],
+    outXY: chuteOutXY,
+    inXY:  chuteInXY,
     zOut: hFloor + 0.15,
     zIn:  hFloor + 1.05,
     r: 0.075,
     protrudeIn: 0.08,
   };
 
-  // Exterior exhaust vents (výdechy odvodu spalin) — height depends on rokVystavby (1937: +1.76 m, 1938: +1.35 m above floor)
+  // Exterior exhaust vents (výdechy odvodu spalin) — height per rokVystavby (1937: +1.76 m, 1938: +1.35 m)
   const zExhaust = rokVystavby === '1938' ? (hFloor + 1.35) : (hFloor + 1.76);
-  const lerp2 = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
-  const dBevelOutA = [mx(xDirectOut) - dirSign * 1.84, yRearOut];
-  const dBevelOutB = [mx(xDirectOut), yRearIn + 0.30];
-  const dBevelInA  = [mx(xIntR - 0.55), yRearIn];
-  const dBevelInB  = [mx(xIntR), yRearIn + 0.55];
-  const xEvFlank = mx(xIntL + 1.35);
+  const dbOutA = rawOuterB2[plan.directBevelOutIdx], dbOutB = rawOuterB2[(plan.directBevelOutIdx + 1) % rawOuterB2.length];
+  const dbInA  = roomPolyB2[plan.directBevelInIdx],  dbInB  = roomPolyB2[(plan.directBevelInIdx + 1) % roomPolyB2.length];
+  let fEvOutXY, fEvInXY;
+  if (plan.flankBevelOutIdx < 0) {
+    const fx = plan.flankEvX - xMid;
+    fEvOutXY = [fx, yRearOut];
+    fEvInXY  = [fx, yRearIn];
+  } else {
+    const fbOutA = rawOuterB2[plan.flankBevelOutIdx], fbOutB = rawOuterB2[(plan.flankBevelOutIdx + 1) % rawOuterB2.length];
+    const fbInA  = roomPolyB2[plan.flankBevelInIdx],  fbInB  = roomPolyB2[(plan.flankBevelInIdx + 1) % roomPolyB2.length];
+    const tEv = plan.evBevelT != null ? plan.evBevelT : 0.50;
+    fEvOutXY = lerp2(fbOutA, fbOutB, tEv);
+    fEvInXY  = lerp2(fbInA,  fbInB,  tEv);
+  }
   const exhaustVents = [
-    {
-      wing: 'flank',
-      outXY: [xEvFlank, yRearOut],
-      inXY:  [xEvFlank, yRearIn],
-      z: zExhaust,
-      r: 0.075,
-    },
-    {
-      wing: 'direct',
-      outXY: lerp2(dBevelOutA, dBevelOutB, 0.48),
-      inXY:  lerp2(dBevelInA,  dBevelInB,  0.48),
-      z: zExhaust,
-      r: 0.075,
-    },
+    { wing: 'flank',  outXY: fEvOutXY, inXY: fEvInXY, z: zExhaust, r: 0.075 },
+    { wing: 'direct', outXY: lerp2(dbOutA, dbOutB, 0.50), inXY: lerp2(dbInA, dbInB, 0.50), z: zExhaust, r: 0.075 },
   ];
 
-  // Periscopes R246 per Příloha č. 20 (91cd044c): 25-30 cm from front inner wall, 35 cm from side
-  const periscopes = [
-    { x: mx(xIntL + 0.75), y: yFrontIn - 0.35, r: Math.max(0.075, 0.65 / mmPerM) },
-    { x: mx(xIntR - 0.55), y: yFrontIn - 0.55, r: Math.max(0.075, 0.65 / mmPerM) },
-  ];
+  // Periscopes R246 (exact coordinates from Příloha č. 20 / docs/plany/lo37-typ-b/)
+  const periscopes = plan.periscopes.map(([px, py]) => ({
+    x: px - xMid,
+    y: py - yMaxScad,
+    r: Math.max(0.075, 0.65 / mmPerM),
+  }));
 
+  const xDirectSideMid = (dirSign < 0 ? (-3.225 - (isZ ? 0.10 : 0)) : (+3.225 + (isZ ? 0.10 : 0))) - xMid;
+  const xRearDirectPin = (dirSign < 0 ? -1.25 : +1.25) - xMid;
+  const xFrontDirectPin = (dirSign < 0 ? -2.85 : +2.85) - xMid;
   const pins = {
     r: Math.min(0.13, Math.max(0.09, 1.0 / mmPerM)),
     h: Math.min(0.24, Math.max(0.15, 2.2 / mmPerM)),
     clearR: 0.20 / mmPerM, // (Vilda 18.12. 17:02) univerzální pravidlo: radiální vůle ~0,2 mm vytištěno
     clearH: 0.32 / mmPerM,
     list: [
-      { x: mx(xFlankOut + 0.45), y: -tFront * 0.45 },  // čep na ušní stěně (křídlo je kolmá stěna dle plánu)
-      { x: mx(xDirectOut - 0.45), y: (yFrontDirOut + yFrontIn) * 0.5 },
-      { x: mx(xFlankOut + 1.05), y: yRearOut + tRear * 0.48 },
-      { x: mx(xDirectOut - 2.60), y: yRearOut + tRear * 0.48 }, // čep uvnitř střechy (kosá stěna posunulta dle plánu!)
+      { x: plan.earPin[0] - xMid, y: plan.earPin[1] - yMaxScad + (isZ ? 0.16 : 0) },
+      { x: xFrontDirectPin, y: (yFrontDirOut + yFrontIn) * 0.5 },
+      { x: xDirectSideMid, y: 2.10 - yMaxScad },
+      { x: xRearDirectPin, y: yRearOut + tRear * 0.48 },
     ],
   };
+
+  const xIntL = (dirSign < 0 ? +2.325 : -2.325) - xMid;
+  const xIntR = (dirSign < 0 ? -2.825 : +2.825) - xMid;
+  const xEarTip = (dirSign < 0 ? maxX : minX) - xMid;
+  const xDirectOut = (dirSign < 0 ? minX : maxX) - xMid;
+  const xFlankOut = flankOutMid[0];
+  const yEarTipShift = 0;
+  const earBackY = yFrontIn;
 
   const crew = {
     count: 4,
     positions: [
-      { role: 'střelec boční R245', pose: 'gunner', x: mx(xIntL + 0.85), y: yFlankEmbr, facing: dirSign > 0 ? Math.PI : 0 },
+      { role: 'střelec boční R245', pose: 'gunner', x: flankInMid[0] - fNx * 0.75, y: flankInMid[1] - fNy * 0.75, facing: Math.atan2(fNy, fNx) },
       { role: 'střelec čelní R245', pose: 'gunner', x: xDirectEmbr, y: yFrontIn - 0.88, facing: Math.PI / 2 },
-      { role: 'velitel objektu', pose: 'commander', x: mx(-0.15), y: yFrontIn - 0.45, facing: Math.PI / 2 },
-      { role: 'obsluha ventilátoru', pose: 'loader', x: mx(-0.85), y: yFrontIn - 0.45, facing: -Math.PI / 2 },
+      { role: 'velitel objektu', pose: 'commander', x: xEntrCenter, y: yFrontIn - 0.45, facing: Math.PI / 2 },
+      { role: 'obsluha ventilátoru', pose: 'loader', x: xEntrCenter + 0.45, y: yFrontIn - 0.55, facing: -Math.PI / 2 },
     ],
   };
 
@@ -398,8 +458,8 @@ export function computeLO37BSpec(userOpts = {}) {
     },
     coords: {
       dirSign,
-      xMid, xEarTip: mx(xEarTip), xFlankOut: mx(xFlankOut), xDirectOut: mx(xDirectOut),
-      xIntL: mx(xIntL), xIntR: mx(xIntR), xDirectEmbr, yFrontOut, yFrontIn, yRearIn, yRearOut,
+      xMid, xEarTip, xFlankOut, xDirectOut,
+      xIntL, xIntR, xDirectEmbr, yFrontOut, yFrontDirOut, yFrontIn, yRearIn, yRearOut,
       yVestFront, yBaffleFront, xVestL, xVestR, xPierL, xPierR, xR239, xEntrCenter,
       yEarTipShift, earBackY,
     },
@@ -414,12 +474,9 @@ export function computeLO37BSpec(userOpts = {}) {
       return {
         metrics: m,
         pivotR: m.pivotR, socketClearR: m.socketClearR, barR: m.barR,
-        // R238 entrance grille: hinged on LEFT (-X) jamb IN THE DOORWAY, right at the outer edge of the
-        // entrance (issue #26 / hlášení #10: mříž má být hned na kraji vstupu, ne až hluboko uvnitř vestibulu)!
+        // R238 entrance grille: hinged on LEFT (-X) jamb IN THE DOORWAY, recessed >= 10 cm behind outer rear wall face
         r238Pivot: {
           x: xEntrCenter - doorOuterW / 2 - 0.015,
-          // [R238] zasun hlub do vstupní chodbičky (korekce Vildy 22.12 13:59): panty+pouzdra na čepy nesmí
-          // narušovat linii týlové stěny — recess ≥ 10 cm za líc týlové zdi (celé pouzdra/panty v rovině/zá ní)
           y: yRearOut + Math.max(wallClr, 0.10),
           zBot: doorOuterSillZ + 0.015,
           zTop: doorOuterSillZ + doorOuterH - 0.015,
@@ -595,12 +652,12 @@ function addTypeBVentilationAndHoods(metalMb, spec) {
   for (const v of spec.exhaustVents) {
     let midXY, tx, ty, ux, uy, halfSpan, pPipeIn;
     if (v.wing === 'flank') {
-      const yF = yFrontIn - 0.56, yR = yRearIn + 0.62;
-      midXY = [xIntL, (yF + yR) / 2];
-      tx = 0; ty = 1;
-      ux = -dirSign; uy = 0;
-      halfSpan = Math.max(0.25, (yF - yR) / 2);
-      pPipeIn = [xIntL - ux * 0.14, yR + 0.16, v.z];
+      const emF = spec.embrasures[0];
+      midXY = emF.inXY;
+      ux = emF.fireDir[0]; uy = emF.fireDir[1];
+      tx = -uy; ty = ux;
+      halfSpan = 0.45;
+      pPipeIn = [midXY[0] - ux * 0.14, midXY[1] - uy * 0.14, v.z];
     } else {
       const xEmbr = spec.embrasures[1].inXY[0];
       midXY = [xEmbr, yFrontIn];
@@ -902,8 +959,8 @@ export function buildLO37BModel(spec) {
     const eqLining = new MeshBuilder(1e-5);
     const eqCrew = new MeshBuilder(1e-5);
     if (equipment.tables) {
-      addGunTableAndMG(eqMetal, eqWood, embrasures[0].inXY, [dirSign * (-1), 0], hFloor, mmPerM, true, embrasures[0].z);
-      addGunTableAndMG(eqMetal, eqWood, embrasures[1].inXY, [0, 1], hFloor, mmPerM, false, embrasures[1].z);
+      addGunTableAndMG(eqMetal, eqWood, embrasures[0].inXY, embrasures[0].fireDir, hFloor, mmPerM, true, embrasures[0].z);
+      addGunTableAndMG(eqMetal, eqWood, embrasures[1].inXY, embrasures[1].fireDir, hFloor, mmPerM, false, embrasures[1].z);
     }
     if (equipment.ventilator) {
       addTypeBVentilationAndHoods(eqMetal, spec);
