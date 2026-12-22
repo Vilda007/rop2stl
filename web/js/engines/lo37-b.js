@@ -105,6 +105,15 @@ export function computeLO37BSpec(userOpts = {}) {
   const yVestFront = yRearIn + 0.70;
   const yBaffleFront = yVestFront + 0.45;
 
+  // Issue #30 [A]: skokové zesílení čelní stěny od odskoku čelní střílny k uchu je dle výkresu B₂-90
+  // (docs/plany/rop36-37-vykresy/54df25d9-*.jpg, měřeno pixel-analýzou na skenu 96a9010c-*.jpg)
+  // plynulý klín — venkovní líc: běh klínu ~105 cm dle výkresu (sklon dle výkresu ~22°; v modelu
+  // stoupá venkovní líc z 0,60 na 0,80 m N / 0,85 na 1,15 m Z → 10,8° N / 16° Z dle kánonických tlouštěk).
+  const kWedgeRunOut = 1.05;
+  // Issue #30 [A2]: vnitřní líc do bojovny zkosen plynule: 21,5°, běh 1,15 m, zesílení 45 cm
+  // (na výkresu vnitřní líc −0,74 → −1,19 m; v modelu z yFrontIn (=0,80 N / 1,15 Z) 45 cm hlouběji k uchu).
+  const kWedgeRunIn = 1.15;
+  const kWedgeDepthIn = 0.45;
   // Flanking wing slant angle relative to horizontal (-10° for B-100, 0° for B-90, +10° for B-80)
   const betaDeg = 90 - bAngle; // +10° (B-80 forward), 0° (B-90), -10° (B-100 rearward)
   const betaRad = (betaDeg * Math.PI) / 180;
@@ -125,13 +134,13 @@ export function computeLO37BSpec(userOpts = {}) {
     [mx(xDirectOut), yRearIn + 0.30],
     [mx(xDirectOut), yFrontDirOut],
     [mx(xFrontStep), yFrontDirOut],
-    [mx(xFrontStep), yFrontOut],
+    [mx(xFrontStep - kWedgeRunOut), yFrontOut], // [A] plynulý klín místo skoku přes xFrontStep (měř. běh ~105 cm)
     [mx(xEarTip), yFrontOut + yEarTipShift],
     [mx(xEarTip), earBackY],
     [mx(xFlankOut), earBackY],
     [mx(xFlankOut), yFlankRearCorner],
   ];
-  const baseOuterRadii = [0.22, 0.22, 0.25, 0.28, 0.06, 0.06, 0.34, 0.34, 0.08, 0.22];
+  const baseOuterRadii = [0.22, 0.22, 0.25, 0.28, 0.06, 0.06, 0.50, 0.50, 0.08, 0.22]; // [C] obloukový zálom křídla do čelní stěny: 0,34 → 0,50 m (měř. ~48 cm)
   const rawOuterB2 = dirSign > 0 ? rawOuterBase : [...rawOuterBase].reverse();
   const outerRadii = dirSign > 0 ? baseOuterRadii : [...baseOuterRadii].reverse();
   const outerRingB2 = roundPolygonCorners(rawOuterB2, outerRadii, 4);
@@ -142,7 +151,7 @@ export function computeLO37BSpec(userOpts = {}) {
     [mx(xDirectOut), yRearIn + 0.30],
     [mx(xDirectOut), yFrontDirOut],
     [mx(xFrontStep), yFrontDirOut],
-    [mx(xFrontStep), yFrontOut],
+    [mx(xFrontStep - kWedgeRunOut), yFrontOut], // [A] klín zrcadleně i v trávníkovém obrysu
     [mx(xFlankOut), yFrontOut],
     [mx(xFlankOut), yFlankRearCorner],
   ];
@@ -163,15 +172,17 @@ export function computeLO37BSpec(userOpts = {}) {
         [mx(xIntR - 0.55), yRearIn],
         [mx(xIntR), yRearIn + 0.55],
         [mx(xIntR), yFrontIn],
-        [mx(xIntL), yFrontIn],
+        [mx(xIntL + kWedgeRunIn), yFrontIn], // [A2] vnitřní líc: plynulé zkosení 21,5° (kotveno u boční stěny)
+        [mx(xIntL), yFrontIn - kWedgeDepthIn], // hlubší roh klínu u ucha — přesně zrcadleně varianty B1!
         [mx(xIntL), yRearIn + 0.62],
         [mx(xIntL + 0.55), yRearIn],
       ]
     : [
         [mx(xIntL + 0.55), yRearIn],
         [mx(xIntL), yRearIn + 0.62],
-        [mx(xIntL), yFrontIn],
-        [mx(xIntR), yFrontIn],
+        [mx(xIntL), yFrontIn - kWedgeDepthIn], // [A2] vnitřní líc: hlubší roh klínu u ucha
+        [mx(xIntL + kWedgeRunIn), yFrontIn], // začátek zkosení 21,5°, běh 1,15 m — zrcadlený výraz zachovává
+        [mx(xIntR), yFrontIn], //              roh čelní střílny (mx(xIntR−0.85), yFrontIn) NA rovné hraně!
         [mx(xIntR), yRearIn + 0.55],
         [mx(xIntR - 0.55), yRearIn],
       ];
