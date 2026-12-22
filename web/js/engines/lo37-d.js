@@ -17,6 +17,7 @@ import {
   computeDoorHingeMetrics, addRobustDoorHingeMount, buildGenericArticulatedDoors,
   addPeriscopesGeneric, addGunTableAndMG, addSoldier1938, addGenericBottomStamp,
   filterValidCoolingGrooves, makeCoolingGrooveHoleCW, addCoolingGrooveCavity,
+  makeCoolingGrooveAlongCCWEdge, svgCoolingGrooves,
   fmtM, fmtDual, ptsToPath, svgDefs, dimLineH, dimLineV,
 } from '../mesh/lo-shared.js?v=LATEST';
 import { isSeparateEmbrasuresScaleAllowed, EmbrasurePlateCollector } from '../mesh/separate-embrasures.js?v=LATEST';
@@ -296,7 +297,7 @@ export function computeLO37DSpec(userOpts = {}) {
     roomPolyD1, vestPolyD1,
     embrasure, entrEmbr, chutePos,
     coolingGrooves: [
-      { cx: sx(xIntR - 0.72), cy: yFrontIn - 0.21, angle: Math.PI, length: 0.85, width: 0.15 },
+      makeCoolingGrooveAlongCCWEdge([xPierR + 0.68, yRearIn], [sx(xIntR), yRearIn + 0.34], 0.21, 0.50),
     ],
     periscopes, pins, crew, warnings,
     doorsRecommended: scaleDenom <= 100,
@@ -724,6 +725,9 @@ export function renderLO37DPlanSVG(spec) {
   const [eux, euy] = map((xEmbrOut + xEarTip) / 2, -tFront / 2);
   el.push(`<text x="${eux.toFixed(1)}" y="${(euy + 3).toFixed(1)}" text-anchor="middle" fill="#d9a441" font-size="9" font-weight="600">UCHO</text>`);
 
+  if (spec.opts.details.coolingGrooves && spec.coolingGrooves) {
+    el.push(svgCoolingGrooves(spec.coolingGrooves, map));
+  }
   // Periscope crosshair
   for (const p of spec.periscopes) {
     const [px, py] = map(p.x, p.y);

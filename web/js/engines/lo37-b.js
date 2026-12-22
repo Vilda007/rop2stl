@@ -12,6 +12,7 @@ import {
   computeDoorHingeMetrics, addRobustDoorHingeMount, buildGenericArticulatedDoors,
   addPeriscopesGeneric, addGunTableAndMG, addSoldier1938, addGenericBottomStamp,
   filterValidCoolingGrooves, makeCoolingGrooveHoleCW, addCoolingGrooveCavity,
+  makeCoolingGrooveAlongCCWEdge, svgCoolingGrooves, computeLiningEdgeSpan,
   fmtM, fmtDual, ptsToPath, svgDefs, dimLineH, dimLineV,
 } from '../mesh/lo-shared.js?v=LATEST';
 import { isSeparateEmbrasuresScaleAllowed, EmbrasurePlateCollector } from '../mesh/separate-embrasures.js?v=LATEST';
@@ -480,29 +481,18 @@ export function computeLO37BSpec(userOpts = {}) {
     embrasures: [embrFlank, embrDirect],
     entrEmbr, ventIntake, grenadeChute, exhaustVents,
     coolingGrooves: (() => {
-      // 1) Direct-fire room groove along outer direct-fire side wall (xIntR)
-      const directGroove = { cx: xIntR - dirSign * 0.21, cy: yFrontIn - 0.72, angle: -Math.PI / 2, length: 0.85, width: 0.15 };
-      // 2) Flanking room groove along the front inner wall segment adjacent to the flanking embrasure wall
       const nR = roomPolyB2.length;
+      // 1) Direct-fire room groove along its rear beveled wall (plan.directBevelInIdx, len 1.78 m)
+      const di = plan.directBevelInIdx;
+      const directGroove = makeCoolingGrooveAlongCCWEdge(roomPolyB2[di], roomPolyB2[(di + 1) % nR], 0.21, 0.50);
+      // 2) Flanking room groove along the rear angled wall adjacent to the rear vertex of flankInIdx
       const fi = plan.flankInIdx;
       const fj = (fi + 1) % nR;
-      const frontCornerIdx = roomPolyB2[fi][1] >= roomPolyB2[fj][1] ? fi : fj;
-      const adjIdx = frontCornerIdx === fi ? (fi - 1 + nR) % nR : (fj + 1) % nR;
-      // Edge in CCW order along front wall near flanking corner:
-      const p0 = frontCornerIdx === fi ? roomPolyB2[adjIdx] : roomPolyB2[frontCornerIdx];
-      const p1 = frontCornerIdx === fi ? roomPolyB2[frontCornerIdx] : roomPolyB2[adjIdx];
-      const dx = p1[0] - p0[0], dy = p1[1] - p0[1], len = Math.hypot(dx, dy) || 1;
-      const nx = -dy / len, ny = dx / len; // inward normal for CCW edge p0->p1
-      const cPt = roomPolyB2[frontCornerIdx];
-      const dirToOther = frontCornerIdx === fi ? [-dx / len, -dy / len] : [dx / len, dy / len];
-      const distAlong = Math.min(0.72, Math.max(0.50, len * 0.50));
-      const flankGroove = {
-        cx: cPt[0] + dirToOther[0] * distAlong + nx * 0.21,
-        cy: cPt[1] + dirToOther[1] * distAlong + ny * 0.21,
-        angle: Math.atan2(dirToOther[1], dirToOther[0]),
-        length: 0.85,
-        width: 0.15,
-      };
+      const rearCornerIdx = roomPolyB2[fi][1] <= roomPolyB2[fj][1] ? fi : fj;
+      const adjIdx = rearCornerIdx === fi ? (fi - 1 + nR) % nR : (fj + 1) % nR;
+      const p0 = rearCornerIdx === fi ? roomPolyB2[adjIdx] : roomPolyB2[rearCornerIdx];
+      const p1 = rearCornerIdx === fi ? roomPolyB2[rearCornerIdx] : roomPolyB2[adjIdx];
+      const flankGroove = makeCoolingGrooveAlongCCWEdge(p0, p1, 0.21, 0.50);
       return [flankGroove, directGroove];
     })(),
     periscopes, pins, crew, warnings,
@@ -733,7 +723,7 @@ function addTypeBWallTimberLining(woodLiningMb, spec) {
   const gap = 0.010;
   const margin = 0.006; // od rohu do rohu (bez mezer v rozích, 0 sdílených vrcholů -> 2-manifold)
 
-  const lineWallSegment = (p0, p1, cutouts = []) => {
+  const lineWallSegment = (p0, p1, cutouts = [], initSpan = null) => {
     const dx = p1[0] - p0[0], dy = p1[1] - p0[1];
     const len = Math.hypot(dx, dy);
     if (len < 0.12) return;
@@ -741,11 +731,12 @@ function addTypeBWallTimberLining(woodLiningMb, spec) {
     const ang = Math.atan2(dy, dx);
     const zStart = hFloor + 0.008;
     const zEnd = hKorpus - 0.008;
+    const baseSpan = initSpan || [margin / len, 1 - margin / len];
 
     for (let z = zStart; z + 0.06 <= zEnd; z += plankH + gap) {
       const z0 = z, z1 = Math.min(z + plankH, zEnd);
       const zMid = (z0 + z1) / 2;
-      let spans = [[margin / len, 1 - margin / len]];
+      let spans = [[baseSpan[0], baseSpan[1]]];
       for (const co of cutouts) {
         if (zMid >= co.z0 && zMid <= co.z1) {
           const nextSpans = [];
@@ -810,13 +801,6 @@ function addTypeBWallTimberLining(woodLiningMb, spec) {
       const duD = (doorInnerW / 2 + 0.06) / len;
       cuts.push({ u0: uD - duD, u1: uD + duD, z0: doorInnerSillZ - 0.05, z1: doorInnerSillZ + doorInnerH + 0.06 });
     }
-    // R239 fold-back clearance along rear wall right of xR239
-    if (Math.abs(a[1] - yRearIn) < 0.02 && Math.abs(b[1] - yRearIn) < 0.02) {
-      const u0 = (xR239 - a[0]) / (b[0] - a[0]);
-      const u1 = (xR239 + doorInnerW + 0.12 - a[0]) / (b[0] - a[0]);
-      const uLo = Math.max(0, Math.min(u0, u1)), uHi = Math.min(1, Math.max(u0, u1));
-      if (uHi > uLo + 0.02) cuts.push({ u0: uLo, u1: uHi, z0: doorInnerSillZ - 0.06, z1: doorInnerSillZ + doorInnerH + 0.08 });
-    }
     // Grenade chute C
     if (spec.opts.details.grenadeChute) {
       const hitC = projectPointOnSeg(a, b, grenadeChute.inXY, 0.06);
@@ -833,7 +817,7 @@ function addTypeBWallTimberLining(woodLiningMb, spec) {
         cuts.push({ u0: hitV.u - duV, u1: hitV.u + duV, z0: ev.z - ev.r - 0.08, z1: ev.z + ev.r + 0.08 });
       }
     }
-    lineWallSegment(a, b, cuts);
+    lineWallSegment(a, b, cuts, computeLiningEdgeSpan(room, i, plankT, margin));
   }
 }
 
@@ -1244,6 +1228,9 @@ export function renderLO37BPlanSVG(spec) {
     el.push(`<path d="M ${tx.toFixed(1)},${ty.toFixed(1)} L ${x1.toFixed(1)},${y1.toFixed(1)} A ${coneLen.toFixed(1)},${coneLen.toFixed(1)} 0 0,0 ${x2.toFixed(1)},${y2.toFixed(1)} Z" fill="rgba(107,154,196,0.10)" stroke="#6b9ac4" stroke-width="0.95" stroke-dasharray="4,3"/>`);
   }
 
+  if (spec.opts.details.coolingGrooves && spec.coolingGrooves) {
+    el.push(svgCoolingGrooves(spec.coolingGrooves, map));
+  }
   for (const p of spec.periscopes) {
     const [px, py] = map(p.x, p.y);
     el.push(`<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="4.5" fill="none" stroke="#d9a441" stroke-width="1.2" stroke-dasharray="2,2"/>`);

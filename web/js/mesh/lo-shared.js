@@ -709,6 +709,76 @@ export function addCoolingGrooveCavity(mb, g, zFloor) {
 }
 
 /**
+ * Place an R 410 cooling groove (85 × 15 cm) parallel to a CCW interior room wall edge p0 -> p1,
+ * offset inward into the room by `offsetIn` (default 0.21 m = 3.5 cm lining + 10 cm gap + 7.5 cm half-width).
+ */
+export function makeCoolingGrooveAlongCCWEdge(p0, p1, offsetIn = 0.21, tCenter = 0.50) {
+  const dx = p1[0] - p0[0], dy = p1[1] - p0[1], len = Math.hypot(dx, dy) || 1;
+  const nx = -dy / len, ny = dx / len; // inward normal for CCW edge p0 -> p1
+  const mx = p0[0] + dx * tCenter, my = p0[1] + dy * tCenter;
+  return {
+    cx: mx + nx * offsetIn,
+    cy: my + ny * offsetIn,
+    angle: Math.atan2(dy, dx),
+    length: 0.85,
+    width: 0.15,
+  };
+}
+
+/**
+ * Compute start/end parametric span [uStart, uEnd] for wall timber lining along CCW room polygon edge `idx`.
+ *  - Inner (concave) corners (cross > 0): inset by `margin` so planks meet cleanly inside the corner.
+ *  - Outer (reflex / protruding) corners (cross < 0): the SHORTER adjacent wall extends outward by `plankT * 1.04`
+ *    to lap cleanly over the perpendicular plank on the LONGER wall (which runs flush to the corner, u=0 / u=1).
+ */
+export function computeLiningEdgeSpan(roomCCW, idx, plankT, margin = 0.006) {
+  const n = roomCCW.length;
+  const prev = roomCCW[(idx - 1 + n) % n];
+  const a = roomCCW[idx];
+  const b = roomCCW[(idx + 1) % n];
+  const next = roomCCW[(idx + 2) % n];
+  const dx = b[0] - a[0], dy = b[1] - a[1];
+  const len = Math.hypot(dx, dy);
+  if (len < 1e-6) return [0, 1];
+  const lenPrev = Math.hypot(a[0] - prev[0], a[1] - prev[1]);
+  const lenNext = Math.hypot(next[0] - b[0], next[1] - b[1]);
+  const extOut = plankT * 1.04; // outer face of perpendicular plank sits at plankT * (0.54 + 0.50)
+
+  const crossStart = (a[0] - prev[0]) * dy - (a[1] - prev[1]) * dx;
+  let uStart = margin / len;
+  if (crossStart < -1e-4) {
+    const isShorter = (len < lenPrev - 1e-4) || (Math.abs(len - lenPrev) <= 1e-4 && idx < ((idx - 1 + n) % n));
+    uStart = isShorter ? (-extOut / len) : 0;
+  }
+
+  const crossEnd = dx * (next[1] - b[1]) - dy * (next[0] - b[0]);
+  let uEnd = 1 - margin / len;
+  if (crossEnd < -1e-4) {
+    const isShorter = (len < lenNext - 1e-4) || (Math.abs(len - lenNext) <= 1e-4 && idx < ((idx + 1) % n));
+    uEnd = isShorter ? (1 + extOut / len) : 1;
+  }
+  return [uStart, uEnd];
+}
+
+/**
+ * Render R 410 cooling grooves onto a 2D CAD plan SVG (outline + deep sump divider line).
+ */
+export function svgCoolingGrooves(grooves, mapPt) {
+  if (!Array.isArray(grooves) || !grooves.length) return '';
+  const parts = [];
+  for (const g of grooves) {
+    const { A, B } = coolingGrooveStations(g, 0.50);
+    const rect = [A[0], A[3], B[3], B[0]];
+    parts.push(`<path d="${ptsToPath(rect, mapPt)}" fill="rgba(217,83,79,0.22)" stroke="#e07a5f" stroke-width="1.2"/>`);
+    // 20 cm sump divider line
+    const [sx0, sy0] = mapPt(A[1][0], A[1][1]);
+    const [sx1, sy1] = mapPt(B[1][0], B[1][1]);
+    parts.push(`<line x1="${sx0.toFixed(1)}" y1="${sy0.toFixed(1)}" x2="${sx1.toFixed(1)}" y2="${sy1.toFixed(1)}" stroke="#e07a5f" stroke-width="0.9" stroke-dasharray="2,1.5"/>`);
+  }
+  return parts.join('\n');
+}
+
+/**
  * Add 1938 ČS soldier figure (175 cm bare head, 179 cm vz. 32 helmet) from cached library.
  */
 export function addSoldier1938(crewMb, x, y, facingAngle, hFloor, pose = 'gunner') {

@@ -640,7 +640,7 @@ export function computeA180Spec(userOpts = {}) {
       { x: +0.16, y: yFrontIn - 0.30,  facing: -Math.PI / 2 - 0.42, pose: 'ventilator', role: 'sluha ventilátoru R244' },
       { x: -1.55, y: yEmbrAxis - 0.44, facing: Math.PI,             pose: 'loader',     role: 'nabíječ levé střílny' },
       { x: +1.35, y: yEmbrAxis - 0.61, facing: 0,                   pose: 'loader',     role: 'nabíječ pravé střílny' },
-      { x: +0.87, y: yFrontIn - 0.34,  facing: 0,                   pose: 'commander',  role: 'svědek pravého periskopu R246' },
+      { x: +0.74, y: yFrontIn - 0.34,  facing: Math.PI / 2,         pose: 'commander',  role: 'svědek pravého periskopu R246' },
     ],
   };
 
@@ -706,10 +706,23 @@ export function computeA180Spec(userOpts = {}) {
     entrEmbr,
     ventIntake,
     grenadeChute,
-    coolingGrooves: [
-      { cx: -halfWInt + 0.72, cy: yFrontIn - 0.21, angle: 0,       length: 0.85, width: 0.15 },
-      { cx: +halfWInt - 0.72, cy: yFrontIn - 0.21, angle: Math.PI, length: 0.85, width: 0.15 },
-    ],
+    coolingGrooves: (() => {
+      const mkBevel = (p0, p1) => {
+        const dx = p1[0] - p0[0], dy = p1[1] - p0[1], len = Math.hypot(dx, dy) || 1;
+        const nx = -dy / len, ny = dx / len; // inward normal for CCW edge p0 -> p1
+        return {
+          cx: (p0[0] + p1[0]) * 0.5 + nx * 0.21,
+          cy: (p0[1] + p1[1]) * 0.5 + ny * 0.21,
+          angle: Math.atan2(dy, dx),
+          length: 0.85,
+          width: 0.15,
+        };
+      };
+      return [
+        mkBevel(leftBevelInStart, leftBevelInEnd),
+        mkBevel(rightBevelInEnd, rightBevelInStart),
+      ];
+    })(),
     exhaustVents,
     periscopes,
     curb,
@@ -1410,8 +1423,8 @@ function buildAngledLO37ASpec({
   const rightGunner = [embrInR[0] - 0.88 * uR[0], embrInR[1] - 0.88 * uR[1]];
   const leftLoader  = [embrInL[0] - 0.82 * uL[0] + 0.36 * wL[0], embrInL[1] - 0.82 * uL[1] + 0.36 * wL[1]];
   const rightLoader = [embrInR[0] - 0.82 * uR[0] + 0.36 * wR[0], embrInR[1] - 0.82 * uR[1] + 0.36 * wR[1]];
-  const cmdR_x = frontMode === 'wings_back' ? +1.18 : +0.86;
-  const cmdR_y = frontMode === 'wings_back' ? (yFrontIn - 0.56) : (yFrontIn - 0.42);
+  const cmdR_x = frontMode === 'wings_back' ? +1.18 : +0.74;
+  const cmdR_y = frontMode === 'wings_back' ? (yFrontIn - 0.56) : (yFrontIn - 0.34);
   const crew = {
     count: 7,
     source: `osádka LO vz. 37 typ A-${angleDeg} = 7 mužů (střelci a nabíječi zarovnáni na osy střílen ${angleDeg}°)`,
@@ -1422,7 +1435,7 @@ function buildAngledLO37ASpec({
       { x: +0.16,          y: yFrontIn - 0.30, facing: -Math.PI / 2 - 0.42,     pose: 'ventilator', role: 'sluha ventilátoru R244' },
       { x: leftLoader[0],  y: leftLoader[1],  facing: Math.atan2(uL[1], uL[0]), pose: 'loader',     role: 'nabíječ levé střílny' },
       { x: rightLoader[0], y: rightLoader[1], facing: Math.atan2(uR[1], uR[0]), pose: 'loader',     role: 'nabíječ pravé střílny' },
-      { x: cmdR_x,         y: cmdR_y,          facing: 0,                       pose: 'commander',  role: 'svědek pravého periskopu R246' },
+      { x: cmdR_x,         y: cmdR_y,          facing: Math.PI / 2,             pose: 'commander',  role: 'svědek pravého periskopu R246' },
     ],
   };
 
@@ -1508,18 +1521,20 @@ function buildAngledLO37ASpec({
     ventIntake,
     grenadeChute,
     coolingGrooves: (() => {
-      if (frontMode === 'wings_back') {
-        const mkWing = (p0, p1) => {
-          const dx = p1[0] - p0[0], dy = p1[1] - p0[1], len = Math.hypot(dx, dy) || 1;
-          const nx = -dy / len, ny = dx / len; // inward normal for CCW edge p0->p1
-          const mx = (p0[0] + p1[0]) * 0.5, my = (p0[1] + p1[1]) * 0.5;
-          return { cx: mx + nx * 0.21, cy: my + ny * 0.21, angle: Math.atan2(dy, dx), length: 0.85, width: 0.15 };
+      const mkBevel = (p0, p1) => {
+        const dx = p1[0] - p0[0], dy = p1[1] - p0[1], len = Math.hypot(dx, dy) || 1;
+        const nx = -dy / len, ny = dx / len; // inward normal for CCW edge p0 -> p1
+        return {
+          cx: (p0[0] + p1[0]) * 0.5 + nx * 0.21,
+          cy: (p0[1] + p1[1]) * 0.5 + ny * 0.21,
+          angle: Math.atan2(dy, dx),
+          length: 0.85,
+          width: 0.15,
         };
-        return [mkWing(pKneeInL, pFrontInL), mkWing(pFrontInR, pKneeInR)];
-      }
+      };
       return [
-        { cx: pFrontInL[0] + 0.78, cy: yFrontIn - 0.21, angle: 0,       length: 0.85, width: 0.15 },
-        { cx: pFrontInR[0] - 0.78, cy: yFrontIn - 0.21, angle: Math.PI, length: 0.85, width: 0.15 },
+        mkBevel(leftBevelInStart, leftBevelInEnd),
+        mkBevel(rightBevelInEnd, rightBevelInStart),
       ];
     })(),
     exhaustVents,
