@@ -113,6 +113,8 @@ const q = mesh.verifyManifold();
   - **Upper hinge** = through-bored wall-anchored sleeve right up to `hKorpus - 0.008` with a 3-step `45°` support-free underside corbel.
   - **Pins** = sturdy `Ø 1.40–1.60 mm` (`pivotR >= 0.70 mm`), asymmetric (`botPinLen = 1.35 mm < headroom = 1.85 mm`, `topPinLen >= 3.2 mm`), printed horizontally on the flat `parts.doorsGrille` print plate for maximum shear strength.
   - **Pivot clearance**: Always offset pivot bores by `wallClr = Math.max(0.055, rIn + 0.015)` into the open vestibule/room so bores never clip into concrete walls while the outer sleeve body fuses solidly into the jamb.
+- **Mandatory R239 Door Hinge Rule**: ŘOP inner armored doors (`R239`) **ALWAYS have hinges on the right side** (rear jamb, when looking from the vestibule into the combat room) and **ALWAYS open inward toward the rear wall** (a small door pocket/recess may optionally exist in the rear wall). Some archival drawings depict the door hinged on the left — that is a drawing error and must NOT be copied.
+- **R238 Entrance Grille**: Sits recessed a few centimeters behind the outer face of the rear wall (`yRearOut + Math.max(0.06, wallClr)`), centered in the doorway with uniform `0.35 mm` print clearance on all 4 sides.
 
 ---
 

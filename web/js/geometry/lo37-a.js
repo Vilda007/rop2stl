@@ -717,31 +717,37 @@ export function computeA180Spec(userOpts = {}) {
       const socketClearR = Math.max(0.010, 0.25 / s);
       const rIn = pivotR + socketClearR;
       const wallClr = Math.max(0.055, rIn + 0.015);
+      const clrM = 0.35 / mmPerM; // 0.35 mm uniform print clearance on all 4 sides
+      const yDoorMid = (yRearIn + yVestFront) / 2;
+      const yDoor0 = yDoorMid - doorInnerW / 2;
       return {
         pivotR,
         socketClearR,
         pivotLen: Math.max(0.065, 1.45 / s),
         barR: Math.max(0.018, 0.42 / s),
-        // R238 outer lattice grille pivot inside LEFT wall recess of vestibule (bore strictly clear of yRearIn!)
+        // R238 outer lattice grille pivot recessed a few cm behind outer rear wall face yRearOut (per ŘOP 36 / A-160 blueprint)
         r238Pivot: {
-          x: -doorOuterW / 2 - 0.02,
-          y: yRearIn + wallClr,
-          zBot: doorOuterSillZ + 0.015,
-          zTop: doorOuterSillZ + doorOuterH - 0.015,
-          anchorDir: [0, -1],
+          x: -doorOuterW / 2 + wallClr,
+          y: yRearOut + Math.max(0.06, wallClr),
+          zBot: doorOuterSillZ + clrM,
+          zTop: doorOuterSillZ + doorOuterH - clrM,
+          anchorDir: [-1, 0],
           anchorReach: wallClr + 0.08,
+          leafStart: -(wallClr - clrM),
+          leafW: doorOuterW - 2 * clrM,
           closedAngle: 0,
           swingSign: +1,
         },
-        // R239 inner armored door: on RIGHT (+X) vestibule wall (LEFT -X only for lomený pravý lp where right room is -1,00 m),
-        // hinges on REAR jamb (u týlové stěny, yRearIn + wallClr), opening INWARD toward the rear wall!
+        // R239 inner armored door: ALWAYS hinged on the RIGHT side (rear jamb u týlové stěny), opening INWARD toward the rear wall!
         r239Pivot: {
           x: isLP180 ? (-r239RoomX - wallClr) : (+r239RoomX + wallClr),
-          y: yRearIn + wallClr,
-          zBot: doorInnerSillZ + 0.015,
-          zTop: doorInnerSillZ + doorInnerH - 0.015,
+          y: yDoor0 + wallClr,
+          zBot: doorInnerSillZ + clrM,
+          zTop: doorInnerSillZ + doorInnerH - clrM,
           anchorDir: [0, -1],
           anchorReach: wallClr + 0.08,
+          leafStart: -(wallClr - clrM),
+          leafW: doorInnerW - 2 * clrM,
           closedAngle: +Math.PI / 2,
           swingSign: isLP180 ? +1 : -1,
           handleSide: isLP180 ? -1 : +1,
@@ -1508,30 +1514,36 @@ function buildAngledLO37ASpec({
       const socketClearR = Math.max(0.010, 0.25 / s);
       const rIn = pivotR + socketClearR;
       const wallClr = Math.max(0.055, rIn + 0.015);
+      const clrM = 0.35 / mmPerM; // 0.35 mm uniform print clearance on all 4 sides
+      const yDoorMid = (yRearIn + yVestFront) / 2;
+      const yDoor0 = yDoorMid - doorInnerW / 2;
       return {
         pivotR,
         socketClearR,
         pivotLen: Math.max(0.065, 1.45 / s),
         barR: Math.max(0.018, 0.42 / s),
         r238Pivot: {
-          x: -doorOuterW / 2 - 0.02,
-          y: yRearIn + wallClr,
-          zBot: doorOuterSillZ + 0.015,
-          zTop: doorOuterSillZ + doorOuterH - 0.015,
-          anchorDir: [0, -1],
+          x: -doorOuterW / 2 + wallClr,
+          y: yRearOut + Math.max(0.06, wallClr),
+          zBot: doorOuterSillZ + clrM,
+          zTop: doorOuterSillZ + doorOuterH - clrM,
+          anchorDir: [-1, 0],
           anchorReach: wallClr + 0.08,
+          leafStart: -(wallClr - clrM),
+          leafW: doorOuterW - 2 * clrM,
           closedAngle: 0,
           swingSign: +1,
         },
-        // R239 inner armored door: on RIGHT (+X) vestibule wall (LEFT -X only for lomený pravý lp where right room is -1,00 m),
-        // hinges on REAR jamb (u týlové stěny, yRearIn + wallClr), opening INWARD toward the rear wall!
+        // R239 inner armored door: ALWAYS hinged on the RIGHT side (rear jamb u týlové stěny), opening INWARD toward the rear wall!
         r239Pivot: {
           x: isLP ? (-r239RoomX - wallClr) : (+r239RoomX + wallClr),
-          y: yRearIn + wallClr,
-          zBot: doorInnerSillZ + 0.015,
-          zTop: doorInnerSillZ + doorInnerH - 0.015,
+          y: yDoor0 + wallClr,
+          zBot: doorInnerSillZ + clrM,
+          zTop: doorInnerSillZ + doorInnerH - clrM,
           anchorDir: [0, -1],
           anchorReach: wallClr + 0.08,
+          leafStart: -(wallClr - clrM),
+          leafW: doorInnerW - 2 * clrM,
           closedAngle: +Math.PI / 2,
           swingSign: isLP ? +1 : -1,
           handleSide: isLP ? -1 : +1,

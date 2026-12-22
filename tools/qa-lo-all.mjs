@@ -200,7 +200,7 @@ for (const [label, spec] of barrelSpecs) {
     for (const [ia, ib, ic] of km.faces) {
       const va = km.verts[ia], vb = km.verts[ib], vc = km.verts[ic];
       const cx = (va[0] + vb[0] + vc[0]) / 3, cy = (va[1] + vb[1] + vc[1]) / 3, cz = (va[2] + vb[2] + vc[2]) / 3;
-      if (Math.abs(cx) < 0.30 && cy < -2.96 && cy > -3.44 && cz > 0.8 && cz < 2.8) {
+      if (Math.abs(cx) < 0.15 && cy < -2.96 && cy > -3.44 && cz > 0.8 && cz < 2.8) {
         const ux = vb[0] - va[0], uy = vb[1] - va[1], uz = vb[2] - va[2];
         const vx = vc[0] - va[0], vy = vc[1] - va[1], vz = vc[2] - va[2];
         const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
