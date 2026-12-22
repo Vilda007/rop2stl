@@ -104,6 +104,13 @@ export function computeLO37BSpec(userOpts = {}) {
   const yRearOut = yRearIn - tRear;
   const yVestFront = yRearIn + 0.70;
   const yBaffleFront = yVestFront + 0.45;
+  // [B] chamfer (zkosený roh sloupku, značka '40' na výkresu): 40×40 cm, 45°
+  const kPierChamfer = 0.40;
+  // Issue #30 [B] — korekce Vildy (22.12 13:30): chamfer (značka '40' u pilíře na výkresu) je NA SLOUPKU
+  // NA OPAČNÉ STRANĚ OD VCHODU (pilíř mezi bojovnou a čelní střílnou), ne na dveřním sloupku u vchodu,
+  // jak implementoval c793089 na xPierR/yVestFront. Vchod se v obou variantách nakláání k přímé střelbě
+  // (nezrcadluje se), proto je protější sloupek vždy na ušní straně — stejným nemirrovaným výrazem v obou
+  // větvích (mx() zajistí zrcadlení). Chamfer 40×40 cm, 45°.
 
   // Issue #30 [A]: skokové zesílení čelní stěny od odskoku čelní střílny k uchu je dle výkresu B₂-90
   // (docs/plany/rop36-37-vykresy/54df25d9-*.jpg, měřeno pixel-analýzou na skenu 96a9010c-*.jpg)
@@ -193,24 +200,24 @@ export function computeLO37BSpec(userOpts = {}) {
     dirSign > 0
       ? [
           [xPierL, yRearIn],
-          [xPierL, yWingFront],
-          [xPierL + wingCheekW, yWingFront],
-          [xPierL + wingCheekW, yBaffleFront],
+          [xPierL, yWingFront + kPierChamfer], // [B] CHAMFER 40 cm na sloupku NA OPAČNÉ straně od vchodu (korekce Vildy 22.12 13:30 dle plánů)!
+          [xPierL + kPierChamfer, yWingFront],
+          [xPierL + kPierChamfer, yBaffleFront],
           [xPierR, yBaffleFront],
-          [xPierR, yVestFront + 0.44], // [B] zkosený roh pilíře (měř. 40 cm na výkresu)
-          [xPierR - 0.40, yVestFront + 0.04],
+          [xPierR, yVestFront + 0.04], // dveřní sloupek u vchodu: hranatá čelná hrana (bez chamferu!)
           [xR239, yVestFront + 0.04],
           [xR239, yRearIn],
           ...roomRearSpan,
         ]
       : [
           [xPierL, yRearIn],
-          [xPierL, yBaffleFront],
+          [xPierL, yWingFront + kPierChamfer], // [B] chamfer na protěžném sloupku (ušní strana) — mx() zrcadlí dle varianty
+          [xPierL + kPierChamfer, yWingFront],
+          [xPierL + kPierChamfer, yBaffleFront],
           [xPierR - wingCheekW, yBaffleFront],
           [xPierR - wingCheekW, yWingFront],
           [xPierR, yWingFront],
-          [xPierR, yVestFront + 0.44], // [B] zkosený roh pilíře (měř. 40 cm, zrcadleno)
-          [xPierR - 0.40, yVestFront + 0.04],
+          [xPierR, yVestFront + 0.04], // dveřní sloupek u vchodu: hranatá čelná hrana (bez chamferu!)
           [xR239, yVestFront + 0.04],
           [xR239, yRearIn],
           ...roomRearSpan,
@@ -256,7 +263,7 @@ export function computeLO37BSpec(userOpts = {}) {
     steps: steps5,
   };
 
-  const doorOuterW = 0.65, doorOuterH = 1.56, doorOuterSillZ = hFloor + 0.18;
+  const doorOuterW = 0.70, doorOuterH = 1.58, doorOuterSillZ = hFloor + 0.18; // [R238] dle výkresů PO 11/962479258/968557326: větší mříž lépe vyplňuje profil chodbičky (Jamb zbytky 3 cm tisknutelné); clearance pro otevírání ≥ 2–3 mm v modelu
   const doorInnerW = 0.60, doorInnerH = 1.50, doorInnerSillZ = hFloor + 0.14;
 
   // Periscopes R246 per Příloha č. 20 (91cd044c): 25-30 cm from front inner wall, 35 cm from side
@@ -346,7 +353,9 @@ export function computeLO37BSpec(userOpts = {}) {
         // entrance (issue #26 / hlášení #10: mříž má být hned na kraji vstupu, ne až hluboko uvnitř vestibulu)!
         r238Pivot: {
           x: xEntrCenter - doorOuterW / 2 - 0.015,
-          y: yRearOut + wallClr,
+          // [R238] zasun hlub do vstupní chodbičky (korekce Vildy 22.12 13:59): panty+pouzdra na čepy nesmí
+          // narušovat linii týlové stěny — recess ≥ 10 cm za líc týlové zdi (celé pouzdra/panty v rovině/zá ní)
+          y: yRearOut + Math.max(wallClr, 0.10),
           zBot: doorOuterSillZ + 0.015,
           zTop: doorOuterSillZ + doorOuterH - 0.015,
           anchorDir: [0, +1],
