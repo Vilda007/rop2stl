@@ -586,12 +586,16 @@ export function computeLO37AtypSpec(userOpts = {}) {
     const dTotal = +(-yRearExtOut).toFixed(2);
     const dInt = +(yFrontIn - yRearIn).toFixed(2);
     const crew = {
-      count: 4,
+      count: 8,
       positions: [
-        { role: 'střelec horní vlevo',  pose: 'gunner',    x: -1.62, y: -1.38, z: zUpperFloor, facing: Math.PI - 0.35 },
-        { role: 'střelec horní vpravo', pose: 'gunner',    x: +1.62, y: -1.38, z: zUpperFloor, facing: 0.35 },
-        { role: 'střelec dolní vlevo',  pose: 'gunner',    x: -1.62, y: -1.38, z: zLowerFloor, facing: Math.PI - 0.35 },
-        { role: 'střelec dolní vpravo', pose: 'commander', x: +1.62, y: -1.38, z: zLowerFloor, facing: 0.35 },
+        { role: 'střelec horní vlevo',     pose: 'gunner',     x: -1.62, y: -1.38, z: zUpperFloor, facing: Math.PI - 0.35 },
+        { role: 'střelec horní vpravo',    pose: 'gunner',     x: +1.62, y: -1.38, z: zUpperFloor, facing: 0.35 },
+        { role: 'velitel — horní patro',   pose: 'commander',  x: -0.75, y: -1.15, z: zUpperFloor, facing: Math.PI / 2 },
+        { role: 'sluha ventilátoru R244',  pose: 'ventilator', x: +0.75, y: -1.15, z: zUpperFloor, facing: -Math.PI / 2 },
+        { role: 'střelec dolní vlevo',     pose: 'gunner',     x: -1.62, y: -1.38, z: zLowerFloor, facing: Math.PI - 0.35 },
+        { role: 'střelec dolní vpravo',    pose: 'gunner',     x: +1.62, y: -1.38, z: zLowerFloor, facing: 0.35 },
+        { role: 'nabíječ dolní vlevo',     pose: 'loader',     x: -0.95, y: -1.45, z: zLowerFloor, facing: Math.PI - 0.2 },
+        { role: 'nabíječ dolní vpravo',    pose: 'loader',     x: +0.95, y: -1.45, z: zLowerFloor, facing: 0.2 },
       ],
     };
 
@@ -1264,10 +1268,11 @@ export function computeLO37AtypSpec(userOpts = {}) {
     ],
   };
   const crew = {
-    count: 2,
+    count: 3,
     positions: [
       { role: 'velitel pozorovatelny', pose: 'commander', x: -0.22, y: -1.42, facing: Math.PI / 2 },
-      { role: 'spojař / radista', pose: 'loader', x: +0.52, y: -1.85, facing: Math.PI / 2 + 0.6 },
+      { role: 'pozorovatel (průzory)', pose: 'gunner',    x: +0.42, y: -1.36, facing: Math.PI / 2 - 0.25 },
+      { role: 'spojař / radista',      pose: 'loader',    x: +0.52, y: -1.85, facing: Math.PI / 2 + 0.6 },
     ],
   };
 

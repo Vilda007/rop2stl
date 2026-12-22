@@ -901,17 +901,40 @@ export function computeTOSrubSpec(rawOpts = {}) {
     ],
   };
 
-  // Crew figures placed strictly inside rooms (zero wall collisions!)
+  // Full historical crew figures placed strictly inside upper & lower rooms (zero wall collisions!)
+  // Oboustranný srub = 24 mužů (14 horní + 10 dolní patro), Jednostranný = 16 mužů (8 horní + 8 dolní patro)
   const crewPositions = [];
   if (hasLeft) {
-    crewPositions.push({ role: 'střelec L1 (vlevo)', pose: 'gunner', x: xInLeft + 1.55, y: yL1, facing: Math.PI });
-    crewPositions.push({ role: 'střelec TK (vlevo)', pose: 'gunner', x: xInLeft + 1.35, y: yTK, facing: Math.PI });
+    crewPositions.push({ role: 'střelec L1 (vlevo)',        floor: 'upper', pose: 'gunner',     x: xInLeft + 1.55, y: yL1,          facing: Math.PI });
+    crewPositions.push({ role: 'nabíječ L1 (vlevo)',        floor: 'upper', pose: 'loader',     x: xInLeft + 2.35, y: yL1 - 0.15,   facing: Math.PI });
+    crewPositions.push({ role: 'střelec TK (vlevo)',        floor: 'upper', pose: 'gunner',     x: xInLeft + 1.35, y: yTK,          facing: Math.PI });
+    crewPositions.push({ role: 'nabíječ TK (vlevo)',        floor: 'upper', pose: 'loader',     x: xInLeft + 2.15, y: yTK + 0.10,   facing: Math.PI });
+    crewPositions.push({ role: 'pozorovatel levého zvonu',  floor: 'upper', pose: 'commander',  x: xInLeft + 2.85, y: yCaseN - 0.65, facing: Math.PI / 2 });
   }
   if (hasRight) {
-    crewPositions.push({ role: 'střelec L1 (vpravo)', pose: 'gunner', x: xInRight - 1.55, y: yL1, facing: 0 });
-    crewPositions.push({ role: 'střelec TK (vpravo)', pose: 'gunner', x: xInRight - 1.35, y: yTK, facing: 0 });
+    crewPositions.push({ role: 'střelec L1 (vpravo)',       floor: 'upper', pose: 'gunner',     x: xInRight - 1.55, y: yL1,          facing: 0 });
+    crewPositions.push({ role: 'nabíječ L1 (vpravo)',       floor: 'upper', pose: 'loader',     x: xInRight - 2.35, y: yL1 - 0.15,   facing: 0 });
+    crewPositions.push({ role: 'střelec TK (vpravo)',       floor: 'upper', pose: 'gunner',     x: xInRight - 1.35, y: yTK,          facing: 0 });
+    crewPositions.push({ role: 'nabíječ TK (vpravo)',       floor: 'upper', pose: 'loader',     x: xInRight - 2.15, y: yTK + 0.10,   facing: 0 });
+    crewPositions.push({ role: 'pozorovatel pravého zvonu', floor: 'upper', pose: 'commander',  x: xInRight - 2.85, y: yCaseN - 0.65, facing: Math.PI / 2 });
   }
-  crewPositions.push({ role: 'velitel srubu (SV)', pose: 'commander', x: svMidX, y: yCorrN + 0.65, facing: Math.PI / 2 });
+  crewPositions.push({ role: 'velitel srubu (SV)',          floor: 'upper', pose: 'commander',  x: svMidX,        y: yCorrN + 0.65, facing: Math.PI / 2 });
+  crewPositions.push({ role: 'telefonista / spojař (SV)',   floor: 'upper', pose: 'loader',     x: svMidX - 0.65, y: yCorrN + 0.55, facing: Math.PI / 2 });
+  crewPositions.push({ role: 'strážný vchodu (SAS)',        floor: 'upper', pose: 'gunner',     x: doorX,         y: yCorrS - 0.35, facing: -Math.PI / 2 });
+  if (hasLeft && hasRight) {
+    crewPositions.push({ role: 'podavač munice (chodba)',   floor: 'upper', pose: 'loader',     x: svMidX + 0.65, y: yCorrS + 0.42, facing: Math.PI / 2 });
+  }
+  // Dolní patro (strojovna A, filtrovna F, ubikace Um, záloha): 10 mužů (oboustranný) / 8 mužů (jednostranný)
+  const nLowCrew = (hasLeft && hasRight) ? 10 : 8;
+  const lowSpanX0 = xInLeft + 1.80, lowSpanX1 = xInRight - 1.80;
+  for (let i = 0; i < nLowCrew; i++) {
+    const t = nLowCrew > 1 ? i / (nLowCrew - 1) : 0.5;
+    const lx = lowSpanX0 + (lowSpanX1 - lowSpanX0) * t;
+    const ly = (i % 2 === 0) ? (yCorrS + 0.42) : (yCorrN - 0.42);
+    const pose = i === 0 ? 'ventilator' : (i === 1 ? 'commander' : (i % 2 === 0 ? 'loader' : 'gunner'));
+    const role = i === 0 ? 'obsluha filtrovny F' : (i === 1 ? 'strojník (strojovna A)' : `příslušník osádky (ubikace Um #${i - 1})`);
+    crewPositions.push({ role, floor: 'lower', pose, x: lx, y: ly, facing: (i % 2 === 0) ? Math.PI / 2 : -Math.PI / 2 });
+  }
 
   const wEars = xRightEar - xLeftEar;
   const wBody = xRightFlank - xLeftFlank;
@@ -1312,7 +1335,9 @@ export function buildTOSrubModel(spec) {
       }
     }
     if (equipment.crew && eqCrew) {
-      for (const cp of crew.positions) addSoldier1938(eqCrew, cp.x, cp.y, cp.facing, hFloor, cp.pose);
+      for (const cp of crew.positions) {
+        if (cp.floor !== 'lower') addSoldier1938(eqCrew, cp.x, cp.y, cp.facing, hFloor, cp.pose);
+      }
     }
   };
 
@@ -1367,9 +1392,9 @@ export function buildTOSrubModel(spec) {
       }
     }
     if (equipment.crew && eqCrew) {
-      const crX = hasRight ? (zones.xLoadR + 2.20) : ((zones.cmdMinX + zones.cMaxX) / 2);
-      const crY = hasRight ? yCaseMid : yCorrS + 0.45;
-      addSoldier1938(eqCrew, crX, crY, Math.PI / 2, zLowerBot, 'gunner');
+      for (const cp of crew.positions) {
+        if (cp.floor === 'lower') addSoldier1938(eqCrew, cp.x, cp.y, cp.facing, zLowerBot, cp.pose);
+      }
     }
   };
 

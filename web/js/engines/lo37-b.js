@@ -354,7 +354,7 @@ export function computeLO37BSpec(userOpts = {}) {
     zOut: hFloor + 0.15,
     zIn:  hFloor + 1.05,
     r: 0.075,
-    protrudeIn: 0.08,
+    protrudeIn: 0.22,
   };
 
   // Exterior exhaust vents (výdechy odvodu spalin) — height per rokVystavby (1937: +1.76 m, 1938: +1.35 m)
@@ -409,13 +409,19 @@ export function computeLO37BSpec(userOpts = {}) {
   const yEarTipShift = 0;
   const earBackY = yFrontIn;
 
+  // Full historical crew for LO vz. 37 typ B = 7 men (matching lo37-b.json & data/typ-b.json)
+  const dirSignF = dirSign < 0 ? +1 : -1; // +1 in B1 (flanking +X), -1 in B2 (flanking -X)
+  const fTx = -fNy, fTy = fNx;
   const crew = {
-    count: 4,
+    count: 7,
     positions: [
-      { role: 'střelec boční R245', pose: 'gunner', x: flankInMid[0] - fNx * 0.75, y: flankInMid[1] - fNy * 0.75, facing: Math.atan2(fNy, fNx) },
-      { role: 'střelec čelní R245', pose: 'gunner', x: xDirectEmbr, y: yFrontIn - 0.88, facing: Math.PI / 2 },
-      { role: 'velitel objektu', pose: 'commander', x: xEntrCenter, y: yFrontIn - 0.45, facing: Math.PI / 2 },
-      { role: 'obsluha ventilátoru', pose: 'loader', x: xEntrCenter + 0.45, y: yFrontIn - 0.55, facing: -Math.PI / 2 },
+      { role: 'střelec boční R245',            pose: 'gunner',     x: flankInMid[0] - fNx * 0.72,                y: flankInMid[1] - fNy * 0.72,                facing: Math.atan2(fNy, fNx) },
+      { role: 'nabíječ boční R245',            pose: 'loader',     x: flankInMid[0] - fNx * 0.80 - fTx * 0.42 * dirSignF, y: flankInMid[1] - fNy * 0.80 - fTy * 0.42 * dirSignF, facing: Math.atan2(fNy, fNx) },
+      { role: 'střelec čelní R245',            pose: 'gunner',     x: xDirectEmbr,                               y: yFrontIn - 0.88,                            facing: Math.PI / 2 },
+      { role: 'nabíječ čelní R245',            pose: 'loader',     x: xDirectEmbr + dirSignF * 0.56,             y: yFrontIn - 0.96,                            facing: Math.PI / 2 + dirSignF * 0.35 },
+      { role: 'velitel objektu — periskop',    pose: 'commander',  x: periscopes[1].x,                           y: periscopes[1].y - 0.12,                     facing: Math.PI / 2 },
+      { role: 'pozorovatel — boční periskop',  pose: 'commander',  x: periscopes[0].x - fNx * 0.16,              y: periscopes[0].y - 0.14,                     facing: Math.atan2(fNy, fNx) },
+      { role: 'obsluha ventilátoru R244',      pose: 'ventilator', x: ventIntake.x,                              y: yBaffleFront + 0.58,                        facing: -Math.PI / 2 },
     ],
   };
 
@@ -586,37 +592,26 @@ function addTypeBVestibuleIntake(metalMb, spec) {
 }
 
 function addTypeBChuteTermination(metalMb, spec, includeInterior = true) {
-  if (!spec.opts.details.grenadeChute) return;
+  if (!spec.opts.details.grenadeChute || !includeInterior) return;
   const ch = spec.grenadeChute;
   const dx = ch.inXY[0] - ch.outXY[0], dy = ch.inXY[1] - ch.outXY[1], dz = ch.zIn - ch.zOut;
   const len = Math.hypot(dx, dy, dz);
   const ux = dx / len, uy = dy / len, uz = dz / len;
   const rOuter = ch.r + 0.022;
 
-  // Exterior termination: flush discharge collar + protective hinged flap at rear wall face (per DETAIL SKLUZU 1:10)
-  metalMb.addLimb(
-    [ch.outXY[0] - ux * 0.01, ch.outXY[1] - uy * 0.01, ch.zOut - uz * 0.01],
-    [ch.outXY[0] + ux * 0.06, ch.outXY[1] + uy * 0.06, ch.zOut + uz * 0.06],
-    rOuter * 1.18, rOuter * 1.18, 14
-  );
-  metalMb.addBox(
-    ch.outXY[0] - rOuter * 1.15, ch.outXY[1] - 0.02, ch.zOut + rOuter * 0.72,
-    ch.outXY[0] + rOuter * 1.15, ch.outXY[1] + 0.02, ch.zOut + rOuter * 1.15
-  );
-
-  if (!includeInterior) return;
-  // Interior protruding cast-iron pipe + collar flange + hinged lid (poklop) + locking handle
-  const pStart = [ch.inXY[0] - ux * 0.04, ch.inXY[1] - uy * 0.04, ch.zIn - uz * 0.04];
+  // Exterior exit is a clean opening in concrete (NO iron pipe protruding outside facade!)
+  // Interior: protruding cast-iron pipe pulled cleanly into fighting room + wall collar flange + hinged lid (poklop) + handle
+  const pStart = [ch.inXY[0] - ux * 0.05, ch.inXY[1] - uy * 0.05, ch.zIn - uz * 0.05];
   const pEnd   = [ch.inXY[0] + ux * ch.protrudeIn, ch.inXY[1] + uy * ch.protrudeIn, ch.zIn + uz * ch.protrudeIn];
   metalMb.addLimb(pStart, pEnd, rOuter, rOuter, 14);
   metalMb.addLimb(
     [ch.inXY[0] - ux * 0.01, ch.inXY[1] - uy * 0.01, ch.zIn - uz * 0.01],
-    [ch.inXY[0] + ux * 0.04, ch.inXY[1] + uy * 0.04, ch.zIn + uz * 0.04],
+    [ch.inXY[0] + ux * 0.05, ch.inXY[1] + uy * 0.05, ch.zIn + uz * 0.05],
     rOuter * 1.35, rOuter * 1.35, 14
   );
-  const pLidEnd = [pEnd[0] + ux * 0.032, pEnd[1] + uy * 0.032, pEnd[2] + uz * 0.032];
-  metalMb.addLimb(pEnd, pLidEnd, rOuter * 1.18, rOuter * 1.12, 14);
-  metalMb.addLimb(pLidEnd, [pLidEnd[0] + ux * 0.04, pLidEnd[1] + uy * 0.04, pLidEnd[2] + 0.05], 0.018, 0.018, 8);
+  const pLidEnd = [pEnd[0] + ux * 0.036, pEnd[1] + uy * 0.036, pEnd[2] + uz * 0.036];
+  metalMb.addLimb(pEnd, pLidEnd, rOuter * 1.20, rOuter * 1.14, 14);
+  metalMb.addLimb(pLidEnd, [pLidEnd[0] + ux * 0.045, pLidEnd[1] + uy * 0.045, pLidEnd[2] + 0.055], 0.020, 0.020, 8);
 }
 
 function addTypeBVentilationAndHoods(metalMb, spec) {
@@ -1131,7 +1126,7 @@ export function renderLO37BPlanSVG(spec) {
   const xL = Math.min(lRaw, rRaw), xR = Math.max(lRaw, rRaw);
   el.push(dimLineH(xL, xR, yBot + 32, `celková šířka ${fmtDual(wEars, spec)}`, yBot));
   el.push(dimLineV(xR + 28, yTop, yBot, fmtDual(dTotal, spec), xR, '#d9a441'));
-  el.push(`<text x="18" y="${H - 14}" fill="#8f9aa8" font-size="9.5" font-family="Inter, sans-serif">Stěny: čelo ${fmtM(tFront)} / ${fmtM(tFrontDir)} · boční ${fmtM(tSide)} · týl ${fmtM(tRear)} m · úhel ${spec.bAngle}° · rok ${spec.opts.rokVystavby} · posádka 4 muži</text>`);
+  el.push(`<text x="18" y="${H - 14}" fill="#8f9aa8" font-size="9.5" font-family="Inter, sans-serif">Stěny: čelo ${fmtM(tFront)} / ${fmtM(tFrontDir)} · boční ${fmtM(tSide)} · týl ${fmtM(tRear)} m · úhel ${spec.bAngle}° · rok ${spec.opts.rokVystavby} · posádka 7 mužů</text>`);
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Půdorys ${spec.name}">${svgDefs('plan')}${el.join('\n')}</svg>`;
 }
 

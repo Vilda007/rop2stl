@@ -15,22 +15,75 @@
     "Zvon AJ/N"
   ],
   "specs": [
-    { "k": "Odolnost tvrze", "v": "IV. stupeň (proti 420 mm · stěny a strop 3,50 m)" },
-    { "k": "Dělostřelecká věž RO", "v": "16,8 × 15,6 × 7,5 m · předpancíř Ø 6,4 m · 2× 10cm houfnice" },
-    { "k": "Dělostřelecký srub", "v": "36,0 × 13,2 × 7,9 m · 3× 10cm houfnice vz. 38 · 2× zvon AJ/N" },
-    { "k": "Vchodový objekt & zvon", "v": "vjezd 3,70 × 3,45 m · zvon AJ/N Ø 2,10 m (ocel 30 cm)" }
+    {
+      "k": "Odolnost tvrze",
+      "v": "IV. stupeň (proti 420 mm · stěny a strop 3,50 m)"
+    },
+    {
+      "k": "Dělostřelecká věž RO",
+      "v": "16,8 × 15,6 × 7,5 m · předpancíř Ø 6,4 m · 2× 10cm houfnice"
+    },
+    {
+      "k": "Dělostřelecký srub",
+      "v": "36,0 × 13,2 × 7,9 m · 3× 10cm houfnice vz. 38 · 2× zvon AJ/N"
+    },
+    {
+      "k": "Vchodový objekt & zvon",
+      "v": "vjezd 3,70 × 3,45 m · zvon AJ/N Ø 2,10 m (ocel 30 cm)"
+    },
+    {
+      "k": "Posádka",
+      "v": "15–38 mužů dle typu objektu (věž RO ~22, dělostřelecký srub ~38, vchodový objekt ~25)"
+    }
   ],
   "variants": [
-    { "code": "RO-vysunuta",  "wN": "16,8 × 15,6 × 7,5 m", "note": "Otočná výsuvná dělostřelecká věž RO v palebné poloze (dvojče 10cm houfnic + zvon AJ/N)", "active": true },
-    { "code": "RO-zasunuta",  "wN": "16,8 × 15,6 × 7,5 m", "note": "Otočná výsuvná věž RO v kryté (zasunuté) poloze v ocelovém předpancíři" },
-    { "code": "Del-srub-IV",  "wN": "36,0 × 13,2 × 7,9 m", "note": "Tvrzový dělostřelecký srub se 3× 10cm houfnicí vz. 38, krakorcem a diamantovým příkopem" },
-    { "code": "Vchodovy-IV",  "wN": "21,2 × 13,6 × 7,3 m", "note": "Vchodový objekt tvrze (K-S 22a Krok) — vjezd 3,7 m, křídlové zdi, překladiště 600 mm" },
-    { "code": "Zvon-beton",   "wN": "4,4 × 4,4 × 2,55 m",  "note": "Detailní model pancéřového zvonu AJ/N (Ø 2,10 m, 30 cm ocel) v betonovém stropním límci" },
-    { "code": "Zvon-odlitek", "wN": "2,5 × 2,5 × 2,40 m",  "note": "Samostatný ocelový odlitek zvonu AJ/N se spodní kotevní suknicí a přírubou" }
+    {
+      "code": "RO-vysunuta",
+      "wN": "16,8 × 15,6 × 7,5 m",
+      "note": "Otočná výsuvná dělostřelecká věž RO v palebné poloze (dvojče 10cm houfnic + zvon AJ/N)",
+      "active": true
+    },
+    {
+      "code": "RO-zasunuta",
+      "wN": "16,8 × 15,6 × 7,5 m",
+      "note": "Otočná výsuvná věž RO v kryté (zasunuté) poloze v ocelovém předpancíři"
+    },
+    {
+      "code": "Del-srub-IV",
+      "wN": "36,0 × 13,2 × 7,9 m",
+      "note": "Tvrzový dělostřelecký srub se 3× 10cm houfnicí vz. 38, krakorcem a diamantovým příkopem"
+    },
+    {
+      "code": "Vchodovy-IV",
+      "wN": "21,2 × 13,6 × 7,3 m",
+      "note": "Vchodový objekt tvrze (K-S 22a Krok) — vjezd 3,7 m, křídlové zdi, překladiště 600 mm"
+    },
+    {
+      "code": "Zvon-beton",
+      "wN": "4,4 × 4,4 × 2,55 m",
+      "note": "Detailní model pancéřového zvonu AJ/N (Ø 2,10 m, 30 cm ocel) v betonovém stropním límci"
+    },
+    {
+      "code": "Zvon-odlitek",
+      "wN": "2,5 × 2,5 × 2,40 m",
+      "note": "Samostatný ocelový odlitek zvonu AJ/N se spodní kotevní suknicí a přírubou"
+    }
   ],
   "links": [
-    { "label": "Dělostřelecká tvrz Bouda (K-S 22a Krok)", "url": "https://www.boudamuseum.com/", "desc": "Nejlépe dochovaná čs. dělostřelecká tvrz s původním vchodovým objektem a zvony" },
-    { "label": "Dělostřelecká tvrz Hanička", "url": "https://www.hanicka.cz/", "desc": "Tvrz v Orlických horách — dělostřelecký srub, věžový objekt a podzemní systém" },
-    { "label": "Dělostřelecká tvrz Dobrošov", "url": "https://www.pevnostdobrosov.cz/", "desc": "Dělostřelecký srub Zelený a pěchotní sruby Můstek a Jeřáb" }
+    {
+      "label": "Dělostřelecká tvrz Bouda (K-S 22a Krok)",
+      "url": "https://www.boudamuseum.com/",
+      "desc": "Nejlépe dochovaná čs. dělostřelecká tvrz s původním vchodovým objektem a zvony"
+    },
+    {
+      "label": "Dělostřelecká tvrz Hanička",
+      "url": "https://www.hanicka.cz/",
+      "desc": "Tvrz v Orlických horách — dělostřelecký srub, věžový objekt a podzemní systém"
+    },
+    {
+      "label": "Dělostřelecká tvrz Dobrošov",
+      "url": "https://www.pevnostdobrosov.cz/",
+      "desc": "Dělostřelecký srub Zelený a pěchotní sruby Můstek a Jeřáb"
+    }
   ]
 }

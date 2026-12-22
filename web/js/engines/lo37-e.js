@@ -143,10 +143,11 @@ export function computeLO37ESpec(userOpts = {}) {
   };
 
   const crew = {
-    count: 2,
+    count: 3,
     positions: [
-      { role: 'střelec LK vz. 26', pose: 'gunner', x: 0.00, y: yFrontIn - 0.85, facing: Math.PI / 2 },
-      { role: 'velitel / pomocník', pose: 'commander', x: +0.72, y: yFrontIn - 0.95, facing: Math.PI / 2 },
+      { role: 'střelec LK vz. 26',        pose: 'gunner',     x:  0.00, y: yFrontIn - 0.85, facing: Math.PI / 2 },
+      { role: 'nabíječ / pomocník',       pose: 'loader',     x: -0.68, y: yFrontIn - 0.92, facing: Math.PI / 2 - 0.3 },
+      { role: 'velitel / obsluha R244',   pose: 'commander',  x: +0.68, y: yFrontIn - 0.92, facing: Math.PI / 2 + 0.3 },
     ],
   };
 

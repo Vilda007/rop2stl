@@ -162,6 +162,10 @@ for (const [engId, eng] of Object.entries(ENGINE_REGISTRY)) {
   const built = eng.buildModel(spec);
   const allWt = Object.values(built.parts).every(p => !p || !p.mesh || p.mesh.verifyManifold().watertight);
   ok(`Engine ${engId} default computeSpec + buildModel watertight`, Boolean(spec && built && allWt));
+  if (spec && spec.crew && Array.isArray(spec.crew.positions)) {
+    ok(`Engine ${engId} crew parity (positions=${spec.crew.positions.length} === count=${spec.crew.count})`,
+      spec.crew.positions.length === spec.crew.count && spec.crew.count > 0);
+  }
 }
 
 console.log(`\nQA CONTROLS: PASS=${pass} FAIL=${fail}`);
