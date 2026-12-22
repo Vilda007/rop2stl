@@ -5,6 +5,7 @@
 !renders/.gitkeep
 !web/*.png
 !web/favicon.svg
+!docs/plany/lo37-typ-b/**/*.svg
 
 # Lokální přihlašovací údaje (NIKDY necommitovat!)
 .env

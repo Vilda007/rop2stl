@@ -10,10 +10,11 @@
     "otazka_owner": "Desiga B1/B2 + 80/90/100 odpovídá variantám B-80/90/100; rodina (vz. 37 vs. vz. 36) potvrdit dle obsahu souprav (VÚA titul neuvádí vzor)."
   },
   "varianty": {
-    "B-80":  {"sirka": 7.30, "hloubka": 3.45},
-    "B-90":  {"sirka": 7.60, "hloubka": 3.45},
-    "B-100": {"sirka": 7.70, "hloubka": 3.65}
+    "B-80":  {"sirka": 7.30, "hloubka": 3.25, "teleso": 5.95},
+    "B-90":  {"sirka": 7.65, "hloubka": 3.45, "teleso": 6.55},
+    "B-100": {"sirka": 7.90, "hloubka": 3.25, "teleso": 5.95}
   },
+  "autoritativni_podklady": "docs/plany/lo37-typ-b/ (B1-80, B1-90, B1-90-lomeny, B1-100, B2-80, B2-90, B2-100 — .scad, .svg, popis-*.md)",
   "spolecne": {
     "sirka_vchodu": 0.70,
     "uhel_strielny": 60,
