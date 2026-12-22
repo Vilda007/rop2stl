@@ -1,25 +1,21 @@
 #!/usr/bin/env node
-// qa-legalize.mjs — Comprehensive QA suite for "Lečalizuj!" (Mode 1: Multi-Part LEČO + Mode 2: Exact LEČO Slicer).
-// Verifies:
-//   1. Scale gating: allowed for all scales <= 1:48 (incl. custom 1:24, 1:16), blocked for > 1:48 (1:72, 1:87).
-//   2. All canonical LEČO templates (Bricks 9.6mm, Smooth Bricks, Plates 3.2mm, Tiles, 45° Slopes 9.6mm / Smooth, Low Slopes 6.4mm, Gentle Wedges slope1 3.2mm) are 100% watertight.
-//   3. Fine 3.2 mm plate-grid voxelization + multi-part packing, zeroConn=0, unmatedCovered=0, trademark-free BOM/ZIP.
-//   4. Mode 2 exact half-space slicing (incl. lomené ll/lp, A-sikmy, C1-plech), 95–105% volume, 1:1 interlock, 2D/3D containment, 4-state grass×roofStuds, and separate periscopes R246.
-//   5. Shrinkage-compensation sliders, watertight print-plate STLs, layer STLs & valid PK/EOCD ZIP archives for both modes.
+// qa-legalize.mjs — Fortification integration QA suite for "Lečalizuj!" (Mode 1 + Mode 2) in ŘOP2STL.
+// Note: Generic `leco-core` unit tests (scale gating, canonical brick/plate/tile/slope templates,
+//       shrinkage-compensation diameters, 22 calibration tiles & plate STL) live in `Vilda007/leco-core/test/qa-leco-core.mjs`.
+// Verifies ŘOP2STL bunker integration:
+//   1. Mode 1 multi-part LEČO conversion across LO vz. 37 (A-180, D1, C1, A-dvoupatrovy, C-180) & TO-Srub.
+//   2. Mode 2 exact half-space slicing (incl. lomené ll/lp, A-sikmy, C1-plech), 95–105% volume, 1:1 interlock, 2D/3D containment.
+//   3. 4-state grass × roofStuds matrix & separate printable R246 periscopes on A-180.
+//   4. Custom shrinkage-compensation diameters on a real bunker (C-180 cantilevered visor).
+//   5. 3D Manifold CSG collision checks, single-shell dome/vault checks & pure-JS fallback on real bunkers.
 
 import {
-  LEGO_PLATE_H, LEGO_SLOPE2_H, LEGO_BRICK_H, LEGO_STUD_H,
-  LEGO_STUD_DIAM_DEFAULT, LEGO_SOCK_DIAM_DEFAULT, LEGO_CALIB_DIAMS,
-  isLegalizeScaleAllowed, normalizeLegoFit,
-  buildLegoPartTemplateMm, buildLegoBrickTemplateMm, buildLegoSlopeTemplateMm,
-  buildLegoCalibrationTileMm, buildLegoCalibrationPlateMm,
   legalizeModel, buildBrickPrintPlate, buildBrickLayerMesh, buildBomText, buildLegalizeZip,
 } from '../web/js/mesh/legalize.js';
 import {
   sliceModelIntoLegoPieces, buildSlicedPrintPlate, buildSlicedLayerMesh, buildSlicedBomText, buildSlicedZip,
 } from '../web/js/mesh/legalize-slice.js';
 import { loadManifold, unionMbToManifold, createCsgScope, measureSolidOverlap, countMeshShells } from '../web/js/mesh/csg-manifold.js';
-import { meshToBinarySTL } from '../web/js/mesh/stl-exporter.js';
 import { computeA180Spec } from '../web/js/geometry/lo37-a.js';
 import { buildA180Model } from '../web/js/mesh/a180-builder.js';
 import { computeLO37DSpec, buildLO37DModel } from '../web/js/engines/lo37-d.js';
@@ -35,55 +31,7 @@ function check(cond, msg) {
   else { console.error(`  ✗ FAIL: ${msg}`); fail++; }
 }
 
-console.log('=== 1. SCALE GATING (ALL SCALES <= 1:48 ALLOWED, INCL. CUSTOM) ===');
-check(isLegalizeScaleAllowed(48) === true,  '1:48 allowed');
-check(isLegalizeScaleAllowed(35) === true,  '1:35 allowed');
-check(isLegalizeScaleAllowed(24) === true,  '1:24 (custom large) allowed');
-check(isLegalizeScaleAllowed(16) === true,  '1:16 (custom large) allowed');
-check(isLegalizeScaleAllowed(72) === false, '1:72 blocked');
-check(isLegalizeScaleAllowed(87) === false, '1:87 blocked');
-check(isLegalizeScaleAllowed(0)  === false, '1:0 blocked');
-
-console.log('\n=== 2. CANONICAL LEČO PART TEMPLATES (BRICKS, SMOOTH BRICKS, PLATES, TILES, 45° / LOW / WEDGE SLOPES) ===');
-for (const [sx, sy] of [[1,1],[1,2],[1,4],[1,6],[1,8],[2,2],[2,4],[2,6],[2,8]]) {
-  const mb = buildLegoPartTemplateMm('brick', sx, sy, '+y');
-  const q = mb.verifyManifold();
-  let minZ = Infinity, maxZ = -Infinity;
-  for (const [, , z] of mb.verts) { if (z < minZ) minZ = z; if (z > maxZ) maxZ = z; }
-  const hOk = Math.abs(minZ) < 1e-4 && Math.abs(maxZ - (LEGO_BRICK_H + LEGO_STUD_H)) < 1e-4;
-  check(q.watertight && hOk, `Brick ${sx}×${sy} (9.6mm): watertight (bnd=${q.boundaryEdges} nm=${q.nonManifoldEdges})`);
-
-  const ms = buildLegoPartTemplateMm('brick_smooth', sx, sy, '+y');
-  const qs = ms.verifyManifold();
-  let maxZS = -Infinity;
-  for (const [, , z] of ms.verts) { if (z > maxZS) maxZS = z; }
-  check(qs.watertight && Math.abs(maxZS - LEGO_BRICK_H) < 1e-4, `BrickSmooth ${sx}×${sy} (9.6mm): watertight smooth top`);
-}
-for (const [sx, sy] of [[1,1],[1,4],[2,4],[2,6],[4,4],[4,6]]) {
-  const mb = buildLegoPartTemplateMm('plate', sx, sy, '+y');
-  const q = mb.verifyManifold();
-  let minZ = Infinity, maxZ = -Infinity;
-  for (const [, , z] of mb.verts) { if (z < minZ) minZ = z; if (z > maxZ) maxZ = z; }
-  const hOk = Math.abs(minZ) < 1e-4 && Math.abs(maxZ - (LEGO_PLATE_H + LEGO_STUD_H)) < 1e-4;
-  check(q.watertight && hOk, `Plate ${sx}×${sy} (3.2mm): watertight (bnd=${q.boundaryEdges} nm=${q.nonManifoldEdges})`);
-
-  const mt = buildLegoPartTemplateMm('tile', sx, sy, '+y');
-  const qt = mt.verifyManifold();
-  let maxZT = -Infinity;
-  for (const [, , z] of mt.verts) { if (z > maxZT) maxZT = z; }
-  check(qt.watertight && Math.abs(maxZT - LEGO_PLATE_H) < 1e-4, `Tile ${sx}×${sy} (3.2mm): watertight smooth top`);
-}
-for (const dir of ['+y', '-y', '+x', '-x']) {
-  for (const w of [1, 2, 3, 4]) {
-    for (const kind of ['slope45', 'slope45_smooth', 'slope2', 'slope1']) {
-      const sm = buildLegoSlopeTemplateMm(kind, w, dir);
-      const qm = sm.verifyManifold();
-      check(qm.watertight, `${kind} ${w} (${dir}): watertight (bnd=${qm.boundaryEdges} nm=${qm.nonManifoldEdges} tris=${qm.triangles})`);
-    }
-  }
-}
-
-console.log('\n=== 3. MODE 1: MULTI-PART LEČO CONVERSION (BRICKS + PLATES + SMOOTH + SLOPES/WEDGES) ===');
+console.log('=== 1. MODE 1: MULTI-PART LEČO CONVERSION (BRICKS + PLATES + SMOOTH + SLOPES/WEDGES) ===');
 const testCases = [
   ['A-180 N 1:48 interior+grass', () => {
     const s = computeA180Spec({ provedeni: 'N', scaleDenom: 48, mode: 'interior', details: { grassMound: true, periscopes: true } });
@@ -168,7 +116,7 @@ for (const [label, make] of testCases) {
   }
 }
 
-console.log('\n=== 4. MODE 2: EXACT SLICED LEČO PIECES (ZERO HOLES + 1:1 INTERLOCK + 2D/3D CONTAINMENT) ===');
+console.log('\n=== 2. MODE 2: EXACT SLICED LEČO PIECES (ZERO HOLES + 1:1 INTERLOCK + 2D/3D CONTAINMENT) ===');
 function refVolMm3(spec, parts) {
   const scope = createCsgScope();
   try {
@@ -272,7 +220,7 @@ for (const [label, make] of mode2Cases) {
   }
 }
 
-console.log('\n=== 5. ROOF STUDS × GRASS MOUND MATRIX + SEPARATE PERISCOPES R246 ===');
+console.log('\n=== 3. ROOF STUDS × GRASS MOUND MATRIX + SEPARATE PERISCOPES R246 ===');
 {
   for (const grassMound of [false, true]) {
     for (const roofStuds of [false, true]) {
@@ -310,40 +258,10 @@ console.log('\n=== 5. ROOF STUDS × GRASS MOUND MATRIX + SEPARATE PERISCOPES R24
   }
 }
 
-console.log('\n=== 6. SHRINKAGE COMPENSATION SLIDERS (4.50..5.50 mm) & CALIBRATION PLATE ===');
+console.log('\n=== 4. CUSTOM SHRINKAGE FIT ON BUNKER (MODE 2 C-180) ===');
 {
-  const defFit = normalizeLegoFit({});
-  check(defFit.studDiamMm === 5.00 && defFit.sockDiamMm === 5.20, `default fit = 5.00 / 5.20 mm (got ${defFit.studDiamMm} / ${defFit.sockDiamMm})`);
-  const clamped = normalizeLegoFit({ studDiamMm: 4.12, sockDiamMm: 5.72 });
-  check(clamped.studDiamMm === 4.50 && clamped.sockDiamMm === 5.50, `clamping [4.50..5.50] OK (${clamped.studDiamMm} / ${clamped.sockDiamMm})`);
-  const snapped = normalizeLegoFit({ studDiamMm: 4.73, sockDiamMm: 4.88 });
-  check(snapped.studDiamMm === 4.75 && snapped.sockDiamMm === 4.90, `0.05 mm step snapping OK (${snapped.studDiamMm} / ${snapped.sockDiamMm})`);
-
-  // Verify actual stud & socket cylinder radii change on generated bricks & slopes!
-  const measureRingDiam = (mb, cx, cy, zTarget) => {
-    let maxR = 0;
-    for (const v of mb.verts) {
-      if (Math.abs(v[2] - zTarget) < 0.02) {
-        const r = Math.hypot(v[0] - cx, v[1] - cy);
-        if (r > 1.5 && r < 3.0 && r > maxR) maxR = r;
-      }
-    }
-    return +(maxR * 2).toFixed(2);
-  };
-  for (const [stD, skD] of [[4.50, 4.65], [5.00, 5.20], [5.50, 4.50], [5.50, 5.50]]) {
-    const bm = buildLegoBrickTemplateMm(2, 2, LEGO_BRICK_H, { studDiamMm: stD, sockDiamMm: skD });
-    const bq = bm.verifyManifold();
-    const gotStud = measureRingDiam(bm, 4.0, 4.0, LEGO_BRICK_H + LEGO_STUD_H);
-    const gotSock = measureRingDiam(bm, 4.0, 4.0, 2.10);
-    check(
-      bq.watertight && Math.abs(gotStud - stD) < 0.02 && Math.abs(gotSock - skD) < 0.02,
-      `Brick 2×2 fit ${stD.toFixed(2)}/${skD.toFixed(2)} mm: watertight + exact measured Ø ${gotStud}/${gotSock} mm`
-    );
-    const sm = buildLegoSlopeTemplateMm('slope45', 2, '+y', { studDiamMm: stD, sockDiamMm: skD });
-    check(sm.verifyManifold().watertight, `Slope45 2×2 fit ${stD.toFixed(2)}/${skD.toFixed(2)} mm: watertight`);
-  }
-
-  // Verify Mode 2 exact slicer honors custom stud/anti-stud diameters and stays 100% watertight & supported!
+  // Generic normalizeLegoFit, Brick/Slope measured diameters & 22-tile calibration plate are verified in leco-core/test/qa-leco-core.mjs.
+  // Verify Mode 2 exact slicer honors custom stud/anti-stud diameters on a real bunker with cantilevered visor (C-180)!
   const sC180 = computeLO37AtypSpec({ atypType: 'C-180', scaleDenom: 48, mode: 'interior' });
   const bC180 = buildLO37AtypModel(sC180);
   for (const [stD, skD] of [[4.60, 4.95], [5.00, 4.55], [5.30, 5.50]]) {
@@ -354,40 +272,9 @@ console.log('\n=== 6. SHRINKAGE COMPENSATION SLIDERS (4.50..5.50 mm) & CALIBRATI
     const hasBomFit = bom.includes(stD.toFixed(2).replace('.', ',')) && bom.includes(skD.toFixed(2).replace('.', ','));
     check(allWt && allSup && hasBomFit, `Mode 2 C-180 custom fit ${stD.toFixed(2)}/${skD.toFixed(2)} mm: watertight, 100% supported, BOM updated`);
   }
-
-  // Verify all calibration tiles (11 stud + 11 anti-stud, 4.5..5.5 mm, height 3.2 mm, bottom negative text z=0.45 mm)
-  for (const d of LEGO_CALIB_DIAMS) {
-    const mStud = buildLegoCalibrationTileMm('stud', d);
-    const qStud = mStud.verifyManifold();
-    const gotDStud = measureRingDiam(mStud, 4.0, 4.0, 3.20);
-    const hasDebossS = mStud.verts.some(v => Math.abs(v[2] - 0.45) < 0.02);
-    const maxZS = Math.max(...mStud.verts.map(v => v[2]));
-    check(
-      qStud.watertight && Math.abs(gotDStud - d) < 0.02 && Math.abs(maxZS - 3.20) < 0.01 && hasDebossS,
-      `Calib stud 2×2 Ø ${d.toFixed(1)} mm: watertight, h=${maxZS.toFixed(2)} mm (1.5+1.7), measured Ø=${gotDStud} mm, bottom stamp OK`
-    );
-
-    const mAnti = buildLegoCalibrationTileMm('antistud', d);
-    const qAnti = mAnti.verifyManifold();
-    const gotDAnti = measureRingDiam(mAnti, 4.0, 4.0, 1.20); // top-opening hole floor at z = 3.20 - 2.00 = 1.20 mm!
-    const hasDebossA = mAnti.verts.some(v => Math.abs(v[2] - 0.45) < 0.02);
-    const maxZA = Math.max(...mAnti.verts.map(v => v[2]));
-    check(
-      qAnti.watertight && Math.abs(gotDAnti - d) < 0.02 && Math.abs(maxZA - 3.20) < 0.01 && hasDebossA,
-      `Calib anti-stud 2×2 Ø ${d.toFixed(1)} mm: watertight, h=${maxZA.toFixed(2)} mm (holes UP), measured Ø=${gotDAnti} mm, bottom stamp OK`
-    );
-  }
-
-  const calPlate = buildLegoCalibrationPlateMm();
-  const cpq = calPlate.mesh.verifyManifold();
-  const calStl = meshToBinarySTL(calPlate.mesh, 1.0);
-  check(
-    cpq.watertight && calPlate.count === LEGO_CALIB_DIAMS.length * 2 && calPlate.heightMm === 3.2 && calStl.byteLength > 100000,
-    `Calibration plate (${LEGO_CALIB_DIAMS.length * 2} pcs, ${calPlate.widthMm}×${calPlate.depthMm}×${calPlate.heightMm} mm): watertight (bnd=0 nm=0) & valid STL (${(calStl.byteLength / 1024).toFixed(1)} KB)`
-  );
 }
 
-console.log('\n=== 7. 3D MANIFOLD CSG VERIFICATION (ZERO COLLISIONS, SINGLE-SHELL DOME STUDS, JS FALLBACK) ===');
+console.log('\n=== 5. 3D MANIFOLD CSG VERIFICATION (ZERO COLLISIONS, SINGLE-SHELL DOME STUDS, JS FALLBACK) ===');
 {
   const csgCases = [
     ['A-180 N 1:48 int+grass+roofStuds', () => buildA180Model(computeA180Spec({ provedeni: 'N', scaleDenom: 48, mode: 'interior', details: { grassMound: true, periscopes: true } })), 'grass'],
