@@ -363,6 +363,24 @@
       ]
     },
     {
+      "id": "to-ts-27",
+      "region": "cs-1935-1938",
+      "category": "to",
+      "badge": "T-S 27",
+      "title": "T-S 27 „Nad vesnicí“ (Odolov)",
+      "subtitle": "Oboustranný pěchotní srub I. st. · zalomené pravé křídlo 40°39' · 2 zvony ZN · 24 mužů",
+      "desc": "Samostatný oboustranný dvoupatrový pěchotní srub z úseku ŽSV VI. Trutnov (podúsek Odolov, 1 036 m³ betonu, betonáž VIII/1938): I. stupeň odolnosti (čelo 175 cm, stropnice 150+20 cm), pravé křídlo zalomené o 40°39', 2 zvony ZN, výzbroj L1 + M + 3× N a vrtaná studna 44,93 m.",
+      "status": "ready",
+      "engine": "to-konkretni",
+      "dataFile": "data/objects/to-ts-27.json",
+      "meta": [
+        "24,85 × 10,86 × 7,67 m · odolnost I",
+        "2 zvony ZN · L1 + M + 3× N · 24 mužů",
+        "Plány P 5–P 8 · STL + SVG"
+      ],
+      "links": []
+    },
+    {
       "id": "to-ks-15",
       "region": "cs-1935-1938",
       "category": "to",
@@ -6884,16 +6902,17 @@
       "id": "to-481",
       "region": "cs-1935-1938",
       "category": "to",
-      "badge": "",
-      "title": "T-S 27 — Izolovaný pěchotní srub oboustranný",
-      "subtitle": "ŽSV VI. Trutnov · Odolov",
-      "desc": "Izolovaný pěchotní srub oboustranný · ŽSV VI. Trutnov · Odolov",
-      "status": "docs",
-      "engine": null,
+      "badge": "T-S 27",
+      "title": "T-S 27 „Nad vesnicí“ — Izolovaný pěchotní srub oboustranný",
+      "subtitle": "ŽSV VI. Trutnov · Odolov · I. st. · 24,85 × 10,86 m · 24 mužů",
+      "desc": "Izolovaný pěchotní srub oboustranný T-S 27 „Nad vesnicí“ · ŽSV VI. Trutnov · Odolov (1 036 m³, 2 zvony ZN, L1 + M + 3× N)",
+      "status": "ready",
+      "engine": "to-konkretni",
+      "dataFile": "data/objects/to-481.json",
       "meta": [
-        "Úsek: ŽSV VI. Trutnov",
-        "Typ: Izolovaný pěchotní srub oboustranný",
-        "Odolnost: I"
+        "Úsek: ŽSV VI. Trutnov · Odolov",
+        "24,85 × 10,86 × 7,67 m · odolnost I",
+        "2 zvony ZN · L1 + M + 3× N · 24 mužů"
       ],
       "links": []
     },

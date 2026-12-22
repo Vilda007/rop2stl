@@ -153,7 +153,7 @@ for (const layout of ['oboustranny', 'pravostranny', 'levostranny']) {
 }
 
 console.log('\n=== 2. BFS DOSAH POD ZVONY/KOPULE/VĚŽE — KONKRÉTNÍ HISTORICKÉ OBJEKTY TO (7 objektů) ===');
-for (const toObject of ['ts-20', 'ts-73', 'ts-72', 'ts-76a', 'ts-80', 'mjs-13a', 'stm-s33', 'ks-14', 'ks-15', 'ts-70', 'ts-71']) {
+for (const toObject of ['ts-20', 'ts-73', 'ts-72', 'ts-76a', 'ts-80', 'mjs-13a', 'stm-s33', 'ks-14', 'ks-15', 'ts-70', 'ts-71', 'ts-27']) {
   const spec = computeTOKonkretniSpec({ toObject, mode: 'interior', details: { removableArmor: true } });
   const cfg = spec.cfg;
   let startXY;
@@ -206,6 +206,7 @@ const twoStoryCases = [
   ['TO T-S 80 G/JA',      () => buildTOKonkretniModel(computeTOKonkretniSpec({ toObject: 'ts-80', mode: 'interior', details: { removableArmor: true } }))],
   ['TO MJ-S 13a Hrádek',  () => buildTOKonkretniModel(computeTOKonkretniSpec({ toObject: 'mjs-13a', mode: 'interior', details: { removableArmor: true } }))],
   ['TO StM-S 33 Lesík',   () => buildTOKonkretniModel(computeTOKonkretniSpec({ toObject: 'stm-s33', mode: 'interior', details: { removableArmor: true } }))],
+  ['TO T-S 27 Nad vesnicí', () => buildTOKonkretniModel(computeTOKonkretniSpec({ toObject: 'ts-27', mode: 'interior', details: { removableArmor: true } }))],
   ['TO-Tvrz Věž RO',      () => buildTOTvrzModel(computeTOTvrzSpec({ tvrzObject: 'vez-ro', mode: 'interior', details: { removableArmor: true } }))],
   ['TO-Tvrz Děl. srub',   () => buildTOTvrzModel(computeTOTvrzSpec({ tvrzObject: 'del-srub', mode: 'interior', details: { removableArmor: true } }))],
   ['TO-Tvrz Vchodový',    () => buildTOTvrzModel(computeTOTvrzSpec({ tvrzObject: 'vchodovy', mode: 'interior', details: { removableArmor: true } }))],
