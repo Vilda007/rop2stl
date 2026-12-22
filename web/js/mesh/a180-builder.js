@@ -20,6 +20,7 @@ import {
 import { addBottomCapWithStamp, STAMP_URL } from '../geometry/bottom-stamp.js?v=LATEST';
 import {
   computeDoorHingeMetrics, addRobustDoorHingeMount, buildGenericArticulatedDoors,
+  filterValidCoolingGrooves, makeCoolingGrooveHoleCW, addCoolingGrooveCavity,
 } from './lo-shared.js?v=LATEST';
 import {
   isSeparateEmbrasuresScaleAllowed, EmbrasurePlateCollector,
@@ -1282,10 +1283,13 @@ export function buildInteriorEquipmentGroups(spec) {
     woodFurniture.addBox(sx0, yBack - 0.44, hFloorUpper + 0.78 - tTop, sx1, yBack, hFloorUpper + 0.78);
     woodFurniture.addBox(sx0 + 0.04, yBack - 0.41, z0Upper, sx0 + 0.04 + legW, yBack - 0.41 + legW, hFloorUpper + 0.78 - tTop + 0.01);
     woodFurniture.addBox(sx1 - 0.04 - legW, yBack - 0.41, z0Upper, sx1 - 0.04, yBack - 0.41 + legW, hFloorUpper + 0.78 - tTop + 0.01);
-    // Chladicí drážka R 410 (85 × 15 cm zapuštěný dřevěný poklop v podlaze 13 cm od čelní stěny pod stolkem)
-    const trX0 = Math.max(sx0 + 0.05, (sx0 + sx1) * 0.5 - 0.425);
-    const trX1 = Math.min(sx1 - 0.05, (sx0 + sx1) * 0.5 + 0.425);
-    woodFurniture.addBox(trX0, yFrontIn - 0.28, z0Upper, trX1, yFrontIn - 0.13, hFloorUpper + 0.003);
+    // Chladicí drážka R 410 (85 × 15 cm zapuštěný dřevěný poklop v podlaze 13 cm od čelní stěny pod stolkem;
+    // při zapnutých reálných zapuštěných žlábcích v podlaze poklop vynecháme, aby byl žlábek viditelný)
+    if (!spec.opts.details.coolingGrooves) {
+      const trX0 = Math.max(sx0 + 0.05, (sx0 + sx1) * 0.5 - 0.425);
+      const trX1 = Math.min(sx1 - 0.05, (sx0 + sx1) * 0.5 + 0.425);
+      woodFurniture.addBox(trX0, yFrontIn - 0.28, z0Upper, trX1, yFrontIn - 0.13, hFloorUpper + 0.003);
+    }
   }
 
   // 2. Autentický ruční ventilátor R244 + půlkruhové lapače zplodin + odvod do venkovních výdechů!
@@ -2013,7 +2017,10 @@ export function buildKorpusGroups(spec, opts = {}) {
   if (!isLom) {
     // --- Standard flat (`rovny`) korpus shell ---
     addA180BottomStamp(concrete, outer, spec);
-    addLegoFloorTop(concrete, ensureCCW(spec.roomPolyCCW), [], hFloor, unifiedRoof ? false : spec.opts.lego, spec.mmPerM);
+    const activeGrooves = details.coolingGrooves
+      ? filterValidCoolingGrooves(spec.coolingGrooves, spec.roomPolyCCW) : [];
+    addLegoFloorTop(concrete, ensureCCW(spec.roomPolyCCW), activeGrooves.map(g => makeCoolingGrooveHoleCW(g, hFloor)), hFloor, unifiedRoof ? false : spec.opts.lego, spec.mmPerM);
+    for (const g of activeGrooves) addCoolingGrooveCavity(concrete, g, hFloor);
     addLegoFloorTop(concrete, ensureCCW(spec.vestibulePolyCCW), [], hFloor, unifiedRoof ? false : spec.opts.lego, spec.mmPerM);
     if (unifiedRoof) {
       concrete.addHorizontalCap(ensureCCW(spec.roomPolyCCW), [], hKorpus, false);
@@ -2126,8 +2133,12 @@ export function buildKorpusGroups(spec, opts = {}) {
 
     // 2. Two strictly flat horizontal floor caps + vertical floor riser along x = xStep
     const useFloorLego = unifiedRoof ? false : spec.opts.lego;
-    addLegoFloorTop(lowerSyncMb, roomLowCCW, [], hFloor, false, spec.mmPerM);
-    addLegoFloorTop(concrete, roomHighCCW, [], hFloor + drop, useFloorLego, spec.mmPerM);
+    const lowGrooves = details.coolingGrooves ? filterValidCoolingGrooves(spec.coolingGrooves, roomLowCCW) : [];
+    const highGrooves = details.coolingGrooves ? filterValidCoolingGrooves(spec.coolingGrooves, roomHighCCW) : [];
+    addLegoFloorTop(lowerSyncMb, roomLowCCW, lowGrooves.map(g => makeCoolingGrooveHoleCW(g, hFloor)), hFloor, false, spec.mmPerM);
+    for (const g of lowGrooves) addCoolingGrooveCavity(lowerSyncMb, g, hFloor);
+    addLegoFloorTop(concrete, roomHighCCW, highGrooves.map(g => makeCoolingGrooveHoleCW(g, hFloor + drop)), hFloor + drop, useFloorLego, spec.mmPerM);
+    for (const g of highGrooves) addCoolingGrooveCavity(concrete, g, hFloor + drop);
     addLegoFloorTop(concrete, ensureCCW(spec.vestibulePolyCCW), [], hFloor + drop, useFloorLego, spec.mmPerM);
     concrete.addVerticalWall(riserEdge[0], riserEdge[1], hFloor, hFloor + drop);
 

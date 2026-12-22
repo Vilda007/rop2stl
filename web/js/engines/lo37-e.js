@@ -11,6 +11,7 @@ import {
   periscopeCutouts, computeRoofLegoStuds, addKorpusTopRimWithJoints, addRoofBottomWithJoints,
   computeDoorHingeMetrics, addRobustDoorHingeMount, buildGenericArticulatedDoors,
   addPeriscopesGeneric, addGunTableAndMG, addSoldier1938, addGenericBottomStamp,
+  filterValidCoolingGrooves, makeCoolingGrooveHoleCW, addCoolingGrooveCavity,
   fmtM, fmtDual, ptsToPath, svgDefs, dimLineH, dimLineV,
 } from '../mesh/lo-shared.js?v=LATEST';
 import { isSeparateEmbrasuresScaleAllowed, EmbrasurePlateCollector } from '../mesh/separate-embrasures.js?v=LATEST';
@@ -36,6 +37,7 @@ export function computeLO37ESpec(userOpts = {}) {
     periscopes: true,
     roofCurb: true,
     roofPins: true,
+    coolingGrooves: false,
     grassMound: false,
     earthMound: false,
     separateEmbrasures: false,
@@ -193,6 +195,9 @@ export function computeLO37ESpec(userOpts = {}) {
     },
     rawOuter, outerRadii, outerRing, roomPolyCCW, vestPolyCCW,
     embrasure, periscopes, pins, crew, warnings,
+    coolingGrooves: [
+      { cx: +halfWInt - 0.21, cy: yFrontIn - 0.72, angle: -Math.PI / 2, length: 0.85, width: 0.15 },
+    ],
     doorsRecommended: scaleDenom <= 100,
     doors: (() => {
       const m = computeDoorHingeMetrics(mmPerM);
@@ -406,7 +411,10 @@ export function buildLO37EModel(spec) {
     }
 
     addGenericBottomStamp(korpC, outer, stampLabel, mmPerM, { centerX: 0, centerY: -1.7, maxWidthM: 2.6, maxHeightM: 1.1 });
-    addLegoFloorTop(korpC, ensureCCW(spec.roomPolyCCW), [], hFloor, spec.opts.lego, spec.mmPerM);
+    const activeGrooves = details.coolingGrooves
+      ? filterValidCoolingGrooves(spec.coolingGrooves, spec.roomPolyCCW) : [];
+    addLegoFloorTop(korpC, ensureCCW(spec.roomPolyCCW), activeGrooves.map(g => makeCoolingGrooveHoleCW(g, hFloor)), hFloor, spec.opts.lego, spec.mmPerM);
+    for (const g of activeGrooves) addCoolingGrooveCavity(korpC, g, hFloor);
     addLegoFloorTop(korpC, ensureCCW(spec.vestPolyCCW), [], hFloor, spec.opts.lego, spec.mmPerM);
     const rimLegoPts = addKorpusTopRimWithJoints(korpC, outer, [holeRoom, holeVest], hKorpus, spec.dimsM.hRoof, spec);
     for (let i = 0; i < outer.length; i++) korpC.addVerticalWallWithOpenings(outer[i], outer[(i + 1) % outer.length], 0, hKorpus, outerOps.get(i));
@@ -415,7 +423,7 @@ export function buildLO37EModel(spec) {
     addFrontVentLouver(korpM);
 
     const eqMetal = new MeshBuilder(1e-5), eqWood = new MeshBuilder(1e-5), eqLining = new MeshBuilder(1e-5), eqCrew = new MeshBuilder(1e-5);
-    if (equipment.tables) addGunTableAndMG(eqMetal, eqWood, embrasure.inXY, embrasure.fireDir, hFloor, mmPerM, false, embrasure.z);
+    if (equipment.tables) addGunTableAndMG(eqMetal, eqWood, embrasure.inXY, embrasure.fireDir, hFloor, mmPerM, false, embrasure.z, Boolean(details.coolingGrooves));
     if (equipment.ventilator) {
       const yb = spec.coords.yBaffleFront;
       eqMetal.addBox(-0.72, yb + 0.02, hFloor + 0.85, -0.46, yb + 0.22, hFloor + 1.15);

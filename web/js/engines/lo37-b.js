@@ -11,6 +11,7 @@ import {
   periscopeCutouts, computeRoofLegoStuds, addKorpusTopRimWithJoints, addRoofBottomWithJoints,
   computeDoorHingeMetrics, addRobustDoorHingeMount, buildGenericArticulatedDoors,
   addPeriscopesGeneric, addGunTableAndMG, addSoldier1938, addGenericBottomStamp,
+  filterValidCoolingGrooves, makeCoolingGrooveHoleCW, addCoolingGrooveCavity,
   fmtM, fmtDual, ptsToPath, svgDefs, dimLineH, dimLineV,
 } from '../mesh/lo-shared.js?v=LATEST';
 import { isSeparateEmbrasuresScaleAllowed, EmbrasurePlateCollector } from '../mesh/separate-embrasures.js?v=LATEST';
@@ -174,6 +175,7 @@ export function computeLO37BSpec(userOpts = {}) {
     roofCurb: true,
     roofPins: true,
     grenadeChute: true,
+    coolingGrooves: false,
     grassMound: false,
     earthMound: false,
     separateEmbrasures: false,
@@ -477,6 +479,32 @@ export function computeLO37BSpec(userOpts = {}) {
     rawOuterB2, outerRadii, outerRingB2, rawBodyGrassB2, bodyGrassRadii, roomPolyB2, vestPolyB2,
     embrasures: [embrFlank, embrDirect],
     entrEmbr, ventIntake, grenadeChute, exhaustVents,
+    coolingGrooves: (() => {
+      // 1) Direct-fire room groove along outer direct-fire side wall (xIntR)
+      const directGroove = { cx: xIntR - dirSign * 0.21, cy: yFrontIn - 0.72, angle: -Math.PI / 2, length: 0.85, width: 0.15 };
+      // 2) Flanking room groove along the front inner wall segment adjacent to the flanking embrasure wall
+      const nR = roomPolyB2.length;
+      const fi = plan.flankInIdx;
+      const fj = (fi + 1) % nR;
+      const frontCornerIdx = roomPolyB2[fi][1] >= roomPolyB2[fj][1] ? fi : fj;
+      const adjIdx = frontCornerIdx === fi ? (fi - 1 + nR) % nR : (fj + 1) % nR;
+      // Edge in CCW order along front wall near flanking corner:
+      const p0 = frontCornerIdx === fi ? roomPolyB2[adjIdx] : roomPolyB2[frontCornerIdx];
+      const p1 = frontCornerIdx === fi ? roomPolyB2[frontCornerIdx] : roomPolyB2[adjIdx];
+      const dx = p1[0] - p0[0], dy = p1[1] - p0[1], len = Math.hypot(dx, dy) || 1;
+      const nx = -dy / len, ny = dx / len; // inward normal for CCW edge p0->p1
+      const cPt = roomPolyB2[frontCornerIdx];
+      const dirToOther = frontCornerIdx === fi ? [-dx / len, -dy / len] : [dx / len, dy / len];
+      const distAlong = Math.min(0.72, Math.max(0.50, len * 0.50));
+      const flankGroove = {
+        cx: cPt[0] + dirToOther[0] * distAlong + nx * 0.21,
+        cy: cPt[1] + dirToOther[1] * distAlong + ny * 0.21,
+        angle: Math.atan2(dirToOther[1], dirToOther[0]),
+        length: 0.85,
+        width: 0.15,
+      };
+      return [flankGroove, directGroove];
+    })(),
     periscopes, pins, crew, warnings,
     doorsRecommended: scaleDenom <= 100,
     doors: (() => {
@@ -1041,7 +1069,10 @@ export function buildLO37BModel(spec) {
       ? findSegmentContaining(holeRoom, grenadeChute.inXY[0], grenadeChute.inXY[1], 0.08) : null;
 
     addGenericBottomStamp(korpC, outer, stampLabel, mmPerM, { centerX: dirSign * 0.45, centerY: -1.65, maxWidthM: 3.4, maxHeightM: 1.25 });
-    addLegoFloorTop(korpC, ensureCCW(spec.roomPolyB2), [], hFloor, spec.opts.lego, spec.mmPerM);
+    const activeGrooves = details.coolingGrooves
+      ? filterValidCoolingGrooves(spec.coolingGrooves, spec.roomPolyB2) : [];
+    addLegoFloorTop(korpC, ensureCCW(spec.roomPolyB2), activeGrooves.map(g => makeCoolingGrooveHoleCW(g, hFloor)), hFloor, spec.opts.lego, spec.mmPerM);
+    for (const g of activeGrooves) addCoolingGrooveCavity(korpC, g, hFloor);
     addLegoFloorTop(korpC, ensureCCW(spec.vestPolyB2), [], hFloor, spec.opts.lego, spec.mmPerM);
     const rimLegoPts = addKorpusTopRimWithJoints(korpC, outer, [holeRoom, holeVest], hKorpus, spec.dimsM.hRoof, spec);
     let chuteRingOut = null, chuteRingIn = null;
@@ -1082,8 +1113,8 @@ export function buildLO37BModel(spec) {
     const eqLining = new MeshBuilder(1e-5);
     const eqCrew = new MeshBuilder(1e-5);
     if (equipment.tables) {
-      addGunTableAndMG(eqMetal, eqWood, embrasures[0].inXY, embrasures[0].fireDir, hFloor, mmPerM, true, embrasures[0].z);
-      addGunTableAndMG(eqMetal, eqWood, embrasures[1].inXY, embrasures[1].fireDir, hFloor, mmPerM, false, embrasures[1].z);
+      addGunTableAndMG(eqMetal, eqWood, embrasures[0].inXY, embrasures[0].fireDir, hFloor, mmPerM, true, embrasures[0].z, Boolean(details.coolingGrooves));
+      addGunTableAndMG(eqMetal, eqWood, embrasures[1].inXY, embrasures[1].fireDir, hFloor, mmPerM, false, embrasures[1].z, Boolean(details.coolingGrooves));
     }
     if (equipment.ventilator) {
       addTypeBVentilationAndHoods(eqMetal, spec);

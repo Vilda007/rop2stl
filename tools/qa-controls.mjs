@@ -144,6 +144,7 @@ const requiredControlIds = [
   'mold-explode-slider', 'mold-include-pins', 'mold-include-grass',
   'mold-include-periscopes', 'mold-show-ghost', 'mold-flip-view',
   'roof-view-controls', 'upper-floor-controls', 'armor-view-controls', 'embrasure-view-controls',
+  'det-cooling-grooves',
   'cam-dims', 'btn-wide-viewer',
 ];
 for (const id of requiredControlIds) {

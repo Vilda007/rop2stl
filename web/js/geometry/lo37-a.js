@@ -92,6 +92,7 @@ export const DEFAULT_OPTIONS = {
   details: {
     embrasureSteps: true,  // ocelolitinové 5-stupňové střílny R245 (úzká štěrbina) + asymetrická schodková R241A
     grenadeChute: true,    // kulatý strmý granátový skluz C (vedle vchodu) + vnitřní poklop
+    coolingGrooves: false, // zapuštěné žlábky na chlazení hlavní R 410 v podlaze (85×15 cm, 12–18 cm hloubka)
     periscopes: true,      // 2× periskopové trubice R246 s polokulovým hříbkem
     roofCurb: true,        // historická obruba záhozu stropu (boky+týl, vpředu otevřená pro odtok vody)
     roofPins: true,        // 4 zarovnávací čepy v obvodových stěnách (samec korpus / samice stropnice)
@@ -705,6 +706,10 @@ export function computeA180Spec(userOpts = {}) {
     entrEmbr,
     ventIntake,
     grenadeChute,
+    coolingGrooves: [
+      { cx: -halfWInt + 0.72, cy: yFrontIn - 0.21, angle: 0,       length: 0.85, width: 0.15 },
+      { cx: +halfWInt - 0.72, cy: yFrontIn - 0.21, angle: Math.PI, length: 0.85, width: 0.15 },
+    ],
     exhaustVents,
     periscopes,
     curb,
@@ -1502,6 +1507,21 @@ function buildAngledLO37ASpec({
     entrEmbr,
     ventIntake,
     grenadeChute,
+    coolingGrooves: (() => {
+      if (frontMode === 'wings_back') {
+        const mkWing = (p0, p1) => {
+          const dx = p1[0] - p0[0], dy = p1[1] - p0[1], len = Math.hypot(dx, dy) || 1;
+          const nx = -dy / len, ny = dx / len; // inward normal for CCW edge p0->p1
+          const mx = (p0[0] + p1[0]) * 0.5, my = (p0[1] + p1[1]) * 0.5;
+          return { cx: mx + nx * 0.21, cy: my + ny * 0.21, angle: Math.atan2(dy, dx), length: 0.85, width: 0.15 };
+        };
+        return [mkWing(pKneeInL, pFrontInL), mkWing(pFrontInR, pKneeInR)];
+      }
+      return [
+        { cx: pFrontInL[0] + 0.78, cy: yFrontIn - 0.21, angle: 0,       length: 0.85, width: 0.15 },
+        { cx: pFrontInR[0] - 0.78, cy: yFrontIn - 0.21, angle: Math.PI, length: 0.85, width: 0.15 },
+      ];
+    })(),
     exhaustVents,
     periscopes,
     curb,

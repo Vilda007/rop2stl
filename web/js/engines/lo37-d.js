@@ -16,6 +16,7 @@ import {
   periscopeCutouts, computeRoofLegoStuds, addKorpusTopRimWithJoints, addRoofBottomWithJoints,
   computeDoorHingeMetrics, addRobustDoorHingeMount, buildGenericArticulatedDoors,
   addPeriscopesGeneric, addGunTableAndMG, addSoldier1938, addGenericBottomStamp,
+  filterValidCoolingGrooves, makeCoolingGrooveHoleCW, addCoolingGrooveCavity,
   fmtM, fmtDual, ptsToPath, svgDefs, dimLineH, dimLineV,
 } from '../mesh/lo-shared.js?v=LATEST';
 import { isSeparateEmbrasuresScaleAllowed, EmbrasurePlateCollector } from '../mesh/separate-embrasures.js?v=LATEST';
@@ -63,6 +64,7 @@ export function computeLO37DSpec(userOpts = {}) {
   const details = {
     embrasureSteps: true,
     grenadeChute: true,
+    coolingGrooves: false,
     periscopes: true,
     roofCurb: true,
     roofPins: true,
@@ -292,7 +294,11 @@ export function computeLO37DSpec(userOpts = {}) {
     },
     rawOuterD1, outerRadii, outerRingD1, rawBodyGrassD1, bodyGrassRadii,
     roomPolyD1, vestPolyD1,
-    embrasure, entrEmbr, chutePos, periscopes, pins, crew, warnings,
+    embrasure, entrEmbr, chutePos,
+    coolingGrooves: [
+      { cx: sx(xIntR - 0.72), cy: yFrontIn - 0.21, angle: Math.PI, length: 0.85, width: 0.15 },
+    ],
+    periscopes, pins, crew, warnings,
     doorsRecommended: scaleDenom <= 100,
     doors: (() => {
       const m = computeDoorHingeMetrics(mmPerM);
@@ -572,7 +578,10 @@ export function buildLO37DModel(spec) {
     }
 
     if (!mirrored) addGenericBottomStamp(korpC, outer, stampLabel, mmPerM, { centerX: stampCx, centerY: stampCy, maxWidthM: 3.1, maxHeightM: 1.15 });
-    addLegoFloorTop(korpC, ensureCCW(spec.roomPolyD1), [], hFloor, spec.opts.lego, spec.mmPerM);
+    const activeGrooves = details.coolingGrooves
+      ? filterValidCoolingGrooves(spec.coolingGrooves, spec.roomPolyD1) : [];
+    addLegoFloorTop(korpC, ensureCCW(spec.roomPolyD1), activeGrooves.map(g => makeCoolingGrooveHoleCW(g, hFloor)), hFloor, spec.opts.lego, spec.mmPerM);
+    for (const g of activeGrooves) addCoolingGrooveCavity(korpC, g, hFloor);
     addLegoFloorTop(korpC, ensureCCW(spec.vestPolyD1), [], hFloor, spec.opts.lego, spec.mmPerM);
     const rimLegoPts = addKorpusTopRimWithJoints(korpC, outer, [holeRoom, holeVest], hKorpus, spec.dimsM.hRoof, spec);
     for (let i = 0; i < outer.length; i++) korpC.addVerticalWallWithOpenings(outer[i], outer[(i + 1) % outer.length], 0, hKorpus, outerOps.get(i));
@@ -580,7 +589,7 @@ export function buildLO37DModel(spec) {
     for (let i = 0; i < holeVest.length; i++) korpC.addVerticalWallWithOpenings(holeVest[i], holeVest[(i + 1) % holeVest.length], hFloor, hKorpus, vestOps.get(i));
 
     const eqMetal = new MeshBuilder(1e-5), eqWood = new MeshBuilder(1e-5), eqLining = new MeshBuilder(1e-5), eqCrew = new MeshBuilder(1e-5);
-    if (equipment.tables) addGunTableAndMG(eqMetal, eqWood, embrasure.inXY, embrasure.fireDir, hFloor, mmPerM, true, embrasure.z);
+    if (equipment.tables) addGunTableAndMG(eqMetal, eqWood, embrasure.inXY, embrasure.fireDir, hFloor, mmPerM, true, embrasure.z, Boolean(details.coolingGrooves));
     if (equipment.ventilator) {
       // Hand ventilator R244 mounted on left corner in front of vestibule baffle (exact blueprint location!)
       eqMetal.addBox(xIntL + 0.08, yBaffleFront + 0.04, hFloor + 0.85, xIntL + 0.38, yBaffleFront + 0.28, hFloor + 1.16);
