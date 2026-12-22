@@ -12,7 +12,7 @@
 import { MeshBuilder, ensureCCW, ensureCW, addLegoFloorTop } from '../geometry/polygon-ops.js?v=LATEST';
 import {
   MATERIAL_COLORS, mergeAll, findSegmentContaining, openingRingOnSegment, centeredRectRing,
-  roundPolygonCorners, addSteppedEmbrasureInsert, addRoundedRoofLoft, addRoofGrassCap,
+  roundPolygonCorners, addSteppedEmbrasureInsert, addAsymmetricSteelEmbrasureInsert, addRoundedRoofLoft, addRoofGrassCap,
   periscopeCutouts, computeRoofLegoStuds, addKorpusTopRimWithJoints, addRoofBottomWithJoints,
   computeDoorHingeMetrics, addRobustDoorHingeMount, buildGenericArticulatedDoors,
   addPeriscopesGeneric, addGunTableAndMG, addSoldier1938, addGenericBottomStamp,
@@ -190,18 +190,19 @@ export function computeLO37DSpec(userOpts = {}) {
     ],
   };
 
-  // Entrance loophole R241A directly opposite entrance through baffle wall (vestibule <-> room)
+  // Asymmetric stepped entrance loophole R241A directly opposite entrance through baffle wall (vestibule <-> room)
   const xR241 = xVestR - 0.22;
   const entrEmbr = {
     xVest: xR241,
-    xRoom: xR241,
-    z: hFloor + 1.28,
-    outerW: 0.26, outerH: 0.24,
-    innerW: 0.24, innerH: 0.22,
+    xRoom: xR241 - 0.04,
+    z: hFloor + 1.35,
+    outerW: 0.30, outerH: 0.34,
+    innerW: 0.22, innerH: 0.24,
     steps: [
-      { d: 0.00, w: 0.22, h: 0.20 },
-      { d: 0.20, w: 0.14, h: 0.14 },
-      { d: 0.40, w: 0.10, h: 0.10 },
+      { d: 0.00, w: 0.28, h: 0.32, xL: -0.135, xR: +0.135, zB: -0.155, zT: +0.150 },
+      { d: 0.24, w: 0.20, h: 0.24, xL: -0.135, xR: +0.080, zB: -0.105, zT: +0.130 },
+      { d: 0.48, w: 0.14, h: 0.18, xL: -0.135, xR: +0.025, zB: -0.055, zT: +0.110 },
+      { d: 0.70, w: 0.10, h: 0.12, xL: -0.135, xR: -0.020, zB: -0.010, zT: +0.090 },
     ],
   };
 
@@ -296,17 +297,21 @@ export function computeLO37DSpec(userOpts = {}) {
     doors: (() => {
       const m = computeDoorHingeMetrics(mmPerM);
       const wallClr = Math.max(0.055, m.rIn + 0.015);
+      const clrM = 0.35 / mmPerM; // 0.35 mm uniform print clearance on all 4 sides
       return {
         metrics: m,
         pivotR: m.pivotR, socketClearR: m.socketClearR, barR: m.barR,
-        // R238 entrance grille: hinged on LEFT (-X) jamb IN THE DOORWAY, recessed ≥ 10 cm behind outer rear wall face (hinges stay inside corridor!)
+        // R238 entrance grille: hinged on LEFT (-X) jamb IN THE DOORWAY, recessed >= 10 cm behind outer rear wall face,
+        // filling the entire doorway opening with uniform 0.35 mm clearance on all 4 sides!
         r238Pivot: {
-          x: xEntrCenter - doorOuterW / 2 - 0.015,
+          x: xEntrCenter - doorOuterW / 2 + wallClr,
           y: yRearOut + Math.max(wallClr, 0.10),
-          zBot: doorOuterSillZ + 0.015,
-          zTop: doorOuterSillZ + doorOuterH - 0.015,
-          anchorDir: [0, +1],
+          zBot: doorOuterSillZ + clrM,
+          zTop: doorOuterSillZ + doorOuterH - clrM,
+          anchorDir: [-1, 0],
           anchorReach: wallClr + 0.08,
+          leafStart: -(wallClr - clrM),
+          leafW: doorOuterW - 2 * clrM,
           closedAngle: 0,
           swingSign: +1,
         },
@@ -554,7 +559,10 @@ export function buildLO37DModel(spec) {
         });
       } else {
         korpC.addSteppedTunnel([rV, rR], false);
-        addSteppedEmbrasureInsert(korpM, [entrEmbr.xVest, yVestFront], [1, 0], [0, 1], entrEmbr.z, yBaffleFront - yVestFront, steps241, entrEmbr.outerW - 0.01, entrEmbr.outerH - 0.01, false);
+        addAsymmetricSteelEmbrasureInsert(
+          korpM, [entrEmbr.xVest, yVestFront], [1, 0], [0, 1], entrEmbr.z,
+          yBaffleFront - yVestFront, steps241, -entrEmbr.outerW / 2 + 0.004, +entrEmbr.outerW / 2 - 0.004, entrEmbr.outerH - 0.008
+        );
       }
     }
 

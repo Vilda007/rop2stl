@@ -7,7 +7,7 @@
 import { MeshBuilder, ensureCCW, ensureCW, addLegoFloorTop } from '../geometry/polygon-ops.js?v=LATEST';
 import {
   MATERIAL_COLORS, mergeAll, findSegmentContaining, openingRingOnSegment, centeredRectRing,
-  roundPolygonCorners, addSteppedEmbrasureInsert, addRoundedRoofLoft, addRoofGrassCap,
+  roundPolygonCorners, addSteppedEmbrasureInsert, addAsymmetricSteelEmbrasureInsert, addRoundedRoofLoft, addRoofGrassCap,
   periscopeCutouts, computeRoofLegoStuds, addKorpusTopRimWithJoints, addRoofBottomWithJoints,
   computeDoorHingeMetrics, addRobustDoorHingeMount, buildGenericArticulatedDoors,
   addPeriscopesGeneric, addGunTableAndMG, addSoldier1938, addGenericBottomStamp,
@@ -317,18 +317,20 @@ export function computeLO37BSpec(userOpts = {}) {
   const doorOuterW = 0.65, doorOuterH = 1.56, doorOuterSillZ = hFloor + 0.18;
   const doorInnerW = 0.60, doorInnerH = 1.50, doorInnerSillZ = hFloor + 0.14;
 
-  // Stepped defense embrasure (vchodová střílna — LEFT in vestibule, HIGH at +1.45 m, 4 anti-ricochet steps narrowing inward!)
+  // Asymmetric stepped defense embrasure (vchodová střílna — LEFT in vestibule, HIGH at +1.45 m):
+  //   - Horizontal: flat LEFT cheek (xL = -0.155), 4 anti-ricochet steps on RIGHT cheek (+0.155 -> -0.02)
+  //   - Vertical: nearly flat top (+0.18 -> +0.10), 4 rising steps on bottom (-0.19 -> -0.02)
   // + Fresh-air intake grille (RIGHT in vestibule, LOW at +0.64 m, S-shaped duct rising to +0.96 m into R 244 ventilator!)
   const entrEmbr = {
     xVest: xEntrCenter - 0.14,
-    xRoom: xEntrCenter - 0.14,
+    xRoom: xEntrCenter - 0.19,
     w: 0.34, h: 0.40, innerW: 0.24, innerH: 0.28,
     z: hFloor + 1.45,
     steps: [
-      { d: 0.00, w: 0.32, h: 0.38 },
-      { d: 0.14, w: 0.25, h: 0.31 },
-      { d: 0.28, w: 0.19, h: 0.24 },
-      { d: 0.42, w: 0.14, h: 0.18 },
+      { d: 0.00, xL: -0.155, xR: +0.155, zB: -0.185, zT: +0.180 },
+      { d: 0.22, xL: -0.155, xR: +0.095, zB: -0.130, zT: +0.155 },
+      { d: 0.44, xL: -0.155, xR: +0.035, zB: -0.075, zT: +0.130 },
+      { d: 0.66, xL: -0.155, xR: -0.025, zB: -0.020, zT: +0.105 },
     ],
   };
   const ventIntake = {
@@ -480,17 +482,21 @@ export function computeLO37BSpec(userOpts = {}) {
     doors: (() => {
       const m = computeDoorHingeMetrics(mmPerM);
       const wallClr = Math.max(0.055, m.rIn + 0.015);
+      const clrM = 0.35 / mmPerM; // 0.35 mm uniform print clearance on all 4 sides
       return {
         metrics: m,
         pivotR: m.pivotR, socketClearR: m.socketClearR, barR: m.barR,
-        // R238 entrance grille: hinged on LEFT (-X) jamb IN THE DOORWAY, recessed >= 10 cm behind outer rear wall face
+        // R238 entrance grille: hinged on LEFT (-X) jamb IN THE DOORWAY, recessed >= 10 cm behind outer rear wall face,
+        // filling the entire doorway opening with uniform 0.35 mm clearance on all 4 sides (top, bottom, left, right)!
         r238Pivot: {
-          x: xEntrCenter - doorOuterW / 2 - 0.015,
+          x: xEntrCenter - doorOuterW / 2 + wallClr,
           y: yRearOut + Math.max(wallClr, 0.10),
-          zBot: doorOuterSillZ + 0.015,
-          zTop: doorOuterSillZ + doorOuterH - 0.015,
-          anchorDir: [0, +1],
+          zBot: doorOuterSillZ + clrM,
+          zTop: doorOuterSillZ + doorOuterH - clrM,
+          anchorDir: [-1, 0],
           anchorReach: wallClr + 0.08,
+          leafStart: -(wallClr - clrM),
+          leafW: doorOuterW - 2 * clrM,
           closedAngle: 0,
           swingSign: +1,
         },
@@ -891,9 +897,9 @@ export function buildLO37BModel(spec) {
       const rRRaw = openingRingOnSegment(segR241Room.a, segR241Room.b, opR.u0, opR.u1, opR.z0, opR.z1);
       korpC.addSteppedTunnel([rV, [rRRaw[1], rRRaw[0], rRRaw[3], rRRaw[2]]], false);
       const stepsR241 = details.embrasureSteps ? entrEmbr.steps : [entrEmbr.steps[0], entrEmbr.steps[entrEmbr.steps.length - 1]];
-      addSteppedEmbrasureInsert(
+      addAsymmetricSteelEmbrasureInsert(
         korpM, [entrEmbr.xVest, yVestFront], [1, 0], [0, 1], entrEmbr.z,
-        baffleThick, stepsR241, entrEmbr.w - 0.006, entrEmbr.h - 0.006, false
+        baffleThick, stepsR241, -entrEmbr.w / 2 + 0.004, +entrEmbr.w / 2 - 0.004, entrEmbr.h - 0.008
       );
     }
 

@@ -197,16 +197,19 @@ export function computeLO37ESpec(userOpts = {}) {
     doors: (() => {
       const m = computeDoorHingeMetrics(mmPerM);
       const wallClr = Math.max(0.055, m.rIn + 0.015);
+      const clrM = 0.35 / mmPerM; // 0.35 mm uniform print clearance on all 4 sides
       return {
         metrics: m,
         pivotR: m.pivotR, socketClearR: m.socketClearR, barR: m.barR,
         r238Pivot: {
-          x: xEntrCenter - doorOuterW / 2 - 0.015,
+          x: xEntrCenter - doorOuterW / 2 + wallClr,
           y: yRearOut + Math.max(wallClr, 0.10),
-          zBot: doorOuterSillZ + 0.015,
-          zTop: doorOuterSillZ + doorOuterH - 0.015,
-          anchorDir: [0, +1],
+          zBot: doorOuterSillZ + clrM,
+          zTop: doorOuterSillZ + doorOuterH - clrM,
+          anchorDir: [-1, 0],
           anchorReach: wallClr + 0.08,
+          leafStart: -(wallClr - clrM),
+          leafW: doorOuterW - 2 * clrM,
           closedAngle: 0,
           swingSign: +1,
         },

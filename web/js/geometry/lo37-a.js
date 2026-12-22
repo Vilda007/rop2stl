@@ -728,7 +728,7 @@ export function computeA180Spec(userOpts = {}) {
         // R238 outer lattice grille pivot recessed a few cm behind outer rear wall face yRearOut (per ŘOP 36 / A-160 blueprint)
         r238Pivot: {
           x: -doorOuterW / 2 + wallClr,
-          y: yRearOut + Math.max(0.06, wallClr),
+          y: yRearOut + Math.max(0.10, wallClr),
           zBot: doorOuterSillZ + clrM,
           zTop: doorOuterSillZ + doorOuterH - clrM,
           anchorDir: [-1, 0],
@@ -1524,7 +1524,7 @@ function buildAngledLO37ASpec({
         barR: Math.max(0.018, 0.42 / s),
         r238Pivot: {
           x: -doorOuterW / 2 + wallClr,
-          y: yRearOut + Math.max(0.06, wallClr),
+          y: yRearOut + Math.max(0.10, wallClr),
           zBot: doorOuterSillZ + clrM,
           zTop: doorOuterSillZ + doorOuterH - clrM,
           anchorDir: [-1, 0],
