@@ -8,14 +8,82 @@ import { MeshBuilder } from '../geometry/polygon-ops.js?v=LATEST';
 const _templateCache = new Map();
 
 /**
+ * Build a resting (sleeping/off-duty) 1938 ČS soldier lying supine on a bunk bed.
+ * Local coordinates: lying along +X (feet near x = -0.82, head on pillow near x = +0.76),
+ * back resting on mattress at z = 0, bare head without helmet, arms folded/resting at sides.
+ * Every joint overlaps generously -> 100% watertight 2-manifold, zero floating parts.
+ */
+function buildRestingSoldierTemplate() {
+  const mb = new MeshBuilder(1e-5);
+
+  // Small pillow under head (resting on bunk mattress z = 0)
+  mb.addRotatedBox(0.73, 0, 0.26, 0.34, 0, 0.00, 0.065);
+
+  // 1. Legs (lying supine from pelvis at x = -0.02 toward feet at x = -0.82)
+  for (const sy of [-1, +1]) {
+    const by = sy * 0.095;
+    const hip = [-0.02, sy * 0.088, 0.095];
+    const knee = [-0.44, by, 0.088];
+    const ankle = [-0.79, by, 0.065];
+    // Thigh -> knee sphere -> shin -> ankle -> foot pointing up
+    mb.addLimb(hip, knee, 0.086, 0.066, 12);
+    mb.addSphere(knee[0], knee[1], knee[2], 0.067, 6, 10);
+    mb.addLimb(knee, ankle, 0.064, 0.052, 12);
+    mb.addSphere(ankle[0], ankle[1], ankle[2], 0.052, 6, 10);
+    // Boot/foot resting heel-down, toes pointing upward (+Z)
+    mb.addRotatedBox(-0.81, by, 0.092, 0.092, 0, 0.004, 0.215);
+    mb.addSphere(-0.81, by, 0.215, 0.044, 5, 10);
+  }
+
+  // 2. Pelvis & waist (overlapping thighs & torso)
+  mb.addLimb([-0.10, 0, 0.095], [0.12, 0, 0.105], 0.165, 0.145, 16);
+  mb.addRotatedBox(0.01, 0, 0.22, 0.30, 0, 0.005, 0.155);
+
+  // 3. Torso & chest (overlapping pelvis at x = 0.06 to shoulders at x = 0.50)
+  mb.addLimb([0.05, 0, 0.105], [0.51, 0, 0.115], 0.142, 0.166, 16);
+  // Broad shoulder girdle
+  mb.addLimb([0.48, -0.185, 0.110], [0.48, +0.185, 0.110], 0.072, 0.072, 12);
+  // Standing tunic collar (stojáček)
+  mb.addLimb([0.48, 0, 0.115], [0.59, 0, 0.125], 0.076, 0.068, 14);
+
+  // 4. Arms resting comfortably at sides / hands on abdomen
+  const addArm = (sh, el, hd) => {
+    mb.addSphere(sh[0], sh[1], sh[2], 0.064, 6, 10);
+    mb.addLimb(sh, el, 0.056, 0.048, 10);
+    mb.addSphere(el[0], el[1], el[2], 0.050, 6, 10);
+    mb.addLimb(el, hd, 0.046, 0.038, 10);
+    mb.addSphere(hd[0], hd[1], hd[2], 0.040, 6, 10);
+  };
+  addArm([0.48, -0.185, 0.110], [0.24, -0.215, 0.085], [0.08, -0.09, 0.195]);
+  addArm([0.48, +0.185, 0.110], [0.24, +0.215, 0.085], [0.06, +0.09, 0.195]);
+
+  // 5. Neck + bare head resting on pillow (no helmet while sleeping!)
+  mb.addLimb([0.52, 0, 0.118], [0.68, 0, 0.135], 0.060, 0.052, 12);
+  mb.addSphere(0.73, 0, 0.145, 0.094, 8, 14);
+  // Chin & nose facing upward (+Z)
+  mb.addSphere(0.685, 0, 0.185, 0.046, 6, 10);
+  mb.addSphere(0.725, 0, 0.232, 0.022, 5, 8);
+
+  // Shift entire resting figure so lowest back/buttocks surface sits cleanly on z = 0 (mattress top)
+  let minZ = Infinity;
+  for (const v of mb.verts) if (v[2] < minZ) minZ = v[2];
+  if (Number.isFinite(minZ) && Math.abs(minZ) > 1e-4) {
+    for (const v of mb.verts) v[2] -= minZ;
+  }
+
+  return { verts: mb.verts, faces: mb.faces };
+}
+
+/**
  * Build a canonical 1938 ČS soldier template in local coordinates:
  * facing +X, feet at z = 0, bare head crown = 1.750 m, vz. 32 helmet top = 1.792 m.
  */
 function buildSoldierTemplate(pose = 'loader') {
+  if (pose === 'resting') return buildRestingSoldierTemplate();
   const mb = new MeshBuilder(1e-5);
   const H = 1.042;
   const pt = (lx, ly, lz) => [lx, ly, lz * H];
-  const lean = pose === 'gunner' ? 0.04 : 0.015;
+  const lean = pose === 'gunner' ? 0.04 : (pose === 'periscope' ? 0.01 : 0.015);
 
   // 1. Boots, puttees (ovinky), calves, knees & thighs (extending deep into pelvis)
   for (const sy of [-1, +1]) {
@@ -80,6 +148,11 @@ function buildSoldierTemplate(pose = 'loader') {
   } else if (pose === 'ventilator') {
     addArm(pt(lean, -0.185, 1.355), pt(lean + 0.12, -0.20, 1.18), pt(lean + 0.25, -0.10, 1.26));
     addArm(pt(lean, +0.185, 1.355), pt(lean + 0.02, +0.23, 1.14), pt(lean + 0.10, +0.15, 0.98));
+  } else if (pose === 'periscope') {
+    // Periscope observer: both hands raised holding periscope handles at eye level
+    for (const sy of [-1, +1]) {
+      addArm(pt(lean, sy * 0.185, 1.355), pt(lean + 0.11, sy * 0.21, 1.24), pt(lean + 0.20, sy * 0.10, 1.47));
+    }
   } else if (pose === 'commander') {
     addArm(pt(lean, -0.185, 1.355), pt(lean + 0.12, -0.21, 1.20), pt(lean + 0.18, -0.07, 1.46));
     addArm(pt(lean, +0.185, 1.355), pt(lean + 0.06, +0.22, 1.14), pt(lean + 0.16, +0.12, 1.06));
@@ -115,7 +188,10 @@ function buildSoldierTemplate(pose = 'loader') {
  * Retrieve (and cache) the canonical template for a soldier pose.
  */
 export function getSoldierTemplate(pose = 'loader') {
-  const key = (pose === 'gunner' || pose === 'ventilator' || pose === 'commander' || pose === 'loader') ? pose : 'loader';
+  const key = (
+    pose === 'gunner' || pose === 'ventilator' || pose === 'commander' ||
+    pose === 'loader' || pose === 'periscope' || pose === 'resting'
+  ) ? pose : 'loader';
   let tpl = _templateCache.get(key);
   if (!tpl) {
     tpl = buildSoldierTemplate(key);

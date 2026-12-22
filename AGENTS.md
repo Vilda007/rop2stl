@@ -8,7 +8,7 @@ Before modifying any 3D geometry engine, mesh builder, CAD SVG renderer, web UI,
 1. **100% Watertight 2-Manifold STL**: Every generated mesh part (including every print plate and integrated LEČO output) MUST pass `verifyManifold()` with `watertight: true`, `boundaryEdges: 0`, `nonManifoldEdges: 0`.
 2. **True 3-Part Vertical Split for Two-Story Bunkers**: Split at `zSplit = zLowerTop - tSlabLow` into `korpus` (1. dolní patro), `horniPatro` (2. horní patro with flat slab underside), and `strecha` (3. stropnice).
 3. **TO Armored Element Reachability**: Every bell/cupola/turret must be reachable on foot inside the bunker from `E` or `Vý` (verified by `node tools/qa-bell-reachability.mjs`).
-3b. **Crew Parity Rule (Počet figurek = počet členů posádky)**: Across EVERY fortification engine, the number of 3D soldier figures MUST equal the object's documented historical crew size (`spec.crew.positions.length === spec.crew.count`, matching `web/data/objects/*.json`: LO vz. 37 A/B = 7, C = 2, D = 4, E = 3; LO vz. 36 C = 2 / A = 4 / B = 6; Atypy: A-šikmý/H-40/LI27/5-1242 = 7, 2P-A140 = 8, C-180/Brno-1-31 = 2, K-pozorovatelna = 3; TO pěchotní srub = 16 jednostranný / 24 oboustranný).
+3b. **Crew Parity, Anti-Collision & Realistic Roles Rule (Osádka = počet, bez kolizí, reálné funkce)**: Across EVERY fortification engine, the number of 3D soldier figures MUST equal the object's documented historical crew size (`spec.crew.positions.length === spec.crew.count`, matching `web/data/objects/*.json`: LO vz. 37 A/B = 7, C = 2, D = 4, E = 3; LO vz. 36 C = 2 / A = 4 / B = 6; Atypy: A-šikmý/H-40/LI27/5-1242 = 7, 2P-A140 = 8, C-180/Brno-1-31 = 2, K-pozorovatelna = 3; TO pěchotní srub = 16 jednostranný / 24 oboustranný; T-S 27 = 24, T-S 28 = 22). Every soldier MUST obey **anti-collision rules** (strictly inside `roomPoly` / `lowerRoomPoly`, zero wall/partition/equipment/door clips, zero soldier-to-soldier overlap) AND hold a **realistic historical function & pose** (`gunner`, `loader`, `commander`, `ventilator`, `periscope` observer at periscopes/bells, `resting` supine on lower-floor bunks in TO barracks `Um`/`Up`), verified by `node tools/qa-crew-all.mjs` + `node tools/crew-collision-check.mjs`.
 4. **Lečalizace Moved to `leco-core` (Boundary Rule)**:
    - **Nothing concerning lečalizace development belongs in `rop2stl` anymore.** The entire LEČO / Lečalizuj! engine, slicer, stud/anti-stud logic, and `leco-core` modules live in the separate repository **[`Vilda007/leco-core`](https://github.com/Vilda007/leco-core)**.
    - NEVER implement or edit lečalizace algorithms or `web/js/leco-core/*` directly in `rop2stl`; make changes in `leco-core` and sync via `python tools/sync-leco-core.py --pull`.
@@ -20,6 +20,7 @@ Before modifying any 3D geometry engine, mesh builder, CAD SVG renderer, web UI,
    - `node tools/qa-to-srub.mjs`
    - `node tools/qa-lego.mjs`
    - `node tools/qa-bell-reachability.mjs`
+   - `node tools/qa-crew-all.mjs`
    - `node tools/qa-legalize.mjs`
    - `node tools/qa-leco-core.mjs`
    - `node tools/qa-h40.mjs`
