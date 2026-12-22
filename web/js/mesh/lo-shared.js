@@ -726,6 +726,41 @@ export function makeCoolingGrooveAlongCCWEdge(p0, p1, offsetIn = 0.21, tCenter =
 }
 
 /**
+ * Compute start/end parametric span [uStart, uEnd] for wall timber lining along CCW room polygon edge `idx`.
+ *  - Inner (concave) corners (cross > 0): inset by `margin` so planks meet cleanly inside the corner.
+ *  - Outer (reflex / protruding) corners (cross < 0): the SHORTER adjacent wall extends outward by `plankT * 1.04`
+ *    to lap cleanly over the perpendicular plank on the LONGER wall (which runs flush to the corner, u=0 / u=1).
+ */
+export function computeLiningEdgeSpan(roomCCW, idx, plankT, margin = 0.006) {
+  const n = roomCCW.length;
+  const prev = roomCCW[(idx - 1 + n) % n];
+  const a = roomCCW[idx];
+  const b = roomCCW[(idx + 1) % n];
+  const next = roomCCW[(idx + 2) % n];
+  const dx = b[0] - a[0], dy = b[1] - a[1];
+  const len = Math.hypot(dx, dy);
+  if (len < 1e-6) return [0, 1];
+  const lenPrev = Math.hypot(a[0] - prev[0], a[1] - prev[1]);
+  const lenNext = Math.hypot(next[0] - b[0], next[1] - b[1]);
+  const extOut = plankT * 1.04; // outer face of perpendicular plank sits at plankT * (0.54 + 0.50)
+
+  const crossStart = (a[0] - prev[0]) * dy - (a[1] - prev[1]) * dx;
+  let uStart = margin / len;
+  if (crossStart < -1e-4) {
+    const isShorter = (len < lenPrev - 1e-4) || (Math.abs(len - lenPrev) <= 1e-4 && idx < ((idx - 1 + n) % n));
+    uStart = isShorter ? (-extOut / len) : 0;
+  }
+
+  const crossEnd = dx * (next[1] - b[1]) - dy * (next[0] - b[0]);
+  let uEnd = 1 - margin / len;
+  if (crossEnd < -1e-4) {
+    const isShorter = (len < lenNext - 1e-4) || (Math.abs(len - lenNext) <= 1e-4 && idx < ((idx + 1) % n));
+    uEnd = isShorter ? (1 + extOut / len) : 1;
+  }
+  return [uStart, uEnd];
+}
+
+/**
  * Render R 410 cooling grooves onto a 2D CAD plan SVG (outline + deep sump divider line).
  */
 export function svgCoolingGrooves(grooves, mapPt) {

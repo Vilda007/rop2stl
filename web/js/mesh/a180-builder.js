@@ -21,6 +21,7 @@ import { addBottomCapWithStamp, STAMP_URL } from '../geometry/bottom-stamp.js?v=
 import {
   computeDoorHingeMetrics, addRobustDoorHingeMount, buildGenericArticulatedDoors,
   filterValidCoolingGrooves, makeCoolingGrooveHoleCW, addCoolingGrooveCavity,
+  computeLiningEdgeSpan,
 } from './lo-shared.js?v=LATEST';
 import {
   isSeparateEmbrasuresScaleAllowed, EmbrasurePlateCollector,
@@ -1016,7 +1017,7 @@ function addWallTimberLining(woodLiningMb, spec) {
   const plankH = 0.22;
   const gap = 0.010;
 
-  const lineWallSegment = (p0, p1, cutouts = [], segDz = 0) => {
+  const lineWallSegment = (p0, p1, cutouts = [], segDz = 0, initSpan = null) => {
     const dx = p1[0] - p0[0], dy = p1[1] - p0[1];
     const len = Math.hypot(dx, dy);
     if (len < 0.12) return;
@@ -1024,6 +1025,7 @@ function addWallTimberLining(woodLiningMb, spec) {
     const nx = -uy, ny = ux;
     const ang = Math.atan2(dy, dx);
     const margin = 0.006; // od rohu do rohu (bez mezer v rozích, 0 sdílených vrcholů -> 2-manifold)
+    const baseSpan = initSpan || [margin / len, 1 - margin / len];
 
     const zStart = hFloor + segDz + 0.008;
     const zCeil0 = hKorpus + (isLom ? zRampAtX(p0[0], sl) : 0) - 0.008;
@@ -1034,7 +1036,7 @@ function addWallTimberLining(woodLiningMb, spec) {
     for (let z = zStart; z + 0.08 <= zEndMax; z += plankH + gap) {
       const z0 = z, z1 = Math.min(z + plankH, zEndMax);
       const zMid = (z0 + z1) / 2;
-      let spans = [[margin / len, 1 - margin / len]];
+      let spans = [[baseSpan[0], baseSpan[1]]];
       // Clip plank horizontally beneath the sloped ceiling in lomený transition zone (and clear of stairs on front wall)
       if (isLom && Math.abs(zCeil1 - zCeil0) > 1e-4) {
         const nextSpans = [];
@@ -1126,17 +1128,6 @@ function addWallTimberLining(woodLiningMb, spec) {
       const du = (doorInnerW / 2 + 0.06) / len;
       cuts.push({ u0: u - du, u1: u + du, z0: doorInnerSillZ + segDz - 0.05, z1: doorInnerSillZ + segDz + doorInnerH + 0.06 });
     }
-    if (Math.abs(a[1] - yRearIn) < 0.02 && Math.abs(b[1] - yRearIn) < 0.02) {
-      const foldX0 = isLP ? (-spec.coords.r239RoomX - doorInnerW - 0.14) : spec.coords.r239RoomX;
-      const foldX1 = isLP ? -spec.coords.r239RoomX : (spec.coords.r239RoomX + doorInnerW + 0.14);
-      const u0 = (foldX0 - a[0]) / (b[0] - a[0]);
-      const u1 = (foldX1 - a[0]) / (b[0] - a[0]);
-      const uLo = Math.max(0, Math.min(u0, u1));
-      const uHi = Math.min(1, Math.max(u0, u1));
-      if (uHi > uLo + 0.02) {
-        cuts.push({ u0: uLo, u1: uHi, z0: doorInnerSillZ + segDz - 0.06, z1: doorInnerSillZ + segDz + doorInnerH + 0.08 });
-      }
-    }
     // Cutouts on left rear bevel (left exhaust vent + grenade chute C when !isLP)
     const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2;
     if (mx < -1.1 && my < yFrontIn - 1.3 && Math.abs(a[0] - b[0]) > 0.2) {
@@ -1164,7 +1155,7 @@ function addWallTimberLining(woodLiningMb, spec) {
       const duE = (ev.r + 0.08) / len;
       cuts.push({ u0: uE - duE, u1: uE + duE, z0: ev.z + segDz - ev.r - 0.08, z1: ev.z + segDz + ev.r + 0.08 });
     }
-    lineWallSegment(a, b, cuts, segDz);
+    lineWallSegment(a, b, cuts, segDz, computeLiningEdgeSpan(room, i, plankT, 0.006));
   }
   // Note: NO timber lining (výdřeva) in the entrance vestibule (vstupní chodbička zůstává čistý beton!).
 }

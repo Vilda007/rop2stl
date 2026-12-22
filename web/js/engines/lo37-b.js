@@ -12,7 +12,7 @@ import {
   computeDoorHingeMetrics, addRobustDoorHingeMount, buildGenericArticulatedDoors,
   addPeriscopesGeneric, addGunTableAndMG, addSoldier1938, addGenericBottomStamp,
   filterValidCoolingGrooves, makeCoolingGrooveHoleCW, addCoolingGrooveCavity,
-  makeCoolingGrooveAlongCCWEdge, svgCoolingGrooves,
+  makeCoolingGrooveAlongCCWEdge, svgCoolingGrooves, computeLiningEdgeSpan,
   fmtM, fmtDual, ptsToPath, svgDefs, dimLineH, dimLineV,
 } from '../mesh/lo-shared.js?v=LATEST';
 import { isSeparateEmbrasuresScaleAllowed, EmbrasurePlateCollector } from '../mesh/separate-embrasures.js?v=LATEST';
@@ -723,7 +723,7 @@ function addTypeBWallTimberLining(woodLiningMb, spec) {
   const gap = 0.010;
   const margin = 0.006; // od rohu do rohu (bez mezer v rozích, 0 sdílených vrcholů -> 2-manifold)
 
-  const lineWallSegment = (p0, p1, cutouts = []) => {
+  const lineWallSegment = (p0, p1, cutouts = [], initSpan = null) => {
     const dx = p1[0] - p0[0], dy = p1[1] - p0[1];
     const len = Math.hypot(dx, dy);
     if (len < 0.12) return;
@@ -731,11 +731,12 @@ function addTypeBWallTimberLining(woodLiningMb, spec) {
     const ang = Math.atan2(dy, dx);
     const zStart = hFloor + 0.008;
     const zEnd = hKorpus - 0.008;
+    const baseSpan = initSpan || [margin / len, 1 - margin / len];
 
     for (let z = zStart; z + 0.06 <= zEnd; z += plankH + gap) {
       const z0 = z, z1 = Math.min(z + plankH, zEnd);
       const zMid = (z0 + z1) / 2;
-      let spans = [[margin / len, 1 - margin / len]];
+      let spans = [[baseSpan[0], baseSpan[1]]];
       for (const co of cutouts) {
         if (zMid >= co.z0 && zMid <= co.z1) {
           const nextSpans = [];
@@ -800,13 +801,6 @@ function addTypeBWallTimberLining(woodLiningMb, spec) {
       const duD = (doorInnerW / 2 + 0.06) / len;
       cuts.push({ u0: uD - duD, u1: uD + duD, z0: doorInnerSillZ - 0.05, z1: doorInnerSillZ + doorInnerH + 0.06 });
     }
-    // R239 fold-back clearance along rear wall right of xR239
-    if (Math.abs(a[1] - yRearIn) < 0.02 && Math.abs(b[1] - yRearIn) < 0.02) {
-      const u0 = (xR239 - a[0]) / (b[0] - a[0]);
-      const u1 = (xR239 + doorInnerW + 0.12 - a[0]) / (b[0] - a[0]);
-      const uLo = Math.max(0, Math.min(u0, u1)), uHi = Math.min(1, Math.max(u0, u1));
-      if (uHi > uLo + 0.02) cuts.push({ u0: uLo, u1: uHi, z0: doorInnerSillZ - 0.06, z1: doorInnerSillZ + doorInnerH + 0.08 });
-    }
     // Grenade chute C
     if (spec.opts.details.grenadeChute) {
       const hitC = projectPointOnSeg(a, b, grenadeChute.inXY, 0.06);
@@ -823,7 +817,7 @@ function addTypeBWallTimberLining(woodLiningMb, spec) {
         cuts.push({ u0: hitV.u - duV, u1: hitV.u + duV, z0: ev.z - ev.r - 0.08, z1: ev.z + ev.r + 0.08 });
       }
     }
-    lineWallSegment(a, b, cuts);
+    lineWallSegment(a, b, cuts, computeLiningEdgeSpan(room, i, plankT, margin));
   }
 }
 
