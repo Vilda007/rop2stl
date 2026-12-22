@@ -1011,22 +1011,22 @@ function addWallTimberLining(woodLiningMb, spec) {
   const xStep = isLom ? (sl.xStep != null ? sl.xStep : lowSign * pierHalfW) : 0;
   const drop = isLom ? sl.dropM : 0;
 
-  const plankT = Math.max(0.038, 0.55 / spec.mmPerM);
+  const plankT = Math.max(0.033, 0.50 / spec.mmPerM); // prkna 33 mm dle PO 11 Detail 1:2/1:5
   const plankH = 0.22;
-  const gap = 0.025;
+  const gap = 0.010;
 
   const lineWallSegment = (p0, p1, cutouts = [], segDz = 0) => {
     const dx = p1[0] - p0[0], dy = p1[1] - p0[1];
     const len = Math.hypot(dx, dy);
-    if (len < 0.15) return;
+    if (len < 0.12) return;
     const ux = dx / len, uy = dy / len;
     const nx = -uy, ny = ux;
     const ang = Math.atan2(dy, dx);
-    const margin = 0.05;
+    const margin = 0.006; // od rohu do rohu (bez mezer v rozích, 0 sdílených vrcholů -> 2-manifold)
 
-    const zStart = hFloor + segDz + 0.04;
-    const zCeil0 = hKorpus + (isLom ? zRampAtX(p0[0], sl) : 0) - 0.04;
-    const zCeil1 = hKorpus + (isLom ? zRampAtX(p1[0], sl) : 0) - 0.04;
+    const zStart = hFloor + segDz + 0.008;
+    const zCeil0 = hKorpus + (isLom ? zRampAtX(p0[0], sl) : 0) - 0.008;
+    const zCeil1 = hKorpus + (isLom ? zRampAtX(p1[0], sl) : 0) - 0.008;
     const zEndMax = Math.max(zCeil0, zCeil1);
     const isFrontStairWall = isLom && segDz === 0 && (p0[1] > yWingFront + 0.05 || p1[1] > yWingFront + 0.05);
 

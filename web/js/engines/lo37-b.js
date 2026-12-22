@@ -695,6 +695,120 @@ function addTypeBVentilationAndHoods(metalMb, spec) {
   }
 }
 
+function addTypeBWallTimberLining(woodLiningMb, spec) {
+  const { hFloor, hKorpus, doorInnerW, doorInnerH, doorInnerSillZ } = spec.dimsM;
+  const { yRearIn, yVestFront, yBaffleFront, xR239 } = spec.coords;
+  const { embrasures, entrEmbr, ventIntake, grenadeChute, exhaustVents } = spec;
+
+  const plankT = Math.max(0.033, 0.50 / spec.mmPerM); // prkna 33 mm dle PO 11 Detail 1:2/1:5
+  const plankH = 0.22;
+  const gap = 0.010;
+  const margin = 0.006; // od rohu do rohu (bez mezer v rozích, 0 sdílených vrcholů -> 2-manifold)
+
+  const lineWallSegment = (p0, p1, cutouts = []) => {
+    const dx = p1[0] - p0[0], dy = p1[1] - p0[1];
+    const len = Math.hypot(dx, dy);
+    if (len < 0.12) return;
+    const nx = -dy / len, ny = dx / len; // inward normal for CCW room polygon
+    const ang = Math.atan2(dy, dx);
+    const zStart = hFloor + 0.008;
+    const zEnd = hKorpus - 0.008;
+
+    for (let z = zStart; z + 0.06 <= zEnd; z += plankH + gap) {
+      const z0 = z, z1 = Math.min(z + plankH, zEnd);
+      const zMid = (z0 + z1) / 2;
+      let spans = [[margin / len, 1 - margin / len]];
+      for (const co of cutouts) {
+        if (zMid >= co.z0 && zMid <= co.z1) {
+          const nextSpans = [];
+          for (const [s0, s1] of spans) {
+            if (co.u1 <= s0 || co.u0 >= s1) { nextSpans.push([s0, s1]); continue; }
+            if (co.u0 > s0 + 0.02) nextSpans.push([s0, co.u0]);
+            if (co.u1 < s1 - 0.02) nextSpans.push([co.u1, s1]);
+          }
+          spans = nextSpans;
+        }
+      }
+      for (const [s0, s1] of spans) {
+        const segL = (s1 - s0) * len;
+        if (segL < 0.06) continue;
+        const uMid = (s0 + s1) / 2;
+        const cx = p0[0] + dx * uMid + nx * (plankT * 0.54);
+        const cy = p0[1] + dy * uMid + ny * (plankT * 0.54);
+        woodLiningMb.addRotatedBox(cx, cy, segL, plankT, ang, z0, z1);
+      }
+    }
+  };
+
+  const room = ensureCCW(spec.roomPolyB2);
+  const projectPointOnSeg = (a, b, pt, tol = 0.05) => {
+    const dx = b[0] - a[0], dy = b[1] - a[1], len = Math.hypot(dx, dy);
+    if (len < 1e-6) return null;
+    const u = ((pt[0] - a[0]) * dx + (pt[1] - a[1]) * dy) / (len * len);
+    if (u < -0.02 || u > 1.02) return null;
+    const px = a[0] + u * dx, py = a[1] + u * dy;
+    if (Math.hypot(pt[0] - px, pt[1] - py) > tol) return null;
+    return { u, len };
+  };
+
+  for (let i = 0; i < room.length; i++) {
+    const a = room[i], b = room[(i + 1) % room.length];
+    const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    if (len < 0.12) continue;
+    const cuts = [];
+
+    // Main embrasures R245
+    for (const em of embrasures) {
+      const hit = projectPointOnSeg(a, b, em.inXY, 0.06);
+      if (hit) {
+        const du = (em.innerW / 2 + 0.06) / hit.len;
+        cuts.push({ u0: hit.u - du, u1: hit.u + du, z0: em.z - em.innerH / 2 - 0.06, z1: em.z + em.innerH / 2 + 0.06 });
+      }
+    }
+    // Baffle front wall: entrance embrasure + R244 intake duct
+    if (Math.abs(a[1] - yBaffleFront) < 0.02 && Math.abs(b[1] - yBaffleFront) < 0.02) {
+      const uE = (entrEmbr.xRoom - a[0]) / (b[0] - a[0]);
+      const duE = (entrEmbr.innerW / 2 + 0.08) / len;
+      cuts.push({ u0: uE - duE, u1: uE + duE, z0: entrEmbr.z - entrEmbr.innerH / 2 - 0.06, z1: entrEmbr.z + entrEmbr.innerH / 2 + 0.06 });
+      const uV = (ventIntake.x - a[0]) / (b[0] - a[0]);
+      const duV = 0.14 / len;
+      const zV = ventIntake.zRoom != null ? ventIntake.zRoom : ventIntake.z;
+      cuts.push({ u0: uV - duV, u1: uV + duV, z0: zV - 0.16, z1: zV + 0.16 });
+    }
+    // Inner doorway R239 on right pier (xR239)
+    if (Math.abs(a[0] - xR239) < 0.02 && Math.abs(b[0] - xR239) < 0.02) {
+      const yDoorMid = (yRearIn + yVestFront) / 2;
+      const uD = (yDoorMid - a[1]) / (b[1] - a[1]);
+      const duD = (doorInnerW / 2 + 0.06) / len;
+      cuts.push({ u0: uD - duD, u1: uD + duD, z0: doorInnerSillZ - 0.05, z1: doorInnerSillZ + doorInnerH + 0.06 });
+    }
+    // R239 fold-back clearance along rear wall right of xR239
+    if (Math.abs(a[1] - yRearIn) < 0.02 && Math.abs(b[1] - yRearIn) < 0.02) {
+      const u0 = (xR239 - a[0]) / (b[0] - a[0]);
+      const u1 = (xR239 + doorInnerW + 0.12 - a[0]) / (b[0] - a[0]);
+      const uLo = Math.max(0, Math.min(u0, u1)), uHi = Math.min(1, Math.max(u0, u1));
+      if (uHi > uLo + 0.02) cuts.push({ u0: uLo, u1: uHi, z0: doorInnerSillZ - 0.06, z1: doorInnerSillZ + doorInnerH + 0.08 });
+    }
+    // Grenade chute C
+    if (spec.opts.details.grenadeChute) {
+      const hitC = projectPointOnSeg(a, b, grenadeChute.inXY, 0.06);
+      if (hitC) {
+        const duC = (grenadeChute.r + 0.10) / hitC.len;
+        cuts.push({ u0: hitC.u - duC, u1: hitC.u + duC, z0: grenadeChute.zIn - grenadeChute.r - 0.10, z1: grenadeChute.zIn + grenadeChute.r + 0.10 });
+      }
+    }
+    // Exhaust vents
+    for (const ev of exhaustVents) {
+      const hitV = projectPointOnSeg(a, b, ev.inXY, 0.06);
+      if (hitV) {
+        const duV = (ev.r + 0.08) / hitV.len;
+        cuts.push({ u0: hitV.u - duV, u1: hitV.u + duV, z0: ev.z - ev.r - 0.08, z1: ev.z + ev.r + 0.08 });
+      }
+    }
+    lineWallSegment(a, b, cuts);
+  }
+}
+
 export function buildLO37BModel(spec) {
   const { mmPerM } = spec;
   const { hFloor, hKorpus, hTotal, rRoof, tRear, doorOuterW, doorOuterH, doorOuterSillZ, doorInnerW, doorInnerH, doorInnerSillZ } = spec.dimsM;
@@ -980,12 +1094,7 @@ export function buildLO37BModel(spec) {
       eqWood.addBox(xC0, yRearIn + 0.14, hFloor - 0.005, xC1, yRearIn + 0.44, hFloor + 0.34);
     }
     if (equipment.lining) {
-      const plankT = Math.max(0.036, 0.5 / mmPerM);
-      const xL0 = dirSign > 0 ? (spec.coords.xIntR - plankT) : (spec.coords.xIntR + 0.005);
-      const xL1 = dirSign > 0 ? (spec.coords.xIntR - 0.005) : (spec.coords.xIntR + plankT);
-      for (let z = hFloor + 0.05; z + 0.10 <= hKorpus - 0.04; z += 0.24) {
-        eqLining.addBox(xL0, yRearIn + 0.58, z, xL1, spec.coords.yFrontIn - 0.05, Math.min(z + 0.21, hKorpus - 0.04));
-      }
+      addTypeBWallTimberLining(eqLining, spec);
     }
     if (equipment.crew) {
       for (const p of spec.crew.positions) addSoldier1938(eqCrew, p.x, p.y, p.facing, hFloor, p.pose);
