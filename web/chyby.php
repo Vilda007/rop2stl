@@ -6,8 +6,20 @@ header('X-Robots-Tag: noindex, nofollow');
 function f_esc($s) {
   return htmlspecialchars($s, ENT_QUOTES);
 }
-function f_render_field($s) {
-  return nl2br(f_esc($s));
+function f_unesc_field($s) {
+  return strtr((string)$s, array('\\\\' => '\\', '\\n' => "\n"));
+}
+function f_preview($s, $limit) {
+  $s = f_unesc_field($s);
+  $s = preg_replace('/\s+/u', ' ', trim($s));
+  if ($s === '') return '';
+  $m = array();
+  if (preg_match('/^(.{0,' . intval($limit) . '})(.*)$/us', $s, $m)) {
+    if ($m[2] !== '') return rtrim($m[1]) . '…';
+    return $m[1];
+  }
+  if (strlen($s) > $limit) return substr($s, 0, $limit) . '…';
+  return $s;
 }
 ?>
 <!doctype html>
@@ -151,11 +163,14 @@ if (!count($rows)) {
         }
         if ($thumbs !== '') $imgsHtml = '<div style="margin-top:4px">' . $thumbs . '</div>';
       }
-      echo '<tr><td>' . f_esc($p[0]) . '</td>'
+      $idUrl = 'chyba.php?id=' . urlencode($p[0]);
+      $coPrev = f_preview($p[5], 150);
+      $jakPrev = f_preview($p[6], 150);
+      echo '<tr><td><a class="back" href="' . f_esc($idUrl) . '">#' . f_esc($p[0]) . '</a></td>'
          . '<td><a class="back" href="objekt.php?id=' . f_esc($p[3]) . '">' . f_esc($p[3]) . '</a></td>'
          . '<td>' . f_esc($p[4]) . '</td>'
-         . '<td>' . f_render_field($p[5]) . $imgsHtml . '</td>'
-         . '<td>' . f_render_field($p[6]) . '</td>'
+         . '<td>' . f_esc($coPrev) . ' <a class="back" href="' . f_esc($idUrl) . '" style="white-space:nowrap">Detail →</a>' . $imgsHtml . '</td>'
+         . '<td>' . f_esc($jakPrev) . ' <a class="back" href="' . f_esc($idUrl) . '" style="white-space:nowrap">Detail →</a></td>'
          . '<td>' . ($p[7] !== '' ? '<span class="b-done">Ano</span>' : '<span class="b-wait">Ne</span>') . '</td>'
          . '<td>' . $stavHtml . '</td>'
          . '<td><small>' . f_esc($p[1]) . '</small>' . $buildCol . '</td></tr>';

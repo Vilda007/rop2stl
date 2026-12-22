@@ -554,11 +554,11 @@ openscad -o a180-h0.stl -D 'scale_denom=87' -D 'provedeni="N"' -D 'part="korpus"
             <option value="jina">Jiná chyba</option>
           </select>
         </label>
-        <label style="display:block;font-size:.9rem;margin-top:10px"><strong>Co je špatně (přesný popis, kde a v čem) *</strong>
-          <textarea name="co" rows="4" maxlength="3000" required style="width:100%" placeholder="např.: V variantě 1:87, provedení Z, je stropnice bojového patra silná 65 mm místo deklarovaných. Výkres dolního patra vypadá správně."></textarea>
+        <label style="display:block;font-size:.9rem;margin-top:10px"><strong>Co je špatně (přesný popis, kde a v čem — podporován i Markdown) *</strong>
+          <textarea name="co" rows="6" maxlength="20000" required style="width:100%" placeholder="např.: V variantě 1:87, provedení Z, je stropnice bojového patra silná 65 mm místo deklarovaných. Výkres dolního patra vypadá správně."></textarea>
         </label>
-        <label style="display:block;font-size:.9rem;margin-top:10px"><strong>Jak by to mělo být správně (včetně pramenů, pokud je znáte) *</strong>
-          <textarea name="jak" rows="3" maxlength="3000" required style="width:100%" placeholder="např.: Podle publikace X na str. 43 je stropnice 100 mm; doloženo i vykresem č. 1234 v E-databázi."></textarea>
+        <label style="display:block;font-size:.9rem;margin-top:10px"><strong>Jak by to mělo být správně (včetně pramenů, pokud je znáte — podporován i Markdown) *</strong>
+          <textarea name="jak" rows="5" maxlength="20000" required style="width:100%" placeholder="např.: Podle publikace X na str. 43 je stropnice 100 mm; doloženo i vykresem č. 1234 v E-databázi."></textarea>
         </label>
         <label style="display:block;font-size:.9rem;margin-top:10px">Kontakt (nepovinné — e-mail, jen pokud si přejete odpověď)
           <input type="text" name="kontakt" maxlength="120" style="width:100%;max-width:420px">

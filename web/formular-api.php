@@ -65,7 +65,9 @@ function fa_text($name, $minLen, $maxLen, $lettersMin) {
 
 function fa_row_esc($v) {
   $v = (string)$v;
-  $v = str_replace(array("\r\n", "\n", "\r"), ' | ', $v);
+  $v = str_replace(array("\r\n", "\r"), "\n", $v);
+  $v = str_replace('\\', '\\\\', $v);
+  $v = str_replace("\n", '\\n', $v);
   $v = str_replace(chr(31), ';', $v);
   return $v;
 }
@@ -227,9 +229,9 @@ if ($action === 'chyba') {
   if (!$raw) { fa_out('err', 'neznámé ID objektu', 0); }
   $typ = '';
   if (isset($_POST['typ'])) $typ = substr(preg_replace('/[^a-z-]/', '', $_POST['typ']), 0, 20);
-  $co = fa_text('co', 15, 3000, 15);
+  $co = fa_text('co', 15, 20000, 15);
   if ($co === false) { fa_out('err', 'popis „co je špatně" je povinný (alespoň 15 znaků)', 0); }
-  $jak = fa_text('jak', 5, 3000, 8);
+  $jak = fa_text('jak', 5, 20000, 8);
   if ($jak === false) { fa_out('err', 'popis „jak to má být správně" je povinný (alespoň 8 písmen)', 0); }
   $kontakt = '';
   if (isset($_POST['kontakt'])) $kontakt = substr(trim(preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/', ' ', $_POST['kontakt'])), 0, 120);
