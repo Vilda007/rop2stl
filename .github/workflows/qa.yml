@@ -4,6 +4,9 @@ on:
   pull_request:
   push:
     branches: [main]
+  schedule:
+    # Nightly full QA battery on main (03:30 UTC = 04:30 CET) — catches drift
+    - cron: '30 3 * * *'
 
 permissions:
   contents: read
@@ -20,18 +23,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Run leco-core, A-180, H-40, bell-reachability, controls & separate-embrasures QA
-        run: |
-          node tools/qa-leco-core.mjs
-          node tools/qa-a180.mjs
-          node tools/qa-h40.mjs
-          node tools/qa-bell-reachability.mjs
-          node tools/qa-controls.mjs
-          node tools/qa-separate-embrasures.mjs
-      - name: Check JS syntax of web entry modules
-        run: node --check web/js/app-object.js && node --check web/js/app-catalog.js
-      - name: Verify deploy-ftp.py file manifest (dry-run)
-        run: python3 tools/deploy-ftp.py --dry-run
+      - name: QA core battery (tools/qa-all.sh core)
+        run: bash tools/qa-all.sh core
 
   qa-geometry:
     name: QA Geometry (LO-all, TO-srub, LEČO)
@@ -41,11 +34,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Run LO-all, TO-srub & LEČO QA suites
-        run: |
-          node tools/qa-lo-all.mjs
-          node tools/qa-to-srub.mjs
-          node tools/qa-lego.mjs
+      - name: QA geometry battery (tools/qa-all.sh geometry)
+        run: bash tools/qa-all.sh geometry
 
   qa-csg-leco:
     name: QA 3D CSG, Mold & Lečalizuj!
@@ -55,14 +45,23 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Run Lečalizuj!, Mold & CSG collision QA suites
-        run: |
-          node tools/qa-legalize.mjs
-          node tools/qa-leco-engine-studs.mjs
-          node tools/qa-mold.mjs
-          node tools/qa-turf-collision.mjs
-          node tools/qa-csg-collisions.mjs
-          node tools/crew-collision-check.mjs
+      - name: QA CSG battery (tools/qa-all.sh csg)
+        run: bash tools/qa-all.sh csg
+
+  qa-full-battery:
+    name: QA full battery (nightly, main)
+    runs-on: ubuntu-latest
+    if: github.event_name == 'schedule'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Complete QA battery (tools/qa-all.sh all)
+        run: bash tools/qa-all.sh all
 
   leco-core-sync:
     name: Ověření shody s leco-core (VERSION.json)
