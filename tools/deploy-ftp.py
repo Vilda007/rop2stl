@@ -296,6 +296,7 @@ DEFAULT_WEB_FILES = [
     # (Vilda 19.12. — deploy list zaostal za webem: ručně nasazené soubory z 17.12. chyběly,
     # nové PHP se vůbec nenahrávaly) explicitní doplnění + auto-discovery karet objektů:
     'chyby.php',
+    'chyba.php',
     'navrhy.php',
     'ropiky.php',
     'registr-to.php',
