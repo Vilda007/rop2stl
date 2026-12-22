@@ -218,6 +218,57 @@ export function addSteppedEmbrasureInsert(metalMb, centerXY, dirU, normalIn, zMi
 }
 
 /**
+ * Watertight asymmetric cast-steel entrance embrasure insert (horizontal [xL, xR] + optional vertical [zB, zT] steps).
+ */
+export function addAsymmetricSteelEmbrasureInsert(metalMb, centerXY, dirU, normalIn, zCenter, wallThick, steps, outerU0, outerU1, outerH) {
+  const addAsymFrame = (d0, d1, oU0, oU1, oZB, oZT, iU0, iU1, iZB, iZT) => {
+    if (Math.abs(d1 - d0) < 1e-4) return;
+    const u0I = Math.max(iU0, oU0 + 0.010);
+    const u1I = Math.min(iU1, oU1 - 0.010);
+    const zBI = Math.max(iZB, oZB + 0.010);
+    const zTI = Math.min(iZT, oZT - 0.010);
+    if (u1I <= u0I + 0.005 || zTI <= zBI + 0.005) return;
+
+    const mkRing = (d, uA, uB, zB, zT) => {
+      const cx = centerXY[0] + normalIn[0] * d;
+      const cy = centerXY[1] + normalIn[1] * d;
+      return [
+        [cx + dirU[0] * uA, cy + dirU[1] * uA, zCenter + zB],
+        [cx + dirU[0] * uB, cy + dirU[1] * uB, zCenter + zB],
+        [cx + dirU[0] * uB, cy + dirU[1] * uB, zCenter + zT],
+        [cx + dirU[0] * uA, cy + dirU[1] * uA, zCenter + zT],
+      ];
+    };
+
+    const oF = mkRing(d0, oU0, oU1, oZB, oZT);
+    const iF = mkRing(d0, u0I, u1I, zBI, zTI);
+    const oB = mkRing(d1, oU0, oU1, oZB, oZT);
+    const iB = mkRing(d1, u0I, u1I, zBI, zTI);
+
+    for (let c = 0; c < 4; c++) {
+      const c2 = (c + 1) % 4;
+      metalMb.addQuadPts(oF[c], oF[c2], iF[c2], iF[c]);
+      metalMb.addQuadPts(iB[c], iB[c2], oB[c2], oB[c]);
+      metalMb.addQuadPts(oF[c], oB[c], oB[c2], oF[c2]);
+      metalMb.addQuadPts(iF[c], iF[c2], iB[c2], iB[c]);
+    }
+  };
+
+  const signX = dirU[0] >= 0 ? 1 : -1;
+  for (let i = 0; i < steps.length; i++) {
+    const st = steps[i];
+    const d0 = wallThick * st.d - (i > 0 ? 0.002 : 0);
+    const d1 = wallThick * (i + 1 < steps.length ? steps[i + 1].d : Math.min(0.92, st.d + 0.14));
+    const sh = i * 0.002;
+    const uA = signX > 0 ? st.xL : -st.xR;
+    const uB = signX > 0 ? st.xR : -st.xL;
+    const zB = st.zB != null ? st.zB : -(st.h / 2);
+    const zT = st.zT != null ? st.zT : +(st.h / 2);
+    addAsymFrame(d0, d1, outerU0 + sh, outerU1 - sh, -outerH / 2 + sh, outerH / 2 - sh, uA, uB, zB, zT);
+  }
+}
+
+/**
  * Build a cleanly inset + corner-rounded CCW ring from an unrounded base polygon.
  * Guarantees constant vertex count and ZERO self-intersecting arcs even when `ins > cornerRadius`!
  */
