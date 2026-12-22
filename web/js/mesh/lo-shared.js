@@ -709,6 +709,41 @@ export function addCoolingGrooveCavity(mb, g, zFloor) {
 }
 
 /**
+ * Place an R 410 cooling groove (85 × 15 cm) parallel to a CCW interior room wall edge p0 -> p1,
+ * offset inward into the room by `offsetIn` (default 0.21 m = 3.5 cm lining + 10 cm gap + 7.5 cm half-width).
+ */
+export function makeCoolingGrooveAlongCCWEdge(p0, p1, offsetIn = 0.21, tCenter = 0.50) {
+  const dx = p1[0] - p0[0], dy = p1[1] - p0[1], len = Math.hypot(dx, dy) || 1;
+  const nx = -dy / len, ny = dx / len; // inward normal for CCW edge p0 -> p1
+  const mx = p0[0] + dx * tCenter, my = p0[1] + dy * tCenter;
+  return {
+    cx: mx + nx * offsetIn,
+    cy: my + ny * offsetIn,
+    angle: Math.atan2(dy, dx),
+    length: 0.85,
+    width: 0.15,
+  };
+}
+
+/**
+ * Render R 410 cooling grooves onto a 2D CAD plan SVG (outline + deep sump divider line).
+ */
+export function svgCoolingGrooves(grooves, mapPt) {
+  if (!Array.isArray(grooves) || !grooves.length) return '';
+  const parts = [];
+  for (const g of grooves) {
+    const { A, B } = coolingGrooveStations(g, 0.50);
+    const rect = [A[0], A[3], B[3], B[0]];
+    parts.push(`<path d="${ptsToPath(rect, mapPt)}" fill="rgba(217,83,79,0.22)" stroke="#e07a5f" stroke-width="1.2"/>`);
+    // 20 cm sump divider line
+    const [sx0, sy0] = mapPt(A[1][0], A[1][1]);
+    const [sx1, sy1] = mapPt(B[1][0], B[1][1]);
+    parts.push(`<line x1="${sx0.toFixed(1)}" y1="${sy0.toFixed(1)}" x2="${sx1.toFixed(1)}" y2="${sy1.toFixed(1)}" stroke="#e07a5f" stroke-width="0.9" stroke-dasharray="2,1.5"/>`);
+  }
+  return parts.join('\n');
+}
+
+/**
  * Add 1938 ČS soldier figure (175 cm bare head, 179 cm vz. 32 helmet) from cached library.
  */
 export function addSoldier1938(crewMb, x, y, facingAngle, hFloor, pose = 'gunner') {

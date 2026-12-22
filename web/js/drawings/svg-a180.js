@@ -5,6 +5,8 @@
 //   2. renderSection1SVG(spec) — Podélný řez I–I' (recesní obruba 1:3, polokoule R246, lapače zplodin, volitelný zához)
 //   3. renderSection2SVG(spec) — Příčný řez II–II' (snížená chodbička + práh ven i dovnitř, schodková R241A, 1:3 zához)
 
+import { svgCoolingGrooves } from '../mesh/lo-shared.js?v=LATEST';
+
 function fmtM(v) {
   return v.toFixed(2).replace('.', ',');
 }
@@ -325,6 +327,11 @@ export function renderPlanSVG(spec) {
       const [px, py] = map(pin.x, pin.y);
       elements.push(`<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="4" fill="#d9a441" stroke="#12161c" stroke-width="1"/>`);
     }
+  }
+
+  // R 410 barrel-cooling floor grooves (85 × 15 cm along left & right rear beveled walls)
+  if (det.coolingGrooves && spec.coolingGrooves) {
+    elements.push(svgCoolingGrooves(spec.coolingGrooves, map));
   }
 
   // Periscopes R246

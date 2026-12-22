@@ -12,6 +12,7 @@ import {
   computeDoorHingeMetrics, addRobustDoorHingeMount, buildGenericArticulatedDoors,
   addPeriscopesGeneric, addGunTableAndMG, addSoldier1938, addGenericBottomStamp,
   filterValidCoolingGrooves, makeCoolingGrooveHoleCW, addCoolingGrooveCavity,
+  svgCoolingGrooves,
   fmtM, fmtDual, ptsToPath, svgDefs, dimLineH, dimLineV,
 } from '../mesh/lo-shared.js?v=LATEST';
 import { isSeparateEmbrasuresScaleAllowed, EmbrasurePlateCollector } from '../mesh/separate-embrasures.js?v=LATEST';
@@ -511,6 +512,9 @@ export function renderLO37EPlanSVG(spec) {
   el.push(`<path d="${ptsToPath(spec.outerRing, map)} ${ptsToPath(spec.roomPolyCCW, map)} ${ptsToPath(spec.vestPolyCCW, map)}" fill="url(#hatch-plan)" fill-rule="evenodd" stroke="#d9a441" stroke-width="1.8"/>`);
   el.push(`<path d="${ptsToPath(spec.roomPolyCCW, map)}" fill="#171c24" fill-opacity="0.78" stroke="#8a95a5" stroke-width="1.1"/>`);
   el.push(`<path d="${ptsToPath(spec.vestPolyCCW, map)}" fill="#171c24" fill-opacity="0.78" stroke="#8a95a5" stroke-width="1.1"/>`);
+  if (spec.opts.details.coolingGrooves && spec.coolingGrooves) {
+    el.push(svgCoolingGrooves(spec.coolingGrooves, map));
+  }
 
   // Outer entrance R238 & inner armored door R239 (right side of vestibule, hinged at rear wall, opens toward rear wall)
   const [dLx, dBot] = map(xEntrCenter - doorOuterW / 2, yRearOut);
