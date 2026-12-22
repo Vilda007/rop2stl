@@ -1,66 +1,37 @@
 {
- "id": "to-482",
- "category": "to",
- "engine": null,
- "status": "docs",
- "title": "T-S 28 — Izolovaný pěchotní srub oboustranný",
- "subtitle": "ŽSV VI. Trutnov · Odolov",
- "desc": "Izolovaný pěchotní srub oboustranný T-S 28 v úseku ŽSV VI. Trutnov, podúsek Odolov, stav „Postaven“. Záznam z E-databáze opevneni.cz (ID 482); 3D generátor se připravuje.",
- "tags": [
-  "TO",
-  "2",
-  "Odolov"
- ],
- "specs": [
-  {
-   "k": "Úsek",
-   "v": "ŽSV VI. Trutnov"
-  },
-  {
-   "k": "Podúsek",
-   "v": "Odolov"
-  },
-  {
-   "k": "Typ",
-   "v": "Izolovaný pěchotní srub oboustranný"
-  },
-  {
-   "k": "Odolnost",
-   "v": "2"
-  },
-  {
-   "k": "Stav",
-   "v": "Postaven"
-  },
-  {
-   "k": "GPS bod",
-   "v": "T28"
-  },
-  {
-   "k": "Výkresy (opevneni.cz ID)",
-   "v": "11348, 11349, 11729, 11730"
-  }
- ],
- "links": [
-  {
-   "label": "opevneni.cz — E-databáze TO (vyhledat „T-S 28“)",
-   "url": "https://www.opevneni.cz/",
-   "desc": "záznam ID 482"
-  },
-  {
-   "label": "Výkres: Dolní patro",
-   "url": "https://www.opevneni.cz/asp/vykres.asp?id=11348",
-   "desc": "Zoomify viewer opevneni.cz, výkres ID 11348"
-  },
-  {
-   "label": "Výkres: Horní patro",
-   "url": "https://www.opevneni.cz/asp/vykres.asp?id=11349",
-   "desc": "Zoomify viewer opevneni.cz, výkres ID 11349"
-  },
-  {
-   "label": "Výkres: Horní patro",
-   "url": "https://www.opevneni.cz/asp/vykres.asp?id=11729",
-   "desc": "Zoomify viewer opevneni.cz, výkres ID 11729"
-  }
- ]
+  "id": "to-482",
+  "category": "to",
+  "engine": "to-konkretni",
+  "preserveMetadata": true,
+  "defaults": { "toObject": "ts-28", "scaleDenom": 100 },
+  "hideSwitchers": ["toObject", "turretPos"],
+  "status": "ready",
+  "title": "T-S 28 „Nad pramenem“ — Izolovaný pěchotní srub oboustranný",
+  "subtitle": "ŽSV VI. Trutnov · podúsek 4./VI. Odolov · 14,50 × 10,75 m · Zp + Z LK · 22 mužů",
+  "provenance": "Geometrie obou pater (včetně revize 8. XI. 1937), předsazeného pravého zvonu Z LK (+100 cm), dělostřeleckého zvonu Zp, diamantových příkopů O a 7 střílen (2× M + 5× N) vychází z archivních plánů VÚA/VAMO P 5–P 8.",
+  "desc": "Samostatný oboustranný dvoupatrový pěchotní srub T-S 28 „Nad pramenem“ v úseku ŽSV VI. Trutnov, podúsek 4./VI. Odolov (kubatura 557 m³ betonu, osádka 22 mužů, stav „Postaven“). Přímá čelní stěna 175 cm, pravý zvon Z LK předsazen +100 cm vpřed, vlevo dělostřelecký pozorovací zvon Zp, výzbroj 2× M + 5× N.",
+  "tags": [
+    "TO",
+    "I/II",
+    "Odolov",
+    "T-S 28 Nad pramenem",
+    "Zp + Z LK",
+    "22 mužů"
+  ],
+  "specs": [
+    { "k": "Úsek", "v": "ŽSV VI. Trutnov · podúsek 4./VI. Odolov" },
+    { "k": "Typ", "v": "Samostatný oboustranný pěchotní srub dvoupatrový (PSOD)" },
+    { "k": "Odolnost", "v": "I. st. dle P 5–P 7 / II. dle katalogu (čelo 175 cm · stropnice 150 + 20 cm · 557 m³)" },
+    { "k": "Stav", "v": "Postaven (KVH Brendy — surové staveniště 1938)" },
+    { "k": "Půdorys (reál)", "v": "14,50 × 10,75 m · výška 6,40 m (+ zvony)" },
+    { "k": "Výzbroj & pancíře", "v": "2× M (TK vz. 37) + 5× N (LK vz. 26) · děl. zvon Zp + zvon Z LK (4 stř.)" },
+    { "k": "Posádka", "v": "22 mužů" },
+    { "k": "GPS bod", "v": "T28" }
+  ],
+  "variants": [
+    { "code": "T-S 28", "wN": "14,50 × 10,75 × 6,40 m", "note": "Oboustranný srub se zvonem Zp a předsazeným Z LK (+1 m), 2× M + 5× N, 2 patra", "active": true }
+  ],
+  "links": [
+    { "label": "VÚA/VAMO archivní výkresy P 5 – P 8", "url": "https://www.vuapraha.cz/", "desc": "Půdorysy obou pater (P 5, P 6 + rev. 8. XI. 1937), řezy I–I' až III–III' (P 7), situace (P 8)" }
+  ]
 }
