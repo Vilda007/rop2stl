@@ -139,7 +139,7 @@ export function computeLO37BSpec(userOpts = {}) {
   const yFlankRearCorner = yRearIn + 0.35;
   const kEarJut = 0.25;  // [UCHO] výčnělek ušního čela před osu fronty (měřeno ≈ 0,20–0,30 m na plánu B1-100)
   const rawOuterBase = [
-    [mx(xDirectOut - 0.90), yRearOut],
+    [mx(xDirectOut) - dirSign * 1.84, yRearOut], // tynlní stěna vedle vstupní chodbiček až k kosému rohu (plán B1-100: měř. −2,01 m v ose — zelená x−3,7..−1,7); było 0,90 → 1,84 (posun kosé stěny o 94 cm ke vchodu!)
     [mx(xDirectOut), yRearIn + 0.30],
     [mx(xDirectOut), yFrontDirOut],
     [mx(xFrontStep), yFrontDirOut],
@@ -153,7 +153,7 @@ export function computeLO37BSpec(userOpts = {}) {
   const outerRingB2 = roundPolygonCorners(rawOuterB2, outerRadii, 4);
 
   const rawBodyBase = [
-    [mx(xDirectOut - 0.90), yRearOut],
+    [mx(xDirectOut) - dirSign * 1.84, yRearOut], // kosý roh trávníkového obrysu zrcadlené s outer (plán B1-100)
     [mx(xDirectOut), yRearIn + 0.30],
     [mx(xDirectOut), yFrontDirOut],
     [mx(xFrontStep), yFrontDirOut],
@@ -280,7 +280,7 @@ export function computeLO37BSpec(userOpts = {}) {
       { x: mx(xFlankOut + 0.45), y: -tFront * 0.45 },  // čep na ušní stěně (křídlo je kolmá stěna dle plánu)
       { x: mx(xDirectOut - 0.45), y: (yFrontDirOut + yFrontIn) * 0.5 },
       { x: mx(xFlankOut + 1.05), y: yRearOut + tRear * 0.48 },
-      { x: mx(xDirectOut - 1.05), y: yRearOut + tRear * 0.48 },
+      { x: mx(xDirectOut - 2.60), y: yRearOut + tRear * 0.48 }, // čep uvnitř střechy (kosá stěna posunulta dle plánu!)
     ],
   };
 
