@@ -1,74 +1,78 @@
 {
- "id": "h-40-a120-pao",
- "region": "cs-1935-1938",
- "category": "atypy",
- "engine": "lo37-atyp",
- "status": "ready",
- "title": "H-40/16/A-120 (Sušice–Kašperské Hory · štola 80/180) poválečná PAO",
- "subtitle": "Dvoustřílnová pevnůstka A-120N · štola 80/180 cm · svislá výstupní šachta PAO zakrytá vodorovným ocelovým poklopem v osazení na 2 pantech",
- "tags": [
-  "atyp",
-  "LO vz. 37",
-  "A-120",
-  "štola 80/180",
-  "poválečná PAO",
-  "šachta",
-  "poklop na pantech",
-  "Sušice–Kašperské Hory"
- ],
- "badge": "H-40 PAO",
- "desc": "Poválečná úprava (PAO) atypického objektu H-40/16/A-120 nad cestou ze Sušice do Kašperských Hor. Tříúseková štola 80/180 cm je zakončena svislou výstupní šachtou 80 × 80 cm vedle pravé střílny (mimo 60° palebný vějíř). Šachta má betonové osazení (rantl) se 2 kapsami pro lůžka pantů a je zakryta samostatně tisknutelným vodorovným ocelovým poklopem na 2 otočných čepech (otevírání podél východní stěny 0°–115°, tisk na plocho bez podpor). Sestavu doplňuje žebřík v šachtě, vnitřní dveře do úseku 3 a větrací trubka Ø 30 cm.",
- "specs": [
-  {
-   "k": "Objekt",
-   "v": "H-40/16/A-120 poválečná PAO · skála Sušice–Kašperské Hory (Šumava)"
+  "id": "h-40-a120-pao",
+  "region": "cs-1935-1938",
+  "category": "atypy",
+  "engine": "lo37-atyp",
+  "status": "ready",
+  "title": "H-40/16/A-120 (Sušice–Kašperské Hory · štola 80/180) poválečná PAO",
+  "subtitle": "Dvoustřílnová pevnůstka A-120N · štola 80/180 cm · svislá výstupní šachta PAO zakrytá vodorovným ocelovým poklopem v osazení na 2 pantech",
+  "tags": [
+    "atyp",
+    "LO vz. 37",
+    "A-120",
+    "štola 80/180",
+    "poválečná PAO",
+    "šachta",
+    "poklop na pantech",
+    "Sušice–Kašperské Hory"
+  ],
+  "badge": "H-40 PAO",
+  "desc": "Poválečná úprava (PAO) atypického objektu H-40/16/A-120 nad cestou ze Sušice do Kašperských Hor. Tříúseková štola 80/180 cm je zakončena svislou výstupní šachtou 80 × 80 cm vedle pravé střílny (mimo 60° palebný vějíř). Šachta má betonové osazení (rantl) se 2 kapsami pro lůžka pantů a je zakryta samostatně tisknutelným vodorovným ocelovým poklopem na 2 otočných čepech (otevírání podél východní stěny 0°–115°, tisk na plocho bez podpor). Sestavu doplňuje žebřík v šachtě, vnitřní dveře do úseku 3 a větrací trubka Ø 30 cm.",
+  "specs": [
+    {
+      "k": "Objekt",
+      "v": "H-40/16/A-120 poválečná PAO · skála Sušice–Kašperské Hory (Šumava)"
+    },
+    {
+      "k": "Štola & šachta",
+      "v": "štola 80/180 cm podél týlu a boku → svislá výstupní šachta 80×80 cm s betonovým rantlem osazení"
+    },
+    {
+      "k": "Ocelový poklop (tisk zvlášť)",
+      "v": "vodorovný zapuštěný díl s 2 válcovými čepy do východního rantlu osazení (otevírání 0°/55°/115°, tisk na plocho)"
+    },
+    {
+      "k": "Poválečná výstroj PAO",
+      "v": "žebřík v šachtě, pancéřové dveře do úseku 3, větrací trubka Ø 30 cm"
+    },
+    {
+      "k": "Posádka",
+      "v": "7 mužů (standardní osádka LO vz. 37 typ A)"
+    }
+  ],
+  "variants": [
+    {
+      "code": "H-40/16/A-120 PAO",
+      "wN": "A-120 + štola + šachta s poklopem na 2 pantech",
+      "note": "Poválečná úprava PAO: výstupní šachta 80×80 cm zakrytá vodorovným ocelovým poklopem zapuštěným v osazení na 2 pantech",
+      "active": true
+    },
+    {
+      "code": "H-40/16/A-120",
+      "wN": "A-120 + štola 80/180 (prostý otvor)",
+      "note": "Původní provedení 1937: tříúseková štola 80/180 cm bez šachty, končí prostým vodorovným otvorem vedle pravé střílny"
+    }
+  ],
+  "provenance": "Objekt = A-120N dle SSOT + štola 80/180 dle půdorysu H-40/16 z r. 1937 + poválečná protiatomová úprava PAO (výstupní šachta se zapuštěným osazením, otočným poklopem na 2 pantech, žebříkem, dveřmi a větrací trubkou).",
+  "links": [
+    {
+      "label": "ropiky.cz — typologie LO vz. 37 typ A",
+      "url": "https://www.ropiky.cz/typologie.html",
+      "desc": "Půdorysy a rozdělení variant typu A"
+    }
+  ],
+  "defaults": {
+    "atypType": "H-40-A120-PAO",
+    "provedeni": "N",
+    "hatchOpenDeg": 0
   },
-  {
-   "k": "Štola & šachta",
-   "v": "štola 80/180 cm podél týlu a boku → svislá výstupní šachta 80×80 cm s betonovým rantlem osazení"
-  },
-  {
-   "k": "Ocelový poklop (tisk zvlášť)",
-   "v": "vodorovný zapuštěný díl s 2 válcovými čepy do východního rantlu osazení (otevírání 0°/55°/115°, tisk na plocho)"
-  },
-  {
-   "k": "Poválečná výstroj PAO",
-   "v": "žebřík v šachtě, pancéřové dveře do úseku 3, větrací trubka Ø 30 cm"
+  "hideSwitchers": [
+    "provedeni"
+  ],
+  "allowedSwitcherValues": {
+    "atypType": [
+      "H-40-A120",
+      "H-40-A120-PAO"
+    ]
   }
- ],
- "variants": [
-  {
-   "code": "H-40/16/A-120 PAO",
-   "wN": "A-120 + štola + šachta s poklopem na 2 pantech",
-   "note": "Poválečná úprava PAO: výstupní šachta 80×80 cm zakrytá vodorovným ocelovým poklopem zapuštěným v osazení na 2 pantech",
-   "active": true
-  },
-  {
-   "code": "H-40/16/A-120",
-   "wN": "A-120 + štola 80/180 (prostý otvor)",
-   "note": "Původní provedení 1937: tříúseková štola 80/180 cm bez šachty, končí prostým vodorovným otvorem vedle pravé střílny"
-  }
- ],
- "provenance": "Objekt = A-120N dle SSOT + štola 80/180 dle půdorysu H-40/16 z r. 1937 + poválečná protiatomová úprava PAO (výstupní šachta se zapuštěným osazením, otočným poklopem na 2 pantech, žebříkem, dveřmi a větrací trubkou).",
- "links": [
-  {
-   "label": "ropiky.cz — typologie LO vz. 37 typ A",
-   "url": "https://www.ropiky.cz/typologie.html",
-   "desc": "Půdorysy a rozdělení variant typu A"
-  }
- ],
- "defaults": {
-  "atypType": "H-40-A120-PAO",
-  "provedeni": "N",
-  "hatchOpenDeg": 0
- },
- "hideSwitchers": [
-  "provedeni"
- ],
- "allowedSwitcherValues": {
-  "atypType": [
-   "H-40-A120",
-   "H-40-A120-PAO"
-  ]
- }
 }

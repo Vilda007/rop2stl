@@ -184,17 +184,28 @@ export function computeLO36Spec(userOpts = {}) {
     ],
   };
 
+  // Historical LO vz. 36 crew: C (1 embrasure) = 2 men, A (2 embrasures) = 4 men, B (3 embrasures) = 6 men
   const crew = {
-    count: vz36Type === 'C' ? 2 : 3,
+    count: vz36Type === 'C' ? 2 : (vz36Type === 'A' ? 4 : 6),
     positions: vz36Type === 'C'
       ? [
           { role: 'střelec LK vz. 26', pose: 'gunner', x: 0.0, y: yFrontIn - 0.85, facing: Math.PI / 2 },
-          { role: 'pomocník', pose: 'loader', x: +0.52, y: yRearIn + 0.52, facing: Math.PI * 0.65 },
+          { role: 'pomocník',          pose: 'loader', x: +0.52, y: yRearIn + 0.52, facing: Math.PI * 0.65 },
+        ]
+      : vz36Type === 'A'
+      ? [
+          { role: 'levý střelec LK vz. 26',  pose: 'gunner',    x: -0.68, y: yRearIn + 0.72, facing: Math.PI * 0.62 },
+          { role: 'pravý střelec LK vz. 26', pose: 'gunner',    x: +0.68, y: yRearIn + 0.72, facing: Math.PI * 0.38 },
+          { role: 'nabíječ / pomocník',      pose: 'loader',    x: -0.35, y: yRearIn + 0.42, facing: Math.PI * 0.55 },
+          { role: 'velitel objektu',         pose: 'commander', x: +0.35, y: yRearIn + 0.42, facing: Math.PI * 0.45 },
         ]
       : [
-          { role: 'levý střelec LK vz. 26', pose: 'gunner', x: -0.68, y: yRearIn + 0.72, facing: Math.PI * 0.62 },
-          { role: 'pravý střelec LK vz. 26', pose: 'gunner', x: +0.68, y: yRearIn + 0.72, facing: Math.PI * 0.38 },
-          { role: 'velitel objektu', pose: 'commander', x: 0.0, y: yRearIn + 0.45, facing: Math.PI / 2 },
+          { role: 'levý střelec LK vz. 26',  pose: 'gunner',    x: -0.92, y: yRearIn + 0.75, facing: Math.PI * 0.68 },
+          { role: 'čelní střelec LK vz. 26', pose: 'gunner',    x:  0.00, y: yFrontIn - 0.72, facing: Math.PI / 2 },
+          { role: 'pravý střelec LK vz. 26', pose: 'gunner',    x: +0.92, y: yRearIn + 0.75, facing: Math.PI * 0.32 },
+          { role: 'levý nabíječ',            pose: 'loader',    x: -0.58, y: yRearIn + 0.42, facing: Math.PI * 0.60 },
+          { role: 'pravý nabíječ',           pose: 'loader',    x: +0.58, y: yRearIn + 0.42, facing: Math.PI * 0.40 },
+          { role: 'velitel objektu',         pose: 'commander', x:  0.00, y: yRearIn + 0.38, facing: Math.PI / 2 },
         ],
   };
 
