@@ -299,13 +299,13 @@ export function computeLO37DSpec(userOpts = {}) {
       return {
         metrics: m,
         pivotR: m.pivotR, socketClearR: m.socketClearR, barR: m.barR,
-        // R238 entrance grille: hinged on LEFT (-X) jamb in D1, swings inward (+Y) into vestibule
+        // R238 entrance grille: hinged on LEFT (-X) jamb IN THE DOORWAY, recessed ≥ 10 cm behind outer rear wall face (hinges stay inside corridor!)
         r238Pivot: {
           x: xEntrCenter - doorOuterW / 2 - 0.015,
-          y: yRearIn + wallClr,
+          y: yRearOut + Math.max(wallClr, 0.10),
           zBot: doorOuterSillZ + 0.015,
           zTop: doorOuterSillZ + doorOuterH - 0.015,
-          anchorDir: [0, -1],
+          anchorDir: [0, +1],
           anchorReach: wallClr + 0.08,
           closedAngle: 0,
           swingSign: +1,

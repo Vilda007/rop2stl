@@ -603,10 +603,10 @@ export function computeLO37AtypSpec(userOpts = {}) {
       pivotR: doorMetrics.pivotR,
       socketClearR: doorMetrics.socketClearR,
       barR: doorMetrics.barR,
-      // R238 entry lattice grille: hinges on LEFT (-X) jamb, opens INWARD (+Y) against left vestibule wall!
+      // R238 entry lattice grille: hinges on LEFT (-X) jamb in doorway, recessed ≥ 10 cm behind outer rear wall face, opens INWARD (+Y)!
       r238Pivot: {
         x: doorX - doorOuterW / 2 - 0.015,
-        y: yRearIn + wallClr,
+        y: yRearBodyOut + Math.max(wallClr, 0.10),
         zBot: doorOuterSillZ + 0.015,
         zTop: doorOuterSillZ + doorOuterH - 0.015,
         leafW: doorOuterW - 0.05,

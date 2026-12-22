@@ -201,10 +201,10 @@ export function computeLO37ESpec(userOpts = {}) {
         pivotR: m.pivotR, socketClearR: m.socketClearR, barR: m.barR,
         r238Pivot: {
           x: xEntrCenter - doorOuterW / 2 - 0.015,
-          y: yRearIn + wallClr,
+          y: yRearOut + Math.max(wallClr, 0.10),
           zBot: doorOuterSillZ + 0.015,
           zTop: doorOuterSillZ + doorOuterH - 0.015,
-          anchorDir: [0, -1],
+          anchorDir: [0, +1],
           anchorReach: wallClr + 0.08,
           closedAngle: 0,
           swingSign: +1,
