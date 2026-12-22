@@ -76,30 +76,32 @@ export function computeLO37BSpec(userOpts = {}) {
   // Exact Denkschrift 1941 dimensions (lo37-typ-b.jpg)
   const tFront = isZ ? 1.15 : 0.80;      // ear / flanking side front thickness
   const tFrontDir = isZ ? 0.85 : 0.60;   // thinner recessed front wall at direct-fire embrasure!
-  const tFlankSide = isZ ? 0.80 : 0.60;  // side wall with flanking embrasure
+  const tFlankSide = isZ ? 0.95 : 0.80;  // [SÍLY ZDÍ dle plánu B1-100] ušní stěna (křídlo) měřena ~0,79 m
   const tDirectSide = isZ ? 1.00 : 0.80; // thick side wall next to direct-fire embrasure (0.80 in Denkschrift!)
   const tRear = isZ ? 0.80 : 0.50;
-  const dInt = bAngle === 100 ? 1.95 : 2.15;
-  const dTotal = tFront + dInt + tRear;  // 3.45 m (N B-80/90), 3.25 m (N B-100), 4.10 m (Z)
+  const dInt = 2.15;                     // [HLOUBKA dle plánu B1-100] 80+215+50=345 cm platí i pro B-100 (770×345!)
+  const dTotal = tFront + dInt + tRear;
   const hFloor = 0.50, hInt = 2.00, hRoof = isZ ? 1.00 : 0.60;
   const hKorpus = hFloor + hInt;         // 2.50 m
   const hTotal = hKorpus + hRoof;        // 3.10 / 3.50 m
   const rRoof = isZ ? 0.50 : 0.36;
 
-  // Interior width = 4.65 m (left flanking room + central vestibule + right direct-fire room)
-  const wInt = 4.65;
-  const xIntL = -2.35, xIntR = +2.30;
-  const xFlankOut = xIntL - tFlankSide;     // -2.95 N / -3.15 Z
-  const xDirectOut = xIntR + tDirectSide;   // +3.10 N / +3.30 Z
-  const earProj = bAngle === 80 ? 1.25 : (bAngle === 100 ? 1.65 : 1.55);
-  const xEarTip = xFlankOut - earProj;      // total width: B-80=7.30, B-90=7.60, B-100=7.70 m (exact Denkschrift!)
-  const wEars = xDirectOut - xEarTip;
+  // [ŠÍRKY + UCHO dle plánu B1-100] Celkové šířky kanonické (730/760/770 z přehledů B/B1); křídlo = kolmá stěna
+  // o síle tFlankSide na linii špičky ucha — žádný vysazený nub/earProj! Bojovna zasahuje až k ušní stěně
+  // (měřeno: vnitřní líc bojovny u ucha ≈ +3,06 m; celková 770×345 cm, střední řez ve výši střílen).
+  const wEars = bAngle === 80 ? 7.30 : (bAngle === 100 ? 7.70 : 7.60);
+  const xIntR = +2.30;
+  const xDirectOut = xIntR + tDirectSide;
+  const xEarTip = xDirectOut - wEars;      // linie ucha = vnejšší bod objektu
+  const xFlankOut = xEarTip;               // ušní stěna je kolmá, vnejší líc = špička ucha
+  const xIntL = xEarTip + tFlankSide;      // vnitřní líc bojovny k uchu (měř. +3,06 m)
+  const wInt = xIntR - xIntL;              // vnitřní šířka ≈ 6,0-6,1 m dle plánu
   const wBody = xDirectOut - xFlankOut;
 
   const yFrontOut = 0.00;
   const yFrontIn = -tFront;
   const yFrontDirOut = yFrontIn + tFrontDir; // -0.20 N / -0.30 Z — ustoupené tenčí čelo u čelní střílny [ŘOP 37 B-80/90/100]
-  const xFrontStep = -0.10;
+  const xFrontStep = -1.15;  // [A] tenké čelo sahá dle plánu až ≈ +0,40 m od osy — plynulé rozšíření odskoku
   const yRearIn = yFrontIn - dInt;
   const yRearOut = yRearIn - tRear;
   const yVestFront = yRearIn + 0.70;
@@ -125,7 +127,7 @@ export function computeLO37BSpec(userOpts = {}) {
   const betaDeg = 90 - bAngle; // +10° (B-80 forward), 0° (B-90), -10° (B-100 rearward)
   const betaRad = (betaDeg * Math.PI) / 180;
   const flankNormal = [-Math.cos(betaRad), Math.sin(betaRad)]; // outward firing dir of flanking embrasure!
-  const yEarTipShift = Math.tan(betaRad) * earProj * 0.45;
+  const yEarTipShift = 0; // [UCHO dle plánu B1-100] ušní čelo je ploché (kEarJut) — křídlo je kolmá stěna
 
   // Outer perimeter polygon: B2 (ear on LEFT -X, direct-fire on RIGHT +X) / B1 (ear on RIGHT +X, direct-fire on LEFT -X).
   // Entrance vestibule stays UN-MIRRORED in both B1 and B2 per archival plan lo37-typ-b.jpg!
@@ -135,34 +137,31 @@ export function computeLO37BSpec(userOpts = {}) {
 
   const earBackY = yFrontIn - 0.12 + yEarTipShift;
   const yFlankRearCorner = yRearIn + 0.35;
+  const kEarJut = 0.25;  // [UCHO] výčnělek ušního čela před osu fronty (měřeno ≈ 0,20–0,30 m na plánu B1-100)
   const rawOuterBase = [
-    [mx(xFlankOut + 0.85), yRearOut],
     [mx(xDirectOut - 0.90), yRearOut],
     [mx(xDirectOut), yRearIn + 0.30],
     [mx(xDirectOut), yFrontDirOut],
     [mx(xFrontStep), yFrontDirOut],
-    [mx(xFrontStep - kWedgeRunOut), yFrontOut], // [A] plynulý klín místo skoku přes xFrontStep (měř. běh ~105 cm)
-    [mx(xEarTip), yFrontOut + yEarTipShift],
-    [mx(xEarTip), earBackY],
-    [mx(xFlankOut), earBackY],
-    [mx(xFlankOut), yFlankRearCorner],
+    [mx(xFrontStep - kWedgeRunOut), yFrontOut + kEarJut], // [A] klín čela: stoupá do výčnělku ucha (měř. ~20°)
+    [mx(xEarTip), yFrontOut + kEarJut], // [C] ušní čelo: plochá hranа +0,25 — oblouk krídla r=0,50
+    [mx(xEarTip), yRearOut],            // křídlo: kolmá stěna v linii ucha až k týlní stěně (plán B1-100!)
   ];
-  const baseOuterRadii = [0.22, 0.22, 0.25, 0.28, 0.06, 0.06, 0.50, 0.50, 0.08, 0.22]; // [C] obloukový zálom křídla do čelní stěny: 0,34 → 0,50 m (měř. ~48 cm)
+  const baseOuterRadii = [0.22, 0.25, 0.28, 0.06, 0.06, 0.50, 0.50];
   const rawOuterB2 = dirSign > 0 ? rawOuterBase : [...rawOuterBase].reverse();
   const outerRadii = dirSign > 0 ? baseOuterRadii : [...baseOuterRadii].reverse();
   const outerRingB2 = roundPolygonCorners(rawOuterB2, outerRadii, 4);
 
   const rawBodyBase = [
-    [mx(xFlankOut + 0.85), yRearOut],
     [mx(xDirectOut - 0.90), yRearOut],
     [mx(xDirectOut), yRearIn + 0.30],
     [mx(xDirectOut), yFrontDirOut],
     [mx(xFrontStep), yFrontDirOut],
-    [mx(xFrontStep - kWedgeRunOut), yFrontOut], // [A] klín zrcadleně i v trávníkovém obrysu
-    [mx(xFlankOut), yFrontOut],
-    [mx(xFlankOut), yFlankRearCorner],
+    [mx(xFrontStep - kWedgeRunOut), yFrontOut + kEarJut],
+    [mx(xEarTip), yFrontOut + kEarJut],
+    [mx(xEarTip), yRearOut],
   ];
-  const baseBodyRadii = [0.22, 0.22, 0.25, 0.28, 0.06, 0.06, 0.28, 0.22];
+  const baseBodyRadii = [0.22, 0.25, 0.28, 0.06, 0.06, 0.50, 0.50];
   const rawBodyGrassB2 = dirSign > 0 ? rawBodyBase : [...rawBodyBase].reverse();
   const bodyGrassRadii = dirSign > 0 ? baseBodyRadii : [...baseBodyRadii].reverse();
 
@@ -278,7 +277,7 @@ export function computeLO37BSpec(userOpts = {}) {
     clearR: 0.20 / mmPerM, // (Vilda 18.12. 17:02) univerzální pravidlo: radiální vůle ~0,2 mm vytištěno
     clearH: 0.32 / mmPerM,
     list: [
-      { x: mx(xFlankOut - 0.45), y: -tFront * 0.45 },
+      { x: mx(xFlankOut + 0.45), y: -tFront * 0.45 },  // čep na ušní stěně (křídlo je kolmá stěna dle plánu)
       { x: mx(xDirectOut - 0.45), y: (yFrontDirOut + yFrontIn) * 0.5 },
       { x: mx(xFlankOut + 1.05), y: yRearOut + tRear * 0.48 },
       { x: mx(xDirectOut - 1.05), y: yRearOut + tRear * 0.48 },
