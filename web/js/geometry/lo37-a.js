@@ -104,6 +104,7 @@ export const DEFAULT_OPTIONS = {
   depthM: null,            // hloubka m (null = výpočet ze stěn, default 3.45 N / 4.15 Z)
   grilleOpenDeg: 0,        // úhel otevření vstupní mříže R238 v 3D náhledu (0°–90°, nezávisle na dveřích!)
   doorOpenDeg: 0,          // úhel otevření vnitřních pancéřových dveří R239 v 3D náhledu (0°–90°)
+  doorHingeSide: 'right',  // panty vnitřních dveří R239: 'right' (u týlové stěny) | 'left' (u střední příčky, dle A-160 ŘOP 36)
   equipment: {
     tables: true,          // střelecké stolky (90 cm) + žlábky chlazení + TK vz. 37 na lafetě
     ventilator: true,      // ruční ventilátor R244 (osa kliky do chodby) + široké lapače zplodin + lícující výdechy
@@ -717,34 +718,40 @@ export function computeA180Spec(userOpts = {}) {
       const socketClearR = Math.max(0.010, 0.25 / s);
       const rIn = pivotR + socketClearR;
       const wallClr = Math.max(0.055, rIn + 0.015);
+      const isLeftHinge = opts.doorHingeSide === 'left';
+      const r239Y = isLeftHinge ? (yVestFront - wallClr) : (yRearIn + wallClr);
+      const r239Closed = isLeftHinge ? (-Math.PI / 2) : (+Math.PI / 2);
+      const r239Swing = isLeftHinge ? (isLP180 ? -1 : +1) : (isLP180 ? +1 : -1);
+      const r239Handle = isLeftHinge ? (isLP180 ? +1 : -1) : (isLP180 ? -1 : +1);
       return {
         pivotR,
         socketClearR,
         pivotLen: Math.max(0.065, 1.45 / s),
         barR: Math.max(0.018, 0.42 / s),
-        // R238 outer lattice grille pivot inside LEFT wall recess of vestibule (bore strictly clear of yRearIn!)
+        // R238 outer lattice grille pivot recessed a few cm behind outer rear wall face yRearOut (per ŘOP 36 / A-160 blueprint)
         r238Pivot: {
-          x: -doorOuterW / 2 - 0.02,
-          y: yRearIn + wallClr,
+          x: -doorOuterW / 2 + wallClr,
+          y: yRearOut + Math.max(0.06, wallClr),
           zBot: doorOuterSillZ + 0.015,
           zTop: doorOuterSillZ + doorOuterH - 0.015,
-          anchorDir: [0, -1],
+          anchorDir: [-1, 0],
           anchorReach: wallClr + 0.08,
+          leafW: doorOuterW - wallClr - 0.025,
           closedAngle: 0,
           swingSign: +1,
         },
         // R239 inner armored door: on RIGHT (+X) vestibule wall (LEFT -X only for lomený pravý lp where right room is -1,00 m),
-        // hinges on REAR jamb (u týlové stěny, yRearIn + wallClr), opening INWARD toward the rear wall!
+        // hinges configurable: 'right' (rear jamb u týlové stěny) or 'left' (front baffle jamb u střední příčky)!
         r239Pivot: {
           x: isLP180 ? (-r239RoomX - wallClr) : (+r239RoomX + wallClr),
-          y: yRearIn + wallClr,
+          y: r239Y,
           zBot: doorInnerSillZ + 0.015,
           zTop: doorInnerSillZ + doorInnerH - 0.015,
-          anchorDir: [0, -1],
+          anchorDir: [0, isLeftHinge ? +1 : -1],
           anchorReach: wallClr + 0.08,
-          closedAngle: +Math.PI / 2,
-          swingSign: isLP180 ? +1 : -1,
-          handleSide: isLP180 ? -1 : +1,
+          closedAngle: r239Closed,
+          swingSign: r239Swing,
+          handleSide: r239Handle,
         },
       };
     })(),
@@ -1508,33 +1515,39 @@ function buildAngledLO37ASpec({
       const socketClearR = Math.max(0.010, 0.25 / s);
       const rIn = pivotR + socketClearR;
       const wallClr = Math.max(0.055, rIn + 0.015);
+      const isLeftHinge = opts.doorHingeSide === 'left';
+      const r239Y = isLeftHinge ? (yVestFront - wallClr) : (yRearIn + wallClr);
+      const r239Closed = isLeftHinge ? (-Math.PI / 2) : (+Math.PI / 2);
+      const r239Swing = isLeftHinge ? (isLP ? -1 : +1) : (isLP ? +1 : -1);
+      const r239Handle = isLeftHinge ? (isLP ? +1 : -1) : (isLP ? -1 : +1);
       return {
         pivotR,
         socketClearR,
         pivotLen: Math.max(0.065, 1.45 / s),
         barR: Math.max(0.018, 0.42 / s),
         r238Pivot: {
-          x: -doorOuterW / 2 - 0.02,
-          y: yRearIn + wallClr,
+          x: -doorOuterW / 2 + wallClr,
+          y: yRearOut + Math.max(0.06, wallClr),
           zBot: doorOuterSillZ + 0.015,
           zTop: doorOuterSillZ + doorOuterH - 0.015,
-          anchorDir: [0, -1],
+          anchorDir: [-1, 0],
           anchorReach: wallClr + 0.08,
+          leafW: doorOuterW - wallClr - 0.025,
           closedAngle: 0,
           swingSign: +1,
         },
         // R239 inner armored door: on RIGHT (+X) vestibule wall (LEFT -X only for lomený pravý lp where right room is -1,00 m),
-        // hinges on REAR jamb (u týlové stěny, yRearIn + wallClr), opening INWARD toward the rear wall!
+        // hinges configurable: 'right' (rear jamb u týlové stěny) or 'left' (front baffle jamb u střední příčky)!
         r239Pivot: {
           x: isLP ? (-r239RoomX - wallClr) : (+r239RoomX + wallClr),
-          y: yRearIn + wallClr,
+          y: r239Y,
           zBot: doorInnerSillZ + 0.015,
           zTop: doorInnerSillZ + doorInnerH - 0.015,
-          anchorDir: [0, -1],
+          anchorDir: [0, isLeftHinge ? +1 : -1],
           anchorReach: wallClr + 0.08,
-          closedAngle: +Math.PI / 2,
-          swingSign: isLP ? +1 : -1,
-          handleSide: isLP ? -1 : +1,
+          closedAngle: r239Closed,
+          swingSign: r239Swing,
+          handleSide: r239Handle,
         },
       };
     })(),
