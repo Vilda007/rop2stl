@@ -98,6 +98,8 @@ export function computeLO37BSpec(userOpts = {}) {
 
   const yFrontOut = 0.00;
   const yFrontIn = -tFront;
+  const yFrontDirOut = yFrontIn + tFrontDir; // -0.20 N / -0.30 Z — ustoupené tenčí čelo u čelní střílny [ŘOP 37 B-80/90/100]
+  const xFrontStep = -0.10;
   const yRearIn = yFrontIn - dInt;
   const yRearOut = yRearIn - tRear;
   const yVestFront = yRearIn + 0.70;
@@ -121,13 +123,15 @@ export function computeLO37BSpec(userOpts = {}) {
     [mx(xFlankOut + 0.85), yRearOut],
     [mx(xDirectOut - 0.90), yRearOut],
     [mx(xDirectOut), yRearIn + 0.30],
-    [mx(xDirectOut), yFrontOut],
+    [mx(xDirectOut), yFrontDirOut],
+    [mx(xFrontStep), yFrontDirOut],
+    [mx(xFrontStep), yFrontOut],
     [mx(xEarTip), yFrontOut + yEarTipShift],
     [mx(xEarTip), earBackY],
     [mx(xFlankOut), earBackY],
     [mx(xFlankOut), yFlankRearCorner],
   ];
-  const baseOuterRadii = [0.22, 0.22, 0.25, 0.28, 0.34, 0.34, 0.08, 0.22];
+  const baseOuterRadii = [0.22, 0.22, 0.25, 0.28, 0.06, 0.06, 0.34, 0.34, 0.08, 0.22];
   const rawOuterB2 = dirSign > 0 ? rawOuterBase : [...rawOuterBase].reverse();
   const outerRadii = dirSign > 0 ? baseOuterRadii : [...baseOuterRadii].reverse();
   const outerRingB2 = roundPolygonCorners(rawOuterB2, outerRadii, 4);
@@ -136,11 +140,13 @@ export function computeLO37BSpec(userOpts = {}) {
     [mx(xFlankOut + 0.85), yRearOut],
     [mx(xDirectOut - 0.90), yRearOut],
     [mx(xDirectOut), yRearIn + 0.30],
-    [mx(xDirectOut), yFrontOut],
+    [mx(xDirectOut), yFrontDirOut],
+    [mx(xFrontStep), yFrontDirOut],
+    [mx(xFrontStep), yFrontOut],
     [mx(xFlankOut), yFrontOut],
     [mx(xFlankOut), yFlankRearCorner],
   ];
-  const baseBodyRadii = [0.22, 0.22, 0.25, 0.28, 0.28, 0.22];
+  const baseBodyRadii = [0.22, 0.22, 0.25, 0.28, 0.06, 0.06, 0.28, 0.22];
   const rawBodyGrassB2 = dirSign > 0 ? rawBodyBase : [...rawBodyBase].reverse();
   const bodyGrassRadii = dirSign > 0 ? baseBodyRadii : [...baseBodyRadii].reverse();
 
@@ -228,10 +234,10 @@ export function computeLO37BSpec(userOpts = {}) {
   };
   const embrDirect = {
     name: 'čelní',
-    outXY: [xDirectEmbr, yFrontOut],
+    outXY: [xDirectEmbr, yFrontDirOut],
     inXY:  [xDirectEmbr, yFrontIn],
     fireDir: [0, 1],
-    wallT: tFront,
+    wallT: tFrontDir,
     z: zEmbrAxis,
     concreteOuterW: 0.74, concreteOuterH: 0.58, innerW: 0.52, innerH: 0.44,
     steps: steps5,
@@ -240,9 +246,10 @@ export function computeLO37BSpec(userOpts = {}) {
   const doorOuterW = 0.65, doorOuterH = 1.56, doorOuterSillZ = hFloor + 0.18;
   const doorInnerW = 0.60, doorInnerH = 1.50, doorInnerSillZ = hFloor + 0.14;
 
+  // Periscopes R246 per Příloha č. 20 (91cd044c): 25-30 cm from front inner wall, 35 cm from side
   const periscopes = [
-    { x: mx(xIntL + 0.75), y: yFrontIn - 0.38, r: Math.max(0.075, 0.65 / mmPerM) },
-    { x: mx(xIntR - 0.55), y: yFrontIn - 0.65, r: Math.max(0.075, 0.65 / mmPerM) },
+    { x: mx(xIntL + 0.75), y: yFrontIn - 0.35, r: Math.max(0.075, 0.65 / mmPerM) },
+    { x: mx(xIntR - 0.55), y: yFrontIn - 0.55, r: Math.max(0.075, 0.65 / mmPerM) },
   ];
 
   const pins = {
@@ -252,7 +259,7 @@ export function computeLO37BSpec(userOpts = {}) {
     clearH: 0.32 / mmPerM,
     list: [
       { x: mx(xFlankOut - 0.45), y: -tFront * 0.45 },
-      { x: mx(xDirectOut - 0.45), y: -tFront * 0.45 },
+      { x: mx(xDirectOut - 0.45), y: (yFrontDirOut + yFrontIn) * 0.5 },
       { x: mx(xFlankOut + 1.05), y: yRearOut + tRear * 0.48 },
       { x: mx(xDirectOut - 1.05), y: yRearOut + tRear * 0.48 },
     ],
@@ -652,7 +659,7 @@ export function buildLO37BModel(spec) {
 export function renderLO37BPlanSVG(spec) {
   const W = 760, H = 470, s = 54, cx = W / 2 - 10, cyFront = 126;
   const map = (x, y) => [cx + x * s, cyFront - y * s];
-  const { wEars, dTotal, tFront, tSide, tRear, doorOuterW, doorInnerW } = spec.dimsM;
+  const { wEars, dTotal, tFront, tFrontDir, tSide, tRear, doorOuterW, doorInnerW } = spec.dimsM;
   const { xEarTip, xDirectOut, yFrontOut, yRearOut, yRearIn, yVestFront, xEntrCenter, xVestR, xR239 } = spec.coords;
   const el = [];
   el.push(`<rect width="${W}" height="${H}" fill="#12161c"/>`, `<rect width="${W}" height="${H}" fill="url(#grid-plan)"/>`);
@@ -698,7 +705,7 @@ export function renderLO37BPlanSVG(spec) {
   const xL = Math.min(lRaw, rRaw), xR = Math.max(lRaw, rRaw);
   el.push(dimLineH(xL, xR, yBot + 32, `celková šířka ${fmtDual(wEars, spec)}`, yBot));
   el.push(dimLineV(xR + 28, yTop, yBot, fmtDual(dTotal, spec), xR, '#d9a441'));
-  el.push(`<text x="18" y="${H - 14}" fill="#8f9aa8" font-size="9.5" font-family="Inter, sans-serif">Stěny: čelo ${fmtM(tFront)} · boční ${fmtM(tSide)} · týl ${fmtM(tRear)} m · úhel os střílen ${spec.bAngle}° · posádka 7 mužů</text>`);
+  el.push(`<text x="18" y="${H - 14}" fill="#8f9aa8" font-size="9.5" font-family="Inter, sans-serif">Stěny: čelo ${fmtM(tFront)} / ${fmtM(tFrontDir)} · boční ${fmtM(tSide)} · týl ${fmtM(tRear)} m · úhel os střílen ${spec.bAngle}° · posádka 4 muži</text>`);
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Půdorys ${spec.name}">${svgDefs('plan')}${el.join('\n')}</svg>`;
 }
 
