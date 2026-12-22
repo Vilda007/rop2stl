@@ -183,9 +183,10 @@ export function computeLO37BSpec(userOpts = {}) {
     : [
         [mx(xIntL + 0.55), yRearIn],
         [mx(xIntL), yRearIn + 0.62],
-        [mx(xIntL), yFrontIn],
-        [mx(xIntR - kInWedgeRun), yFrontIn], // [A2] zrcadlené zkosení vnitřní lice (B1)
-        [mx(xIntR), yFrontIn - kInWedgeDepth],
+        [mx(xIntL), yRearIn + 0.62],
+        [mx(xIntL), yFrontIn - kInWedgeDepth], // [A2] zkosení v lokalním rámci vždy na ušní straně (xIntL)
+        [mx(xIntL + kInWedgeRun), yFrontIn],
+        [mx(xIntR), yFrontIn],
         [mx(xIntR), yRearIn + 0.55],
         [mx(xIntR - 0.55), yRearIn],
       ];
