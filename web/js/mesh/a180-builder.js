@@ -1282,6 +1282,10 @@ export function buildInteriorEquipmentGroups(spec) {
     woodFurniture.addBox(sx0, yBack - 0.44, hFloorUpper + 0.78 - tTop, sx1, yBack, hFloorUpper + 0.78);
     woodFurniture.addBox(sx0 + 0.04, yBack - 0.41, z0Upper, sx0 + 0.04 + legW, yBack - 0.41 + legW, hFloorUpper + 0.78 - tTop + 0.01);
     woodFurniture.addBox(sx1 - 0.04 - legW, yBack - 0.41, z0Upper, sx1 - 0.04, yBack - 0.41 + legW, hFloorUpper + 0.78 - tTop + 0.01);
+    // Chladicí drážka R 410 (85 × 15 cm zapuštěný dřevěný poklop v podlaze 13 cm od čelní stěny pod stolkem)
+    const trX0 = Math.max(sx0 + 0.05, (sx0 + sx1) * 0.5 - 0.425);
+    const trX1 = Math.min(sx1 - 0.05, (sx0 + sx1) * 0.5 + 0.425);
+    woodFurniture.addBox(trX0, yFrontIn - 0.28, z0Upper, trX1, yFrontIn - 0.13, hFloorUpper + 0.003);
   }
 
   // 2. Autentický ruční ventilátor R244 + půlkruhové lapače zplodin + odvod do venkovních výdechů!
