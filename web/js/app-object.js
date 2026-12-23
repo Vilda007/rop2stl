@@ -24,7 +24,7 @@ import {
 } from './mesh/legalize-slice.js?v=LATEST';
 import {
   isMoldScaleAllowed, MOLD_DEFAULTS, normalizeMoldOpts,
-  generateCastingMold, exportMoldHalfSTL, exportMoldPartSTL, exportPinSTL, exportPinsPlateSTL, buildMoldZip,
+  generateCastingMold, evaluateMoldExplodeAt, exportMoldHalfSTL, exportMoldPartSTL, exportPinSTL, exportPinsPlateSTL, buildMoldZip,
 } from './mesh/mold.js?v=LATEST';
 import {
   loadManifold, computePrintablePartsMetrics, computeApproxMeshMetrics, estimateFilamentFromVolumeAndArea,
@@ -698,7 +698,10 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
   let moldActive = !legalizeActive && formaParam && isMoldScaleAllowed(state.scaleDenom);
   let moldKit = null;
   let moldReqId = 0;
-  let moldExplodePct = formaParam && qp.get('explode') !== null ? (Number(qp.get('explode')) || 0) : 45;
+  let moldExplodePct = formaParam && qp.get('explode') !== null ? (Number(qp.get('explode')) || 0) : 100;
+  let moldPlayRaf = 0;
+  let moldPlayDir = 1; // +1 = deconstruct (0->100), -1 = assemble (100->0)
+  let moldPlayLastTs = 0;
   let moldShowGhost = true;
   let moldFlipView = false;
   const moldOpts = normalizeMoldOpts({
@@ -1303,85 +1306,81 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
     applyLegalizeViewTransform();
   }
 
+  function stopMoldPlayback() {
+    if (moldPlayRaf) {
+      cancelAnimationFrame(moldPlayRaf);
+      moldPlayRaf = 0;
+    }
+    moldPlayLastTs = 0;
+    const playBtn = document.getElementById('mold-play-btn');
+    if (playBtn) {
+      playBtn.textContent = moldExplodePct >= 99.5 ? '◀ Sestavit' : '▶ Rozebrat';
+      playBtn.classList.remove('active');
+    }
+  }
+
   function applyMoldViewTransform() {
     if (!moldActive || !moldKit) return;
     const t = Math.max(0, Math.min(1, moldExplodePct / 100));
     const mb = moldKit.moldBbox;
     const midX = (mb.minX + mb.maxX) * 0.5;
     const midY = (mb.minY + mb.maxY) * 0.5;
-    const midZ = (mb.minZ + mb.maxZ) * 0.5;
     const minZ = mb.minZ;
-    const sep = t * Math.max(22, Math.min(85, Math.max(mb.w, mb.d) * 0.34));
-    const pinSep = t * Math.max(30, Math.min(115, Math.max(mb.w, mb.d) * 0.46));
 
     // Flip whole moldGroup 180° around X when user toggles "Poloha pro lití (dnem nahoru)"
     moldGroup.rotation.x = moldFlipView ? Math.PI : 0;
     moldGroup.position.z = moldFlipView ? (mb.maxZ - minZ) : 0;
 
-    const partOffsets = new Map();
+    // Single source of truth: sequential, collision-free part-by-part trajectories!
+    const ev = evaluateMoldExplodeAt(moldKit.explodePlan, t, { smooth: true });
     for (const ch of moldGroup.children) {
       const role = ch.userData && ch.userData.moldRole;
       if (role === 'part') {
-        let dx = 0, dy = 0, dz = 0;
-        const lp = ch.userData.lPath;
-        if (lp && lp.dir1 && lp.dir2) {
-          // 2-step physical L-path withdrawal: first extract along dir1 (dist1Mm), then clear along dir2!
-          const t1 = Math.min(1, t / 0.35);
-          const t2 = Math.max(0, (t - 0.35) / 0.65);
-          const d1 = lp.dist1Mm * t1;
-          const d2 = sep * 1.15 * t2;
-          dx = lp.dir1[0] * d1 + lp.dir2[0] * d2;
-          dy = lp.dir1[1] * d1 + lp.dir2[1] * d2;
-          dz = lp.dir1[2] * d1 + lp.dir2[2] * d2;
-        } else {
-          const pd = ch.userData.pullDir || [1, 0, 0];
-          const k = ch.userData.partRole === 'roof' ? 1.10 : 1.0;
-          dx = pd[0] * sep * k;
-          dy = pd[1] * sep * k;
-          dz = pd[2] * sep * k;
-        }
-        if (ch.userData.partId) partOffsets.set(ch.userData.partId, [dx, dy, dz]);
-        ch.position.set(-midX + dx, -midY + dy, -minZ + dz);
+        const off = ev.offsets.get(`part:${ch.userData.partId}`) || [0, 0, 0];
+        ch.position.set(-midX + off[0], -midY + off[1], -minZ + off[2]);
+      } else if (role === 'pin') {
+        const off = ev.offsets.get(`pin:${ch.userData.pinId}`) || [0, 0, 0];
+        ch.position.set(-midX + off[0], -midY + off[1], -minZ + off[2]);
       } else if (role === 'ghost') {
         ch.visible = moldShowGhost;
         ch.position.set(-midX, -midY, -minZ);
       }
     }
 
-    // Move each embrasure pin coaxially in relation to the mold piece it pegs into!
-    const pinPullRel = t * Math.max(14, Math.min(48, Math.max(mb.w, mb.d) * 0.18));
-    for (const ch of moldGroup.children) {
-      if (!ch.userData || ch.userData.moldRole !== 'pin') continue;
-      const fd = ch.userData.fireDir || [1, 0, 0];
-      const weights = ch.userData.hostPartWeights;
-      let hx = 0, hy = 0, hz = 0;
-      let hasSingleHost = false;
-      if (Array.isArray(weights) && weights.length > 0) {
-        let wSum = 0;
-        for (const hw of weights) {
-          const off = partOffsets.get(hw.id);
-          if (!off) continue;
-          hx += off[0] * hw.w;
-          hy += off[1] * hw.w;
-          hz += off[2] * hw.w;
-          wSum += hw.w;
-        }
-        if (wSum > 0) {
-          hx /= wSum; hy /= wSum; hz /= wSum;
-          hasSingleHost = weights.length === 1;
-        }
-      }
-      const pullDist = hasSingleHost ? pinPullRel : pinSep;
-      ch.position.set(-midX + hx + fd[0] * pullDist, -midY + hy + fd[1] * pullDist, -minZ + hz + fd[2] * pullDist);
-    }
-
     const expValEl = document.getElementById('mold-explode-val');
     if (expValEl) expValEl.textContent = `${Math.round(moldExplodePct)} %`;
+    const expSl = document.getElementById('mold-explode-slider');
+    if (expSl && Number(expSl.value) !== moldExplodePct) expSl.value = String(moldExplodePct);
     const expBtn = document.getElementById('mold-explode-toggle');
     if (expBtn) {
-      expBtn.textContent = moldExplodePct > 0 ? '🧲 Složit' : '💥 Rozstřel';
+      expBtn.textContent = moldExplodePct > 0 ? '🧲 Složit' : '💥 Rozložit';
       expBtn.classList.toggle('active', moldExplodePct > 0);
     }
+    const playBtn = document.getElementById('mold-play-btn');
+    if (playBtn && !moldPlayRaf) {
+      playBtn.textContent = moldExplodePct >= 99.5 ? '◀ Sestavit' : '▶ Rozebrat';
+    }
+    const statusEl = document.getElementById('mold-step-status');
+    if (statusEl) {
+      if (t <= 0.001) {
+        statusEl.textContent = `Složeno (0 / ${ev.totalSteps} kroků)`;
+      } else if (t >= 0.999) {
+        statusEl.textContent = `Rozebráno (${ev.totalSteps} / ${ev.totalSteps} kroků) · bez kolizí ✓`;
+      } else if (ev.activeStep) {
+        const st = ev.activeStep;
+        const cleanLbl = st.label.replace(/\s*\(díl \d+\)$/, '');
+        statusEl.textContent = `Krok ${st.stepNumber}/${ev.totalSteps}: ${cleanLbl} (${st.pullLabel})`;
+      } else {
+        statusEl.textContent = `Krok ${ev.completedCount}/${ev.totalSteps} dokončen`;
+      }
+    }
+    document.querySelectorAll('#mold-pins-info [data-mold-step-idx]').forEach(chip => {
+      const idx = Number(chip.dataset.moldStepIdx);
+      const isActive = idx === ev.activeStepIdx;
+      const isDone = idx < ev.completedCount;
+      chip.style.borderColor = isActive ? '#4ecdc4' : (isDone ? 'rgba(78,205,196,.45)' : '');
+      chip.style.background = isActive ? 'rgba(78,205,196,.18)' : '';
+    });
   }
 
   function syncMoldControlsUI() {
@@ -1450,6 +1449,7 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
     }
 
     if (!moldActive || !currentBuild) {
+      stopMoldPlayback();
       moldReqId++;
       clearGroup(moldGroup);
       moldKit = null;
@@ -1458,6 +1458,7 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
       return;
     }
 
+    stopMoldPlayback();
     meshGroup.visible = false;
     if (panelM) panelM.style.display = '';
     if (statsEl) statsEl.textContent = '⏳ Generuji rozebíratelnou vícedílnou 3D formu (CSG WASM)…';
@@ -1534,25 +1535,38 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
       }
 
       if (pinsInfoEl) {
+        const partById = new Map(moldParts.map(mp => [mp.id, mp]));
+        const pinById = new Map(kit.pins.map(p => [p.id, p]));
+        const steps = (kit.explodePlan && kit.explodePlan.steps) || [];
         const chips = [];
-        for (let i = 0; i < moldParts.length; i++) {
-          const mp = moldParts[i];
-          const hex = `#${((mp.color || 0x4d82a8) >>> 0).toString(16).padStart(6, '0')}`;
-          const pullTxt = mp.pullLabel ? ` · tah: ${mp.pullLabel}` : '';
+        for (const st of steps) {
+          const hex = `#${((st.color || 0x4d82a8) >>> 0).toString(16).padStart(6, '0')}`;
+          const obj = st.kind === 'pin' ? pinById.get(st.id) : partById.get(st.id);
+          const szTxt = obj && obj.sizeMm ? ` ${obj.sizeMm.x}×${obj.sizeMm.y}×${obj.sizeMm.z} mm` : '';
+          const cleanLbl = st.label.replace(/\s*\(díl \d+\)$/, '');
+          const pullTxt = st.pullLabel ? ` · ${st.pullLabel}` : '';
           chips.push(
-            `<span class="legalize-bom-chip"><i style="display:inline-block;width:9px;height:9px;border-radius:2px;background:${hex};margin-right:5px;vertical-align:middle"></i>` +
-            `<strong>${i + 1}. ${esc(mp.label.replace(/\s*\(díl \d+\)$/, ''))}:</strong> ${mp.sizeMm.x}×${mp.sizeMm.y}×${mp.sizeMm.z} mm${esc(pullTxt)}</span>`
+            `<span class="legalize-bom-chip" data-mold-step-idx="${st.stepIdx}" style="cursor:pointer" title="Kliknutím zobrazíte dokončení kroku ${st.stepNumber}">` +
+            `<i style="display:inline-block;width:9px;height:9px;border-radius:2px;background:${hex};margin-right:5px;vertical-align:middle"></i>` +
+            `<strong>${st.stepNumber}. ${esc(cleanLbl)}:</strong>${szTxt}${esc(pullTxt)}</span>`
           );
-        }
-        for (const p of kit.pins) {
-          const conn = p.connectedTo.length ? ` ↔ ${p.connectedTo.join(', ')}` : ' (samostatný)';
-          chips.push(`<span class="legalize-bom-chip"><strong>Čep ${esc(p.id)}:</strong> ${p.sizeMm.x}×${p.sizeMm.y}×${p.sizeMm.z} mm${esc(conn)}</span>`);
         }
         const notesArr = [...(kit.notes || []), ...(kit.warnings || [])];
         const warnHtml = notesArr.length
           ? notesArr.map(w => `<div class="warn-item" style="margin-top:6px">ℹ ${esc(w)}</div>`).join('')
           : '';
         pinsInfoEl.innerHTML = `<div class="legalize-bom-group">${chips.join('')}</div>${warnHtml}`;
+        pinsInfoEl.querySelectorAll('[data-mold-step-idx]').forEach(chip => {
+          chip.onclick = () => {
+            if (!moldKit || !moldKit.explodePlan) return;
+            stopMoldPlayback();
+            const st = moldKit.explodePlan.steps[Number(chip.dataset.moldStepIdx)];
+            if (!st) return;
+            moldExplodePct = +(st.t1 * 100).toFixed(1);
+            applyMoldViewTransform();
+          };
+        });
+        applyMoldViewTransform();
       }
 
       if (dlBox) {
@@ -2613,15 +2627,71 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
   const moldExplodeSlider = document.getElementById('mold-explode-slider');
   if (moldExplodeSlider) {
     moldExplodeSlider.addEventListener('input', () => {
+      stopMoldPlayback();
       moldExplodePct = Number(moldExplodeSlider.value) || 0;
       applyMoldViewTransform();
     });
   }
+  const moldStepPrev = document.getElementById('mold-step-prev');
+  if (moldStepPrev) {
+    moldStepPrev.onclick = () => {
+      if (!moldKit || !moldKit.explodePlan) return;
+      stopMoldPlayback();
+      const stops = [0, ...moldKit.explodePlan.steps.map(s => +(s.t1 * 100).toFixed(2))];
+      const cur = moldExplodePct;
+      let prev = 0;
+      for (const p of stops) { if (p < cur - 0.6) prev = p; }
+      moldExplodePct = prev;
+      applyMoldViewTransform();
+    };
+  }
+  const moldStepNext = document.getElementById('mold-step-next');
+  if (moldStepNext) {
+    moldStepNext.onclick = () => {
+      if (!moldKit || !moldKit.explodePlan) return;
+      stopMoldPlayback();
+      const stops = [0, ...moldKit.explodePlan.steps.map(s => +(s.t1 * 100).toFixed(2))];
+      const cur = moldExplodePct;
+      let next = 100;
+      for (const p of stops) { if (p > cur + 0.6) { next = p; break; } }
+      moldExplodePct = next;
+      applyMoldViewTransform();
+    };
+  }
+  const moldPlayBtn = document.getElementById('mold-play-btn');
+  if (moldPlayBtn) {
+    moldPlayBtn.onclick = () => {
+      if (!moldActive || !moldKit || !moldKit.explodePlan) return;
+      if (moldPlayRaf) {
+        stopMoldPlayback();
+        return;
+      }
+      moldPlayDir = moldExplodePct >= 99.5 ? -1 : 1;
+      moldPlayLastTs = 0;
+      moldPlayBtn.textContent = '⏸ Pauza';
+      moldPlayBtn.classList.add('active');
+      const totalDurationMs = Math.max(3200, moldKit.explodePlan.totalSteps * 1150);
+      const tick = (ts) => {
+        if (!moldActive || !moldKit) { stopMoldPlayback(); return; }
+        if (!moldPlayLastTs) moldPlayLastTs = ts;
+        const dt = Math.min(80, Math.max(0, ts - moldPlayLastTs));
+        moldPlayLastTs = ts;
+        moldExplodePct = Math.max(0, Math.min(100, moldExplodePct + moldPlayDir * (dt / totalDurationMs) * 100));
+        applyMoldViewTransform();
+        if ((moldPlayDir > 0 && moldExplodePct >= 100) || (moldPlayDir < 0 && moldExplodePct <= 0)) {
+          stopMoldPlayback();
+          return;
+        }
+        moldPlayRaf = requestAnimationFrame(tick);
+      };
+      moldPlayRaf = requestAnimationFrame(tick);
+    };
+  }
   const moldExplodeToggle = document.getElementById('mold-explode-toggle');
   if (moldExplodeToggle) {
     moldExplodeToggle.onclick = () => {
-      moldExplodePct = moldExplodePct > 0 ? 0 : 45;
-      if (moldExplodeSlider) moldExplodeSlider.value = String(moldExplodePct);
+      stopMoldPlayback();
+      moldExplodePct = moldExplodePct > 0 ? 0 : 100;
       applyMoldViewTransform();
     };
   }
