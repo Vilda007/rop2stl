@@ -361,8 +361,8 @@ $jUrl   = rop_json_str($ogUrl);
             <label style="display:inline-flex;align-items:center;gap:6px;font-size:.8rem;color:var(--text-dim);cursor:pointer">
               <input type="checkbox" id="mold-include-periscopes"> Periskopy R246
             </label>
-            <label id="mold-lower-floor-wrap" style="display:none;align-items:center;gap:6px;font-size:.8rem;color:var(--text-dim);cursor:pointer" title="Zahrnout podzemní patro vnějšího pláště až po základovou desku (celý objekt pro zapuštění do terénu)">
-              <input type="checkbox" id="mold-include-lower-floor"> Podzemní patro (celý objekt)
+            <label id="mold-lower-floor-wrap" style="display:none;align-items:center;gap:6px;font-size:.8rem;color:var(--text-dim);cursor:pointer" title="Přidá 2 samostatné zaklapávací díly podzemního nástavce (horní složité díly formy zůstávají kompaktní a lze odlévat s podzemím i bez něj)">
+              <input type="checkbox" id="mold-include-lower-floor"> Volitelný podzemní nástavec (+2 díly)
             </label>
           </div>
           <div class="legalize-row" style="border-top:1px dashed rgba(78,205,196,.28);padding-top:8px;margin-top:4px">

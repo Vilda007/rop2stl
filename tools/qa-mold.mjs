@@ -236,6 +236,13 @@ for (const tc of matrix) {
     continue;
   }
   const kit = await generateCastingMold(eng, tc.extra, { includePins: true, includeLowerFloor: true });
+  const subParts = kit.parts.filter(p => p.role === 'subterranean');
+  const upperParts = kit.parts.filter(p => p.role !== 'subterranean');
+  assert(subParts.length === 2, `${tc.label} (podzemní): must emit 2 modular subterranean collar pieces (got ${subParts.length})`);
+  assert(upperParts.length === tc.expectPcs, `${tc.label} (podzemní): upper mold part count must stay ${tc.expectPcs} (got ${upperParts.length})`);
+  // Verify upper complex mold pieces stay compact (NOT prolonged down into subterranean foundation!)
+  const maxUpperZSpan = Math.max(...upperParts.map(p => p.sizeMm.z));
+  assert(maxUpperZSpan < (kit.moldBbox.h - 30.0), `${tc.label} (podzemní): upper mold parts must remain compact, not prolonged (maxUpperZ=${maxUpperZSpan} vs totalH=${kit.moldBbox.h})`);
   assert(kit.bunkerBbox.minZ < -35.0, `${tc.label} (podzemní): minZ must extend to subterranean foundation (got ${kit.bunkerBbox.minZ.toFixed(1)} mm)`);
   assert(kit.parts.every(p => isManifoldOk(p.qa)), `${tc.label} (podzemní): all parts must be watertight 2-manifold`);
   const partMfs = kit.parts.map(p => mbToMf(wasm, p.mesh));
@@ -264,7 +271,9 @@ for (const tc of matrix) {
   }`);
   const conn = verifyMoldAssemblyConnectivity(wasm, kit);
   assert(conn.ok, `${tc.label} (podzemní): disconnected assembly — floats=[${conn.floats.join(',')}]`);
-  console.log(`  OK  ${(tc.label + ' [podz.]').padEnd(32)} z=[${kit.bunkerBbox.minZ.toFixed(1)}..${kit.bunkerBbox.maxZ.toFixed(1)}]mm pcs=${kit.parts.length} vol=${kit.bunkerVolumeCm3}ml (${kit.buildMs} ms)`);
+  const subLocks = (kit.interlockStats?.lockedPairs || []).filter(s => s.includes('podzemni'));
+  assert(subLocks.length >= 2, `${tc.label} (podzemní): subterranean collar must interlock with upper mold & partner half (got ${subLocks.length})`);
+  console.log(`  OK  ${(tc.label + ' [podz.]').padEnd(32)} z=[${kit.bunkerBbox.minZ.toFixed(1)}..${kit.bunkerBbox.maxZ.toFixed(1)}]mm pcs=${upperParts.length}+${subParts.length} upMaxZ=${maxUpperZSpan.toFixed(0)}mm locks=${subLocks.length} vol=${kit.bunkerVolumeCm3}ml (${kit.buildMs} ms)`);
 }
 
 // 4. Feature toggles + STL & ZIP export integrity

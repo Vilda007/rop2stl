@@ -83,6 +83,23 @@ export function hasMoldSubterraneanLowerFloor(spec) {
   return false;
 }
 
+/**
+ * Returns the exact horizontal split Z [mm] separating the reusable ground-level upper mold
+ * from the optional 2-piece subterranean collar extension (`podzemni-leva` + `podzemni-prava`).
+ */
+export function getSubterraneanSplitZMm(spec, mmPerM) {
+  if (!hasMoldSubterraneanLowerFloor(spec)) return null;
+  if (spec.engine === 'to-srub') {
+    return ((spec.dimsM && Number.isFinite(spec.dimsM.zCut)) ? spec.dimsM.zCut : -0.35) * mmPerM;
+  }
+  if (spec.engine === 'to-tvrz') return 0;
+  if (spec.engine === 'to-konkretni') {
+    const hFloor = (spec.dimsM && spec.dimsM.hFloor) || 0;
+    return (hFloor === 0 ? -0.35 : 0) * mmPerM;
+  }
+  return null;
+}
+
 // Distinct harmonious palette for multi-piece 3D visualization
 const PART_COLORS = {
   roof:   0x5b8fb9, // steel sky-blue (baseplate)
@@ -1158,6 +1175,18 @@ function applyMoldCastHygiene(wasm, scope, bunkerUni, spec, mmPerM, opts, notes)
   let bunkerForMold = bunkerUni;
   if (additions.length) {
     bunkerForMold = scope.track(wasm.Manifold.union([bunkerUni, ...additions]));
+  }
+  // Ensure optional subterranean extension (z <= zSubSplit) is strictly prismatic (levels tiny 0.1 mm ditch-floor lips)
+  // so the modular 2-piece subterranean collar slides cleanly along -Z with 0.000 mm³ lock!
+  if (opts.includeLowerFloor && hasMoldSubterraneanLowerFloor(spec)) {
+    const zSubSplit = getSubterraneanSplitZMm(spec, mmPerM);
+    if (zSubSplit !== null && zSubSplit > pourBaseZ + 5.0) {
+      const subBotCs = scope.track(bunkerForMold.slice(pourBaseZ + 0.6));
+      if (subBotCs.area() > 1.0) {
+        const subPrism = scope.track(subBotCs.extrude(zSubSplit - (pourBaseZ - 4.5)).translate([0, 0, pourBaseZ - 4.5]));
+        bunkerForMold = scope.track(wasm.Manifold.union([bunkerForMold, subPrism]));
+      }
+    }
   }
   return { bunkerForMold, pourBaseZ };
 }
@@ -2649,11 +2678,19 @@ function orderPiecesForConnectedAssembly(builtPieces, moldBbox) {
 
   // Assembly order `asm[0..n-1]` is exact reverse of disassembly order:
   // If `i ∈ prereq[j]`, then `j` MUST be placed BEFORE `i` in `asm`.
+  // Modular subterranean collar pieces (`role === 'subterranean'`) snap on LAST in assembly
+  // (removed FIRST in disassembly along -Z), right after the roof cap closes the upper mold!
   const roofIdx = builtPieces.findIndex(bp => bp.def.role === 'roof');
+  const subIdxs = [];
+  for (let i = 0; i < n; i++) {
+    if (builtPieces[i].def.role === 'subterranean') subIdxs.push(i);
+  }
+  const subSet = new Set(subIdxs);
+  const nSub = subIdxs.length;
   // Candidate ordering: prefer placing larger / later-in-original-plan pieces as the initial anchor
   const candOrder = Array.from({ length: n }, (_, i) => n - 1 - i);
 
-  const searchAsm = (requireRoofLast, allowFloatBudget) => {
+  const searchAsm = (requireTierOrder, allowFloatBudget) => {
     let bestSol = null;
     let bestFloats = Infinity;
     const used = new Array(n).fill(false);
@@ -2669,12 +2706,19 @@ function orderPiecesForConnectedAssembly(builtPieces, moldBbox) {
         bestSol = path.slice();
         return;
       }
-      const isLastSlot = path.length === n - 1;
+      const inSubSlot = path.length >= n - nSub;
+      const isRoofSlot = path.length === n - nSub - 1;
       for (const cand of candOrder) {
         if (used[cand]) continue;
-        if (requireRoofLast && roofIdx >= 0) {
-          if (cand === roofIdx && !isLastSlot) continue;
-          if (isLastSlot && cand !== roofIdx) continue;
+        if (requireTierOrder) {
+          if (nSub > 0) {
+            if (inSubSlot && !subSet.has(cand)) continue;
+            if (!inSubSlot && subSet.has(cand)) continue;
+          }
+          if (roofIdx >= 0) {
+            if (cand === roofIdx && !isRoofSlot) continue;
+            if (isRoofSlot && cand !== roofIdx) continue;
+          }
         }
         // Check assembly prerequisites: if cand blocks some x (`cand ∈ prereq[x]`), x must already be placed!
         let okPre = true;
@@ -2837,6 +2881,7 @@ function addInterlockKeys(wasm, scope, builtPieces, plan, mbb, pinGuideBoxes, ca
 
       for (let j = i + 1; j < builtPieces.length; j++) {
         const pj = builtPieces[j];
+        if (pi.def.role === 'subterranean' && pj.def.role === 'core') continue;
         if (!aabbOverlaps(bbs[i], bbs[j], 1.5)) continue;
 
         // Discover dominant seam contact normal pointing from i -> j
@@ -3168,6 +3213,10 @@ function buildSequentialExplodePlan(pinEntries, pieceEntries, cleanCastMf, moldB
     let minDist = baseGap;
     if (def.role === 'roof') {
       minDist = Math.max(baseGap, Math.min(54, moldBbox.h * 0.32));
+    } else if (def.role === 'subterranean') {
+      // Modular subterranean collar drops cleanly below the buried foundation bottom along -Z
+      const subH = Math.max(18, bb.max[2] - bb.min[2]);
+      minDist = Math.max(baseGap, subH + 14);
     } else if (def.role === 'core') {
       // Cores must visually exit the cast cavity along their final pull direction
       const [, cMax] = projRangeAABB(castBB, dirFinal);
@@ -3567,12 +3616,20 @@ export async function generateCastingMold(engine, baseUserOpts, rawMoldOpts = {}
     const bunkerBbox = { minX: bMinX, maxX: bMaxX, minY: bMinY, maxY: bMaxY, minZ: pourBaseZ, maxZ: bMaxZ, w: +bW.toFixed(1), d: +bD.toFixed(1), h: +(bMaxZ - pourBaseZ).toFixed(1) };
 
     // 6. Build outer mold block + subtle rubber-band clamping grooves around outer perimeter
+    const zSubSplit = (opts.includeLowerFloor && hasMoldSubterraneanLowerFloor(spec))
+      ? getSubterraneanSplitZMm(spec, mmPerM)
+      : null;
+    const useSubCollar = zSubSplit !== null && zSubSplit > mMinZ + 10.0;
     let moldBlock = scope.track(wasm.Manifold.cube([mW, mD, mH], false).translate([mMinX, mMinY, mMinZ]));
     const grooveDepth = Math.min(1.1, wall * 0.22);
     const grooveH = 3.0;
-    const grooveZs = [mMinZ + mH * 0.28, mMinZ + mH * 0.72];
+    const upperMinZ = useSubCollar ? zSubSplit : mMinZ;
+    const upperH = mMaxZ - upperMinZ;
+    const grooveZs = [upperMinZ + upperH * 0.28, upperMinZ + upperH * 0.72];
+    if (useSubCollar) grooveZs.push((mMinZ + zSubSplit) * 0.5);
     for (const gz of grooveZs) {
       if (gz - grooveH * 0.5 <= mMinZ + 2.5 || gz + grooveH * 0.5 >= mMaxZ - 2.5) continue;
+      if (useSubCollar && Math.abs(gz - zSubSplit) < grooveH + 1.5) continue;
       const outerBand = scope.track(wasm.Manifold.cube([mW + 4, mD + 4, grooveH], false).translate([mMinX - 2, mMinY - 2, gz - grooveH * 0.5]));
       const innerKeep = scope.track(wasm.Manifold.cube([mW - 2 * grooveDepth, mD - 2 * grooveDepth, grooveH + 2], false).translate([mMinX + grooveDepth, mMinY + grooveDepth, gz - grooveH * 0.5 - 1]));
       moldBlock = scope.track(moldBlock.subtract(scope.track(outerBand.subtract(innerKeep))));
@@ -3800,6 +3857,36 @@ export async function generateCastingMold(engine, baseUserOpts, rawMoldOpts = {}
 
     // 9. Partition moldClean into nondestructively removable interlocked pieces!
     const plan = planMoldPieces(spec, bunkerBbox, moldBbox, embrsMm, mmPerM, opts);
+    if (plan.isMultiPiece && useSubCollar) {
+      // Option C: Keep all complex upper mold parts at their compact ground-level height (reusable!),
+      // and prepend 2 simple modular subterranean collar halves (z <= zSubSplit) that clip onto the bottom rim
+      // via +Z alignment pegs and interlock with each other via vertical sliding dovetail rails!
+      const subMidX = (bMinX + bMaxX) * 0.5;
+      plan.pieces = [
+        {
+          id: 'podzemni-leva',
+          label: 'Podzemní nástavec — levá polovina (volitelný díl)',
+          role: 'subterranean',
+          color: 0x7a6ca8,
+          pullDir: [0, 0, -1],
+          printFlip: false,
+          subSplitZ: zSubSplit,
+          makeRegion: (w, sc) => boxClip(w, sc, mMinX - 10, subMidX, mMinY - 10, mMaxY + 10, mMinZ - 10, zSubSplit),
+        },
+        {
+          id: 'podzemni-prava',
+          label: 'Podzemní nástavec — pravá polovina (volitelný díl)',
+          role: 'subterranean',
+          color: 0x9178b8,
+          pullDir: [0, 0, -1],
+          printFlip: false,
+          subSplitZ: zSubSplit,
+          makeRegion: (w, sc) => boxClip(w, sc, subMidX, mMaxX + 10, mMinY - 10, mMaxY + 10, mMinZ - 10, zSubSplit),
+        },
+        ...plan.pieces,
+      ];
+      plan.strategyLabel = `${plan.strategyLabel} + 2× volitelný podzemní nástavec`;
+    }
     let rem = moldClean;
     const rawBuiltPieces = [];
     for (let idx = 0; idx < plan.pieces.length; idx++) {
@@ -4053,12 +4140,17 @@ export function exportPinsPlateSTL(kit, headerText = 'rop2stl embrasure pins pla
 
 export function buildMoldReadmeText(kit) {
   const nParts = kit.parts.length;
+  const il = kit.interlockStats;
+  const lockDesc = il && il.rails > 0
+    ? `${il.pegs}× lícovací kolík + ${il.rails}× posuvná rybina`
+    : `${kit.keyCount}× lícovací kolík`;
+  const hasSubCollar = kit.parts.some(p => p.role === 'subterranean');
   const lines = [
     `ŘOP2STL — ${nParts}dílná rozebíratelná forma na odlévání (silikon / sádra / pryskyřice)`,
     `================================================================================`,
     `Objekt:           ${kit.spec.name || kit.spec.id}`,
     `Měřítko:          1:${kit.scaleDenom} (1 m = ${kit.mmPerM.toFixed(2)} mm)`,
-    `Konstrukce formy: ${kit.strategyLabel} (${nParts} dílů, ${kit.keyCount}× lícovací kolík)`,
+    `Konstrukce formy: ${kit.strategyLabel} (${nParts} dílů, ${lockDesc})`,
     `Rozměr formy:     ${kit.moldBbox.w} × ${kit.moldBbox.d} × ${kit.moldBbox.h} mm`,
     `Objem dutiny:     ~${kit.bunkerVolumeCm3} ml (orientační spotřeba odlévané hmoty)`,
     `Spotřeba plastu:  ~${kit.moldVolumeCm3} cm³ (~${kit.moldPlaGrams} g PLA / ~${kit.moldFilamentMeters} m filamentu při 18 % výplni)`,
@@ -4067,6 +4159,11 @@ export function buildMoldReadmeText(kit) {
     ``,
     `DÍLY FORMY A POŘADÍ ODHORMOVÁNÍ (NEDESTRUKTIVNÍ ROZEBRÁNÍ):`,
   ];
+  if (hasSubCollar) {
+    lines.push(`  Pozn.: Díly "podzemni-leva" a "podzemni-prava" jsou VOLITELNÝ podzemní nástavec —`);
+    lines.push(`         horní formu lze odlévat i bez nich, nebo je zaklapnout na spodní obrubu`);
+    lines.push(`         a odlít celý objekt včetně podzemního patra pro zapuštění do terénu.`);
+  }
   if (kit.pins.length) {
     lines.push(`  0. NEJDŘÍVE vytáhněte rovně ven všechny čepy střílen (${kit.pins.length} ks) za vnější ouška.`);
   }
