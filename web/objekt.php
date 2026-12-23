@@ -332,11 +332,17 @@ $jUrl   = rop_json_str($ogUrl);
           <button type="button" data-moldsplit="y">↕ 2dílná Y (silikon)</button>
         </div>
         <div class="legalize-controls">
-          <div class="legalize-row">
-            <span style="min-width:118px;font-weight:600">Rozstřel formy:</span>
-            <input type="range" id="mold-explode-slider" min="0" max="100" step="2" value="45">
-            <strong id="mold-explode-val" style="min-width:44px;text-align:right;font-family:var(--mono)">45 %</strong>
-            <button type="button" id="mold-explode-toggle" style="padding:4px 10px;font-size:.8rem">🧲 Složit</button>
+          <div class="legalize-row" style="flex-wrap:nowrap">
+            <span style="flex:0 0 auto;font-weight:600;white-space:nowrap">Rozstřel krok po kroku:</span>
+            <button type="button" id="mold-step-prev" title="Předchozí krok" style="flex:0 0 auto;padding:4px 8px;font-size:.8rem">◀</button>
+            <input type="range" id="mold-explode-slider" min="0" max="100" step="0.5" value="100" style="flex:1 1 auto;min-width:60px">
+            <button type="button" id="mold-step-next" title="Další krok" style="flex:0 0 auto;padding:4px 8px;font-size:.8rem">▶</button>
+            <strong id="mold-explode-val" style="flex:0 0 48px;width:48px;text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums">100 %</strong>
+          </div>
+          <div class="legalize-row" style="padding-top:2px;font-size:.8rem;color:var(--text-dim)">
+            <button type="button" id="mold-play-btn" title="Přehrát postupné rozebrání / složení formy" style="min-width:98px;text-align:center;padding:4px 10px;font-size:.8rem">◀ Sestavit</button>
+            <button type="button" id="mold-explode-toggle" style="min-width:94px;text-align:center;padding:4px 10px;font-size:.8rem">🧲 Složit</button>
+            <span id="mold-step-status" style="font-weight:600;color:var(--text)"></span>
             <label style="display:inline-flex;align-items:center;gap:5px;font-size:.8rem;color:var(--text-dim);cursor:pointer;margin-left:auto">
               <input type="checkbox" id="mold-show-ghost" checked> Odlitek uvnitř
             </label>

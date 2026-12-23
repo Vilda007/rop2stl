@@ -587,11 +587,16 @@ function buildPinGeometryInLocalFrame(wasm, scope, plan, sStopMm, opts) {
 
   const wCut = wOut + 2 * clearanceMm;
   const hCut = hOut + 2 * clearanceMm;
-  cutterParts.push(scope.track(wasm.Manifold.cube([sStopMm + 4.4, wCut, hCut], false).translate([-0.4, -wCut / 2, -hCut / 2])));
+  // Extend outer guide tunnel well past sStopMm so no neighboring oblique boss can block pin extraction!
+  cutterParts.push(scope.track(wasm.Manifold.cube([sStopMm + 45.0, wCut, hCut], false).translate([-0.4, -wCut / 2, -hCut / 2])));
 
   const wFlange = wOut + 2 * flangeMm;
   const hFlange = hOut + 2 * flangeMm;
   pinParts.push(scope.track(wasm.Manifold.cube([flangeThickMm, wFlange, hFlange], false).translate([sStopMm, -wFlange / 2, -hFlange / 2])));
+  // Strictly outside sStopMm, also clear a flange+tab exit corridor so no neighboring oblique boss can trap this pin!
+  const wFlCut = wFlange + 2 * clearanceMm;
+  const hFlCut = hFlange + tabLenMm + 2 * clearanceMm;
+  cutterParts.push(scope.track(wasm.Manifold.cube([45.0, wFlCut, hFlCut], false).translate([sStopMm + 0.05, -wFlCut / 2, -hFlange / 2 - clearanceMm])));
 
   const tabW = Math.min(wFlange, Math.max(8.0, wOut * 0.72));
   const tabH = tabLenMm;
@@ -1031,6 +1036,17 @@ function applyMoldCastHygiene(wasm, scope, bunkerUni, spec, mmPerM, opts, notes)
       if (spec.toObject === 'ts-70') {
         additions.push(boxClip(wasm, scope, -2.80 * mmPerM, 5.45 * mmPerM, -11.58 * mmPerM, -10.75 * mmPerM, bMinZ - 4.5, 0.42 * mmPerM));
         additions.push(boxClip(wasm, scope, 5.40 * mmPerM, 8.05 * mmPerM, -10.85 * mmPerM, -9.15 * mmPerM, bMinZ - 4.5, 0.42 * mmPerM));
+      }
+      if (spec.toObject === 'ts-27') {
+        // Level recessed rear entrance porch & footing corners flush to 0.42 m footing rim
+        additions.push(boxClip(wasm, scope, -4.45 * mmPerM, 1.45 * mmPerM, -10.95 * mmPerM, -7.15 * mmPerM, bMinZ - 4.5, 0.42 * mmPerM));
+        additions.push(boxClip(wasm, scope, 5.15 * mmPerM, 6.65 * mmPerM, -10.60 * mmPerM, -9.10 * mmPerM, bMinZ - 4.5, 0.42 * mmPerM));
+      }
+      if (spec.toObject === 'ts-28') {
+        // Level recessed rear entrance porch & ditch-to-bastion footing corners flush to 0.42 m footing rim
+        additions.push(boxClip(wasm, scope, -0.05 * mmPerM, 1.75 * mmPerM, -9.05 * mmPerM, -7.50 * mmPerM, bMinZ - 4.5, 0.42 * mmPerM));
+        additions.push(boxClip(wasm, scope, 4.45 * mmPerM, 5.75 * mmPerM, -5.50 * mmPerM, -4.60 * mmPerM, bMinZ - 4.5, 0.42 * mmPerM));
+        additions.push(boxClip(wasm, scope, -5.35 * mmPerM, -4.25 * mmPerM, -8.45 * mmPerM, -7.35 * mmPerM, bMinZ - 4.5, 0.42 * mmPerM));
       }
       if (spec.toObject === 'mjs-13a') {
         // Bridge sawtooth seam behind front krakorec + seal triangular gap between oblique rear wall and straight porch slab
@@ -1992,6 +2008,8 @@ function planMoldPieces(spec, bunkerBbox, moldBbox, embrsMm, mmPerM, opts) {
     : spec.toObject === 'ks-15' ? -4.20 * mmPerM
     : spec.toObject === 'ts-70' ? -2.24 * mmPerM
     : spec.toObject === 'ts-71' ? -5.00 * mmPerM
+    : spec.toObject === 'ts-27' ? -2.34 * mmPerM
+    : spec.toObject === 'ts-28' ? -1.42 * mmPerM
     : spec.toObject === 'mjs-13a' ? -4.20 * mmPerM
     : (b.maxY - ySpan * 0.25);
   const yRear = spec.toObject === 'ts-20' ? -11.40 * mmPerM
@@ -2000,6 +2018,8 @@ function planMoldPieces(spec, bunkerBbox, moldBbox, embrsMm, mmPerM, opts) {
     : spec.toObject === 'ks-15' ? -11.40 * mmPerM
     : spec.toObject === 'ts-70' ? -10.40 * mmPerM
     : spec.toObject === 'ts-71' ? -12.55 * mmPerM
+    : spec.toObject === 'ts-27' ? -8.25 * mmPerM
+    : spec.toObject === 'ts-28' ? -7.55 * mmPerM
     : spec.toObject === 'mjs-13a' ? -9.20 * mmPerM
     : (b.minY + ySpan * 0.25);
   const midX = Math.abs((b.minX + b.maxX) * 0.5) < 2.0 ? 0 : (b.minX + b.maxX) * 0.5;
@@ -2172,6 +2192,87 @@ function planMoldPieces(spec, bunkerBbox, moldBbox, embrsMm, mmPerM, opts) {
       strategyId: `${pieces.length}pc-${spec.toObject}`,
       strategyLabel: `${pieces.length}dílná rozebíratelná (Víko + Čelní + Zadní + 2× Ucho + 2× Příkop)`,
       splitAxis: 'x', splitVal: midX, isMultiPiece: true, pieces,
+    };
+  }
+
+  if (spec.toObject === 'ts-27') {
+    // T-S 27: circular left/right ears + left (-X) & right-rear ([0.70,-0.71]) angled ditches + recessed rear porch
+    return {
+      strategyId: '6pc-ts27',
+      strategyLabel: '6dílná rozebíratelná (Víko + Čelní + Zadní + Levá + Pravé ucho + Pravý příkop)',
+      splitAxis: 'x', splitVal: midX, isMultiPiece: true,
+      pieces: [
+        {
+          id: 'stropni-viko', label: 'Víko stropnice se zvony (díl 1)', role: 'roof', color: PART_COLORS.roof,
+          pullDir: [0, 0, 1], printFlip: true, roofSplitZ: zRoof,
+          makeRegion: (w, sc) => boxClip(w, sc, m.minX - 10, m.maxX + 10, m.minY - 10, m.maxY + 10, zRoof, m.maxZ + 10),
+        },
+        {
+          id: 'celni', label: 'Čelní stěna (díl 2)', role: 'front', color: PART_COLORS.front,
+          pullDir: [0, 1, 0], printFlip: true,
+          makeRegion: (w, sc) => {
+            const cL = boxClip(w, sc, m.minX - 10, 4.10 * mmPerM, -2.34 * mmPerM, m.maxY + 10, m.minZ - 10, m.maxZ + 10);
+            const cR = boxClip(w, sc, 4.05 * mmPerM, m.maxX + 10, -7.73 * mmPerM, m.maxY + 10, m.minZ - 10, m.maxZ + 10);
+            return sc.track(cL.add(cR));
+          },
+        },
+        {
+          id: 'zadni', label: 'Zadní vchodová stěna (díl 3)', role: 'rear', color: PART_COLORS.rear,
+          pullDir: [0, -1, 0], printFlip: true,
+          makeRegion: (w, sc) => boxClip(w, sc, -6.65 * mmPerM, 3.42 * mmPerM, m.minY - 10, -7.15 * mmPerM, m.minZ - 10, m.maxZ + 10),
+        },
+        {
+          id: 'leva', label: 'Levá boční stěna s příkopem (díl 4)', role: 'left', color: PART_COLORS.left,
+          pullDir: [-1, 0, 0], printFlip: true,
+          makeRegion: (w, sc) => boxClip(w, sc, m.minX - 10, 0, m.minY - 10, m.maxY + 10, m.minZ - 10, m.maxZ + 10),
+        },
+        {
+          id: 'prava-ucho', label: 'Pravé oblé ucho (díl 5)', role: 'right', color: PART_COLORS.right,
+          pullDir: [1, 0, 0], printFlip: true,
+          makeRegion: (w, sc) => boxClip(w, sc, 10.28 * mmPerM, m.maxX + 10, m.minY - 10, m.maxY + 10, m.minZ - 10, m.maxZ + 10),
+        },
+        {
+          id: 'prava-prikop', label: 'Pravá zadní šikmá stěna s příkopem (díl 6)', role: 'right', color: 0x6aa3c4,
+          pullDir: normalize3([0.699, -0.715, 0]), printFlip: true,
+          makeRegion: () => null,
+        },
+      ],
+    };
+  }
+
+  if (spec.toObject === 'ts-28') {
+    // T-S 28: symmetric circular front ears + rear angled ditches + recessed rear porch
+    return {
+      strategyId: '5pc-ts28',
+      strategyLabel: '5dílná rozebíratelná (Víko + Čelní + Zadní + Levá + Pravá)',
+      splitAxis: 'x', splitVal: midX, isMultiPiece: true,
+      pieces: [
+        {
+          id: 'stropni-viko', label: 'Víko stropnice se zvony (díl 1)', role: 'roof', color: PART_COLORS.roof,
+          pullDir: [0, 0, 1], printFlip: true, roofSplitZ: zRoof,
+          makeRegion: (w, sc) => boxClip(w, sc, m.minX - 10, m.maxX + 10, m.minY - 10, m.maxY + 10, zRoof, m.maxZ + 10),
+        },
+        {
+          id: 'celni', label: 'Čelní stěna (díl 2)', role: 'front', color: PART_COLORS.front,
+          pullDir: [0, 1, 0], printFlip: true,
+          makeRegion: (w, sc) => boxClip(w, sc, m.minX - 10, m.maxX + 10, -1.42 * mmPerM, m.maxY + 10, m.minZ - 10, m.maxZ + 10),
+        },
+        {
+          id: 'zadni', label: 'Zadní vchodová stěna (díl 3)', role: 'rear', color: PART_COLORS.rear,
+          pullDir: [0, -1, 0], printFlip: true,
+          makeRegion: (w, sc) => boxClip(w, sc, -3.60 * mmPerM, 3.30 * mmPerM, m.minY - 10, -7.50 * mmPerM, m.minZ - 10, m.maxZ + 10),
+        },
+        {
+          id: 'leva', label: 'Levá boční stěna s příkopem (díl 4)', role: 'left', color: PART_COLORS.left,
+          pullDir: [-1, 0, 0], printFlip: true,
+          makeRegion: (w, sc) => boxClip(w, sc, m.minX - 10, 0, m.minY - 10, m.maxY + 10, m.minZ - 10, m.maxZ + 10),
+        },
+        {
+          id: 'prava', label: 'Pravá boční stěna s příkopem (díl 5)', role: 'right', color: PART_COLORS.right,
+          pullDir: [1, 0, 0], printFlip: true,
+          makeRegion: () => null,
+        },
+      ],
     };
   }
 
@@ -2419,6 +2520,304 @@ function addInterlockKeys(wasm, scope, builtPieces, plan, mbb, pinGuideBoxes, ca
 // ============================================================================
 // 8. KINEMATIC DEMOLDABILITY VERIFIER (EXPORTED FOR QA!)
 // ============================================================================
+// ============================================================================
+// 8. SEQUENTIAL COLLISION-FREE EXPLODE PLANNER & KINEMATIC VERIFIER
+// ============================================================================
+function projRangeAABB(bb, dir) {
+  let lo = Infinity, hi = -Infinity;
+  const xs = [bb.min[0], bb.max[0]];
+  const ys = [bb.min[1], bb.max[1]];
+  const zs = [bb.min[2], bb.max[2]];
+  for (let ix = 0; ix < 2; ix++) {
+    for (let iy = 0; iy < 2; iy++) {
+      for (let iz = 0; iz < 2; iz++) {
+        const d = xs[ix] * dir[0] + ys[iy] * dir[1] + zs[iz] * dir[2];
+        if (d < lo) lo = d;
+        if (d > hi) hi = d;
+      }
+    }
+  }
+  return [lo, hi];
+}
+
+function shiftAABB(bb, v) {
+  return {
+    min: [bb.min[0] + v[0], bb.min[1] + v[1], bb.min[2] + v[2]],
+    max: [bb.max[0] + v[0], bb.max[1] + v[1], bb.max[2] + v[2]],
+  };
+}
+
+function unionAABB(a, b) {
+  return {
+    min: [Math.min(a.min[0], b.min[0]), Math.min(a.min[1], b.min[1]), Math.min(a.min[2], b.min[2])],
+    max: [Math.max(a.max[0], b.max[0]), Math.max(a.max[1], b.max[1]), Math.max(a.max[2], b.max[2])],
+  };
+}
+
+function aabbOverlaps(a, b, pad = 0) {
+  return !(
+    a.max[0] < b.min[0] - pad || a.min[0] > b.max[0] + pad ||
+    a.max[1] < b.min[1] - pad || a.min[1] > b.max[1] + pad ||
+    a.max[2] < b.min[2] - pad || a.min[2] > b.max[2] + pad
+  );
+}
+
+function smooth01(x) {
+  const c = Math.max(0, Math.min(1, x));
+  return c * c * (3 - 2 * c);
+}
+
+function evalStepSegments(segments, u, useSmooth = false) {
+  if (!segments || !segments.length || u <= 0) return [0, 0, 0];
+  if (segments.length === 1) {
+    const f = useSmooth ? smooth01(u) : Math.max(0, Math.min(1, u));
+    const s = segments[0];
+    return [s.dir[0] * s.distMm * f, s.dir[1] * s.distMm * f, s.dir[2] * s.distMm * f];
+  }
+  // 2-segment L-path: allocate distinct phase for segment 1 so knee turn is crisp and collision-free
+  const s0 = segments[0], s1 = segments[1];
+  const d0 = Math.max(0.1, s0.distMm);
+  const d1 = Math.max(0.1, s1.distMm);
+  const knee = Math.max(0.32, Math.min(0.55, d0 / (d0 + d1)));
+  if (u <= knee) {
+    const f0 = useSmooth ? smooth01(u / knee) : Math.max(0, Math.min(1, u / knee));
+    return [s0.dir[0] * s0.distMm * f0, s0.dir[1] * s0.distMm * f0, s0.dir[2] * s0.distMm * f0];
+  }
+  const f1 = useSmooth ? smooth01((u - knee) / (1 - knee)) : Math.max(0, Math.min(1, (u - knee) / (1 - knee)));
+  return [
+    s0.dir[0] * s0.distMm + s1.dir[0] * s1.distMm * f1,
+    s0.dir[1] * s0.distMm + s1.dir[1] * s1.distMm * f1,
+    s0.dir[2] * s0.distMm + s1.dir[2] * s1.distMm * f1,
+  ];
+}
+
+function computeStepSweptAABB(bb, segments) {
+  let out = bb;
+  if (!segments || !segments.length) return out;
+  let acc = [0, 0, 0];
+  for (const s of segments) {
+    acc = [acc[0] + s.dir[0] * s.distMm, acc[1] + s.dir[1] * s.distMm, acc[2] + s.dir[2] * s.distMm];
+    out = unionAABB(out, shiftAABB(bb, acc));
+  }
+  return out;
+}
+
+/**
+ * Evaluates exact 3D displacements for every pin and mold piece at normalized
+ * disassembly timeline `t ∈ [0, 1]` (0 = fully assembled, 1 = fully deconstructed).
+ * Single source of truth shared by the 3D viewer and kinematic QA verifier.
+ */
+export function evaluateMoldExplodeAt(explodePlan, tRaw, { smooth = true } = {}) {
+  const t = Math.max(0, Math.min(1, Number(tRaw) || 0));
+  const offsets = new Map();
+  if (!explodePlan || !Array.isArray(explodePlan.steps) || !explodePlan.steps.length) {
+    return { offsets, activeStepIdx: -1, activeStep: null, completedCount: 0, totalSteps: 0 };
+  }
+  const steps = explodePlan.steps;
+  let activeStepIdx = -1;
+  let completedCount = 0;
+
+  for (let i = 0; i < steps.length; i++) {
+    const st = steps[i];
+    const key = `${st.kind}:${st.id}`;
+    if (t <= st.t0 + 1e-7) {
+      offsets.set(key, [0, 0, 0]);
+    } else if (t >= st.t1 - 1e-7) {
+      offsets.set(key, st.finalOffset.slice());
+      completedCount++;
+    } else {
+      const localU = (t - st.t0) / Math.max(1e-6, st.t1 - st.t0);
+      offsets.set(key, evalStepSegments(st.segments, localU, smooth));
+      activeStepIdx = i;
+    }
+  }
+  return {
+    offsets,
+    activeStepIdx,
+    activeStep: activeStepIdx >= 0 ? steps[activeStepIdx] : null,
+    completedCount,
+    totalSteps: steps.length,
+  };
+}
+
+/**
+ * Computes a collision-free sequential part-by-part disassembly schedule via backward induction:
+ *   1. Pins extract first (reverse trim order: branch / flange-trimmed pins first) along `fireDir`.
+ *   2. Mold pieces extract one by one in physical `stepOrder` along `pullDir` / 2-step `lPath`.
+ *   3. Working backwards from step K-1 down to 0, each parked position is pushed along its final
+ *      withdrawal ray just far enough so NO later-moving item ever clips it (verified with Manifold!).
+ */
+function buildSequentialExplodePlan(pinEntries, pieceEntries, cleanCastMf, moldBbox) {
+  const spanXY = Math.max(moldBbox.w, moldBbox.d);
+  const baseGap = Math.max(18, Math.min(46, spanXY * 0.22));
+  const castBB = cleanCastMf.boundingBox();
+  const items = [];
+
+  for (const pe of pinEntries) {
+    const bb = pe.mf.boundingBox();
+    const [pMin, pMax] = projRangeAABB(bb, pe.fireDir);
+    const pinLen = Math.max(8, pMax - pMin);
+    items.push({
+      kind: 'pin',
+      id: pe.id,
+      label: `Čep ${pe.id}`,
+      color: 0xe5a93c,
+      pullLabel: fmtPullDirCz(pe.fireDir, null),
+      mf: pe.mf,
+      bb,
+      dir1: null,
+      dist1Fixed: 0,
+      dirFinal: pe.fireDir,
+      minDist: Math.max(pinLen + 10, baseGap),
+      weight: 0.72,
+      segments: null,
+      sweptBB: null,
+    });
+  }
+
+  for (const me of pieceEntries) {
+    const bb = me.mf.boundingBox();
+    const def = me.def;
+    const isL = Boolean(def.lPath && def.lPath.dir1 && def.lPath.dir2);
+    const dir1 = isL ? def.lPath.dir1 : null;
+    const dist1Fixed = isL ? def.lPath.dist1Mm : 0;
+    const dirFinal = isL ? def.lPath.dir2 : def.pullDir;
+    const o1 = isL ? [dir1[0] * dist1Fixed, dir1[1] * dist1Fixed, dir1[2] * dist1Fixed] : [0, 0, 0];
+    const shiftedBB = shiftAABB(bb, o1);
+
+    let minDist = baseGap;
+    if (def.role === 'roof') {
+      minDist = Math.max(baseGap, Math.min(54, moldBbox.h * 0.32));
+    } else if (def.role === 'core') {
+      // Cores must visually exit the cast cavity along their final pull direction
+      const [, cMax] = projRangeAABB(castBB, dirFinal);
+      const [iMin] = projRangeAABB(shiftedBB, dirFinal);
+      const clearCast = Math.max(0, cMax - iMin + 10);
+      minDist = Math.max(baseGap, Math.min(Math.max(moldBbox.w, moldBbox.d, moldBbox.h) + 30, clearCast));
+    }
+
+    items.push({
+      kind: 'part',
+      id: def.id,
+      label: def.label,
+      color: def.color,
+      pullLabel: fmtPullDirCz(def.pullDir, def.lPath),
+      mf: me.mf,
+      bb,
+      dir1,
+      dist1Fixed,
+      dirFinal,
+      minDist,
+      weight: isL ? 1.35 : 1.0,
+      segments: null,
+      sweptBB: null,
+    });
+  }
+
+  const K = items.length;
+  const makeSegments = (it, dFinal) => it.dir1
+    ? [{ dir: it.dir1, distMm: +it.dist1Fixed.toFixed(2) }, { dir: it.dirFinal, distMm: +dFinal.toFixed(1) }]
+    : [{ dir: it.dirFinal, distMm: +dFinal.toFixed(1) }];
+
+  const finalOffsetOf = (segs) => {
+    let x = 0, y = 0, z = 0;
+    for (const s of segs) { x += s.dir[0] * s.distMm; y += s.dir[1] * s.distMm; z += s.dir[2] * s.distMm; }
+    return [+x.toFixed(2), +y.toFixed(2), +z.toFixed(2)];
+  };
+
+  // Exact collision test: does parked item `k` at distance `D` overlap later item `s` anywhere along `s`'s path?
+  const parkedHitsLater = (k, D, s) => {
+    const itK = items[k], itS = items[s];
+    const segsK = makeSegments(itK, D);
+    const offK = finalOffsetOf(segsK);
+    const parkedBB = shiftAABB(itK.bb, offK);
+    if (!aabbOverlaps(parkedBB, itS.sweptBB, 1.5)) return false;
+
+    const parkedMf = itK.mf.translate(offK);
+    let hit = false;
+    const us = itS.segments.length === 2
+      ? [0, 0.18, 0.36, 0.50, 0.65, 0.82, 1.0]
+      : [0, 0.2, 0.4, 0.6, 0.8, 1.0];
+    try {
+      for (const u of us) {
+        const offS = evalStepSegments(itS.segments, u, false);
+        const sBB = shiftAABB(itS.bb, offS);
+        if (!aabbOverlaps(parkedBB, sBB, 0.2)) continue;
+        const movedS = itS.mf.translate(offS);
+        const inter = parkedMf.intersect(movedS);
+        const vol = inter.volume();
+        inter.delete();
+        movedS.delete();
+        if (vol > 0.05) { hit = true; break; }
+      }
+    } finally {
+      parkedMf.delete();
+    }
+    return hit;
+  };
+
+  // Backward induction: finalize step K-1 down to step 0
+  for (let k = K - 1; k >= 0; k--) {
+    const itK = items[k];
+    const o1 = itK.dir1
+      ? [itK.dir1[0] * itK.dist1Fixed, itK.dir1[1] * itK.dist1Fixed, itK.dir1[2] * itK.dist1Fixed]
+      : [0, 0, 0];
+    const bbKStart = shiftAABB(itK.bb, o1);
+    const [kMinProj] = projRangeAABB(bbKStart, itK.dirFinal);
+    let D = itK.minDist;
+
+    for (let pass = 0; pass < 4; pass++) {
+      let changed = false;
+      for (let s = k + 1; s < K; s++) {
+        if (!parkedHitsLater(k, D, s)) continue;
+        const [, sMaxProj] = projRangeAABB(items[s].sweptBB, itK.dirFinal);
+        const dBound = Math.max(D + 6.0, sMaxProj - kMinProj + 6.0);
+        // Binary search tightest collision-free distance between D and guaranteed separating-plane bound dBound
+        let lo = D, hi = dBound;
+        for (let iter = 0; iter < 6; iter++) {
+          const mid = (lo + hi) * 0.5;
+          if (parkedHitsLater(k, mid, s)) lo = mid;
+          else hi = mid;
+        }
+        const nextD = Math.min(dBound, hi + 5.0);
+        if (nextD > D + 0.1) {
+          D = nextD;
+          changed = true;
+        }
+      }
+      if (!changed) break;
+    }
+
+    itK.segments = makeSegments(itK, D);
+    itK.finalOffset = finalOffsetOf(itK.segments);
+    itK.sweptBB = computeStepSweptAABB(itK.bb, itK.segments);
+  }
+
+  // Assign normalized [t0, t1] intervals partitioning [0, 1]
+  const totalW = items.reduce((acc, it) => acc + it.weight, 0) || 1;
+  let cursor = 0;
+  const steps = items.map((it, idx) => {
+    const t0 = idx === 0 ? 0 : +(cursor / totalW).toFixed(6);
+    cursor += it.weight;
+    const t1 = idx === K - 1 ? 1 : +(cursor / totalW).toFixed(6);
+    return {
+      stepIdx: idx,
+      stepNumber: idx + 1,
+      kind: it.kind,
+      id: it.id,
+      label: it.label,
+      color: it.color,
+      pullLabel: it.pullLabel,
+      t0,
+      t1,
+      segments: it.segments,
+      finalOffset: it.finalOffset,
+    };
+  });
+
+  return { totalSteps: K, steps };
+}
+
 function sweptOverlapVol(pieceMf, obstacleMf, dir, maxDist) {
   const ts = [0.5, 1.5, 3.5, 7.0, 14.0, 26.0, 45.0, 75.0, 120.0, 200.0].filter(t => t <= maxDist + 10);
   let maxVol = 0;
@@ -2486,6 +2885,116 @@ export function verifyMoldDemoldability(wasm, kit) {
 
   castMf.delete();
   for (const mf of partMfs) mf.delete();
+  return { ok, results };
+}
+
+/**
+ * Verifies the full sequential explode/disassembly timeline (`kit.explodePlan`):
+ * Samples every step from `t0` to `t1` and asserts ZERO clipping (> 1.0 mm³) of the
+ * moving pin or mold piece against:
+ *   - the cast (`castForMoldGhost`)
+ *   - every still-assembled pin / mold piece (`j > s`)
+ *   - every already-extracted / parked pin / mold piece (`i < s`)
+ */
+export function verifyMoldExplodeTimeline(wasm, kit) {
+  if (!kit || !kit.explodePlan || !Array.isArray(kit.explodePlan.steps)) {
+    return { ok: false, results: [{ id: 'plan', castLockMm3: 0, otherLockMm3: 999, blockedBy: 'missing-plan' }] };
+  }
+  const castMf = mbToManifold(wasm, kit.castForMoldGhost || kit.bunkerGhost, 1.0);
+  const castBB = castMf.boundingBox();
+  const mfMap = new Map();
+  const bbMap = new Map();
+  for (const p of kit.parts) {
+    const mf = mbToManifold(wasm, p.mesh, 1.0);
+    mfMap.set(`part:${p.id}`, mf);
+    bbMap.set(`part:${p.id}`, mf.boundingBox());
+  }
+  const allPinMfs = [];
+  for (const pin of kit.pins) {
+    const mf = mbToManifold(wasm, pin.assembledMesh, 1.0);
+    mfMap.set(`pin:${pin.id}`, mf);
+    bbMap.set(`pin:${pin.id}`, mf.boundingBox());
+    allPinMfs.push(mf);
+  }
+  // Real hardened cast formed around the seated pins (has embrasure pin cavities!)
+  let castForPinsMf = castMf;
+  let ownsCastForPins = false;
+  if (allPinMfs.length > 0) {
+    const pinsUni = allPinMfs.length === 1 ? allPinMfs[0] : wasm.Manifold.union(allPinMfs);
+    castForPinsMf = castMf.subtract(pinsUni);
+    ownsCastForPins = true;
+    if (allPinMfs.length > 1) pinsUni.delete();
+  }
+
+  const steps = kit.explodePlan.steps;
+  const results = [];
+  let ok = true;
+
+  for (let s = 0; s < steps.length; s++) {
+    const st = steps[s];
+    const keyS = `${st.kind}:${st.id}`;
+    const mfS = mfMap.get(keyS);
+    const bbS = bbMap.get(keyS);
+    let maxCast = 0;
+    let maxOther = 0;
+    let blockedBy = null;
+    let blockPhase = null;
+
+    const uSamples = st.segments.length === 2
+      ? [0.06, 0.16, 0.28, 0.36, 0.48, 0.62, 0.78, 0.90, 1.0]
+      : [0.04, 0.12, 0.25, 0.42, 0.60, 0.80, 1.0];
+
+    for (const u of uSamples) {
+      const t = st.t0 + (st.t1 - st.t0) * u;
+      const ev = evaluateMoldExplodeAt(kit.explodePlan, t, { smooth: false });
+      const offS = ev.offsets.get(keyS) || [0, 0, 0];
+      const movedBB = shiftAABB(bbS, offS);
+      const movedS = mfS.translate(offS);
+
+      // 1. Check vs cast (pins checked against cast formed around seated pins; mold pieces against full cast)
+      if (aabbOverlaps(movedBB, castBB, 0.1)) {
+        const ic = movedS.intersect(st.kind === 'pin' ? castForPinsMf : castMf);
+        const vc = ic.volume();
+        ic.delete();
+        if (vc > maxCast) maxCast = vc;
+      }
+
+      // 2. Check vs every other item (both already-parked i < s and still-assembled j > s)
+      for (let o = 0; o < steps.length; o++) {
+        if (o === s) continue;
+        const stO = steps[o];
+        const keyO = `${stO.kind}:${stO.id}`;
+        const offO = ev.offsets.get(keyO) || [0, 0, 0];
+        const bbO = shiftAABB(bbMap.get(keyO), offO);
+        if (!aabbOverlaps(movedBB, bbO, 0.1)) continue;
+        const movedO = mfMap.get(keyO).translate(offO);
+        const io = movedS.intersect(movedO);
+        const vo = io.volume();
+        io.delete();
+        movedO.delete();
+        if (vo > maxOther) {
+          maxOther = vo;
+          blockedBy = keyO;
+          blockPhase = o < s ? 'already-parked' : 'still-assembled';
+        }
+      }
+      movedS.delete();
+    }
+
+    if (maxCast > 1.0 || maxOther > 1.0) ok = false;
+    results.push({
+      step: st.stepNumber,
+      key: keyS,
+      castLockMm3: +maxCast.toFixed(2),
+      otherLockMm3: +maxOther.toFixed(2),
+      blockedBy,
+      blockPhase,
+    });
+  }
+
+  if (ownsCastForPins) castForPinsMf.delete();
+  castMf.delete();
+  for (const mf of mfMap.values()) mf.delete();
   return { ok, results };
 }
 
@@ -2593,6 +3102,7 @@ export async function generateCastingMold(engine, baseUserOpts, rawMoldOpts = {}
     const pinCuttersWorld = [];
     const pinGuideBoxes = [];
     const pinCollarProbes = [];
+    const pinExplodeEntries = [];
 
     if (opts.includePins && embrsMm.length > 0) {
       const plans = planPinTopology(embrsMm, bunkerUni, scope, opts.minThroatMm);
@@ -2659,13 +3169,24 @@ export async function generateCastingMold(engine, baseUserOpts, rawMoldOpts = {}
             const tPlan = target.plan;
             const clr = Math.min(0.18, opts.clearanceMm);
             const wExp = tPlan.throatW + 2 * clr;
-            const hExp = tPlan.throatH + 2 * clr;
+            // Full height across both pins so a taller pin never leaves top/bottom C-prongs hooking around a shorter pin!
+            const hExp = Math.max(tPlan.throatH, bItem.plan.throatH) + 6.0;
             const expLen = tPlan.tInward + 4.0;
             const targetTrimLocal = scope.track(
               wasm.Manifold.cube([expLen, wExp, hExp], false).translate([-tPlan.tInward - 2.0, -wExp / 2, -hExp / 2])
             );
             trimCutters.push(scope.track(targetTrimLocal.transform(target.frameMat)));
             trimCutters.push(scope.track(target.geo.localCutter.transform(target.frameMat)));
+            // Also trim overlapping outer flanges/tabs with full clearance so neighboring pins never touch at 0.00 mm!
+            const tWOut = Math.max(tPlan.throatW, tPlan.em.concreteOuterW);
+            const tHOut = Math.max(tPlan.throatH, tPlan.em.concreteOuterH);
+            const tWFl = tWOut + 2 * opts.flangeMm + 2 * clr;
+            const tHFl = tHOut + 2 * opts.flangeMm + opts.tabLenMm + 2 * clr;
+            const flTrimLocal = scope.track(
+              wasm.Manifold.cube([opts.flangeThickMm + 2 * clr, tWFl, tHFl], false)
+                .translate([target.sStopMm - clr, -tWFl / 2, -(tHOut + 2 * opts.flangeMm) / 2 - clr])
+            );
+            trimCutters.push(scope.track(flTrimLocal.transform(target.frameMat)));
             trimCutters.push(finalWorldPins[tIdx]);
           }
           if (trimCutters.length > 0) {
@@ -2729,6 +3250,49 @@ export async function generateCastingMold(engine, baseUserOpts, rawMoldOpts = {}
             z: +(pbb.max[2] - pbb.min[2]).toFixed(1),
           },
         });
+      }
+      // Physical pin extraction order: start from reverse trim order, then topologically sort
+      // so if pin A's outward pull ray grazes stationary pin B, pin B extracts first!
+      for (let k = finalizedPins.length - 1; k >= 0; k--) {
+        const idx = finalizedPins[k];
+        pinExplodeEntries.push({
+          id: builtLocal[idx].plan.em.id,
+          fireDir: builtLocal[idx].fVec,
+          mf: finalWorldPins[idx],
+        });
+      }
+      if (pinExplodeEntries.length > 1) {
+        const nP = pinExplodeEntries.length;
+        const pBBs = pinExplodeEntries.map(pe => pe.mf.boundingBox());
+        const deps = Array.from({ length: nP }, () => new Set()); // deps[a] contains b if b must extract before a
+        for (let a = 0; a < nP; a++) {
+          const peA = pinExplodeEntries[a];
+          const [loA, hiA] = projRangeAABB(pBBs[a], peA.fireDir);
+          const spanA = Math.max(25, (hiA - loA) + 20);
+          const rayBB = unionAABB(pBBs[a], shiftAABB(pBBs[a], [peA.fireDir[0] * spanA, peA.fireDir[1] * spanA, peA.fireDir[2] * spanA]));
+          for (let b = 0; b < nP; b++) {
+            if (a === b || !aabbOverlaps(rayBB, pBBs[b], 0.5)) continue;
+            if (sweptOverlapVol(peA.mf, pinExplodeEntries[b].mf, peA.fireDir, spanA) > 0.5) {
+              deps[a].add(b);
+            }
+          }
+        }
+        const ordered = [];
+        const used = new Array(nP).fill(false);
+        for (let iter = 0; iter < nP; iter++) {
+          let pick = -1;
+          for (let i = 0; i < nP; i++) {
+            if (used[i]) continue;
+            let ready = true;
+            for (const d of deps[i]) { if (!used[d]) { ready = false; break; } }
+            if (ready) { pick = i; break; }
+          }
+          if (pick < 0) pick = used.findIndex(u => !u);
+          used[pick] = true;
+          ordered.push(pinExplodeEntries[pick]);
+        }
+        pinExplodeEntries.length = 0;
+        pinExplodeEntries.push(...ordered);
       }
     }
 
@@ -2834,6 +3398,9 @@ export async function generateCastingMold(engine, baseUserOpts, rawMoldOpts = {}
       }
     }
 
+    // 10c. Plan collision-free sequential part-by-part disassembly schedule ("rozstřel")
+    const explodePlan = buildSequentialExplodePlan(pinExplodeEntries, rawBuiltPieces, cleanCastMf, moldBbox);
+
     // 11. Convert finalized pieces to MeshBuilder (mm) & compute stats
     const partResults = [];
     let totalMoldVolMm3 = 0;
@@ -2913,6 +3480,7 @@ export async function generateCastingMold(engine, baseUserOpts, rawMoldOpts = {}
       bunkerGhost: ghostMb,
       castForMoldGhost: castForMoldGhostMb,
       pins: pinResults,
+      explodePlan,
       pinsPlate: pinsPlateMb ? {
         label: `Sada čepů střílen — tiskový plát (${pinResults.length} ks)`,
         mesh: pinsPlateMb,
