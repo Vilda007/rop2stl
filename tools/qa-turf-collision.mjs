@@ -35,8 +35,9 @@ const cases = [
   { id: 'ATYP-H40-A120 1:87',     eng: 'lo37-atyp',    opts: { atypType: 'H-40-A120', provedeni: 'N', mode: 'interior', scaleDenom: 87, details: { grassMound: true, periscopes: true } } },
   // TO Srub, Konkretni, Tvrze
   { id: 'TO-Srub-II-2z 1:160',    eng: 'to-srub',      opts: { layout: 'oboustranny', odolnost: 'II', zvony: '2z', mode: 'interior', scaleDenom: 160, details: { grassMound: true, periscopes: true } } },
-  { id: 'TO-TS20 1:160',          eng: 'to-konkretni', opts: { toObject: 'ts-20', mode: 'interior', scaleDenom: 160, details: { earthMound: true, periscopes: true } } },
-  { id: 'TO-TS73 1:160',          eng: 'to-konkretni', opts: { toObject: 'ts-73', mode: 'interior', scaleDenom: 160, details: { earthMound: true, periscopes: true } } },
+  { id: 'TO-TS20 1:160',          eng: 'to-konkretni', opts: { toObject: 'ts-20', mode: 'interior', scaleDenom: 160, details: { grassMound: true, periscopes: true } } },
+  { id: 'TO-TS73 1:160',          eng: 'to-konkretni', opts: { toObject: 'ts-73', mode: 'interior', scaleDenom: 160, details: { grassMound: true, periscopes: true } } },
+  { id: 'TO-TS28 1:100',          eng: 'to-konkretni', opts: { toObject: 'ts-28', mode: 'interior', scaleDenom: 100, details: { grassMound: true, periscopes: true } } },
   { id: 'TO-DelSrub 1:160',       eng: 'to-tvrz',      opts: { tvrzObject: 'del-srub', mode: 'interior', scaleDenom: 160, details: { grassMound: true, periscopes: true } } },
   { id: 'TO-Vchodovy 1:160',      eng: 'to-tvrz',      opts: { tvrzObject: 'vchodovy', mode: 'interior', scaleDenom: 160, details: { grassMound: true, periscopes: true } } },
 ];

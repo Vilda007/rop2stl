@@ -792,29 +792,16 @@ export function computeTOKonkretniSpec(rawOpts = {}) {
     const lowerRoomPolyCCW = ensureCCW([
       [-7.5, -10.8], [+2.4, -11.7], [+7.3, -7.9], [+4.6, -2.7], [-7.5, -2.7],
     ]);
-    const mkConcreteLK = (id, outXY, inXY, fireDir, z) => ({
-      ...makeEmbr(id, 'LK', outXY, inXY, fireDir, z, 1.15),
-      concreteOuterW: 0.90,
-      concreteOuterH: 0.66,
-      concreteSteps: true,
-      steps: [
-        { d: 0.08, w: 0.88, h: 0.64 },
-        { d: 0.16, w: 0.76, h: 0.55 },
-        { d: 0.24, w: 0.64, h: 0.46 },
-        { d: 0.32, w: 0.52, h: 0.38 },
-        { d: 0.40, w: 0.40, h: 0.29 },
-        { d: 0.48, w: 0.28, h: 0.21 },
-      ],
-    });
+    const mkSteelLK = (id, outXY, inXY, fireDir, z) => makeEmbr(id, 'LK', outXY, inXY, fireDir, z, 1.15);
     const embrasures = [
       makeEmbr('L1-L',  'L1', [-8.45, -8.0], [-7.5, -8.0], [-1, 0], hFloor + 1.28, 0.95),
       makeEmbr('M-L',   'TK', [-8.8, -10.2], [-7.5, -10.2], [-1, 0], hFloor + 1.28, 1.30),
-      mkConcreteLK('LK-L0', [-9.65, -5.96], [-9.20, -5.18], [-0.46, -0.89], hFloor + 1.23),
-      mkConcreteLK('LK-L',  [-3.05, -12.2], [-3.05, -11.0], [0, -1], hFloor + 1.43),
-      mkConcreteLK('LK-R',  [-0.50, -12.65], [-0.50, -11.50], [-0.747, -0.664], hFloor + 1.43),
+      mkSteelLK('LK-L0', [-9.65, -5.96], [-9.20, -5.18], [-0.46, -0.89], hFloor + 1.23),
+      mkSteelLK('LK-L',  [-2.75, -12.2], [-2.75, -11.0], [0, -1], hFloor + 1.43),
+      mkSteelLK('LK-R',  [-0.50, -12.65], [-0.50, -11.50], [-0.747, -0.664], hFloor + 1.43),
       makeEmbr('M-R',   'TK', [+4.48, -11.72], [+3.66, -10.72], [+0.635, -0.773], hFloor + 1.28, 1.30),
       makeEmbr('L1-R',  'L1', [+6.27, -10.25], [+5.45, -9.25], [+0.635, -0.773], hFloor + 1.28, 1.30),
-      mkConcreteLK('LK-R0', [+9.15, -8.85], [+9.05, -7.90], [-0.30, -0.95], hFloor + 1.20),
+      mkSteelLK('LK-R0', [+9.15, -8.85], [+9.05, -7.90], [-0.30, -0.95], hFloor + 1.20),
     ];
     const interiorWalls = [
       // Coaxial 1,00 m transverse load-bearing walls (non-orthogonal angled walls per TO fortification standard)
@@ -957,11 +944,10 @@ export function computeTOKonkretniSpec(rawOpts = {}) {
     const lowerRoomPolyCCW = ensureCCW([
       [-7.0, -10.5], [+7.0, -10.5], [+7.0, -2.3], [-7.0, -2.3],
     ]);
-    const mkConcreteLK = (id, outXY, inXY, fireDir, z) => ({
+    const mkSteelLK = (id, outXY, inXY, fireDir, z) => ({
       ...makeEmbr(id, 'LK', outXY, inXY, fireDir, z, 1.05),
       concreteOuterW: 0.88,
       concreteOuterH: 0.64,
-      concreteSteps: true,
       steps: [
         { d: 0.08, w: 0.86, h: 0.62 },
         { d: 0.16, w: 0.74, h: 0.53 },
@@ -974,12 +960,12 @@ export function computeTOKonkretniSpec(rawOpts = {}) {
     const embrasures = [
       makeEmbr('L1-L',  'L1', [-8.02, -7.75], [-6.93, -7.62], [-0.993, -0.115], hFloor + 1.28, 1.10),
       makeEmbr('M-L',   'TK', [-7.78, -9.85], [-6.69, -9.72], [-0.993, -0.115], hFloor + 1.28, 1.10),
-      mkConcreteLK('LK-L0', [-10.0, -6.70], [-9.6, -5.50], [-0.30, -0.95], hFloor + 1.22),
-      mkConcreteLK('LK-L',  [-3.30, -12.50], [-3.05, -11.40], [-0.65, -0.76], hFloor + 1.40),
-      mkConcreteLK('LK-R',  [+3.30, -12.50], [+3.05, -11.40], [+0.65, -0.76], hFloor + 1.40),
+      mkSteelLK('LK-L0', [-10.0, -6.70], [-9.6, -5.50], [-0.30, -0.95], hFloor + 1.22),
+      mkSteelLK('LK-L',  [-3.30, -12.50], [-3.05, -11.40], [-0.65, -0.76], hFloor + 1.40),
+      mkSteelLK('LK-R',  [+3.30, -12.50], [+3.05, -11.40], [+0.65, -0.76], hFloor + 1.40),
       makeEmbr('M-R',   'TK', [+7.78, -9.85], [+6.69, -9.72], [+0.993, -0.115], hFloor + 1.28, 1.10),
       makeEmbr('L1-R',  'L1', [+8.02, -7.75], [+6.93, -7.62], [+0.993, -0.115], hFloor + 1.28, 1.10),
-      mkConcreteLK('LK-R0', [+10.0, -6.70], [+9.6, -5.50], [+0.30, -0.95], hFloor + 1.22),
+      mkSteelLK('LK-R0', [+10.0, -6.70], [+9.6, -5.50], [+0.30, -0.95], hFloor + 1.22),
     ];
     const interiorWalls = [
       // Transverse 0.90 m load-bearing walls separating casemates from central SAS/R and staircase
@@ -1119,11 +1105,10 @@ export function computeTOKonkretniSpec(rawOpts = {}) {
     const lowerRoomPolyCCW = ensureCCW([
       [-1.7, -10.3], [+6.2, -10.3], [+6.2, -3.1], [-1.7, -3.1],
     ]);
-    const mkConcreteLK = (id, outXY, inXY, fireDir, z) => ({
+    const mkSteelLK = (id, outXY, inXY, fireDir, z) => ({
       ...makeEmbr(id, 'LK', outXY, inXY, fireDir, z, 1.05),
       concreteOuterW: 0.88,
       concreteOuterH: 0.64,
-      concreteSteps: true,
       steps: [
         { d: 0.08, w: 0.86, h: 0.62 },
         { d: 0.16, w: 0.74, h: 0.53 },
@@ -1136,8 +1121,8 @@ export function computeTOKonkretniSpec(rawOpts = {}) {
     const embrasures = [
       makeEmbr('L1-L', 'L1', [-2.80, -8.00], [-1.70, -8.00], [-1, 0], hFloor + 1.28, 1.10),
       makeEmbr('M-L',  'TK', [-2.80, -9.75], [-1.70, -9.75], [-1, 0], hFloor + 1.28, 1.10),
-      mkConcreteLK('LK-L0', [-3.70, -6.40], [-3.20, -5.45], [-0.55, -0.84], hFloor + 1.22),
-      mkConcreteLK('LK-R',  [+0.60, -11.40], [+0.60, -10.40], [+0.60, -0.80], hFloor + 1.38),
+      makeEmbr('LK-L0', 'LK', [-3.70, -6.40], [-3.20, -5.82], [-0.55, -0.84], hFloor + 1.22, 0.76),
+      mkSteelLK('LK-R',  [+0.60, -11.40], [+0.60, -10.40], [+0.60, -0.80], hFloor + 1.38),
     ];
     const interiorWalls = [
       // Transverse 0.90 m load-bearing wall separating casemate S from center/right block
@@ -1261,18 +1246,9 @@ export function computeTOKonkretniSpec(rawOpts = {}) {
       [+3.4, -5.6], [+3.4, -1.8], [+1.4, -1.8], [+1.4, -5.6],
       [-4.2, -5.6],
     ]);
-    const mkConcreteLK = (id, outXY, inXY, fireDir, z) => ({
-      ...makeEmbr(id, 'LK', outXY, inXY, fireDir, z, 1.05),
-      concreteOuterW: 0.88, concreteOuterH: 0.64, concreteSteps: true,
-      steps: [
-        { d: 0.08, w: 0.86, h: 0.62 }, { d: 0.16, w: 0.74, h: 0.53 },
-        { d: 0.24, w: 0.62, h: 0.44 }, { d: 0.32, w: 0.50, h: 0.36 },
-        { d: 0.40, w: 0.38, h: 0.28 }, { d: 0.48, w: 0.26, h: 0.20 },
-      ],
-    });
     const embrasures = [
       makeEmbr('L1-S', 'L1', [-4.8, -12.6], [-4.8, -11.4], [0, -1], hFloor + 1.32, 1.20),
-      mkConcreteLK('LK-S', [-2.8, -13.6], [-2.2, -12.4], [-0.78, -0.62], hFloor + 1.28),
+      makeEmbr('LK-S', 'LK', [-3.00, -13.10], [-2.95, -11.90], [-0.78, -0.62], hFloor + 1.28, 1.15),
     ];
     const interiorWalls = [
       // 1,00 m load-bearing walls around central Vý-II & casemate S
@@ -1492,26 +1468,18 @@ export function computeTOKonkretniSpec(rawOpts = {}) {
       [+4.26, -9.14], [+5.30, -8.20], [+6.65, -8.10], [+9.35, -6.28],
       [+3.90, -1.73],
     ]);
-    const mkConcreteLK = (id, outXY, inXY, fireDir, z) => ({
-      ...makeEmbr(id, 'LK', outXY, inXY, fireDir, z, 1.10),
-      concreteOuterW: 0.88, concreteOuterH: 0.64, concreteSteps: true,
-      steps: [
-        { d: 0.08, w: 0.86, h: 0.62 }, { d: 0.16, w: 0.74, h: 0.53 },
-        { d: 0.24, w: 0.62, h: 0.44 }, { d: 0.32, w: 0.50, h: 0.36 },
-        { d: 0.40, w: 0.38, h: 0.28 }, { d: 0.48, w: 0.26, h: 0.20 },
-      ],
-    });
+    const mkSteelLK = (id, outXY, inXY, fireDir, z) => makeEmbr(id, 'LK', outXY, inXY, fireDir, z, 1.10);
     const embrasures = [
       // Left main M (2K 15/10 — twin TK vz. 37, firing left 180° toward T-S 28)
       makeEmbr('M-L',  'TK', [-6.97, -6.55], [-5.97, -6.55], [-1, 0], hFloor + 1.42, 1.00),
       // Right main L1 (d3-K 12/20 — 4cm cannon + TK, firing right-rear 214°31' toward T-S 26)
-      makeEmbr('L1-R', 'L1', [+4.10, -10.25], [+3.72, -9.53], [+0.71, -0.70], hFloor + 1.42, 1.15),
+      makeEmbr('L1-R', 'L1', [+4.10, -10.25], [+3.72, -9.53], [+0.71, -0.70], hFloor + 1.42, 0.81),
       // Left auxiliary N (LK 10/20, firing rear-left from left casemate S)
-      mkConcreteLK('LK-L', [-5.50, -8.53], [-5.18, -7.66], [-0.34, -0.94], hFloor + 1.42),
+      mkSteelLK('LK-L', [-5.50, -8.53], [-5.18, -7.66], [-0.34, -0.94], hFloor + 1.42),
       // Entry-cover N (LK 10/20, firing rear-right across entrance E from left casemate S)
-      mkConcreteLK('LK-E', [-3.30, -8.44], [-3.35, -7.34], [+0.45, -0.89], hFloor + 1.50),
+      mkSteelLK('LK-E', [-3.30, -8.44], [-3.35, -7.34], [+0.45, -0.89], hFloor + 1.50),
       // Right auxiliary N (LK 10/20, firing rear-left from right casemate S crossing fire before E)
-      mkConcreteLK('LK-R', [+2.52, -10.94], [+2.47, -9.93], [-0.12, -0.99], hFloor + 1.42),
+      mkSteelLK('LK-R', [+2.52, -10.94], [+2.47, -9.93], [-0.12, -0.99], hFloor + 1.42),
     ];
     // Exact interior load-bearing concrete walls + thin partitions matching REV.3 combat_concrete & combat_partitions!
     const interiorWalls = [
@@ -1696,24 +1664,16 @@ export function computeTOKonkretniSpec(rawOpts = {}) {
       [-4.50, -5.587], [1.30, -5.587], [1.30, -4.887], [3.50, -4.887],
       [3.50, -2.087], [-3.40, -2.087], [-3.40, -2.887], [-4.50, -3.887],
     ]);
-    const mkConcreteLK = (id, outXY, inXY, fireDir, z) => ({
-      ...makeEmbr(id, 'LK', outXY, inXY, fireDir, z, 0.92),
-      concreteOuterW: 0.84, concreteOuterH: 0.62, concreteSteps: true,
-      steps: [
-        { d: 0.08, w: 0.82, h: 0.60 }, { d: 0.16, w: 0.70, h: 0.51 },
-        { d: 0.24, w: 0.58, h: 0.42 }, { d: 0.32, w: 0.46, h: 0.34 },
-        { d: 0.40, w: 0.34, h: 0.26 }, { d: 0.48, w: 0.24, h: 0.18 },
-      ],
-    });
+    const mkSteelLK = (id, outXY, inXY, fireDir, z) => makeEmbr(id, 'LK', outXY, inXY, fireDir, z, 0.92);
     // Střílny dle STL (řezy z = 95–155 cm): 2× M (dvojče TK) ve vybrání pod krakorci + 5× N (LK vz. 26)
     const embrasures = [
       makeEmbr('M-L', 'TK', [-5.544, -6.931], [-4.746, -7.396], [-0.864, 0.503], hFloor + 1.22, 0.92),
       makeEmbr('M-R', 'TK', [4.712, -7.151], [3.88, -7.569], [0.894, 0.449], hFloor + 1.22, 0.93),
-      mkConcreteLK('N1-L', [-5.649, -5.982], [-4.928, -5.438], [-0.798, -0.603], hFloor + 1.20),
-      mkConcreteLK('N2-L', [-5.157, -9.861], [-4.279, -9.559], [-0.946, -0.325], hFloor + 1.20),
-      mkConcreteLK('N3-E', [-1.067, -9.97], [-1.612, -9.257], [0.607, -0.794], hFloor + 1.20),
-      mkConcreteLK('N4-E', [1.884, -10.778], [2.1, -9.887], [-0.236, -0.972], hFloor + 1.20),
-      mkConcreteLK('N5-R', [4.776, -6.312], [4.085, -5.71], [0.754, -0.656], hFloor + 1.20),
+      mkSteelLK('N1-L', [-5.649, -5.982], [-4.928, -5.438], [-0.798, -0.603], hFloor + 1.20),
+      mkSteelLK('N2-L', [-5.157, -9.861], [-4.279, -9.559], [-0.946, -0.325], hFloor + 1.20),
+      mkSteelLK('N3-E', [-1.067, -9.97], [-1.612, -9.257], [0.607, -0.794], hFloor + 1.20),
+      mkSteelLK('N4-E', [1.884, -10.778], [2.1, -9.887], [-0.236, -0.972], hFloor + 1.20),
+      mkSteelLK('N5-R', [4.776, -6.312], [4.085, -5.71], [0.754, -0.656], hFloor + 1.20),
     ];
     const interiorWalls = [
       // Jižní stěna chodby (0,81 m) mezi chodbou a levou S / vchodem E — dveře do levé S
@@ -1907,8 +1867,45 @@ export function computeTOKonkretniSpec(rawOpts = {}) {
   };
 }
 
+function buildTOKonkretniFrontalMound(spec) {
+  const { cfg, bbox, dimsM } = spec;
+  const { hFloor, hRoofBase: hTotal, rRoof } = dimsM;
+  const zGround = (cfg.twoStory && hFloor === 0) ? -0.35 : 0;
+  const zTop = Math.max(zGround + 0.60, hTotal - rRoof * 0.85);
+  let yFrontMax = bbox.maxY;
+  for (const pt of (cfg.roofRawOuter || [])) {
+    if (pt[1] > yFrontMax) yFrontMax = pt[1];
+  }
+  const cx = (bbox.minX + bbox.maxX) * 0.5;
+  const halfSpanTop = Math.max(2.2, (bbox.maxX - bbox.minX) * 0.34);
+  const yBack = yFrontMax + 0.04;
+  const glacisDepth = 3.80;
+  const mound = new MeshBuilder(1e-5);
+  const layers = 6;
+  const rings = [];
+  for (let i = 0; i <= layers; i++) {
+    const t = i / layers;
+    const z = zGround + (zTop - zGround) * Math.sin(t * Math.PI * 0.5);
+    const outFwd = Math.max(0.28, glacisDepth * Math.pow(1 - t, 1.15));
+    const hw = halfSpanTop + 1.45 * (1 - t);
+    const pts = [
+      [cx - hw, yBack],
+      [cx + hw, yBack],
+      [cx + hw * 0.96, yBack + outFwd * 0.45],
+      [cx + hw * 0.72, yBack + outFwd * 0.84],
+      [cx + hw * 0.34, yBack + outFwd],
+      [cx - hw * 0.34, yBack + outFwd],
+      [cx - hw * 0.72, yBack + outFwd * 0.84],
+      [cx - hw * 0.96, yBack + outFwd * 0.45],
+    ];
+    rings.push({ z, pts: ensureCCW(pts) });
+  }
+  mound.addLoft(rings, true, true);
+  return mound;
+}
+
 // ============================================================================
-// WATERTIGHT 3D BUILDER FOR ALL 7 CONCRETE HISTORICAL TO OBJECTS
+// WATERTIGHT 3D BUILDER FOR ALL 13 CONCRETE HISTORICAL TO OBJECTS
 // ============================================================================
 export function buildTOKonkretniModel(spec, csg = null) {
   const { mmPerM, cfg, embrasures, bells } = spec;
@@ -2025,7 +2022,7 @@ export function buildTOKonkretniModel(spec, csg = null) {
     if (cfg.turretOR) addMGTurretOR(metalMb, concreteMb, cfg.turretOR.x, cfg.turretOR.y, hTotal, cfg.turretOR.isRaised);
     if (cfg.mortarGJA) addMortarCupolaGJA(metalMb, concreteMb, cfg.mortarGJA.x, cfg.mortarGJA.y, hTotal);
     if (details.periscopes && cfg.vents) {
-      const vh = (spec.opts.lego && details.earthMound) ? Math.max(0.38, (LEGO_PLATE_MIN_H + 1.0) / mmPerM) : 0.38;
+      const vh = (spec.opts.lego && details.grassMound) ? Math.max(0.38, (LEGO_PLATE_MIN_H + 1.0) / mmPerM) : 0.38;
       for (const v of cfg.vents) {
         metalMb.addCylinder(v.x, v.y, 0.18, hTotal - 0.24, hTotal + vh, 12);
         metalMb.addFrustum(v.x, v.y, 0.32, 0.11, hTotal + vh - 0.04, hTotal + vh + 0.14, 12);
@@ -2212,9 +2209,10 @@ export function buildTOKonkretniModel(spec, csg = null) {
       const r0 = openingRingOnSegment(seg.a, seg.b, op.u0, op.u1, op.z0, op.z1);
       const dx = seg.b[0] - seg.a[0], dy = seg.b[1] - seg.a[1];
       const dirU = [dx / seg.len, dy / seg.len], normalIn = [-dy / seg.len, dx / seg.len];
-      const cXY = [seg.a[0] + seg.u * dx, seg.a[1] + seg.u * dy];
+      const uMid = (op.u0 + op.u1) * 0.5;
+      const cXY = [seg.a[0] + uMid * dx, seg.a[1] + uMid * dy];
       const steps = details.embrasureSteps ? em.steps : [em.steps[0], em.steps[em.steps.length - 1]];
-      if (embrCol && !em.concreteSteps) {
+      if (embrCol) {
         embrCol.addEmbrasure(concrete, {
           rOut: r0, rInner: null, centerXY: cXY, dirU, normalIn, zMid: em.z,
           wallT: em.wallT, steps, closedBack: true,
@@ -2224,7 +2222,7 @@ export function buildTOKonkretniModel(spec, csg = null) {
       } else {
         const r1 = centeredRectRing(cXY, dirU, normalIn, em.wallT * 0.80, em.concreteOuterW - 0.02, em.z, em.concreteOuterH - 0.02);
         concrete.addSteppedTunnel([r0, r1], true);
-        addSteppedEmbrasureInsert(em.concreteSteps ? concrete : metal, cXY, dirU, normalIn, em.z, em.wallT, steps, em.concreteOuterW - 0.01, em.concreteOuterH - 0.01, true);
+        addSteppedEmbrasureInsert(metal, cXY, dirU, normalIn, em.z, em.wallT, steps, em.concreteOuterW - 0.01, em.concreteOuterH - 0.01, true);
       }
     }
 
@@ -2333,7 +2331,7 @@ export function buildTOKonkretniModel(spec, csg = null) {
       };
     }
 
-    if (details.earthMound && !cfg.steppedUpperTier) {
+    if (details.grassMound && !cfg.steppedUpperTier) {
       const grass = new MeshBuilder(1e-5);
       addRoofGrassCap(grass, roofRawOuter, roofCornerRadii, hTotal, rRoof, 0.14, 0.24, 2, grassCuts, roofLegoOpts);
       if (csg && csgCuts.length && !spec.opts.lego) {
@@ -2343,6 +2341,14 @@ export function buildTOKonkretniModel(spec, csg = null) {
         label: 'Terénní zához na stropnici (tráva)',
         mesh: grass, qa: grass.verifyManifold(),
         submeshes: [{ key: 'grass', color: MATERIAL_COLORS.grass, positionsMm: grass.toPositionArray(mmPerM) }],
+      };
+    }
+    if (details.earthMound && spec.toObject !== 'mjs-13a') {
+      const mound = buildTOKonkretniFrontalMound(spec);
+      parts.mound = {
+        label: 'Čelní ochranný zához — kamenná rovnanina a násep (samostatný díl)',
+        mesh: mound, qa: mound.verifyManifold(),
+        submeshes: [{ key: 'grass', color: MATERIAL_COLORS.grass, positionsMm: mound.toPositionArray(mmPerM) }],
       };
     }
     if (embrCol) { const ep = embrCol.buildPart(); if (ep) parts.embrasures = ep; }
@@ -2368,9 +2374,13 @@ export function buildTOKonkretniModel(spec, csg = null) {
         const rIn = [rInRaw[1], rInRaw[0], rInRaw[3], rInRaw[2]];
         const dx = sOut.b[0] - sOut.a[0], dy = sOut.b[1] - sOut.a[1];
         const dirU = [dx / sOut.len, dy / sOut.len], normalIn = [-dy / sOut.len, dx / sOut.len];
-        const cXY = [sOut.a[0] + sOut.u * dx, sOut.a[1] + sOut.u * dy];
+        const uMid = (opOut.u0 + opOut.u1) * 0.5;
+        const cXY = [sOut.a[0] + uMid * dx, sOut.a[1] + uMid * dy];
+        const dWallActual = Math.max(0.92, em.wallT, Math.hypot(cXY[0] - em.inXY[0], cXY[1] - em.inXY[1]));
+        em._gunInXY = [cXY[0] + normalIn[0] * dWallActual, cXY[1] + normalIn[1] * dWallActual];
+        em._gunFireDir = [-normalIn[0], -normalIn[1]];
         const steps = details.embrasureSteps ? em.steps : [em.steps[0], em.steps[em.steps.length - 1]];
-        if (embrCol && !em.concreteSteps) {
+        if (embrCol) {
           embrCol.addEmbrasure(cMb, {
             rOut, rInner: rIn, centerXY: cXY, dirU, normalIn, zMid: em.z,
             wallT: em.wallT, innerW: em.innerW, innerH: em.innerH, steps, closedBack: false,
@@ -2379,7 +2389,7 @@ export function buildTOKonkretniModel(spec, csg = null) {
           });
         } else {
           cMb.addSteppedTunnel([rOut, rIn], false);
-          addSteppedEmbrasureInsert(em.concreteSteps ? cMb : mMb, cXY, dirU, normalIn, em.z, em.wallT, steps, em.concreteOuterW - 0.01, em.concreteOuterH - 0.01, false);
+          addSteppedEmbrasureInsert(mMb, cXY, dirU, normalIn, em.z, em.wallT, steps, em.concreteOuterW - 0.01, em.concreteOuterH - 0.01, false);
         }
       }
       if (cfg.door) {
@@ -2566,9 +2576,11 @@ export function buildTOKonkretniModel(spec, csg = null) {
       const eqMetal = new MeshBuilder(1e-5), eqWood = new MeshBuilder(1e-5), eqCrew = new MeshBuilder(1e-5);
       if (equipment.tables) {
         for (const em of embrasures) {
-          if (em.kind === 'Y') addHowitzer10cm(eqMetal, eqWood, em.inXY, em.fireDir, hFloor, em.z);
-          else if (em.kind === 'L1') addCannonL1(eqMetal, eqWood, em.inXY, em.fireDir, hFloor, em.z);
-          else if (em.kind === 'TK') addTwinMG(eqMetal, eqWood, em.inXY, em.fireDir, hFloor, em.z);
+          const gIn = em._gunInXY || em.inXY;
+          const gDir = em._gunFireDir || em.fireDir;
+          if (em.kind === 'Y') addHowitzer10cm(eqMetal, eqWood, gIn, gDir, hFloor, em.z);
+          else if (em.kind === 'L1') addCannonL1(eqMetal, eqWood, gIn, gDir, hFloor, em.z);
+          else if (em.kind === 'TK') addTwinMG(eqMetal, eqWood, gIn, gDir, hFloor, em.z);
         }
       }
       if (equipment.crew) {
@@ -2687,7 +2699,7 @@ export function buildTOKonkretniModel(spec, csg = null) {
     addRoofSpecialFeatures(roofC, roofM, pancirM, zLedge, zIntDeck);
 
     let roofGrass = null;
-    if (details.earthMound && !cfg.steppedUpperTier) {
+    if (details.grassMound && !cfg.steppedUpperTier) {
       roofGrass = new MeshBuilder(1e-5);
       addRoofGrassCap(roofGrass, roofRawOuter, roofCornerRadii, hTotal, rRoof, 0.14, 0.24, 2, grassCuts, roofLegoOpts);
       if (csg && csgCuts.length && !spec.opts.lego) {
@@ -2716,6 +2728,14 @@ export function buildTOKonkretniModel(spec, csg = null) {
       parts.grass = {
         label: 'Trávník na stropnici', mesh: roofGrass, qa: roofGrass.verifyManifold(), attachedToRoof: true,
         submeshes: [{ key: 'grass', color: MATERIAL_COLORS.grass, positionsMm: roofGrass.toPositionArray(mmPerM) }],
+      };
+    }
+    if (details.earthMound && spec.toObject !== 'mjs-13a') {
+      const mound = buildTOKonkretniFrontalMound(spec);
+      parts.mound = {
+        label: 'Čelní ochranný zához — kamenná rovnanina a násep (samostatný díl)',
+        mesh: mound, qa: mound.verifyManifold(),
+        submeshes: [{ key: 'grass', color: MATERIAL_COLORS.grass, positionsMm: mound.toPositionArray(mmPerM) }],
       };
     }
     if (embrCol) { const ep = embrCol.buildPart(); if (ep) parts.embrasures = ep; }
