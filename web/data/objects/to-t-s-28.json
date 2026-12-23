@@ -5,7 +5,7 @@
   "preserveMetadata": true,
   "defaults": {
     "toObject": "ts-28",
-    "scaleDenom": 100
+    "scaleDenom": 48
   },
   "hideSwitchers": [
     "toObject",

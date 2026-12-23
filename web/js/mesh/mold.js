@@ -1250,8 +1250,38 @@ function planMoldPieces(spec, bunkerBbox, moldBbox, embrsMm, mmPerM, opts) {
 
   // ---- AUTO NONDESTRUCTIVE MULTI-PIECE PLANNER ----
 
-  // 1. LO vz. 37 E & LO vz. 36 C: Simple frontal convex pillbox -> 2-piece Y-split (100% FREE!)
-  if (eng === 'lo37-e' || (eng === 'lo36' && spec.vz36Type === 'C')) {
+  // 1. LO vz. 37 E (with twin front/rear roof curbs -> 3pc-e: Roof +Z, Rear -Y, Front +Y!)
+  if (eng === 'lo37-e') {
+    const midY = (b.minY + b.maxY) * 0.5;
+    const hTotalM = (spec.dimsM && spec.dimsM.hTotal) || 3.10;
+    const rRoofM = (spec.dimsM && spec.dimsM.rRoof) || 0.40;
+    const zRoof = (hTotalM - rRoofM - 0.06) * mmPerM;
+    return {
+      strategyId: '3pc-e',
+      strategyLabel: '3dílná rozebíratelná (Víko + Zadní + Přední)',
+      splitAxis: 'y', splitVal: midY, isMultiPiece: true,
+      pieces: [
+        {
+          id: 'stropni-viko', label: 'Víko stropnice — základna pro lití (díl 1)', role: 'roof', color: PART_COLORS.roof,
+          pullDir: [0, 0, 1], printFlip: true, roofSplitZ: zRoof,
+          makeRegion: (w, sc) => boxClip(w, sc, m.minX - 10, m.maxX + 10, m.minY - 10, m.maxY + 10, zRoof, m.maxZ + 10),
+        },
+        {
+          id: 'zadni', label: 'Zadní vchodová stěna (díl 2)', role: 'rear', color: PART_COLORS.rear,
+          pullDir: [0, -1, 0], printFlip: true,
+          makeRegion: (w, sc) => boxClip(w, sc, m.minX - 10, m.maxX + 10, m.minY - 10, midY, m.minZ - 10, m.maxZ + 10),
+        },
+        {
+          id: 'predni', label: 'Přední stěna se střílnou (díl 3)', role: 'front', color: PART_COLORS.front,
+          pullDir: [0, 1, 0], printFlip: true,
+          makeRegion: () => null,
+        },
+      ],
+    };
+  }
+
+  // 1b. LO vz. 36 C: Simple frontal convex pillbox -> 2-piece Y-split (100% FREE!)
+  if (eng === 'lo36' && spec.vz36Type === 'C') {
     const midY = (b.minY + b.maxY) * 0.5;
     return {
       strategyId: '2pc-y',
@@ -1272,26 +1302,34 @@ function planMoldPieces(spec, bunkerBbox, moldBbox, embrsMm, mmPerM, opts) {
     };
   }
 
-  // 2. LO vz. 37 D1 / D2: Single flanking ear + rear entrance, NO roof curb -> 3-piece (Rear -Y, Left -X, Right +X)
+  // 2. LO vz. 37 D1 / D2: Single flanking ear + rear entrance + L-shaped roof curb -> 4-piece (Roof +Z, Rear -Y, Left -X, Right +X)
   if (eng === 'lo37-d') {
     const yRearSplit = ((spec.coords && spec.coords.yRearIn) || -2.95) * mmPerM;
+    const hTotalM = (spec.dimsM && spec.dimsM.hTotal) || 3.10;
+    const rRoofM = (spec.dimsM && spec.dimsM.rRoof) || 0.40;
+    const zRoof = (hTotalM - rRoofM - 0.06) * mmPerM;
     return {
-      strategyId: '3pc-d',
-      strategyLabel: '3dílná rozebíratelná (Zadní + Levá + Pravá)',
+      strategyId: '4pc-d',
+      strategyLabel: '4dílná rozebíratelná (Víko + Zadní + Levá + Pravá)',
       splitAxis: 'x', splitVal: 0, isMultiPiece: true,
       pieces: [
         {
-          id: 'zadni', label: 'Zadní vchodová stěna (díl 1)', role: 'rear', color: PART_COLORS.rear,
+          id: 'stropni-viko', label: 'Víko stropnice — základna pro lití (díl 1)', role: 'roof', color: PART_COLORS.roof,
+          pullDir: [0, 0, 1], printFlip: true, roofSplitZ: zRoof,
+          makeRegion: (w, sc) => boxClip(w, sc, m.minX - 10, m.maxX + 10, m.minY - 10, m.maxY + 10, zRoof, m.maxZ + 10),
+        },
+        {
+          id: 'zadni', label: 'Zadní vchodová stěna (díl 2)', role: 'rear', color: PART_COLORS.rear,
           pullDir: [0, -1, 0], printFlip: true,
           makeRegion: (w, sc) => boxClip(w, sc, m.minX - 10, m.maxX + 10, m.minY - 10, yRearSplit, m.minZ - 10, m.maxZ + 10),
         },
         {
-          id: 'leva', label: 'Levá boční stěna (díl 2)', role: 'left', color: PART_COLORS.left,
+          id: 'leva', label: 'Levá boční stěna (díl 3)', role: 'left', color: PART_COLORS.left,
           pullDir: [-1, 0, 0], printFlip: true,
           makeRegion: (w, sc) => boxClip(w, sc, m.minX - 10, 0, m.minY - 10, m.maxY + 10, m.minZ - 10, m.maxZ + 10),
         },
         {
-          id: 'prava', label: 'Pravá boční stěna (díl 3)', role: 'right', color: PART_COLORS.right,
+          id: 'prava', label: 'Pravá boční stěna (díl 4)', role: 'right', color: PART_COLORS.right,
           pullDir: [1, 0, 0], printFlip: true,
           makeRegion: () => null,
         },

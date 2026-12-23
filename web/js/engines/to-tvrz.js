@@ -896,6 +896,20 @@ function buildVezROModel(spec) {
       addRoofGrassCap(grass, spec.rawOuter, spec.cornerRadii, hTotal, rRoof, 0.16, 0.26, 2, grassCuts, roofLegoOpts);
       parts.grass = { label: 'Trávník na stropnici', mesh: grass, qa: grass.verifyManifold(), submeshes: [{ key: 'grass', color: MATERIAL_COLORS.grass, positionsMm: grass.toPositionArray(mmPerM) }] };
     }
+    if (details.earthMound) {
+      const mound = new MeshBuilder(1e-5);
+      const zGround = 0, zTop = hTotal - rRoof * 0.85, yBack = 0.04, glacisDepth = 4.0, hwTop = 5.4;
+      const rings = [];
+      for (let i = 0; i <= 6; i++) {
+        const t = i / 6;
+        const z = zGround + (zTop - zGround) * Math.sin(t * Math.PI * 0.5);
+        const outFwd = Math.max(0.30, glacisDepth * Math.pow(1 - t, 1.15));
+        const hw = hwTop + 1.5 * (1 - t);
+        rings.push({ z, pts: ensureCCW([[-hw, yBack], [hw, yBack], [hw * 0.94, yBack + outFwd * 0.48], [hw * 0.65, yBack + outFwd * 0.86], [hw * 0.28, yBack + outFwd], [-hw * 0.28, yBack + outFwd], [-hw * 0.65, yBack + outFwd * 0.86], [-hw * 0.94, yBack + outFwd * 0.48]]) });
+      }
+      mound.addLoft(rings, true, true);
+      parts.mound = { label: 'Čelní ochranný zához (samostatný díl)', mesh: mound, qa: mound.verifyManifold(), submeshes: [{ key: 'grass', color: MATERIAL_COLORS.grass, positionsMm: mound.toPositionArray(mmPerM) }] };
+    }
   } else {
     // TRUE 3-PART VERTICAL SPLIT: 1. Dolní patro (strojovna věže + Vý) · 2. Horní patro (šachta RO + SAS) · 3. Stropnice!
     const holeRoom = ensureCW(spec.roomPolyCCW);
@@ -1032,6 +1046,20 @@ function buildVezROModel(spec) {
     parts.strecha = { label: '3. Stropnice s věží RO (oddělávací)', mesh: roofFull, qa: roofFull.verifyManifold(), submeshes: roofSubs };
     if (pancirM && pancirM.faces.length) parts.pancir = { label: 'Pancéřový zvon Zlk (vytahovací)', mesh: pancirM, qa: pancirM.verifyManifold(), attachedToRoof: true, submeshes: [{ key: 'metal', color: MATERIAL_COLORS.metal, positionsMm: pancirM.toPositionArray(mmPerM) }] };
     if (roofGrass) parts.grass = { label: 'Trávník na stropnici', mesh: roofGrass, qa: roofGrass.verifyManifold(), attachedToRoof: true, submeshes: [{ key: 'grass', color: MATERIAL_COLORS.grass, positionsMm: roofGrass.toPositionArray(mmPerM) }] };
+    if (details.earthMound) {
+      const mound = new MeshBuilder(1e-5);
+      const zGround = 0, zTop = hTotal - rRoof * 0.85, yBack = 0.04, glacisDepth = 4.0, hwTop = 5.4;
+      const rings = [];
+      for (let i = 0; i <= 6; i++) {
+        const t = i / 6;
+        const z = zGround + (zTop - zGround) * Math.sin(t * Math.PI * 0.5);
+        const outFwd = Math.max(0.30, glacisDepth * Math.pow(1 - t, 1.15));
+        const hw = hwTop + 1.5 * (1 - t);
+        rings.push({ z, pts: ensureCCW([[-hw, yBack], [hw, yBack], [hw * 0.94, yBack + outFwd * 0.48], [hw * 0.65, yBack + outFwd * 0.86], [hw * 0.28, yBack + outFwd], [-hw * 0.28, yBack + outFwd], [-hw * 0.65, yBack + outFwd * 0.86], [-hw * 0.94, yBack + outFwd * 0.48]]) });
+      }
+      mound.addLoft(rings, true, true);
+      parts.mound = { label: 'Čelní ochranný zához (samostatný díl)', mesh: mound, qa: mound.verifyManifold(), submeshes: [{ key: 'grass', color: MATERIAL_COLORS.grass, positionsMm: mound.toPositionArray(mmPerM) }] };
+    }
   }
 
   return { spec, parts };

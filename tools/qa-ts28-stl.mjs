@@ -77,6 +77,21 @@ ok(!!s.cfg.grenadeChute, 'granátový skluz v týlu levé S');
     if (near(v[2], 3.48, 0.015)) nDeck348++;
   }
   ok(nDeck348 >= 20, `stropnice má sníženou vanu pro zához v z = 3,48 m (vrcholů=${nDeck348})`);
+
+  // 4) All 7 embrasures default to dark cast-steel (no concreteSteps: true) + separate printable at 1:48
+  ok(s.embrasures.every(e => !e.concreteSteps), 'všechny střílny T-S 28 jsou výchozí ocelolitinové (ne betonové)');
+  const spSep = computeTOKonkretniSpec({ toObject: 'ts-28', scaleDenom: 48, mode: 'interior', details: { separateEmbrasures: true } });
+  const mSep = buildTOKonkretniModel(spSep);
+  ok(mSep.parts.embrasures && mSep.parts.embrasures.count === 7, `samostatné střílny T-S 28: ${mSep.parts.embrasures?.count} (oček. 7)`);
+
+  // 5) grassMound vs earthMound NOT swapped on TO
+  for (const mode of ['interior', 'exterior']) {
+    const mGrassOnly = buildTOKonkretniModel(computeTOKonkretniSpec({ toObject: 'ts-28', scaleDenom: 100, mode, details: { grassMound: true, earthMound: false } }));
+    ok(Boolean(mGrassOnly.parts.grass) && !mGrassOnly.parts.mound, `T-S 28 ${mode}: grassMound=true -> parts.grass (a NE mound)`);
+    const mMoundOnly = buildTOKonkretniModel(computeTOKonkretniSpec({ toObject: 'ts-28', scaleDenom: 100, mode, details: { grassMound: false, earthMound: true } }));
+    ok(Boolean(mMoundOnly.parts.mound) && !mMoundOnly.parts.grass, `T-S 28 ${mode}: earthMound=true -> parts.mound (a NE grass)`);
+    ok(mMoundOnly.parts.mound.qa.watertight && mMoundOnly.parts.mound.qa.boundaryEdges === 0 && mMoundOnly.parts.mound.qa.nonManifoldEdges === 0, `T-S 28 ${mode}: parts.mound je watertight`);
+  }
 }
 
 let bad = 0;

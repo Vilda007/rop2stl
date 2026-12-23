@@ -12,7 +12,8 @@
 import { MeshBuilder, ensureCCW, ensureCW, addLegoFloorTop } from '../geometry/polygon-ops.js?v=LATEST';
 import {
   MATERIAL_COLORS, mergeAll, findSegmentContaining, openingRingOnSegment, centeredRectRing,
-  roundPolygonCorners, addSteppedEmbrasureInsert, addAsymmetricSteelEmbrasureInsert, addRoundedRoofLoft, addRoofGrassCap,
+  roundPolygonCorners, addSteppedEmbrasureInsert, addAsymmetricSteelEmbrasureInsert, addRoundedRoofLoft,
+  addOpenSideCurbedRoofLoft, addRoofGrassCap, addBasinGrassCap, findNearestVertexIdx, svgCurbedSectionPath,
   periscopeCutouts, computeRoofLegoStuds, addKorpusTopRimWithJoints, addRoofBottomWithJoints,
   computeDoorHingeMetrics, addRobustDoorHingeMount, buildGenericArticulatedDoors,
   addPeriscopesGeneric, addGunTableAndMG, addSoldier1938, addGenericBottomStamp,
@@ -98,7 +99,8 @@ export function computeLO37DSpec(userOpts = {}) {
   const hFloor = 0.50, hInt = 2.00, hRoof = isZ ? 1.00 : 0.60;
   const hKorpus = hFloor + hInt;               // 2.50 m
   const hTotal = hKorpus + hRoof;              // 3.10 m (N) / 3.50 m (Z)
-  const rRoof = isZ ? 0.50 : 0.36;
+  const rRoof = isZ ? 0.60 : 0.40; // [PO 11 r=40 / r=60]
+  const curb = { drop: 0.10, rimW: 0.14, slopeRun: 0.24 };
 
   // Center whole bunker (including ear) symmetrically around X = 0 for build plate
   const xMid = wEars / 2;
@@ -122,6 +124,11 @@ export function computeLO37DSpec(userOpts = {}) {
   const yBlindTapStart = yFrontIn - (isZ ? 1.45 : 1.35);
 
   // Outer perimeter polygon (base D1: blind rounded corner on LEFT -X, protruding semicircular EAR on RIGHT +X!)
+  // Split points on banked front wall (+Y) and blind left side wall (-X) for open-side L-curb roof basin!
+  const xFrontCurbRim = sx(xEmbrOut) - rRoof - curb.rimW;
+  const xFrontCurbIn  = xFrontCurbRim - curb.slopeRun;
+  const yLeftCurbRim  = yBlindTapStart + 0.30;
+  const yLeftCurbIn   = yLeftCurbRim + curb.slopeRun;
   const rawOuterD1 = ensureCCW([
     [sx(xRearLeftTap), yRearOut],
     [sx(xRearFlatEnd), yRearOut],
@@ -129,11 +136,15 @@ export function computeLO37DSpec(userOpts = {}) {
     [sx(xEmbrOut), earBackY],
     [sx(xEarTip), earBackY],
     [sx(xEarTip), yFrontOut],
+    [xFrontCurbRim, yFrontOut],
+    [xFrontCurbIn, yFrontOut],
     [sx(xBlindOut), yFrontOut],
+    [sx(xBlindOut), yLeftCurbIn],
+    [sx(xBlindOut), yLeftCurbRim],
     [sx(xBlindOut), yBlindTapStart],
   ]);
   const earTipR = isZ ? 0.56 : 0.38;
-  const outerRadii = [0.24, 0.20, 0.30, 0.06, earTipR, earTipR, isZ ? 0.62 : 0.46, 0.24];
+  const outerRadii = [0.24, 0.20, 0.30, 0.06, earTipR, earTipR, 0, 0, isZ ? 0.62 : 0.46, 0, 0, 0.24];
   const outerRingD1 = roundPolygonCorners(rawOuterD1, outerRadii, 4);
 
   // Main body roof polygon (excluding exposed concrete ear — roof grass & LEGO roof studs sit on main body!)
@@ -292,7 +303,10 @@ export function computeLO37DSpec(userOpts = {}) {
       yFrontOut, yFrontIn, earBackY, yRearIn, yRearOut, rearSlopeRise,
       xVestL, xVestR, yVestFront, yBaffleFront, xPierR, xBaffleR, xEntrCenter,
       yDoorMid, yEmbr,
+      xFrontCurbRim, xFrontCurbIn, yLeftCurbRim, yLeftCurbIn,
+      xRearLeftTap: sx(xRearLeftTap), xRearFlatEnd: sx(xRearFlatEnd),
     },
+    curb,
     rawOuterD1, outerRadii, outerRingD1, rawBodyGrassD1, bodyGrassRadii,
     roomPolyD1, vestPolyD1,
     embrasure, entrEmbr, chutePos,
@@ -394,6 +408,33 @@ export function buildLO37DModel(spec) {
   const stampCx = (spec.coords.xBlindOut + spec.coords.xEmbrOut) / 2;
   const stampCy = (spec.coords.yFrontOut + spec.coords.yRearOut) / 2;
 
+  const useCurb = Boolean(details.roofCurb && !spec.opts.lego);
+  const { curb } = spec;
+  const buildTypeDCurbZones = (top2D) => {
+    const { xBlindOut, xFrontCurbRim, xFrontCurbIn, yLeftCurbRim, yRearOut, rearSlopeRise, xRearLeftTap, xRearFlatEnd } = spec.coords;
+    const xLeftTop = xBlindOut + rRoof;
+    const yRearRim = yRearOut + rRoof + curb.rimW;
+    const yRearBas = yRearRim + curb.slopeRun;
+    const q0 = [Math.max(xLeftTop + 0.16, xRearLeftTap + rRoof + 0.12), yRearRim];
+    const q1 = [xRearFlatEnd - 0.10, yRearRim];
+    const q2 = [xFrontCurbRim, yRearOut + rearSlopeRise + rRoof + curb.rimW + 0.06];
+    const b0 = [q0[0] + 0.08, yRearBas];
+    const b1 = [q1[0] - 0.08, yRearBas];
+    const b2 = [xFrontCurbIn, q2[1] + curb.slopeRun];
+    return {
+      curbs: [
+        // Single continuous L-curb along rear entrance + rear-right slope + flanking wall + protective ear
+        // (OPEN flush along BOTH banked blind front wall +Y and banked blind left side wall -X!)
+        {
+          iStart: findNearestVertexIdx(top2D, xLeftTop, yLeftCurbRim),
+          iEnd:   findNearestVertexIdx(top2D, xFrontCurbRim, -rRoof),
+          rimInnerMidPts: [q0, q1, q2],
+          basinInnerMidPts: [b0, b1, b2],
+        },
+      ],
+    };
+  };
+
   if (spec.opts.mode === 'exterior') {
     const concrete = new MeshBuilder(1e-5);
     const metal = new MeshBuilder(1e-5);
@@ -452,8 +493,15 @@ export function buildLO37DModel(spec) {
     const roofLegoOpts = spec.opts.lego ? { lego: true, mmPerM, studPts: roofLegoPts } : null;
     if (!mirrored) addGenericBottomStamp(concrete, outer, stampLabel, mmPerM, { centerX: stampCx, centerY: stampCy, maxWidthM: 3.1, maxHeightM: 1.15 });
     for (let i = 0; i < outer.length; i++) concrete.addVerticalWallWithOpenings(outer[i], outer[(i + 1) % outer.length], 0, zWallTop, ops.get(i));
-    addRoundedRoofLoft(concrete, spec.rawOuterD1, spec.outerRadii, zWallTop, hTotal, rRoof, 8, 4, roofLegoOpts);
-    if (details.periscopes) addPeriscopesGeneric(metal, spec.periscopes, hTotal, details.grassMound, roofLegoOpts);
+    let zDeck = hTotal, basinCCW = null;
+    if (useCurb) {
+      const res = addOpenSideCurbedRoofLoft(concrete, spec.rawOuterD1, spec.outerRadii, zWallTop, hTotal, rRoof, 8, 4, curb.drop, buildTypeDCurbZones);
+      zDeck = res.zDeck;
+      basinCCW = res.basinFloorCCW;
+    } else {
+      addRoundedRoofLoft(concrete, spec.rawOuterD1, spec.outerRadii, zWallTop, hTotal, rRoof, 8, 4, roofLegoOpts);
+    }
+    if (details.periscopes) addPeriscopesGeneric(metal, spec.periscopes, zDeck, details.grassMound, roofLegoOpts);
 
     const fC = maybeMirror(concrete);
     if (mirrored) addGenericBottomStamp(fC, mirrorRingX(outer), stampLabel, mmPerM, { centerX: -stampCx, centerY: stampCy, maxWidthM: 3.1, maxHeightM: 1.15 });
@@ -468,7 +516,8 @@ export function buildLO37DModel(spec) {
     };
     if (details.grassMound) {
       const grass = new MeshBuilder(1e-5);
-      addRoofGrassCap(grass, spec.rawBodyGrassD1, spec.bodyGrassRadii, hTotal, rRoof, 0.08, 0.14, 4, pCuts, roofLegoOpts);
+      if (basinCCW) addBasinGrassCap(grass, basinCCW, zDeck, hTotal + 0.14, pCuts);
+      else addRoofGrassCap(grass, spec.rawBodyGrassD1, spec.bodyGrassRadii, hTotal, rRoof, 0.08, 0.14, 4, pCuts, roofLegoOpts);
       const fg = maybeMirror(grass);
       parts.grass = { label: 'Terénní zához (tráva)', mesh: fg, qa: fg.verifyManifold(), submeshes: [{ key: 'grass', color: MATERIAL_COLORS.grass, positionsMm: fg.toPositionArray(mmPerM) }] };
     }
@@ -613,12 +662,23 @@ export function buildLO37DModel(spec) {
     const roofC = new MeshBuilder(1e-5), roofM = new MeshBuilder(1e-5);
     const zFil = hTotal - rRoof;
     for (let i = 0; i < outer.length; i++) roofC.addVerticalWall(outer[i], outer[(i + 1) % outer.length], hKorpus, zFil);
-    addRoundedRoofLoft(roofC, spec.rawOuterD1, spec.outerRadii, zFil, hTotal, rRoof, 8, 4, roofLegoOpts);
+    let zDeck = hTotal, basinCCW = null;
+    if (useCurb) {
+      const res = addOpenSideCurbedRoofLoft(roofC, spec.rawOuterD1, spec.outerRadii, zFil, hTotal, rRoof, 8, 4, curb.drop, buildTypeDCurbZones);
+      zDeck = res.zDeck;
+      basinCCW = res.basinFloorCCW;
+    } else {
+      addRoundedRoofLoft(roofC, spec.rawOuterD1, spec.outerRadii, zFil, hTotal, rRoof, 8, 4, roofLegoOpts);
+    }
     addRoofBottomWithJoints(roofC, outer, hKorpus, spec.dimsM.hRoof, spec, rimLegoPts);
-    if (details.periscopes) addPeriscopesGeneric(roofM, spec.periscopes, hTotal, details.grassMound, roofLegoOpts);
+    if (details.periscopes) addPeriscopesGeneric(roofM, spec.periscopes, zDeck, details.grassMound, roofLegoOpts);
 
     let roofGrass = null;
-    if (details.grassMound) { roofGrass = new MeshBuilder(1e-5); addRoofGrassCap(roofGrass, spec.rawBodyGrassD1, spec.bodyGrassRadii, hTotal, rRoof, 0.08, 0.14, 4, pCuts, roofLegoOpts); }
+    if (details.grassMound) {
+      roofGrass = new MeshBuilder(1e-5);
+      if (basinCCW) addBasinGrassCap(roofGrass, basinCCW, zDeck, hTotal + 0.14, pCuts);
+      else addRoofGrassCap(roofGrass, spec.rawBodyGrassD1, spec.bodyGrassRadii, hTotal, rRoof, 0.08, 0.14, 4, pCuts, roofLegoOpts);
+    }
     let mound = null;
     if (details.earthMound) { mound = new MeshBuilder(1e-5); addTypeDMound(mound, spec); }
 
@@ -763,7 +823,12 @@ export function renderLO37DSection1SVG(spec) {
   const [iL0, yCeil] = map(xIntL, hKorpus), [iR0, yFl] = map(xIntR, hFloor);
   const iL = Math.min(iL0, iR0), iR = Math.max(iL0, iR0);
   const [eLine] = map(xEmbrOut, 0);
-  el.push(`<rect x="${bL.toFixed(1)}" y="${yTop.toFixed(1)}" width="${(bR - bL).toFixed(1)}" height="${(yGround - yTop).toFixed(1)}" rx="${(rRoof * s * 0.7).toFixed(1)}" fill="url(#hatch-sec1)" stroke="#d9a441" stroke-width="1.8"/>`);
+  // Longitudinal cut I-I': banked blind side open flush (hTotal - 10 cm), flanking embrasure + ear curbed (+10 cm)!
+  const hasCurb = Boolean(spec.opts.details.roofCurb);
+  const curbL = hasCurb && spec.mirrored;
+  const curbR = hasCurb && !spec.mirrored;
+  const shellPath = svgCurbedSectionPath(bL, bR, yGround, yTop, rRoof * s, curbL, curbR, spec.curb.drop * s, spec.curb.rimW * s, spec.curb.slopeRun * s);
+  el.push(`<path d="${shellPath}" fill="url(#hatch-sec1)" stroke="#d9a441" stroke-width="1.8"/>`);
   el.push(`<line x1="${eLine.toFixed(1)}" y1="${yTop.toFixed(1)}" x2="${eLine.toFixed(1)}" y2="${yGround}" stroke="#d9a441" stroke-width="1" stroke-dasharray="4,3"/>`);
   el.push(`<rect x="${iL.toFixed(1)}" y="${yCeil.toFixed(1)}" width="${(iR - iL).toFixed(1)}" height="${(yFl - yCeil).toFixed(1)}" fill="#141920" stroke="#8a95a5" stroke-width="1.1"/>`);
   el.push(dimLineV(bR + 28, yTop, yGround, fmtDual(hTotal, spec), bR, '#d9a441'));
@@ -781,7 +846,10 @@ export function renderLO37DSection2SVG(spec) {
   el.push(`<text x="18" y="24" fill="#e8e6e3" font-size="13" font-weight="600" font-family="Inter, sans-serif">PŘÍČNÝ ŘEZ II–II' — ${spec.name}</text>`);
   el.push(`<line x1="20" y1="${yGround}" x2="${W - 20}" y2="${yGround}" stroke="#4e5968" stroke-width="1" stroke-dasharray="6,3"/>`);
   const [xRear, yTop] = map(yRearOut, hTotal), [xFIn, yCeil] = map(yFrontIn, hKorpus), [xRIn, yFl] = map(yRearIn, hFloor);
-  el.push(`<rect x="${xFront.toFixed(1)}" y="${yTop.toFixed(1)}" width="${(xRear - xFront).toFixed(1)}" height="${(yGround - yTop).toFixed(1)}" rx="${(rRoof * s * 0.7).toFixed(1)}" fill="url(#hatch-sec2)" stroke="#d9a441" stroke-width="1.8"/>`);
+  // Transverse cut II-II': banked front (+Y, left) open flush (hTotal - 10 cm), rear entrance (-Y, right) curbed (+10 cm)!
+  const hasCurb = Boolean(spec.opts.details.roofCurb);
+  const shellPath = svgCurbedSectionPath(xFront, xRear, yGround, yTop, rRoof * s, false, hasCurb, spec.curb.drop * s, spec.curb.rimW * s, spec.curb.slopeRun * s);
+  el.push(`<path d="${shellPath}" fill="url(#hatch-sec2)" stroke="#d9a441" stroke-width="1.8"/>`);
   el.push(`<rect x="${xFIn.toFixed(1)}" y="${yCeil.toFixed(1)}" width="${(xRIn - xFIn).toFixed(1)}" height="${(yFl - yCeil).toFixed(1)}" fill="#141920" stroke="#8a95a5" stroke-width="1.1"/>`);
   el.push(dimLineH(xFront, xRear, yGround + 28, `hloubka ${fmtDual(dTotal, spec)}`, yGround));
   el.push(dimLineV(xRear + 28, yTop, yGround, fmtDual(hTotal, spec), xRear, '#d9a441'));

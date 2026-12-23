@@ -106,8 +106,8 @@ for (const podlazi of ['dolni', 'horni'])
 // TO Tvrz (všechny 4 reálné tvrzové objekty — u zvonu malá šachta bez LEGO podlahy)
 for (const tvrzObject of ['vez-ro', 'del-srub', 'vchodovy']) for (const mode of ['interior', 'exterior'])
   checkLego(`TO-TVRZ-${tvrzObject}-${mode} lego`, { tvrzObject, mode, scaleDenom: 160, ...DET_EQ }, computeTOTvrzSpec, buildTOTvrzModel);
-// TO Konkrétní historické objekty (všech 7 dle dokumentace · 1:160 s trávou)
-const DET_EQ_TO = { details: { ...fullDet, earthMound: true }, equipment: fullEq };
+// TO Konkrétní historické objekty (všech 13 dle dokumentace · 1:160 s trávou na stropu)
+const DET_EQ_TO = { details: fullDet, equipment: fullEq };
 for (const toObject of ['ts-20', 'ts-73', 'ts-72', 'ts-76a', 'ts-80', 'mjs-13a', 'stm-s33', 'ks-14', 'ks-15', 'ts-70', 'ts-71']) for (const mode of ['interior', 'exterior'])
   checkLego(`TO-KONKRETNI-${toObject}-${mode} lego`, { toObject, mode, scaleDenom: 160, ...DET_EQ_TO }, computeTOKonkretniSpec, buildTOKonkretniModel);
 

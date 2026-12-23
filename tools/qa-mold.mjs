@@ -72,9 +72,9 @@ const matrix = [
   { id: 'lo37-c', label: 'LO-37 C1 plech 1:48', extra: { subVariant: 'C1', roofType: 'plech', scaleDenom: 48 }, expectPins: 1, expectPcs: 4 },
   { id: 'lo37-c', label: 'LO-37 C2 beton 1:48', extra: { subVariant: 'C2', roofType: 'beton', scaleDenom: 48 }, expectPins: 1, expectPcs: 4 },
   { id: 'lo37-c', label: 'LO-37 C2 plech 1:48', extra: { subVariant: 'C2', roofType: 'plech', scaleDenom: 48 }, expectPins: 1, expectPcs: 4 },
-  { id: 'lo37-d', label: 'LO-37 D1 1:48', extra: { side: 'D1', provedeni: 'N', scaleDenom: 48 }, expectPins: 1, expectPcs: 3 },
-  { id: 'lo37-d', label: 'LO-37 D2 1:48', extra: { side: 'D2', provedeni: 'N', scaleDenom: 48 }, expectPins: 1, expectPcs: 3 },
-  { id: 'lo37-e', label: 'LO-37 E 1:48', extra: { provedeni: 'N', scaleDenom: 48 }, expectPins: 1, expectPcs: 2 },
+  { id: 'lo37-d', label: 'LO-37 D1 1:48', extra: { side: 'D1', provedeni: 'N', scaleDenom: 48 }, expectPins: 1, expectPcs: 4 },
+  { id: 'lo37-d', label: 'LO-37 D2 1:48', extra: { side: 'D2', provedeni: 'N', scaleDenom: 48 }, expectPins: 1, expectPcs: 4 },
+  { id: 'lo37-e', label: 'LO-37 E 1:48', extra: { provedeni: 'N', scaleDenom: 48 }, expectPins: 1, expectPcs: 3 },
   // LO vz. 36 A / B / C
   { id: 'lo36',   label: 'LO-36 A I 1:48', extra: { vz36Type: 'A', grade: 'I', scaleDenom: 48 }, expectPins: 2, expectPcs: 3 },
   { id: 'lo36',   label: 'LO-36 B I 1:48', extra: { vz36Type: 'B', grade: 'I', scaleDenom: 48 }, expectPins: 3, expectPcs: 3 },

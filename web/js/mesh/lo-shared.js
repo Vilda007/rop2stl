@@ -280,12 +280,72 @@ export function buildInsetRoundedRing(rawPolyCCW, cornerRadii, ins = 0, arcSegs 
   return roundPolygonCorners(base, radii, arcSegs);
 }
 
+function isRingNonSelfIntersecting(pts) {
+  const n = pts.length;
+  if (n < 3) return false;
+  let a2 = 0;
+  for (let i = 0; i < n; i++) {
+    const p = pts[i], q = pts[(i + 1) % n];
+    a2 += p[0] * q[1] - q[0] * p[1];
+  }
+  if (a2 <= 0.25) return false;
+  for (let i = 0; i < n; i++) {
+    const a = pts[i], b = pts[(i + 1) % n];
+    for (let j = i + 2; j < n; j++) {
+      if (i === 0 && j === n - 1) continue;
+      if (segsIntersect2D(a, b, pts[j], pts[(j + 1) % n])) return false;
+    }
+  }
+  return true;
+}
+
+function buildSafeRoofPlateauRings(rawPoly, cornerRadii, rRoof, extraInset, taper, layers, arcSegs) {
+  const direct = [];
+  let directOk = true;
+  for (let i = 0; i <= layers; i++) {
+    const t = i / layers;
+    const pts = buildInsetRoundedRing(rawPoly, cornerRadii, rRoof + extraInset + taper * t, arcSegs);
+    if (rawPoly.length >= 16 && !isRingNonSelfIntersecting(pts)) { directOk = false; break; }
+    direct.push(pts);
+  }
+  if (directOk && direct.every(p => p.length === direct[0].length)) return direct;
+
+  // Fallback for dense curved outlines (e.g. T-S 27 / T-S 28): simplify topOuter before insetting
+  const topOuter = ensureCCW(buildInsetRoundedRing(rawPoly, cornerRadii, rRoof, arcSegs));
+  for (const minEdge of [0.40, 0.58, 0.80, 1.10]) {
+    const simp = ensureCCW(cleanSimpleRing2D(topOuter, minEdge));
+    if (simp.length < 4 || !isSimplePoly2D(simp)) continue;
+    const base = ensureCCW(insetPolygonCCW(simp, extraInset));
+    if (!isSimplePoly2D(base)) continue;
+    const out = [base];
+    let ok = true;
+    for (let i = 1; i <= layers; i++) {
+      const p = ensureCCW(insetPolygonCCW(base, taper * (i / layers)));
+      if (!isSimplePoly2D(p) || p.length !== base.length) { ok = false; break; }
+      out.push(p);
+    }
+    if (ok) return out;
+    // Radial contraction fallback keeping exact vertex count & guaranteed simplicity
+    let cx = 0, cy = 0;
+    for (const p of base) { cx += p[0]; cy += p[1]; }
+    cx /= base.length; cy /= base.length;
+    const radOut = [base];
+    for (let i = 1; i <= layers; i++) {
+      const sc = 1 - 0.05 * (i / layers);
+      radOut.push(base.map(([x, y]) => [cx + (x - cx) * sc, cy + (y - cy) * sc]));
+    }
+    return radOut;
+  }
+  return direct.length === layers + 1 ? direct : Array.from({ length: layers + 1 }, () => topOuter);
+}
+
 /**
  * Compute LEGO grid stud/socket centers on the flat roof/grass plateau (strictly inside grass top ring
  * and strictly clear of periscope/bell/turret/vent cutouts).
  */
 export function computeRoofLegoStuds(rawPoly, cornerRadii, rRoof, extraInset = 0.08, arcSegs = 4, mmPerM = 11.49, cutouts = [], opts = {}) {
-  const topRing = buildInsetRoundedRing(rawPoly, cornerRadii, rRoof + extraInset + 0.22, arcSegs);
+  const rings = buildSafeRoofPlateauRings(rawPoly, cornerRadii, rRoof, extraInset, 0.22, 1, arcSegs);
+  const topRing = rings[rings.length - 1];
   return computeLegoRimPoints(topRing, [], mmPerM, { marginMm: LEGO_RIM_MARGIN, excludeCircles: cutouts, ...opts });
 }
 
@@ -517,6 +577,182 @@ export function addRoundedRoofLoft(concreteMb, rawPoly, cornerRadii, zWallTop, z
   return topPts;
 }
 
+export function findNearestVertexIdx(pts, tx, ty) {
+  let best = 0, bestD2 = Infinity;
+  for (let i = 0; i < pts.length; i++) {
+    const dx = pts[i][0] - tx, dy = pts[i][1] - ty;
+    const d2 = dx * dx + dy * dy;
+    if (d2 < bestD2) { bestD2 = d2; best = i; }
+  }
+  return best;
+}
+
+/**
+ * Build a 100% watertight 2-manifold rounded quarter-circle concrete roof loft WITH an authentic
+ * open-side recessed roof basin (`vana na zához`, zDeck = zTop - drop) and raised concrete curbs
+ * (`+drop obruba`, z = zTop) along exposed walls, opening FLUSH at zDeck on banked embankment walls!
+ *
+ * `buildZonesFn(top2D)` returns `{ curbs: [{ iStart, iEnd, rimInnerMidPts, basinInnerMidPts }, ...] }`.
+ * Returns `{ topPts, basinFloorCCW, zDeck }`.
+ */
+export function addOpenSideCurbedRoofLoft(concreteMb, rawPoly, cornerRadii, zWallTop, zTop, rRoof, steps = 8, arcSegs = 4, drop = 0.10, buildZonesFn = null) {
+  if (!buildZonesFn || !(drop > 0.005)) {
+    const topPts = addRoundedRoofLoft(concreteMb, rawPoly, cornerRadii, zWallTop, zTop, rRoof, steps, arcSegs, null);
+    return { topPts, basinFloorCCW: topPts, zDeck: zTop };
+  }
+  const top2D = ensureCCW(buildInsetRoundedRing(rawPoly, cornerRadii, rRoof, arcSegs));
+  const N = top2D.length;
+  const zones = buildZonesFn(top2D);
+  if (!zones || !Array.isArray(zones.curbs) || zones.curbs.length === 0) {
+    const topPts = addRoundedRoofLoft(concreteMb, rawPoly, cornerRadii, zWallTop, zTop, rRoof, steps, arcSegs, null);
+    return { topPts, basinFloorCCW: topPts, zDeck: zTop };
+  }
+  const { curbs } = zones;
+  const isCurbed = new Uint8Array(N);
+  const curbByStart = new Map();
+  for (const c of curbs) {
+    curbByStart.set(c.iStart, c);
+    let idx = c.iStart;
+    for (let guard = 0; guard <= N; guard++) {
+      isCurbed[idx] = 1;
+      if (idx === c.iEnd) break;
+      idx = (idx + 1) % N;
+    }
+  }
+
+  const zDeck = zTop - drop;
+  const rings3D = [];
+  for (let k = 0; k <= steps; k++) {
+    const th = (Math.PI / 2) * (k / steps);
+    const ins = rRoof * (1 - Math.cos(th));
+    const sinT = Math.sin(th);
+    const pts2 = k === steps ? top2D : ensureCCW(buildInsetRoundedRing(rawPoly, cornerRadii, ins, arcSegs));
+    rings3D.push(pts2.map((p, i) => [
+      p[0],
+      p[1],
+      k === steps
+        ? (isCurbed[i] ? zTop : zDeck)
+        : (zWallTop + (rRoof - (isCurbed[i] ? 0 : drop)) * sinT),
+    ]));
+  }
+  // 1. Outer quarter-circle roof fillet walls (matching vertical walls below at k=0 bitwise!)
+  for (let k = 0; k < steps; k++) {
+    const a = rings3D[k], b = rings3D[k + 1];
+    for (let i = 0; i < N; i++) {
+      const j = (i + 1) % N;
+      concreteMb.addQuadPts(a[i], a[j], b[j], b[i]);
+    }
+  }
+
+  // 2. Each raised curb flat top cap (zTop) + inner sloped bevel (zTop -> zDeck)
+  for (const c of curbs) {
+    const outerArc = [];
+    let idx = c.iStart;
+    for (let guard = 0; guard <= N; guard++) {
+      outerArc.push(top2D[idx]);
+      if (idx === c.iEnd) break;
+      idx = (idx + 1) % N;
+    }
+    const rimMid = c.rimInnerMidPts || [];
+    const basMid = c.basinInnerMidPts || [];
+    const curbCapPoly = [...outerArc, ...rimMid.slice().reverse()];
+    concreteMb.addHorizontalCap(curbCapPoly, [], zTop, true);
+
+    const rimLine = [top2D[c.iStart], ...rimMid, top2D[c.iEnd]];
+    const basLine = [top2D[(c.iStart - 1 + N) % N], ...basMid, top2D[(c.iEnd + 1) % N]];
+    for (let k = 0; k < rimLine.length - 1; k++) {
+      concreteMb.addQuadPts(
+        [rimLine[k][0], rimLine[k][1], zTop],
+        [rimLine[k + 1][0], rimLine[k + 1][1], zTop],
+        [basLine[k + 1][0], basLine[k + 1][1], zDeck],
+        [basLine[k][0], basLine[k][1], zDeck]
+      );
+    }
+  }
+
+  // 3. Flat recessed basin floor cap (zDeck) — open flush along all banked edges!
+  let startOpen = 0;
+  while (startOpen < N && isCurbed[startOpen]) startOpen++;
+  const basinLoop = [];
+  let cur = startOpen;
+  for (let guard = 0; guard < N + 2; guard++) {
+    if (!isCurbed[cur]) {
+      basinLoop.push(top2D[cur]);
+      cur = (cur + 1) % N;
+    } else {
+      const c = curbByStart.get(cur);
+      if (c && c.basinInnerMidPts) {
+        for (const bp of c.basinInnerMidPts) basinLoop.push(bp);
+      }
+      cur = c ? ((c.iEnd + 1) % N) : ((cur + 1) % N);
+    }
+    if (cur === startOpen) break;
+  }
+  const basinFloorCCW = ensureCCW(basinLoop);
+  concreteMb.addHorizontalCap(basinFloorCCW, [], zDeck, true);
+  return { topPts: top2D, basinFloorCCW, zDeck };
+}
+
+/**
+ * Build a smooth watertight roof turf cap seated strictly INSIDE a recessed roof basin polygon
+ * (`basinPolyCCW` at `zDeck`) with 0.000 mm³ overlap against surrounding curbs, slopes, and periscopes!
+ */
+export function addBasinGrassCap(grassMb, basinPolyCCW, zDeck, zCrown, cutouts = [], shrinkBase = 0.02, shrinkTop = 0.07) {
+  const zBot = zDeck + 0.002;
+  const effRise = Math.max(0.06, zCrown - zBot);
+  const basePoly = ensureCCW(cleanSimpleRing2D(insetPolygonCCW(ensureCCW(basinPolyCCW), shrinkBase), 0.02));
+  const layers = 5;
+  const rings = [];
+  for (let i = 0; i <= layers; i++) {
+    const t = i / layers;
+    const ins = shrinkTop * t;
+    const pts = ins > 1e-5 ? ensureCCW(cleanSimpleRing2D(insetPolygonCCW(basePoly, ins), 0.02)) : basePoly;
+    const z = zBot + effRise * Math.sin(t * Math.PI * 0.5);
+    rings.push({ z, pts });
+  }
+  const n0 = rings[0].pts.length;
+  if (!rings.every(r => r.pts.length === n0)) {
+    let cx = 0, cy = 0;
+    for (const p of basePoly) { cx += p[0]; cy += p[1]; }
+    cx /= n0; cy /= n0;
+    for (let i = 1; i <= layers; i++) {
+      const scale = 1 - 0.09 * (i / layers);
+      rings[i].pts = basePoly.map(([x, y]) => [cx + (x - cx) * scale, cy + (y - cy) * scale]);
+    }
+  }
+  addLoftedCapWithHoles(grassMb, rings, cutouts, 16, null);
+}
+
+/**
+ * Generate crisp 2D CAD SVG section path for a bunker cut with optional +10 cm raised concrete curb(s)
+ * on the left and/or right top edge(s), and open flush drainage on banked side(s) (matching 1937 ŘOP PO 11!).
+ */
+export function svgCurbedSectionPath(xL, xR, yGround, yTop, rPx, curbLeft, curbRight, dropPx, rimPx, slopePx) {
+  const yFil = yTop + rPx;
+  const yBas = (curbLeft || curbRight) ? (yTop + dropPx) : yTop;
+  const yLTop = curbLeft ? yTop : yBas;
+  const yRTop = curbRight ? yTop : yBas;
+  const rL = curbLeft ? rPx : Math.max(2, rPx - dropPx);
+  const rR = curbRight ? rPx : Math.max(2, rPx - dropPx);
+  const segs = [
+    `M ${xL.toFixed(1)},${yGround.toFixed(1)}`,
+    `L ${xL.toFixed(1)},${yFil.toFixed(1)}`,
+    `A ${rPx.toFixed(1)},${rL.toFixed(1)} 0 0,1 ${(xL + rPx).toFixed(1)},${yLTop.toFixed(1)}`,
+  ];
+  if (curbLeft) {
+    segs.push(`L ${(xL + rPx + rimPx).toFixed(1)},${yTop.toFixed(1)}`);
+    segs.push(`L ${(xL + rPx + rimPx + slopePx).toFixed(1)},${yBas.toFixed(1)}`);
+  }
+  if (curbRight) {
+    segs.push(`L ${(xR - rPx - rimPx - slopePx).toFixed(1)},${yBas.toFixed(1)}`);
+    segs.push(`L ${(xR - rPx - rimPx).toFixed(1)},${yTop.toFixed(1)}`);
+  }
+  segs.push(`L ${(xR - rPx).toFixed(1)},${yRTop.toFixed(1)}`);
+  segs.push(`A ${rPx.toFixed(1)},${rR.toFixed(1)} 0 0,1 ${xR.toFixed(1)},${yFil.toFixed(1)}`);
+  segs.push(`L ${xR.toFixed(1)},${yGround.toFixed(1)} Z`);
+  return segs.join(' ');
+}
+
 /**
  * Build watertight cylindrical bell/cupola shafts inside a TO concrete roof slab (zBot = hKorpus .. zTop = hTotal).
  * - Always punches the inner observer shaft (Ø 1,30–1,46 m) up from the ceiling of the upper floor!
@@ -684,14 +920,12 @@ export function addRoofGrassCap(grassMb, rawPoly, cornerRadii, zTop, rRoof, extr
   // (dřív −1 cm penetration do desky); LEGO drží flush (kit/stud spoje).
   const zBot = isLego ? zTop : (zTop + 0.002);
   const effRise = isLego ? Math.max(rise, LEGO_PLATE_MIN_H / mmPerM) : (rise + 0.01);
-  const rings = [];
   const layers = 5;
-  for (let i = 0; i <= layers; i++) {
-    const t = i / layers;
-    const ins = rRoof + extraInset + 0.22 * t;
-    const z = zBot + effRise * Math.sin(t * Math.PI * 0.5);
-    rings.push({ z, pts: buildInsetRoundedRing(rawPoly, cornerRadii, ins, arcSegs) });
-  }
+  const polyRings = buildSafeRoofPlateauRings(rawPoly, cornerRadii, rRoof, extraInset, 0.22, layers, arcSegs);
+  const rings = polyRings.map((pts, i) => ({
+    z: zBot + effRise * Math.sin((i / layers) * Math.PI * 0.5),
+    pts,
+  }));
   let passLego = null;
   if (isLego) {
     const pts = legoOpts.studPts != null
