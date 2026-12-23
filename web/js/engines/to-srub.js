@@ -15,6 +15,7 @@ import {
 import {
   MATERIAL_COLORS, mergeAll, findSegmentContaining, openingRingOnSegment, centeredRectRing,
   insetPolygonCCW, roundPolygonCorners, addSteppedEmbrasureInsert, addRoundedRoofLoft,
+  tryBuildRoofCurbRings,
   addRoofGrassCap, computeRoofLegoStuds, addKorpusTopRimWithJoints, addRoofBottomWithJoints,
   buildRoofBellShafts,
   addSoldier1938, addGenericBottomStamp,
@@ -331,50 +332,415 @@ const GRADE_PARAMS = {
   III: { label: 'III. stupeň', against: '300 mm', tFront: 2.75, tFlank: 1.25, tRear: 1.25, hRoof: 2.50, tLower: 1.75, ditchW: 1.75, rovnanina: 4.00, armorMm: '300 mm',     bellR: 1.08, concreteM3: 2050 },
 };
 
+function _bellPointInPoly2D(px, py, poly) {
+  let inside = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const [xi, yi] = poly[i], [xj, yj] = poly[j];
+    if (((yi > py) !== (yj > py)) && (px < ((xj - xi) * (py - yi)) / (yj - yi + 1e-15) + xi)) inside = !inside;
+  }
+  return inside;
+}
+
+function _bellMinEdgeDist2D(px, py, poly) {
+  let best = Infinity;
+  for (let i = 0; i < poly.length; i++) {
+    const a = poly[i], b = poly[(i + 1) % poly.length];
+    const dx = b[0] - a[0], dy = b[1] - a[1], l2 = dx * dx + dy * dy;
+    const t = l2 > 1e-12 ? Math.max(0, Math.min(1, ((px - a[0]) * dx + (py - a[1]) * dy) / l2)) : 0;
+    const d = Math.hypot(px - (a[0] + t * dx), py - (a[1] + t * dy));
+    if (d < best) best = d;
+  }
+  return best;
+}
+
+function _bellRayDistInside2D(px, py, ang, poly) {
+  const dx = Math.cos(ang), dy = Math.sin(ang);
+  for (let d = 0.2; d <= 12.0; d += 0.1) {
+    if (!_bellPointInPoly2D(px + dx * d, py + dy * d, poly)) return Math.max(0, d - 0.1);
+  }
+  return 12.0;
+}
+
 /**
- * Watertight cast-steel armored bell (AJ/N, Zp) or heavy MG cupola (JA/M, K2k).
- * - Standard mode: solid steel dome + sloped concrete collar anchored into roof slab.
- * - Removable pull-out mode (`opts.buriedSkirtZ != null`): full authentic cast-steel casting with
- *   buried cylindrical skirt down to `buriedSkirtZ`, hollow inner observer shaft (Ø 1,30–1,46 m),
- *   and internal steel standing platform (podlážka) so it drops/pulls cleanly into roof sockets!
+ * Universal TO bell concrete topology planner (derived from 10 cm slicing of T-S 28 STL, 12/2026):
+ * Computes the conical concrete glacis apron (`skluzový límec`), the smooth tapered concrete tail ramp
+ * (`nálitek betonu za zvonem`, ~1:2.1 ridge slope pointing inward-rearward toward the bunker roof deck),
+ * and the matching teardrop grass/LEČO exclusion footprint for any TO armored bell or cupola.
+ */
+export function computeBellRampParams(bell, roofPoly = null, rRoof = 0.40, extraOpts = {}) {
+  const isCupola = Boolean(bell.isCupola);
+  const rOuter = bell.rOuter || (isCupola ? 1.18 : 1.03);
+  const rInner = Math.max(0.48, bell.rInner || (rOuter - 0.30));
+  const hExposed = bell.hExposed || (isCupola ? 0.94 : 1.02);
+  const hasRoof = Array.isArray(roofPoly) && roofPoly.length >= 3;
+  const hasRamp = !bell.noConcreteRamp && hasRoof;
+
+  // Conical concrete glacis around bell base (T-S 28 STL: +18..20 cm above roof rim / +30 cm above recessed deck)
+  const glacisH = bell.collarH != null ? bell.collarH : (hasRoof ? Math.min(0.20, hExposed * 0.19) : 0.22);
+  let rGlacis = rOuter + 0.42;
+  if (hasRoof) {
+    const minEdge = _bellMinEdgeDist2D(bell.x, bell.y, roofPoly);
+    const flatAvail = minEdge - (rRoof || 0.40) - 0.08;
+    rGlacis = Math.max(rOuter + 0.18, Math.min(rOuter + 1.05, flatAvail));
+  }
+  for (const obs of extraOpts.obstacles || []) {
+    if (!obs || !Number.isFinite(obs.x) || !Number.isFinite(obs.y)) continue;
+    const dist = Math.hypot(obs.x - bell.x, obs.y - bell.y);
+    if (dist < 0.25) continue;
+    const maxR = dist - (obs.r || 1.1) - 0.18;
+    if (maxR < rGlacis) rGlacis = Math.max(rOuter + 0.16, maxR);
+  }
+
+  // Smooth tapered concrete tail ramp behind bell (T-S 28 STL: rises to ~76% of exposed bell height at rear wall,
+  // descends linearly ~1:2.13 toward the interior/rear of the roof deck, zero overhangs!)
+  let rampAngleRad = Number.isFinite(bell.rampAngleRad) ? bell.rampAngleRad : -Math.PI / 2;
+  if (!Number.isFinite(bell.rampAngleRad) && hasRoof) {
+    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+    for (const [x, y] of roofPoly) {
+      if (x < x0) x0 = x; if (x > x1) x1 = x;
+      if (y < y0) y0 = y; if (y > y1) y1 = y;
+    }
+    const tx = (x0 + x1) * 0.5 - bell.x;
+    const ty = ((y0 + y1) * 0.5 - 0.15 * (y1 - y0)) - bell.y;
+    rampAngleRad = (Math.hypot(tx, ty) > 0.25) ? Math.atan2(ty, tx) : -Math.PI / 2;
+  }
+
+  const rampTopZOffset = bell.rampTopZOffset != null ? bell.rampTopZOffset : (hExposed * 0.76);
+  let rampRun = 0;
+  if (hasRamp) {
+    const targetRun = bell.rampLength != null
+      ? bell.rampLength
+      : Math.max(1.30, Math.min(2.05, (rampTopZOffset + 0.12) / 0.47));
+    const rayAvail = _bellRayDistInside2D(bell.x, bell.y, rampAngleRad, roofPoly);
+    let maxRun = Math.max(0.0, rayAvail - rOuter - (rRoof || 0.40) - 0.30);
+    const ux = Math.cos(rampAngleRad), uy = Math.sin(rampAngleRad);
+    for (const obs of extraOpts.obstacles || []) {
+      if (!obs || !Number.isFinite(obs.x) || !Number.isFinite(obs.y)) continue;
+      const dx = obs.x - bell.x, dy = obs.y - bell.y;
+      const dist = Math.hypot(dx, dy);
+      if (dist < 0.25) continue;
+      const proj = dx * ux + dy * uy;
+      const perp = Math.abs(-dx * uy + dy * ux);
+      const obsR = (obs.r || 1.1) + rOuter * 0.85 + 0.25;
+      if (proj > 0 && perp < obsR) {
+        maxRun = Math.min(maxRun, Math.max(0.0, proj - rOuter - (obs.r || 1.1) - 0.35));
+      }
+    }
+    rampRun = maxRun >= 0.45 ? Math.min(targetRun, maxRun) : 0;
+  }
+  const rampTipDist = rOuter + rampRun;
+
+  // Convex teardrop footprint wrapping BOTH the conical glacis AND the concrete tail ramp (for grass & LEČO)
+  const clearM = extraOpts.clearM != null ? extraOpts.clearM : 0.03;
+  const rCut = rGlacis + clearM + 0.04;
+  let cutoutPoly = null;
+  const csgCircles = [{ x: bell.x, y: bell.y, r: rCut }];
+  if (rampRun >= 0.45) {
+    const ux = Math.cos(rampAngleRad), uy = Math.sin(rampAngleRad);
+    const rTip = 0.22 + clearM;
+    const tipDist = rampTipDist + 0.08;
+    const tipX = bell.x + ux * tipDist;
+    const tipY = bell.y + uy * tipDist;
+    if (tipDist > rCut - rTip + 0.08) {
+      const alpha = Math.acos(Math.max(-0.92, Math.min(0.92, (rCut - rTip) / tipDist)));
+      const pts = [];
+      const nFront = 18;
+      for (let k = 0; k <= nFront; k++) {
+        const a = rampAngleRad + alpha + (2 * Math.PI - 2 * alpha) * (k / nFront);
+        pts.push([bell.x + rCut * Math.cos(a), bell.y + rCut * Math.sin(a)]);
+      }
+      const nTip = 6;
+      for (let k = 1; k < nTip; k++) {
+        const a = rampAngleRad - alpha + (2 * alpha) * (k / nTip);
+        pts.push([tipX + rTip * Math.cos(a), tipY + rTip * Math.sin(a)]);
+      }
+      cutoutPoly = ensureCCW(pts);
+    }
+    const steps = 4;
+    for (let s = 1; s <= steps; s++) {
+      const u = s / steps;
+      const dist = tipDist * u;
+      const rad = rCut * (1 - u) + rTip * u + 0.03;
+      csgCircles.push({ x: bell.x + ux * dist, y: bell.y + uy * dist, r: rad });
+    }
+  }
+
+  return {
+    isCupola, rOuter, rInner, hExposed, glacisH, rGlacis,
+    hasRamp: rampRun >= 0.45, rampAngleRad, rampRun, rampTipDist, rampTopZOffset,
+    cutoutPoly, csgCircles, rCut,
+  };
+}
+
+/**
+ * Build unified grass cutout entries (`grassCuts`: teardrop polygons for `addRoofGrassCap`)
+ * and circle exclusion entries (`csgCuts`: overlapping circles for `carveVerticalCutoutsCsg` & LEČO studs)
+ * for all bells on a TO roof.
+ */
+export function buildBellRoofCutouts(bells, roofPoly, rRoof, mmPerM, extraObstacles = []) {
+  const clearM = 0.25 / Math.max(1, mmPerM);
+  const allObs = [
+    ...(bells || []).filter(b => !b.zOffset).map(b => ({ x: b.x, y: b.y, r: (b.rOuter || 1.03) + 0.35 })),
+    ...(extraObstacles || []),
+  ];
+  const grassCuts = [];
+  const csgCuts = [];
+  for (const b of bells || []) {
+    if (b.zOffset) continue;
+    const rp = computeBellRampParams(b, roofPoly, rRoof, { clearM, obstacles: allObs });
+    grassCuts.push(rp.cutoutPoly
+      ? { x: b.x, y: b.y, r: rp.rCut, poly: rp.cutoutPoly }
+      : { x: b.x, y: b.y, r: rp.rCut });
+    for (const c of rp.csgCircles) csgCuts.push(c);
+  }
+  return { grassCuts, csgCuts };
+}
+
+/**
+ * Watertight concrete glacis apron (`skluzový límec`) + smooth tapered concrete tail ramp (`nálitek betonu`)
+ * behind a TO armored bell or cupola (verified against 10 cm horizontal slices of T-S 28 STL).
+ * Works in BOTH fixed mode (`socketHoleR = 0`) AND removable-armor mode (`socketHoleR = rOuter + clearM`):
+ * in removable mode, both the annular glacis and curved ramp root stay strictly outside `socketHoleR` so the
+ * removable cast-steel bell slides freely into its cylindrical roof shaft!
+ */
+export function addBellConcreteTopology(concreteMb, cx, cy, zRoof, opts = {}) {
+  if (!concreteMb) return;
+  const rOuter = opts.rOuter || (opts.isCupola ? 1.18 : 1.03);
+  const hExposed = opts.hExposed || (opts.isCupola ? 0.94 : 1.02);
+  const glacisH = opts.glacisH != null ? opts.glacisH : (opts.collarH != null ? opts.collarH : 0.20);
+  const rGlacis = opts.rGlacis != null ? opts.rGlacis : (rOuter + 0.42);
+  const zDeck = opts.zDeck != null ? opts.zDeck : zRoof;
+  const socketHoleR = opts.socketHoleR > 0 ? opts.socketHoleR : 0;
+  const zBaseDeck = Math.min(zRoof, zDeck);
+  const zAnchor = zBaseDeck - 0.14;
+
+  // 1. Conical concrete glacis apron around the bell base
+  if (glacisH > 0.01) {
+    const segs = 36;
+    const zFoot = zBaseDeck - 0.01;
+    const zTop = zRoof + glacisH;
+    const rTop = socketHoleR > 0 ? (socketHoleR + 0.06) : (rOuter + 0.05);
+    const rOut = Math.max(rTop + 0.10, rGlacis);
+    const mkCircle = (rad) => {
+      const pts = [];
+      for (let k = 0; k < segs; k++) {
+        const a = (2 * Math.PI * k) / segs;
+        pts.push([cx + rad * Math.cos(a), cy + rad * Math.sin(a)]);
+      }
+      return pts;
+    };
+    if (socketHoleR > 0) {
+      const rIn = socketHoleR + 0.006;
+      const outBot = ensureCCW(mkCircle(rOut));
+      const outTop = ensureCCW(mkCircle(rTop));
+      const inCW = ensureCW(mkCircle(rIn));
+      concreteMb.addHorizontalCap(outBot, [inCW], zAnchor, false);
+      concreteMb.addHorizontalCap(outTop, [inCW], zTop, true);
+      const rA = outBot.map(p => concreteMb.addVertex(p[0], p[1], zAnchor));
+      const rB = outBot.map(p => concreteMb.addVertex(p[0], p[1], zFoot));
+      const rC = outTop.map(p => concreteMb.addVertex(p[0], p[1], zTop));
+      for (let k = 0; k < segs; k++) {
+        const kn = (k + 1) % segs;
+        concreteMb.addQuadIdx(rA[k], rA[kn], rB[kn], rB[k]);
+        concreteMb.addQuadIdx(rB[k], rB[kn], rC[kn], rC[k]);
+      }
+      for (let k = 0; k < segs; k++) {
+        concreteMb.addVerticalWall(inCW[k], inCW[(k + 1) % segs], zAnchor, zTop);
+      }
+    } else {
+      const outBot = ensureCCW(mkCircle(rOut));
+      const outTop = ensureCCW(mkCircle(rTop));
+      concreteMb.addLoft([
+        { z: zAnchor, pts: outBot },
+        { z: zFoot, pts: outBot },
+        { z: zTop, pts: outTop },
+      ], true, true);
+    }
+  }
+
+  // 2. Smooth tapered concrete tail ramp behind the bell (`nálitek betonu za zvonem`)
+  const rampRun = opts.rampRun || 0;
+  if (!opts.noConcreteRamp && rampRun >= 0.45 && Number.isFinite(opts.rampAngleRad)) {
+    const ang = opts.rampAngleRad;
+    const ux = Math.cos(ang), uy = Math.sin(ang);
+    const tx = -uy, ty = ux;
+    const zPeak0 = zRoof + (opts.rampTopZOffset != null ? opts.rampTopZOffset : hExposed * 0.76);
+    const sEnd = rOuter + rampRun;
+    // In removableArmor mode (`socketHoleR > 0`), start the ramp on a flat tangent plane strictly outside
+    // `socketHoleR + 0.018` so zero chord triangles ever intrude into the cylindrical bell socket!
+    const rAnchor = socketHoleR > 0 ? (socketHoleR + 0.018) : (rOuter * 0.70);
+    const halfW0 = socketHoleR > 0 ? Math.min(rOuter * 0.88, socketHoleR * 0.85) : (rOuter * 0.96);
+    const nSlices = 12;
+    const nArc = 14;
+    const rings = [];
+
+    for (let i = 0; i <= nSlices; i++) {
+      const u = i / nSlices;
+      const halfW = halfW0 * Math.pow(1 - u, 0.82) + 0.045 * u;
+      const zPeak = zBaseDeck + (zPeak0 - zBaseDeck) * (1 - u) + 0.015 * u;
+      const ring = [];
+      for (let k = 0; k <= nArc; k++) {
+        const theta = (Math.PI / 2) - Math.PI * (k / nArc);
+        const lat = halfW * Math.sin(theta);
+        const sStartLat = socketHoleR > 0
+          ? rAnchor
+          : Math.sqrt(Math.max(0.01, rAnchor * rAnchor - Math.min(lat * lat, rAnchor * rAnchor * 0.88)));
+        const s = sStartLat * (1 - u) + sEnd * u;
+        const z = zBaseDeck + (zPeak - zBaseDeck) * Math.pow(Math.max(0, Math.cos(theta)), 1.12);
+        ring.push(concreteMb.addVertex(cx + ux * s + tx * lat, cy + uy * s + ty * lat, z));
+      }
+      const sEdgeStart = socketHoleR > 0
+        ? rAnchor
+        : Math.sqrt(Math.max(0.01, rAnchor * rAnchor - Math.min(halfW * halfW, rAnchor * rAnchor * 0.88)));
+      const sEdge = sEdgeStart * (1 - u) + sEnd * u;
+      ring.push(concreteMb.addVertex(cx + ux * sEdge - tx * halfW, cy + uy * sEdge - ty * halfW, zAnchor));
+      ring.push(concreteMb.addVertex(cx + ux * sEdge + tx * halfW, cy + uy * sEdge + ty * halfW, zAnchor));
+      rings.push(ring);
+    }
+
+    const nRing = rings[0].length;
+    for (let i = 0; i < nSlices; i++) {
+      const ra = rings[i], rb = rings[i + 1];
+      for (let k = 0; k < nRing; k++) {
+        const kn = (k + 1) % nRing;
+        concreteMb.addQuadIdx(ra[k], ra[kn], rb[kn], rb[k]);
+      }
+    }
+    const rFront = rings[0];
+    const cFrontZ = (zPeak0 + zAnchor) * 0.5;
+    const cFront = concreteMb.addVertex(cx + ux * rAnchor, cy + uy * rAnchor, cFrontZ);
+    for (let k = 0; k < nRing; k++) {
+      concreteMb.addTri(cFront, rFront[(k + 1) % nRing], rFront[k]);
+    }
+    const rBack = rings[nSlices];
+    const cBack = concreteMb.addVertex(cx + ux * (sEnd + 0.02), cy + uy * (sEnd + 0.02), (zBaseDeck + zAnchor) * 0.5);
+    for (let k = 0; k < nRing; k++) {
+      concreteMb.addTri(cBack, rBack[k], rBack[(k + 1) % nRing]);
+    }
+  }
+}
+
+/**
+ * Watertight cast-steel armored bell (AJ/N, Zp, Z LK) or heavy MG cupola (JA/M, K2k).
+ * Proportions & sleek recessed slits calibrated against 10 cm slices of T-S 28 STL (12/2026):
+ * - Smooth slightly tapered cylindrical skirt (~1.5% cast-steel draft) + ellipsoidal dome (domeH ≈ 36% of hExposed).
+ * - TRUE recessed observation/firing slits carved directly into the bell revolution mesh (ZERO giant protruding boxes,
+ *   ZERO tall top antenna peg; slits auto-oriented away from the rear concrete tail ramp).
+ * - Concrete glacis apron + smooth tapered concrete tail ramp (`nálitek betonu`) emitted via `addBellConcreteTopology`.
+ * - Removable pull-out mode (`opts.buriedSkirtZ != null`): full authentic hollow cast-steel casting down to `buriedSkirtZ`.
  */
 export function addArmoredBellOrCupola(metalMb, concreteMb, cx, cy, zRoof, opts = {}) {
   const isCupola = Boolean(opts.isCupola);
   const rOuter = opts.rOuter || (isCupola ? 1.18 : 1.03);
   const rInner = Math.max(0.48, opts.rInner || (rOuter - 0.30));
   const hExposed = opts.hExposed || (isCupola ? 0.94 : 1.02);
-  const collarH = opts.collarH != null ? opts.collarH : 0.24;
-  const collarR = rOuter + 0.42;
-  const segs = opts.segs || 24;
+  const glacisH = opts.glacisH != null ? opts.glacisH : (opts.collarH != null ? opts.collarH : 0.20);
+  const segs = opts.segs || 64;
   const removable = opts.buriedSkirtZ != null;
 
-  if (!removable && concreteMb && collarH > 0.01) {
-    concreteMb.addFrustum(cx, cy, collarR, rOuter + 0.14, zRoof - 0.12, zRoof + collarH, segs);
+  if (!removable && concreteMb && (glacisH > 0.01 || (opts.rampRun || 0) >= 0.45)) {
+    addBellConcreteTopology(concreteMb, cx, cy, zRoof, {
+      isCupola, rOuter, hExposed, glacisH,
+      rGlacis: opts.rGlacis, zDeck: opts.zDeck,
+      rampAngleRad: opts.rampAngleRad, rampRun: opts.rampRun,
+      rampTopZOffset: opts.rampTopZOffset, noConcreteRamp: opts.noConcreteRamp,
+    });
   }
 
-  const zBase = removable ? opts.buriedSkirtZ : (zRoof + collarH - 0.10);
-  const zCylTop = zRoof + hExposed * 0.56;
+  const zBase = removable ? opts.buriedSkirtZ : (zRoof - 0.12);
+  const zCylTop = zRoof + hExposed * 0.64;
   const domeH = (zRoof + hExposed) - zCylTop;
+  const rCylTop = rOuter * 0.985;
+
+  const zSlitMid = zRoof + hExposed * 0.47;
+  const slitHalfH = isCupola ? 0.115 : 0.075;
+  const slitBevelZ = 0.028;
+  const zSlitBotOut = Math.max(zRoof + 0.08, zSlitMid - slitHalfH - slitBevelZ);
+  const zSlitBotIn  = zSlitBotOut + slitBevelZ;
+  const zSlitTopIn  = Math.min(zCylTop - 0.05, zSlitMid + slitHalfH);
+  const zSlitTopOut = Math.min(zCylTop - 0.015, zSlitTopIn + slitBevelZ);
+
+  const cylRAtZ = (z) => {
+    if (z <= zRoof) return rOuter;
+    const u = Math.max(0, Math.min(1, (z - zRoof) / Math.max(0.05, zCylTop - zRoof)));
+    return rOuter + (rCylTop - rOuter) * u;
+  };
+
   const profile = removable
-    ? [[rOuter, zBase], [rOuter, zRoof + 0.08], [rOuter, zCylTop]]
-    : [[rOuter * 1.02, zBase], [rOuter, zBase + 0.12], [rOuter, zCylTop]];
-  const domeSteps = 6;
+    ? [
+        [rOuter, zBase],
+        [rOuter, zRoof + 0.04],
+        [cylRAtZ(zSlitBotOut), zSlitBotOut],
+        [cylRAtZ(zSlitBotIn), zSlitBotIn],
+        [cylRAtZ(zSlitTopIn), zSlitTopIn],
+        [cylRAtZ(zSlitTopOut), zSlitTopOut],
+        [rCylTop, zCylTop],
+      ]
+    : [
+        [rOuter * 1.005, zBase],
+        [rOuter, zRoof + 0.04],
+        [cylRAtZ(zSlitBotOut), zSlitBotOut],
+        [cylRAtZ(zSlitBotIn), zSlitBotIn],
+        [cylRAtZ(zSlitTopIn), zSlitTopIn],
+        [cylRAtZ(zSlitTopOut), zSlitTopOut],
+        [rCylTop, zCylTop],
+      ];
+
+  const domeSteps = 8;
   for (let s = 1; s < domeSteps; s++) {
     const phi = (Math.PI / 2) * (s / domeSteps);
-    profile.push([rOuter * Math.cos(phi), zCylTop + domeH * Math.sin(phi)]);
+    profile.push([rCylTop * Math.cos(phi), zCylTop + domeH * Math.sin(phi)]);
   }
+
+  let slitAngles;
+  if (isCupola) {
+    slitAngles = [opts.fireAngleRad != null ? opts.fireAngleRad : Math.PI / 2];
+  } else if (Array.isArray(opts.slitAngles)) {
+    slitAngles = opts.slitAngles;
+  } else if (Number.isFinite(opts.rampAngleRad) && !opts.noConcreteRamp) {
+    const front = opts.rampAngleRad + Math.PI;
+    slitAngles = [front - 1.55, front - 0.52, front + 0.52, front + 1.55];
+  } else {
+    slitAngles = [0.45, Math.PI - 0.45, -0.75, -Math.PI + 0.75];
+  }
+
+  const slitHalfAng = isCupola ? (14.5 * Math.PI / 180) : (8.5 * Math.PI / 180);
+  const slitBevelAng = 4.0 * Math.PI / 180;
+  const slitDepth = Math.min(isCupola ? 0.14 : 0.125, Math.max(0.05, (rOuter - rInner) * 0.40));
+
+  const angDiff = (a, b) => {
+    let d = Math.abs(a - b) % (2 * Math.PI);
+    return d > Math.PI ? (2 * Math.PI - d) : d;
+  };
+  const slitIndent = (ang, z) => {
+    if (z <= zSlitBotOut + 1e-5 || z >= zSlitTopOut - 1e-5) return 0;
+    let zf = 1;
+    if (z < zSlitBotIn) zf = (z - zSlitBotOut) / Math.max(1e-4, zSlitBotIn - zSlitBotOut);
+    else if (z > zSlitTopIn) zf = (zSlitTopOut - z) / Math.max(1e-4, zSlitTopOut - zSlitTopIn);
+    let af = 0;
+    for (const sa of slitAngles) {
+      const da = angDiff(ang, sa);
+      if (da <= slitHalfAng) { af = 1; break; }
+      if (da < slitHalfAng + slitBevelAng) {
+        const f = 1 - (da - slitHalfAng) / slitBevelAng;
+        if (f > af) af = f;
+      }
+    }
+    return slitDepth * zf * af;
+  };
 
   const rings = profile.map(([rad, z]) => {
     const ring = [];
     for (let k = 0; k < segs; k++) {
       const a = (2 * Math.PI * k) / segs;
-      ring.push(metalMb.addVertex(cx + rad * Math.cos(a), cy + rad * Math.sin(a), z));
+      const indent = slitIndent(a, z);
+      const r = indent > 0 ? Math.max(rInner + 0.06, rad - indent) : rad;
+      ring.push(metalMb.addVertex(cx + r * Math.cos(a), cy + r * Math.sin(a), z));
     }
     return ring;
   });
 
   if (removable) {
-    // Hollow buried steel skirt (annular base ring + inner observer shaft + standing platform ceiling!)
     const zWellTop = zRoof + hExposed * 0.25;
     const outBotPts = [], inBotPts = [];
     for (let k = 0; k < segs; k++) {
@@ -383,11 +749,8 @@ export function addArmoredBellOrCupola(metalMb, concreteMb, cx, cy, zRoof, opts 
       inBotPts.push([cx + rInner * Math.cos(a), cy + rInner * Math.sin(a)]);
     }
     const inBotCW = ensureCW(inBotPts);
-    // Annular bottom face at zBase (downward normal)
     metalMb.addHorizontalCap(ensureCCW(outBotPts), [inBotCW], zBase, false);
-    // Inner cylindrical shaft wall (zBase -> zWellTop) facing inward
     for (let k = 0; k < segs; k++) metalMb.addVerticalWall(inBotCW[k], inBotCW[(k + 1) % segs], zBase, zWellTop);
-    // Inner dome underside cap at zWellTop (downward normal)
     metalMb.addHorizontalCap(ensureCCW(inBotPts), [], zWellTop, false);
   } else {
     const botCenter = metalMb.addVertex(cx, cy, zBase);
@@ -407,28 +770,18 @@ export function addArmoredBellOrCupola(metalMb, concreteMb, cx, cy, zRoof, opts 
   const rTop = rings[rings.length - 1];
   for (let k = 0; k < segs; k++) metalMb.addTri(rTop[k], rTop[(k + 1) % segs], topPole);
 
-  const zSlitMid = zRoof + collarH + (hExposed - collarH) * 0.42;
+  // Heavy MG cupola (JA/M, K2k): twin MG barrels seated inside the recessed embrasure (project <= 6 cm)
   if (isCupola) {
-    const fAng = opts.fireAngleRad != null ? opts.fireAngleRad : Math.PI / 2;
+    const fAng = slitAngles[0];
     const ux = Math.cos(fAng), uy = Math.sin(fAng);
-    metalMb.addRotatedBox(cx + ux * (rOuter - 0.04), cy + uy * (rOuter - 0.04), 0.28, 0.72, fAng, zSlitMid - 0.16, zSlitMid + 0.16);
     const tx = -uy, ty = ux;
     for (const sgn of [-1, 1]) {
       metalMb.addRotatedBox(
-        cx + ux * (rOuter + 0.10) + tx * sgn * 0.11,
-        cy + uy * (rOuter + 0.10) + ty * sgn * 0.11,
-        0.24, 0.07, fAng, zSlitMid - 0.035, zSlitMid + 0.035
+        cx + ux * (rOuter - 0.04) + tx * sgn * 0.10,
+        cy + uy * (rOuter - 0.04) + ty * sgn * 0.10,
+        0.20, 0.06, fAng, zSlitMid - 0.03, zSlitMid + 0.03
       );
     }
-    metalMb.addCylinder(cx, cy, 0.12, zRoof + hExposed - 0.06, zRoof + hExposed + 0.14, 12);
-  } else {
-    const slitAngles = opts.slitAngles || [0.45, Math.PI - 0.45, -0.75, -Math.PI + 0.75];
-    for (const ang of slitAngles) {
-      const ux = Math.cos(ang), uy = Math.sin(ang);
-      metalMb.addRotatedBox(cx + ux * (rOuter - 0.02), cy + uy * (rOuter - 0.02), 0.18, 0.42, ang, zSlitMid + 0.05, zSlitMid + 0.13);
-      metalMb.addRotatedBox(cx + ux * (rOuter - 0.02), cy + uy * (rOuter - 0.02), 0.18, 0.42, ang, zSlitMid - 0.13, zSlitMid - 0.05);
-    }
-    metalMb.addCylinder(cx, cy, 0.11, zRoof + hExposed - 0.05, zRoof + hExposed + 0.12, 12);
   }
 }
 
@@ -1274,23 +1627,27 @@ export function buildTOSrubModel(spec) {
       ? Math.max(0.34, (LEGO_PLATE_MIN_H + 1.0) / mmPerM)
       : 0.34;
     for (const vx of ventX) {
-      metalMb.addCylinder(vx, yRearIn + 0.95, 0.16, hTotal - 0.08, hTotal + ventH, 12);
+      metalMb.addCylinder(vx, yRearIn + 0.95, 0.16, hTotal - 0.24, hTotal + ventH, 12);
       metalMb.addFrustum(vx, yRearIn + 0.95, 0.28, 0.10, hTotal + ventH - 0.04, hTotal + ventH + 0.12, 12);
     }
   };
 
-  const addRoofBellsAndVents = (concreteMb, metalMb, pancirMb = null, zLedge = null) => {
+  const bellObs = bells.map(b => ({ x: b.x, y: b.y, r: (b.rOuter || 1.03) + 0.35 }));
+  const addRoofBellsAndVents = (concreteMb, metalMb, pancirMb = null, zLedge = null, zDeck = hTotal) => {
+    const clearM = 0.28 / Math.max(1, mmPerM);
     for (const b of bells) {
+      const rp = computeBellRampParams(b, spec.rawOuter, rRoof, { obstacles: bellObs });
       if (pancirMb && zLedge != null) {
+        addBellConcreteTopology(concreteMb, b.x, b.y, hTotal, {
+          ...rp, zDeck, socketHoleR: (b.rOuter || 1.03) + clearM,
+        });
         addArmoredBellOrCupola(pancirMb, null, b.x, b.y, hTotal, {
-          isCupola: b.isCupola, rOuter: b.rOuter, rInner: b.rInner,
-          hExposed: b.hExposed, fireAngleRad: b.fireAngleRad,
+          ...rp, fireAngleRad: b.fireAngleRad, slitAngles: b.slitAngles,
           buriedSkirtZ: zLedge + 0.015,
         });
       } else {
         addArmoredBellOrCupola(metalMb, concreteMb, b.x, b.y, hTotal, {
-          isCupola: b.isCupola, rOuter: b.rOuter, rInner: b.rInner,
-          hExposed: b.hExposed, fireAngleRad: b.fireAngleRad,
+          ...rp, zDeck, fireAngleRad: b.fireAngleRad, slitAngles: b.slitAngles,
         });
       }
     }
@@ -1299,16 +1656,20 @@ export function buildTOSrubModel(spec) {
 
   const roofGrassCutouts = () => {
     const clearM = 0.25 / Math.max(1, mmPerM);
-    const cuts = bells.map(b => ({ x: b.x, y: b.y, r: b.rOuter + 0.44 + clearM }));
+    const { grassCuts, csgCuts } = buildBellRoofCutouts(bells, spec.rawOuter, rRoof, mmPerM);
     if (details.periscopes) {
       const ventX = hasLeft && hasRight ? [-2.40, +2.40] : [doorX];
-      for (const vx of ventX) cuts.push({ x: vx, y: yRearIn + 0.95, r: 0.30 + clearM });
+      for (const vx of ventX) {
+        const vc = { x: vx, y: yRearIn + 0.95, r: 0.30 + clearM };
+        grassCuts.push(vc);
+        csgCuts.push(vc);
+      }
     }
-    return cuts;
+    return { grassCuts, csgCuts };
   };
-  const roofLegoOptsFor = (cuts) => (
+  const roofLegoOptsFor = (studCuts) => (
     spec.opts.lego
-      ? { lego: true, mmPerM, studPts: computeRoofLegoStuds(spec.rawOuter, spec.cornerRadii, rRoof, 0.14, 2, mmPerM, cuts) }
+      ? { lego: true, mmPerM, studPts: computeRoofLegoStuds(spec.rawOuter, spec.cornerRadii, rRoof, 0.14, 2, mmPerM, studCuts) }
       : null
   );
 
@@ -1609,24 +1970,30 @@ export function buildTOSrubModel(spec) {
 
   // ---- PART 3: 3. STROPNICE SE ŠACHTAMI ZVONŮ (hKorpus .. hTotal) + volitelně oddělávací pancíře ----
   const buildRoofParts = (horniRimLegoPts) => {
-    const cuts = roofGrassCutouts();
-    const roofLegoOpts = roofLegoOptsFor(cuts);
+    const { grassCuts, csgCuts } = roofGrassCutouts();
+    const roofLegoOpts = roofLegoOptsFor(csgCuts);
     const roofC = new MeshBuilder(1e-5);
     const roofM = new MeshBuilder(1e-5);
     const pancirM = removableArmor ? new MeshBuilder(1e-5) : null;
     const zFillet = hTotal - rRoof;
+    const clearM = 0.28 / Math.max(1, mmPerM);
+    const holeCircles = removableArmor ? bells.map(b => ({ x: b.x, y: b.y, r: (b.rOuter || 1.03) + clearM })) : [];
+    const curbRings = (details.roofCurb && !spec.opts.lego)
+      ? tryBuildRoofCurbRings(spec.rawOuter, spec.cornerRadii, rRoof, 2, { drop: 0.12, rimW: 0.22, chamferW: 0.06 }, holeCircles)
+      : null;
+    const zDeck = curbRings ? (hTotal - curbRings.drop) : hTotal;
 
     for (let i = 0; i < outer.length; i++) roofC.addVerticalWall(outer[i], outer[(i + 1) % outer.length], hKorpus, zFillet);
-    const { bottomHolesCW, topHolesCW, zLedge } = buildRoofBellShafts(roofC, bells, hKorpus, hTotal, mmPerM, removableArmor);
-    addRoundedRoofLoft(roofC, spec.rawOuter, spec.cornerRadii, zFillet, hTotal, rRoof, 6, 2, roofLegoOpts, topHolesCW);
+    const { bottomHolesCW, topHolesCW, zLedge } = buildRoofBellShafts(roofC, bells, hKorpus, zDeck, mmPerM, removableArmor);
+    addRoundedRoofLoft(roofC, spec.rawOuter, spec.cornerRadii, zFillet, hTotal, rRoof, 6, 2, roofLegoOpts, topHolesCW, curbRings);
     addRoofBottomWithJoints(roofC, outer, hKorpus, spec.dimsM.hRoof, spec, horniRimLegoPts, spec.pins, bottomHolesCW);
     addOverhangs(roofC);
-    addRoofBellsAndVents(roofC, roofM, pancirM, zLedge);
+    addRoofBellsAndVents(roofC, roofM, pancirM, zLedge, zDeck);
 
     let roofGrass = null;
     if (details.grassMound) {
       roofGrass = new MeshBuilder(1e-5);
-      addRoofGrassCap(roofGrass, spec.rawOuter, spec.cornerRadii, hTotal, rRoof, 0.14, 0.24, 2, cuts, roofLegoOpts);
+      addRoofGrassCap(roofGrass, spec.rawOuter, spec.cornerRadii, hTotal, rRoof, 0.14, 0.24, 2, grassCuts, roofLegoOpts);
     }
 
     const roofFull = mergeAll([roofC, roofM]);
@@ -1710,33 +2077,38 @@ export function buildTOSrubModel(spec) {
     }
 
     const zExtBot = details.includeLowerFloor ? zBaseBot : zCut;
-    const cuts = roofGrassCutouts();
-    const roofLegoOpts = roofLegoOptsFor(cuts);
+    const { grassCuts, csgCuts } = roofGrassCutouts();
+    const roofLegoOpts = roofLegoOptsFor(csgCuts);
     addGenericBottomStamp(concrete, outer, `TO Srub ${spec.odolnost}`, mmPerM, {
       centerX: (xLeftFlank + xRightFlank) / 2, centerY: (yFrontOut + yRearOut) / 2, maxWidthM: Math.min(8.5, spec.dimsM.wBody * 0.55), maxHeightM: 2.20, zBase: zExtBot,
     });
     for (let i = 0; i < outer.length; i++) {
       addWallWithMultiOpenings(concrete, outer[i], outer[(i + 1) % outer.length], zExtBot, zWallTop, ops.get(i));
     }
+    const clearM = 0.28 / Math.max(1, mmPerM);
+    const holeCircles = removableArmor ? bells.map(b => ({ x: b.x, y: b.y, r: (b.rOuter || 1.03) + clearM })) : [];
+    const curbRings = (details.roofCurb && !spec.opts.lego)
+      ? tryBuildRoofCurbRings(spec.rawOuter, spec.cornerRadii, rRoof, 2, { drop: 0.12, rimW: 0.22, chamferW: 0.06 }, holeCircles)
+      : null;
+    const zDeck = curbRings ? (hTotal - curbRings.drop) : hTotal;
     let extTopHolesCW = [], extZLedge = null;
     if (removableArmor) {
-      const clearM = 0.28 / Math.max(1, mmPerM);
-      extZLedge = Math.min(hTotal - 0.35, hKorpus + Math.max(0.32, (hTotal - hKorpus) * 0.24));
+      extZLedge = Math.min(zDeck - 0.35, hKorpus + Math.max(0.32, (zDeck - hKorpus) * 0.24));
       for (const b of bells) {
         const rSock = (b.rOuter || 1.03) + clearM;
         const pts = [];
         for (let k = 0; k < 24; k++) { const a = (2 * Math.PI * k) / 24; pts.push([b.x + rSock * Math.cos(a), b.y + rSock * Math.sin(a)]); }
         const rcw = ensureCW(pts);
         extTopHolesCW.push(rcw);
-        for (let k = 0; k < 24; k++) concrete.addVerticalWall(rcw[k], rcw[(k + 1) % 24], extZLedge, hTotal);
+        for (let k = 0; k < 24; k++) concrete.addVerticalWall(rcw[k], rcw[(k + 1) % 24], extZLedge, zDeck);
         concrete.addHorizontalCap(ensureCCW(pts), [], extZLedge, true);
       }
     }
-    addRoundedRoofLoft(concrete, spec.rawOuter, spec.cornerRadii, zWallTop, hTotal, rRoof, 6, 2, roofLegoOpts, extTopHolesCW);
+    addRoundedRoofLoft(concrete, spec.rawOuter, spec.cornerRadii, zWallTop, hTotal, rRoof, 6, 2, roofLegoOpts, extTopHolesCW, curbRings);
     addOverhangs(concrete);
     addDitches(concrete, null, details.includeLowerFloor ? { zFloorOverride: zExtBot } : {});
     addEntranceApron(concrete, metal, zExtBot);
-    addRoofBellsAndVents(concrete, metal, pancirM, extZLedge);
+    addRoofBellsAndVents(concrete, metal, pancirM, extZLedge, zDeck);
 
     const printable = mergeAll([concrete, metal]);
     parts.exterior = {
@@ -1758,7 +2130,7 @@ export function buildTOSrubModel(spec) {
 
     if (details.grassMound) {
       const grass = new MeshBuilder(1e-5);
-      addRoofGrassCap(grass, spec.rawOuter, spec.cornerRadii, hTotal, rRoof, 0.14, 0.24, 2, cuts, roofLegoOpts);
+      addRoofGrassCap(grass, spec.rawOuter, spec.cornerRadii, hTotal, rRoof, 0.14, 0.24, 2, grassCuts, roofLegoOpts);
       parts.grass = {
         label: 'Terénní zához na stropnici (tráva)',
         mesh: grass, qa: grass.verifyManifold(),

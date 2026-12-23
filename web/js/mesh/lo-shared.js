@@ -348,7 +348,124 @@ export function addRoofBottomWithJoints(roofC, outerCCW, hKorpus, hRoof, spec, r
  * Add rounded quarter-circle concrete roof loft on top of any unrounded CCW polygon `rawPoly`
  * + `cornerRadii` from `zWallTop` up to `zTop`. Optional `legoOpts` welds LEGO studs; `topHolesCW` punches circular sockets!
  */
-export function addRoundedRoofLoft(concreteMb, rawPoly, cornerRadii, zWallTop, zTop, rRoof, steps = 8, arcSegs = 4, legoOpts = null, topHolesCW = []) {
+function segsIntersect2D(a, b, c, d) {
+  const ccw = (p, q, r) => (r[1] - p[1]) * (q[0] - p[0]) - (q[1] - p[1]) * (r[0] - p[0]);
+  const d1 = ccw(a, b, c), d2 = ccw(a, b, d), d3 = ccw(c, d, a), d4 = ccw(c, d, b);
+  return ((d1 > 1e-10 && d2 < -1e-10) || (d1 < -1e-10 && d2 > 1e-10)) &&
+         ((d3 > 1e-10 && d4 < -1e-10) || (d3 < -1e-10 && d4 > 1e-10));
+}
+
+function isSimplePoly2D(pts) {
+  const n = pts.length;
+  if (n < 3) return false;
+  let a2 = 0;
+  for (let i = 0; i < n; i++) {
+    const p = pts[i], q = pts[(i + 1) % n];
+    if (Math.hypot(q[0] - p[0], q[1] - p[1]) < 1e-4) return false;
+    a2 += p[0] * q[1] - q[0] * p[1];
+  }
+  if (Math.abs(a2) < 0.25) return false;
+  for (let i = 0; i < n; i++) {
+    const a = pts[i], b = pts[(i + 1) % n];
+    for (let j = i + 2; j < n; j++) {
+      if (i === 0 && j === n - 1) continue;
+      if (segsIntersect2D(a, b, pts[j], pts[(j + 1) % n])) return false;
+    }
+  }
+  return true;
+}
+
+function polyInsidePoly2D(innerPts, outerPts, minMargin = 0.025) {
+  for (const p of innerPts) {
+    if (!pointInPoly2D(p[0], p[1], outerPts)) return false;
+    if (minDistToPolyEdges(p[0], p[1], outerPts) < minMargin) return false;
+  }
+  // Ensure no edge crossing
+  const ni = innerPts.length, no = outerPts.length;
+  for (let i = 0; i < ni; i++) {
+    const a = innerPts[i], b = innerPts[(i + 1) % ni];
+    for (let j = 0; j < no; j++) {
+      if (segsIntersect2D(a, b, outerPts[j], outerPts[(j + 1) % no])) return false;
+    }
+  }
+  return true;
+}
+
+function polysDisjoint2D(pA, pB, minGap = 0.025) {
+  for (const p of pA) {
+    if (pointInPoly2D(p[0], p[1], pB)) return false;
+    if (minDistToPolyEdges(p[0], p[1], pB) < minGap) return false;
+  }
+  for (const p of pB) {
+    if (pointInPoly2D(p[0], p[1], pA)) return false;
+    if (minDistToPolyEdges(p[0], p[1], pA) < minGap) return false;
+  }
+  for (let i = 0; i < pA.length; i++) {
+    const a = pA[i], b = pA[(i + 1) % pA.length];
+    for (let j = 0; j < pB.length; j++) {
+      if (segsIntersect2D(a, b, pB[j], pB[(j + 1) % pB.length])) return false;
+    }
+  }
+  return true;
+}
+
+function cleanSimpleRing2D(pts, minEdge = 0.025) {
+  const out = [];
+  for (const p of pts) {
+    if (!out.length || Math.hypot(p[0] - out[out.length - 1][0], p[1] - out[out.length - 1][1]) >= minEdge) {
+      out.push(p);
+    }
+  }
+  while (out.length > 3 && Math.hypot(out[0][0] - out[out.length - 1][0], out[0][1] - out[out.length - 1][1]) < minEdge) {
+    out.pop();
+  }
+  return out;
+}
+
+/**
+ * Attempt to build watertight inner recessed-basin rings for a TO roof perimeter rim (`obruba na zához`,
+ * measured on T-S 28 STL: zRim = hTotal, zDeck = hTotal - 0.12 m, rim width ~0.22 m inside the rRoof fillet).
+ * Returns `{ rimInnerCCW, basinFloorCCW, drop }` if geometrically valid and clear of all `holeCircles`,
+ * or `null` if the polygon is too narrow / concave to recess safely.
+ */
+export function tryBuildRoofCurbRings(rawPoly, cornerRadii, rRoof, arcSegs = 2, curbOpts = {}, holeCircles = []) {
+  const drop = curbOpts.drop != null ? curbOpts.drop : 0.12;
+  const rimW = curbOpts.rimW != null ? curbOpts.rimW : 0.22;
+  const chamferW = curbOpts.chamferW != null ? curbOpts.chamferW : 0.06;
+  if (!(drop > 0.01)) return null;
+  const topOuter = ensureCCW(buildInsetRoundedRing(rawPoly, cornerRadii, rRoof, arcSegs));
+  const checkPair = (rimIn, basFl) => {
+    if (!isSimplePoly2D(rimIn) || !isSimplePoly2D(basFl)) return null;
+    if (!polyInsidePoly2D(rimIn, topOuter, 0.04)) return null;
+    if (!polyInsidePoly2D(basFl, rimIn, 0.02)) return null;
+    for (const h of holeCircles || []) {
+      if (!h || !(h.r > 0)) continue;
+      if (!pointInPoly2D(h.x, h.y, basFl)) return null;
+      if (minDistToPolyEdges(h.x, h.y, basFl) < h.r + 0.06) return null;
+    }
+    return { rimInnerCCW: rimIn, basinFloorCCW: basFl, drop };
+  };
+  const direct = checkPair(
+    ensureCCW(cleanSimpleRing2D(buildInsetRoundedRing(rawPoly, cornerRadii, rRoof + rimW, arcSegs))),
+    ensureCCW(cleanSimpleRing2D(buildInsetRoundedRing(rawPoly, cornerRadii, rRoof + rimW + chamferW, arcSegs)))
+  );
+  if (direct) return direct;
+  // Fallback for dense curved outlines (e.g. T-S 28 / T-S 27): simplify short edges on topOuter before insetting
+  const simp = ensureCCW(cleanSimpleRing2D(topOuter, 0.38));
+  if (simp.length < 4) return null;
+  return checkPair(
+    ensureCCW(cleanSimpleRing2D(insetPolygonCCW(simp, rimW), 0.025)),
+    ensureCCW(cleanSimpleRing2D(insetPolygonCCW(simp, rimW + chamferW), 0.025))
+  );
+}
+
+/**
+ * Add rounded quarter-circle concrete roof loft on top of any unrounded CCW polygon `rawPoly`
+ * + `cornerRadii` from `zWallTop` up to `zTop`. Optional `legoOpts` welds LEGO studs; `topHolesCW` punches circular sockets!
+ * Optional `curbRings` (from `tryBuildRoofCurbRings`) recesses the roof deck to `zTop - curbRings.drop`, leaving a
+ * watertight raised perimeter earth-cover rim (`obruba na zához`) around the roof!
+ */
+export function addRoundedRoofLoft(concreteMb, rawPoly, cornerRadii, zWallTop, zTop, rRoof, steps = 8, arcSegs = 4, legoOpts = null, topHolesCW = [], curbRings = null) {
   const rings = [];
   for (let i = 0; i <= steps; i++) {
     const th = (Math.PI / 2) * (i / steps);
@@ -363,6 +480,34 @@ export function addRoundedRoofLoft(concreteMb, rawPoly, cornerRadii, zWallTop, z
   if (legoOpts && legoOpts.lego && legoOpts.studPts && legoOpts.studPts.length > 0) {
     concreteMb.addLoft(rings, false, false);
     addLegoStudCap(concreteMb, topPts, topHolesCW, zTop, legoOpts.studPts, legoOpts.mmPerM);
+  } else if (curbRings && curbRings.rimInnerCCW && curbRings.basinFloorCCW) {
+    const zDeck = zTop - curbRings.drop;
+    const rimInCW = ensureCW(curbRings.rimInnerCCW);
+    const floorCCW = ensureCCW(curbRings.basinFloorCCW);
+    concreteMb.addLoft(rings, false, false);
+    // Flat perimeter rim top annulus at zTop (topPts minus rimInCW)
+    concreteMb.addHorizontalCap(topPts, [rimInCW], zTop, true);
+    // Sloped inner curb bevel (rimInner at zTop -> basinFloor at zDeck, inward-upward normal!)
+    // Matches opposite edge directions of top cap hole (rimInCW) and floor cap outer (floorCCW).
+    if (curbRings.rimInnerCCW.length === floorCCW.length) {
+      const a = curbRings.rimInnerCCW, b = floorCCW, n = a.length;
+      for (let i = 0; i < n; i++) {
+        const j = (i + 1) % n;
+        concreteMb.addQuadPts(
+          [a[i][0], a[i][1], zTop],
+          [a[j][0], a[j][1], zTop],
+          [b[j][0], b[j][1], zDeck],
+          [b[i][0], b[i][1], zDeck]
+        );
+      }
+    } else {
+      // Fallback vertical inner step when vertex counts differ
+      for (let i = 0; i < rimInCW.length; i++) {
+        concreteMb.addVerticalWall(rimInCW[i], rimInCW[(i + 1) % rimInCW.length], zDeck, zTop);
+      }
+    }
+    const deckOuter = curbRings.rimInnerCCW.length === floorCCW.length ? floorCCW : curbRings.rimInnerCCW;
+    concreteMb.addHorizontalCap(deckOuter, topHolesCW || [], zDeck, true);
   } else if (topHolesCW && topHolesCW.length > 0) {
     concreteMb.addLoft(rings, false, false);
     concreteMb.addHorizontalCap(topPts, topHolesCW, zTop, true);
@@ -465,34 +610,44 @@ export function addLoftedCapWithHoles(mb, rings, cutouts = [], holeSegs = 16, le
   const zBot = rings[0].z;
   const zTop = rings[rings.length - 1].z;
 
-  const accepted = [];
+  const acceptedPolysCCW = [];
+  const makeCircleCCW = (cx, cy, r) => {
+    const pts = [];
+    for (let k = 0; k < holeSegs; k++) {
+      const a = (2 * Math.PI * k) / holeSegs;
+      pts.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]);
+    }
+    return ensureCCW(pts);
+  };
   if (Array.isArray(cutouts)) {
     for (const c of cutouts) {
-      if (!c || !(c.r > 0.01)) continue;
-      // Hole must lie strictly inside the smallest (top) plateau ring with safe margin & not overlap prior holes
-      if (!pointInPoly2D(c.x, c.y, topRing)) continue;
-      if (minDistToPolyEdges(c.x, c.y, topRing) <= c.r + 0.025) continue;
-      if (accepted.some(o => Math.hypot(c.x - o.x, c.y - o.y) <= c.r + o.r + 0.025)) continue;
-      accepted.push(c);
+      if (!c) continue;
+      let candCCW = null;
+      if (Array.isArray(c.poly) && c.poly.length >= 3) {
+        const p = ensureCCW(c.poly);
+        if (polyInsidePoly2D(p, topRing, 0.025) && acceptedPolysCCW.every(o => polysDisjoint2D(p, o, 0.025))) {
+          candCCW = p;
+        }
+      }
+      if (!candCCW && c.r > 0.01) {
+        if (pointInPoly2D(c.x, c.y, topRing) && minDistToPolyEdges(c.x, c.y, topRing) > c.r + 0.025) {
+          const cp = makeCircleCCW(c.x, c.y, c.r);
+          if (acceptedPolysCCW.every(o => polysDisjoint2D(cp, o, 0.025))) candCCW = cp;
+        }
+      }
+      if (candCCW) acceptedPolysCCW.push(candCCW);
     }
   }
   const hasLego = Boolean(
     legoOpts && legoOpts.lego &&
     ((legoOpts.socketPts && legoOpts.socketPts.length > 0) || (legoOpts.studPts && legoOpts.studPts.length > 0))
   );
-  if (accepted.length === 0 && !hasLego) {
+  if (acceptedPolysCCW.length === 0 && !hasLego) {
     mb.addLoft(rings, true, true);
     return;
   }
 
-  const holeRingsCW = accepted.map(c => {
-    const pts = [];
-    for (let k = 0; k < holeSegs; k++) {
-      const a = (2 * Math.PI * k) / holeSegs;
-      pts.push([c.x + c.r * Math.cos(a), c.y + c.r * Math.sin(a)]);
-    }
-    return ensureCW(pts);
-  });
+  const holeRingsCW = acceptedPolysCCW.map(p => ensureCW(p));
 
   // Outer beveled side walls only (no solid bottom/top caps yet)
   mb.addLoft(rings, false, false);

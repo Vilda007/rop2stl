@@ -248,3 +248,19 @@ Source analysis: [docs/plany/t-s-28/STL-ANALYZA.md](../../../docs/plany/t-s-28/S
     planes (split exactly at polygon vertices of ear arcs, never mid-segment; diamond-ditch pits must close flush against
     the adjacent wall, otherwise the open wedge becomes an undercut). Concave recess corners at doors need a radius small
     enough that the straight segment stays wider than the door opening (else the door tunnel widens inward = undercut).
+11. **Universal TO Armored Bell & Roof Concrete Ramp Rules (10 cm STL slices of `T-S28-strecha.stl`, applies to ALL TO objects with bells)**:
+    - **Sleek cast-steel bell silhouette (`addArmoredBellOrCupola` in `to-srub.js`)**: subtle ~1.5 % cast-steel draft taper
+      on the cylindrical wall (~64 % of `hExposed`) smoothly joining an ellipsoidal dome (~36 % of `hExposed`) with **NO tall top peg**
+      and **NO oversized protruding rectangular eyebrow boxes**. Observation/firing slits (~15–17° wide, ~15 cm tall, centered at
+      `zRoof + 0.47 * hExposed`) are **recessed inward** (`~12 cm`) directly into the bell revolution mesh and auto-oriented on the
+      enemy-facing 240° arc opposite the rear concrete tail ramp.
+    - **Conical concrete glacis + tapered concrete tail ramp (`addBellConcreteTopology` + `computeBellRampParams`)**: every roof-mounted
+      TO bell sits on a gentle conical concrete glacis (`+18–20 cm` above roof rim / `+30 cm` above recessed roof deck, radius auto-clamped
+      inside the flat roof perimeter) with a smooth tapered **concrete tail ramp (`nálitek betonu`)** behind the bell's blind rear side
+      pointing inward-rearward toward the bunker roof deck (attaching at `zRoof + 0.76 * hExposed`, sloping linearly `~1 : 2.1` down to
+      the deck over `~1.8–2.0 m`, arched zero-overhang cross-section). Works identically in `removableArmor` mode (annular glacis + curved
+      ramp root stay strictly outside `socketHoleR`).
+    - **Recessed roof deck & earth-cover rim (`tryBuildRoofCurbRings` + `addRoundedRoofLoft`)**: TO roofs with `details.roofCurb`
+      (non-LEČO) recess the flat interior roof deck by `-0.12 m` below the `hTotal` perimeter rim (`obruba na zához`), matching T-S 28 STL
+      (`348 cm` deck vs `360 cm` rim). Grass/turf caps (`addRoofGrassCap` + `buildBellRoofCutouts`) punch matching convex teardrop cutouts
+      around both the glacis and tail ramp (`0.000 mm³` overlap in `qa-turf-collision.mjs`).

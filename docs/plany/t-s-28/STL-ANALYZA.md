@@ -35,7 +35,34 @@ generátor (`web/js/engines/to-konkretni.js`, větev `ts-28`) staví vlastní pa
 | Granátový skluz | týlová zeď levé S, x = 294 cm, z ≈ 1,10 (vně) → 1,30 m (uvnitř) |
 | Krakorce | obrys stropnice kryje oba výklenky M (levý okraj x ≈ −17…16, pravý x ≈ 1210 cm) |
 | Diamantové příkopy | obdélníkové jámy v soklu přímo před M: podél zdi ~2,0 m, do předpolí ~1,3 m |
-| Stropnice | zaoblené horní hrany R ≈ 0,5 m; obvodová obruba pro zához; výseče zorných polí kolem zvonů |
+| Stropnice | zaoblené horní hrany R ≈ 0,5 m; obvodová obruba pro zához (z = 360 cm, vana 348 cm, schod 12 cm); kuželový skluzový límec kolem zvonů (348 → 378 cm); plynulý ocasní nálitek betonu za každým zvonem |
 | Spojovací čepy | 9× Ø 47 cm na korunách zdí, objímky Ø 52 cm (vůle ≈ 0,2 mm v 1:100 = univerzální pravidlo projektu) |
 
-Regresi hlídá `node tools/qa-ts28-stl.mjs` (rozměry, výšky, střílny, zvony, krakorce, příkopy, osádka, vodotěsnost).
+## Topologie stropnice a proporce zvonů (vodorovné řezy po 10 cm, z = 300–468 cm)
+
+Podrobné řezy `T-S28-strecha.stl` po 10 cm a výšková mapa horního povrchu (2 cm rastr, osové a příčné profily)
+odhalily čtyři obecné konstrukční zásady platné **pro všechny objekty TO se zvony**:
+
+1. **Vana stropnice a obvodová obruba (`obruba na zához`)**:
+   - Vlastní plochá deska stropnice pro zemní zához leží v úrovni **z = 348 cm** (o **12 cm níže** než horní hrana obruby).
+   - Obvodová obruba (z = **360 cm**, horní šířka ~20–25 cm za zaoblením `R ≈ 0,5 m`) lemuje boky, týl a uši objektu.
+2. **Kuželový betonový skluz kolem zvonu (`skluzový límec`)**:
+   - Kolem paty každého zvonu se beton plynule zvedá z desky (`348 cm`) do mírného kužele (sklon ~1:8 až 1:10) až na
+     **z = 376–378 cm** (`+18 cm` nad obrubu / `+30 cm` nad vanu) na obvodu zvonu (poloměr ~2,0–2,4 m dle šířky ucha).
+3. **Plynulý ocasní nálitek betonu za zvonem (`nálitek betonu / ochranný hřeben`)**:
+   - Na kryté vnitřní/týlové straně každého zvonu (`Zp` vlevo směr **308°**, `Z LK` vpravo směr **224°** — šikmo dozadu do
+     těžiště stropnice, mimo palebný/pozorovací vějíř) navazuje na plášť zvonu plynulý klenutý betonový nálitek tvaru
+     nakloněného polokužele.
+   - U pláště zvonu (`r ≈ 80 cm`) dosahuje vrchol nálitku **z = 443 cm** (~76 % vyčnívající výšky zvonu — přesně v místě
+     přechodu válce zvonu do kopule) a odtud klesá **čistě lineárně ve sklonu ~1 : 2,1** (`−4,7 cm / 10 cm`) až do
+     úrovně desky `348 cm` ve vzdálenosti **r ≈ 280 cm** od středu zvonu (~2,0 m za plášť zvonu).
+   - Příčný řez nálitkem je hladký zaoblený oblouk (půlkruh/parabola tečně navazující na válec zvonu, bez jakýchkoli
+     převisů — 100 % vyformovatelný směrem `+Z`).
+4. **Tvar a proporce pancéřových zvonů (`Zp` Ø 162 cm, `Z LK` Ø 160 cm, vrchol 468–471 cm)**:
+   - **Válcový plášť** (`z = 378 → 430 cm`, ~64 % vyčnívající výšky) má jemný slévárenský úkos (~1,3° dovnitř: `r = 81,8 → 80,7 cm`),
+     na něj plynule navazuje **elipsoidní kopule** (`z = 430 → 468 cm`, výška ~36 % vyčnívající výšky) bez vyčnívajícího čepu na vrcholu.
+   - **Průzory a střílny jsou ZAPUŠTĚNÉ dovnitř stěny zvonu** (šířka ~16–17°, výška ~15–20 cm ve výšce `z ≈ 400–420 cm`,
+     hloubka zapuštění ~11–15 cm; na `Z LK` 4 střílny po 60° v azimutech `19°, 79°, 139°, 319°`, žádná nemíří do zadního nálitku).
+   - **Žádné velké ven vyčnívající hranaté „stříšky“** nad průzory — vnější obrys zvonu nad betonem nikde nepřesahuje `rOuter`.
+
+Regresi hlídá `node tools/qa-ts28-stl.mjs` (rozměry, výšky, střílny, zvony vč. zapuštěného profilu bez výstupků a betonových nálitků, krakorce, příkopy, osádka, vodotěsnost).

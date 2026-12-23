@@ -33,6 +33,52 @@ ok(s.cfg.twoStory && s.cfg.twoStory.kind === 'ladder', 'průlez Žv (žebřík) 
 ok(s.cfg.interiorWalls.some(w => w.doors.some(d => d.armored)), 'pancéřové dveře E → pravá S');
 ok(!!s.cfg.grenadeChute, 'granátový skluz v týlu levé S');
 
+// Topologie stropnice & proporce zvonů (10 cm řezy T-S28-strecha.stl):
+// - zvon bez velkých vnějších výstupků (všechny ocelové vrcholy u zvonů v r <= rOuter + 0,02 m)
+// - plynulý betonový nálitek za oběma zvony (betonové vrcholy v z > 3,90 m v ose nálitku 1,0–1,8 m za zvonem)
+// - snížená vana stropnice 3,48 m oproti obrubě 3,60 m
+{
+  const mRef = buildTOKonkretniModel(s);
+  const roofMesh = mRef.parts.strecha.mesh;
+  const subMetal = mRef.parts.strecha.submeshes.find(sm => sm.key === 'metal');
+  const subConc = mRef.parts.strecha.submeshes.find(sm => sm.key === 'concreteRoof');
+  ok(!!subMetal && !!subConc, 'stropnice má oddělené submeshe concreteRoof + metal');
+  // 1) Bell outer radius bound: no giant protruding slit boxes on steel bells (above z=3.85 m)
+  let maxBellExcess = 0;
+  for (let i = 0; i < subMetal.positionsMm.length; i += 3) {
+    const x = subMetal.positionsMm[i] / s.mmPerM;
+    const y = subMetal.positionsMm[i + 1] / s.mmPerM;
+    const z = subMetal.positionsMm[i + 2] / s.mmPerM;
+    if (z < 3.85) continue;
+    const d0 = Math.hypot(x - s.bells[0].x, y - s.bells[0].y) - s.bells[0].rOuter;
+    const d1 = Math.hypot(x - s.bells[1].x, y - s.bells[1].y) - s.bells[1].rOuter;
+    const dMin = Math.min(d0, d1);
+    if (dMin > maxBellExcess) maxBellExcess = dMin;
+  }
+  ok(maxBellExcess <= 0.02, `zvon má nepřípustný výstupek +${(maxBellExcess * 100).toFixed(1)} cm > 2 cm`);
+  // 2) Concrete tail ramps (`nálitek betonu`) behind both bells
+  for (const b of s.bells) {
+    const ang = b.rampAngleRad;
+    const ux = Math.cos(ang), uy = Math.sin(ang);
+    let maxRampZ = 0;
+    for (let i = 0; i < subConc.positionsMm.length; i += 3) {
+      const x = subConc.positionsMm[i] / s.mmPerM;
+      const y = subConc.positionsMm[i + 1] / s.mmPerM;
+      const z = subConc.positionsMm[i + 2] / s.mmPerM;
+      const proj = (x - b.x) * ux + (y - b.y) * uy;
+      const perp = Math.abs(-(x - b.x) * uy + (y - b.y) * ux);
+      if (proj >= 1.10 && proj <= 1.70 && perp <= 0.40 && z > maxRampZ) maxRampZ = z;
+    }
+    ok(maxRampZ >= 4.00 && maxRampZ <= 4.35, `${b.kind}: nálitek betonu 1,1–1,7 m za zvonem má výšku ${maxRampZ.toFixed(2)} m (oček. 4,00–4,35 m)`);
+  }
+  // 3) Recessed roof deck basin at 3.48 m (below 3.60 m perimeter rim)
+  let nDeck348 = 0;
+  for (const v of roofMesh.verts) {
+    if (near(v[2], 3.48, 0.015)) nDeck348++;
+  }
+  ok(nDeck348 >= 20, `stropnice má sníženou vanu pro zához v z = 3,48 m (vrcholů=${nDeck348})`);
+}
+
 let bad = 0;
 for (const [lbl, det, lego, sd] of [
   ['plain', {}, false, 100], ['pins', { roofPins: true }, false, 100],
