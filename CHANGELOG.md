@@ -4,6 +4,30 @@ Formát: každá tvarová i architektonická iterace modelu a generátoru = jede
 [docs/LECALIZUJ.md](docs/LECALIZUJ.md), [docs/PIPELINE-A-KVALITA.md](docs/PIPELINE-A-KVALITA.md),
 [docs/HISTORIE-MODELU-A-180.md](docs/HISTORIE-MODELU-A-180.md) a [specs/a-180-v16/spec.md](specs/a-180-v16/spec.md).
 
+## 23. 12. 2026 — v1.4.0 — Nedestruktivní sádrové formy, samostatné ocelové střílny, T-S 27 / T-S 28, kompletní typ B, vany stropnic B/D/E a sjednocené karty
+- **Vícedílné nedestruktivně rozebíratelné sádrové licí formy (`Forma`) pro všech 10 enginů (PR #50, #53, #54, #57):**
+  - Kompletní generátor licích forem (`web/js/mesh/mold.js`) se sekvenčním bezkolizním rozstřelem krok za krokem a přehráváním v UI, modulárními schodkovými čepy střílen s nastavitelnou vůlí, rybinovými zámky, odnímatelným stropním víkem (`4pc-d`, `3pc-e`) a volitelným 2dílným podzemním nástavcem pro TO.
+  - Plné kinematické a 3D CSG QA (`tools/qa-mold.mjs` — 3 418 testů napříč 51 variantami + 19 podzemními nástavci, `0,000 mm³` podřezání/kolizí).
+- **Samostatně tisknutelné ocelolitinové střílny (`separateEmbrasures`) & výchozí tmavá ocel u všech TO (PR #57):**
+  - Od měřítka `1:48` samostatná tisková podložka střílen (zasunutí zvenku, crush ribs, 45° západky, zadní doraz) vč. podpory v *Lečalizuj!* Režimu 2 (`STxx` dílky v ZIP/BOM) a 3D CSG auditu (`tools/qa-separate-embrasures.mjs` — 424/424, `0,0000 mm³`).
+  - Všechny střílny TO převedeny na výchozí tmavou litou ocel (`metal`) s exportem zvlášť; výchozí měřítko `1:48` sjednoceno i pro `T-S 27` a `T-S 28`.
+- **Nové konkrétní 3D modely TO a LO + autentická topologie zvonů a stropnic TO (PR #48, #49, #52, #55, #56, #57):**
+  - Přidány konkrétní 3D objekty **`T-S 27 Nad vesnicí`** (1:1 dle REV.3 CAD plánu), **`T-S 28 Nad pramenem`** (přestavěno dle 10cm řezů přesného STL modelu), **`K-S 15`**, **`T-S 70`**, **`T-S 71`** a atyp **`Brno/1/31 (Jemnice/30/E)`** (+ volitelné podzemní patro v režimu exteriér pro TO).
+  - Realistické zapuštěné pancéřové zvony bez nadměrných výstupků a plynulé betonové nálitky za zvony na stropnicích všech objektů TO se zvony (`to-srub.js`, `to-konkretni.js`, `to-tvrz.js`, ověřeno `tools/qa-ts28-stl.mjs`).
+  - Oprava prohozených voleb záhozu stropnice (`grassMound`) a samostatného čelního oblého náspu (`earthMound`) u TO (vč. doplnění čelního náspu pro všechny TO s hluchým čelem a věž `RO` + korekce hlavní houfnic RO uvnitř siluety válce).
+- **Jednotná nomenklatura karet (`jeden objekt = jedna karta`, PR #55):**
+  - Sloučení duplicitních karet, kanonická ID `to-<označení>` (`to-t-s-28`, `to-mj-s-13a`) a `lo-vz-37-<typ>` / `lo-<atyp>` s automatickým 301 přesměrováním starých ID (`web/data/id-aliases.json|.php`, ověřeno `tools/qa-card-ids.mjs`).
+- **Kompletní přepracování LO vz. 37 typ B, autentické stropní vany B/D/E a architektonické detaily LO (PR #20, #25, #28–#36, #39–#47, #57):**
+  - Autoritativní půdorys dle PO 11 pro všech 12 variant `B1/B2 × 80/90/100 × N/Z` (plynulý klín čelní stěny, kolmé křídlo, chodbička, výdechy dle roku výstavby `1937/1938`, S-kanál nasávání `R241A`, 4stupňová asymetrická vchodová střílna `R244`, ouško příčky, 45° zkosení pilíře, správné ukončení granátového skluzu).
+  - Autentické zapuštěné stropní vany (`-10 cm` vana na zához + `+10 cm` obruba nad exponovanými stěnami, plynulé otevření na zasypaných stranách) u typů **B, D a E** včetně 2D CAD řezů a bezkolizního trávníku (`addOpenSideCurbedRoofLoft`, `addBasinGrassCap`).
+  - Přesné mm kóty **`A-120`** z CAD výkresu (PR #36), zapínatelné chladicí drážky podlahy **`R 410`** (A, B, D, E), plná rohová výdřeva u A a B, zasunutá mříž `R238` (vůle `0,35 mm`) a sjednocené pravé panty dveří `R239` napříč LO, rovné podlahy u lomených variant.
+- **Tisknutelná knihovna osádky, parita posádek, antikolize & vybavení po dílech (PR #42, #51):**
+  - Sdílená 100 % vodotěsná knihovna detailních figurek vojáků bez mezer (`web/js/mesh/crew-library.js`); počet figurek odpovídá historické osádce na každém objektu, nulové kolize a autentické funkce/pozice včetně pozorovatelů u periskopů a odpočinku na palandách v TO (`tools/qa-crew-all.mjs`).
+  - Export **„Vybavení zvlášť STL“** po jednotlivých dílech v ZIP archivu (`web/js/mesh/equipment-export.js`).
+- **Synchronizace `leco-core` v1.0.0+12 (`8a9ad3e`), CI QA & vylepšení webu (PR #18, #19, #21, #23, #24, #32):**
+  - Řezy *Lečalizuj!* striktně na 8mm mřížce mezi study a přeplátování řezů záhozu mimo spoje stropnice; sjednocená CI baterie `tools/qa-all.sh` (4 paralelní GitHub Actions joby + noční full battery, 17 QA sad).
+  - Rozšířená hlášení chyb s Markdownem, až 3 přílohami screenshotů, předvyplněným měřítkem, skrytým polem buildu, náhledy 150 zn. v `chyby.php` a novou detailní stránkou `chyba.php` s listováním.
+
 ## 19. 12. 2026 — v1.3.0 — Sdílené LEČO jádro (`Vilda007/leco-core` v1.0.0), výchozí měřítko 1:48 a verze jádra v patičce
 - **Sdílené jádro `web/js/leco-core/` (`Vilda007/leco-core` v1.0.0 @ `590b0d5`, #17):** vyčleněno 8 generických modulů (`polygon-ops.js`, `font-arial-black.js`, `bottom-stamp.js`, `cone-logo.js`, `stl-exporter.js`, `csg-manifold.js`, `legalize-core.js`, `legalize-slice-core.js`) do samostatného repozitáře [`Vilda007/leco-core`](https://github.com/Vilda007/leco-core) (`CC BY-NC-SA 4.0`).
 - **Tenké ŘOP2STL adaptéry:** `web/js/mesh/legalize.js` a `legalize-slice.js` ztenčeny na opevňovací orchestraci (`korpus`/`horniPatro`/`strecha`/`záhóz`, periskopy `R246`, poklop `PK01`, měřítka `≤ 1:48`); původní cesty v `geometry/` a `mesh/` zachovávají re-exporty.
