@@ -11,8 +11,8 @@
 
 import { ENGINE_REGISTRY } from '../web/js/engines/registry.js';
 import {
-  isMoldScaleAllowed, generateCastingMold, verifyMoldDemoldability,
-  evaluateMoldExplodeAt, verifyMoldExplodeTimeline,
+  isMoldScaleAllowed, hasMoldSubterraneanLowerFloor, generateCastingMold, verifyMoldDemoldability,
+  evaluateMoldExplodeAt, verifyMoldExplodeTimeline, verifyMoldAssemblyConnectivity,
   exportMoldHalfSTL, exportMoldPartSTL, exportPinSTL, exportPinsPlateSTL, buildMoldZip,
 } from '../web/js/mesh/mold.js';
 import { loadManifold, mbToManifold } from '../web/js/mesh/csg-manifold.js';
@@ -213,11 +213,62 @@ for (const tc of matrix) {
       .join('; ')
   }`);
 
-  console.log(`  OK  ${tc.label.padEnd(24)} [${kit.strategyId.padEnd(16)}] pcs=${kit.parts.length} keys=${kit.keyCount} pins=${kit.pins.length} steps=${expectedSteps} vol=${kit.bunkerVolumeCm3}ml (${kit.buildMs} ms)`);
+  // Connected step-by-step assembly/disassembly (zero levitating pieces; 4pc-c-beton blind doorway plug is only exception)
+  const conn = verifyMoldAssemblyConnectivity(wasm, kit);
+  const allowedFloats = kit.strategyId === '4pc-c-beton' ? 1 : 0;
+  assert(conn.floats.length <= allowedFloats, `${tc.label}: disconnected levitating mold pieces during assembly — floats=[${conn.floats.join(',')}] asm=[${conn.assemblyOrder.join('->')}]`);
+  assert(kit.keyCount >= 2, `${tc.label}: mold must have >= 2 mechanical interlock keys/rails (got ${kit.keyCount})`);
+
+  const il = kit.interlockStats || { pegs: kit.keyCount, rails: 0 };
+  console.log(`  OK  ${tc.label.padEnd(24)} [${kit.strategyId.padEnd(16)}] pcs=${kit.parts.length} keys=${kit.keyCount}(${il.pegs}p+${il.rails}r) pins=${kit.pins.length} steps=${expectedSteps} vol=${kit.bunkerVolumeCm3}ml (${kit.buildMs} ms)`);
 }
 
-// 3. Feature toggles + STL & ZIP export integrity
-console.log('=== 3. Feature toggles, binary STL & multi-piece ZIP export ===');
+// 3. Subterranean lower-floor outer-shell toggle across ALL subterranean TO objects!
+console.log('=== 3. Subterranean lower-floor outer-shell toggle (all 19 TO variants) ===');
+for (const tc of matrix) {
+  const eng = ENGINE_REGISTRY[tc.id];
+  const spec0 = eng.computeSpec({ ...tc.extra, mode: 'exterior' });
+  const supportsSub = hasMoldSubterraneanLowerFloor(spec0);
+  if (tc.id === 'to-srub' || (tc.id === 'to-tvrz' && tc.extra.tvrzObject !== 'zvon') || tc.id === 'to-konkretni') {
+    assert(supportsSub, `${tc.label}: must report hasMoldSubterraneanLowerFloor=true`);
+  } else {
+    assert(!supportsSub, `${tc.label}: must report hasMoldSubterraneanLowerFloor=false`);
+    continue;
+  }
+  const kit = await generateCastingMold(eng, tc.extra, { includePins: true, includeLowerFloor: true });
+  assert(kit.bunkerBbox.minZ < -35.0, `${tc.label} (podzemní): minZ must extend to subterranean foundation (got ${kit.bunkerBbox.minZ.toFixed(1)} mm)`);
+  assert(kit.parts.every(p => isManifoldOk(p.qa)), `${tc.label} (podzemní): all parts must be watertight 2-manifold`);
+  const partMfs = kit.parts.map(p => mbToMf(wasm, p.mesh));
+  for (let i = 0; i < kit.parts.length; i++) {
+    const comps = partMfs[i].decompose();
+    const nC = comps.length;
+    comps.forEach(c => c.delete());
+    assert(nC === 1, `${tc.label} (podzemní) part ${kit.parts[i].id}: must be 1 component (got ${nC})`);
+    for (let j = i + 1; j < kit.parts.length; j++) {
+      const ov = partMfs[i].intersect(partMfs[j]);
+      const v = ov.volume();
+      ov.delete();
+      assert(v < 0.02, `${tc.label} (podzemní) ${kit.parts[i].id}<->${kit.parts[j].id}: overlap must be ~0 (got ${v.toFixed(3)} mm³)`);
+    }
+  }
+  for (const pmf of partMfs) pmf.delete();
+  const dem = verifyMoldDemoldability(wasm, kit);
+  assert(dem.ok, `${tc.label} (podzemní): kinematic demoldability failed — ${
+    dem.results.filter(r => r.castLockMm3 > 1.0 || r.moldLockMm3 > 1.0)
+      .map(r => `${r.id}(cast=${r.castLockMm3},mold=${r.moldLockMm3})`).join('; ')
+  }`);
+  const tl = verifyMoldExplodeTimeline(wasm, kit);
+  assert(tl.ok, `${tc.label} (podzemní): sequential explode timeline collision — ${
+    tl.results.filter(r => r.castLockMm3 > 1.0 || r.otherLockMm3 > 1.0)
+      .map(r => `step${r.step} ${r.key}(cast=${r.castLockMm3},other=${r.otherLockMm3})`).join('; ')
+  }`);
+  const conn = verifyMoldAssemblyConnectivity(wasm, kit);
+  assert(conn.ok, `${tc.label} (podzemní): disconnected assembly — floats=[${conn.floats.join(',')}]`);
+  console.log(`  OK  ${(tc.label + ' [podz.]').padEnd(32)} z=[${kit.bunkerBbox.minZ.toFixed(1)}..${kit.bunkerBbox.maxZ.toFixed(1)}]mm pcs=${kit.parts.length} vol=${kit.bunkerVolumeCm3}ml (${kit.buildMs} ms)`);
+}
+
+// 4. Feature toggles + STL & ZIP export integrity
+console.log('=== 4. Feature toggles, binary STL & multi-piece ZIP export ===');
 {
   const eng = ENGINE_REGISTRY['lo37-a'];
   const kitNoPins = await generateCastingMold(eng, { angleDeg: 180, scaleDenom: 48 }, { includePins: false, splitAxis: 'y', wallMm: 6.5 });
