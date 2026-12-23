@@ -143,7 +143,7 @@ const requiredControlIds = [
   'mold-wall-slider', 'mold-wall-val', 'mold-clear-slider', 'mold-clear-val',
   'mold-explode-slider', 'mold-step-prev', 'mold-step-next', 'mold-play-btn', 'mold-step-status',
   'mold-include-pins', 'mold-include-grass',
-  'mold-include-periscopes', 'mold-show-ghost', 'mold-flip-view',
+  'mold-include-periscopes', 'mold-include-lower-floor', 'mold-show-ghost', 'mold-flip-view',
   'roof-view-controls', 'upper-floor-controls', 'armor-view-controls', 'embrasure-view-controls',
   'det-cooling-grooves',
   'cam-dims', 'btn-wide-viewer',

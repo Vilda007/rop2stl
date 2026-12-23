@@ -23,7 +23,7 @@ import {
   buildSlicedLayerMesh, buildSlicedZip, buildSlicedPartsOnlyZip,
 } from './mesh/legalize-slice.js?v=LATEST';
 import {
-  isMoldScaleAllowed, MOLD_DEFAULTS, normalizeMoldOpts,
+  isMoldScaleAllowed, hasMoldSubterraneanLowerFloor, MOLD_DEFAULTS, normalizeMoldOpts,
   generateCastingMold, evaluateMoldExplodeAt, exportMoldHalfSTL, exportMoldPartSTL, exportPinSTL, exportPinsPlateSTL, buildMoldZip,
 } from './mesh/mold.js?v=LATEST';
 import {
@@ -710,6 +710,7 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
     includePins: qp.get('moldpins') !== '0',
     includeGrass: qp.get('moldgrass') === '1',
     includePeriscopes: qp.get('moldperi') === '1',
+    includeLowerFloor: qp.get('moldlow') === '1',
     splitAxis: qp.get('moldsplit') || 'auto',
   });
   const moldGroup = new THREE.Group();
@@ -1418,6 +1419,11 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
     if (gChk) gChk.checked = moldOpts.includeGrass;
     const peChk = document.getElementById('mold-include-periscopes');
     if (peChk) peChk.checked = moldOpts.includePeriscopes;
+    const lfWrap = document.getElementById('mold-lower-floor-wrap');
+    const lfChk = document.getElementById('mold-include-lower-floor');
+    const supportsLowerFloor = hasMoldSubterraneanLowerFloor(currentBuild && currentBuild.spec);
+    if (lfWrap) lfWrap.style.display = supportsLowerFloor ? 'inline-flex' : 'none';
+    if (lfChk) lfChk.checked = moldOpts.includeLowerFloor;
     const ghChk = document.getElementById('mold-show-ghost');
     if (ghChk) ghChk.checked = moldShowGhost;
     const flChk = document.getElementById('mold-flip-view');
@@ -1528,8 +1534,12 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
       const stratTxt = kit.strategyLabel || (kit.splitAxis === 'x' ? 'X (L/P)' : 'Y (Z/P)');
       if (statsEl) {
         const plaInfo = kit.moldPlaGrams ? ` · forma ~${kit.moldPlaGrams} g PLA` : '';
+        const il = kit.interlockStats;
+        const lockTxt = il && il.rails > 0
+          ? `${il.pegs}× kolík + ${il.rails}× rybina`
+          : `${kit.keyCount}× kolík`;
         statsEl.textContent =
-          `${kit.moldBbox.w} × ${kit.moldBbox.d} × ${kit.moldBbox.h} mm · ${stratTxt} (${kit.keyCount}× kolík) · ` +
+          `${kit.moldBbox.w} × ${kit.moldBbox.d} × ${kit.moldBbox.h} mm · ${stratTxt} (${lockTxt}) · ` +
           `dutina ~${kit.bunkerVolumeCm3} ml${plaInfo} · ${kit.pins.length}× čep střílen · ` +
           `${qaOk ? '100% vodotěsné ✓' : '⚠ chyba sítě'} (${kit.buildMs} ms)`;
       }
@@ -2727,6 +2737,13 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
   if (moldPeriChk) {
     moldPeriChk.addEventListener('change', () => {
       moldOpts.includePeriscopes = moldPeriChk.checked;
+      rebuildMoldSceneAndUI();
+    });
+  }
+  const moldLowerFloorChk = document.getElementById('mold-include-lower-floor');
+  if (moldLowerFloorChk) {
+    moldLowerFloorChk.addEventListener('change', () => {
+      moldOpts.includeLowerFloor = moldLowerFloorChk.checked;
       rebuildMoldSceneAndUI();
     });
   }
