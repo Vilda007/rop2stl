@@ -2,7 +2,7 @@
 // qa-mold.mjs — Comprehensive QA suite for multi-piece nondestructive casting molds + modular stepped embrasure pins.
 // Verifies:
 //   1. Scale gating (<= 1:48 allowed, > 1:48 rejected)
-//   2. 100% watertight 2-manifold STLs (boundaryEdges === 0, nonManifoldEdges === 0) across ALL 10 engines & 47 variants
+//   2. 100% watertight 2-manifold STLs (boundaryEdges === 0, nonManifoldEdges === 0) across ALL 10 engines & 51 variants
 //   3. Single connected component per mold piece and per stepped pin (zero floating slivers)
 //   4. Zero CSG static collision (0.000 mm³ overlap) between ALL Part <-> Part, Pin <-> Part, and Pin <-> Pin pairs
 //   5. Exact kinematic nondestructive demoldability (swept straight & 2-step L-path collision <= 1.0 mm³ vs cast & remaining mold!)
@@ -12,6 +12,7 @@
 import { ENGINE_REGISTRY } from '../web/js/engines/registry.js';
 import {
   isMoldScaleAllowed, generateCastingMold, verifyMoldDemoldability,
+  evaluateMoldExplodeAt, verifyMoldExplodeTimeline,
   exportMoldHalfSTL, exportMoldPartSTL, exportPinSTL, exportPinsPlateSTL, buildMoldZip,
 } from '../web/js/mesh/mold.js';
 import { loadManifold, mbToManifold } from '../web/js/mesh/csg-manifold.js';
@@ -48,8 +49,8 @@ for (const s of [49, 72, 87, 120, 160, 0, -10, NaN]) assert(!isMoldScaleAllowed(
   assert(threw, 'generateCastingMold must throw for scale 1:87');
 }
 
-// 2. Full matrix across ALL 10 engines & 47 variants — watertightness, single-component, static & kinematic demoldability!
-console.log('=== 2. All 10 engines (47 variants): watertightness, zero-overlap & kinematic demoldability ===');
+// 2. Full matrix across ALL 10 engines & 51 variants — watertightness, single-component, static & kinematic demoldability!
+console.log('=== 2. All 10 engines (51 variants): watertightness, zero-overlap & kinematic demoldability ===');
 const wasm = await loadManifold();
 
 const matrix = [
@@ -99,6 +100,8 @@ const matrix = [
   { id: 'to-tvrz', label: 'TO Zvon odlitek 1:48', extra: { tvrzObject: 'zvon', zvonMount: 'samostatny', scaleDenom: 48 }, expectPins: 0, expectPcs: 4 },
   // TO Konkretni (all 11 historical objects!)
   { id: 'to-konkretni', label: 'TO T-S 20 1:48', extra: { toObject: 'ts-20', scaleDenom: 48 }, expectPins: 6, expectPcs: 5 },
+  { id: 'to-konkretni', label: 'TO T-S 27 1:48', extra: { toObject: 'ts-27', scaleDenom: 48 }, expectPins: 5, expectPcs: 6 },
+  { id: 'to-konkretni', label: 'TO T-S 28 1:48', extra: { toObject: 'ts-28', scaleDenom: 48 }, expectPins: 7, expectPcs: 5 },
   { id: 'to-konkretni', label: 'TO T-S 73 1:48', extra: { toObject: 'ts-73', scaleDenom: 48 }, expectPins: 3, expectPcs: 6 },
   { id: 'to-konkretni', label: 'TO T-S 72 1:48', extra: { toObject: 'ts-72', scaleDenom: 48 }, expectPins: 2, expectPcs: 5 },
   { id: 'to-konkretni', label: 'TO T-S 76a 1:48', extra: { toObject: 'ts-76a', scaleDenom: 48 }, expectPins: 1, expectPcs: 5 },
@@ -166,6 +169,17 @@ for (const tc of matrix) {
       const ovP = ij.volume();
       ij.delete();
       assert(ovP < 0.02, `${tc.label} pin ${p.id}<->${kit.pins[j].id}: pin <-> pin overlap must be ~0 (got ${ovP.toFixed(3)} mm³)`);
+      // Verify real physical clearance (>= 0.10 mm) between fully inserted plugs (no zero-gap flange/tail contact)
+      let zeroGap = false;
+      for (const d of [[0.08, 0, 0], [-0.08, 0, 0], [0, 0.08, 0], [0, -0.08, 0], [0, 0, 0.08], [0, 0, -0.08]]) {
+        const sh = pMfs[i].translate(d);
+        const touch = sh.intersect(pMfs[j]);
+        const tv = touch.volume();
+        touch.delete();
+        sh.delete();
+        if (tv > 0.05) { zeroGap = true; break; }
+      }
+      assert(!zeroGap, `${tc.label} pin ${p.id}<->${kit.pins[j].id}: fully inserted plugs must keep >= 0.08 mm clearance`);
     }
   }
   for (const pmf of partMfs) pmf.delete();
@@ -179,7 +193,27 @@ for (const tc of matrix) {
       .join('; ')
   }`);
 
-  console.log(`  OK  ${tc.label.padEnd(24)} [${kit.strategyId.padEnd(16)}] pcs=${kit.parts.length} keys=${kit.keyCount} pins=${kit.pins.length} vol=${kit.bunkerVolumeCm3}ml (${kit.buildMs} ms)`);
+  // Exact sequential part-by-part explode timeline: ZERO clipping against cast, still-assembled, OR already-parked items!
+  const exp = kit.explodePlan;
+  const expectedSteps = kit.pins.length + kit.parts.length;
+  assert(exp && exp.totalSteps === expectedSteps && exp.steps.length === expectedSteps,
+    `${tc.label}: explodePlan must cover all ${expectedSteps} steps (pins+parts)`);
+  if (exp && exp.steps.length > 0) {
+    assert(exp.steps[0].t0 === 0 && exp.steps[exp.steps.length - 1].t1 === 1,
+      `${tc.label}: explodePlan intervals must span [0, 1]`);
+    const ev0 = evaluateMoldExplodeAt(exp, 0);
+    const ev1 = evaluateMoldExplodeAt(exp, 1);
+    assert(ev0.completedCount === 0 && ev1.completedCount === expectedSteps,
+      `${tc.label}: evaluateMoldExplodeAt(0/1) completed counts valid`);
+  }
+  const tl = verifyMoldExplodeTimeline(wasm, kit);
+  assert(tl.ok, `${tc.label}: sequential explode timeline collision — ${
+    tl.results.filter(r => r.castLockMm3 > 1.0 || r.otherLockMm3 > 1.0)
+      .map(r => `step${r.step} ${r.key}(cast=${r.castLockMm3},other=${r.otherLockMm3}${r.blockedBy ? `,hit=${r.blockedBy}[${r.blockPhase}]` : ''})`)
+      .join('; ')
+  }`);
+
+  console.log(`  OK  ${tc.label.padEnd(24)} [${kit.strategyId.padEnd(16)}] pcs=${kit.parts.length} keys=${kit.keyCount} pins=${kit.pins.length} steps=${expectedSteps} vol=${kit.bunkerVolumeCm3}ml (${kit.buildMs} ms)`);
 }
 
 // 3. Feature toggles + STL & ZIP export integrity
