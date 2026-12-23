@@ -636,11 +636,11 @@ export function computeA180Spec(userOpts = {}) {
     positions: [
       { x: -1.32, y: yEmbrAxis,        facing: Math.PI,             pose: 'gunner',     role: 'střelec levé střílny R245' },
       { x: +1.32, y: yEmbrAxis,        facing: 0,                   pose: 'gunner',     role: 'střelec pravé střílny R245' },
-      { x: -1.28, y: yFrontIn - 0.36,  facing: Math.PI / 2,         pose: 'commander',  role: 'velitel — periskop vlevo' },
+      { x: -1.28, y: yFrontIn - 0.36,  facing: Math.PI / 2,         pose: 'periscope',  role: 'velitel — periskop vlevo' },
       { x: +0.16, y: yFrontIn - 0.30,  facing: -Math.PI / 2 - 0.42, pose: 'ventilator', role: 'sluha ventilátoru R244' },
       { x: -1.55, y: yEmbrAxis - 0.44, facing: Math.PI,             pose: 'loader',     role: 'nabíječ levé střílny' },
       { x: +1.35, y: yEmbrAxis - 0.61, facing: 0,                   pose: 'loader',     role: 'nabíječ pravé střílny' },
-      { x: +0.74, y: yFrontIn - 0.34,  facing: Math.PI / 2,         pose: 'commander',  role: 'svědek pravého periskopu R246' },
+      { x: +0.74, y: yFrontIn - 0.34,  facing: Math.PI / 2,         pose: 'periscope',  role: 'pozorovatel pravého periskopu R246' },
     ],
   };
 

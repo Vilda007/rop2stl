@@ -241,9 +241,9 @@ export function computeLO37DSpec(userOpts = {}) {
     count: 4,
     positions: [
       { role: 'střelec R245', pose: 'gunner', x: sx(xIntR - 0.78), y: yEmbr, facing: 0 },
-      { role: 'velitel / pozorovatel R246', pose: 'commander', x: sx(xIntL + 1.65), y: yFrontIn - 0.78, facing: Math.PI / 2 },
+      { role: 'velitel / pozorovatel R246', pose: 'periscope', x: sx(xIntL + 1.65), y: yFrontIn - 0.50, facing: Math.PI / 2 },
       { role: 'nabíječ', pose: 'loader', x: sx(xIntR - 1.15), y: yEmbr - 0.45, facing: 0.25 },
-      { role: 'obsluha ventilátoru R244', pose: 'loader', x: sx(xIntL + 0.65), y: yBaffleFront + 0.45, facing: Math.PI },
+      { role: 'obsluha ventilátoru R244', pose: 'ventilator', x: sx(xIntL + 0.65), y: yBaffleFront + 0.45, facing: Math.PI },
     ],
   };
 

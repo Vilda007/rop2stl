@@ -15,6 +15,7 @@ case "$GROUP" in
     run qa-a180.mjs
     run qa-h40.mjs
     run qa-bell-reachability.mjs
+    run qa-crew-all.mjs
     run qa-controls.mjs
     run qa-separate-embrasures.mjs
     node --check web/js/app-object.js
@@ -42,6 +43,7 @@ case "$GROUP" in
     run qa-a140.mjs
     run qa-h40.mjs
     run qa-bell-reachability.mjs
+    run qa-crew-all.mjs
     run qa-controls.mjs
     run qa-separate-embrasures.mjs
     run qa-lo-all.mjs

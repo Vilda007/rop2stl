@@ -423,12 +423,12 @@ export function computeLO37BSpec(userOpts = {}) {
   const crew = {
     count: 7,
     positions: [
-      { role: 'střelec boční R245',            pose: 'gunner',     x: flankInMid[0] - fNx * 0.72,                y: flankInMid[1] - fNy * 0.72,                facing: Math.atan2(fNy, fNx) },
-      { role: 'nabíječ boční R245',            pose: 'loader',     x: flankInMid[0] - fNx * 0.80 - fTx * 0.42 * dirSignF, y: flankInMid[1] - fNy * 0.80 - fTy * 0.42 * dirSignF, facing: Math.atan2(fNy, fNx) },
+      { role: 'střelec boční R245',            pose: 'gunner',     x: flankInMid[0] - fNx * 0.62 - fTx * 0.14 * dirSignF, y: flankInMid[1] - fNy * 0.62 - fTy * 0.14 * dirSignF, facing: Math.atan2(fNy, fNx) },
+      { role: 'nabíječ boční R245',            pose: 'loader',     x: flankInMid[0] - fNx * 0.84 - fTx * 0.52 * dirSignF, y: flankInMid[1] - fNy * 0.84 - fTy * 0.52 * dirSignF, facing: Math.atan2(fNy, fNx) },
       { role: 'střelec čelní R245',            pose: 'gunner',     x: xDirectEmbr,                               y: yFrontIn - 0.88,                            facing: Math.PI / 2 },
-      { role: 'nabíječ čelní R245',            pose: 'loader',     x: xDirectEmbr + dirSignF * 0.56,             y: yFrontIn - 0.96,                            facing: Math.PI / 2 + dirSignF * 0.35 },
-      { role: 'velitel objektu — periskop',    pose: 'commander',  x: periscopes[1].x,                           y: periscopes[1].y - 0.12,                     facing: Math.PI / 2 },
-      { role: 'pozorovatel — boční periskop',  pose: 'commander',  x: periscopes[0].x - fNx * 0.16,              y: periscopes[0].y - 0.14,                     facing: Math.atan2(fNy, fNx) },
+      { role: 'nabíječ čelní R245',            pose: 'loader',     x: xDirectEmbr + dirSignF * 0.56,             y: yFrontIn - 1.08,                            facing: Math.PI / 2 + dirSignF * 0.35 },
+      { role: 'velitel objektu — periskop',    pose: 'periscope',  x: periscopes[1].x,                           y: periscopes[1].y - 0.14,                     facing: Math.PI / 2 },
+      { role: 'pozorovatel — boční periskop',  pose: 'periscope',  x: periscopes[0].x - fNx * 0.22 + fTx * 0.08 * dirSignF, y: periscopes[0].y - fNy * 0.22 + fTy * 0.08 * dirSignF, facing: Math.atan2(fNy, fNx) },
       { role: 'obsluha ventilátoru R244',      pose: 'ventilator', x: ventIntake.x,                              y: yBaffleFront + 0.58,                        facing: -Math.PI / 2 },
     ],
   };
