@@ -781,7 +781,7 @@ export function computeA180Spec(userOpts = {}) {
 // and Denkschrift OKH 1941 (data/denkschrift-lo37-typ-a.jpg).
 // ============================================================================
 const ANGLED_PRESETS = {
-  120: { frontMode: 'ears_forward', wFrontIn: 4.03, sEmbr: 0.68, sSideLen: 1.16, xRearFlatIn: 1.55, wTotalN: 6.40, wTotalZ: 7.12 },
+  120: { frontMode: 'ears_forward', wFrontIn: 4.038, sEmbr: 0.68, sSideLen: 1.215, xRearFlatIn: 1.55, wTotalN: 6.40, wTotalZ: 7.12 },
   140: { frontMode: 'ears_forward', wFrontIn: 4.18, sEmbr: 0.80, sSideLen: 1.36, xRearFlatIn: 1.42, wTotalN: 6.95, wTotalZ: 7.75 },
   160: { frontMode: 'straight',     wFrontIn: 4.32, sEmbr: 0.92, sSideLen: 1.50, xRearFlatIn: 1.32, wTotalN: 7.40, wTotalZ: 7.93 },
   200: { frontMode: 'wings_back',   wCenterIn: 2.30, wingLenIn: 1.18, sEmbr: 0.88, sSideLen: 1.50, xRearFlatIn: 1.25, wTotalN: 8.40, wTotalZ: 9.20 },
@@ -1227,11 +1227,12 @@ function buildAngledLO37ASpec({
           [+r239RoomX, yVestFront + 0.02],
           [+r239RoomX, yRearIn],
         ]);
-  // KST A120N: krátká betonová zarážka (20 × 40 cm) vystupující z čelní vnitřní stěny dozadu do chodbičky
+  // KST A120N / autoritativní výkres A-120: krátká betonová zarážka (200 × 400 mm) ve vzdálenosti 1200 mm od pravého (resp. levého u lp) čelního rohu
+  const stubOff = 1.20;
   const frontStubA120 = isA120Baffle
     ? (isLP
-      ? [[-0.40, yFrontIn], [-0.40, yFrontIn - 0.40], [-0.60, yFrontIn - 0.40], [-0.60, yFrontIn]]
-      : [[+0.60, yFrontIn], [+0.60, yFrontIn - 0.40], [+0.40, yFrontIn - 0.40], [+0.40, yFrontIn]])
+      ? [[pFrontInL[0] + stubOff + 0.20, yFrontIn], [pFrontInL[0] + stubOff + 0.20, yFrontIn - 0.40], [pFrontInL[0] + stubOff, yFrontIn - 0.40], [pFrontInL[0] + stubOff, yFrontIn]]
+      : [[pFrontInR[0] - stubOff, yFrontIn], [pFrontInR[0] - stubOff, yFrontIn - 0.40], [pFrontInR[0] - stubOff - 0.20, yFrontIn - 0.40], [pFrontInR[0] - stubOff - 0.20, yFrontIn]])
     : [];
   const roomPolyCCW = frontMode === 'wings_back'
     ? [
