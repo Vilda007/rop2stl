@@ -19,13 +19,15 @@ import {
 import {
   MATERIAL_COLORS, mergeAll, findSegmentContaining, openingRingOnSegment, centeredRectRing,
   roundPolygonCorners, addSteppedEmbrasureInsert, addRoundedRoofLoft,
+  tryBuildRoofCurbRings,
   addRoofGrassCap, computeRoofLegoStuds, addKorpusTopRimWithJoints, addRoofBottomWithJoints,
   buildRoofBellShafts,
   addSoldier1938, addGenericBottomStamp,
   fmtM, fmtDual, ptsToPath, svgDefs, dimLineH, dimLineV,
 } from '../mesh/lo-shared.js?v=LATEST';
 import {
-  addArmoredBellOrCupola, addWallWithMultiOpenings, addCannonL1, addTwinMG,
+  addArmoredBellOrCupola, addBellConcreteTopology, computeBellRampParams, buildBellRoofCutouts,
+  addWallWithMultiOpenings, addCannonL1, addTwinMG,
   addKrakorecOverhang, addDiamondDitch,
   addInteriorWallWithDoors, addTwoFlightStaircase, addFortressShaftVy, renderInteriorWallsSVG,
 } from './to-srub.js?v=LATEST';
@@ -1763,8 +1765,16 @@ export function computeTOKonkretniSpec(rawOpts = {}) {
       // Granátový skluz v týlové stěně levé S (STL řez z = 125 cm, x = 294 cm)
       grenadeChute: { outXY: [-3.46, -11.007], inXY: [-3.46, -10.117], zOut: hFloor + 1.10, zIn: hFloor + 1.30, r: 0.08 },
       bells: [
-        { kind: 'Zp (pozorovací)', isCupola: false, x: bellL[0], y: bellL[1], rOuter: 0.81, rInner: 0.70, hExposed: 1.08 },
-        { kind: 'Z LK (4 střílny)', isCupola: false, x: bellR[0], y: bellR[1], rOuter: 0.80, rInner: 0.70, hExposed: 1.08 },
+        {
+          kind: 'Zp (pozorovací)', isCupola: false, x: bellL[0], y: bellL[1], rOuter: 0.81, rInner: 0.70, hExposed: 1.08,
+          rampAngleRad: (308 * Math.PI) / 180, rampLength: 1.98,
+          slitAngles: [96, 156, 216].map(d => (d * Math.PI) / 180),
+        },
+        {
+          kind: 'Z LK (4 střílny)', isCupola: false, x: bellR[0], y: bellR[1], rOuter: 0.80, rInner: 0.70, hExposed: 1.08,
+          rampAngleRad: (224 * Math.PI) / 180, rampLength: 1.98,
+          slitAngles: [19, 79, 139, 319].map(d => (d * Math.PI) / 180),
+        },
       ],
       vents: [],
       overhangsX: [],
@@ -1907,22 +1917,26 @@ export function buildTOKonkretniModel(spec, csg = null) {
   const outer = ensureCCW(spec.outerRing);
   const parts = {};
 
+  const roofPolyBase = cfg.roofRawOuter || spec.rawOuter;
+  const bellObstacles = [
+    ...(cfg.turretOR ? [{ x: cfg.turretOR.x, y: cfg.turretOR.y, r: 2.55 }] : []),
+    ...(cfg.mortarGJA ? [{ x: cfg.mortarGJA.x, y: cfg.mortarGJA.y, r: 3.40 }] : []),
+    ...bells.filter(b => !b.zOffset).map(b => ({ x: b.x, y: b.y, r: (b.rOuter || 1.03) + 0.35 })),
+  ];
   const roofGrassCutouts = () => {
     const clearM = 0.25 / Math.max(1, mmPerM);
-    const cuts = [];
-    for (const b of bells) {
-      if (!b.zOffset) cuts.push({ x: b.x, y: b.y, r: b.rOuter + 0.44 + clearM });
-    }
-    if (cfg.turretOR) cuts.push({ x: cfg.turretOR.x, y: cfg.turretOR.y, r: 2.58 + clearM });
-    if (cfg.mortarGJA) cuts.push({ x: cfg.mortarGJA.x, y: cfg.mortarGJA.y, r: 3.48 + clearM });
+    const { grassCuts, csgCuts } = buildBellRoofCutouts(bells, roofPolyBase, rRoof, mmPerM, bellObstacles);
+    const pushBoth = (c) => { grassCuts.push(c); csgCuts.push(c); };
+    if (cfg.turretOR) pushBoth({ x: cfg.turretOR.x, y: cfg.turretOR.y, r: 2.58 + clearM });
+    if (cfg.mortarGJA) pushBoth({ x: cfg.mortarGJA.x, y: cfg.mortarGJA.y, r: 3.48 + clearM });
     if (cfg.steppedUpperTier) {
       const t = cfg.steppedUpperTier;
-      cuts.push({ x: (t.x0 + t.x1) / 2, y: (t.y0 + t.y1) / 2, r: Math.hypot(t.x1 - t.x0, t.y1 - t.y0) * 0.52 });
+      pushBoth({ x: (t.x0 + t.x1) / 2, y: (t.y0 + t.y1) / 2, r: Math.hypot(t.x1 - t.x0, t.y1 - t.y0) * 0.52 });
     }
     if (details.periscopes && cfg.vents) {
-      for (const v of cfg.vents) cuts.push({ x: v.x, y: v.y, r: 0.34 + clearM });
+      for (const v of cfg.vents) pushBoth({ x: v.x, y: v.y, r: 0.34 + clearM });
     }
-    return cuts;
+    return { grassCuts, csgCuts };
   };
 
   const removableArmor = Boolean(details.removableArmor);
@@ -1947,7 +1961,7 @@ export function buildTOKonkretniModel(spec, csg = null) {
   };
   const twoS = cfg.twoStory || null;
 
-  const addRoofSpecialFeatures = (concreteMb, metalMb, pancirMb = null, zLedge = null) => {
+  const addRoofSpecialFeatures = (concreteMb, metalMb, pancirMb = null, zLedge = null, zDeck = hTotal) => {
     if (cfg.steppedUpperTier) {
       const t = cfg.steppedUpperTier;
       const tierPoly = ensureCCW([[t.x0, t.y1], [t.x0, t.y0], [t.x1, t.y0], [t.x1, t.y1]]);
@@ -1986,17 +2000,25 @@ export function buildTOKonkretniModel(spec, csg = null) {
       const fo = cfg.frontOverhangY;
       addFrontKrakorecY(concreteMb, fo.x1, fo.x2, fo.yWall, fo.sideY, hKorpus, hTotal, fo.proj);
     }
+    const clearM = 0.28 / Math.max(1, mmPerM);
     for (const b of bells) {
+      const bPoly = (b.zOffset && cfg.steppedUpperTier)
+        ? ensureCCW([[cfg.steppedUpperTier.x0, cfg.steppedUpperTier.y1], [cfg.steppedUpperTier.x0, cfg.steppedUpperTier.y0], [cfg.steppedUpperTier.x1, cfg.steppedUpperTier.y0], [cfg.steppedUpperTier.x1, cfg.steppedUpperTier.y1]])
+        : roofPolyBase;
+      const bRRoof = b.zOffset ? 0.32 : rRoof;
+      const rp = computeBellRampParams(b, bPoly, bRRoof, { obstacles: b.zOffset ? [] : bellObstacles });
       if (pancirMb && zLedge != null && !b.zOffset) {
+        addBellConcreteTopology(concreteMb, b.x, b.y, hTotal, {
+          ...rp, zDeck, socketHoleR: (b.rOuter || 1.03) + clearM,
+        });
         addArmoredBellOrCupola(pancirMb, null, b.x, b.y, hTotal, {
-          isCupola: b.isCupola, rOuter: b.rOuter, rInner: b.rInner,
-          hExposed: b.hExposed, fireAngleRad: b.fireAngleRad,
+          ...rp, fireAngleRad: b.fireAngleRad, slitAngles: b.slitAngles,
           buriedSkirtZ: zLedge + 0.015,
         });
       } else {
-        addArmoredBellOrCupola(metalMb, concreteMb, b.x, b.y, hTotal + (b.zOffset || 0), {
-          isCupola: b.isCupola, rOuter: b.rOuter, rInner: b.rInner,
-          hExposed: b.hExposed, fireAngleRad: b.fireAngleRad,
+        const zB = hTotal + (b.zOffset || 0);
+        addArmoredBellOrCupola(metalMb, concreteMb, b.x, b.y, zB, {
+          ...rp, zDeck: b.zOffset ? zB : zDeck, fireAngleRad: b.fireAngleRad, slitAngles: b.slitAngles,
         });
       }
     }
@@ -2005,7 +2027,7 @@ export function buildTOKonkretniModel(spec, csg = null) {
     if (details.periscopes && cfg.vents) {
       const vh = (spec.opts.lego && details.earthMound) ? Math.max(0.38, (LEGO_PLATE_MIN_H + 1.0) / mmPerM) : 0.38;
       for (const v of cfg.vents) {
-        metalMb.addCylinder(v.x, v.y, 0.18, hTotal - 0.08, hTotal + vh, 12);
+        metalMb.addCylinder(v.x, v.y, 0.18, hTotal - 0.24, hTotal + vh, 12);
         metalMb.addFrustum(v.x, v.y, 0.32, 0.11, hTotal + vh - 0.04, hTotal + vh + 0.14, 12);
       }
     }
@@ -2223,12 +2245,12 @@ export function buildTOKonkretniModel(spec, csg = null) {
       }
     }
 
-    const cuts = roofGrassCutouts();
+    const { grassCuts, csgCuts } = roofGrassCutouts();
     const roofRawOuter = cfg.roofRawOuter || spec.rawOuter;
     const roofCornerRadii = cfg.roofCornerRadii || spec.cornerRadii;
     const roofOuter = cfg.roofRawOuter ? roundPolygonCorners(roofRawOuter, roofCornerRadii, 2) : outer;
     const roofLegoOpts = spec.opts.lego
-      ? { lego: true, mmPerM, studPts: computeRoofLegoStuds(roofRawOuter, roofCornerRadii, rRoof, 0.14, 2, mmPerM, cuts) }
+      ? { lego: true, mmPerM, studPts: computeRoofLegoStuds(roofRawOuter, roofCornerRadii, rRoof, 0.14, 2, mmPerM, csgCuts) }
       : null;
 
     addGenericBottomStamp(concrete, outer, cfg.shortStamp, mmPerM, {
@@ -2267,25 +2289,32 @@ export function buildTOKonkretniModel(spec, csg = null) {
         addWallWithMultiOpenings(concrete, outer[i], outer[(i + 1) % outer.length], zExtBot, zWallTop, ops.get(i));
       }
     }
+    const clearMExt = 0.28 / Math.max(1, mmPerM);
+    const extHoleCircles = removableArmor
+      ? bells.filter(b => !b.zOffset).map(b => ({ x: b.x, y: b.y, r: (b.rOuter || 1.03) + clearMExt }))
+      : [];
+    const extCurbRings = (details.roofCurb && !spec.opts.lego && !cfg.steppedUpperTier)
+      ? tryBuildRoofCurbRings(roofRawOuter, roofCornerRadii, rRoof, 2, { drop: 0.12, rimW: 0.22, chamferW: 0.06 }, extHoleCircles)
+      : null;
+    const zExtDeck = extCurbRings ? (hTotal - extCurbRings.drop) : hTotal;
     let extTopHolesCW = [], extZLedge = null;
     if (removableArmor) {
-      const clearM = 0.28 / Math.max(1, mmPerM);
-      extZLedge = Math.min(hTotal - 0.35, hKorpus + Math.max(0.32, (hTotal - hKorpus) * 0.24));
+      extZLedge = Math.min(zExtDeck - 0.35, hKorpus + Math.max(0.32, (zExtDeck - hKorpus) * 0.24));
       for (const b of bells) {
         if (b.zOffset) continue;
-        const rSock = (b.rOuter || 1.03) + clearM;
+        const rSock = (b.rOuter || 1.03) + clearMExt;
         const pts = [];
         for (let k = 0; k < 24; k++) { const a = (2 * Math.PI * k) / 24; pts.push([b.x + rSock * Math.cos(a), b.y + rSock * Math.sin(a)]); }
         const rcw = ensureCW(pts);
         extTopHolesCW.push(rcw);
-        for (let k = 0; k < 24; k++) concrete.addVerticalWall(rcw[k], rcw[(k + 1) % 24], extZLedge, hTotal);
+        for (let k = 0; k < 24; k++) concrete.addVerticalWall(rcw[k], rcw[(k + 1) % 24], extZLedge, zExtDeck);
         concrete.addHorizontalCap(ensureCCW(pts), [], extZLedge, true);
       }
     }
-    addRoundedRoofLoft(concrete, roofRawOuter, roofCornerRadii, zWallTop, hTotal, rRoof, 6, 2, roofLegoOpts, extTopHolesCW);
+    addRoundedRoofLoft(concrete, roofRawOuter, roofCornerRadii, zWallTop, hTotal, rRoof, 6, 2, roofLegoOpts, extTopHolesCW, extCurbRings);
     addDitches(concrete, zExtBot);
     addApron(concrete, zExtBot);
-    addRoofSpecialFeatures(concrete, metal, pancirM, extZLedge);
+    addRoofSpecialFeatures(concrete, metal, pancirM, extZLedge, zExtDeck);
 
     const printable = mergeAll([concrete, metal]);
     parts.exterior = {
@@ -2306,7 +2335,10 @@ export function buildTOKonkretniModel(spec, csg = null) {
 
     if (details.earthMound && !cfg.steppedUpperTier) {
       const grass = new MeshBuilder(1e-5);
-      addRoofGrassCap(grass, roofRawOuter, roofCornerRadii, hTotal, rRoof, 0.14, 0.24, 2, cuts, roofLegoOpts);
+      addRoofGrassCap(grass, roofRawOuter, roofCornerRadii, hTotal, rRoof, 0.14, 0.24, 2, grassCuts, roofLegoOpts);
+      if (csg && csgCuts.length && !spec.opts.lego) {
+        carveVerticalCutoutsCsg(csg, grass, csgCuts, mmPerM, 24);
+      }
       parts.grass = {
         label: 'Terénní zához na stropnici (tráva)',
         mesh: grass, qa: grass.verifyManifold(),
@@ -2629,29 +2661,37 @@ export function buildTOKonkretniModel(spec, csg = null) {
     }
 
     // --- STROPNICE (3. díl u dvoupatrových / 2. díl u jednopatrových) + válcové šachty zvonů + volitelné vytahovací pancíře ---
-    const cuts = roofGrassCutouts();
+    const { grassCuts, csgCuts } = roofGrassCutouts();
     const roofRawOuter = cfg.roofRawOuter || spec.rawOuter;
     const roofCornerRadii = cfg.roofCornerRadii || spec.cornerRadii;
     const roofOuter = cfg.roofRawOuter ? roundPolygonCorners(roofRawOuter, roofCornerRadii, 2) : outer;
     const roofLegoOpts = spec.opts.lego
-      ? { lego: true, mmPerM, studPts: computeRoofLegoStuds(roofRawOuter, roofCornerRadii, rRoof, 0.14, 2, mmPerM, cuts) }
+      ? { lego: true, mmPerM, studPts: computeRoofLegoStuds(roofRawOuter, roofCornerRadii, rRoof, 0.14, 2, mmPerM, csgCuts) }
       : null;
     const roofC = new MeshBuilder(1e-5);
     const roofM = new MeshBuilder(1e-5);
     const pancirM = removableArmor ? new MeshBuilder(1e-5) : null;
     const zFillet = hTotal - rRoof;
+    const clearMInt = 0.28 / Math.max(1, mmPerM);
+    const intHoleCircles = removableArmor
+      ? bells.filter(b => !b.zOffset).map(b => ({ x: b.x, y: b.y, r: (b.rOuter || 1.03) + clearMInt }))
+      : [];
+    const intCurbRings = (details.roofCurb && !spec.opts.lego && !cfg.steppedUpperTier)
+      ? tryBuildRoofCurbRings(roofRawOuter, roofCornerRadii, rRoof, 2, { drop: 0.12, rimW: 0.22, chamferW: 0.06 }, intHoleCircles)
+      : null;
+    const zIntDeck = intCurbRings ? (hTotal - intCurbRings.drop) : hTotal;
     for (let i = 0; i < roofOuter.length; i++) addWallWithTexts(roofC, roofOuter[i], roofOuter[(i + 1) % roofOuter.length], hKorpus, zFillet);
-    const { bottomHolesCW, topHolesCW, zLedge } = buildRoofBellShafts(roofC, bells, hKorpus, hTotal, mmPerM, removableArmor);
-    addRoundedRoofLoft(roofC, roofRawOuter, roofCornerRadii, zFillet, hTotal, rRoof, 6, 2, roofLegoOpts, topHolesCW);
+    const { bottomHolesCW, topHolesCW, zLedge } = buildRoofBellShafts(roofC, bells, hKorpus, zIntDeck, mmPerM, removableArmor);
+    addRoundedRoofLoft(roofC, roofRawOuter, roofCornerRadii, zFillet, hTotal, rRoof, 6, 2, roofLegoOpts, topHolesCW, intCurbRings);
     addRoofBottomWithJoints(roofC, roofOuter, hKorpus, spec.dimsM.hRoof, spec, rimLegoPts, spec.pins, bottomHolesCW);
-    addRoofSpecialFeatures(roofC, roofM, pancirM, zLedge);
+    addRoofSpecialFeatures(roofC, roofM, pancirM, zLedge, zIntDeck);
 
     let roofGrass = null;
     if (details.earthMound && !cfg.steppedUpperTier) {
       roofGrass = new MeshBuilder(1e-5);
-      addRoofGrassCap(roofGrass, roofRawOuter, roofCornerRadii, hTotal, rRoof, 0.14, 0.24, 2, cuts, roofLegoOpts);
-      if (csg && cuts.length && !spec.opts.lego) {
-        carveVerticalCutoutsCsg(csg, roofGrass, cuts, mmPerM, 24);
+      addRoofGrassCap(roofGrass, roofRawOuter, roofCornerRadii, hTotal, rRoof, 0.14, 0.24, 2, grassCuts, roofLegoOpts);
+      if (csg && csgCuts.length && !spec.opts.lego) {
+        carveVerticalCutoutsCsg(csg, roofGrass, csgCuts, mmPerM, 24);
       }
     }
 

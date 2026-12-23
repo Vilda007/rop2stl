@@ -1118,8 +1118,9 @@ function applyMoldCastHygiene(wasm, scope, bunkerUni, spec, mmPerM, opts, notes)
       }
     }
 
-    // 9. Multi-bell TO roofs (NOT standalone TO Zvon!): draft protruding armored bell visor lips
-    //    so the single-piece Roof Cap (+Z) lifts straight off cleanly without 4 micro-wedges per bell!
+    // 9. Multi-bell TO roofs (NOT standalone TO Zvon!): bridge sleek recessed bell slits
+    //    so the single-piece Roof Cap (+Z) lifts straight off cleanly with 0.00 mm³ undercut
+    //    while preserving the full concrete glacis & tail ramp (`nálitek betonu`)!
     if (Array.isArray(spec.bells) && spec.bells.length > 0 && spec.tvrzObject !== 'zvon') {
       const zRoofM = (spec.dimsM && (spec.dimsM.hRoofBase || spec.dimsM.hTotal)) || (bMaxZ / mmPerM - 1.1);
       for (const b of spec.bells) {
@@ -1127,18 +1128,17 @@ function applyMoldCastHygiene(wasm, scope, bunkerUni, spec, mmPerM, opts, notes)
         const zB = zRoofM + (b.zOffset || 0);
         const rOuter = b.rOuter || 1.03;
         const hExp = b.hExposed || (b.isCupola ? 0.94 : 1.02);
-        const collarH = 0.24;
-        const zSlitMid = zB + collarH + (hExp - collarH) * 0.42;
-        const rDraftBot = (rOuter + (b.isCupola ? 0.26 : 0.13)) * mmPerM;
-        const rDraftTop = (rOuter + (b.isCupola ? 0.22 : 0.10)) * mmPerM;
-        const z0 = (zB - 0.05) * mmPerM;
-        const z1 = (zSlitMid + (b.isCupola ? 0.22 : 0.18)) * mmPerM;
+        const zSlitMid = zB + hExp * 0.47;
+        const rDraftBot = (rOuter + (b.isCupola ? 0.09 : 0.015)) * mmPerM;
+        const rDraftTop = (rOuter + (b.isCupola ? 0.07 : 0.005)) * mmPerM;
+        const z0 = (zB - 0.14) * mmPerM;
+        const z1 = (zSlitMid + (b.isCupola ? 0.16 : 0.12)) * mmPerM;
         additions.push(scope.track(
-          wasm.Manifold.cylinder(z1 - z0, rDraftBot, rDraftTop, 28, false)
+          wasm.Manifold.cylinder(z1 - z0, rDraftBot, rDraftTop, 32, false)
             .translate([b.x * mmPerM, b.y * mmPerM, z0])
         ));
       }
-      notes.push('Vystupující clony průzorů pancéřových zvonů na stropnici jsou ve víku formy plynule sraženy pro snadné vytažení stropního víka (+Z).');
+      notes.push('Zapuštěné průzory pancéřových zvonů na stropnici jsou ve víku formy jemně sraženy pro bezpodsekové vytažení stropního víka (+Z).');
     }
 
     // 10. Grass cap & periscope rain-caps (when enabled): bond grass skirt cleanly to roof & draft periscope stems!
