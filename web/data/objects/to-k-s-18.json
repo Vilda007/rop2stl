@@ -1,0 +1,70 @@
+{
+  "id": "to-k-s-18",
+  "category": "to",
+  "engine": null,
+  "status": "docs",
+  "title": "K-S 18 — Izolovaný pěchotní srub oboustranný",
+  "subtitle": "ŽSV III. Králíky · Boříkovice",
+  "desc": "Izolovaný pěchotní srub oboustranný K-S 18 v úseku ŽSV III. Králíky, podúsek Boříkovice, stav „Postaven“. Záznam z E-databáze opevneni.cz (ID 269); 3D generátor se připravuje.",
+  "tags": [
+    "TO",
+    "III",
+    "Boříkovice"
+  ],
+  "specs": [
+    {
+      "k": "Úsek",
+      "v": "ŽSV III. Králíky"
+    },
+    {
+      "k": "Podúsek",
+      "v": "Boříkovice"
+    },
+    {
+      "k": "Typ",
+      "v": "Izolovaný pěchotní srub oboustranný"
+    },
+    {
+      "k": "Odolnost",
+      "v": "III"
+    },
+    {
+      "k": "Stav",
+      "v": "Postaven"
+    },
+    {
+      "k": "Napojeno na",
+      "v": "KK 1321 / B"
+    },
+    {
+      "k": "GPS bod",
+      "v": "K18"
+    },
+    {
+      "k": "Výkresy (opevneni.cz ID)",
+      "v": "8382, 8383, 8384, 8385"
+    }
+  ],
+  "links": [
+    {
+      "label": "opevneni.cz — E-databáze TO (vyhledat „K-S 18“)",
+      "url": "https://www.opevneni.cz/",
+      "desc": "záznam ID 269"
+    },
+    {
+      "label": "Výkres: Dolní patro",
+      "url": "https://www.opevneni.cz/asp/vykres.asp?id=8382",
+      "desc": "Zoomify viewer opevneni.cz, výkres ID 8382"
+    },
+    {
+      "label": "Výkres: Horní patro",
+      "url": "https://www.opevneni.cz/asp/vykres.asp?id=8383",
+      "desc": "Zoomify viewer opevneni.cz, výkres ID 8383"
+    },
+    {
+      "label": "Výkres: Řez I-I",
+      "url": "https://www.opevneni.cz/asp/vykres.asp?id=8384",
+      "desc": "Zoomify viewer opevneni.cz, výkres ID 8384"
+    }
+  ]
+}

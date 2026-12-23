@@ -1,0 +1,66 @@
+{
+  "id": "to-t-s-54",
+  "category": "to",
+  "engine": null,
+  "status": "docs",
+  "title": "T-S 54 — Izolovaný pěchotní srub levostranný",
+  "subtitle": "ŽSV VI. Trutnov · Petříkovice",
+  "desc": "Izolovaný pěchotní srub levostranný T-S 54 v úseku ŽSV VI. Trutnov, podúsek Petříkovice, stav „Postaven“. Záznam z E-databáze opevneni.cz (ID 511); 3D generátor se připravuje.",
+  "tags": [
+    "TO",
+    "II",
+    "Petříkovice"
+  ],
+  "specs": [
+    {
+      "k": "Úsek",
+      "v": "ŽSV VI. Trutnov"
+    },
+    {
+      "k": "Podúsek",
+      "v": "Petříkovice"
+    },
+    {
+      "k": "Typ",
+      "v": "Izolovaný pěchotní srub levostranný"
+    },
+    {
+      "k": "Odolnost",
+      "v": "II"
+    },
+    {
+      "k": "Stav",
+      "v": "Postaven"
+    },
+    {
+      "k": "GPS bod",
+      "v": "T54"
+    },
+    {
+      "k": "Výkresy (opevneni.cz ID)",
+      "v": "7997, 7998, 7999, 11751, 11752"
+    }
+  ],
+  "links": [
+    {
+      "label": "opevneni.cz — E-databáze TO (vyhledat „T-S 54“)",
+      "url": "https://www.opevneni.cz/",
+      "desc": "záznam ID 511"
+    },
+    {
+      "label": "Výkres: Dolní patro",
+      "url": "https://www.opevneni.cz/asp/vykres.asp?id=7997",
+      "desc": "Zoomify viewer opevneni.cz, výkres ID 7997"
+    },
+    {
+      "label": "Výkres: Horní patro",
+      "url": "https://www.opevneni.cz/asp/vykres.asp?id=7998",
+      "desc": "Zoomify viewer opevneni.cz, výkres ID 7998"
+    },
+    {
+      "label": "Výkres: Řez I-I, II-II",
+      "url": "https://www.opevneni.cz/asp/vykres.asp?id=7999",
+      "desc": "Zoomify viewer opevneni.cz, výkres ID 7999"
+    }
+  ]
+}

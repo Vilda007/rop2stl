@@ -1,0 +1,65 @@
+{
+  "id": "to-mo-s-19",
+  "category": "to",
+  "engine": null,
+  "status": "docs",
+  "title": "MO-S 19 — Izolovaný pěchotní srub oboustranný",
+  "subtitle": "ŽSV II. Hlučín · Hlučín",
+  "desc": "Izolovaný pěchotní srub oboustranný MO-S 19 v úseku ŽSV II. Hlučín, podúsek Hlučín, stav „Postaven“. Záznam z E-databáze opevneni.cz (ID 19); 3D generátor se připravuje.",
+  "tags": [
+    "TO",
+    "III",
+    "Hlučín"
+  ],
+  "specs": [
+    {
+      "k": "Úsek",
+      "v": "ŽSV II. Hlučín"
+    },
+    {
+      "k": "Podúsek",
+      "v": "Hlučín"
+    },
+    {
+      "k": "Typ",
+      "v": "Izolovaný pěchotní srub oboustranný"
+    },
+    {
+      "k": "Odolnost",
+      "v": "III"
+    },
+    {
+      "k": "Stav",
+      "v": "Postaven"
+    },
+    {
+      "k": "Napojeno na",
+      "v": "KK 1922 / B , KK 2021 / B"
+    },
+    {
+      "k": "GPS bod",
+      "v": "MO19"
+    },
+    {
+      "k": "Výkresy (opevneni.cz ID)",
+      "v": "12048, 12049"
+    }
+  ],
+  "links": [
+    {
+      "label": "opevneni.cz — E-databáze TO (vyhledat „MO-S 19“)",
+      "url": "https://www.opevneni.cz/",
+      "desc": "záznam ID 19"
+    },
+    {
+      "label": "Výkres: Dolní patro",
+      "url": "https://www.opevneni.cz/asp/vykres.asp?id=12048",
+      "desc": "Zoomify viewer opevneni.cz, výkres ID 12048"
+    },
+    {
+      "label": "Výkres: Horní patro",
+      "url": "https://www.opevneni.cz/asp/vykres.asp?id=12049",
+      "desc": "Zoomify viewer opevneni.cz, výkres ID 12049"
+    }
+  ]
+}

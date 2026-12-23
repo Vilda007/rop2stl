@@ -15,7 +15,7 @@ SRC = os.path.join(REPO, 'data', 'opevneni-cz-to.json')
 CAT = os.path.join(REPO, 'web', 'data', 'catalog.json')
 OUT = os.path.join(REPO, 'web', 'data', 'to-index.json')
 
-SKIP_MAP = {'265': 'to-ks-14', '472': 'to-ts-20', '659': 'to-mjs-13a', '215': 'to-stm-s33'}
+SKIP_MAP = {'265': 'to-k-s-14', '472': 'to-t-s-20', '659': 'to-mj-s-13a', '215': 'to-stm-s-33'}
 
 STAV_MAP = {
     'Nezad n': 'Nezadáno',

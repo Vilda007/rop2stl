@@ -1,0 +1,47 @@
+{
+  "id": "to-mj-s-3a",
+  "category": "to",
+  "engine": null,
+  "status": "docs",
+  "title": "MJ-S 3a — Izolovaný pěchotní srub oboustranný",
+  "subtitle": "ŽSV XI. Hrušovany nad Jevišovkou · Šatov",
+  "desc": "Izolovaný pěchotní srub oboustranný MJ-S 3a v úseku ŽSV XI. Hrušovany nad Jevišovkou, podúsek Šatov, stav „Nezad n“. Záznam z E-databáze opevneni.cz (ID 645); 3D generátor se připravuje.",
+  "tags": [
+    "TO",
+    "II",
+    "Šatov"
+  ],
+  "specs": [
+    {
+      "k": "Úsek",
+      "v": "ŽSV XI. Hrušovany nad Jevišovkou"
+    },
+    {
+      "k": "Podúsek",
+      "v": "Šatov"
+    },
+    {
+      "k": "Typ",
+      "v": "Izolovaný pěchotní srub oboustranný"
+    },
+    {
+      "k": "Odolnost",
+      "v": "II"
+    },
+    {
+      "k": "Stav",
+      "v": "Nezad n"
+    },
+    {
+      "k": "GPS bod",
+      "v": "MJ3a"
+    }
+  ],
+  "links": [
+    {
+      "label": "opevneni.cz — E-databáze TO (vyhledat „MJ-S 3a“)",
+      "url": "https://www.opevneni.cz/",
+      "desc": "záznam ID 645"
+    }
+  ]
+}

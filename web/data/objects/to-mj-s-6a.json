@@ -1,0 +1,47 @@
+{
+  "id": "to-mj-s-6a",
+  "category": "to",
+  "engine": null,
+  "status": "docs",
+  "title": "MJ-S 6a — Izolovaná minometná věž",
+  "subtitle": "ŽSV XI. Hrušovany nad Jevišovkou · Šatov",
+  "desc": "Izolovaná minometná věž MJ-S 6a v úseku ŽSV XI. Hrušovany nad Jevišovkou, podúsek Šatov, stav „Nezad n“. Záznam z E-databáze opevneni.cz (ID 650); 3D generátor se připravuje.",
+  "tags": [
+    "TO",
+    "III",
+    "Šatov"
+  ],
+  "specs": [
+    {
+      "k": "Úsek",
+      "v": "ŽSV XI. Hrušovany nad Jevišovkou"
+    },
+    {
+      "k": "Podúsek",
+      "v": "Šatov"
+    },
+    {
+      "k": "Typ",
+      "v": "Izolovaná minometná věž"
+    },
+    {
+      "k": "Odolnost",
+      "v": "III"
+    },
+    {
+      "k": "Stav",
+      "v": "Nezad n"
+    },
+    {
+      "k": "GPS bod",
+      "v": "MJ6a"
+    }
+  ],
+  "links": [
+    {
+      "label": "opevneni.cz — E-databáze TO (vyhledat „MJ-S 6a“)",
+      "url": "https://www.opevneni.cz/",
+      "desc": "záznam ID 650"
+    }
+  ]
+}

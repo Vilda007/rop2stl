@@ -1,0 +1,66 @@
+{
+  "id": "to-t-s-22",
+  "category": "to",
+  "engine": null,
+  "status": "docs",
+  "title": "T-S 22 — Izolovaný pěchotní srub pravostranný",
+  "subtitle": "ŽSV VI. Trutnov · Odolov",
+  "desc": "Izolovaný pěchotní srub pravostranný T-S 22 v úseku ŽSV VI. Trutnov, podúsek Odolov, stav „Deska / V kop“. Záznam z E-databáze opevneni.cz (ID 475); 3D generátor se připravuje.",
+  "tags": [
+    "TO",
+    "III",
+    "Odolov"
+  ],
+  "specs": [
+    {
+      "k": "Úsek",
+      "v": "ŽSV VI. Trutnov"
+    },
+    {
+      "k": "Podúsek",
+      "v": "Odolov"
+    },
+    {
+      "k": "Typ",
+      "v": "Izolovaný pěchotní srub pravostranný"
+    },
+    {
+      "k": "Odolnost",
+      "v": "III"
+    },
+    {
+      "k": "Stav",
+      "v": "Deska / V kop"
+    },
+    {
+      "k": "GPS bod",
+      "v": "T22"
+    },
+    {
+      "k": "Výkresy (opevneni.cz ID)",
+      "v": "11177, 11178, 11715, 11716"
+    }
+  ],
+  "links": [
+    {
+      "label": "opevneni.cz — E-databáze TO (vyhledat „T-S 22“)",
+      "url": "https://www.opevneni.cz/",
+      "desc": "záznam ID 475"
+    },
+    {
+      "label": "Výkres: Dolní patro",
+      "url": "https://www.opevneni.cz/asp/vykres.asp?id=11177",
+      "desc": "Zoomify viewer opevneni.cz, výkres ID 11177"
+    },
+    {
+      "label": "Výkres: Horní patro",
+      "url": "https://www.opevneni.cz/asp/vykres.asp?id=11178",
+      "desc": "Zoomify viewer opevneni.cz, výkres ID 11178"
+    },
+    {
+      "label": "Výkres: Horní patro",
+      "url": "https://www.opevneni.cz/asp/vykres.asp?id=11715",
+      "desc": "Zoomify viewer opevneni.cz, výkres ID 11715"
+    }
+  ]
+}

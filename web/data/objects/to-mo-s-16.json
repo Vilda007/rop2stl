@@ -1,0 +1,70 @@
+{
+  "id": "to-mo-s-16",
+  "category": "to",
+  "engine": null,
+  "status": "docs",
+  "title": "MO-S 16 — Izolovaný pěchotní srub oboustranný",
+  "subtitle": "ŽSV II. Hlučín · Ludgeřovice",
+  "desc": "Izolovaný pěchotní srub oboustranný MO-S 16 v úseku ŽSV II. Hlučín, podúsek Ludgeřovice, stav „Postaven“. Záznam z E-databáze opevneni.cz (ID 16); 3D generátor se připravuje.",
+  "tags": [
+    "TO",
+    "III",
+    "Ludgeřovice"
+  ],
+  "specs": [
+    {
+      "k": "Úsek",
+      "v": "ŽSV II. Hlučín"
+    },
+    {
+      "k": "Podúsek",
+      "v": "Ludgeřovice"
+    },
+    {
+      "k": "Typ",
+      "v": "Izolovaný pěchotní srub oboustranný"
+    },
+    {
+      "k": "Odolnost",
+      "v": "III"
+    },
+    {
+      "k": "Stav",
+      "v": "Postaven"
+    },
+    {
+      "k": "Napojeno na",
+      "v": "KK 1721 / B"
+    },
+    {
+      "k": "GPS bod",
+      "v": "MO16"
+    },
+    {
+      "k": "Výkresy (opevneni.cz ID)",
+      "v": "7639, 7640, 7641, 7642, 7643, 7644 …"
+    }
+  ],
+  "links": [
+    {
+      "label": "opevneni.cz — E-databáze TO (vyhledat „MO-S 16“)",
+      "url": "https://www.opevneni.cz/",
+      "desc": "záznam ID 16"
+    },
+    {
+      "label": "Výkres: Řez I-I', II-II'",
+      "url": "https://www.opevneni.cz/asp/vykres.asp?id=7639",
+      "desc": "Zoomify viewer opevneni.cz, výkres ID 7639"
+    },
+    {
+      "label": "Výkres: Dolní patro",
+      "url": "https://www.opevneni.cz/asp/vykres.asp?id=7640",
+      "desc": "Zoomify viewer opevneni.cz, výkres ID 7640"
+    },
+    {
+      "label": "Výkres: Horní patro",
+      "url": "https://www.opevneni.cz/asp/vykres.asp?id=7641",
+      "desc": "Zoomify viewer opevneni.cz, výkres ID 7641"
+    }
+  ]
+}

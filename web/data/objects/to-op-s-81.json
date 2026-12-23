@@ -1,0 +1,47 @@
+{
+  "id": "to-op-s-81",
+  "category": "to",
+  "engine": null,
+  "status": "docs",
+  "title": "OP-S 81 — Izolovaný pěchotní srub oboustranný",
+  "subtitle": "ŽSV IV. Opava · Vrbno",
+  "desc": "Izolovaný pěchotní srub oboustranný OP-S 81 v úseku ŽSV IV. Opava, podúsek Vrbno, stav „Nezad n“. Záznam z E-databáze opevneni.cz (ID 148); 3D generátor se připravuje.",
+  "tags": [
+    "TO",
+    "II",
+    "Vrbno"
+  ],
+  "specs": [
+    {
+      "k": "Úsek",
+      "v": "ŽSV IV. Opava"
+    },
+    {
+      "k": "Podúsek",
+      "v": "Vrbno"
+    },
+    {
+      "k": "Typ",
+      "v": "Izolovaný pěchotní srub oboustranný"
+    },
+    {
+      "k": "Odolnost",
+      "v": "II"
+    },
+    {
+      "k": "Stav",
+      "v": "Nezad n"
+    },
+    {
+      "k": "GPS bod",
+      "v": "OP81"
+    }
+  ],
+  "links": [
+    {
+      "label": "opevneni.cz — E-databáze TO (vyhledat „OP-S 81“)",
+      "url": "https://www.opevneni.cz/",
+      "desc": "záznam ID 148"
+    }
+  ]
+}

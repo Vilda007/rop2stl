@@ -75,5 +75,5 @@ const server = http.createServer((req, res) => {
 
 server.listen(PORT, '127.0.0.1', () => {
   console.log(`ŘOP2STL lokální server běží na http://127.0.0.1:${PORT}/index.php`);
-  console.log(`Karta A-180: http://127.0.0.1:${PORT}/objekt.php?id=a-180`);
+  console.log(`Karta A-180: http://127.0.0.1:${PORT}/objekt.php?id=lo-vz-37-a`);
 });

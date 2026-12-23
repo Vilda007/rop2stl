@@ -1,0 +1,51 @@
+{
+  "id": "to-mo-s-10",
+  "category": "to",
+  "engine": null,
+  "status": "docs",
+  "title": "MO-S 10 — Izolovaný pěchotní srub oboustranný",
+  "subtitle": "ŽSV II. Hlučín · Ludgeřovice",
+  "desc": "Izolovaný pěchotní srub oboustranný MO-S 10 v úseku ŽSV II. Hlučín, podúsek Ludgeřovice, stav „Postaven“. Záznam z E-databáze opevneni.cz (ID 10); 3D generátor se připravuje.",
+  "tags": [
+    "TO",
+    "II",
+    "Ludgeřovice"
+  ],
+  "specs": [
+    {
+      "k": "Úsek",
+      "v": "ŽSV II. Hlučín"
+    },
+    {
+      "k": "Podúsek",
+      "v": "Ludgeřovice"
+    },
+    {
+      "k": "Typ",
+      "v": "Izolovaný pěchotní srub oboustranný"
+    },
+    {
+      "k": "Odolnost",
+      "v": "II"
+    },
+    {
+      "k": "Stav",
+      "v": "Postaven"
+    },
+    {
+      "k": "Napojeno na",
+      "v": "KK 1321 / B , KK 1421 / B"
+    },
+    {
+      "k": "GPS bod",
+      "v": "MO10"
+    }
+  ],
+  "links": [
+    {
+      "label": "opevneni.cz — E-databáze TO (vyhledat „MO-S 10“)",
+      "url": "https://www.opevneni.cz/",
+      "desc": "záznam ID 10"
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "id": "to-mj-s-14",
+  "category": "to",
+  "engine": null,
+  "status": "docs",
+  "title": "MJ-S 14 — Izolovaný pěchotní srub oboustranný",
+  "subtitle": "ŽSV XI. Hrušovany nad Jevišovkou · Šatov",
+  "desc": "Izolovaný pěchotní srub oboustranný MJ-S 14 v úseku ŽSV XI. Hrušovany nad Jevišovkou, podúsek Šatov, stav „Nepostaven“. Záznam z E-databáze opevneni.cz (ID 660); 3D generátor se připravuje.",
+  "tags": [
+    "TO",
+    "II",
+    "Šatov"
+  ],
+  "specs": [
+    {
+      "k": "Úsek",
+      "v": "ŽSV XI. Hrušovany nad Jevišovkou"
+    },
+    {
+      "k": "Podúsek",
+      "v": "Šatov"
+    },
+    {
+      "k": "Typ",
+      "v": "Izolovaný pěchotní srub oboustranný"
+    },
+    {
+      "k": "Odolnost",
+      "v": "II"
+    },
+    {
+      "k": "Stav",
+      "v": "Nepostaven"
+    },
+    {
+      "k": "GPS bod",
+      "v": "MJ14"
+    }
+  ],
+  "links": [
+    {
+      "label": "opevneni.cz — E-databáze TO (vyhledat „MJ-S 14“)",
+      "url": "https://www.opevneni.cz/",
+      "desc": "záznam ID 660"
+    }
+  ]
+}

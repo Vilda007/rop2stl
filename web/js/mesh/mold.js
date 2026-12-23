@@ -1043,10 +1043,9 @@ function applyMoldCastHygiene(wasm, scope, bunkerUni, spec, mmPerM, opts, notes)
         additions.push(boxClip(wasm, scope, 5.15 * mmPerM, 6.65 * mmPerM, -10.60 * mmPerM, -9.10 * mmPerM, bMinZ - 4.5, 0.42 * mmPerM));
       }
       if (spec.toObject === 'ts-28') {
-        // Level recessed rear entrance porch & ditch-to-bastion footing corners flush to 0.42 m footing rim
-        additions.push(boxClip(wasm, scope, -0.05 * mmPerM, 1.75 * mmPerM, -9.05 * mmPerM, -7.50 * mmPerM, bMinZ - 4.5, 0.42 * mmPerM));
-        additions.push(boxClip(wasm, scope, 4.45 * mmPerM, 5.75 * mmPerM, -5.50 * mmPerM, -4.60 * mmPerM, bMinZ - 4.5, 0.42 * mmPerM));
-        additions.push(boxClip(wasm, scope, -5.35 * mmPerM, -4.25 * mmPerM, -8.45 * mmPerM, -7.35 * mmPerM, bMinZ - 4.5, 0.42 * mmPerM));
+        // Zarovnat zapuštěný týlový výklenek vchodu E (mezi křídly, STL geometrie 12/2026) na 0,42 m líc soklu:
+        // práh + konce soklových pásů u dveří se zalijí, aby zadní díl šel vytáhnout −Y bez podseku.
+        additions.push(boxClip(wasm, scope, -0.55 * mmPerM, 0.92 * mmPerM, -11.10 * mmPerM, -9.40 * mmPerM, bMinZ - 4.5, 0.42 * mmPerM));
       }
       if (spec.toObject === 'mjs-13a') {
         // Bridge sawtooth seam behind front krakorec + seal triangular gap between oblique rear wall and straight porch slab
@@ -1378,9 +1377,12 @@ function planMoldPieces(spec, bunkerBbox, moldBbox, embrsMm, mmPerM, opts) {
     const yFrontSplit = isAcute
       ? -0.10 * mmPerM
       : (angDeg >= 215 ? -0.60 * mmPerM : -0.35 * mmPerM);
+    // Zadní díl (−Y) bere celé zadní zkosení až po jeho horní konec (yRearIn + 0,40 m): normála zkosení má vůči
+    // šikmému tahu křídla rezervu jen ~0,02, takže teselace zaobleného okraje stropnice jinak tvoří podsek > 1 mm³.
+    const yRearBevelTop = (yRearInM + 0.40) * mmPerM;
     const yRearUse = isH40
-      ? -2.85 * mmPerM
-      : (isAcute ? Math.min(yRearSplit, (yRearOutM + 1.05) * mmPerM) : yRearSplit);
+      ? yRearBevelTop
+      : (isAcute ? Math.max(Math.min(yRearSplit, (yRearOutM + 1.05) * mmPerM), yRearBevelTop) : yRearSplit);
 
     pieces.push(
       {
@@ -2211,7 +2213,7 @@ function planMoldPieces(spec, bunkerBbox, moldBbox, embrsMm, mmPerM, opts) {
           id: 'celni', label: 'Čelní stěna (díl 2)', role: 'front', color: PART_COLORS.front,
           pullDir: [0, 1, 0], printFlip: true,
           makeRegion: (w, sc) => {
-            const cL = boxClip(w, sc, m.minX - 10, 4.10 * mmPerM, -2.34 * mmPerM, m.maxY + 10, m.minZ - 10, m.maxZ + 10);
+            const cL = boxClip(w, sc, m.minX - 10, 4.10 * mmPerM, -1.96 * mmPerM, m.maxY + 10, m.minZ - 10, m.maxZ + 10);
             const cR = boxClip(w, sc, 4.05 * mmPerM, m.maxX + 10, -7.73 * mmPerM, m.maxY + 10, m.minZ - 10, m.maxZ + 10);
             return sc.track(cL.add(cR));
           },
@@ -2233,7 +2235,7 @@ function planMoldPieces(spec, bunkerBbox, moldBbox, embrsMm, mmPerM, opts) {
         },
         {
           id: 'prava-prikop', label: 'Pravá zadní šikmá stěna s příkopem (díl 6)', role: 'right', color: 0x6aa3c4,
-          pullDir: normalize3([0.699, -0.715, 0]), printFlip: true,
+          pullDir: normalize3([0.709, -0.705, 0]), printFlip: true,
           makeRegion: () => null,
         },
       ],
@@ -2241,7 +2243,8 @@ function planMoldPieces(spec, bunkerBbox, moldBbox, embrsMm, mmPerM, opts) {
   }
 
   if (spec.toObject === 'ts-28') {
-    // T-S 28: symmetric circular front ears + rear angled ditches + recessed rear porch
+    // T-S 28 (geometrie dle přesného STL 12/2026): oblé uši se zvony vpředu, zapuštěné střílny M s jámami,
+    // zapuštěný týlový výklenek vchodu E mezi křídly (zadní díl pokrývá všechny týlové stěny se sklonem −Y)
     return {
       strategyId: '5pc-ts28',
       strategyLabel: '5dílná rozebíratelná (Víko + Čelní + Zadní + Levá + Pravá)',
@@ -2260,7 +2263,7 @@ function planMoldPieces(spec, bunkerBbox, moldBbox, embrsMm, mmPerM, opts) {
         {
           id: 'zadni', label: 'Zadní vchodová stěna (díl 3)', role: 'rear', color: PART_COLORS.rear,
           pullDir: [0, -1, 0], printFlip: true,
-          makeRegion: (w, sc) => boxClip(w, sc, -3.60 * mmPerM, 3.30 * mmPerM, m.minY - 10, -7.50 * mmPerM, m.minZ - 10, m.maxZ + 10),
+          makeRegion: (w, sc) => boxClip(w, sc, -4.95 * mmPerM, 3.30 * mmPerM, m.minY - 10, -7.50 * mmPerM, m.minZ - 10, m.maxZ + 10),
         },
         {
           id: 'leva', label: 'Levá boční stěna s příkopem (díl 4)', role: 'left', color: PART_COLORS.left,

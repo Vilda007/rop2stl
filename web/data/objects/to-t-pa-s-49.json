@@ -1,0 +1,70 @@
+{
+  "id": "to-t-pa-s-49",
+  "category": "to",
+  "engine": null,
+  "status": "docs",
+  "title": "T-Pa-S 49 — Tvrzový dělostřelecký srub",
+  "subtitle": "ŽSV VI. Trutnov · Poustka",
+  "desc": "Tvrzový dělostřelecký srub T-Pa-S 49 v úseku ŽSV VI. Trutnov, podúsek Poustka, stav „Nezad n“. Záznam z E-databáze opevneni.cz (ID 503); 3D generátor se připravuje.",
+  "tags": [
+    "TO",
+    "IV",
+    "Poustka"
+  ],
+  "specs": [
+    {
+      "k": "Úsek",
+      "v": "ŽSV VI. Trutnov"
+    },
+    {
+      "k": "Podúsek",
+      "v": "Poustka"
+    },
+    {
+      "k": "Typ",
+      "v": "Tvrzový dělostřelecký srub"
+    },
+    {
+      "k": "Odolnost",
+      "v": "IV"
+    },
+    {
+      "k": "Stav",
+      "v": "Nezad n"
+    },
+    {
+      "k": "Tvrz",
+      "v": "Poustka"
+    },
+    {
+      "k": "GPS bod",
+      "v": "T49"
+    },
+    {
+      "k": "Výkresy (opevneni.cz ID)",
+      "v": "12506, 12507, 12508, 12509"
+    }
+  ],
+  "links": [
+    {
+      "label": "opevneni.cz — E-databáze TO (vyhledat „T-Pa-S 49“)",
+      "url": "https://www.opevneni.cz/",
+      "desc": "záznam ID 503"
+    },
+    {
+      "label": "Výkres: Dolní patro, Řez IV-IV",
+      "url": "https://www.opevneni.cz/asp/vykres.asp?id=12506",
+      "desc": "Zoomify viewer opevneni.cz, výkres ID 12506"
+    },
+    {
+      "label": "Výkres: Horní patro, Řez III-III",
+      "url": "https://www.opevneni.cz/asp/vykres.asp?id=12507",
+      "desc": "Zoomify viewer opevneni.cz, výkres ID 12507"
+    },
+    {
+      "label": "Výkres: Řez I-I",
+      "url": "https://www.opevneni.cz/asp/vykres.asp?id=12508",
+      "desc": "Zoomify viewer opevneni.cz, výkres ID 12508"
+    }
+  ]
+}

@@ -1,0 +1,66 @@
+{
+  "id": "to-stm-s-30",
+  "category": "to",
+  "engine": null,
+  "status": "docs",
+  "title": "StM-S 30 — Izolovaný pěchotní srub oboustranný",
+  "subtitle": "ŽSV I. Staré Město pod Sněžníkem · Staré Město",
+  "desc": "Izolovaný pěchotní srub oboustranný StM-S 30 v úseku ŽSV I. Staré Město pod Sněžníkem, podúsek Staré Město, stav „Postaven“. Záznam z E-databáze opevneni.cz (ID 219); 3D generátor se připravuje.",
+  "tags": [
+    "TO",
+    "II",
+    "Staré Město"
+  ],
+  "specs": [
+    {
+      "k": "Úsek",
+      "v": "ŽSV I. Staré Město pod Sněžníkem"
+    },
+    {
+      "k": "Podúsek",
+      "v": "Staré Město"
+    },
+    {
+      "k": "Typ",
+      "v": "Izolovaný pěchotní srub oboustranný"
+    },
+    {
+      "k": "Odolnost",
+      "v": "II"
+    },
+    {
+      "k": "Stav",
+      "v": "Postaven"
+    },
+    {
+      "k": "GPS bod",
+      "v": "StM30"
+    },
+    {
+      "k": "Výkresy (opevneni.cz ID)",
+      "v": "10566, 10567, 10568"
+    }
+  ],
+  "links": [
+    {
+      "label": "opevneni.cz — E-databáze TO (vyhledat „StM-S 30“)",
+      "url": "https://www.opevneni.cz/",
+      "desc": "záznam ID 219"
+    },
+    {
+      "label": "Výkres: Dolní patro, Řez IV-IV 09/20",
+      "url": "https://www.opevneni.cz/asp/vykres.asp?id=10566",
+      "desc": "Zoomify viewer opevneni.cz, výkres ID 10566"
+    },
+    {
+      "label": "Výkres: Horní patro 08/20",
+      "url": "https://www.opevneni.cz/asp/vykres.asp?id=10567",
+      "desc": "Zoomify viewer opevneni.cz, výkres ID 10567"
+    },
+    {
+      "label": "Výkres: Řez I-I, II-II, III-III 09/20",
+      "url": "https://www.opevneni.cz/asp/vykres.asp?id=10568",
+      "desc": "Zoomify viewer opevneni.cz, výkres ID 10568"
+    }
+  ]
+}

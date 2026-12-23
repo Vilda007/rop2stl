@@ -1,0 +1,70 @@
+{
+  "id": "to-r-h-s-78",
+  "category": "to",
+  "engine": null,
+  "status": "docs",
+  "title": "R-H-S 78 — Tvrzová dělostřelecká otočná věž",
+  "subtitle": "ŽSV X. Rokytnice v Orlických horách · Hanička",
+  "desc": "Tvrzová dělostřelecká otočná věž R-H-S 78 v úseku ŽSV X. Rokytnice v Orlických horách, podúsek Hanička, stav „Postaven“. Záznam z E-databáze opevneni.cz (ID 332); 3D generátor se připravuje.",
+  "tags": [
+    "TO",
+    "IV",
+    "Hanička"
+  ],
+  "specs": [
+    {
+      "k": "Úsek",
+      "v": "ŽSV X. Rokytnice v Orlických horách"
+    },
+    {
+      "k": "Podúsek",
+      "v": "Hanička"
+    },
+    {
+      "k": "Typ",
+      "v": "Tvrzová dělostřelecká otočná věž"
+    },
+    {
+      "k": "Odolnost",
+      "v": "IV"
+    },
+    {
+      "k": "Stav",
+      "v": "Postaven"
+    },
+    {
+      "k": "Tvrz",
+      "v": "Hanička"
+    },
+    {
+      "k": "GPS bod",
+      "v": "R78"
+    },
+    {
+      "k": "Výkresy (opevneni.cz ID)",
+      "v": "8072, 8073, 8074, 8075"
+    }
+  ],
+  "links": [
+    {
+      "label": "opevneni.cz — E-databáze TO (vyhledat „R-H-S 78“)",
+      "url": "https://www.opevneni.cz/",
+      "desc": "záznam ID 332"
+    },
+    {
+      "label": "Výkres: Dolní patro",
+      "url": "https://www.opevneni.cz/asp/vykres.asp?id=8072",
+      "desc": "Zoomify viewer opevneni.cz, výkres ID 8072"
+    },
+    {
+      "label": "Výkres: Horní patro",
+      "url": "https://www.opevneni.cz/asp/vykres.asp?id=8073",
+      "desc": "Zoomify viewer opevneni.cz, výkres ID 8073"
+    },
+    {
+      "label": "Výkres: Pohledy",
+      "url": "https://www.opevneni.cz/asp/vykres.asp?id=8074",
+      "desc": "Zoomify viewer opevneni.cz, výkres ID 8074"
+    }
+  ]
+}

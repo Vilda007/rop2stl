@@ -1,0 +1,51 @@
+{
+  "id": "to-op-s-17",
+  "category": "to",
+  "engine": null,
+  "status": "docs",
+  "title": "OP-S 17 — Izolovaný pěchotní srub oboustranný",
+  "subtitle": "ŽSV IV. Opava · Jaktař",
+  "desc": "Izolovaný pěchotní srub oboustranný OP-S 17 v úseku ŽSV IV. Opava, podúsek Jaktař, stav „Postaven“. Záznam z E-databáze opevneni.cz (ID 64); 3D generátor se připravuje.",
+  "tags": [
+    "TO",
+    "II",
+    "Jaktař"
+  ],
+  "specs": [
+    {
+      "k": "Úsek",
+      "v": "ŽSV IV. Opava"
+    },
+    {
+      "k": "Podúsek",
+      "v": "Jaktař"
+    },
+    {
+      "k": "Typ",
+      "v": "Izolovaný pěchotní srub oboustranný"
+    },
+    {
+      "k": "Odolnost",
+      "v": "II"
+    },
+    {
+      "k": "Stav",
+      "v": "Postaven"
+    },
+    {
+      "k": "Napojeno na",
+      "v": "KK 5 / OP / B"
+    },
+    {
+      "k": "GPS bod",
+      "v": "OP17"
+    }
+  ],
+  "links": [
+    {
+      "label": "opevneni.cz — E-databáze TO (vyhledat „OP-S 17“)",
+      "url": "https://www.opevneni.cz/",
+      "desc": "záznam ID 64"
+    }
+  ]
+}

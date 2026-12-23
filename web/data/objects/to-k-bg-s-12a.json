@@ -1,0 +1,70 @@
+{
+  "id": "to-k-bg-s-12a",
+  "category": "to",
+  "engine": null,
+  "status": "docs",
+  "title": "K-Bg-S 12a — Tvrzový vchodový objekt",
+  "subtitle": "ŽSV III. Králíky · Horka",
+  "desc": "Tvrzový vchodový objekt K-Bg-S 12a v úseku ŽSV III. Králíky, podúsek Horka, stav „Postaven“. Záznam z E-databáze opevneni.cz (ID 262); 3D generátor se připravuje.",
+  "tags": [
+    "TO",
+    "IV",
+    "Horka"
+  ],
+  "specs": [
+    {
+      "k": "Úsek",
+      "v": "ŽSV III. Králíky"
+    },
+    {
+      "k": "Podúsek",
+      "v": "Horka"
+    },
+    {
+      "k": "Typ",
+      "v": "Tvrzový vchodový objekt"
+    },
+    {
+      "k": "Odolnost",
+      "v": "IV"
+    },
+    {
+      "k": "Stav",
+      "v": "Postaven"
+    },
+    {
+      "k": "Tvrz",
+      "v": "Horka"
+    },
+    {
+      "k": "GPS bod",
+      "v": "K12a"
+    },
+    {
+      "k": "Výkresy (opevneni.cz ID)",
+      "v": "10245, 10246, 10247"
+    }
+  ],
+  "links": [
+    {
+      "label": "opevneni.cz — E-databáze TO (vyhledat „K-Bg-S 12a“)",
+      "url": "https://www.opevneni.cz/",
+      "desc": "záznam ID 262"
+    },
+    {
+      "label": "Výkres: Řez I-I, Půdorys dolního patra",
+      "url": "https://www.opevneni.cz/asp/vykres.asp?id=10245",
+      "desc": "Zoomify viewer opevneni.cz, výkres ID 10245"
+    },
+    {
+      "label": "Výkres: Půdorys horního patra",
+      "url": "https://www.opevneni.cz/asp/vykres.asp?id=10246",
+      "desc": "Zoomify viewer opevneni.cz, výkres ID 10246"
+    },
+    {
+      "label": "Výkres: Řez III-III, II-II",
+      "url": "https://www.opevneni.cz/asp/vykres.asp?id=10247",
+      "desc": "Zoomify viewer opevneni.cz, výkres ID 10247"
+    }
+  ]
+}

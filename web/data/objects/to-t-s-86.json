@@ -1,0 +1,39 @@
+{
+  "id": "to-t-s-86",
+  "category": "to",
+  "engine": null,
+  "status": "docs",
+  "title": "T-S 86 — Izolovaný pěchotní srub",
+  "subtitle": "ŽSV VI. Trutnov · Rýchory",
+  "desc": "Izolovaný pěchotní srub T-S 86 v úseku ŽSV VI. Trutnov, podúsek Rýchory, stav „Zru en“. Záznam z E-databáze opevneni.cz (ID 548); 3D generátor se připravuje.",
+  "tags": [
+    "TO",
+    "",
+    "Rýchory"
+  ],
+  "specs": [
+    {
+      "k": "Úsek",
+      "v": "ŽSV VI. Trutnov"
+    },
+    {
+      "k": "Podúsek",
+      "v": "Rýchory"
+    },
+    {
+      "k": "Typ",
+      "v": "Izolovaný pěchotní srub"
+    },
+    {
+      "k": "Stav",
+      "v": "Zru en"
+    }
+  ],
+  "links": [
+    {
+      "label": "opevneni.cz — E-databáze TO (vyhledat „T-S 86“)",
+      "url": "https://www.opevneni.cz/",
+      "desc": "záznam ID 548"
+    }
+  ]
+}

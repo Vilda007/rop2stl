@@ -9,7 +9,7 @@ Otevřená databáze pevnostních objektů meziválečného československého o
 
 - **Živá webová aplikace:** https://klepeto.kuzelovi.cz/rop/
   - Databáze objektů: `https://klepeto.kuzelovi.cz/rop/index.php`
-  - Rodina **LO vz. 37 — typ A (A-120 až A-220, N/Z, rovný i lomený)**: `https://klepeto.kuzelovi.cz/rop/objekt.php?id=a-180`
+  - Rodina **LO vz. 37 — typ A (A-120 až A-220, N/Z, rovný i lomený)**: `https://klepeto.kuzelovi.cz/rop/objekt.php?id=lo-vz-37-a`
   - Celoobrazovkový 3D prohlížeč: `https://klepeto.kuzelovi.cz/rop/preview-a180.html`
   - Veřejné statistiky stažení a návštěvnosti: `https://klepeto.kuzelovi.cz/rop/statistiky.php`
   - **Registr ŘOPíků** (12 695 sledů z ropeiky.net, vazby na typové 3D modely): `https://klepeto.kuzelovi.cz/rop/ropiky.php`

@@ -1,0 +1,47 @@
+{
+  "id": "to-op-s-44",
+  "category": "to",
+  "engine": null,
+  "status": "docs",
+  "title": "OP-S 44 — Izolovaný pěchotní srub oboustranný",
+  "subtitle": "ŽSV IV. Opava · Milostovice",
+  "desc": "Izolovaný pěchotní srub oboustranný OP-S 44 v úseku ŽSV IV. Opava, podúsek Milostovice, stav „Nepostaven“. Záznam z E-databáze opevneni.cz (ID 95); 3D generátor se připravuje.",
+  "tags": [
+    "TO",
+    "II",
+    "Milostovice"
+  ],
+  "specs": [
+    {
+      "k": "Úsek",
+      "v": "ŽSV IV. Opava"
+    },
+    {
+      "k": "Podúsek",
+      "v": "Milostovice"
+    },
+    {
+      "k": "Typ",
+      "v": "Izolovaný pěchotní srub oboustranný"
+    },
+    {
+      "k": "Odolnost",
+      "v": "II"
+    },
+    {
+      "k": "Stav",
+      "v": "Nepostaven"
+    },
+    {
+      "k": "GPS bod",
+      "v": "OP44"
+    }
+  ],
+  "links": [
+    {
+      "label": "opevneni.cz — E-databáze TO (vyhledat „OP-S 44“)",
+      "url": "https://www.opevneni.cz/",
+      "desc": "záznam ID 95"
+    }
+  ]
+}

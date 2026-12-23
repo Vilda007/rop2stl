@@ -1,0 +1,65 @@
+{
+  "id": "to-r-s-67",
+  "category": "to",
+  "engine": null,
+  "status": "docs",
+  "title": "R-S 67 — Izolovaný pěchotní srub oboustranný",
+  "subtitle": "ŽSV X. Rokytnice v Orlických horách · Kunvald",
+  "desc": "Izolovaný pěchotní srub oboustranný R-S 67 v úseku ŽSV X. Rokytnice v Orlických horách, podúsek Kunvald, stav „Postaven“. Záznam z E-databáze opevneni.cz (ID 321); 3D generátor se připravuje.",
+  "tags": [
+    "TO",
+    "2",
+    "Kunvald"
+  ],
+  "specs": [
+    {
+      "k": "Úsek",
+      "v": "ŽSV X. Rokytnice v Orlických horách"
+    },
+    {
+      "k": "Podúsek",
+      "v": "Kunvald"
+    },
+    {
+      "k": "Typ",
+      "v": "Izolovaný pěchotní srub oboustranný"
+    },
+    {
+      "k": "Odolnost",
+      "v": "2"
+    },
+    {
+      "k": "Stav",
+      "v": "Postaven"
+    },
+    {
+      "k": "Napojeno na",
+      "v": "KS 4321 / C"
+    },
+    {
+      "k": "GPS bod",
+      "v": "R67"
+    },
+    {
+      "k": "Výkresy (opevneni.cz ID)",
+      "v": "7675, 10559"
+    }
+  ],
+  "links": [
+    {
+      "label": "opevneni.cz — E-databáze TO (vyhledat „R-S 67“)",
+      "url": "https://www.opevneni.cz/",
+      "desc": "záznam ID 321"
+    },
+    {
+      "label": "Výkres: Řez I-I', II-II'",
+      "url": "https://www.opevneni.cz/asp/vykres.asp?id=7675",
+      "desc": "Zoomify viewer opevneni.cz, výkres ID 7675"
+    },
+    {
+      "label": "Výkres: Horní a dolní patro 03/17",
+      "url": "https://www.opevneni.cz/asp/vykres.asp?id=10559",
+      "desc": "Zoomify viewer opevneni.cz, výkres ID 10559"
+    }
+  ]
+}

@@ -142,10 +142,27 @@ function fmtM(v) {
   return Number.isFinite(n) ? n.toFixed(2).replace('.', ',') : '—';
 }
 
+// Staré ID karet → kanonická nomenklatura (to-<označení> / lo-vz-37-<typ>); generuje tools/migrate-card-ids.py
+async function resolveCardAlias(id) {
+  try {
+    const res = await fetch('data/id-aliases.json?v=LATEST', { cache: 'no-cache' });
+    if (res.ok) {
+      const j = await res.json();
+      if (j && j.aliases && j.aliases[id]) return j.aliases[id];
+    }
+  } catch { /* ignore */ }
+  return id;
+}
+
 async function loadObjectData(id) {
   try {
     const res = await fetch(`data/objects/${encodeURIComponent(id)}.json`, { cache: 'no-cache' });
     if (res.ok) return await res.json();
+    const canonId = await resolveCardAlias(id);
+    if (canonId !== id) {
+      const res2 = await fetch(`data/objects/${encodeURIComponent(canonId)}.json`, { cache: 'no-cache' });
+      if (res2.ok) return await res2.json();
+    }
   } catch { /* fallback to custom */ }
   try {
     const custom = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
@@ -157,8 +174,8 @@ async function loadObjectData(id) {
 
 export async function initObjectPage({ fullscreenViewer = false } = {}) {
   const qp = new URLSearchParams(location.search);
-  const rawId = qp.get('id') || 'a-180';
-  const id = (rawId === 'lo37-a' || rawId === 'a-variants') ? 'a-180' : rawId;
+  const rawId = qp.get('id') || 'lo-vz-37-a';
+  const id = (rawId === 'lo37-a' || rawId === 'a-variants' || rawId === 'a-180') ? 'lo-vz-37-a' : rawId;
 
   // ==== ROP DIAG — dočasná diagnostika mobilního 3D (?) (?diag=1) ====
   if (qp.get('diag') === '1') {
@@ -501,7 +518,8 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
     if (metaDesc && desc) metaDesc.setAttribute('content', desc.length > 180 ? `${desc.slice(0, 177).trim()}…` : desc);
     if (engine && engine.id === 'lo37-a' && spec && spec.variant && spec.variant.angleDeg) {
       const canon = document.querySelector('link[rel="canonical"]');
-      if (canon) canon.setAttribute('href', `https://klepeto.kuzelovi.cz/rop/objekt.php?id=a-${spec.variant.angleDeg}`);
+      const aDeg = Number(spec.variant.angleDeg);
+      if (canon) canon.setAttribute('href', `https://klepeto.kuzelovi.cz/rop/objekt.php?id=${aDeg === 180 ? 'lo-vz-37-a' : `lo-vz-37-a-${aDeg}`}`);
     }
     setText('obj-title', title);
     setText('obj-subtitle', subtitle);

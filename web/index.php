@@ -63,13 +63,13 @@
       "@type": "ItemList",
       "name": "Katalog pevnostních objektů ŘOP2STL",
       "itemListElement": [
-        { "@type": "ListItem", "position": 1, "name": "LO vz. 37 — typ A (A-120 až A-220, rovný i lomený)", "url": "https://klepeto.kuzelovi.cz/rop/objekt.php?id=a-180" },
-        { "@type": "ListItem", "position": 2, "name": "LO vz. 37 — typ B (B1 / B2 · B-80, B-90, B-100)", "url": "https://klepeto.kuzelovi.cz/rop/objekt.php?id=lo37-b" },
-        { "@type": "ListItem", "position": 3, "name": "LO vz. 37 — typ C (C1 / C2 · vlnitý plech i beton 22 cm)", "url": "https://klepeto.kuzelovi.cz/rop/objekt.php?id=lo37-c" },
-        { "@type": "ListItem", "position": 4, "name": "LO vz. 37 — typ D (D1 / D2 · N / Z)", "url": "https://klepeto.kuzelovi.cz/rop/objekt.php?id=lo37-d" },
-        { "@type": "ListItem", "position": 5, "name": "LO vz. 37 — typ E (EN / EZ)", "url": "https://klepeto.kuzelovi.cz/rop/objekt.php?id=lo37-e" },
+        { "@type": "ListItem", "position": 1, "name": "LO vz. 37 — typ A (A-120 až A-220, rovný i lomený)", "url": "https://klepeto.kuzelovi.cz/rop/objekt.php?id=lo-vz-37-a" },
+        { "@type": "ListItem", "position": 2, "name": "LO vz. 37 — typ B (B1 / B2 · B-80, B-90, B-100)", "url": "https://klepeto.kuzelovi.cz/rop/objekt.php?id=lo-vz-37-b" },
+        { "@type": "ListItem", "position": 3, "name": "LO vz. 37 — typ C (C1 / C2 · vlnitý plech i beton 22 cm)", "url": "https://klepeto.kuzelovi.cz/rop/objekt.php?id=lo-vz-37-c" },
+        { "@type": "ListItem", "position": 4, "name": "LO vz. 37 — typ D (D1 / D2 · N / Z)", "url": "https://klepeto.kuzelovi.cz/rop/objekt.php?id=lo-vz-37-d" },
+        { "@type": "ListItem", "position": 5, "name": "LO vz. 37 — typ E (EN / EZ)", "url": "https://klepeto.kuzelovi.cz/rop/objekt.php?id=lo-vz-37-e" },
         { "@type": "ListItem", "position": 6, "name": "LO vz. 36 (typy A, B, C · třída I / II)", "url": "https://klepeto.kuzelovi.cz/rop/objekt.php?id=lo-vz-36" },
-        { "@type": "ListItem", "position": 7, "name": "Atypy LO vz. 37 (A-180 šikmý 10 %, C-180 Vranov, dvoupatrový, pozorovatelna)", "url": "https://klepeto.kuzelovi.cz/rop/objekt.php?id=lo37-atypy" },
+        { "@type": "ListItem", "position": 7, "name": "Atypy LO vz. 37 (A-180 šikmý 10 %, C-180 Vranov, dvoupatrový, pozorovatelna)", "url": "https://klepeto.kuzelovi.cz/rop/objekt.php?id=lo-vz-37-atypy" },
         { "@type": "ListItem", "position": 8, "name": "TO — Samostatný pěchotní srub (oboustranný i jednostranný · odolnost I–III)", "url": "https://klepeto.kuzelovi.cz/rop/objekt.php?id=to-pechotni-srub" },
         { "@type": "ListItem", "position": 9, "name": "TO — Dělostřelecké tvrze, věže RO, dělostřelecký srub, vchodový objekt a zvony AJ/N", "url": "https://klepeto.kuzelovi.cz/rop/objekt.php?id=to-tvrze-zvony" }
       ]
@@ -84,7 +84,7 @@
     <a href="index.php" class="brand">ŘOP<span>2STL</span></a>
     <nav class="main-nav">
       <a href="index.php" class="active">Databáze objektů</a>
-      <a href="objekt.php?id=a-180">Typ A (A-120..220)</a>
+      <a href="objekt.php?id=lo-vz-37-a">Typ A (A-120..220)</a>
       <a href="#o-katalogu">O projektu</a>
       <a href="https://klepeto.kuzelovi.cz/leco/" title="STL2LEČO — online převodník 3D modelů na LEČO stavebnici">STL2LEČO ↗</a>
       <a href="https://github.com/Vilda007/rop2stl" target="_blank" rel="noopener">GitHub ↗</a>
@@ -104,7 +104,7 @@
         <span class="badge badge-dim">Exteriér / 2–3dílný interiér / 🧱 Lečalizuj! (≤ 1:48)</span>
       </div>
     </div>
-    <a href="objekt.php?id=a-180" class="hero-media" title="Interaktivní 3D model LO vz. 37 — A-180">
+    <a href="objekt.php?id=lo-vz-37-a" class="hero-media" title="Interaktivní 3D model LO vz. 37 — A-180">
       <img src="hero-preview.jpg" alt="3D model řopíku LO vz. 37 s odklopenou stropnicí, interiérem, osádkou, periskopy a čelním záhozem" width="640" height="559" decoding="async">
     </a>
   </div>
@@ -141,13 +141,13 @@
   </div>
   <noscript>
     <ul>
-      <li><a href="objekt.php?id=a-180">LO vz. 37 — typ A (A-120 až A-220, N/Z, rovný i lomený ll/lp)</a></li>
-      <li><a href="objekt.php?id=lo37-b">LO vz. 37 — typ B (B1/B2 · B-80, B-90, B-100 · N/Z)</a></li>
-      <li><a href="objekt.php?id=lo37-c">LO vz. 37 — typ C (C1/C2 · obloukový vlnitý plech i betonová deska 22 cm)</a></li>
-      <li><a href="objekt.php?id=lo37-d">LO vz. 37 — typ D (D1/D2 · N/Z)</a></li>
-      <li><a href="objekt.php?id=lo37-e">LO vz. 37 — typ E (EN/EZ)</a></li>
+      <li><a href="objekt.php?id=lo-vz-37-a">LO vz. 37 — typ A (A-120 až A-220, N/Z, rovný i lomený ll/lp)</a></li>
+      <li><a href="objekt.php?id=lo-vz-37-b">LO vz. 37 — typ B (B1/B2 · B-80, B-90, B-100 · N/Z)</a></li>
+      <li><a href="objekt.php?id=lo-vz-37-c">LO vz. 37 — typ C (C1/C2 · obloukový vlnitý plech i betonová deska 22 cm)</a></li>
+      <li><a href="objekt.php?id=lo-vz-37-d">LO vz. 37 — typ D (D1/D2 · N/Z)</a></li>
+      <li><a href="objekt.php?id=lo-vz-37-e">LO vz. 37 — typ E (EN/EZ)</a></li>
       <li><a href="objekt.php?id=lo-vz-36">LO vz. 36 (typy A, B, C · třída odolnosti I / II)</a></li>
-      <li><a href="objekt.php?id=lo37-atypy">Atypy LO vz. 37 (A-180 šikmý 10 %, C-180 Vranov, dvoupatrový, pozorovatelna)</a></li>
+      <li><a href="objekt.php?id=lo-vz-37-atypy">Atypy LO vz. 37 (A-180 šikmý 10 %, C-180 Vranov, dvoupatrový, pozorovatelna)</a></li>
       <li><a href="objekt.php?id=to-pechotni-srub">TO — Samostatný pěchotní srub (oboustranný / jednostranný · odolnost I–III · zvony AJ/N &amp; kopule JA/M)</a></li>
       <li><a href="objekt.php?id=to-tvrze-zvony">TO — Dělostřelecké tvrze, věže RO, dělostřelecký srub, vchodový objekt a zvony AJ/N</a></li>
     </ul>

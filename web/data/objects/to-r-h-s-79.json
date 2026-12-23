@@ -1,0 +1,70 @@
+{
+  "id": "to-r-h-s-79",
+  "category": "to",
+  "engine": null,
+  "status": "docs",
+  "title": "R-H-S 79 — Tvrzový dělostřelecký srub",
+  "subtitle": "ŽSV X. Rokytnice v Orlických horách · Hanička",
+  "desc": "Tvrzový dělostřelecký srub R-H-S 79 v úseku ŽSV X. Rokytnice v Orlických horách, podúsek Hanička, stav „Postaven“. Záznam z E-databáze opevneni.cz (ID 333); 3D generátor se připravuje.",
+  "tags": [
+    "TO",
+    "IV",
+    "Hanička"
+  ],
+  "specs": [
+    {
+      "k": "Úsek",
+      "v": "ŽSV X. Rokytnice v Orlických horách"
+    },
+    {
+      "k": "Podúsek",
+      "v": "Hanička"
+    },
+    {
+      "k": "Typ",
+      "v": "Tvrzový dělostřelecký srub"
+    },
+    {
+      "k": "Odolnost",
+      "v": "IV"
+    },
+    {
+      "k": "Stav",
+      "v": "Postaven"
+    },
+    {
+      "k": "Tvrz",
+      "v": "Hanička"
+    },
+    {
+      "k": "GPS bod",
+      "v": "R79"
+    },
+    {
+      "k": "Výkresy (opevneni.cz ID)",
+      "v": "8076, 12089, 12090, 12091"
+    }
+  ],
+  "links": [
+    {
+      "label": "opevneni.cz — E-databáze TO (vyhledat „R-H-S 79“)",
+      "url": "https://www.opevneni.cz/",
+      "desc": "záznam ID 333"
+    },
+    {
+      "label": "Výkres: Pohledy",
+      "url": "https://www.opevneni.cz/asp/vykres.asp?id=8076",
+      "desc": "Zoomify viewer opevneni.cz, výkres ID 8076"
+    },
+    {
+      "label": "Výkres: Dolní patro",
+      "url": "https://www.opevneni.cz/asp/vykres.asp?id=12089",
+      "desc": "Zoomify viewer opevneni.cz, výkres ID 12089"
+    },
+    {
+      "label": "Výkres: Horní patro",
+      "url": "https://www.opevneni.cz/asp/vykres.asp?id=12090",
+      "desc": "Zoomify viewer opevneni.cz, výkres ID 12090"
+    }
+  ]
+}

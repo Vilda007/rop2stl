@@ -1,0 +1,56 @@
+{
+  "id": "to-ko-s-1",
+  "category": "to",
+  "engine": null,
+  "status": "docs",
+  "title": "Ko-S 1 — Izolovaný pěchotní srub oboustranný",
+  "subtitle": "ŽS 21 Bratislava · Komárno",
+  "desc": "Izolovaný pěchotní srub oboustranný Ko-S 1 v úseku ŽS 21 Bratislava, podúsek Komárno, stav „Zni en“. Záznam z E-databáze opevneni.cz (ID 732); 3D generátor se připravuje.",
+  "tags": [
+    "TO",
+    "II",
+    "Komárno"
+  ],
+  "specs": [
+    {
+      "k": "Úsek",
+      "v": "ŽS 21 Bratislava"
+    },
+    {
+      "k": "Podúsek",
+      "v": "Komárno"
+    },
+    {
+      "k": "Typ",
+      "v": "Izolovaný pěchotní srub oboustranný"
+    },
+    {
+      "k": "Odolnost",
+      "v": "II"
+    },
+    {
+      "k": "Stav",
+      "v": "Zni en"
+    },
+    {
+      "k": "GPS bod",
+      "v": "Ko1"
+    },
+    {
+      "k": "Výkresy (opevneni.cz ID)",
+      "v": "10515"
+    }
+  ],
+  "links": [
+    {
+      "label": "opevneni.cz — E-databáze TO (vyhledat „Ko-S 1“)",
+      "url": "https://www.opevneni.cz/",
+      "desc": "záznam ID 732"
+    },
+    {
+      "label": "Výkres: Půdorys, Řez I-I, II-II 10/20",
+      "url": "https://www.opevneni.cz/asp/vykres.asp?id=10515",
+      "desc": "Zoomify viewer opevneni.cz, výkres ID 10515"
+    }
+  ]
+}

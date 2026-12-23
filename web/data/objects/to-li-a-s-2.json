@@ -1,0 +1,56 @@
+{
+  "id": "to-li-a-s-2",
+  "category": "to",
+  "engine": null,
+  "status": "docs",
+  "title": "Li-A-S 2 — Izolovaný pěchotní srub pravostranný",
+  "subtitle": "ŽSV VII. Liberec · Harrachov",
+  "desc": "Izolovaný pěchotní srub pravostranný Li-A-S 2 v úseku ŽSV VII. Liberec, podúsek Harrachov, stav „Nepostaven“. Záznam z E-databáze opevneni.cz (ID 576); 3D generátor se připravuje.",
+  "tags": [
+    "TO",
+    "2",
+    "Harrachov"
+  ],
+  "specs": [
+    {
+      "k": "Úsek",
+      "v": "ŽSV VII. Liberec"
+    },
+    {
+      "k": "Podúsek",
+      "v": "Harrachov"
+    },
+    {
+      "k": "Typ",
+      "v": "Izolovaný pěchotní srub pravostranný"
+    },
+    {
+      "k": "Odolnost",
+      "v": "2"
+    },
+    {
+      "k": "Stav",
+      "v": "Nepostaven"
+    },
+    {
+      "k": "GPS bod",
+      "v": "Li-A2"
+    },
+    {
+      "k": "Výkresy (opevneni.cz ID)",
+      "v": "8037"
+    }
+  ],
+  "links": [
+    {
+      "label": "opevneni.cz — E-databáze TO (vyhledat „Li-A-S 2“)",
+      "url": "https://www.opevneni.cz/",
+      "desc": "záznam ID 576"
+    },
+    {
+      "label": "Výkres: Horní a dolní patro",
+      "url": "https://www.opevneni.cz/asp/vykres.asp?id=8037",
+      "desc": "Zoomify viewer opevneni.cz, výkres ID 8037"
+    }
+  ]
+}

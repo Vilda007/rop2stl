@@ -1,0 +1,70 @@
+{
+  "id": "to-n-s-93a",
+  "category": "to",
+  "engine": null,
+  "status": "docs",
+  "title": "N-S 93a — Izolovaný pěchotní srub pravostranný",
+  "subtitle": "ŽSV V. Náchod · Babí",
+  "desc": "Izolovaný pěchotní srub pravostranný N-S 93a v úseku ŽSV V. Náchod, podúsek Babí, stav „Postaven“. Záznam z E-databáze opevneni.cz (ID 449); 3D generátor se připravuje.",
+  "tags": [
+    "TO",
+    "II",
+    "Babí"
+  ],
+  "specs": [
+    {
+      "k": "Úsek",
+      "v": "ŽSV V. Náchod"
+    },
+    {
+      "k": "Podúsek",
+      "v": "Babí"
+    },
+    {
+      "k": "Typ",
+      "v": "Izolovaný pěchotní srub pravostranný"
+    },
+    {
+      "k": "Odolnost",
+      "v": "II"
+    },
+    {
+      "k": "Stav",
+      "v": "Postaven"
+    },
+    {
+      "k": "Napojeno na",
+      "v": "KS 3221 / C , N-S 93b"
+    },
+    {
+      "k": "GPS bod",
+      "v": "N93a"
+    },
+    {
+      "k": "Výkresy (opevneni.cz ID)",
+      "v": "7980, 7981, 8718"
+    }
+  ],
+  "links": [
+    {
+      "label": "opevneni.cz — E-databáze TO (vyhledat „N-S 93a“)",
+      "url": "https://www.opevneni.cz/",
+      "desc": "záznam ID 449"
+    },
+    {
+      "label": "Výkres: Dolní patro",
+      "url": "https://www.opevneni.cz/asp/vykres.asp?id=7980",
+      "desc": "Zoomify viewer opevneni.cz, výkres ID 7980"
+    },
+    {
+      "label": "Výkres: Horní patro",
+      "url": "https://www.opevneni.cz/asp/vykres.asp?id=7981",
+      "desc": "Zoomify viewer opevneni.cz, výkres ID 7981"
+    },
+    {
+      "label": "Výkres: Řez I-I, II-II, III-III",
+      "url": "https://www.opevneni.cz/asp/vykres.asp?id=8718",
+      "desc": "Zoomify viewer opevneni.cz, výkres ID 8718"
+    }
+  ]
+}

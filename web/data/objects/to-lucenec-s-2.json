@@ -1,0 +1,39 @@
+{
+  "id": "to-lucenec-s-2",
+  "category": "to",
+  "engine": null,
+  "status": "docs",
+  "title": "Lučenec S-2 — ",
+  "subtitle": "ŽS 21 Bratislava · uzavery v VII. zbore",
+  "desc": " Lučenec S-2 v úseku ŽS 21 Bratislava, podúsek uzavery v VII. zbore, stav „Nezad n“. Záznam z E-databáze opevneni.cz (ID 2213); 3D generátor se připravuje.",
+  "tags": [
+    "TO",
+    "",
+    "uzavery v VII. zbore"
+  ],
+  "specs": [
+    {
+      "k": "Úsek",
+      "v": "ŽS 21 Bratislava"
+    },
+    {
+      "k": "Podúsek",
+      "v": "uzavery v VII. zbore"
+    },
+    {
+      "k": "Stav",
+      "v": "Nezad n"
+    },
+    {
+      "k": "GPS bod",
+      "v": "LUČES2"
+    }
+  ],
+  "links": [
+    {
+      "label": "opevneni.cz — E-databáze TO (vyhledat „Lučenec S-2“)",
+      "url": "https://www.opevneni.cz/",
+      "desc": "záznam ID 2213"
+    }
+  ]
+}
