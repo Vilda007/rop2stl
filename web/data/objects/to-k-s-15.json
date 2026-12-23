@@ -1,0 +1,113 @@
+{
+  "id": "to-k-s-15",
+  "category": "to",
+  "engine": "to-konkretni",
+  "preserveMetadata": true,
+  "defaults": {
+    "toObject": "ks-15",
+    "scaleDenom": 48
+  },
+  "hideSwitchers": [
+    "toObject",
+    "turretPos"
+  ],
+  "title": "TO — K-S 15 „U Lípy“ (Králíky)",
+  "subtitle": "Samostatný oboustranný pěchotní srub · II. stupeň odolnosti · 29,1 × 12,5 m · 2 pancéřové zvony (ZN, ZD)",
+  "status": "ready",
+  "provenance": "Geometrie půdorysu, křídlových uší se zvony ZN (vlevo) a ZD (vpravo), zapuštěného vchodu se vstupní chodbou SAS a střílnou R, diamantových příkopů i dvoupatrové dispozice vychází z plánu v docs/plany/k-s-15/horni-patro.jpg.",
+  "desc": "Samostatný oboustranný dvoukřídlý pěchotní srub K-S 15 „U Lípy“ v úseku ŽSV III. Králíky (podúsek Boříkovice). Objekt II. stupně odolnosti (čelní stěna 2,25 m, stropnice 2,00 m) má symetrickou dvoukřídlou dispozici se zvony ZN (vlevo, LK vz. 26) a ZD (vpravo, TK vz. 37). Hlavní výzbroj tvořily dvě smíšené zbraně L1 (47mm kanón vz. 36 + TK vz. 37), dvě dvojčata TK vz. 37 (M) a čtyři lehké kulomety (LK).",
+  "tags": [
+    "TO",
+    "K-S 15 U Lípy",
+    "Odolnost II",
+    "2 zvony (ZN · ZD)",
+    "2× L1 + 2× M + 4× LK",
+    "II",
+    "Boříkovice"
+  ],
+  "specs": [
+    {
+      "k": "Stavební úsek",
+      "v": "ŽSV III. Králíky · Boříkovice (samostatný srub TO)"
+    },
+    {
+      "k": "Odolnost ŘOP",
+      "v": "II. stupeň (čelo 2,25 m · stropnice 2,00 m)"
+    },
+    {
+      "k": "Půdorys (reál)",
+      "v": "29,10 × 12,50 m · 4,40 m nad základem (+ zvony)"
+    },
+    {
+      "k": "Výzbroj & pancíře",
+      "v": "2× L1 + 2× M + 4× LK · zvony ZN (vlevo) a ZD (vpravo)"
+    },
+    {
+      "k": "Úsek",
+      "v": "ŽSV III. Králíky"
+    },
+    {
+      "k": "Podúsek",
+      "v": "Boříkovice"
+    },
+    {
+      "k": "Typ",
+      "v": "Izolovaný pěchotní srub oboustranný"
+    },
+    {
+      "k": "Odolnost",
+      "v": "II"
+    },
+    {
+      "k": "Stav",
+      "v": "Postaven"
+    },
+    {
+      "k": "Napojeno na",
+      "v": "KK 1121 / B"
+    },
+    {
+      "k": "GPS bod",
+      "v": "K15"
+    },
+    {
+      "k": "Výkresy (opevneni.cz ID)",
+      "v": "8373, 8374, 8375"
+    }
+  ],
+  "variants": [
+    {
+      "code": "K-S 15",
+      "wN": "29,1 × 12,5 × 4,4 m",
+      "note": "Oboustranný pěchotní srub II. st. se 2 zvony (ZN, ZD) a zapuštěným vchodem",
+      "active": true
+    }
+  ],
+  "links": [
+    {
+      "label": "Opevnění.cz — databáze K-S 15",
+      "url": "https://www.opevneni.cz/",
+      "desc": "Záznam objektu K-S 15 (ŽSV III. Králíky · Boříkovice)"
+    },
+    {
+      "label": "opevneni.cz — E-databáze TO (vyhledat „K-S 15“)",
+      "url": "https://www.opevneni.cz/",
+      "desc": "záznam ID 266"
+    },
+    {
+      "label": "Výkres: Dolní patro",
+      "url": "https://www.opevneni.cz/asp/vykres.asp?id=8373",
+      "desc": "Zoomify viewer opevneni.cz, výkres ID 8373"
+    },
+    {
+      "label": "Výkres: Horní patro",
+      "url": "https://www.opevneni.cz/asp/vykres.asp?id=8374",
+      "desc": "Zoomify viewer opevneni.cz, výkres ID 8374"
+    },
+    {
+      "label": "Výkres: Řez I-I, II-II",
+      "url": "https://www.opevneni.cz/asp/vykres.asp?id=8375",
+      "desc": "Zoomify viewer opevneni.cz, výkres ID 8375"
+    }
+  ]
+}

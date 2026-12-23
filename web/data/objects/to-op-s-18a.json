@@ -1,0 +1,47 @@
+{
+  "id": "to-op-s-18a",
+  "category": "to",
+  "engine": null,
+  "status": "docs",
+  "title": "OP-S 18a — Izolovaný minometný srub",
+  "subtitle": "ŽSV IV. Opava · Jaktař",
+  "desc": "Izolovaný minometný srub OP-S 18a v úseku ŽSV IV. Opava, podúsek Jaktař, stav „Nezad n“. Záznam z E-databáze opevneni.cz (ID 66); 3D generátor se připravuje.",
+  "tags": [
+    "TO",
+    "II",
+    "Jaktař"
+  ],
+  "specs": [
+    {
+      "k": "Úsek",
+      "v": "ŽSV IV. Opava"
+    },
+    {
+      "k": "Podúsek",
+      "v": "Jaktař"
+    },
+    {
+      "k": "Typ",
+      "v": "Izolovaný minometný srub"
+    },
+    {
+      "k": "Odolnost",
+      "v": "II"
+    },
+    {
+      "k": "Stav",
+      "v": "Nezad n"
+    },
+    {
+      "k": "GPS bod",
+      "v": "OP18a"
+    }
+  ],
+  "links": [
+    {
+      "label": "opevneni.cz — E-databáze TO (vyhledat „OP-S 18a“)",
+      "url": "https://www.opevneni.cz/",
+      "desc": "záznam ID 66"
+    }
+  ]
+}

@@ -1,0 +1,70 @@
+{
+  "id": "to-t-pa-s-51",
+  "category": "to",
+  "engine": null,
+  "status": "docs",
+  "title": "T-Pa-S 51 — Tvrzový pěchotní srub oboustranný",
+  "subtitle": "ŽSV VI. Trutnov · Poustka",
+  "desc": "Tvrzový pěchotní srub oboustranný T-Pa-S 51 v úseku ŽSV VI. Trutnov, podúsek Poustka, stav „Nezad n“. Záznam z E-databáze opevneni.cz (ID 507); 3D generátor se připravuje.",
+  "tags": [
+    "TO",
+    "IV",
+    "Poustka"
+  ],
+  "specs": [
+    {
+      "k": "Úsek",
+      "v": "ŽSV VI. Trutnov"
+    },
+    {
+      "k": "Podúsek",
+      "v": "Poustka"
+    },
+    {
+      "k": "Typ",
+      "v": "Tvrzový pěchotní srub oboustranný"
+    },
+    {
+      "k": "Odolnost",
+      "v": "IV"
+    },
+    {
+      "k": "Stav",
+      "v": "Nezad n"
+    },
+    {
+      "k": "Tvrz",
+      "v": "Poustka"
+    },
+    {
+      "k": "GPS bod",
+      "v": "T51"
+    },
+    {
+      "k": "Výkresy (opevneni.cz ID)",
+      "v": "8952, 12517, 12518, 12519, 12520"
+    }
+  ],
+  "links": [
+    {
+      "label": "opevneni.cz — E-databáze TO (vyhledat „T-Pa-S 51“)",
+      "url": "https://www.opevneni.cz/",
+      "desc": "záznam ID 507"
+    },
+    {
+      "label": "Výkres: Horní patro",
+      "url": "https://www.opevneni.cz/asp/vykres.asp?id=8952",
+      "desc": "Zoomify viewer opevneni.cz, výkres ID 8952"
+    },
+    {
+      "label": "Výkres: Dolní patro",
+      "url": "https://www.opevneni.cz/asp/vykres.asp?id=12517",
+      "desc": "Zoomify viewer opevneni.cz, výkres ID 12517"
+    },
+    {
+      "label": "Výkres: Horní patro",
+      "url": "https://www.opevneni.cz/asp/vykres.asp?id=12518",
+      "desc": "Zoomify viewer opevneni.cz, výkres ID 12518"
+    }
+  ]
+}

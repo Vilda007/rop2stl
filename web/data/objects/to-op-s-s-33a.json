@@ -1,0 +1,51 @@
+{
+  "id": "to-op-s-s-33a",
+  "category": "to",
+  "engine": null,
+  "status": "docs",
+  "title": "OP-Š-S 33a — Tvrzová otočná minometná věž",
+  "subtitle": "ŽSV IV. Opava · Šibenice",
+  "desc": "Tvrzová otočná minometná věž OP-Š-S 33a v úseku ŽSV IV. Opava, podúsek Šibenice, stav „Nezad n“. Záznam z E-databáze opevneni.cz (ID 82); 3D generátor se připravuje.",
+  "tags": [
+    "TO",
+    "IV",
+    "Šibenice"
+  ],
+  "specs": [
+    {
+      "k": "Úsek",
+      "v": "ŽSV IV. Opava"
+    },
+    {
+      "k": "Podúsek",
+      "v": "Šibenice"
+    },
+    {
+      "k": "Typ",
+      "v": "Tvrzová otočná minometná věž"
+    },
+    {
+      "k": "Odolnost",
+      "v": "IV"
+    },
+    {
+      "k": "Stav",
+      "v": "Nezad n"
+    },
+    {
+      "k": "Tvrz",
+      "v": "Šibenice"
+    },
+    {
+      "k": "GPS bod",
+      "v": "OP33a"
+    }
+  ],
+  "links": [
+    {
+      "label": "opevneni.cz — E-databáze TO (vyhledat „OP-Š-S 33a“)",
+      "url": "https://www.opevneni.cz/",
+      "desc": "záznam ID 82"
+    }
+  ]
+}

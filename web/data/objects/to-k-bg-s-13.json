@@ -1,0 +1,70 @@
+{
+  "id": "to-k-bg-s-13",
+  "category": "to",
+  "engine": null,
+  "status": "docs",
+  "title": "K-Bg-S 13 — Tvrzový pěchotní srub oboustranný",
+  "subtitle": "ŽSV III. Králíky · Horka",
+  "desc": "Tvrzový pěchotní srub oboustranný K-Bg-S 13 v úseku ŽSV III. Králíky, podúsek Horka, stav „Postaven“. Záznam z E-databáze opevneni.cz (ID 264); 3D generátor se připravuje.",
+  "tags": [
+    "TO",
+    "IV",
+    "Horka"
+  ],
+  "specs": [
+    {
+      "k": "Úsek",
+      "v": "ŽSV III. Králíky"
+    },
+    {
+      "k": "Podúsek",
+      "v": "Horka"
+    },
+    {
+      "k": "Typ",
+      "v": "Tvrzový pěchotní srub oboustranný"
+    },
+    {
+      "k": "Odolnost",
+      "v": "IV"
+    },
+    {
+      "k": "Stav",
+      "v": "Postaven"
+    },
+    {
+      "k": "Tvrz",
+      "v": "Horka"
+    },
+    {
+      "k": "GPS bod",
+      "v": "K13"
+    },
+    {
+      "k": "Výkresy (opevneni.cz ID)",
+      "v": "8364, 8365, 8366, 8367, 8368, 8369 …"
+    }
+  ],
+  "links": [
+    {
+      "label": "opevneni.cz — E-databáze TO (vyhledat „K-Bg-S 13“)",
+      "url": "https://www.opevneni.cz/",
+      "desc": "záznam ID 264"
+    },
+    {
+      "label": "Výkres: Dolní patro, Řez nouzovým východem",
+      "url": "https://www.opevneni.cz/asp/vykres.asp?id=8364",
+      "desc": "Zoomify viewer opevneni.cz, výkres ID 8364"
+    },
+    {
+      "label": "Výkres: Horní patro",
+      "url": "https://www.opevneni.cz/asp/vykres.asp?id=8365",
+      "desc": "Zoomify viewer opevneni.cz, výkres ID 8365"
+    },
+    {
+      "label": "Výkres: Řez I-I",
+      "url": "https://www.opevneni.cz/asp/vykres.asp?id=8366",
+      "desc": "Zoomify viewer opevneni.cz, výkres ID 8366"
+    }
+  ]
+}

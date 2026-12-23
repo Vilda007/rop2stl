@@ -1,0 +1,60 @@
+{
+  "id": "to-op-s-21",
+  "category": "to",
+  "engine": null,
+  "status": "docs",
+  "title": "OP-S 21 — Izolovaný pěchotní srub oboustranný",
+  "subtitle": "ŽSV IV. Opava · Jaktař",
+  "desc": "Izolovaný pěchotní srub oboustranný OP-S 21 v úseku ŽSV IV. Opava, podúsek Jaktař, stav „Postaven“. Záznam z E-databáze opevneni.cz (ID 69); 3D generátor se připravuje.",
+  "tags": [
+    "TO",
+    "II",
+    "Jaktař"
+  ],
+  "specs": [
+    {
+      "k": "Úsek",
+      "v": "ŽSV IV. Opava"
+    },
+    {
+      "k": "Podúsek",
+      "v": "Jaktař"
+    },
+    {
+      "k": "Typ",
+      "v": "Izolovaný pěchotní srub oboustranný"
+    },
+    {
+      "k": "Odolnost",
+      "v": "II"
+    },
+    {
+      "k": "Stav",
+      "v": "Postaven"
+    },
+    {
+      "k": "Napojeno na",
+      "v": "KK 8 / OP / B"
+    },
+    {
+      "k": "GPS bod",
+      "v": "OP21"
+    },
+    {
+      "k": "Výkresy (opevneni.cz ID)",
+      "v": "12066"
+    }
+  ],
+  "links": [
+    {
+      "label": "opevneni.cz — E-databáze TO (vyhledat „OP-S 21“)",
+      "url": "https://www.opevneni.cz/",
+      "desc": "záznam ID 69"
+    },
+    {
+      "label": "Výkres: Půdorys",
+      "url": "https://www.opevneni.cz/asp/vykres.asp?id=12066",
+      "desc": "Zoomify viewer opevneni.cz, výkres ID 12066"
+    }
+  ]
+}

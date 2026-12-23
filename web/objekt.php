@@ -17,10 +17,26 @@ function rop_trim_desc($s, $maxLen) {
   if ($sp !== false && $sp > 80) $cut = substr($cut, 0, $sp);
   return rtrim($cut, '.,;: ') . '…';
 }
-$rawId = isset($_GET['id']) ? $_GET['id'] : 'a-180';
+$rawId = isset($_GET['id']) ? $_GET['id'] : 'lo-vz-37-a';
 $objId = preg_replace('/[^a-z0-9_-]/i', '', $rawId);
 if ($objId === '' || $objId === 'lo37-a' || $objId === 'a-variants') {
-  $objId = 'a-180';
+  $objId = 'lo-vz-37-a';
+}
+// Jednotná nomenklatura karet (to-<označení> / lo-vz-37-<typ>): staré ID => 301 na kanonické ID
+$ROP_ID_ALIASES = array();
+$aliasFile = dirname(__FILE__) . '/data/id-aliases.php';
+if (is_file($aliasFile)) {
+  include($aliasFile);
+}
+if (isset($ROP_ID_ALIASES[$objId])) {
+  $qs = '';
+  foreach ($_GET as $qk => $qv) {
+    if ($qk === 'id' || is_array($qv)) continue;
+    $qs .= '&' . rawurlencode($qk) . '=' . rawurlencode($qv);
+  }
+  header('HTTP/1.1 301 Moved Permanently');
+  header('Location: objekt.php?id=' . rawurlencode($ROP_ID_ALIASES[$objId]) . $qs);
+  exit;
 }
 $baseTitle = 'Karta objektu';
 $ogTitle = 'Karta objektu — ŘOP2STL';

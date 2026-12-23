@@ -1,0 +1,47 @@
+{
+  "id": "to-mj-s-40a",
+  "category": "to",
+  "engine": null,
+  "status": "docs",
+  "title": "MJ-S 40a — Izolovaná minometná věž",
+  "subtitle": "ŽSV XI. Hrušovany nad Jevišovkou · Mikulov",
+  "desc": "Izolovaná minometná věž MJ-S 40a v úseku ŽSV XI. Hrušovany nad Jevišovkou, podúsek Mikulov, stav „Nezad n“. Záznam z E-databáze opevneni.cz (ID 696); 3D generátor se připravuje.",
+  "tags": [
+    "TO",
+    "III",
+    "Mikulov"
+  ],
+  "specs": [
+    {
+      "k": "Úsek",
+      "v": "ŽSV XI. Hrušovany nad Jevišovkou"
+    },
+    {
+      "k": "Podúsek",
+      "v": "Mikulov"
+    },
+    {
+      "k": "Typ",
+      "v": "Izolovaná minometná věž"
+    },
+    {
+      "k": "Odolnost",
+      "v": "III"
+    },
+    {
+      "k": "Stav",
+      "v": "Nezad n"
+    },
+    {
+      "k": "GPS bod",
+      "v": "MJ40a"
+    }
+  ],
+  "links": [
+    {
+      "label": "opevneni.cz — E-databáze TO (vyhledat „MJ-S 40a“)",
+      "url": "https://www.opevneni.cz/",
+      "desc": "záznam ID 696"
+    }
+  ]
+}

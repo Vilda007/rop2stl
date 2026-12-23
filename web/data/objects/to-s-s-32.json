@@ -1,0 +1,47 @@
+{
+  "id": "to-s-s-32",
+  "category": "to",
+  "engine": null,
+  "status": "docs",
+  "title": "Š-S 32 — Izolovaný pěchotní srub oboustranný",
+  "subtitle": "ŽSV IX. Domažlice/Maršov · Česká Kubice",
+  "desc": "Izolovaný pěchotní srub oboustranný Š-S 32 v úseku ŽSV IX. Domažlice/Maršov, podúsek Česká Kubice, stav „Zru en“. Záznam z E-databáze opevneni.cz (ID 1731); 3D generátor se připravuje.",
+  "tags": [
+    "TO",
+    "1",
+    "Česká Kubice"
+  ],
+  "specs": [
+    {
+      "k": "Úsek",
+      "v": "ŽSV IX. Domažlice/Maršov"
+    },
+    {
+      "k": "Podúsek",
+      "v": "Česká Kubice"
+    },
+    {
+      "k": "Typ",
+      "v": "Izolovaný pěchotní srub oboustranný"
+    },
+    {
+      "k": "Odolnost",
+      "v": "1"
+    },
+    {
+      "k": "Stav",
+      "v": "Zru en"
+    },
+    {
+      "k": "GPS bod",
+      "v": "MA32"
+    }
+  ],
+  "links": [
+    {
+      "label": "opevneni.cz — E-databáze TO (vyhledat „Š-S 32“)",
+      "url": "https://www.opevneni.cz/",
+      "desc": "záznam ID 1731"
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "id": "to-stm-kv-s-46",
+  "category": "to",
+  "engine": null,
+  "status": "docs",
+  "title": "StM-Kv-S 46 — Tvrzová otočná minometná věž",
+  "subtitle": "ŽSV I. Staré Město pod Sněžníkem · Kronfelzov",
+  "desc": "Tvrzová otočná minometná věž StM-Kv-S 46 v úseku ŽSV I. Staré Město pod Sněžníkem, podúsek Kronfelzov, stav „Zru en“. Záznam z E-databáze opevneni.cz (ID 199); 3D generátor se připravuje.",
+  "tags": [
+    "TO",
+    "IV",
+    "Kronfelzov"
+  ],
+  "specs": [
+    {
+      "k": "Úsek",
+      "v": "ŽSV I. Staré Město pod Sněžníkem"
+    },
+    {
+      "k": "Podúsek",
+      "v": "Kronfelzov"
+    },
+    {
+      "k": "Typ",
+      "v": "Tvrzová otočná minometná věž"
+    },
+    {
+      "k": "Odolnost",
+      "v": "IV"
+    },
+    {
+      "k": "Stav",
+      "v": "Zru en"
+    },
+    {
+      "k": "Tvrz",
+      "v": "Kronfelzov"
+    }
+  ],
+  "links": [
+    {
+      "label": "opevneni.cz — E-databáze TO (vyhledat „StM-Kv-S 46“)",
+      "url": "https://www.opevneni.cz/",
+      "desc": "záznam ID 199"
+    }
+  ]
+}

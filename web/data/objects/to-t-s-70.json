@@ -1,0 +1,60 @@
+{
+  "id": "to-t-s-70",
+  "category": "to",
+  "engine": "to-konkretni",
+  "preserveMetadata": true,
+  "defaults": {
+    "toObject": "ts-70",
+    "scaleDenom": 48
+  },
+  "hideSwitchers": [
+    "toObject",
+    "turretPos"
+  ],
+  "title": "TO — T-S 70 (Stachelberg · samostatný levostranný srub)",
+  "subtitle": "Samostatný jednostranný levostranný pěchotní srub · II. st. odolnosti · kopule K2k + zvon Zlk",
+  "status": "ready",
+  "provenance": "Geometrie půdorysu, levostranné kasematy S (d4-k + 2k), předsunutého výběžku pro kopuli K2k, ochranného křídla se zvonem Zlk, zapuštěného vchodu E + SAS + vchodové střílny r i dvoupatrové dispozice vychází z plánu v docs/zdroje/stachelberg/imgy/t-s-70-pudorys.jpg.",
+  "desc": "Samostatný pěchotní srub T-S 70 u pravého křídla tvrze Stachelberg. Jednostranný levokřídlý dvoupatrový objekt II. stupně odolnosti kryl závěr údolí: dvojče TK vz. 37 v pancéřové kopuli K2k postřelovalo čelně ústí údolí, zatímco 4cm kanón d4-k (L1) a dvojče 2k v levé kasematě pod betonem chránily boční palbou pravé křídlo Stachelbergu směrem k T-S 71.",
+  "tags": [
+    "TO",
+    "T-S 70",
+    "Stachelberg",
+    "Odolnost II",
+    "Kopule K2k + Zvon Zlk",
+    "d4-k + 2k + 2× LK"
+  ],
+  "specs": [
+    {
+      "k": "Stavební úsek",
+      "v": "ŽSV VI. Trutnov · samostatný srub u tvrze Stachelberg"
+    },
+    {
+      "k": "Odolnost ŘOP",
+      "v": "II. stupeň (čelo 2,25 m · stropnice 2,00 m · 2 patra)"
+    },
+    {
+      "k": "Výzbroj",
+      "v": "d4-k (L1) + 2k (TK) v levé kasematě · 2× LK · vchodová střílna r"
+    },
+    {
+      "k": "Pancéře",
+      "v": "Kopule K2k (dvojče TK vz. 37 vpravo vpředu) + zvon Zlk (LK vlevo)"
+    }
+  ],
+  "variants": [
+    {
+      "code": "T-S 70",
+      "wN": "17,4 × 12,2 × 4,4 m",
+      "note": "Levostranný srub II. st. s předsunutou kopulí K2k a zvonem Zlk",
+      "active": true
+    }
+  ],
+  "links": [
+    {
+      "label": "Stachelberg.cz — T-S 70",
+      "url": "https://www.stachelberg.cz/areal/velke-bunkry/t-s-70/",
+      "desc": "Historie, výzbroj a půdorys samostatného pěchotního srubu T-S 70"
+    }
+  ]
+}

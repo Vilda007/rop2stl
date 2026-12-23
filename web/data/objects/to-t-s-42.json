@@ -1,0 +1,61 @@
+{
+  "id": "to-t-s-42",
+  "category": "to",
+  "engine": null,
+  "status": "docs",
+  "title": "T-S 42 — Izolovaný pěchotní srub oboustranný",
+  "subtitle": "ŽSV VI. Trutnov · Slavětín",
+  "desc": "Izolovaný pěchotní srub oboustranný T-S 42 v úseku ŽSV VI. Trutnov, podúsek Slavětín, stav „Deska / V kop“. Záznam z E-databáze opevneni.cz (ID 496); 3D generátor se připravuje.",
+  "tags": [
+    "TO",
+    "II",
+    "Slavětín"
+  ],
+  "specs": [
+    {
+      "k": "Úsek",
+      "v": "ŽSV VI. Trutnov"
+    },
+    {
+      "k": "Podúsek",
+      "v": "Slavětín"
+    },
+    {
+      "k": "Typ",
+      "v": "Izolovaný pěchotní srub oboustranný"
+    },
+    {
+      "k": "Odolnost",
+      "v": "II"
+    },
+    {
+      "k": "Stav",
+      "v": "Deska / V kop"
+    },
+    {
+      "k": "GPS bod",
+      "v": "T42"
+    },
+    {
+      "k": "Výkresy (opevneni.cz ID)",
+      "v": "11741, 11742"
+    }
+  ],
+  "links": [
+    {
+      "label": "opevneni.cz — E-databáze TO (vyhledat „T-S 42“)",
+      "url": "https://www.opevneni.cz/",
+      "desc": "záznam ID 496"
+    },
+    {
+      "label": "Výkres: Horní patro",
+      "url": "https://www.opevneni.cz/asp/vykres.asp?id=11741",
+      "desc": "Zoomify viewer opevneni.cz, výkres ID 11741"
+    },
+    {
+      "label": "Výkres: Dolní patro",
+      "url": "https://www.opevneni.cz/asp/vykres.asp?id=11742",
+      "desc": "Zoomify viewer opevneni.cz, výkres ID 11742"
+    }
+  ]
+}

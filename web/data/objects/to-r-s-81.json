@@ -1,0 +1,70 @@
+{
+  "id": "to-r-s-81",
+  "category": "to",
+  "engine": null,
+  "status": "docs",
+  "title": "R-S 81 — Izolovaný pěchotní srub oboustranný",
+  "subtitle": "ŽSV X. Rokytnice v Orlických horách · Hanička",
+  "desc": "Izolovaný pěchotní srub oboustranný R-S 81 v úseku ŽSV X. Rokytnice v Orlických horách, podúsek Hanička, stav „Postaven“. Záznam z E-databáze opevneni.cz (ID 336); 3D generátor se připravuje.",
+  "tags": [
+    "TO",
+    "II",
+    "Hanička"
+  ],
+  "specs": [
+    {
+      "k": "Úsek",
+      "v": "ŽSV X. Rokytnice v Orlických horách"
+    },
+    {
+      "k": "Podúsek",
+      "v": "Hanička"
+    },
+    {
+      "k": "Typ",
+      "v": "Izolovaný pěchotní srub oboustranný"
+    },
+    {
+      "k": "Odolnost",
+      "v": "II"
+    },
+    {
+      "k": "Stav",
+      "v": "Postaven"
+    },
+    {
+      "k": "Napojeno na",
+      "v": "KS 5021 / C"
+    },
+    {
+      "k": "GPS bod",
+      "v": "R81"
+    },
+    {
+      "k": "Výkresy (opevneni.cz ID)",
+      "v": "8079, 8080, 8081"
+    }
+  ],
+  "links": [
+    {
+      "label": "opevneni.cz — E-databáze TO (vyhledat „R-S 81“)",
+      "url": "https://www.opevneni.cz/",
+      "desc": "záznam ID 336"
+    },
+    {
+      "label": "Výkres: Dolní patro",
+      "url": "https://www.opevneni.cz/asp/vykres.asp?id=8079",
+      "desc": "Zoomify viewer opevneni.cz, výkres ID 8079"
+    },
+    {
+      "label": "Výkres: Horní patro",
+      "url": "https://www.opevneni.cz/asp/vykres.asp?id=8080",
+      "desc": "Zoomify viewer opevneni.cz, výkres ID 8080"
+    },
+    {
+      "label": "Výkres: Řez I-I, II-II",
+      "url": "https://www.opevneni.cz/asp/vykres.asp?id=8081",
+      "desc": "Zoomify viewer opevneni.cz, výkres ID 8081"
+    }
+  ]
+}

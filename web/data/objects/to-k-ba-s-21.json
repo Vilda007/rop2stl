@@ -1,0 +1,70 @@
+{
+  "id": "to-k-ba-s-21",
+  "category": "to",
+  "engine": null,
+  "status": "docs",
+  "title": "K-Ba-S 21 — Tvrzový pěchotní srub oboustranný",
+  "subtitle": "ŽSV III. Králíky · Bouda",
+  "desc": "Tvrzový pěchotní srub oboustranný K-Ba-S 21 v úseku ŽSV III. Králíky, podúsek Bouda, stav „Postaven“. Záznam z E-databáze opevneni.cz (ID 272); 3D generátor se připravuje.",
+  "tags": [
+    "TO",
+    "IV",
+    "Bouda"
+  ],
+  "specs": [
+    {
+      "k": "Úsek",
+      "v": "ŽSV III. Králíky"
+    },
+    {
+      "k": "Podúsek",
+      "v": "Bouda"
+    },
+    {
+      "k": "Typ",
+      "v": "Tvrzový pěchotní srub oboustranný"
+    },
+    {
+      "k": "Odolnost",
+      "v": "IV"
+    },
+    {
+      "k": "Stav",
+      "v": "Postaven"
+    },
+    {
+      "k": "Tvrz",
+      "v": "Bouda"
+    },
+    {
+      "k": "GPS bod",
+      "v": "K21"
+    },
+    {
+      "k": "Výkresy (opevneni.cz ID)",
+      "v": "8784, 8785, 8786, 8787, 8892, 8893"
+    }
+  ],
+  "links": [
+    {
+      "label": "opevneni.cz — E-databáze TO (vyhledat „K-Ba-S 21“)",
+      "url": "https://www.opevneni.cz/",
+      "desc": "záznam ID 272"
+    },
+    {
+      "label": "Výkres: Dolní patro",
+      "url": "https://www.opevneni.cz/asp/vykres.asp?id=8784",
+      "desc": "Zoomify viewer opevneni.cz, výkres ID 8784"
+    },
+    {
+      "label": "Výkres: Horní patro",
+      "url": "https://www.opevneni.cz/asp/vykres.asp?id=8785",
+      "desc": "Zoomify viewer opevneni.cz, výkres ID 8785"
+    },
+    {
+      "label": "Výkres: Řez I-I, IV-IV",
+      "url": "https://www.opevneni.cz/asp/vykres.asp?id=8786",
+      "desc": "Zoomify viewer opevneni.cz, výkres ID 8786"
+    }
+  ]
+}

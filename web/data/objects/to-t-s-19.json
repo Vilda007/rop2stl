@@ -1,0 +1,66 @@
+{
+  "id": "to-t-s-19",
+  "category": "to",
+  "engine": null,
+  "status": "docs",
+  "title": "T-S 19 — Izolovaný pěchotní srub oboustranný",
+  "subtitle": "ŽSV V. Náchod · Zbečník",
+  "desc": "Izolovaný pěchotní srub oboustranný T-S 19 v úseku ŽSV V. Náchod, podúsek Zbečník, stav „Postaven“. Záznam z E-databáze opevneni.cz (ID 471); 3D generátor se připravuje.",
+  "tags": [
+    "TO",
+    "II",
+    "Zbečník"
+  ],
+  "specs": [
+    {
+      "k": "Úsek",
+      "v": "ŽSV V. Náchod"
+    },
+    {
+      "k": "Podúsek",
+      "v": "Zbečník"
+    },
+    {
+      "k": "Typ",
+      "v": "Izolovaný pěchotní srub oboustranný"
+    },
+    {
+      "k": "Odolnost",
+      "v": "II"
+    },
+    {
+      "k": "Stav",
+      "v": "Postaven"
+    },
+    {
+      "k": "GPS bod",
+      "v": "T19"
+    },
+    {
+      "k": "Výkresy (opevneni.cz ID)",
+      "v": "8331, 8332, 8333, 11707, 11708"
+    }
+  ],
+  "links": [
+    {
+      "label": "opevneni.cz — E-databáze TO (vyhledat „T-S 19“)",
+      "url": "https://www.opevneni.cz/",
+      "desc": "záznam ID 471"
+    },
+    {
+      "label": "Výkres: Dolní patro",
+      "url": "https://www.opevneni.cz/asp/vykres.asp?id=8331",
+      "desc": "Zoomify viewer opevneni.cz, výkres ID 8331"
+    },
+    {
+      "label": "Výkres: Horní patro",
+      "url": "https://www.opevneni.cz/asp/vykres.asp?id=8332",
+      "desc": "Zoomify viewer opevneni.cz, výkres ID 8332"
+    },
+    {
+      "label": "Výkres: Řez I-I, II-II",
+      "url": "https://www.opevneni.cz/asp/vykres.asp?id=8333",
+      "desc": "Zoomify viewer opevneni.cz, výkres ID 8333"
+    }
+  ]
+}

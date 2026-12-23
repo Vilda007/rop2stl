@@ -1,0 +1,69 @@
+{
+  "id": "to-k-am-s-43",
+  "category": "to",
+  "engine": null,
+  "status": "docs",
+  "title": "K-Am-S 43 — Tvrzový dělostřelecký srub",
+  "subtitle": "ŽSV III. Králíky · Adam",
+  "desc": "Tvrzový dělostřelecký srub K-Am-S 43 v úseku ŽSV III. Králíky, podúsek Adam, stav „Postaven“. Záznam z E-databáze opevneni.cz (ID 295); 3D generátor se připravuje.",
+  "tags": [
+    "TO",
+    "IV",
+    "Adam"
+  ],
+  "specs": [
+    {
+      "k": "Úsek",
+      "v": "ŽSV III. Králíky"
+    },
+    {
+      "k": "Podúsek",
+      "v": "Adam"
+    },
+    {
+      "k": "Typ",
+      "v": "Tvrzový dělostřelecký srub"
+    },
+    {
+      "k": "Odolnost",
+      "v": "IV"
+    },
+    {
+      "k": "Stav",
+      "v": "Postaven"
+    },
+    {
+      "k": "Napojeno na",
+      "v": "KK 2922 / B"
+    },
+    {
+      "k": "Tvrz",
+      "v": "Adam"
+    },
+    {
+      "k": "GPS bod",
+      "v": "K43"
+    },
+    {
+      "k": "Výkresy (opevneni.cz ID)",
+      "v": "10250, 10251"
+    }
+  ],
+  "links": [
+    {
+      "label": "opevneni.cz — E-databáze TO (vyhledat „K-Am-S 43“)",
+      "url": "https://www.opevneni.cz/",
+      "desc": "záznam ID 295"
+    },
+    {
+      "label": "Výkres: Dolní patro, řez I-I",
+      "url": "https://www.opevneni.cz/asp/vykres.asp?id=10250",
+      "desc": "Zoomify viewer opevneni.cz, výkres ID 10250"
+    },
+    {
+      "label": "Výkres: Horní patro",
+      "url": "https://www.opevneni.cz/asp/vykres.asp?id=10251",
+      "desc": "Zoomify viewer opevneni.cz, výkres ID 10251"
+    }
+  ]
+}

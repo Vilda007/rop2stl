@@ -1,0 +1,47 @@
+{
+  "id": "to-t-s-97",
+  "category": "to",
+  "engine": null,
+  "status": "docs",
+  "title": "T-S 97 — Izolovaný pěchotní srub oboustranný",
+  "subtitle": "ŽSV VI. Trutnov · Albeřice",
+  "desc": "Izolovaný pěchotní srub oboustranný T-S 97 v úseku ŽSV VI. Trutnov, podúsek Albeřice, stav „Nepostaven“. Záznam z E-databáze opevneni.cz (ID 559); 3D generátor se připravuje.",
+  "tags": [
+    "TO",
+    "II",
+    "Albeřice"
+  ],
+  "specs": [
+    {
+      "k": "Úsek",
+      "v": "ŽSV VI. Trutnov"
+    },
+    {
+      "k": "Podúsek",
+      "v": "Albeřice"
+    },
+    {
+      "k": "Typ",
+      "v": "Izolovaný pěchotní srub oboustranný"
+    },
+    {
+      "k": "Odolnost",
+      "v": "II"
+    },
+    {
+      "k": "Stav",
+      "v": "Nepostaven"
+    },
+    {
+      "k": "GPS bod",
+      "v": "T97"
+    }
+  ],
+  "links": [
+    {
+      "label": "opevneni.cz — E-databáze TO (vyhledat „T-S 97“)",
+      "url": "https://www.opevneni.cz/",
+      "desc": "záznam ID 559"
+    }
+  ]
+}

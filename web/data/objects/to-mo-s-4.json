@@ -1,0 +1,70 @@
+{
+  "id": "to-mo-s-4",
+  "category": "to",
+  "engine": null,
+  "status": "docs",
+  "title": "MO-S 4 — Izolovaný pěchotní srub oboustranný",
+  "subtitle": "ŽSV II. Hlučín · Bohumín",
+  "desc": "Izolovaný pěchotní srub oboustranný MO-S 4 v úseku ŽSV II. Hlučín, podúsek Bohumín, stav „Postaven“. Záznam z E-databáze opevneni.cz (ID 4); 3D generátor se připravuje.",
+  "tags": [
+    "TO",
+    "III",
+    "Bohumín"
+  ],
+  "specs": [
+    {
+      "k": "Úsek",
+      "v": "ŽSV II. Hlučín"
+    },
+    {
+      "k": "Podúsek",
+      "v": "Bohumín"
+    },
+    {
+      "k": "Typ",
+      "v": "Izolovaný pěchotní srub oboustranný"
+    },
+    {
+      "k": "Odolnost",
+      "v": "III"
+    },
+    {
+      "k": "Stav",
+      "v": "Postaven"
+    },
+    {
+      "k": "Napojeno na",
+      "v": "KK 0123 / B"
+    },
+    {
+      "k": "GPS bod",
+      "v": "MO4"
+    },
+    {
+      "k": "Výkresy (opevneni.cz ID)",
+      "v": "8046, 12013, 12014, 12015"
+    }
+  ],
+  "links": [
+    {
+      "label": "opevneni.cz — E-databáze TO (vyhledat „MO-S 4“)",
+      "url": "https://www.opevneni.cz/",
+      "desc": "záznam ID 4"
+    },
+    {
+      "label": "Výkres: Situace",
+      "url": "https://www.opevneni.cz/asp/vykres.asp?id=8046",
+      "desc": "Zoomify viewer opevneni.cz, výkres ID 8046"
+    },
+    {
+      "label": "Výkres: Řez I-I, II-II",
+      "url": "https://www.opevneni.cz/asp/vykres.asp?id=12013",
+      "desc": "Zoomify viewer opevneni.cz, výkres ID 12013"
+    },
+    {
+      "label": "Výkres: Půdorys objektu",
+      "url": "https://www.opevneni.cz/asp/vykres.asp?id=12014",
+      "desc": "Zoomify viewer opevneni.cz, výkres ID 12014"
+    }
+  ]
+}

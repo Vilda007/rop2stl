@@ -1,0 +1,56 @@
+{
+  "id": "to-krk-k-s-ii",
+  "category": "to",
+  "engine": null,
+  "status": "docs",
+  "title": "KrK-K-S II — Izolovaný pěchotní srub oboustranný",
+  "subtitle": "ŽSV VII. Liberec · Kotel",
+  "desc": "Izolovaný pěchotní srub oboustranný KrK-K-S II v úseku ŽSV VII. Liberec, podúsek Kotel, stav „Deska / V kop“. Záznam z E-databáze opevneni.cz (ID 574); 3D generátor se připravuje.",
+  "tags": [
+    "TO",
+    "2",
+    "Kotel"
+  ],
+  "specs": [
+    {
+      "k": "Úsek",
+      "v": "ŽSV VII. Liberec"
+    },
+    {
+      "k": "Podúsek",
+      "v": "Kotel"
+    },
+    {
+      "k": "Typ",
+      "v": "Izolovaný pěchotní srub oboustranný"
+    },
+    {
+      "k": "Odolnost",
+      "v": "2"
+    },
+    {
+      "k": "Stav",
+      "v": "Deska / V kop"
+    },
+    {
+      "k": "GPS bod",
+      "v": "KrK-KII"
+    },
+    {
+      "k": "Výkresy (opevneni.cz ID)",
+      "v": "8033"
+    }
+  ],
+  "links": [
+    {
+      "label": "opevneni.cz — E-databáze TO (vyhledat „KrK-K-S II“)",
+      "url": "https://www.opevneni.cz/",
+      "desc": "záznam ID 574"
+    },
+    {
+      "label": "Výkres: Horní a dolní patro",
+      "url": "https://www.opevneni.cz/asp/vykres.asp?id=8033",
+      "desc": "Zoomify viewer opevneni.cz, výkres ID 8033"
+    }
+  ]
+}

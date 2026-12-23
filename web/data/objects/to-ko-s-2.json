@@ -1,0 +1,43 @@
+{
+  "id": "to-ko-s-2",
+  "category": "to",
+  "engine": null,
+  "status": "docs",
+  "title": "Ko-S 2 — Izolovaný pěchotní srub pravostranný",
+  "subtitle": "ŽS 21 Bratislava · Komárno",
+  "desc": "Izolovaný pěchotní srub pravostranný Ko-S 2 v úseku ŽS 21 Bratislava, podúsek Komárno, stav „Zru en“. Záznam z E-databáze opevneni.cz (ID 733); 3D generátor se připravuje.",
+  "tags": [
+    "TO",
+    "II",
+    "Komárno"
+  ],
+  "specs": [
+    {
+      "k": "Úsek",
+      "v": "ŽS 21 Bratislava"
+    },
+    {
+      "k": "Podúsek",
+      "v": "Komárno"
+    },
+    {
+      "k": "Typ",
+      "v": "Izolovaný pěchotní srub pravostranný"
+    },
+    {
+      "k": "Odolnost",
+      "v": "II"
+    },
+    {
+      "k": "Stav",
+      "v": "Zru en"
+    }
+  ],
+  "links": [
+    {
+      "label": "opevneni.cz — E-databáze TO (vyhledat „Ko-S 2“)",
+      "url": "https://www.opevneni.cz/",
+      "desc": "záznam ID 733"
+    }
+  ]
+}

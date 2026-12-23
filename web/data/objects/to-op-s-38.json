@@ -1,0 +1,56 @@
+{
+  "id": "to-op-s-38",
+  "category": "to",
+  "engine": null,
+  "status": "docs",
+  "title": "OP-S 38 — Izolovaný pěchotní srub oboustranný",
+  "subtitle": "ŽSV IV. Opava · Milostovice",
+  "desc": "Izolovaný pěchotní srub oboustranný OP-S 38 v úseku ŽSV IV. Opava, podúsek Milostovice, stav „Postaven“. Záznam z E-databáze opevneni.cz (ID 89); 3D generátor se připravuje.",
+  "tags": [
+    "TO",
+    "III",
+    "Milostovice"
+  ],
+  "specs": [
+    {
+      "k": "Úsek",
+      "v": "ŽSV IV. Opava"
+    },
+    {
+      "k": "Podúsek",
+      "v": "Milostovice"
+    },
+    {
+      "k": "Typ",
+      "v": "Izolovaný pěchotní srub oboustranný"
+    },
+    {
+      "k": "Odolnost",
+      "v": "III"
+    },
+    {
+      "k": "Stav",
+      "v": "Postaven"
+    },
+    {
+      "k": "GPS bod",
+      "v": "OP38"
+    },
+    {
+      "k": "Výkresy (opevneni.cz ID)",
+      "v": "11883"
+    }
+  ],
+  "links": [
+    {
+      "label": "opevneni.cz — E-databáze TO (vyhledat „OP-S 38“)",
+      "url": "https://www.opevneni.cz/",
+      "desc": "záznam ID 89"
+    },
+    {
+      "label": "Výkres: Horní patro",
+      "url": "https://www.opevneni.cz/asp/vykres.asp?id=11883",
+      "desc": "Zoomify viewer opevneni.cz, výkres ID 11883"
+    }
+  ]
+}

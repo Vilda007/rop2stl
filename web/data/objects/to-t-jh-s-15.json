@@ -1,0 +1,70 @@
+{
+  "id": "to-t-jh-s-15",
+  "category": "to",
+  "engine": null,
+  "status": "docs",
+  "title": "T-JH-S 15 — Tvrzový pěchotní srub oboustranný",
+  "subtitle": "ŽSV V. Náchod · Jírová hora",
+  "desc": "Tvrzový pěchotní srub oboustranný T-JH-S 15 v úseku ŽSV V. Náchod, podúsek Jírová hora, stav „Nezad n“. Záznam z E-databáze opevneni.cz (ID 467); 3D generátor se připravuje.",
+  "tags": [
+    "TO",
+    "IV",
+    "Jírová hora"
+  ],
+  "specs": [
+    {
+      "k": "Úsek",
+      "v": "ŽSV V. Náchod"
+    },
+    {
+      "k": "Podúsek",
+      "v": "Jírová hora"
+    },
+    {
+      "k": "Typ",
+      "v": "Tvrzový pěchotní srub oboustranný"
+    },
+    {
+      "k": "Odolnost",
+      "v": "IV"
+    },
+    {
+      "k": "Stav",
+      "v": "Nezad n"
+    },
+    {
+      "k": "Tvrz",
+      "v": "Jírová hora"
+    },
+    {
+      "k": "GPS bod",
+      "v": "T15"
+    },
+    {
+      "k": "Výkresy (opevneni.cz ID)",
+      "v": "8706, 8749, 8750, 8751, 8752, 8753"
+    }
+  ],
+  "links": [
+    {
+      "label": "opevneni.cz — E-databáze TO (vyhledat „T-JH-S 15“)",
+      "url": "https://www.opevneni.cz/",
+      "desc": "záznam ID 467"
+    },
+    {
+      "label": "Výkres: Podzemí",
+      "url": "https://www.opevneni.cz/asp/vykres.asp?id=8706",
+      "desc": "Zoomify viewer opevneni.cz, výkres ID 8706"
+    },
+    {
+      "label": "Výkres: Dolní patro",
+      "url": "https://www.opevneni.cz/asp/vykres.asp?id=8749",
+      "desc": "Zoomify viewer opevneni.cz, výkres ID 8749"
+    },
+    {
+      "label": "Výkres: Horní patro",
+      "url": "https://www.opevneni.cz/asp/vykres.asp?id=8750",
+      "desc": "Zoomify viewer opevneni.cz, výkres ID 8750"
+    }
+  ]
+}

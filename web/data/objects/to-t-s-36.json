@@ -1,0 +1,47 @@
+{
+  "id": "to-t-s-36",
+  "category": "to",
+  "engine": null,
+  "status": "docs",
+  "title": "T-S 36 — Izolovaný pěchotní srub pravostranný",
+  "subtitle": "ŽSV VI. Trutnov · Žaltman",
+  "desc": "Izolovaný pěchotní srub pravostranný T-S 36 v úseku ŽSV VI. Trutnov, podúsek Žaltman, stav „Nezad n“. Záznam z E-databáze opevneni.cz (ID 490); 3D generátor se připravuje.",
+  "tags": [
+    "TO",
+    "1",
+    "Žaltman"
+  ],
+  "specs": [
+    {
+      "k": "Úsek",
+      "v": "ŽSV VI. Trutnov"
+    },
+    {
+      "k": "Podúsek",
+      "v": "Žaltman"
+    },
+    {
+      "k": "Typ",
+      "v": "Izolovaný pěchotní srub pravostranný"
+    },
+    {
+      "k": "Odolnost",
+      "v": "1"
+    },
+    {
+      "k": "Stav",
+      "v": "Nezad n"
+    },
+    {
+      "k": "GPS bod",
+      "v": "T36"
+    }
+  ],
+  "links": [
+    {
+      "label": "opevneni.cz — E-databáze TO (vyhledat „T-S 36“)",
+      "url": "https://www.opevneni.cz/",
+      "desc": "záznam ID 490"
+    }
+  ]
+}

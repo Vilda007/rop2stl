@@ -1,0 +1,61 @@
+{
+  "id": "to-t-s-30",
+  "category": "to",
+  "engine": null,
+  "status": "docs",
+  "title": "T-S 30 — Izolovaný pěchotní srub oboustranný",
+  "subtitle": "ŽSV VI. Trutnov · Žaltman",
+  "desc": "Izolovaný pěchotní srub oboustranný T-S 30 v úseku ŽSV VI. Trutnov, podúsek Žaltman, stav „Nezad n“. Záznam z E-databáze opevneni.cz (ID 484); 3D generátor se připravuje.",
+  "tags": [
+    "TO",
+    "1",
+    "Žaltman"
+  ],
+  "specs": [
+    {
+      "k": "Úsek",
+      "v": "ŽSV VI. Trutnov"
+    },
+    {
+      "k": "Podúsek",
+      "v": "Žaltman"
+    },
+    {
+      "k": "Typ",
+      "v": "Izolovaný pěchotní srub oboustranný"
+    },
+    {
+      "k": "Odolnost",
+      "v": "1"
+    },
+    {
+      "k": "Stav",
+      "v": "Nezad n"
+    },
+    {
+      "k": "GPS bod",
+      "v": "T30"
+    },
+    {
+      "k": "Výkresy (opevneni.cz ID)",
+      "v": "11352, 11353"
+    }
+  ],
+  "links": [
+    {
+      "label": "opevneni.cz — E-databáze TO (vyhledat „T-S 30“)",
+      "url": "https://www.opevneni.cz/",
+      "desc": "záznam ID 484"
+    },
+    {
+      "label": "Výkres: Dolní patro",
+      "url": "https://www.opevneni.cz/asp/vykres.asp?id=11352",
+      "desc": "Zoomify viewer opevneni.cz, výkres ID 11352"
+    },
+    {
+      "label": "Výkres: Horní patro",
+      "url": "https://www.opevneni.cz/asp/vykres.asp?id=11353",
+      "desc": "Zoomify viewer opevneni.cz, výkres ID 11353"
+    }
+  ]
+}

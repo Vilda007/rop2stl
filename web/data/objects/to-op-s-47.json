@@ -1,0 +1,47 @@
+{
+  "id": "to-op-s-47",
+  "category": "to",
+  "engine": null,
+  "status": "docs",
+  "title": "OP-S 47 — Izolovaný pěchotní srub oboustranný",
+  "subtitle": "ŽSV IV. Opava · Horní Benešov",
+  "desc": "Izolovaný pěchotní srub oboustranný OP-S 47 v úseku ŽSV IV. Opava, podúsek Horní Benešov, stav „Nezad n“. Záznam z E-databáze opevneni.cz (ID 99); 3D generátor se připravuje.",
+  "tags": [
+    "TO",
+    "II",
+    "Horní Benešov"
+  ],
+  "specs": [
+    {
+      "k": "Úsek",
+      "v": "ŽSV IV. Opava"
+    },
+    {
+      "k": "Podúsek",
+      "v": "Horní Benešov"
+    },
+    {
+      "k": "Typ",
+      "v": "Izolovaný pěchotní srub oboustranný"
+    },
+    {
+      "k": "Odolnost",
+      "v": "II"
+    },
+    {
+      "k": "Stav",
+      "v": "Nezad n"
+    },
+    {
+      "k": "GPS bod",
+      "v": "OP47"
+    }
+  ],
+  "links": [
+    {
+      "label": "opevneni.cz — E-databáze TO (vyhledat „OP-S 47“)",
+      "url": "https://www.opevneni.cz/",
+      "desc": "záznam ID 99"
+    }
+  ]
+}

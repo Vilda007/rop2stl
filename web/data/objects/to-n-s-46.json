@@ -1,0 +1,70 @@
+{
+  "id": "to-n-s-46",
+  "category": "to",
+  "engine": null,
+  "status": "docs",
+  "title": "N-S 46 — Izolovaný pěchotní srub oboustranný",
+  "subtitle": "ŽSV V. Náchod · Sedloňov",
+  "desc": "Izolovaný pěchotní srub oboustranný N-S 46 v úseku ŽSV V. Náchod, podúsek Sedloňov, stav „Postaven“. Záznam z E-databáze opevneni.cz (ID 398); 3D generátor se připravuje.",
+  "tags": [
+    "TO",
+    "II",
+    "Sedloňov"
+  ],
+  "specs": [
+    {
+      "k": "Úsek",
+      "v": "ŽSV V. Náchod"
+    },
+    {
+      "k": "Podúsek",
+      "v": "Sedloňov"
+    },
+    {
+      "k": "Typ",
+      "v": "Izolovaný pěchotní srub oboustranný"
+    },
+    {
+      "k": "Odolnost",
+      "v": "II"
+    },
+    {
+      "k": "Stav",
+      "v": "Postaven"
+    },
+    {
+      "k": "Napojeno na",
+      "v": "KK 0422 / B"
+    },
+    {
+      "k": "GPS bod",
+      "v": "N46"
+    },
+    {
+      "k": "Výkresy (opevneni.cz ID)",
+      "v": "8292, 8293, 8294"
+    }
+  ],
+  "links": [
+    {
+      "label": "opevneni.cz — E-databáze TO (vyhledat „N-S 46“)",
+      "url": "https://www.opevneni.cz/",
+      "desc": "záznam ID 398"
+    },
+    {
+      "label": "Výkres: Dolní patro",
+      "url": "https://www.opevneni.cz/asp/vykres.asp?id=8292",
+      "desc": "Zoomify viewer opevneni.cz, výkres ID 8292"
+    },
+    {
+      "label": "Výkres: Horní patro",
+      "url": "https://www.opevneni.cz/asp/vykres.asp?id=8293",
+      "desc": "Zoomify viewer opevneni.cz, výkres ID 8293"
+    },
+    {
+      "label": "Výkres: Řez I-I, II-II",
+      "url": "https://www.opevneni.cz/asp/vykres.asp?id=8294",
+      "desc": "Zoomify viewer opevneni.cz, výkres ID 8294"
+    }
+  ]
+}

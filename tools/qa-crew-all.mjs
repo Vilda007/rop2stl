@@ -193,7 +193,9 @@ for (const [label, parts] of [
   ['TO-konkretni/ts-27', buildTOKonkretniModel(computeTOKonkretniSpec({ toObject: 'ts-27', scaleDenom: 100, mode: 'interior', equipment: { tables: true, crates: true, crew: true } }))],
   ['TO-konkretni/ts-28', buildTOKonkretniModel(computeTOKonkretniSpec({ toObject: 'ts-28', scaleDenom: 100, mode: 'interior', equipment: { tables: true, crates: true, crew: true } }))],
 ]) {
-  for (const [pk, part] of Object.entries(parts)) {
+  const partMap = (parts && parts.parts) ? parts.parts : parts;
+  check(partMap && Object.keys(partMap).length > 0, `${label}: build returned no parts`);
+  for (const [pk, part] of Object.entries(partMap || {})) {
     if (!part || !part.qa) continue;
     check(part.qa.watertight && part.qa.boundaryEdges === 0 && part.qa.nonManifoldEdges === 0,
       `${label}.${pk} watertight=${part.qa.watertight} bnd=${part.qa.boundaryEdges} nm=${part.qa.nonManifoldEdges}`);

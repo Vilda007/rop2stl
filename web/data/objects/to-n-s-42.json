@@ -1,0 +1,61 @@
+{
+  "id": "to-n-s-42",
+  "category": "to",
+  "engine": null,
+  "status": "docs",
+  "title": "N-S 42 — Izolovaný pěchotní srub oboustranný",
+  "subtitle": "ŽSV V. Náchod · Deštné",
+  "desc": "Izolovaný pěchotní srub oboustranný N-S 42 v úseku ŽSV V. Náchod, podúsek Deštné, stav „Nezad n“. Záznam z E-databáze opevneni.cz (ID 394); 3D generátor se připravuje.",
+  "tags": [
+    "TO",
+    "2",
+    "Deštné"
+  ],
+  "specs": [
+    {
+      "k": "Úsek",
+      "v": "ŽSV V. Náchod"
+    },
+    {
+      "k": "Podúsek",
+      "v": "Deštné"
+    },
+    {
+      "k": "Typ",
+      "v": "Izolovaný pěchotní srub oboustranný"
+    },
+    {
+      "k": "Odolnost",
+      "v": "2"
+    },
+    {
+      "k": "Stav",
+      "v": "Nezad n"
+    },
+    {
+      "k": "GPS bod",
+      "v": "N42"
+    },
+    {
+      "k": "Výkresy (opevneni.cz ID)",
+      "v": "7869, 7870"
+    }
+  ],
+  "links": [
+    {
+      "label": "opevneni.cz — E-databáze TO (vyhledat „N-S 42“)",
+      "url": "https://www.opevneni.cz/",
+      "desc": "záznam ID 394"
+    },
+    {
+      "label": "Výkres: Horní a dolní patro",
+      "url": "https://www.opevneni.cz/asp/vykres.asp?id=7869",
+      "desc": "Zoomify viewer opevneni.cz, výkres ID 7869"
+    },
+    {
+      "label": "Výkres: Dolní patro, Řez I-I, II-II",
+      "url": "https://www.opevneni.cz/asp/vykres.asp?id=7870",
+      "desc": "Zoomify viewer opevneni.cz, výkres ID 7870"
+    }
+  ]
+}

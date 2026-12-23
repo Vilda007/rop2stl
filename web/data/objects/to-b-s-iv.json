@@ -1,0 +1,56 @@
+{
+  "id": "to-b-s-iv",
+  "category": "to",
+  "engine": null,
+  "status": "docs",
+  "title": "B-S IV — Izolovaný pěchotní srub oboustranný",
+  "subtitle": "ŽS 21 Bratislava · Bratislava",
+  "desc": "Izolovaný pěchotní srub oboustranný B-S IV v úseku ŽS 21 Bratislava, podúsek Bratislava, stav „Zni en“. Záznam z E-databáze opevneni.cz (ID 726); 3D generátor se připravuje.",
+  "tags": [
+    "TO",
+    "1",
+    "Bratislava"
+  ],
+  "specs": [
+    {
+      "k": "Úsek",
+      "v": "ŽS 21 Bratislava"
+    },
+    {
+      "k": "Podúsek",
+      "v": "Bratislava"
+    },
+    {
+      "k": "Typ",
+      "v": "Izolovaný pěchotní srub oboustranný"
+    },
+    {
+      "k": "Odolnost",
+      "v": "1"
+    },
+    {
+      "k": "Stav",
+      "v": "Zni en"
+    },
+    {
+      "k": "GPS bod",
+      "v": "BIV"
+    },
+    {
+      "k": "Výkresy (opevneni.cz ID)",
+      "v": "8009"
+    }
+  ],
+  "links": [
+    {
+      "label": "opevneni.cz — E-databáze TO (vyhledat „B-S IV“)",
+      "url": "https://www.opevneni.cz/",
+      "desc": "záznam ID 726"
+    },
+    {
+      "label": "Výkres: Horní patro, dolní patro, řez I-I a II-II",
+      "url": "https://www.opevneni.cz/asp/vykres.asp?id=8009",
+      "desc": "Zoomify viewer opevneni.cz, výkres ID 8009"
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "id": "to-s-5",
+  "category": "to",
+  "engine": null,
+  "status": "docs",
+  "title": "S 5 — Izolovaný pěchotní srub oboustranný",
+  "subtitle": "vnější obrana Prahy · Velvary",
+  "desc": "Izolovaný pěchotní srub oboustranný S 5 v úseku vnější obrana Prahy, podúsek Velvary, stav „Nezad n“. Záznam z E-databáze opevneni.cz (ID 1742); 3D generátor se připravuje.",
+  "tags": [
+    "TO",
+    "II",
+    "Velvary"
+  ],
+  "specs": [
+    {
+      "k": "Úsek",
+      "v": "vnější obrana Prahy"
+    },
+    {
+      "k": "Podúsek",
+      "v": "Velvary"
+    },
+    {
+      "k": "Typ",
+      "v": "Izolovaný pěchotní srub oboustranný"
+    },
+    {
+      "k": "Odolnost",
+      "v": "II"
+    },
+    {
+      "k": "Stav",
+      "v": "Nezad n"
+    },
+    {
+      "k": "GPS bod",
+      "v": "VOP5"
+    }
+  ],
+  "links": [
+    {
+      "label": "opevneni.cz — E-databáze TO (vyhledat „S 5“)",
+      "url": "https://www.opevneni.cz/",
+      "desc": "záznam ID 1742"
+    }
+  ]
+}

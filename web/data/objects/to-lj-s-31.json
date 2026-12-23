@@ -1,0 +1,47 @@
+{
+  "id": "to-lj-s-31",
+  "category": "to",
+  "engine": null,
+  "status": "docs",
+  "title": "LJ-S 31 — Izolovaný pěchotní srub oboustranný",
+  "subtitle": "postavení Liběchov - Jitrava · Stráž pod Ralskem",
+  "desc": "Izolovaný pěchotní srub oboustranný LJ-S 31 v úseku postavení Liběchov - Jitrava, podúsek Stráž pod Ralskem, stav „Nezad n“. Záznam z E-databáze opevneni.cz (ID 633); 3D generátor se připravuje.",
+  "tags": [
+    "TO",
+    "II",
+    "Stráž pod Ralskem"
+  ],
+  "specs": [
+    {
+      "k": "Úsek",
+      "v": "postavení Liběchov - Jitrava"
+    },
+    {
+      "k": "Podúsek",
+      "v": "Stráž pod Ralskem"
+    },
+    {
+      "k": "Typ",
+      "v": "Izolovaný pěchotní srub oboustranný"
+    },
+    {
+      "k": "Odolnost",
+      "v": "II"
+    },
+    {
+      "k": "Stav",
+      "v": "Nezad n"
+    },
+    {
+      "k": "GPS bod",
+      "v": "LJ31"
+    }
+  ],
+  "links": [
+    {
+      "label": "opevneni.cz — E-databáze TO (vyhledat „LJ-S 31“)",
+      "url": "https://www.opevneni.cz/",
+      "desc": "záznam ID 633"
+    }
+  ]
+}

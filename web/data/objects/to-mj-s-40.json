@@ -1,0 +1,47 @@
+{
+  "id": "to-mj-s-40",
+  "category": "to",
+  "engine": null,
+  "status": "docs",
+  "title": "MJ-S 40 — Izolovaný pěchotní srub oboustranný",
+  "subtitle": "ŽSV XI. Hrušovany nad Jevišovkou · Mikulov",
+  "desc": "Izolovaný pěchotní srub oboustranný MJ-S 40 v úseku ŽSV XI. Hrušovany nad Jevišovkou, podúsek Mikulov, stav „Deska / V kop“. Záznam z E-databáze opevneni.cz (ID 695); 3D generátor se připravuje.",
+  "tags": [
+    "TO",
+    "II",
+    "Mikulov"
+  ],
+  "specs": [
+    {
+      "k": "Úsek",
+      "v": "ŽSV XI. Hrušovany nad Jevišovkou"
+    },
+    {
+      "k": "Podúsek",
+      "v": "Mikulov"
+    },
+    {
+      "k": "Typ",
+      "v": "Izolovaný pěchotní srub oboustranný"
+    },
+    {
+      "k": "Odolnost",
+      "v": "II"
+    },
+    {
+      "k": "Stav",
+      "v": "Deska / V kop"
+    },
+    {
+      "k": "GPS bod",
+      "v": "MJ40"
+    }
+  ],
+  "links": [
+    {
+      "label": "opevneni.cz — E-databáze TO (vyhledat „MJ-S 40“)",
+      "url": "https://www.opevneni.cz/",
+      "desc": "záznam ID 695"
+    }
+  ]
+}
