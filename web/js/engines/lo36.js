@@ -13,6 +13,9 @@ import {
   addGunTableAndMG, addSoldier1938, addGenericBottomStamp,
   fmtM, fmtDual, ptsToPath, svgDefs, dimLineH, dimLineV,
 } from '../mesh/lo-shared.js?v=LATEST';
+import {
+  extractContourChain, makeFiringArc, addContourEmbankmentLobe, applyTurfTextureToMesh,
+} from '../mesh/mound-engine.js?v=LATEST';
 
 export const LO36_SWITCHERS = [
   {
@@ -262,23 +265,55 @@ function addChamferedRoofVz36(concreteMb, rawOuter, outerRadii, zWallTop, zTop, 
   }
 }
 
+function getVz36FiringArcs(spec) {
+  const halfAng = spec.vz36Type === 'B' ? 28 : 30;
+  return (spec.embrasures || []).map(em => makeFiringArc(em.inXY, em.fireDir, halfAng, em.z - 0.32, 0.14));
+}
+
 function addVz36SideMounds(moundMb, spec) {
+  // Organic contour-hugging side embankments on BOTH flanks (-X, +X), following the 45° chamfered roof
+  // edge of LO vz. 36 and staying strictly behind all 1/2/3 frontal firing cones and clear of the rear door!
   const { hTotal, rRoof } = spec.dimsM;
   const { halfW, yRearOut } = spec.coords;
-  const zMax = hTotal - rRoof;
-  const run = zMax * 1.15;
-  for (const sgn of [-1, +1]) {
-    const rings = [];
-    for (let i = 0; i <= 8; i++) {
-      const t = i / 8;
-      const z = zMax * Math.sin(t * Math.PI * 0.5);
-      const sp = run * Math.pow(1 - t, 1.2);
-      const xIn = sgn * (halfW + 0.015), xOut = sgn * (halfW + 0.02 + sp);
-      const yF = -1.05 - 0.15 * t, yR = yRearOut + 0.15 + 0.25 * t;
-      rings.push({ z, pts: ensureCCW([[Math.min(xIn, xOut), yR], [Math.max(xIn, xOut), yR], [Math.max(xIn, xOut), yF], [Math.min(xIn, xOut), yF]]) });
-    }
-    moundMb.addLoft(rings, true, true);
+  const outer = ensureCCW(spec.outerRing);
+  const zWallTop = hTotal - rRoof;
+  const hasRoofTurf = Boolean(spec.opts.details.grassMound);
+  const zTurfSeam = hTotal + 0.125;
+  const firingArcs = getVz36FiringArcs(spec);
+  const ySideStart = spec.vz36Type === 'B' ? -1.32 : (spec.vz36Type === 'A' ? -0.92 : -0.54);
+  const ySideEnd   = yRearOut + 0.46;
+  const filPad = Math.max(0.26, rRoof * 0.85);
+
+  const leftChain  = extractContourChain(outer, [-halfW - 0.3, ySideStart], [-halfW - 0.3, ySideEnd]);
+  const rightChain = extractContourChain(outer, [+halfW + 0.3, ySideEnd], [+halfW + 0.3, ySideStart]);
+
+  const useTex = Boolean(spec.opts.details.moundTexture && !spec.opts.lego);
+  const dst = useTex ? new MeshBuilder(1e-5) : moundMb;
+  const seamChains = [];
+  for (const ch of [leftChain, rightChain]) {
+    if (ch.length < 2) continue;
+    const res = addContourEmbankmentLobe(dst, {
+      chainPts: ch,
+      outerPolyCCW: outer,
+      zGround: 0, zWallTop, zDeck: hTotal, rRoof, chamferRoof: true,
+      hasRoofTurf, zTurfSeam,
+      runM: (hasRoofTurf ? zTurfSeam : hTotal) * 1.30,
+      firingArcs,
+      maxStepM: 0.22, wallEps: 0.016, hugFillet: true, seamReachM: 0.10,
+      filletMaskFn: ([, y]) => (y >= ySideEnd + filPad && y <= ySideStart - filPad) ? 1.0 : 0.0,
+    });
+    if (res.seamChain.length >= 2) seamChains.push(res.seamChain);
   }
+  if (useTex) {
+    const texMb = applyTurfTextureToMesh(dst, {
+      zLockBottom: 0, ampM: 0.038, noiseScaleM: 0.95, maxEdgeM: 0.28, subdivRounds: 2,
+      concretePolyCCW: outer,
+      seamChains: hasRoofTurf ? seamChains : null,
+      firingArcs, positiveOnly: true,
+    });
+    moundMb.mergeFrom(texMb, 1.0);
+  }
+  return seamChains;
 }
 
 export function buildLO36Model(spec) {
@@ -338,15 +373,17 @@ export function buildLO36Model(spec) {
       label: 'Exteriér (1 díl)', mesh: printable, qa: printable.verifyManifold(),
       submeshes: [{ key: 'concrete', color: MATERIAL_COLORS.concrete, positionsMm: concrete.toPositionArray(mmPerM) }],
     };
-    if (details.grassMound) {
-      const grass = new MeshBuilder(1e-5);
-      addRoofGrassCap(grass, spec.rawOuter, spec.outerRadii, hTotal, rRoof, 0.06, 0.14, 3, [], roofLegoOpts);
-      parts.grass = { label: 'Terénní zához (tráva)', mesh: grass, qa: grass.verifyManifold(), submeshes: [{ key: 'grass', color: MATERIAL_COLORS.grass, positionsMm: grass.toPositionArray(mmPerM) }] };
-    }
+    let moundSeamChains = null;
     if (details.earthMound) {
       const mound = new MeshBuilder(1e-5);
-      addVz36SideMounds(mound, spec);
+      moundSeamChains = addVz36SideMounds(mound, spec);
       parts.mound = { label: 'Boční záhozy (samostatný díl)', mesh: mound, qa: mound.verifyManifold(), submeshes: [{ key: 'grass', color: MATERIAL_COLORS.grass, positionsMm: mound.toPositionArray(mmPerM) }] };
+    }
+    if (details.grassMound) {
+      const grass = new MeshBuilder(1e-5);
+      const grassExtra = { moundTexture: Boolean(details.moundTexture), seamChains: moundSeamChains, firingArcs: getVz36FiringArcs(spec) };
+      addRoofGrassCap(grass, spec.rawOuter, spec.outerRadii, hTotal, rRoof, 0.06, 0.14, 3, [], roofLegoOpts, grassExtra);
+      parts.grass = { label: 'Terénní zához (tráva)', mesh: grass, qa: grass.verifyManifold(), submeshes: [{ key: 'grass', color: MATERIAL_COLORS.grass, positionsMm: grass.toPositionArray(mmPerM) }] };
     }
   } else {
     const korpC = new MeshBuilder(1e-5);
@@ -405,10 +442,15 @@ export function buildLO36Model(spec) {
     addChamferedRoofVz36(roofC, spec.rawOuter, spec.outerRadii, zFil, hTotal, rRoof, roofLegoOpts);
     addRoofBottomWithJoints(roofC, outer, hKorpus, spec.dimsM.hRoof, spec, rimLegoPts);
 
-    let roofGrass = null;
-    if (details.grassMound) { roofGrass = new MeshBuilder(1e-5); addRoofGrassCap(roofGrass, spec.rawOuter, spec.outerRadii, hTotal, rRoof, 0.06, 0.14, 3, [], roofLegoOpts); }
     let mound = null;
-    if (details.earthMound) { mound = new MeshBuilder(1e-5); addVz36SideMounds(mound, spec); }
+    let moundSeamChains = null;
+    if (details.earthMound) { mound = new MeshBuilder(1e-5); moundSeamChains = addVz36SideMounds(mound, spec); }
+    let roofGrass = null;
+    if (details.grassMound) {
+      roofGrass = new MeshBuilder(1e-5);
+      const grassExtra = { moundTexture: Boolean(details.moundTexture), seamChains: moundSeamChains, firingArcs: getVz36FiringArcs(spec) };
+      addRoofGrassCap(roofGrass, spec.rawOuter, spec.outerRadii, hTotal, rRoof, 0.06, 0.14, 3, [], roofLegoOpts, grassExtra);
+    }
 
     const equipOnly  = mergeAll([eqMetal, eqWood, eqCrew]);
     const korpusFull = mergeAll([korpC, eqMetal, eqWood, eqCrew]);

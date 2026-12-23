@@ -35,6 +35,9 @@ import { addHowitzer10cm, addFrontKrakorecY } from './to-tvrz.js?v=LATEST';
 import { addDebossedWallText } from '../geometry/bottom-stamp.js?v=LATEST';
 import { carveVerticalCutoutsCsg } from '../mesh/csg-manifold.js?v=LATEST';
 import { isSeparateEmbrasuresScaleAllowed, EmbrasurePlateCollector } from '../mesh/separate-embrasures.js?v=LATEST';
+import {
+  extractSafeBlindChains, makeFiringArc, addContourEmbankmentLobe, applyTurfTextureToMesh,
+} from '../mesh/mound-engine.js?v=LATEST';
 
 export const TO_KONKRETNI_SWITCHERS = [
   {
@@ -1867,41 +1870,82 @@ export function computeTOKonkretniSpec(rawOpts = {}) {
   };
 }
 
+function getTOKonkretniFiringArcs(spec) {
+  return (spec.embrasures || []).map(em => makeFiringArc(em.inXY, em.fireDir, 30, em.z - 0.55, 0.32));
+}
+
 function buildTOKonkretniFrontalMound(spec) {
-  const { cfg, bbox, dimsM } = spec;
+  const { cfg, dimsM, embrasures } = spec;
   const { hFloor, hRoofBase: hTotal, rRoof } = dimsM;
+  const { details } = spec.opts;
   const zGround = (cfg.twoStory && hFloor === 0) ? -0.35 : 0;
-  const zTop = Math.max(zGround + 0.60, hTotal - rRoof * 0.85);
-  let yFrontMax = bbox.maxY;
-  for (const pt of (cfg.roofRawOuter || [])) {
-    if (pt[1] > yFrontMax) yFrontMax = pt[1];
+  const zWallTop = hTotal - rRoof;
+  const hasRoofTurf = Boolean(details.grassMound && !cfg.steppedUpperTier);
+  const zTurfSeam = hTotal + 0.22;
+  const outer = ensureCCW(spec.outerRing);
+  const protectOuter = cfg.roofRawOuter
+    ? ensureCCW(roundPolygonCorners(cfg.roofRawOuter, cfg.roofCornerRadii || spec.cornerRadii, 2))
+    : outer;
+  const firingArcs = getTOKonkretniFiringArcs(spec);
+
+  const avoidCircles = [];
+  for (const em of embrasures) {
+    avoidCircles.push({ x: em.outXY[0], y: em.outXY[1], r: 2.15 });
   }
-  const cx = (bbox.minX + bbox.maxX) * 0.5;
-  const halfSpanTop = Math.max(2.2, (bbox.maxX - bbox.minX) * 0.34);
-  const yBack = yFrontMax + 0.04;
-  const glacisDepth = 3.80;
+  if (cfg.door) {
+    avoidCircles.push({ x: cfg.door.outXY[0], y: cfg.door.outXY[1], r: 2.60 });
+  }
+  if (cfg.grenadeChute) {
+    avoidCircles.push({ x: cfg.grenadeChute.outXY[0], y: cfg.grenadeChute.outXY[1], r: 1.40 });
+  }
+  for (const d of (cfg.ditches || [])) {
+    const cx = (d.x0 != null && d.x1 != null) ? (d.x0 + d.x1) * 0.5 : d.x;
+    const cy = (d.y0 != null && d.y1 != null) ? (d.y0 + d.y1) * 0.5 : d.y;
+    if (Number.isFinite(cx) && Number.isFinite(cy)) {
+      const rD = (d.x0 != null && d.x1 != null) ? (Math.hypot(d.x1 - d.x0, d.y1 - d.y0) * 0.55 + 0.6) : 2.2;
+      avoidCircles.push({ x: cx, y: cy, r: rD });
+    }
+  }
+
+  const isFrontFiring = spec.toObject === 'mjs-13a';
+  const chains = extractSafeBlindChains(outer, {
+    firingArcs,
+    avoidCircles,
+    normalFilter: isFrontFiring
+      ? (n) => n[1] < 0.25
+      : (n) => n[1] > -0.22,
+    minChainLen: 2.4,
+    trimEndsM: 0.55,
+  });
+
   const mound = new MeshBuilder(1e-5);
-  const layers = 6;
-  const rings = [];
-  for (let i = 0; i <= layers; i++) {
-    const t = i / layers;
-    const z = zGround + (zTop - zGround) * Math.sin(t * Math.PI * 0.5);
-    const outFwd = Math.max(0.28, glacisDepth * Math.pow(1 - t, 1.15));
-    const hw = halfSpanTop + 1.45 * (1 - t);
-    const pts = [
-      [cx - hw, yBack],
-      [cx + hw, yBack],
-      [cx + hw * 0.96, yBack + outFwd * 0.45],
-      [cx + hw * 0.72, yBack + outFwd * 0.84],
-      [cx + hw * 0.34, yBack + outFwd],
-      [cx - hw * 0.34, yBack + outFwd],
-      [cx - hw * 0.72, yBack + outFwd * 0.84],
-      [cx - hw * 0.96, yBack + outFwd * 0.45],
-    ];
-    rings.push({ z, pts: ensureCCW(pts) });
+  const useTex = Boolean(details.moundTexture && !spec.opts.lego);
+  const dst = useTex ? new MeshBuilder(1e-5) : mound;
+  const seamChains = [];
+  for (const ch of chains) {
+    const res = addContourEmbankmentLobe(dst, {
+      chainPts: ch,
+      outerPolyCCW: protectOuter,
+      zGround, zWallTop, zDeck: hTotal, rRoof, hasRoofTurf, zTurfSeam,
+      runM: Math.min(4.2, Math.max(2.6, (hTotal - zGround) * 0.78)),
+      firingArcs,
+      maxStepM: 0.65,
+      wallEps: cfg.roofRawOuter ? 0.040 : 0.025,
+      hugFillet: true,
+      seamReachM: 0.11,
+    });
+    if (res.seamChain.length >= 2) seamChains.push(res.seamChain);
   }
-  mound.addLoft(rings, true, true);
-  return mound;
+  if (useTex && dst.faces.length > 0) {
+    const texMb = applyTurfTextureToMesh(dst, {
+      zLockBottom: zGround, ampM: 0.085, noiseScaleM: 2.0, maxEdgeM: 0.72, subdivRounds: 2,
+      concretePolyCCW: protectOuter,
+      seamChains: hasRoofTurf ? seamChains : null,
+      firingArcs, positiveOnly: true,
+    });
+    mound.mergeFrom(texMb, 1.0);
+  }
+  return { mound, seamChains: seamChains.length ? seamChains : null };
 }
 
 // ============================================================================
@@ -2331,9 +2375,27 @@ export function buildTOKonkretniModel(spec, csg = null) {
       };
     }
 
+    let extSeamChains = null;
+    if (details.earthMound) {
+      const { mound, seamChains } = buildTOKonkretniFrontalMound(spec);
+      extSeamChains = seamChains;
+      if (mound.faces.length > 0) {
+        parts.mound = {
+          label: 'Čelní a boční ochranný zához (samostatný díl)',
+          mesh: mound, qa: mound.verifyManifold(),
+          submeshes: [{ key: 'grass', color: MATERIAL_COLORS.grass, positionsMm: mound.toPositionArray(mmPerM) }],
+        };
+      }
+    }
     if (details.grassMound && !cfg.steppedUpperTier) {
       const grass = new MeshBuilder(1e-5);
-      addRoofGrassCap(grass, roofRawOuter, roofCornerRadii, hTotal, rRoof, 0.14, 0.24, 2, grassCuts, roofLegoOpts);
+      const grassExtra = {
+        moundTexture: Boolean(details.moundTexture),
+        seamChains: extSeamChains,
+        ampM: 0.080, noiseScaleM: 2.0, maxEdgeM: 0.72,
+        firingArcs: getTOKonkretniFiringArcs(spec),
+      };
+      addRoofGrassCap(grass, roofRawOuter, roofCornerRadii, hTotal, rRoof, 0.14, 0.24, 2, grassCuts, roofLegoOpts, grassExtra);
       if (csg && csgCuts.length && !spec.opts.lego) {
         carveVerticalCutoutsCsg(csg, grass, csgCuts, mmPerM, 24);
       }
@@ -2341,14 +2403,6 @@ export function buildTOKonkretniModel(spec, csg = null) {
         label: 'Terénní zához na stropnici (tráva)',
         mesh: grass, qa: grass.verifyManifold(),
         submeshes: [{ key: 'grass', color: MATERIAL_COLORS.grass, positionsMm: grass.toPositionArray(mmPerM) }],
-      };
-    }
-    if (details.earthMound && spec.toObject !== 'mjs-13a') {
-      const mound = buildTOKonkretniFrontalMound(spec);
-      parts.mound = {
-        label: 'Čelní ochranný zához — kamenná rovnanina a násep (samostatný díl)',
-        mesh: mound, qa: mound.verifyManifold(),
-        submeshes: [{ key: 'grass', color: MATERIAL_COLORS.grass, positionsMm: mound.toPositionArray(mmPerM) }],
       };
     }
     if (embrCol) { const ep = embrCol.buildPart(); if (ep) parts.embrasures = ep; }
@@ -2698,10 +2752,25 @@ export function buildTOKonkretniModel(spec, csg = null) {
     addRoofBottomWithJoints(roofC, roofOuter, hKorpus, spec.dimsM.hRoof, spec, rimLegoPts, spec.pins, bottomHolesCW);
     addRoofSpecialFeatures(roofC, roofM, pancirM, zLedge, zIntDeck);
 
+    let intMound = null;
+    let intSeamChains = null;
+    if (details.earthMound) {
+      const resM = buildTOKonkretniFrontalMound(spec);
+      if (resM.mound.faces.length > 0) {
+        intMound = resM.mound;
+        intSeamChains = resM.seamChains;
+      }
+    }
     let roofGrass = null;
     if (details.grassMound && !cfg.steppedUpperTier) {
       roofGrass = new MeshBuilder(1e-5);
-      addRoofGrassCap(roofGrass, roofRawOuter, roofCornerRadii, hTotal, rRoof, 0.14, 0.24, 2, grassCuts, roofLegoOpts);
+      const grassExtra = {
+        moundTexture: Boolean(details.moundTexture),
+        seamChains: intSeamChains,
+        ampM: 0.080, noiseScaleM: 2.0, maxEdgeM: 0.72,
+        firingArcs: getTOKonkretniFiringArcs(spec),
+      };
+      addRoofGrassCap(roofGrass, roofRawOuter, roofCornerRadii, hTotal, rRoof, 0.14, 0.24, 2, grassCuts, roofLegoOpts, grassExtra);
       if (csg && csgCuts.length && !spec.opts.lego) {
         carveVerticalCutoutsCsg(csg, roofGrass, csgCuts, mmPerM, 24);
       }
@@ -2730,12 +2799,11 @@ export function buildTOKonkretniModel(spec, csg = null) {
         submeshes: [{ key: 'grass', color: MATERIAL_COLORS.grass, positionsMm: roofGrass.toPositionArray(mmPerM) }],
       };
     }
-    if (details.earthMound && spec.toObject !== 'mjs-13a') {
-      const mound = buildTOKonkretniFrontalMound(spec);
+    if (intMound) {
       parts.mound = {
-        label: 'Čelní ochranný zához — kamenná rovnanina a násep (samostatný díl)',
-        mesh: mound, qa: mound.verifyManifold(),
-        submeshes: [{ key: 'grass', color: MATERIAL_COLORS.grass, positionsMm: mound.toPositionArray(mmPerM) }],
+        label: 'Čelní a boční ochranný zához (samostatný díl)',
+        mesh: intMound, qa: intMound.verifyManifold(),
+        submeshes: [{ key: 'grass', color: MATERIAL_COLORS.grass, positionsMm: intMound.toPositionArray(mmPerM) }],
       };
     }
     if (embrCol) { const ep = embrCol.buildPart(); if (ep) parts.embrasures = ep; }

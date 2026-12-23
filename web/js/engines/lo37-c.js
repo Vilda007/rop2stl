@@ -22,6 +22,9 @@ import {
   fmtM, fmtDual, ptsToPath, svgDefs, dimLineH, dimLineV,
 } from '../mesh/lo-shared.js?v=LATEST';
 import { isSeparateEmbrasuresScaleAllowed, EmbrasurePlateCollector } from '../mesh/separate-embrasures.js?v=LATEST';
+import {
+  extractContourChain, makeFiringArc, addContourEmbankmentLobe, applyTurfTextureToMesh,
+} from '../mesh/mound-engine.js?v=LATEST';
 
 export const LO37_C_SWITCHERS = [
   {
@@ -619,36 +622,64 @@ function addEntranceStairwell(concrete, spec, zWallTop) {
   }
 }
 
+function getTypeCFiringArcs(spec) {
+  const em = spec.embrasure;
+  return [makeFiringArc(em.inXY, em.fireDir, 30, em.z - 0.32, 0.14)];
+}
+
 function addSideBevelMound(moundMb, spec) {
-  // Authentic LO vz. 37 typ C camouflage earth mound hugging the BEVELED FLANK (left side),
-  // strictly keeping the frontal 60° embrasure sector (+Y) and open rear stairwell clear!
-  const { hKorpus } = spec.dimsM;
-  const { halfWBody, yRearBodyOut, bevOutSideY, bevOutFrontX } = spec.coords;
-  const zMax = hKorpus;
-  const run = zMax * 1.15;
-  const layers = 12;
-  const rings = [];
-  for (let i = 0; i <= layers; i++) {
-    const t = i / layers;
-    const z = zMax * Math.sin(t * Math.PI * 0.5);
-    const spread = 0.14 + run * Math.pow(1 - t, 1.25);
-    const xOut = -halfWBody - 0.02 - spread;
-    const xIn = -halfWBody - 0.015;
-    const yFront = bevOutSideY - 0.05 - 0.12 * t;
-    const yRear = yRearBodyOut + 0.18 + 0.32 * t;
-    const xBev = bevOutFrontX - 0.18 - spread * 0.35;
-    const yBev = -0.10 - 0.18 * t;
-    const pts = ensureCCW([
-      [xOut, yRear],
-      [xIn, yRear],
-      [xIn, yFront],
-      [bevOutFrontX - 0.14, yBev],
-      [xBev, yBev],
-      [xOut, yFront - 0.08],
-    ]);
-    rings.push({ z, pts });
+  // Authentic LO vz. 37 typ C side embankments hugging BOTH blind flanks (including the front bevel on C1 left / C2 right),
+  // strictly keeping the frontal 60° embrasure sector (+Y) and open rear stairwell (-Y) 100% unobstructed!
+  const { hKorpus, hTotal, rRoof, archRise } = spec.dimsM;
+  const { halfWBody, yRearBodyOut, bevOutSideY, bevOutFrontX, isLeftEntr } = spec.coords;
+  const outer = ensureCCW(spec.bodyOuterRing);
+  const isCor = spec.isCorrugated;
+  const zWallTop = isCor ? hKorpus : (hTotal - rRoof);
+  const zDeck = isCor ? hKorpus : hTotal;
+  const hasRoofTurf = Boolean(spec.opts.details.grassMound);
+  const zTurfSeam = isCor ? (hKorpus + archRise * 0.42 + 0.04) : (hTotal + 0.125);
+  const firingArcs = getTypeCFiringArcs(spec);
+
+  // Left flank (-X): CCW runs top -> bottom; wraps front-left bevel on C1 (isLeftEntr=true)
+  const leftStart  = isLeftEntr ? [bevOutFrontX - 0.08, -0.05] : [-halfWBody, -0.22];
+  const leftEnd    = [-halfWBody, yRearBodyOut + 0.12];
+  // Right flank (+X): CCW runs bottom -> top; wraps front-right bevel on C2 (isLeftEntr=false)
+  const rightStart = [+halfWBody, yRearBodyOut + 0.12];
+  const rightEnd   = isLeftEntr ? [+halfWBody, -0.22] : [bevOutFrontX + 0.08, -0.05];
+
+  const leftChain  = extractContourChain(outer, leftStart, leftEnd);
+  const rightChain = extractContourChain(outer, rightStart, rightEnd);
+
+  const useTex = Boolean(spec.opts.details.moundTexture && !spec.opts.lego);
+  const dst = useTex ? new MeshBuilder(1e-5) : moundMb;
+  const seamChains = [];
+  for (const ch of [leftChain, rightChain]) {
+    if (ch.length < 2) continue;
+    const res = addContourEmbankmentLobe(dst, {
+      chainPts: ch,
+      outerPolyCCW: outer,
+      zGround: 0, zWallTop, zDeck,
+      rRoof: isCor ? 0 : rRoof,
+      hasRoofTurf, zTurfSeam,
+      runM: (hasRoofTurf ? zTurfSeam : zDeck) * 1.35,
+      firingArcs,
+      maxStepM: 0.25,
+      // On corrugated steel roof (`isCor`), the steel sheet eave overhangs by 8 cm at hKorpus; keep clear of eave!
+      wallEps: isCor ? 0.088 : 0.010,
+      hugFillet: !isCor,
+    });
+    if (res.seamChain.length >= 2) seamChains.push(res.seamChain);
   }
-  moundMb.addLoft(rings, true, true);
+  if (useTex) {
+    const texMb = applyTurfTextureToMesh(dst, {
+      zLockBottom: 0, ampM: 0.036, noiseScaleM: 0.9, maxEdgeM: 0.28, subdivRounds: 2,
+      concretePolyCCW: outer,
+      seamChains: hasRoofTurf ? seamChains : null,
+      firingArcs, positiveOnly: true,
+    });
+    moundMb.mergeFrom(texMb, 1.0);
+  }
+  return seamChains;
 }
 
 export function buildLO37CModel(spec, csg = null) {
@@ -747,28 +778,36 @@ export function buildLO37CModel(spec, csg = null) {
       ],
     };
 
+    let moundSeamChains = null;
+    if (details.earthMound) {
+      const mound = new MeshBuilder(1e-5);
+      moundSeamChains = addSideBevelMound(mound, spec);
+      parts.mound = {
+        label: 'Boční záhozy (samostatný díl)',
+        mesh: mound,
+        qa: mound.verifyManifold(),
+        submeshes: [{ key: 'grass', color: MATERIAL_COLORS.grass, positionsMm: mound.toPositionArray(mmPerM) }],
+      };
+    }
     if (details.grassMound) {
-      const grass = new MeshBuilder(1e-5);
+      let grass = new MeshBuilder(1e-5);
+      const grassExtra = { moundTexture: Boolean(details.moundTexture), seamChains: moundSeamChains, firingArcs: getTypeCFiringArcs(spec) };
       if (isCorrugated) {
         addArchedTurfCap(grass, spec, hKorpus);
+        if (details.moundTexture && !spec.opts.lego) {
+          grass = applyTurfTextureToMesh(grass, {
+            zLockBottom: hKorpus, ampM: 0.034, noiseScaleM: 0.9, maxEdgeM: 0.28, subdivRounds: 2,
+            seamChains: moundSeamChains, firingArcs: grassExtra.firingArcs, positiveOnly: true,
+          });
+        }
       } else {
-        addRoofGrassCap(grass, spec.rawBodyOuter, spec.bodyCornerRadii, hTotal, rRoof, 0.04, 0.14, 4, pCuts, roofLegoOpts);
+        addRoofGrassCap(grass, spec.rawBodyOuter, spec.bodyCornerRadii, hTotal, rRoof, 0.04, 0.14, 4, pCuts, roofLegoOpts, grassExtra);
       }
       parts.grass = {
         label: 'Terénní zához (tráva)',
         mesh: grass,
         qa: grass.verifyManifold(),
         submeshes: [{ key: 'grass', color: MATERIAL_COLORS.grass, positionsMm: grass.toPositionArray(mmPerM) }],
-      };
-    }
-    if (details.earthMound) {
-      const mound = new MeshBuilder(1e-5);
-      addSideBevelMound(mound, spec);
-      parts.mound = {
-        label: 'Boční zához zkosení (samostatný díl)',
-        mesh: mound,
-        qa: mound.verifyManifold(),
-        submeshes: [{ key: 'grass', color: MATERIAL_COLORS.grass, positionsMm: mound.toPositionArray(mmPerM) }],
       };
     }
     if (embrCol) { const ep = embrCol.buildPart(); if (ep) parts.embrasures = ep; }
@@ -982,20 +1021,28 @@ export function buildLO37CModel(spec, csg = null) {
       if (details.periscopes && spec.periscopes.length) addPeriscopesGeneric(roofM, spec.periscopes, hTotal, details.grassMound, roofLegoOpts);
     }
 
+    let mound = null;
+    let moundSeamChains = null;
+    if (details.earthMound) {
+      mound = new MeshBuilder(1e-5);
+      moundSeamChains = addSideBevelMound(mound, spec);
+    }
     let roofGrass = null;
     if (details.grassMound) {
       roofGrass = new MeshBuilder(1e-5);
+      const grassExtra = { moundTexture: Boolean(details.moundTexture), seamChains: moundSeamChains, firingArcs: getTypeCFiringArcs(spec) };
       if (isCorrugated) {
         // display díl: zához BEZ KOLIZE (hřeben +2 mm); LEGO kit: středová linka (spoj dílku)
-      addArchedTurfCap(roofGrass, spec, hKorpus + (rimLegoPts.length > 0 ? effRoofThick - 0.01 : 0), rimLegoPts.length > 0 ? null : 0.005);
+        addArchedTurfCap(roofGrass, spec, hKorpus + (rimLegoPts.length > 0 ? effRoofThick - 0.01 : 0), rimLegoPts.length > 0 ? null : 0.005);
+        if (details.moundTexture && !spec.opts.lego) {
+          roofGrass = applyTurfTextureToMesh(roofGrass, {
+            zLockBottom: hKorpus, ampM: 0.034, noiseScaleM: 0.9, maxEdgeM: 0.28, subdivRounds: 2,
+            seamChains: moundSeamChains, firingArcs: grassExtra.firingArcs, positiveOnly: true,
+          });
+        }
       } else {
-        addRoofGrassCap(roofGrass, spec.rawBodyOuter, spec.bodyCornerRadii, hTotal, rRoof, 0.04, 0.14, 4, pCuts, roofLegoOpts);
+        addRoofGrassCap(roofGrass, spec.rawBodyOuter, spec.bodyCornerRadii, hTotal, rRoof, 0.04, 0.14, 4, pCuts, roofLegoOpts, grassExtra);
       }
-    }
-    let mound = null;
-    if (details.earthMound) {
-      mound = new MeshBuilder(1e-5);
-      addSideBevelMound(mound, spec);
     }
 
     const korpusBare = mergeAll([korpC, korpM]);

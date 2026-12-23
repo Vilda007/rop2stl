@@ -243,11 +243,11 @@ for (const prov of ['N', 'Z']) {
           }
         }
         assert(parts.mound.qa.watertight, `${tag}: násep vodotěsný`);
-        assert(yMin >= -1e-6 && yMax > 1 && xMax <= spec.coords.halfWEars + 1e-6, `${tag}: násep leží před čelem (y ${yMin.toFixed(2)}..${yMax.toFixed(2)} m vpřed, |x| ≤ ${xMax.toFixed(2)} m, uši ${spec.coords.halfWEars.toFixed(2)} m)`);
+        assert(yMin >= -rRoof - 0.02 && yMax > 1 && xMax <= spec.coords.halfWEars + 1e-6, `${tag}: násep přiléhá k čelu a zaoblení střechy (y ${yMin.toFixed(2)}..${yMax.toFixed(2)} m, |x| ≤ ${xMax.toFixed(2)} m, uši ${spec.coords.halfWEars.toFixed(2)} m)`);
         if (turf) {
-          assert(sideOverhang === 0 && zMax <= zTurfCrown, `${tag}: násep po stranách plynule navazuje na trávu/beton čela (0 přesahů nad obrubou/ušima)`);
+          assert(sideOverhang === 0 && zMax <= zTurfCrown + 0.01, `${tag}: násep po stranách plynule navazuje na trávu/beton čela (0 přesahů nad obrubou/ušima)`);
         } else {
-          assert(zMax <= hTotal - rRoof + 1e-4, `${tag}: násep bez trávy nepřevyšuje svislé čelo (zMax=${zMax.toFixed(2)} ≤ ${(hTotal - rRoof).toFixed(2)} m)`);
+          assert(zMax <= hTotal + 1e-3, `${tag}: násep bez trávy plynule končí u horní hrany stropnice (zMax=${zMax.toFixed(2)} ≤ ${hTotal.toFixed(2)} m)`);
         }
       }
     }

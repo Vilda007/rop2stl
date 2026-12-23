@@ -17,6 +17,9 @@ import {
   fmtM, fmtDual, ptsToPath, svgDefs, dimLineH, dimLineV,
 } from '../mesh/lo-shared.js?v=LATEST';
 import { isSeparateEmbrasuresScaleAllowed, EmbrasurePlateCollector } from '../mesh/separate-embrasures.js?v=LATEST';
+import {
+  extractContourChain, makeFiringArc, addContourEmbankmentLobe, applyTurfTextureToMesh,
+} from '../mesh/mound-engine.js?v=LATEST';
 
 export const LO37_E_SWITCHERS = [
   {
@@ -265,34 +268,52 @@ export function computeLO37ESpec(userOpts = {}) {
   };
 }
 
-function addTypeESideMounds(moundMb, spec) {
-  // Symmetric grassy side embankments hugging BOTH rounded flanks (leaving frontal 60° embrasure & rear entrance open!)
+function getTypeEFiringArcs(spec) {
+  const em = spec.embrasure;
+  return [makeFiringArc(em.inXY, em.fireDir, 30, em.z - 0.32, 0.14)];
+}
+
+function addTypeESideMounds(moundMb, spec, zDeck) {
+  // Symmetric organic side embankments hugging BOTH blind flanks (-X and +X) along the exact outer contour,
+  // smoothly meeting the open-side roof basin when grassMound is ON, strictly clear of frontal 60° firing arc & rear entrance!
   const { hTotal, rRoof } = spec.dimsM;
-  const { halfW, yRearIn } = spec.coords;
-  const zMax = hTotal - rRoof;
-  const run = zMax * 1.25;
-  for (const sgn of [-1, +1]) {
-    const rings = [];
-    for (let i = 0; i <= 10; i++) {
-      const t = i / 10;
-      const z = zMax * Math.sin(t * Math.PI * 0.5);
-      const sp = run * Math.pow(1 - t, 1.2);
-      const xIn = sgn * (halfW + 0.015);
-      const xOut = sgn * (halfW + 0.02 + sp);
-      const yF = -0.35 - 0.18 * t;
-      const yR = yRearIn + 0.25 + 0.35 * t;
-      rings.push({
-        z,
-        pts: ensureCCW([
-          [Math.min(xIn, xOut), yR],
-          [Math.max(xIn, xOut), yR],
-          [Math.max(xIn, xOut), yF],
-          [Math.min(xIn, xOut), yF],
-        ]),
-      });
-    }
-    moundMb.addLoft(rings, true, true);
+  const { halfW, yRearOut, ySideFrontRim, ySideRearRim } = spec.coords;
+  const outer = ensureCCW(spec.outerRing);
+  const zWallTop = hTotal - rRoof;
+  const hasRoofTurf = Boolean(spec.opts.details.grassMound);
+  const zTurfSeam = hTotal + 0.125;
+  const firingArcs = getTypeEFiringArcs(spec);
+
+  const leftChain  = extractContourChain(outer, [-halfW - 0.3, -0.35], [-halfW - 0.3, yRearOut + 0.35]);
+  const rightChain = extractContourChain(outer, [+halfW + 0.3, yRearOut + 0.35], [+halfW + 0.3, -0.35]);
+  const slopeR = (spec.curb && spec.curb.slopeRun) || 0.22;
+
+  const useTex = Boolean(spec.opts.details.moundTexture && !spec.opts.lego);
+  const dst = useTex ? new MeshBuilder(1e-5) : moundMb;
+  const seamChains = [];
+  for (const ch of [leftChain, rightChain]) {
+    if (ch.length < 2) continue;
+    const res = addContourEmbankmentLobe(dst, {
+      chainPts: ch,
+      outerPolyCCW: outer,
+      zGround: 0, zWallTop, zDeck, rRoof, hasRoofTurf, zTurfSeam,
+      runM: (hasRoofTurf ? zTurfSeam : zDeck) * 1.40,
+      firingArcs,
+      maxStepM: 0.28, wallEps: 0.008, hugFillet: true, seamReachM: 0.10,
+      filletMaskFn: ([, y]) => (y >= ySideRearRim + slopeR + 0.12 && y <= ySideFrontRim - slopeR - 0.12) ? 1.0 : 0.0,
+    });
+    if (res.seamChain.length >= 2) seamChains.push(res.seamChain);
   }
+  if (useTex) {
+    const texMb = applyTurfTextureToMesh(dst, {
+      zLockBottom: 0, ampM: 0.040, noiseScaleM: 1.0, maxEdgeM: 0.30, subdivRounds: 2,
+      concretePolyCCW: outer,
+      seamChains: hasRoofTurf ? seamChains : null,
+      firingArcs, positiveOnly: true,
+    });
+    moundMb.mergeFrom(texMb, 1.0);
+  }
+  return seamChains;
 }
 
 export function buildLO37EModel(spec) {
@@ -412,16 +433,18 @@ export function buildLO37EModel(spec) {
         ...(metal.faces.length ? [{ key: 'metal', color: MATERIAL_COLORS.metal, positionsMm: metal.toPositionArray(mmPerM) }] : []),
       ],
     };
-    if (details.grassMound) {
-      const grass = new MeshBuilder(1e-5);
-      if (basinCCW) addBasinGrassCap(grass, basinCCW, zDeck, hTotal + 0.14, pCuts);
-      else addRoofGrassCap(grass, spec.rawOuterPlain, spec.outerRadiiPlain, hTotal, rRoof, 0.08, 0.14, 4, pCuts, roofLegoOpts);
-      parts.grass = { label: 'Terénní zához (tráva)', mesh: grass, qa: grass.verifyManifold(), submeshes: [{ key: 'grass', color: MATERIAL_COLORS.grass, positionsMm: grass.toPositionArray(mmPerM) }] };
-    }
+    let moundSeamChains = null;
     if (details.earthMound) {
       const mound = new MeshBuilder(1e-5);
-      addTypeESideMounds(mound, spec);
+      moundSeamChains = addTypeESideMounds(mound, spec, zDeck);
       parts.mound = { label: 'Boční záhozy (samostatný díl)', mesh: mound, qa: mound.verifyManifold(), submeshes: [{ key: 'grass', color: MATERIAL_COLORS.grass, positionsMm: mound.toPositionArray(mmPerM) }] };
+    }
+    if (details.grassMound) {
+      const grass = new MeshBuilder(1e-5);
+      const grassExtra = { moundTexture: Boolean(details.moundTexture), seamChains: moundSeamChains, firingArcs: getTypeEFiringArcs(spec) };
+      if (basinCCW) addBasinGrassCap(grass, basinCCW, zDeck, hTotal + 0.14, pCuts, 0.02, 0.07, grassExtra);
+      else addRoofGrassCap(grass, spec.rawOuterPlain, spec.outerRadiiPlain, hTotal, rRoof, 0.08, 0.14, 4, pCuts, roofLegoOpts, grassExtra);
+      parts.grass = { label: 'Terénní zához (tráva)', mesh: grass, qa: grass.verifyManifold(), submeshes: [{ key: 'grass', color: MATERIAL_COLORS.grass, positionsMm: grass.toPositionArray(mmPerM) }] };
     }
     if (embrCol) { const ep = embrCol.buildPart(); if (ep) parts.embrasures = ep; }
   } else {
@@ -525,14 +548,16 @@ export function buildLO37EModel(spec) {
     addRoofBottomWithJoints(roofC, outer, hKorpus, spec.dimsM.hRoof, spec, rimLegoPts);
     if (details.periscopes) addPeriscopesGeneric(roofM, spec.periscopes, zDeck, details.grassMound, roofLegoOpts);
 
+    let mound = null;
+    let moundSeamChains = null;
+    if (details.earthMound) { mound = new MeshBuilder(1e-5); moundSeamChains = addTypeESideMounds(mound, spec, zDeck); }
     let roofGrass = null;
     if (details.grassMound) {
       roofGrass = new MeshBuilder(1e-5);
-      if (basinCCW) addBasinGrassCap(roofGrass, basinCCW, zDeck, hTotal + 0.14, pCuts);
-      else addRoofGrassCap(roofGrass, spec.rawOuterPlain, spec.outerRadiiPlain, hTotal, rRoof, 0.08, 0.14, 4, pCuts, roofLegoOpts);
+      const grassExtra = { moundTexture: Boolean(details.moundTexture), seamChains: moundSeamChains, firingArcs: getTypeEFiringArcs(spec) };
+      if (basinCCW) addBasinGrassCap(roofGrass, basinCCW, zDeck, hTotal + 0.14, pCuts, 0.02, 0.07, grassExtra);
+      else addRoofGrassCap(roofGrass, spec.rawOuterPlain, spec.outerRadiiPlain, hTotal, rRoof, 0.08, 0.14, 4, pCuts, roofLegoOpts, grassExtra);
     }
-    let mound = null;
-    if (details.earthMound) { mound = new MeshBuilder(1e-5); addTypeESideMounds(mound, spec); }
 
     if (details.doorsGrille && spec.doorsRecommended && spec.doors) {
       addRobustDoorHingeMount(korpC, spec.doors.r238Pivot, spec.doors.metrics, hFloor, hKorpus);

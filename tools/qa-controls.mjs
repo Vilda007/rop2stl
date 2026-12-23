@@ -145,7 +145,7 @@ const requiredControlIds = [
   'mold-include-pins', 'mold-include-grass',
   'mold-include-periscopes', 'mold-include-lower-floor', 'mold-show-ghost', 'mold-flip-view',
   'roof-view-controls', 'upper-floor-controls', 'armor-view-controls', 'embrasure-view-controls',
-  'det-cooling-grooves',
+  'det-cooling-grooves', 'det-mound-texture',
   'cam-dims', 'btn-wide-viewer',
 ];
 for (const id of requiredControlIds) {
@@ -157,6 +157,18 @@ for (const id of requiredControlIds) {
 ok('data-legmode & data-moldsplit radio groups present & wired',
   objektPhp.includes('data-legmode=') && appObjectJs.includes('data-legmode') &&
   objektPhp.includes('data-moldsplit=') && appObjectJs.includes('data-moldsplit'));
+
+// Verify moundTexture toggle actually changes 3D turf & mound geometry and remains watertight
+{
+  const s0 = computeA180Spec({ angleDeg: 180, provedeni: 'N', mode: 'interior', scaleDenom: 72, details: { grassMound: true, earthMound: true, moundTexture: false } });
+  const s1 = computeA180Spec({ angleDeg: 180, provedeni: 'N', mode: 'interior', scaleDenom: 72, details: { grassMound: true, earthMound: true, moundTexture: true } });
+  const b0 = buildA180Model(s0), b1 = buildA180Model(s1);
+  ok('det-mound-texture increases grass & mound surface detail and stays watertight',
+    b1.parts.grass.mesh.faces.length > b0.parts.grass.mesh.faces.length &&
+    b1.parts.mound.mesh.faces.length > b0.parts.mound.mesh.faces.length &&
+    b1.parts.grass.qa.watertight && b1.parts.mound.qa.watertight,
+    `grass ${b0.parts.grass.mesh.faces.length}->${b1.parts.grass.mesh.faces.length}, mound ${b0.parts.mound.mesh.faces.length}->${b1.parts.mound.mesh.faces.length}`);
+}
 
 console.log('\n=== 5. ENGINE REGISTRY SWITCHERS SMOKE CHECK ===');
 for (const [engId, eng] of Object.entries(ENGINE_REGISTRY)) {

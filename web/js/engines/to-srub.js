@@ -22,6 +22,9 @@ import {
   fmtM, fmtDual, ptsToPath, svgDefs, dimLineH, dimLineV,
 } from '../mesh/lo-shared.js?v=LATEST';
 import { isSeparateEmbrasuresScaleAllowed, EmbrasurePlateCollector } from '../mesh/separate-embrasures.js?v=LATEST';
+import {
+  extractContourChain, makeFiringArc, addContourEmbankmentLobe, applyTurfTextureToMesh,
+} from '../mesh/mound-engine.js?v=LATEST';
 
 // ============================================================================
 // SHARED WATERTIGHT TO INTERIOR BUILDERS (reused by to-tvrz.js & to-konkretni.js)
@@ -1461,48 +1464,69 @@ export function addDiamondDitch(concreteMb, xWall, sideSign, y1, y2, zFloor, zRi
   }
 }
 
+function getTOSrubFiringArcs(spec) {
+  return (spec.embrasures || []).map(em => makeFiringArc(em.inXY, em.fireDir, 30, em.z - 0.55, 0.30));
+}
+
 /**
- * Watertight frontal stone & earth protective glacis (zához / kamenná rovnanina) banking up the enemy-facing front wall.
+ * Watertight contour-hugging stone & earth glacis (zához / kamenná rovnanina) banking the blind
+ * enemy-facing front wall (+Y) and (on one-sided casemates) the blind non-firing flank — per N-S 82 Březinka
+ * and T-S 20 archival sections! Seamlessly meets `parts.grass` when both are enabled, 0.000 mm³ overlap!
  */
 function buildFrontalGlacisMound(spec) {
-  const mound = new MeshBuilder(1e-5);
-  const { xLeftEar, xRightEar, xLeftFlank, xRightFlank, yFrontOut, yEarBevel } = spec.coords;
+  const { xLeftEar, xRightEar, xLeftFlank, xRightFlank, yFrontOut, yRearOut } = spec.coords;
   const { hTotal, rRoof, zCut } = spec.dimsM;
+  const { details } = spec.opts;
+  const outer = ensureCCW(spec.outerRing);
   const zGround = zCut;
-  const zTop = hTotal - rRoof * 0.85;
-  const glacisDepth = 4.20;
+  const zWallTop = hTotal - rRoof;
+  const hasRoofTurf = Boolean(details.grassMound);
+  const zTurfSeam = hTotal + 0.22;
+  const firingArcs = getTOSrubFiringArcs(spec);
 
-  const makeRing = (t) => {
-    const outFwd = glacisDepth * (1 - t);
-    const sideSpread = 1.60 * (1 - t);
-    const yBack = yEarBevel + 0.10;
-    const xL = (spec.hasLeft ? xLeftEar : xLeftFlank) - sideSpread;
-    const xR = (spec.hasRight ? xRightEar : xRightFlank) + sideSpread;
-    const xFL = xLeftFlank - sideSpread * 0.45;
-    const xFR = xRightFlank + sideSpread * 0.45;
-    return ensureCCW([
-      [xL,  yBack],
-      [xR,  yBack],
-      [xFR, yFrontOut + outFwd * 0.88 + 0.12],
-      [xFL, yFrontOut + outFwd * 0.88 + 0.12],
-    ]);
-  };
+  // Choose banked perimeter chain matching layout:
+  //   - oboustranny:  full blind front wall (+Y) + front shoulders of both ears
+  //   - pravostranny: right ear front -> blind front wall (+Y) -> blind left flank (-X)
+  //   - levostranny:  blind right flank (+X) -> blind front wall (+Y) -> left ear front
+  const startPt = spec.hasRight
+    ? [xRightEar - 0.85, yFrontOut + 0.6]
+    : [xRightFlank + 0.6, yRearOut + 1.4];
+  const endPt = spec.hasLeft
+    ? [xLeftEar + 0.85, yFrontOut + 0.6]
+    : [xLeftFlank - 0.6, yRearOut + 1.4];
+  const chain = extractContourChain(outer, startPt, endPt);
 
-  const zSpan = zTop - zGround;
-  const zLevels = [zGround, zGround + zSpan * 0.35, zGround + zSpan * 0.72, zTop];
-  const tLevels = [0.0, 0.30, 0.68, 1.0];
-  const rings = zLevels.map((z, idx) => makeRing(tLevels[idx]).map(([x, y]) => [x, y, z]));
-
-  mound.addHorizontalCap(makeRing(0.0), [], zGround, false);
-  for (let l = 0; l < rings.length - 1; l++) {
-    const rA = rings[l], rB = rings[l + 1];
-    for (let i = 0; i < rA.length; i++) {
-      const j = (i + 1) % rA.length;
-      mound.addQuadPts(rA[i], rA[j], rB[j], rB[i]);
-    }
+  const mound = new MeshBuilder(1e-5);
+  const useTex = Boolean(details.moundTexture && !spec.opts.lego);
+  const dst = useTex ? new MeshBuilder(1e-5) : mound;
+  const { seamChain } = addContourEmbankmentLobe(dst, {
+    chainPts: chain,
+    outerPolyCCW: outer,
+    zGround, zWallTop, zDeck: hTotal, rRoof, hasRoofTurf, zTurfSeam,
+    runM: 4.10,
+    firingArcs,
+    maxStepM: 0.65,
+    wallEps: 0.024,
+    hugFillet: true,
+    seamReachM: 0.13,
+    filletMaskFn: ([x, y]) => {
+      // Hug roof fillet cleanly along the main front wall & blind flank; ease off near exposed firing ear tips
+      if (spec.hasLeft && x < xLeftFlank + 0.25) return 0.0;
+      if (spec.hasRight && x > xRightFlank - 0.25) return 0.0;
+      if (y < yRearOut + 2.0) return 0.0;
+      return 1.0;
+    },
+  });
+  const seamChains = seamChain.length >= 2 ? [seamChain] : null;
+  if (useTex) {
+    const texMb = applyTurfTextureToMesh(dst, {
+      zLockBottom: zGround, ampM: 0.085, noiseScaleM: 2.0, maxEdgeM: 0.72, subdivRounds: 2,
+      concretePolyCCW: outer, seamChains: hasRoofTurf ? seamChains : null,
+      firingArcs, positiveOnly: true,
+    });
+    mound.mergeFrom(texMb, 1.0);
   }
-  mound.addHorizontalCap(makeRing(1.0), [], zTop, true);
-  return mound;
+  return { mound, seamChains };
 }
 
 /**
@@ -1993,7 +2017,13 @@ export function buildTOSrubModel(spec) {
     let roofGrass = null;
     if (details.grassMound) {
       roofGrass = new MeshBuilder(1e-5);
-      addRoofGrassCap(roofGrass, spec.rawOuter, spec.cornerRadii, hTotal, rRoof, 0.14, 0.24, 2, grassCuts, roofLegoOpts);
+      const grassExtra = {
+        moundTexture: Boolean(details.moundTexture),
+        seamChains: preBuiltMoundSeamChains,
+        ampM: 0.080, noiseScaleM: 2.0, maxEdgeM: 0.72,
+        firingArcs: getTOSrubFiringArcs(spec),
+      };
+      addRoofGrassCap(roofGrass, spec.rawOuter, spec.cornerRadii, hTotal, rRoof, 0.14, 0.24, 2, grassCuts, roofLegoOpts, grassExtra);
     }
 
     const roofFull = mergeAll([roofC, roofM]);
@@ -2026,6 +2056,7 @@ export function buildTOSrubModel(spec) {
     return out;
   };
 
+  let preBuiltMoundSeamChains = null;
   if (spec.opts.mode === 'exterior') {
     const concrete = new MeshBuilder(1e-5);
     const metal = new MeshBuilder(1e-5);
@@ -2128,21 +2159,29 @@ export function buildTOSrubModel(spec) {
       };
     }
 
+    let extSeamChains = null;
+    if (details.earthMound) {
+      const { mound, seamChains } = buildFrontalGlacisMound(spec);
+      extSeamChains = seamChains;
+      parts.mound = {
+        label: 'Čelní ochranný zához (glacis)',
+        mesh: mound, qa: mound.verifyManifold(),
+        submeshes: [{ key: 'grass', color: MATERIAL_COLORS.grass, positionsMm: mound.toPositionArray(mmPerM) }],
+      };
+    }
     if (details.grassMound) {
       const grass = new MeshBuilder(1e-5);
-      addRoofGrassCap(grass, spec.rawOuter, spec.cornerRadii, hTotal, rRoof, 0.14, 0.24, 2, grassCuts, roofLegoOpts);
+      const grassExtra = {
+        moundTexture: Boolean(details.moundTexture),
+        seamChains: extSeamChains,
+        ampM: 0.080, noiseScaleM: 2.0, maxEdgeM: 0.72,
+        firingArcs: getTOSrubFiringArcs(spec),
+      };
+      addRoofGrassCap(grass, spec.rawOuter, spec.cornerRadii, hTotal, rRoof, 0.14, 0.24, 2, grassCuts, roofLegoOpts, grassExtra);
       parts.grass = {
         label: 'Terénní zához na stropnici (tráva)',
         mesh: grass, qa: grass.verifyManifold(),
         submeshes: [{ key: 'grass', color: MATERIAL_COLORS.grass, positionsMm: grass.toPositionArray(mmPerM) }],
-      };
-    }
-    if (details.earthMound) {
-      const mound = buildFrontalGlacisMound(spec);
-      parts.mound = {
-        label: 'Čelní ochranný zához (glacis)',
-        mesh: mound, qa: mound.verifyManifold(),
-        submeshes: [{ key: 'grass', color: 0x628b48, positionsMm: mound.toPositionArray(mmPerM) }],
       };
     }
     if (embrCol) { const ep = embrCol.buildPart(); if (ep) parts.embrasures = ep; }
@@ -2168,10 +2207,15 @@ export function buildTOSrubModel(spec) {
     parts.horniPatro = up.part;
     if (up.equipmentPart) parts.equipment = up.equipmentPart;
     if (up.embrasuresPart) parts.embrasures = up.embrasuresPart;
-    Object.assign(parts, buildRoofParts(up.horniRimLegoPts));
+    let builtMound = null;
     if (details.earthMound) {
-      const mound = buildFrontalGlacisMound(spec);
-      parts.mound = { label: 'Čelní ochranný zához (glacis)', mesh: mound, qa: mound.verifyManifold(), submeshes: [{ key: 'grass', color: 0x628b48, positionsMm: mound.toPositionArray(mmPerM) }] };
+      const resM = buildFrontalGlacisMound(spec);
+      builtMound = resM.mound;
+      preBuiltMoundSeamChains = resM.seamChains;
+    }
+    Object.assign(parts, buildRoofParts(up.horniRimLegoPts));
+    if (builtMound) {
+      parts.mound = { label: 'Čelní ochranný zához (glacis)', mesh: builtMound, qa: builtMound.verifyManifold(), submeshes: [{ key: 'grass', color: MATERIAL_COLORS.grass, positionsMm: builtMound.toPositionArray(mmPerM) }] };
     }
   }
 

@@ -21,6 +21,9 @@ import {
 } from '../mesh/lo-shared.js?v=LATEST';
 import { isSeparateEmbrasuresScaleAllowed, EmbrasurePlateCollector } from '../mesh/separate-embrasures.js?v=LATEST';
 import {
+  extractSafeBlindChains, makeFiringArc, addContourEmbankmentLobe, applyTurfTextureToMesh,
+} from '../mesh/mound-engine.js?v=LATEST';
+import {
   addArmoredBellOrCupola, addBellConcreteTopology, computeBellRampParams, buildBellRoofCutouts,
   addWallWithMultiOpenings,
   addInteriorWallWithDoors, addTwoFlightStaircase, addFortressShaftVy, renderInteriorWallsSVG,
@@ -896,20 +899,6 @@ function buildVezROModel(spec) {
       addRoofGrassCap(grass, spec.rawOuter, spec.cornerRadii, hTotal, rRoof, 0.16, 0.26, 2, grassCuts, roofLegoOpts);
       parts.grass = { label: 'Trávník na stropnici', mesh: grass, qa: grass.verifyManifold(), submeshes: [{ key: 'grass', color: MATERIAL_COLORS.grass, positionsMm: grass.toPositionArray(mmPerM) }] };
     }
-    if (details.earthMound) {
-      const mound = new MeshBuilder(1e-5);
-      const zGround = 0, zTop = hTotal - rRoof * 0.85, yBack = 0.04, glacisDepth = 4.0, hwTop = 5.4;
-      const rings = [];
-      for (let i = 0; i <= 6; i++) {
-        const t = i / 6;
-        const z = zGround + (zTop - zGround) * Math.sin(t * Math.PI * 0.5);
-        const outFwd = Math.max(0.30, glacisDepth * Math.pow(1 - t, 1.15));
-        const hw = hwTop + 1.5 * (1 - t);
-        rings.push({ z, pts: ensureCCW([[-hw, yBack], [hw, yBack], [hw * 0.94, yBack + outFwd * 0.48], [hw * 0.65, yBack + outFwd * 0.86], [hw * 0.28, yBack + outFwd], [-hw * 0.28, yBack + outFwd], [-hw * 0.65, yBack + outFwd * 0.86], [-hw * 0.94, yBack + outFwd * 0.48]]) });
-      }
-      mound.addLoft(rings, true, true);
-      parts.mound = { label: 'Čelní ochranný zához (samostatný díl)', mesh: mound, qa: mound.verifyManifold(), submeshes: [{ key: 'grass', color: MATERIAL_COLORS.grass, positionsMm: mound.toPositionArray(mmPerM) }] };
-    }
   } else {
     // TRUE 3-PART VERTICAL SPLIT: 1. Dolní patro (strojovna věže + Vý) · 2. Horní patro (šachta RO + SAS) · 3. Stropnice!
     const holeRoom = ensureCW(spec.roomPolyCCW);
@@ -1046,20 +1035,6 @@ function buildVezROModel(spec) {
     parts.strecha = { label: '3. Stropnice s věží RO (oddělávací)', mesh: roofFull, qa: roofFull.verifyManifold(), submeshes: roofSubs };
     if (pancirM && pancirM.faces.length) parts.pancir = { label: 'Pancéřový zvon Zlk (vytahovací)', mesh: pancirM, qa: pancirM.verifyManifold(), attachedToRoof: true, submeshes: [{ key: 'metal', color: MATERIAL_COLORS.metal, positionsMm: pancirM.toPositionArray(mmPerM) }] };
     if (roofGrass) parts.grass = { label: 'Trávník na stropnici', mesh: roofGrass, qa: roofGrass.verifyManifold(), attachedToRoof: true, submeshes: [{ key: 'grass', color: MATERIAL_COLORS.grass, positionsMm: roofGrass.toPositionArray(mmPerM) }] };
-    if (details.earthMound) {
-      const mound = new MeshBuilder(1e-5);
-      const zGround = 0, zTop = hTotal - rRoof * 0.85, yBack = 0.04, glacisDepth = 4.0, hwTop = 5.4;
-      const rings = [];
-      for (let i = 0; i <= 6; i++) {
-        const t = i / 6;
-        const z = zGround + (zTop - zGround) * Math.sin(t * Math.PI * 0.5);
-        const outFwd = Math.max(0.30, glacisDepth * Math.pow(1 - t, 1.15));
-        const hw = hwTop + 1.5 * (1 - t);
-        rings.push({ z, pts: ensureCCW([[-hw, yBack], [hw, yBack], [hw * 0.94, yBack + outFwd * 0.48], [hw * 0.65, yBack + outFwd * 0.86], [hw * 0.28, yBack + outFwd], [-hw * 0.28, yBack + outFwd], [-hw * 0.65, yBack + outFwd * 0.86], [-hw * 0.94, yBack + outFwd * 0.48]]) });
-      }
-      mound.addLoft(rings, true, true);
-      parts.mound = { label: 'Čelní ochranný zához (samostatný díl)', mesh: mound, qa: mound.verifyManifold(), submeshes: [{ key: 'grass', color: MATERIAL_COLORS.grass, positionsMm: mound.toPositionArray(mmPerM) }] };
-    }
   }
 
   return { spec, parts };
@@ -1629,11 +1604,94 @@ function buildVchodovyModel(spec) {
   return { spec, parts };
 }
 
+function attachTvrzMoundAndTexture(spec, parts) {
+  const { tvrzObject, mmPerM } = spec;
+  const { details } = spec.opts;
+  const isLego = Boolean(spec.opts.lego);
+  const useTex = Boolean(details.moundTexture && !isLego);
+  if (tvrzObject === 'zvon') return;
+  const outer = ensureCCW(spec.outerRing || []);
+  if (!outer.length) return;
+
+  const hTotal = spec.dimsM.hTotal;
+  const rRoof = spec.dimsM.rRoof || 0.40;
+  const zWallTop = hTotal - rRoof;
+  const hasRoofTurf = Boolean(details.grassMound && parts.grass);
+  const firingArcs = (spec.embrasures || []).map(em => makeFiringArc(em.inXY, em.fireDir, 30, em.z - 0.55, 0.35));
+
+  let seamChains = null;
+  if (details.earthMound && !parts.mound) {
+    const avoidCircles = [];
+    for (const em of (spec.embrasures || [])) avoidCircles.push({ x: em.outXY[0], y: em.outXY[1], r: 2.8 });
+    if (tvrzObject === 'vchodovy') {
+      // Avoid front (+Y) truck portal & pedestrian entrance
+      avoidCircles.push({ x: 0, y: 0, r: 6.0 });
+    }
+    const normalFilter = (tvrzObject === 'del-srub' || tvrzObject === 'vchodovy')
+      ? (n) => n[1] < 0.25   // del-srub fires +Y/+X; vchodovy portal opens +Y -> bank rear/blind hillside (-Y, ±X)!
+      : (n) => n[1] > -0.25; // vez-ro: bank enemy-facing front (+Y) & both blind flanks (±X)!
+
+    const chains = extractSafeBlindChains(outer, {
+      firingArcs, avoidCircles, normalFilter, minChainLen: 3.0, trimEndsM: 0.70,
+    });
+    const rawMound = new MeshBuilder(1e-5);
+    const collected = [];
+    for (const ch of chains) {
+      const res = addContourEmbankmentLobe(rawMound, {
+        chainPts: ch, outerPolyCCW: outer,
+        zGround: 0, zWallTop, zDeck: hTotal, rRoof, hasRoofTurf,
+        zTurfSeam: hTotal + 0.24,
+        runM: 4.5,
+        firingArcs, maxStepM: 0.75, wallEps: 0.030, hugFillet: true, seamReachM: 0.17,
+      });
+      if (res.seamChain.length >= 2) collected.push(res.seamChain);
+    }
+    if (rawMound.faces.length > 0) {
+      seamChains = collected.length ? collected : null;
+      const finalMound = useTex
+        ? applyTurfTextureToMesh(rawMound, {
+            zLockBottom: 0, ampM: 0.090, noiseScaleM: 2.2, maxEdgeM: 0.80, subdivRounds: 2,
+            concretePolyCCW: outer, seamChains: hasRoofTurf ? seamChains : null,
+            firingArcs, positiveOnly: true,
+          })
+        : rawMound;
+      parts.mound = {
+        label: 'Ochranný zához svahu / glacis (samostatný díl)',
+        mesh: finalMound, qa: finalMound.verifyManifold(),
+        submeshes: [{ key: 'grass', color: MATERIAL_COLORS.grass, positionsMm: finalMound.toPositionArray(mmPerM) }],
+      };
+    }
+  }
+
+  if (useTex && parts.grass && parts.grass.mesh) {
+    const gMesh = parts.grass.mesh;
+    let zMinG = Infinity;
+    for (const v of gMesh.verts) if (v[2] < zMinG) zMinG = v[2];
+    const texGrass = applyTurfTextureToMesh(gMesh, {
+      zLockBottom: Number.isFinite(zMinG) ? zMinG : hTotal,
+      ampM: 0.085, noiseScaleM: 2.2, maxEdgeM: 0.80, subdivRounds: 2,
+      seamChains, firingArcs, positiveOnly: true,
+    });
+    parts.grass = {
+      ...parts.grass, mesh: texGrass, qa: texGrass.verifyManifold(),
+      submeshes: [{ key: 'grass', color: MATERIAL_COLORS.grass, positionsMm: texGrass.toPositionArray(mmPerM) }],
+    };
+    if (parts.strecha && Array.isArray(parts.strecha.submeshes)) {
+      parts.strecha.submeshes = parts.strecha.submeshes.map(sm =>
+        sm.key === 'grass' ? { ...sm, positionsMm: texGrass.toPositionArray(mmPerM) } : sm
+      );
+    }
+  }
+}
+
 export function buildTOTvrzModel(spec) {
-  if (spec.tvrzObject === 'zvon')     return buildZvonModel(spec);
-  if (spec.tvrzObject === 'vez-ro')   return buildVezROModel(spec);
-  if (spec.tvrzObject === 'del-srub') return buildDelSrubModel(spec);
-  return buildVchodovyModel(spec);
+  let res;
+  if (spec.tvrzObject === 'zvon')     res = buildZvonModel(spec);
+  else if (spec.tvrzObject === 'vez-ro')   res = buildVezROModel(spec);
+  else if (spec.tvrzObject === 'del-srub') res = buildDelSrubModel(spec);
+  else res = buildVchodovyModel(spec);
+  attachTvrzMoundAndTexture(spec, res.parts);
+  return res;
 }
 
 // ============================================================================
