@@ -42,6 +42,7 @@ export const MOLD_DEFAULTS = {
   includePins: true,         // generovat modulární schodkové čepy střílen (propojka střílen) + skluz C
   includeGrass: false,       // zahrnout trávník na stropnici (výchozí vypnuto pro čistý betonový odlitek)
   includePeriscopes: false,  // zahrnout tenké periskopy R246 (výchozí vypnuto — vzduchové kapsy / křehkost)
+  includeLowerFloor: false,  // zahrnout podzemní patro vnějšího pláště TO až po základovou desku (výchozí vypnuto)
   splitAxis: 'auto',         // 'auto' (vícedílná rozebíratelná) | 'x' (2dílná L/P) | 'y' (2dílná Z/P)
   tabLenMm: 9.0,             // délka vnějšího úchytu (ouška) pro vytažení čepu [mm]
   flangeMm: 2.4,             // boční límec (doraz hloubky) kolem vnějšího otvoru střílny [mm]
@@ -61,12 +62,42 @@ export function normalizeMoldOpts(raw = {}) {
     includePins: raw.includePins !== undefined ? Boolean(raw.includePins) : MOLD_DEFAULTS.includePins,
     includeGrass: raw.includeGrass !== undefined ? Boolean(raw.includeGrass) : MOLD_DEFAULTS.includeGrass,
     includePeriscopes: raw.includePeriscopes !== undefined ? Boolean(raw.includePeriscopes) : MOLD_DEFAULTS.includePeriscopes,
+    includeLowerFloor: raw.includeLowerFloor !== undefined ? Boolean(raw.includeLowerFloor) : MOLD_DEFAULTS.includeLowerFloor,
     splitAxis: (raw.splitAxis === 'x' || raw.splitAxis === 'y') ? raw.splitAxis : 'auto',
     tabLenMm: clamp(raw.tabLenMm, 5.0, 16.0, MOLD_DEFAULTS.tabLenMm),
     flangeMm: clamp(raw.flangeMm, 1.5, 5.0, MOLD_DEFAULTS.flangeMm),
     flangeThickMm: clamp(raw.flangeThickMm, 2.0, 5.0, MOLD_DEFAULTS.flangeThickMm),
     minThroatMm: clamp(raw.minThroatMm, 1.2, 4.0, MOLD_DEFAULTS.minThroatMm),
   };
+}
+
+/**
+ * Returns true if the given object spec has a subterranean lower floor that is normally
+ * truncated in `mode: 'exterior'` (all TO objects except standalone cupola `zvon`).
+ */
+export function hasMoldSubterraneanLowerFloor(spec) {
+  if (!spec) return false;
+  if (spec.engine === 'to-srub') return true;
+  if (spec.engine === 'to-tvrz') return spec.tvrzObject !== 'zvon';
+  if (spec.engine === 'to-konkretni') return Boolean(spec.cfg && spec.cfg.twoStory);
+  return false;
+}
+
+/**
+ * Returns the exact horizontal split Z [mm] separating the reusable ground-level upper mold
+ * from the optional 2-piece subterranean collar extension (`podzemni-leva` + `podzemni-prava`).
+ */
+export function getSubterraneanSplitZMm(spec, mmPerM) {
+  if (!hasMoldSubterraneanLowerFloor(spec)) return null;
+  if (spec.engine === 'to-srub') {
+    return ((spec.dimsM && Number.isFinite(spec.dimsM.zCut)) ? spec.dimsM.zCut : -0.35) * mmPerM;
+  }
+  if (spec.engine === 'to-tvrz') return 0;
+  if (spec.engine === 'to-konkretni') {
+    const hFloor = (spec.dimsM && spec.dimsM.hFloor) || 0;
+    return (hFloor === 0 ? -0.35 : 0) * mmPerM;
+  }
+  return null;
 }
 
 // Distinct harmonious palette for multi-piece 3D visualization
@@ -651,7 +682,7 @@ function applyMoldCastHygiene(wasm, scope, bunkerUni, spec, mmPerM, opts, notes)
 
   // 1. Strip bottom deboss stamp (0.50 mm) & extend clean pouring skirt downward
   let pourBaseZ = bMinZ;
-  if (eng === 'to-srub' && spec.dimsM && Number.isFinite(spec.dimsM.zCut)) {
+  if (eng === 'to-srub' && !(spec.opts && spec.opts.details && spec.opts.details.includeLowerFloor) && spec.dimsM && Number.isFinite(spec.dimsM.zCut)) {
     // Level pouring bottom cleanly to terrain cut zCut (eliminates sunken -0.47 m ditch wafer trap!)
     pourBaseZ = spec.dimsM.zCut * mmPerM;
   }
@@ -907,7 +938,7 @@ function applyMoldCastHygiene(wasm, scope, bunkerUni, spec, mmPerM, opts, notes)
       additions.push(boxClip(
         wasm, scope,
         -4.8 * mmPerM, 15.2 * mmPerM,
-        -1.55 * mmPerM, 2.25 * mmPerM,
+        -1.75 * mmPerM, 2.25 * mmPerM,
         bMinZ - 4.5,
         Math.min(1.12, hKorpus * 0.28) * mmPerM
       ));
@@ -945,7 +976,9 @@ function applyMoldCastHygiene(wasm, scope, bunkerUni, spec, mmPerM, opts, notes)
         additions.push(doorPlug);
       }
       const zCutM = bMinZ / mmPerM;
-      const zExtBot = (cfg.twoStory && (spec.dimsM.hFloor || 0) === 0) ? -0.35 : Math.min(0, zCutM);
+      const zExtBot = (cfg.twoStory && spec.opts && spec.opts.details && spec.opts.details.includeLowerFloor)
+        ? cfg.twoStory.zBaseBot
+        : ((cfg.twoStory && (spec.dimsM.hFloor || 0) === 0) ? -0.35 : Math.min(0, zCutM));
       const zRimDefault = Math.max(zExtBot + 0.35, (spec.dimsM.hFloor || 0) - 0.06);
       const ensureCCWPts = (pts) => {
         let a2 = 0;
@@ -1040,7 +1073,7 @@ function applyMoldCastHygiene(wasm, scope, bunkerUni, spec, mmPerM, opts, notes)
       if (spec.toObject === 'ts-27') {
         // Level recessed rear entrance porch & footing corners flush to 0.42 m footing rim
         additions.push(boxClip(wasm, scope, -4.45 * mmPerM, 1.45 * mmPerM, -10.95 * mmPerM, -7.15 * mmPerM, bMinZ - 4.5, 0.42 * mmPerM));
-        additions.push(boxClip(wasm, scope, 5.15 * mmPerM, 6.65 * mmPerM, -10.60 * mmPerM, -9.10 * mmPerM, bMinZ - 4.5, 0.42 * mmPerM));
+        additions.push(boxClip(wasm, scope, 5.15 * mmPerM, 7.10 * mmPerM, -10.85 * mmPerM, -9.10 * mmPerM, bMinZ - 4.5, 0.42 * mmPerM));
       }
       if (spec.toObject === 'ts-28') {
         // Zarovnat zapuštěný týlový výklenek vchodu E (mezi křídly, STL geometrie 12/2026) na 0,42 m líc soklu:
@@ -1140,6 +1173,18 @@ function applyMoldCastHygiene(wasm, scope, bunkerUni, spec, mmPerM, opts, notes)
   let bunkerForMold = bunkerUni;
   if (additions.length) {
     bunkerForMold = scope.track(wasm.Manifold.union([bunkerUni, ...additions]));
+  }
+  // Ensure optional subterranean extension (z <= zSubSplit) is strictly prismatic (levels tiny 0.1 mm ditch-floor lips)
+  // so the modular 2-piece subterranean collar slides cleanly along -Z with 0.000 mm³ lock!
+  if (opts.includeLowerFloor && hasMoldSubterraneanLowerFloor(spec)) {
+    const zSubSplit = getSubterraneanSplitZMm(spec, mmPerM);
+    if (zSubSplit !== null && zSubSplit > pourBaseZ + 5.0) {
+      const subBotCs = scope.track(bunkerForMold.slice(pourBaseZ + 0.6));
+      if (subBotCs.area() > 1.0) {
+        const subPrism = scope.track(subBotCs.extrude(zSubSplit - (pourBaseZ - 4.5)).translate([0, 0, pourBaseZ - 4.5]));
+        bunkerForMold = scope.track(wasm.Manifold.union([bunkerForMold, subPrism]));
+      }
+    }
   }
   return { bunkerForMold, pourBaseZ };
 }
@@ -1377,12 +1422,9 @@ function planMoldPieces(spec, bunkerBbox, moldBbox, embrsMm, mmPerM, opts) {
     const yFrontSplit = isAcute
       ? -0.10 * mmPerM
       : (angDeg >= 215 ? -0.60 * mmPerM : -0.35 * mmPerM);
-    // Zadní díl (−Y) bere celé zadní zkosení až po jeho horní konec (yRearIn + 0,40 m): normála zkosení má vůči
-    // šikmému tahu křídla rezervu jen ~0,02, takže teselace zaobleného okraje stropnice jinak tvoří podsek > 1 mm³.
-    const yRearBevelTop = (yRearInM + 0.40) * mmPerM;
-    const yRearUse = isH40
-      ? yRearBevelTop
-      : (isAcute ? Math.max(Math.min(yRearSplit, (yRearOutM + 1.05) * mmPerM), yRearBevelTop) : yRearSplit);
+    const yRearUse = (isH40 || angDeg <= 125)
+      ? -2.55 * mmPerM
+      : (isAcute ? Math.min(yRearSplit, (yRearOutM + 1.05) * mmPerM) : yRearSplit);
 
     pieces.push(
       {
@@ -1698,13 +1740,14 @@ function planMoldPieces(spec, bunkerBbox, moldBbox, embrsMm, mmPerM, opts) {
       },
     ];
 
+    const zPitBot = Math.max(m.minZ - 10, ((d.zCut != null ? d.zCut : -0.35) - 0.05) * mmPerM);
     const leftPitBox = (w, sc) => boxClip(
       w, sc,
       (c.xLeftFlank - d.ditchW + ditchLip - 0.02) * mmPerM,
       (c.xLeftFlank + 0.02) * mmPerM,
       (c.yFlankRear - 0.02) * mmPerM,
       (c.yEarBack + 0.02) * mmPerM,
-      m.minZ - 10,
+      zPitBot,
       zDitchTop
     );
     const rightPitBox = (w, sc) => boxClip(
@@ -1713,7 +1756,7 @@ function planMoldPieces(spec, bunkerBbox, moldBbox, embrsMm, mmPerM, opts) {
       (c.xRightFlank + d.ditchW - ditchLip + 0.02) * mmPerM,
       (c.yFlankRear - 0.02) * mmPerM,
       (c.yEarBack + 0.02) * mmPerM,
-      m.minZ - 10,
+      zPitBot,
       zDitchTop
     );
 
@@ -1870,8 +1913,8 @@ function planMoldPieces(spec, bunkerBbox, moldBbox, embrsMm, mmPerM, opts) {
       const zRoof = ((spec.dimsM && spec.dimsM.hTotal) || 7.90) * mmPerM - 5.0;
       const yMid = -6.0 * mmPerM;
       const zDitchTop = 2.60 * mmPerM;
-      // Front diamond ditch pit sits strictly inside Y in [-1.62, +2.20], X in [-4.5, +14.8]
-      const pitBox = (w, sc) => boxClip(w, sc, -4.5 * mmPerM, 14.8 * mmPerM, -1.62 * mmPerM, 2.22 * mmPerM, m.minZ - 10, zDitchTop);
+      // Front diamond ditch pit sits strictly inside Y in [-1.62, +2.20], X in [-4.5, +14.8], above shallowed ditch floor
+      const pitBox = (w, sc) => boxClip(w, sc, -4.5 * mmPerM, 14.8 * mmPerM, -1.62 * mmPerM, 2.22 * mmPerM, Math.max(m.minZ - 10, 0.90 * mmPerM), zDitchTop);
       return {
         strategyId: '6pc-del-srub',
         strategyLabel: '6dílná rozebíratelná (Víko + Zadní + Levá + Pravá + Čelní + Jádro příkopu)',
@@ -2213,15 +2256,15 @@ function planMoldPieces(spec, bunkerBbox, moldBbox, embrsMm, mmPerM, opts) {
           id: 'celni', label: 'Čelní stěna (díl 2)', role: 'front', color: PART_COLORS.front,
           pullDir: [0, 1, 0], printFlip: true,
           makeRegion: (w, sc) => {
-            const cL = boxClip(w, sc, m.minX - 10, 4.10 * mmPerM, -1.96 * mmPerM, m.maxY + 10, m.minZ - 10, m.maxZ + 10);
-            const cR = boxClip(w, sc, 4.05 * mmPerM, m.maxX + 10, -7.73 * mmPerM, m.maxY + 10, m.minZ - 10, m.maxZ + 10);
+            const cL = boxClip(w, sc, m.minX - 10, 4.10 * mmPerM, -1.94 * mmPerM, m.maxY + 10, m.minZ - 10, m.maxZ + 10);
+            const cR = boxClip(w, sc, 4.05 * mmPerM, m.maxX + 10, -7.98 * mmPerM, m.maxY + 10, m.minZ - 10, m.maxZ + 10);
             return sc.track(cL.add(cR));
           },
         },
         {
           id: 'zadni', label: 'Zadní vchodová stěna (díl 3)', role: 'rear', color: PART_COLORS.rear,
           pullDir: [0, -1, 0], printFlip: true,
-          makeRegion: (w, sc) => boxClip(w, sc, -6.65 * mmPerM, 3.42 * mmPerM, m.minY - 10, -7.15 * mmPerM, m.minZ - 10, m.maxZ + 10),
+          makeRegion: (w, sc) => boxClip(w, sc, -6.65 * mmPerM, 3.42 * mmPerM, m.minY - 10, -7.24 * mmPerM, m.minZ - 10, m.maxZ + 10),
         },
         {
           id: 'leva', label: 'Levá boční stěna s příkopem (díl 4)', role: 'left', color: PART_COLORS.left,
@@ -2362,14 +2405,27 @@ function planMoldPieces(spec, bunkerBbox, moldBbox, embrsMm, mmPerM, opts) {
 // ============================================================================
 // 7. KINEMATICALLY CLEAN INTERLOCKING ALIGNMENT KEYS (ZERO LOCK GUARANTEE!)
 // ============================================================================
-function tryPlaceKeyBetween(wasm, scope, pieces, iA, iB, pos, axisDir, pinGuideBoxes, castMf, opts) {
+function tryPlaceKeyBetween(wasm, scope, pieces, iA, iB, pos, axisDir, pinGuideBoxes, castMf, opts, placedPoints = null, oblique = false) {
   const wall = opts.wallMm;
-  const keyRBase = Math.min(1.75, Math.max(1.1, wall * 0.28));
+  const keyRBase = oblique
+    ? Math.min(1.35, Math.max(1.0, wall * 0.23))
+    : Math.min(1.75, Math.max(1.1, wall * 0.28));
   const keyRTip = keyRBase * 0.72;
-  const keyLen = Math.min(3.0, Math.max(2.0, wall * 0.56));
+  const keyLen = oblique
+    ? Math.min(2.4, Math.max(1.8, wall * 0.44))
+    : Math.min(3.0, Math.max(2.0, wall * 0.56));
   const keyClr = opts.clearanceMm;
   const [px, py, pz] = pos;
-  const pad = keyRBase + keyClr + 1.6;
+  const pad = keyRBase + keyClr + 1.4;
+
+  // Avoid crowding already-placed keys/rails
+  if (placedPoints) {
+    const minSepSq = Math.pow(keyRBase * 2 + 3.6, 2);
+    for (const q of placedPoints) {
+      const dx = px - q[0], dy = py - q[1], dz = pz - q[2];
+      if (dx * dx + dy * dy + dz * dz < minSepSq) return false;
+    }
+  }
 
   // Keep clear of embrasure pin guide holes
   for (const gb of pinGuideBoxes) {
@@ -2395,31 +2451,356 @@ function tryPlaceKeyBetween(wasm, scope, pieces, iA, iB, pos, axisDir, pinGuideB
   ];
 
   // Probe volumes to guarantee peg is solidly anchored in iA, socket is solidly inside iB, and 0 overlap with cast!
-  const probeR = keyRBase + keyClr + 0.35;
-  const rootProbe = scope.track(wasm.Manifold.cylinder(1.4, probeR, probeR, 12, false).translate([0, 0, -1.6]).transform(mat));
-  const tipProbe = scope.track(wasm.Manifold.cylinder(keyLen + 0.6, probeR, probeR, 12, false).translate([0, 0, 0.2]).transform(mat));
+  const probeR = keyRBase + keyClr + (oblique ? 0.22 : 0.35);
+  const rootProbe = scope.track(wasm.Manifold.cylinder(1.2, probeR, probeR, 12, false).translate([0, 0, -1.4]).transform(mat));
+  const tipProbe = scope.track(wasm.Manifold.cylinder(keyLen + 0.5, probeR, probeR, 12, false).translate([0, 0, 0.2]).transform(mat));
   const rVol = rootProbe.volume();
   const tVol = tipProbe.volume();
   const inA = scope.track(rootProbe.intersect(pieces[iA].mf)).volume();
   const inB = scope.track(tipProbe.intersect(pieces[iB].mf)).volume();
-  if (inA < rVol * 0.92 || inB < tVol * 0.92) return false;
+  if (inA < rVol * 0.90 || inB < tVol * 0.90) return false;
 
   const castHitA = scope.track(rootProbe.intersect(castMf)).volume();
   const castHitB = scope.track(tipProbe.intersect(castMf)).volume();
   if (castHitA > 0.01 || castHitB > 0.01) return false;
 
-  const pinLocal = scope.track(wasm.Manifold.cylinder(keyLen + 1.2, keyRBase, keyRTip, 18, false).translate([0, 0, -1.2]).transform(mat));
-  const sockLocal = scope.track(wasm.Manifold.cylinder(keyLen + 1.0, keyRBase + keyClr, keyRTip + keyClr, 18, false).translate([0, 0, -0.4]).transform(mat));
+  const pinLocal = scope.track(wasm.Manifold.cylinder(keyLen + 1.1, keyRBase, keyRTip, 18, false).translate([0, 0, -1.1]).transform(mat));
+  // Extend socket generously behind seam (-1.3) so oblique pegs NEVER leave microscopic static overlap with iB!
+  const sockLocal = scope.track(wasm.Manifold.cylinder(keyLen + 1.8, keyRBase + keyClr, keyRTip + keyClr, 18, false).translate([0, 0, -1.3]).transform(mat));
+
+  // Ensure peg never collides with any OTHER still-assembled piece k > iA (k !== iB) during assembly/disassembly!
+  const pinBB = pinLocal.boundingBox();
+  for (let k = iA + 1; k < pieces.length; k++) {
+    if (k === iB) continue;
+    const kbb = pieces[k].mf.boundingBox();
+    if (!aabbOverlaps(pinBB, kbb, keyLen + 1.0)) continue;
+    for (const step of [0, keyLen * 0.6, keyLen * 1.2]) {
+      const shifted = step > 0 ? pinLocal.translate([-f[0] * step, -f[1] * step, -f[2] * step]) : pinLocal;
+      const ov = shifted.intersect(pieces[k].mf);
+      const vOv = ov.volume();
+      ov.delete();
+      if (step > 0) shifted.delete();
+      if (vOv > 0.02) return false;
+    }
+  }
 
   pieces[iA].keyAdds.push(pinLocal);
   pieces[iB].keySubs.push(sockLocal);
+  if (placedPoints) placedPoints.push([px, py, pz]);
   return true;
+}
+
+/**
+ * Places a 3D-printable (support-free) sliding dovetail tongue-and-groove rail across a seam
+ * whose plane is parallel to piece iA's pull direction `slideDir`:
+ *   - Tongue is rooted in `iA`, flaring slightly wider into `iB` (locks ±nSeam AND ±transverse!)
+ *   - Matching groove in `iB` has a closed end-stop at `-slideDir` and exits freely at `+slideDir`
+ *     so `iA` slides straight in during assembly and straight out during disassembly with 0.000 mm³ lock!
+ */
+function tryPlaceSlidingDovetailBetween(wasm, scope, pieces, iA, iB, originOnSeam, nSeamRaw, slideDirRaw, sLen, sExitExtra, pinGuideBoxes, castMf, opts, placedPoints = null) {
+  const wall = opts.wallMm;
+  const clr = opts.clearanceMm;
+  const s = normalize3(slideDirRaw);
+  // Orthogonalize seam normal against exact slide axis s so withdrawal is 100% collinear with pullDir!
+  const dotNS = nSeamRaw[0] * s[0] + nSeamRaw[1] * s[1] + nSeamRaw[2] * s[2];
+  const n = normalize3([nSeamRaw[0] - dotNS * s[0], nSeamRaw[1] - dotNS * s[1], nSeamRaw[2] - dotNS * s[2]]);
+  const w = normalize3(cross3(n, s));
+
+  const depth = Math.min(2.0, Math.max(1.45, wall * 0.38));
+  const rootD = 1.2;
+  const hwNeck = Math.min(1.2, Math.max(0.95, wall * 0.22));
+  const hwTip = hwNeck + 0.42; // trapezoidal dovetail flare (~12-15° — support-free & positive lock!)
+  const midPt = [
+    originOnSeam[0] + s[0] * (sLen * 0.5),
+    originOnSeam[1] + s[1] * (sLen * 0.5),
+    originOnSeam[2] + s[2] * (sLen * 0.5),
+  ];
+
+  if (placedPoints) {
+    const minSepSq = Math.pow(hwTip * 2 + 4.0, 2);
+    for (const q of placedPoints) {
+      const dx = midPt[0] - q[0], dy = midPt[1] - q[1], dz = midPt[2] - q[2];
+      if (dx * dx + dy * dy + dz * dz < minSepSq) return false;
+    }
+  }
+
+  // Local frame: X = n (into iB), Y = w (transverse), Z = s (exact withdrawal slideDir!)
+  const mat = [
+    n[0], n[1], n[2], 0,
+    w[0], w[1], w[2], 0,
+    s[0], s[1], s[2], 0,
+    originOnSeam[0], originOnSeam[1], originOnSeam[2], 1,
+  ];
+
+  const extrudePoly = (pts2d, z0, z1) => {
+    const cs = scope.track(new wasm.CrossSection([pts2d]));
+    if (cs.area() < 0.05) return null;
+    return scope.track(cs.extrude(z1 - z0).translate([0, 0, z0]).transform(mat));
+  };
+
+  // 1. Probe root in iA & groove body in iB (strict solid margin around tongue & groove!)
+  const rootProbe = extrudePoly([
+    [-rootD - 0.25, -(hwNeck + 0.35)],
+    [-0.12, -(hwNeck + 0.35)],
+    [-0.12, +(hwNeck + 0.35)],
+    [-rootD - 0.25, +(hwNeck + 0.35)],
+  ], 0.1, sLen - 0.1);
+  const bodyProbe = extrudePoly([
+    [0.12, -(hwTip + clr + 0.35)],
+    [depth + clr + 0.35, -(hwTip + clr + 0.35)],
+    [depth + clr + 0.35, +(hwTip + clr + 0.35)],
+    [0.12, +(hwTip + clr + 0.35)],
+  ], -clr - 0.25, sLen);
+  if (!rootProbe || !bodyProbe) return false;
+
+  const rVol = rootProbe.volume(), bVol = bodyProbe.volume();
+  if (scope.track(rootProbe.intersect(pieces[iA].mf)).volume() < rVol * 0.90) return false;
+  if (scope.track(bodyProbe.intersect(pieces[iB].mf)).volume() < bVol * 0.88) return false;
+
+  // 2. Full groove swept cleanly past iB's exit edge along +s (extend slightly behind seam -rootD to guarantee 0.000 mm³ static overlap!)
+  const grooveEnd = sLen + Math.max(2.0, sExitExtra);
+  const grooveSolid = extrudePoly([
+    [-rootD - 0.1, -(hwNeck + clr)],
+    [0, -(hwNeck + clr)],
+    [depth + clr, -(hwTip + clr)],
+    [depth + clr, +(hwTip + clr)],
+    [0, +(hwNeck + clr)],
+    [-rootD - 0.1, +(hwNeck + clr)],
+  ], -clr, grooveEnd);
+  if (!grooveSolid) return false;
+
+  // Keep clear of embrasure pin guides, cast, and all other still-assembled pieces k > iA!
+  const gbb = grooveSolid.boundingBox();
+  for (const gb of pinGuideBoxes) {
+    if (aabbOverlaps(gbb, gb, 1.4)) return false;
+  }
+  if (scope.track(rootProbe.intersect(castMf)).volume() > 0.01) return false;
+  if (scope.track(grooveSolid.intersect(castMf)).volume() > 0.01) return false;
+
+  for (let k = iA + 1; k < pieces.length; k++) {
+    if (k === iB) continue;
+    const kbb = pieces[k].mf.boundingBox();
+    if (!aabbOverlaps(gbb, kbb, 0.5)) continue;
+    if (scope.track(grooveSolid.intersect(pieces[k].mf)).volume() > 0.02) return false;
+  }
+
+  // Ensure carving the open-ended groove doesn't split iB into disconnected components or punch into cast!
+  const testB = pieces[iB].mf.subtract(grooveSolid);
+  const bComps = testB.decompose();
+  const bCompCnt = bComps.length;
+  for (const c of bComps) c.delete();
+  testB.delete();
+  if (bCompCnt !== 1) return false;
+
+  const tongueSolid = extrudePoly([
+    [-rootD, -hwNeck],
+    [0, -hwNeck],
+    [depth, -hwTip],
+    [depth, +hwTip],
+    [0, +hwNeck],
+    [-rootD, +hwNeck],
+  ], 0, sLen);
+  if (!tongueSolid) return false;
+
+  // Ensure tongue doesn't collide with any other piece k > iA at rest
+  for (let k = iA + 1; k < pieces.length; k++) {
+    if (k === iB) continue;
+    const kbb = pieces[k].mf.boundingBox();
+    if (!aabbOverlaps(tongueSolid.boundingBox(), kbb, 0.5)) continue;
+    if (scope.track(tongueSolid.intersect(pieces[k].mf)).volume() > 0.02) return false;
+  }
+
+  pieces[iA].keyAdds.push(tongueSolid);
+  pieces[iB].keySubs.push(grooveSolid);
+  if (placedPoints) placedPoints.push(midPt);
+  return true;
+}
+
+/**
+ * Computes seam adjacency (which pieces physically touch) between an array of Manifold pieces.
+ * Uses AABB pre-filtering + 0.6 mm orthogonal nudge intersection (> 0.5 mm³).
+ */
+function computePieceAdjacency(mfs) {
+  const n = mfs.length;
+  const bbs = mfs.map(m => m.boundingBox());
+  const adj = Array.from({ length: n }, () => new Set());
+  const nudges = [[0.6, 0, 0], [-0.6, 0, 0], [0, 0.6, 0], [0, -0.6, 0], [0, 0, 0.6], [0, 0, -0.6]];
+  for (let i = 0; i < n; i++) {
+    for (let j = i + 1; j < n; j++) {
+      if (!aabbOverlaps(bbs[i], bbs[j], 1.5)) continue;
+      for (const d of nudges) {
+        const mj = mfs[j].translate(d);
+        const inter = mfs[i].intersect(mj);
+        const vol = inter.volume();
+        inter.delete();
+        mj.delete();
+        if (vol > 0.5) {
+          adj[i].add(j);
+          adj[j].add(i);
+          break;
+        }
+      }
+    }
+  }
+  return adj;
+}
+
+/**
+ * Reorders `builtPieces` BEFORE interlock keys are added so that:
+ *   - Every piece still obeys all geometric kinematic withdrawal prerequisites (`i` blocks `j` => `i` removed before `j`).
+ *   - During assembly (`100% -> 0%`, reverse of disassembly) we start with ONE anchor piece and every subsequent
+ *     piece connects physically to the already-assembled cluster (zero levitating disconnected islands!).
+ *   - Equivalently, during disassembly (`0% -> 100%`) the remaining still-assembled mold stays ONE connected body.
+ *   - Roof cap (`role === 'roof'`) is kept first in disassembly (last in assembly) when feasible so vertical roof
+ *     alignment pegs remain kinematically clean.
+ */
+function orderPiecesForConnectedAssembly(builtPieces, moldBbox) {
+  const n = builtPieces.length;
+  if (n <= 2) return;
+
+  const mfs = builtPieces.map(bp => bp.mf);
+  const adj = computePieceAdjacency(mfs);
+  const maxDist = Math.max(moldBbox.w, moldBbox.d, moldBbox.h) + 20;
+
+  // prereq[j] = set of pieces i that geometrically block j's pull path (must be removed BEFORE j)
+  const prereq = Array.from({ length: n }, () => new Set());
+  for (let j = 0; j < n; j++) {
+    const defJ = builtPieces[j].def;
+    for (let i = 0; i < n; i++) {
+      if (i === j) continue;
+      const ov = defJ.lPath
+        ? sweptLPathOverlapVol(mfs[j], mfs[i], defJ.lPath, maxDist)
+        : sweptOverlapVol(mfs[j], mfs[i], defJ.pullDir, maxDist);
+      if (ov > 1.0) prereq[j].add(i);
+    }
+  }
+
+  // Assembly order `asm[0..n-1]` is exact reverse of disassembly order:
+  // If `i ∈ prereq[j]`, then `j` MUST be placed BEFORE `i` in `asm`.
+  // Modular subterranean collar pieces (`role === 'subterranean'`) snap on LAST in assembly
+  // (removed FIRST in disassembly along -Z), right after the roof cap closes the upper mold!
+  const roofIdx = builtPieces.findIndex(bp => bp.def.role === 'roof');
+  const subIdxs = [];
+  for (let i = 0; i < n; i++) {
+    if (builtPieces[i].def.role === 'subterranean') subIdxs.push(i);
+  }
+  const subSet = new Set(subIdxs);
+  const nSub = subIdxs.length;
+  // Candidate ordering: prefer placing larger / later-in-original-plan pieces as the initial anchor
+  const candOrder = Array.from({ length: n }, (_, i) => n - 1 - i);
+
+  const searchAsm = (requireTierOrder, allowFloatBudget) => {
+    let bestSol = null;
+    let bestFloats = Infinity;
+    const used = new Array(n).fill(false);
+    const path = [];
+    let nodes = 0;
+    const MAX_NODES = 12000;
+
+    const dfs = (floatsSoFar) => {
+      if (floatsSoFar >= bestFloats) return;
+      if (++nodes > MAX_NODES) return;
+      if (path.length === n) {
+        bestFloats = floatsSoFar;
+        bestSol = path.slice();
+        return;
+      }
+      const inSubSlot = path.length >= n - nSub;
+      const isRoofSlot = path.length === n - nSub - 1;
+      for (const cand of candOrder) {
+        if (used[cand]) continue;
+        if (requireTierOrder) {
+          if (nSub > 0) {
+            if (inSubSlot && !subSet.has(cand)) continue;
+            if (!inSubSlot && subSet.has(cand)) continue;
+          }
+          if (roofIdx >= 0) {
+            if (cand === roofIdx && !isRoofSlot) continue;
+            if (isRoofSlot && cand !== roofIdx) continue;
+          }
+        }
+        // Check assembly prerequisites: if cand blocks some x (`cand ∈ prereq[x]`), x must already be placed!
+        let okPre = true;
+        for (let x = 0; x < n; x++) {
+          if (prereq[x].has(cand) && !used[x]) { okPre = false; break; }
+        }
+        if (!okPre) continue;
+
+        let nextFloats = floatsSoFar;
+        if (path.length > 0) {
+          let touchesPlaced = false;
+          for (const nb of adj[cand]) {
+            if (used[nb]) { touchesPlaced = true; break; }
+          }
+          if (!touchesPlaced) {
+            nextFloats++;
+            if (nextFloats > allowFloatBudget) continue;
+          }
+        }
+        used[cand] = true;
+        path.push(cand);
+        dfs(nextFloats);
+        path.pop();
+        used[cand] = false;
+        if (bestFloats === 0) return;
+      }
+    };
+    dfs(0);
+    return bestSol;
+  };
+
+  // Pass 1: Strictly connected (0 floats) keeping roof first in disassembly (last in assembly)
+  // Pass 2: Strictly connected (0 floats) without roof-last restriction
+  // Pass 3: Minimum-float valid topological order (e.g., blind doorway plug touching only its core)
+  const asmSol = searchAsm(true, 0) || searchAsm(false, 0) || searchAsm(true, 1) || searchAsm(false, n);
+  if (!asmSol || asmSol.length !== n) return;
+
+  const disOrder = asmSol.slice().reverse();
+  const reordered = disOrder.map((oldIdx, newIdx) => {
+    const item = builtPieces[oldIdx];
+    const cleanLabel = item.def.label.replace(/\s*\(díl \d+\)$/, '');
+    item.def = { ...item.def, label: `${cleanLabel} (díl ${newIdx + 1})` };
+    return item;
+  });
+  builtPieces.splice(0, n, ...reordered);
+}
+
+/**
+ * Verifies connected step-by-step assembly/disassembly of a generated mold kit:
+ * Starting from 1 anchor piece (last disassembled / first assembled), every subsequent
+ * mold piece placed must physically touch the already-assembled connected component.
+ * Returns `{ ok, floats: [partId, ...], assemblyOrder: [partId, ...] }`.
+ */
+export function verifyMoldAssemblyConnectivity(wasm, kit) {
+  const n = kit.parts.length;
+  const assemblyOrder = [];
+  for (let i = n - 1; i >= 0; i--) assemblyOrder.push(kit.parts[i].id);
+  if (n <= 2) return { ok: true, floats: [], assemblyOrder };
+
+  const mfs = kit.parts.map(p => mbToManifold(wasm, p.mesh, 1.0));
+  const adj = computePieceAdjacency(mfs);
+  for (const mf of mfs) mf.delete();
+
+  const placed = new Set([n - 1]);
+  const floats = [];
+  for (let i = n - 2; i >= 0; i--) {
+    let touches = false;
+    for (const nb of adj[i]) {
+      if (placed.has(nb)) { touches = true; break; }
+    }
+    if (!touches) floats.push(kit.parts[i].id);
+    placed.add(i);
+  }
+  return { ok: floats.length === 0, floats, assemblyOrder };
 }
 
 function addInterlockKeys(wasm, scope, builtPieces, plan, mbb, pinGuideBoxes, castMf, opts) {
   const wall = opts.wallMm;
   const rimOff = wall * 0.50;
-  let keyCount = 0;
+  let pegCount = 0;
+  let railCount = 0;
+  const lockedPairs = new Set();
+  const placedPoints = [];
 
   for (const p of builtPieces) { p.keyAdds = []; p.keySubs = []; }
 
@@ -2444,12 +2825,13 @@ function addInterlockKeys(wasm, scope, builtPieces, plan, mbb, pinGuideBoxes, ca
     const axisDir = ax === 'x' ? [1, 0, 0] : [0, 1, 0];
     for (const kp of cands) {
       const pos = ax === 'x' ? [sv, kp.u, kp.z] : [kp.u, sv, kp.z];
-      if (tryPlaceKeyBetween(wasm, scope, builtPieces, 0, 1, pos, axisDir, pinGuideBoxes, castMf, opts)) {
-        keyCount++;
+      if (tryPlaceKeyBetween(wasm, scope, builtPieces, 0, 1, pos, axisDir, pinGuideBoxes, castMf, opts, placedPoints)) {
+        pegCount++;
+        lockedPairs.add(`${builtPieces[0].def.id}<->${builtPieces[1].def.id}`);
       }
     }
   } else {
-    // Multi-piece kinematically clean keys:
+    // Multi-piece kinematically clean interlocks:
     // 1. Vertical pegs on flat Roof Cap (+Z) pointing -Z into every perimeter wall underneath!
     const roofIdx = builtPieces.findIndex(p => p.def.roofSplitZ != null);
     if (roofIdx >= 0) {
@@ -2467,45 +2849,184 @@ function addInterlockKeys(wasm, scope, builtPieces, plan, mbb, pinGuideBoxes, ca
       for (const [rx, ry] of rimPts) {
         for (let j = roofIdx + 1; j < builtPieces.length; j++) {
           if (builtPieces[j].def.role === 'core') continue;
-          if (tryPlaceKeyBetween(wasm, scope, builtPieces, roofIdx, j, [rx, ry, zR], [0, 0, -1], pinGuideBoxes, castMf, opts)) {
-            keyCount++;
+          if (tryPlaceKeyBetween(wasm, scope, builtPieces, roofIdx, j, [rx, ry, zR], [0, 0, -1], pinGuideBoxes, castMf, opts, placedPoints)) {
+            pegCount++;
+            lockedPairs.add(`${builtPieces[roofIdx].def.id}<->${builtPieces[j].def.id}`);
             break;
           }
         }
       }
     }
 
-    // 2. Horizontal pegs between adjacent perimeter wall pieces (axis = -pullDir of earlier-removed piece!)
-    const zLow = mbb.minZ + Math.max(wall + 2.0, mbb.h * 0.22);
-    const zHigh = mbb.minZ + Math.min((roofIdx >= 0 && builtPieces[roofIdx].def.roofSplitZ ? builtPieces[roofIdx].def.roofSplitZ - mbb.minZ : mbb.h) * 0.72, mbb.h - wall - 3.0);
-    const zList = zHigh > zLow + 4.0 ? [zLow, zHigh] : [(zLow + zHigh) * 0.5];
+    // 2. Universal seam-driven interlocks between EVERY adjacent pair (i < j):
+    //    - Cross-seam (|n · pullDir_i| >= 0.35): coaxial tapered pegs along -pullDir_i (works for orthogonal AND diagonal pulls!)
+    //    - Parallel sliding seam (|n · pullDir_i| < 0.35): support-free sliding dovetail rail + open-ended groove along +pullDir_i!
+    //    This mechanically locks walls together step-by-step during assembly BEFORE the roof lid arrives,
+    //    while guaranteeing 0.000 mm³ obstruction during assembly and disassembly!
+    const bbs = builtPieces.map(bp => bp.mf.boundingBox());
+    const baseNormals = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]];
 
     for (let i = 0; i < builtPieces.length; i++) {
       const pi = builtPieces[i];
-      if (pi.def.role === 'roof' || pi.def.role === 'core' || pi.def.lPath) continue;
-      const d = pi.def.pullDir;
-      if (Math.abs(d[2]) > 0.2) continue;
-      // Only place orthogonal-face keys cleanly along X or Y split seams
-      const isY = Math.abs(d[1]) > 0.95;
-      const isX = Math.abs(d[0]) > 0.95;
-      if (!isX && !isY) continue;
-      const bi = pi.mf.boundingBox();
-      const seamCoord = isY ? (d[1] < 0 ? bi.max[1] : bi.min[1]) : (d[0] < 0 ? bi.max[0] : bi.min[0]);
-      const axisDir = [-d[0], -d[1], 0]; // points from i into j; when i pulls +d, peg slides straight out!
+      if (i === roofIdx) continue; // flat roof already keyed in step 1
+      if (pi.def.lPath || pi.def.role === 'core') continue;  // cores sit inside cast pockets; walls carry all structural interlocks
+      const d = normalize3(pi.def.pullDir);
 
-      const sampleUs = isY
-        ? [mbb.minX + rimOff, mbb.maxX - rimOff]
-        : [mbb.minY + rimOff, mbb.maxY - rimOff, (mbb.minY + mbb.maxY) * 0.5];
+      // Include diagonal pull normal if pullDir is oblique
+      const testNormals = baseNormals.slice();
+      if (Math.abs(d[0]) < 0.95 && Math.abs(d[1]) < 0.95 && Math.abs(d[2]) < 0.95) {
+        testNormals.push([-d[0], -d[1], -d[2]], [d[0], d[1], d[2]]);
+      }
 
-      for (const u of sampleUs) {
-        for (const z of zList) {
-          const pos = isY ? [u, seamCoord, z] : [seamCoord, u, z];
-          for (let j = i + 1; j < builtPieces.length; j++) {
-            const pj = builtPieces[j];
-            if (pj.def.role === 'roof' || pj.def.role === 'core') continue;
-            if (tryPlaceKeyBetween(wasm, scope, builtPieces, i, j, pos, axisDir, pinGuideBoxes, castMf, opts)) {
-              keyCount++;
-              break;
+      for (let j = i + 1; j < builtPieces.length; j++) {
+        const pj = builtPieces[j];
+        if (pi.def.role === 'subterranean' && pj.def.role === 'core') continue;
+        if (!aabbOverlaps(bbs[i], bbs[j], 1.5)) continue;
+
+        // Discover dominant seam contact normal pointing from i -> j
+        let bestN = null, bestVol = 0.5, bestSeam = null;
+        for (const nCand of testNormals) {
+          const shifted = pi.mf.translate([nCand[0] * 0.5, nCand[1] * 0.5, nCand[2] * 0.5]);
+          const inter = shifted.intersect(pj.mf);
+          const v = inter.volume();
+          shifted.delete();
+          if (v > bestVol) {
+            if (bestSeam) bestSeam.delete();
+            bestVol = v;
+            bestN = nCand;
+            bestSeam = inter;
+          } else {
+            inter.delete();
+          }
+        }
+        if (!bestSeam || !bestN) continue;
+
+        // Decompose contact zone into individual seam patches (handles U-shaped / split wall faces cleanly!)
+        const rawPatches = bestSeam.decompose();
+        bestSeam.delete();
+        const patches = rawPatches
+          .map(mf => ({ mf, vol: mf.volume(), bb: mf.boundingBox() }))
+          .filter(p => p.vol > 1.0)
+          .sort((a, b) => b.vol - a.vol);
+        for (const rp of rawPatches) rp.delete();
+        if (!patches.length) continue;
+
+        const align = Math.abs(bestN[0] * d[0] + bestN[1] * d[1] + bestN[2] * d[2]);
+        let pairAdded = 0;
+
+        if (align >= 0.35) {
+          // Cross-seam: place tapered alignment pegs strictly along axisDir = -pullDir_i!
+          const axisDir = [-d[0], -d[1], -d[2]];
+          const isOblique = align < 0.88;
+          for (const patch of patches.slice(0, 2)) {
+            if (pairAdded >= 3) break;
+            const pb = patch.bb;
+            const cx = (pb.min[0] + pb.max[0]) * 0.5;
+            const cy = (pb.min[1] + pb.max[1]) * 0.5;
+            const cz = (pb.min[2] + pb.max[2]) * 0.5;
+            const sx = pb.max[0] - pb.min[0];
+            const sy = pb.max[1] - pb.min[1];
+            const sz = pb.max[2] - pb.min[2];
+
+            // Sample BOTH outer rims (for U-shaped / arched / circular hollow walls!) AND interior fractions!
+            const axes = [
+              { idx: 0, span: sx, min: pb.min[0], max: pb.max[0] },
+              { idx: 1, span: sy, min: pb.min[1], max: pb.max[1] },
+              { idx: 2, span: sz, min: pb.min[2], max: pb.max[2] },
+            ].sort((a, b) => b.span - a.span);
+            const major = axes[0], minor = axes[1];
+            const valsFor = (ax) => {
+              const out = [];
+              if (ax.span > wall * 1.4) {
+                out.push(ax.min + rimOff, ax.max - rimOff);
+              }
+              if (ax.span > 18) {
+                out.push(ax.min + ax.span * 0.24, ax.min + ax.span * 0.76, ax.min + ax.span * 0.50);
+              } else {
+                out.push(ax.min + ax.span * 0.50, ax.min + ax.span * 0.28, ax.min + ax.span * 0.72);
+              }
+              return out;
+            };
+            const majorVals = valsFor(major);
+            const minorVals = valsFor(minor);
+
+            let patchAdded = 0;
+            for (const mv of majorVals) {
+              if (patchAdded >= 2 || pairAdded >= 3) break;
+              for (const nv of minorVals) {
+                if (patchAdded >= 2 || pairAdded >= 3) break;
+                const pt = [cx, cy, cz];
+                pt[major.idx] = mv;
+                pt[minor.idx] = nv;
+                // Project back onto exact seam surface (-0.25*bestN from shifted overlap center)
+                pt[0] -= bestN[0] * 0.25;
+                pt[1] -= bestN[1] * 0.25;
+                pt[2] -= bestN[2] * 0.25;
+                if (tryPlaceKeyBetween(wasm, scope, builtPieces, i, j, pt, axisDir, pinGuideBoxes, castMf, opts, placedPoints, isOblique)) {
+                  pegCount++;
+                  lockedPairs.add(`${pi.def.id}<->${pj.def.id}`);
+                  pairAdded++;
+                  patchAdded++;
+                  break;
+                }
+              }
+            }
+          }
+        } else {
+          // Parallel sliding seam (e.g. leva [-X] <-> zadni on y=yRear):
+          // Place sliding dovetail tongue-and-groove rails strictly parallel to pullDir_i!
+          const dotNS = bestN[0] * d[0] + bestN[1] * d[1] + bestN[2] * d[2];
+          const nOrtho = normalize3([bestN[0] - dotNS * d[0], bestN[1] - dotNS * d[1], bestN[2] - dotNS * d[2]]);
+          const wAxis = normalize3(cross3(nOrtho, d));
+          const [, jMaxS] = projRangeAABB(bbs[j], d);
+
+          for (const patch of patches.slice(0, 2)) {
+            if (pairAdded >= 2) break;
+            const pb = patch.bb;
+            const [pMinS, pMaxS] = projRangeAABB(pb, d);
+            const [pMinW, pMaxW] = projRangeAABB(pb, wAxis);
+            const spanS = pMaxS - pMinS;
+            const spanW = pMaxW - pMinW;
+            if (spanS < 3.2 || spanW < 3.8) continue;
+
+            // Fit cleanly inside thin 5 mm outer mold wall (outer-biased toward +d exit edge, staying clear of cast!)
+            const sLen = Math.min(10.0, Math.max(2.6, Math.min(spanS * 0.68, spanS - 1.4)));
+            const sCands = [
+              pMaxS - sLen - 0.55,
+              pMinS + (spanS - sLen) * 0.5,
+              pMinS + 0.85,
+            ].filter(sv => sv >= pMinS + 0.15 && sv + sLen <= pMaxS - 0.15);
+            if (!sCands.length) sCands.push(pMinS + (spanS - sLen) * 0.5);
+
+            // Center point of patch projected onto exact seam surface
+            const pc = [
+              (pb.min[0] + pb.max[0]) * 0.5 - bestN[0] * 0.25,
+              (pb.min[1] + pb.max[1]) * 0.5 - bestN[1] * 0.25,
+              (pb.min[2] + pb.max[2]) * 0.5 - bestN[2] * 0.25,
+            ];
+            const pcS = pc[0] * d[0] + pc[1] * d[1] + pc[2] * d[2];
+            const pcW = pc[0] * wAxis[0] + pc[1] * wAxis[1] + pc[2] * wAxis[2];
+
+            const wTargets = spanW > 20
+              ? [pMinW + spanW * 0.24, pMinW + spanW * 0.76, pMinW + spanW * 0.50]
+              : [pMinW + spanW * 0.50, pMinW + spanW * 0.28, pMinW + spanW * 0.72];
+
+            for (const targetW of wTargets) {
+              if (pairAdded >= 2) break;
+              for (const sStart of sCands) {
+                const sExitExtra = Math.max(2.0, jMaxS - (sStart + sLen) + 2.5);
+                const origin = [
+                  pc[0] + d[0] * (sStart - pcS) + wAxis[0] * (targetW - pcW),
+                  pc[1] + d[1] * (sStart - pcS) + wAxis[1] * (targetW - pcW),
+                  pc[2] + d[2] * (sStart - pcS) + wAxis[2] * (targetW - pcW),
+                ];
+                if (tryPlaceSlidingDovetailBetween(wasm, scope, builtPieces, i, j, origin, bestN, d, sLen, sExitExtra, pinGuideBoxes, castMf, opts, placedPoints)) {
+                  railCount++;
+                  lockedPairs.add(`${pi.def.id}<->${pj.def.id}`);
+                  pairAdded++;
+                  break;
+                }
+              }
             }
           }
         }
@@ -2517,7 +3038,7 @@ function addInterlockKeys(wasm, scope, builtPieces, plan, mbb, pinGuideBoxes, ca
     if (p.keyAdds.length) p.mf = scope.track(wasm.Manifold.union([p.mf, ...p.keyAdds]));
     if (p.keySubs.length) p.mf = scope.track(p.mf.subtract(scope.track(wasm.Manifold.union(p.keySubs))));
   }
-  return keyCount;
+  return { total: pegCount + railCount, pegs: pegCount, rails: railCount, lockedPairs: [...lockedPairs] };
 }
 
 // ============================================================================
@@ -2691,6 +3212,10 @@ function buildSequentialExplodePlan(pinEntries, pieceEntries, cleanCastMf, moldB
     let minDist = baseGap;
     if (def.role === 'roof') {
       minDist = Math.max(baseGap, Math.min(54, moldBbox.h * 0.32));
+    } else if (def.role === 'subterranean') {
+      // Modular subterranean collar drops cleanly below the buried foundation bottom along -Z
+      const subH = Math.max(18, bb.max[2] - bb.min[2]);
+      minDist = Math.max(baseGap, subH + 14);
     } else if (def.role === 'core') {
       // Cores must visually exit the cast cavity along their final pull direction
       const [, cMax] = projRangeAABB(castBB, dirFinal);
@@ -3027,6 +3552,7 @@ export async function generateCastingMold(engine, baseUserOpts, rawMoldOpts = {}
         grassMound: opts.includeGrass,
         earthMound: false,
         periscopes: opts.includePeriscopes,
+        includeLowerFloor: opts.includeLowerFloor,
         removableArmor: false,
         doorsGrille: false,
         separateEmbrasures: false,
@@ -3089,12 +3615,20 @@ export async function generateCastingMold(engine, baseUserOpts, rawMoldOpts = {}
     const bunkerBbox = { minX: bMinX, maxX: bMaxX, minY: bMinY, maxY: bMaxY, minZ: pourBaseZ, maxZ: bMaxZ, w: +bW.toFixed(1), d: +bD.toFixed(1), h: +(bMaxZ - pourBaseZ).toFixed(1) };
 
     // 6. Build outer mold block + subtle rubber-band clamping grooves around outer perimeter
+    const zSubSplit = (opts.includeLowerFloor && hasMoldSubterraneanLowerFloor(spec))
+      ? getSubterraneanSplitZMm(spec, mmPerM)
+      : null;
+    const useSubCollar = zSubSplit !== null && zSubSplit > mMinZ + 10.0;
     let moldBlock = scope.track(wasm.Manifold.cube([mW, mD, mH], false).translate([mMinX, mMinY, mMinZ]));
     const grooveDepth = Math.min(1.1, wall * 0.22);
     const grooveH = 3.0;
-    const grooveZs = [mMinZ + mH * 0.28, mMinZ + mH * 0.72];
+    const upperMinZ = useSubCollar ? zSubSplit : mMinZ;
+    const upperH = mMaxZ - upperMinZ;
+    const grooveZs = [upperMinZ + upperH * 0.28, upperMinZ + upperH * 0.72];
+    if (useSubCollar) grooveZs.push((mMinZ + zSubSplit) * 0.5);
     for (const gz of grooveZs) {
       if (gz - grooveH * 0.5 <= mMinZ + 2.5 || gz + grooveH * 0.5 >= mMaxZ - 2.5) continue;
+      if (useSubCollar && Math.abs(gz - zSubSplit) < grooveH + 1.5) continue;
       const outerBand = scope.track(wasm.Manifold.cube([mW + 4, mD + 4, grooveH], false).translate([mMinX - 2, mMinY - 2, gz - grooveH * 0.5]));
       const innerKeep = scope.track(wasm.Manifold.cube([mW - 2 * grooveDepth, mD - 2 * grooveDepth, grooveH + 2], false).translate([mMinX + grooveDepth, mMinY + grooveDepth, gz - grooveH * 0.5 - 1]));
       moldBlock = scope.track(moldBlock.subtract(scope.track(outerBand.subtract(innerKeep))));
@@ -3322,6 +3856,36 @@ export async function generateCastingMold(engine, baseUserOpts, rawMoldOpts = {}
 
     // 9. Partition moldClean into nondestructively removable interlocked pieces!
     const plan = planMoldPieces(spec, bunkerBbox, moldBbox, embrsMm, mmPerM, opts);
+    if (plan.isMultiPiece && useSubCollar) {
+      // Option C: Keep all complex upper mold parts at their compact ground-level height (reusable!),
+      // and prepend 2 simple modular subterranean collar halves (z <= zSubSplit) that clip onto the bottom rim
+      // via +Z alignment pegs and interlock with each other via vertical sliding dovetail rails!
+      const subMidX = (bMinX + bMaxX) * 0.5;
+      plan.pieces = [
+        {
+          id: 'podzemni-leva',
+          label: 'Podzemní nástavec — levá polovina (volitelný díl)',
+          role: 'subterranean',
+          color: 0x7a6ca8,
+          pullDir: [0, 0, -1],
+          printFlip: false,
+          subSplitZ: zSubSplit,
+          makeRegion: (w, sc) => boxClip(w, sc, mMinX - 10, subMidX, mMinY - 10, mMaxY + 10, mMinZ - 10, zSubSplit),
+        },
+        {
+          id: 'podzemni-prava',
+          label: 'Podzemní nástavec — pravá polovina (volitelný díl)',
+          role: 'subterranean',
+          color: 0x9178b8,
+          pullDir: [0, 0, -1],
+          printFlip: false,
+          subSplitZ: zSubSplit,
+          makeRegion: (w, sc) => boxClip(w, sc, subMidX, mMaxX + 10, mMinY - 10, mMaxY + 10, mMinZ - 10, zSubSplit),
+        },
+        ...plan.pieces,
+      ];
+      plan.strategyLabel = `${plan.strategyLabel} + 2× volitelný podzemní nástavec`;
+    }
     let rem = moldClean;
     const rawBuiltPieces = [];
     for (let idx = 0; idx < plan.pieces.length; idx++) {
@@ -3360,8 +3924,15 @@ export async function generateCastingMold(engine, baseUserOpts, rawMoldOpts = {}
       }
     }
 
-    // 10. Add kinematically clean interlocking alignment keys (zero withdrawal lock!)
-    const keyCount = addInterlockKeys(wasm, scope, rawBuiltPieces, plan, moldBbox, pinGuideBoxes, cleanCastMf, opts);
+    // 9b. Reorder pieces BEFORE adding keys so step-by-step assembly/disassembly is 100% connected
+    //     (starts with 1 piece and every added piece touches the already-assembled body — zero levitating pieces!)
+    if (plan.isMultiPiece && rawBuiltPieces.length > 2) {
+      orderPiecesForConnectedAssembly(rawBuiltPieces, moldBbox);
+    }
+
+    // 10. Add kinematically clean interlocking alignment keys & sliding dovetail rails (zero withdrawal lock!)
+    const interlockStats = addInterlockKeys(wasm, scope, rawBuiltPieces, plan, moldBbox, pinGuideBoxes, cleanCastMf, opts);
+    const keyCount = interlockStats.total;
 
     // 10b. Bind each embrasure pin to the mold piece(s) whose guide hole it pegs into
     //      so exploded view translates each pin coaxially with its host piece's socket!
@@ -3467,6 +4038,7 @@ export async function generateCastingMold(engine, baseUserOpts, rawMoldOpts = {}
       strategyId: plan.strategyId,
       strategyLabel: plan.strategyLabel,
       keyCount,
+      interlockStats,
       buildMs: dtMs,
       warnings,
       moldBbox,
@@ -3567,12 +4139,17 @@ export function exportPinsPlateSTL(kit, headerText = 'rop2stl embrasure pins pla
 
 export function buildMoldReadmeText(kit) {
   const nParts = kit.parts.length;
+  const il = kit.interlockStats;
+  const lockDesc = il && il.rails > 0
+    ? `${il.pegs}× lícovací kolík + ${il.rails}× posuvná rybina`
+    : `${kit.keyCount}× lícovací kolík`;
+  const hasSubCollar = kit.parts.some(p => p.role === 'subterranean');
   const lines = [
     `ŘOP2STL — ${nParts}dílná rozebíratelná forma na odlévání (silikon / sádra / pryskyřice)`,
     `================================================================================`,
     `Objekt:           ${kit.spec.name || kit.spec.id}`,
     `Měřítko:          1:${kit.scaleDenom} (1 m = ${kit.mmPerM.toFixed(2)} mm)`,
-    `Konstrukce formy: ${kit.strategyLabel} (${nParts} dílů, ${kit.keyCount}× lícovací kolík)`,
+    `Konstrukce formy: ${kit.strategyLabel} (${nParts} dílů, ${lockDesc})`,
     `Rozměr formy:     ${kit.moldBbox.w} × ${kit.moldBbox.d} × ${kit.moldBbox.h} mm`,
     `Objem dutiny:     ~${kit.bunkerVolumeCm3} ml (orientační spotřeba odlévané hmoty)`,
     `Spotřeba plastu:  ~${kit.moldVolumeCm3} cm³ (~${kit.moldPlaGrams} g PLA / ~${kit.moldFilamentMeters} m filamentu při 18 % výplni)`,
@@ -3581,6 +4158,11 @@ export function buildMoldReadmeText(kit) {
     ``,
     `DÍLY FORMY A POŘADÍ ODHORMOVÁNÍ (NEDESTRUKTIVNÍ ROZEBRÁNÍ):`,
   ];
+  if (hasSubCollar) {
+    lines.push(`  Pozn.: Díly "podzemni-leva" a "podzemni-prava" jsou VOLITELNÝ podzemní nástavec —`);
+    lines.push(`         horní formu lze odlévat i bez nich, nebo je zaklapnout na spodní obrubu`);
+    lines.push(`         a odlít celý objekt včetně podzemního patra pro zapuštění do terénu.`);
+  }
   if (kit.pins.length) {
     lines.push(`  0. NEJDŘÍVE vytáhněte rovně ven všechny čepy střílen (${kit.pins.length} ks) za vnější ouška.`);
   }

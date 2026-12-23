@@ -844,12 +844,13 @@ function buildVezROModel(spec) {
   if (spec.opts.mode === 'exterior') {
     const concrete = new MeshBuilder(1e-5);
     const metal = new MeshBuilder(1e-5);
+    const zExtBot = details.includeLowerFloor ? (hFloor - 0.55 - 2.60 - 0.55) : 0; // -2.30 m when including subterranean floor
     const zWallTop = hTotal - rRoof;
 
     addGenericBottomStamp(concrete, outer, `TO Vez RO IV`, mmPerM, {
-      centerX: 0, centerY: wellY, maxWidthM: 6.5, maxHeightM: 2.2,
+      centerX: 0, centerY: wellY, maxWidthM: 6.5, maxHeightM: 2.2, zBase: zExtBot,
     });
-    for (let i = 0; i < outer.length; i++) concrete.addVerticalWall(outer[i], outer[(i + 1) % outer.length], 0, zWallTop);
+    for (let i = 0; i < outer.length; i++) concrete.addVerticalWall(outer[i], outer[(i + 1) % outer.length], zExtBot, zWallTop);
     const clearM = 0.25 / Math.max(1, mmPerM);
     const cuts = [
       { x: 0, y: wellY, r: 4.12 + clearM },
@@ -1097,16 +1098,17 @@ function buildDelSrubModel(spec) {
       }
     }
 
+    const zExtBot = details.includeLowerFloor ? (hFloor - 0.55 - 2.70 - 0.55) : 0; // -2.15 m when including subterranean floor
     addGenericBottomStamp(concrete, outer, `TO Del. srub IV`, mmPerM, {
-      centerX: 0, centerY: -6.60, maxWidthM: 12.0, maxHeightM: 2.5,
+      centerX: 0, centerY: -6.60, maxWidthM: 12.0, maxHeightM: 2.5, zBase: zExtBot,
     });
     const cuts = delCuts();
     const roofLegoOpts = spec.opts.lego
       ? { lego: true, mmPerM, studPts: computeRoofLegoStuds(spec.rawOuter, spec.cornerRadii, rRoof, 0.16, 2, mmPerM, cuts) }
       : null;
-    for (let i = 0; i < outer.length; i++) addWallWithMultiOpenings(concrete, outer[i], outer[(i + 1) % outer.length], 0, zWallTop, ops.get(i));
+    for (let i = 0; i < outer.length; i++) addWallWithMultiOpenings(concrete, outer[i], outer[(i + 1) % outer.length], zExtBot, zWallTop, ops.get(i));
     addRoundedRoofLoft(concrete, spec.rawOuter, spec.cornerRadii, zWallTop, hTotal, rRoof, 6, 2, roofLegoOpts);
-    addContinuousDiamondDitch(concrete);
+    addContinuousDiamondDitch(concrete, zExtBot);
     addRoofOverhangAndBells(concrete, metal);
 
     const printable = mergeAll([concrete, metal]);
@@ -1361,12 +1363,13 @@ function buildVchodovyModel(spec) {
     const roofLegoOpts = spec.opts.lego
       ? { lego: true, mmPerM, studPts: computeRoofLegoStuds(spec.rawOuter, spec.cornerRadii, rRoof, 0.16, 2, mmPerM, cuts) }
       : null;
+    const zExtBot = details.includeLowerFloor ? (hFloor - 0.55 - 2.60 - 0.55) : 0; // -3.05 m when including subterranean floor
     addGenericBottomStamp(concrete, outer, `TO Vchodovy IV`, mmPerM, {
-      centerX: 0, centerY: -6.80, maxWidthM: 9.0, maxHeightM: 2.2,
+      centerX: 0, centerY: -6.80, maxWidthM: 9.0, maxHeightM: 2.2, zBase: zExtBot,
     });
-    for (let i = 0; i < outer.length; i++) addWallWithMultiOpenings(concrete, outer[i], outer[(i + 1) % outer.length], 0, zWallTop, ops.get(i));
+    for (let i = 0; i < outer.length; i++) addWallWithMultiOpenings(concrete, outer[i], outer[(i + 1) % outer.length], zExtBot, zWallTop, ops.get(i));
     addRoundedRoofLoft(concrete, spec.rawOuter, spec.cornerRadii, zWallTop, hTotal, rRoof, 6, 2, roofLegoOpts);
-    addPortalWingsAndApron(concrete, metal, true);
+    addPortalWingsAndApron(concrete, metal, true, zExtBot);
     for (const b of bells) addArmoredBellOrCupola(metal, concrete, b.x, b.y, hTotal, { isCupola: false, rOuter: b.rOuter, hExposed: b.hExposed });
 
     const printable = mergeAll([concrete, metal]);

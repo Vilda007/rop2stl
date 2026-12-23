@@ -1205,12 +1205,17 @@ export function buildTOSrubModel(spec) {
     const nSteps = 4;
     const stepD = 0.34;
     const stepW = 2.10;
-    const dz = (doorOuterSillZ + 0.02 - zB) / nSteps;
+    const zStepBase = zCut;
+    const dz = (doorOuterSillZ + 0.02 - zStepBase) / nSteps;
+    if (zB < zStepBase - 0.01) {
+      // Solid subterranean foundation plinth under entrance steps down to zBaseBot (zero overhang)
+      concreteMb.addBox(doorX - stepW * 0.5, yRearOut - nSteps * stepD, zB, doorX + stepW * 0.5, yRearOut + 0.04, zStepBase + 0.02);
+    }
     for (let s = 0; s < nSteps; s++) {
       const y0 = yRearOut - (nSteps - s) * stepD;
       const y1 = yRearOut + 0.04;
-      const z0 = s === 0 ? zB : (zB + s * dz - 0.01);
-      const z1 = zB + (s + 1) * dz;
+      const z0 = s === 0 ? zStepBase : (zStepBase + s * dz - 0.01);
+      const z1 = zStepBase + (s + 1) * dz;
       const wHalf = stepW * 0.5 - s * 0.04;
       concreteMb.addBox(doorX - wHalf, y0, z0, doorX + wHalf, y1, z1);
     }
@@ -1704,13 +1709,14 @@ export function buildTOSrubModel(spec) {
       metal.addBox(doorX - doorOuterW / 2 + 0.04, yRearOut + 0.35, doorOuterSillZ + 0.03, doorX + doorOuterW / 2 - 0.04, yRearOut + 0.55, doorOuterSillZ + doorOuterH - 0.03);
     }
 
+    const zExtBot = details.includeLowerFloor ? zBaseBot : zCut;
     const cuts = roofGrassCutouts();
     const roofLegoOpts = roofLegoOptsFor(cuts);
     addGenericBottomStamp(concrete, outer, `TO Srub ${spec.odolnost}`, mmPerM, {
-      centerX: (xLeftFlank + xRightFlank) / 2, centerY: (yFrontOut + yRearOut) / 2, maxWidthM: Math.min(8.5, spec.dimsM.wBody * 0.55), maxHeightM: 2.20, zBase: zCut,
+      centerX: (xLeftFlank + xRightFlank) / 2, centerY: (yFrontOut + yRearOut) / 2, maxWidthM: Math.min(8.5, spec.dimsM.wBody * 0.55), maxHeightM: 2.20, zBase: zExtBot,
     });
     for (let i = 0; i < outer.length; i++) {
-      addWallWithMultiOpenings(concrete, outer[i], outer[(i + 1) % outer.length], spec.dimsM.zCut, zWallTop, ops.get(i));
+      addWallWithMultiOpenings(concrete, outer[i], outer[(i + 1) % outer.length], zExtBot, zWallTop, ops.get(i));
     }
     let extTopHolesCW = [], extZLedge = null;
     if (removableArmor) {
@@ -1728,8 +1734,8 @@ export function buildTOSrubModel(spec) {
     }
     addRoundedRoofLoft(concrete, spec.rawOuter, spec.cornerRadii, zWallTop, hTotal, rRoof, 6, 2, roofLegoOpts, extTopHolesCW);
     addOverhangs(concrete);
-    addDitches(concrete);
-    addEntranceApron(concrete, metal);
+    addDitches(concrete, null, details.includeLowerFloor ? { zFloorOverride: zExtBot } : {});
+    addEntranceApron(concrete, metal, zExtBot);
     addRoofBellsAndVents(concrete, metal, pancirM, extZLedge);
 
     const printable = mergeAll([concrete, metal]);
