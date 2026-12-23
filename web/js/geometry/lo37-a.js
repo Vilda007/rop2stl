@@ -96,7 +96,9 @@ export const DEFAULT_OPTIONS = {
     periscopes: true,      // 2× periskopové trubice R246 s polokulovým hříbkem
     roofCurb: true,        // historická obruba záhozu stropu (boky+týl, vpředu otevřená pro odtok vody)
     roofPins: true,        // 4 zarovnávací čepy v obvodových stěnách (samec korpus / samice stropnice)
-    grassMound: false,     // volitelný zához (tráva): v interiéru jen na stropnici; v exteriéru i před čelem (uši odkryté)
+    grassMound: false,     // volitelný zához (tráva) na stropnici (plynule navazuje na čelní/boční násep)
+    earthMound: false,     // volitelný zához před čelem / boky (samostatný díl pro tisk)
+    moundTexture: false,   // organická textura záhozu (přirozené nerovnosti hlíny a drnů)
     doorsGrille: true,     // funkční otočná mříž vstupní chodbičky R238 + pancéřové dveře R239 (od měřítka ≤ 1:100)
     separateEmbrasures: false, // samostatné ocelolitinové střílny k tisku zvlášť (od měřítka ≤ 1:48)
   },

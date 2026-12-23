@@ -34,6 +34,7 @@ case "$GROUP" in
     run qa-leco-engine-studs.mjs
     run qa-mold.mjs
     run qa-turf-collision.mjs
+    run qa-mound-geometry.mjs
     run qa-csg-collisions.mjs
     node tools/crew-collision-check.mjs
     ;;
@@ -57,6 +58,7 @@ case "$GROUP" in
     run qa-leco-engine-studs.mjs
     run qa-mold.mjs
     run qa-turf-collision.mjs
+    run qa-mound-geometry.mjs
     run qa-csg-collisions.mjs
     node tools/crew-collision-check.mjs
     run qa-viewer.mjs

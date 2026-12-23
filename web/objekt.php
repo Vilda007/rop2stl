@@ -442,8 +442,9 @@ $jUrl   = rop_json_str($ogUrl);
           <label class="check-item interior-only" id="det-doors-wrap"><input type="checkbox" id="det-doors"> Otočná mříž R238 + dveře R239 — robustní vkládací panty v korpusu (od 1:100 výše)</label>
           <label class="check-item" id="det-removable-armor-wrap" style="display:none"><input type="checkbox" id="det-removable-armor"> Oddělávací pancéřové prvky (vytahovací zvony / kopule do šachet ve stropnici)</label>
           <label class="check-item" id="lego-studs-wrap"><input type="checkbox" id="lego-studs"> 🧱 LEČO systém — výstupky na podlahách, střeše i trávě + LEČO spoje korpus/střecha/tráva</label>
-          <label class="check-item"><input type="checkbox" id="det-grass"> Zához (tráva) na stropu — v obou režimech; s náspem na něj vpředu navazuje</label>
-          <label class="check-item"><input type="checkbox" id="det-mound"> Oblý oválný násep před čelem — samostatný díl pro tisk, v obou režimech</label>
+          <label class="check-item"><input type="checkbox" id="det-grass"> Zához (tráva) na stropu — v obou režimech; s náspem na něj plynule navazuje</label>
+          <label class="check-item"><input type="checkbox" id="det-mound"> Zához před čelem / boky (násyp) — samostatný díl pro tisk, v obou režimech</label>
+          <label class="check-item" id="det-mound-texture-wrap"><input type="checkbox" id="det-mound-texture"> Textura záhozu — přirozené nerovnosti hlíny a drnů (organický reliéf)</label>
           <label class="check-item"><input type="checkbox" id="det-minwall" checked> Ochrana min. tloušťky (N/TT)</label>
         </div>
         <div id="separate-embrasures-hint" style="display:none;font-size:.76rem;color:var(--text-dim);line-height:1.35;margin-top:6px">💡 Samostatné střílny: zasunutí zvenku do osazení s vůlí 0,20 mm, 4 třecími žebírky (nahoře/dole), 2 bočními 45° západkami do svislých drážek a zadním dorazem. STL plát leží zádí na Z=0 čelem vzhůru (0 podpor).</div>

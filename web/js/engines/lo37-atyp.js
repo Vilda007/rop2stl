@@ -30,6 +30,9 @@ import {
 } from '../mesh/lo-shared.js?v=LATEST';
 import { isSeparateEmbrasuresScaleAllowed, EmbrasurePlateCollector } from '../mesh/separate-embrasures.js?v=LATEST';
 import { addWallWithMultiOpenings } from './to-srub.js?v=LATEST';
+import {
+  extractContourChain, makeFiringArc, addContourEmbankmentLobe, applyTurfTextureToMesh,
+} from '../mesh/mound-engine.js?v=LATEST';
 
 export const LO37_ATYP_SWITCHERS = [
   {
@@ -2260,7 +2263,10 @@ function buildA160XModel(spec) {
     };
     if (details.grassMound) {
       const grass = new MeshBuilder(1e-5);
-      addRoofGrassCap(grass, spec.rawGrassOuter || spec.rawBodyOuter, spec.grassCornerRadii || spec.bodyCornerRadii, hTotal, rRoof, 0.04, 0.14, 3, pCuts, roofLegoOpts);
+      const grassCuts160 = !spec.opts.lego
+        ? [...pCuts.filter(c => !(c.x > -0.80 && c.x < 1.10 && c.y > -1.90 && c.y < -1.00)), { poly: [[-0.64, -1.82], [0.97, -1.82], [0.97, -1.11], [-0.64, -1.11]] }]
+        : pCuts;
+      addRoofGrassCap(grass, spec.rawGrassOuter || spec.rawBodyOuter, spec.grassCornerRadii || spec.bodyCornerRadii, hTotal, rRoof, 0.04, 0.14, 3, grassCuts160, roofLegoOpts);
       parts.grass = {
         label: 'Terénní zához (tráva)',
         mesh: grass, qa: grass.verifyManifold(),
@@ -2468,7 +2474,10 @@ function buildA160XModel(spec) {
     let roofGrass = null;
     if (details.grassMound) {
       roofGrass = new MeshBuilder(1e-5);
-      addRoofGrassCap(roofGrass, spec.rawGrassOuter || spec.rawBodyOuter, spec.grassCornerRadii || spec.bodyCornerRadii, hTotal, rRoof, 0.04, 0.14, 3, pCuts, roofLegoOpts);
+      const grassCuts160 = !spec.opts.lego
+        ? [...pCuts.filter(c => !(c.x > -0.80 && c.x < 1.10 && c.y > -1.90 && c.y < -1.00)), { poly: [[-0.64, -1.82], [0.97, -1.82], [0.97, -1.11], [-0.64, -1.11]] }]
+        : pCuts;
+      addRoofGrassCap(roofGrass, spec.rawGrassOuter || spec.rawBodyOuter, spec.grassCornerRadii || spec.bodyCornerRadii, hTotal, rRoof, 0.04, 0.14, 3, grassCuts160, roofLegoOpts);
     }
 
     const lowFull = mergeAll([lowC, lowM]);
@@ -2855,33 +2864,36 @@ function buildC180Model(spec) {
     }
   };
 
-  // Build watertight D-shaped grass cap sitting cleanly on top of C-180 roof
+  // Build smooth watertight D-shaped grass cap sitting cleanly on top of C-180 roof (0.000 mm³ overlap!)
   const addC180GrassCap = (mb, roofLegoPts) => {
-    const zBot = (spec.opts.lego || !details.roofCurb) ? hTotal : (hTotal - 0.10);
+    const zBot = spec.opts.lego ? hTotal : (details.roofCurb ? (hTotal - 0.080) : (hTotal + 0.002));
     const minH = Math.max(0.16, 3.25 / mmPerM);
     const zTop = zBot + minH;
-    const botRing = spec.opts.lego
-      ? dRingAtInset(rRoof)
-      : dRingAtInset(rRoof + (details.roofCurb ? 0.20 : 0.06));
-    const topRing = spec.opts.lego
-      ? dRingAtInset(rRoof + 0.04)
-      : dRingAtInset(rRoof + (details.roofCurb ? 0.28 : 0.14));
-    if (spec.opts.lego && roofLegoPts.length) {
-      addLegoSocketCap(mb, botRing, [], zBot, roofLegoPts, mmPerM);
-    } else {
-      mb.addHorizontalCap(botRing, [], zBot, false);
-    }
-    const n = botRing.length;
-    for (let i = 0; i < n; i++) {
-      const j = (i + 1) % n;
-      tri(mb, [botRing[i][0], botRing[i][1], zBot], [botRing[j][0], botRing[j][1], zBot], [topRing[j][0], topRing[j][1], zTop]);
-      tri(mb, [botRing[i][0], botRing[i][1], zBot], [topRing[j][0], topRing[j][1], zTop], [topRing[i][0], topRing[i][1], zTop]);
-    }
+    const baseIns = spec.opts.lego ? rRoof : (rRoof + (details.roofCurb ? 0.24 : 0.06));
+    const topIns  = spec.opts.lego ? (rRoof + 0.04) : (rRoof + (details.roofCurb ? 0.38 : 0.22));
     if (spec.opts.lego) {
+      const botRing = dRingAtInset(baseIns);
+      const topRing = dRingAtInset(topIns);
+      if (roofLegoPts.length) addLegoSocketCap(mb, botRing, [], zBot, roofLegoPts, mmPerM);
+      else mb.addHorizontalCap(botRing, [], zBot, false);
+      const n = botRing.length;
+      for (let i = 0; i < n; i++) {
+        const j = (i + 1) % n;
+        tri(mb, [botRing[i][0], botRing[i][1], zBot], [botRing[j][0], botRing[j][1], zBot], [topRing[j][0], topRing[j][1], zTop]);
+        tri(mb, [botRing[i][0], botRing[i][1], zBot], [topRing[j][0], topRing[j][1], zTop], [topRing[i][0], topRing[i][1], zTop]);
+      }
       const topPts = computeLegoRimPoints(topRing, [], mmPerM, 4.2);
       addLegoStudCap(mb, topRing, [], zTop, topPts, mmPerM);
     } else {
-      mb.addHorizontalCap(topRing, [], zTop, true);
+      const domeLayers = 6;
+      const rings = [];
+      for (let k = 0; k <= domeLayers; k++) {
+        const t = k / domeLayers;
+        const ins = baseIns + (topIns - baseIns) * Math.pow(t, 1.35);
+        const z = zBot + (zTop - zBot) * Math.pow(Math.sin(t * Math.PI * 0.5), 0.78);
+        rings.push({ z, pts: dRingAtInset(ins) });
+      }
+      mb.addLoft(rings, true, true);
     }
   };
 
@@ -3428,6 +3440,127 @@ function buildBrno131Model(spec) {
   return { spec, parts };
 }
 
+/**
+ * Unified contour-hugging embankment + optional organic turf texture enhancer for the 5 non-A180 atypes
+ * (`A-dvoupatrovy`, `A-160X`, `C-180`, `Brno-1-31`, `K-pozorovatelna`).
+ * (`A-sikmy`, `H-40-A120`, and `H-40-A120-PAO` inherit their mound & texture directly from `buildA180Model`!)
+ */
+function attachAtypMoundAndTexture(spec, parts) {
+  const { atypType, mmPerM } = spec;
+  const { details } = spec.opts;
+  const isLego = Boolean(spec.opts.lego);
+  const useTex = Boolean(details.moundTexture && !isLego);
+  const outer = ensureCCW(spec.bodyOuterRing || spec.outerRing || []);
+  if (!outer.length) return;
+
+  const hTotal = spec.dimsM.hTotalFront != null ? spec.dimsM.hTotalFront : spec.dimsM.hTotal;
+  const rRoof = spec.dimsM.rRoof || 0.30;
+  const zWallTop = hTotal - rRoof;
+  const hasRoofTurf = Boolean(details.grassMound && parts.grass);
+  const firingArcs = (spec.embrasures || []).map(em => {
+    const dir = em.fireDir || em.dir || [0, 1];
+    const orig = em.inXY || em.outXY || [0, 0];
+    const halfDeg = atypType === 'C-180' ? 92 : (atypType === 'K-pozorovatelna' ? 35 : 30);
+    return makeFiringArc(orig, dir, halfDeg, (em.z != null ? em.z : 1.70) - 0.32, 0.14);
+  });
+
+  let seamChains = null;
+  if (details.earthMound && !parts.mound) {
+    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+    for (const [x, y] of outer) {
+      if (x < minX) minX = x; if (x > maxX) maxX = x;
+      if (y < minY) minY = y; if (y > maxY) maxY = y;
+    }
+    const rawMound = new MeshBuilder(1e-5);
+    const collectedSeams = [];
+    const addLobe = (ch, extra = {}) => {
+      if (!ch || ch.length < 2) return;
+      const res = addContourEmbankmentLobe(rawMound, {
+        chainPts: ch,
+        outerPolyCCW: outer,
+        zGround: 0, zWallTop, zDeck: hTotal, rRoof, hasRoofTurf,
+        zTurfSeam: hTotal + 0.12,
+        runM: Math.min(4.2, hTotal * 1.45),
+        firingArcs,
+        maxStepM: 0.30, zLayers: 14, wallEps: 0.004, hugFillet: true,
+        ...extra,
+      });
+      if (res.seamChain.length >= 2) collectedSeams.push(res.seamChain);
+    };
+
+    if (atypType === 'A-dvoupatrovy' || atypType === 'A-160X') {
+      // Blind front wall (+Y) strictly clear of both 60° flanking embrasures
+      const xSpan = atypType === 'A-dvoupatrovy' ? 2.10 : ((maxX - minX) * 0.38);
+      addLobe(extractContourChain(outer, [xSpan, maxY + 0.35], [-xSpan, maxY + 0.35]), {
+        runM: Math.min(4.4, hTotal * 1.05),
+        // LI/27 lower plinth projects +0.068 m forward on +Y; wallEps=0.082 clears it while still hugging roof fillet!
+        wallEps: atypType === 'A-dvoupatrovy' ? 0.082 : 0.024,
+        hugFillet: true,
+      });
+    } else if (atypType === 'Brno-1-31') {
+      // Symmetric blind side flanks (-X and +X), sloping smoothly with the sloped roof!
+      const hFront = spec.dimsM.hTotalFront, hRear = spec.dimsM.hTotalRear;
+      const yRear = spec.coords.yRearBodyOut;
+      const roofZAtY = (y) => hFront + (hRear - hFront) * Math.max(0, Math.min(1, -y / Math.max(0.1, -yRear)));
+      const maxHFn = ([, y]) => hasRoofTurf ? (roofZAtY(y) + 0.16) : roofZAtY(y);
+      addLobe(extractContourChain(outer, [minX - 0.3, -0.28], [minX - 0.3, yRear + 0.25]), { runM: 2.8, hugFillet: false, maxHeightFn: maxHFn });
+      addLobe(extractContourChain(outer, [maxX + 0.3, yRear + 0.25], [maxX + 0.3, -0.28]), { runM: 2.8, hugFillet: false, maxHeightFn: maxHFn });
+    } else if (atypType === 'C-180') {
+      // 180° semicircular slit fires across entire front arc: bank a low rounded earth apron strictly BELOW the slit sill!
+      const zSillLim = Math.max(0.55, (spec.dimsM.zSlotBot || 1.50) - 0.24);
+      addLobe(extractContourChain(outer, [maxX + 0.3, minY + 0.40], [minX - 0.3, minY + 0.40]), {
+        zWallTop: zSillLim, zDeck: zSillLim, rRoof: 0, hugFillet: false,
+        hasRoofTurf: false, runM: zSillLim * 1.55, firingArcs: [],
+        maxHeightFn: () => zSillLim,
+      });
+    } else if (atypType === 'K-pozorovatelna') {
+      // Rear-side flanks strictly behind the 180° observation slits, clear of rear entrance!
+      addLobe(extractContourChain(outer, [minX - 0.3, -1.24], [minX - 0.3, -2.62]), { runM: 2.5, hugFillet: false });
+      addLobe(extractContourChain(outer, [maxX + 0.3, -2.62], [maxX + 0.3, -1.24]), { runM: 2.5, hugFillet: false });
+    }
+
+    if (rawMound.faces.length > 0) {
+      seamChains = collectedSeams.length ? collectedSeams : null;
+      const finalMound = useTex
+        ? applyTurfTextureToMesh(rawMound, {
+            zLockBottom: 0, ampM: 0.040, noiseScaleM: 1.0, maxEdgeM: 0.32, subdivRounds: 2,
+            concretePolyCCW: outer, seamChains: hasRoofTurf ? seamChains : null,
+            firingArcs, positiveOnly: true,
+          })
+        : rawMound;
+      parts.mound = {
+        label: 'Zához před čelem / boky (samostatný díl)',
+        mesh: finalMound,
+        qa: finalMound.verifyManifold(),
+        submeshes: [{ key: 'grass', color: MATERIAL_COLORS.grass, positionsMm: finalMound.toPositionArray(mmPerM) }],
+      };
+    }
+  }
+
+  if (useTex && parts.grass && parts.grass.mesh) {
+    const gMesh = parts.grass.mesh;
+    let zMinG = Infinity;
+    for (const v of gMesh.verts) if (v[2] < zMinG) zMinG = v[2];
+    const pCuts = periscopeCutouts(spec.periscopes || [], mmPerM, Boolean(details.periscopes));
+    const texGrass = applyTurfTextureToMesh(gMesh, {
+      zLockBottom: Number.isFinite(zMinG) ? zMinG : hTotal,
+      ampM: 0.040, noiseScaleM: 1.0, maxEdgeM: 0.32, subdivRounds: 2,
+      seamChains, cutouts: pCuts, firingArcs, positiveOnly: true,
+    });
+    parts.grass = {
+      ...parts.grass,
+      mesh: texGrass,
+      qa: texGrass.verifyManifold(),
+      submeshes: [{ key: 'grass', color: MATERIAL_COLORS.grass, positionsMm: texGrass.toPositionArray(mmPerM) }],
+    };
+    if (parts.strecha && Array.isArray(parts.strecha.submeshes)) {
+      parts.strecha.submeshes = parts.strecha.submeshes.map(sm =>
+        sm.key === 'grass' ? { ...sm, positionsMm: texGrass.toPositionArray(mmPerM) } : sm
+      );
+    }
+  }
+}
+
 export function buildLO37AtypModel(spec) {
   const { atypType, mmPerM } = spec;
 
@@ -3527,20 +3660,30 @@ export function buildLO37AtypModel(spec) {
     return buildH40ChodbičkaModel(spec);
   }
   if (atypType === 'A-dvoupatrovy') {
-    return buildLI27TwoStoryModel(spec);
+    const res = buildLI27TwoStoryModel(spec);
+    attachAtypMoundAndTexture(spec, res.parts);
+    return res;
   }
   if (atypType === 'A-160X') {
-    return buildA160XModel(spec);
+    const res = buildA160XModel(spec);
+    attachAtypMoundAndTexture(spec, res.parts);
+    return res;
   }
 
   if (atypType === 'C-180') {
-    return buildC180Model(spec);
+    const res = buildC180Model(spec);
+    attachAtypMoundAndTexture(spec, res.parts);
+    return res;
   }
   if (atypType === 'Brno-1-31') {
-    return buildBrno131Model(spec);
+    const res = buildBrno131Model(spec);
+    attachAtypMoundAndTexture(spec, res.parts);
+    return res;
   }
 
-  return buildCompactAtypModel(spec);
+  const res = buildCompactAtypModel(spec);
+  attachAtypMoundAndTexture(spec, res.parts);
+  return res;
 }
 
 // ============================================================================

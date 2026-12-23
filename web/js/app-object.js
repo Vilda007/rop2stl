@@ -591,6 +591,7 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
     })
     .filter(sw => sw.options.length > 0);
   state.details.earthMound = false;
+  state.details.moundTexture = qp.get('textura') === '1';
   state.details.removableArmor = qp.get('pancir') === '1';
   state.details.separateEmbrasures = qp.get('strilny') === '1';
   state.angleDeg = 180;
@@ -2839,6 +2840,7 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
   }
   bindCheck('det-grass',     () => state.details.grassMound,     v => { state.details.grassMound = v; });
   bindCheck('det-mound',     () => state.details.earthMound,      v => { state.details.earthMound = v; });   // issue #1
+  bindCheck('det-mound-texture', () => Boolean(state.details.moundTexture), v => { state.details.moundTexture = v; });
   bindCheck('det-removable-armor', () => state.details.removableArmor, v => { state.details.removableArmor = v; });
   bindCheck('lego-studs', () => state.lego, v => { state.lego = v; });
     bindCheck('det-minwall',   () => state.minWallProtect,         v => { state.minWallProtect = v; });

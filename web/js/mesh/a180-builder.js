@@ -27,6 +27,10 @@ import {
   isSeparateEmbrasuresScaleAllowed, EmbrasurePlateCollector,
 } from './separate-embrasures.js?v=LATEST';
 import { addSoldierFromLibrary } from './crew-library.js?v=LATEST';
+import {
+  extractContourChain, makeFiringArc, addContourEmbankmentLobe,
+  applyTurfTextureToMesh,
+} from './mound-engine.js?v=LATEST';
 
 function lomenyExcludePred(spec) {
   const sl = spec.variant && spec.variant.slope;
@@ -333,7 +337,9 @@ function transformMeshLomeny(mb, sl, mode = 'full', zScaleRef = 3.10) {
       return [x, y, z + dz];
     }
     if (mode === 'scaleFromZero') {
-      // Smoothly scale height of front earth mound so base stays flat on Z = 0 and crest matches stepped roof!
+      // Smoothly scale wall height [0 .. zScaleRef] so base stays flat on Z = 0, then shift
+      // upper roof-fillet & seam vertices (z >= zScaleRef) rigidly by +dz to match strecha & grass 1-to-1!
+      if (z >= zScaleRef) return [x, y, z + dz];
       const factor = (zScaleRef + dz) / zScaleRef;
       return [x, y, z * factor];
     }
@@ -1343,50 +1349,86 @@ export function buildInteriorEquipmentGroups(spec) {
  *  - `includeFrontSlope = true`  (exterior mode): roof turf cap + organic OVAL-PLAN, ULTRA-ROUNDED front earth mound
  *    (`hromada hlíny`) whose sloping shoulders & crest curve smoothly down to ground while leaving BOTH concrete ears exposed!
  */
+function getA180FiringArcs(spec) {
+  const { zEmbrAxis } = spec.dimsM;
+  const { halfWBody } = spec.coords;
+  const wL = (spec.variant && spec.variant.wings && spec.variant.wings.left)
+    || { embrInXY: [-halfWBody + spec.dimsM.tSide, spec.dimsM.yEmbrAxis], u: [-1, 0] };
+  const wR = (spec.variant && spec.variant.wings && spec.variant.wings.right)
+    || { embrInXY: [+halfWBody - spec.dimsM.tSide, spec.dimsM.yEmbrAxis], u: [+1, 0] };
+  return [
+    makeFiringArc(wL.embrInXY, wL.u, 30, zEmbrAxis - 0.32, 0.14),
+    makeFiringArc(wR.embrInXY, wR.u, 30, zEmbrAxis - 0.32, 0.14),
+  ];
+}
+
+function getA180FrontSeamChain(spec) {
+  const { rRoof } = spec.dimsM;
+  const { halfWBody } = spec.coords;
+  const { rimW } = spec.curb;
+  const frontMode = (spec.variant && spec.variant.frontMode) || 'straight';
+  const xRimRoofBase = halfWBody - rRoof - rimW - 0.01;
+  const xRimRoof = frontMode === 'wings_back' && spec.variant && spec.variant.xRoofTurfHalf != null
+    ? spec.variant.xRoofTurfHalf
+    : ((spec.variant && spec.variant.xFrontStraightHalf != null)
+      ? Math.min(xRimRoofBase, spec.variant.xFrontStraightHalf - 0.01)
+      : xRimRoofBase);
+  const betaRad = (((spec.variant && spec.variant.betaDeg) || 0) * Math.PI) / 180;
+  const tanBeta = Math.tan(betaRad);
+  const xKnee = (spec.variant && spec.variant.xFrontKneeOut != null) ? spec.variant.xFrontKneeOut : xRimRoof;
+  const yAt = (x) => {
+    const ax = Math.abs(x);
+    if (frontMode !== 'wings_back' || ax <= xKnee) return -rRoof;
+    return (ax - xKnee) * tanBeta - rRoof;
+  };
+  const pts = [];
+  const N = 12;
+  for (let i = 0; i <= N; i++) {
+    const x = xRimRoof - (2 * xRimRoof * i) / N;
+    pts.push([x, yAt(x)]);
+  }
+  return pts;
+}
+
 function addRoofTurfCap(mb, spec, capToFront) {
   const { hTotal, rRoof } = spec.dimsM;
-  const { halfWBody, halfWEars, yFrontOut } = spec.coords;
   const isLego = Boolean(spec.opts.lego);
   const zRoofFlat = spec.opts.details.roofCurb ? (hTotal - spec.curb.drop) : hTotal;
   const zTurfCrown = isLego
     ? (zRoofFlat + Math.max((hTotal + 0.14) - zRoofFlat, LEGO_PLATE_MIN_H / spec.mmPerM))
     : (hTotal + 0.14); // authentic 20 cm humus/turf crown (or >= 3.2 mm LEGO plate when lego=true!)
 
-  // 1. Roof turf blanket sitting strictly INSIDE the recessed rear/side obruba!
-  // In exterior mode, runs straight forward at exact width ±xRimRoof right up to y = 0.00,
-  // forming a crisp 90° L-corner with the front ear face (matching Vilda's orange guide line on BOTH sides!).
   const { rimW, slopeRun } = spec.curb;
   const useCurb = Boolean(spec.opts.details.roofCurb);
-  const xRimRoof = halfWBody - rRoof - rimW - 0.01; // 2.415 m (exact straight line along inner edge of side concrete rim!)
-  // (hlášení Vildy 18.12. 17:41+17:42) zához sedí NA stropnici VŽDY bez kolize (dřív −1 cm
-  // penetration do desky a kolize spodku záhozu s vnitřním 1:3 sklonem zapuštěné obruby);
-  // LEGO drží flush (své kit/stud spoje).
-  const baseInsSide = (useCurb && !isLego && !capToFront)
+  const baseInsSide = (useCurb && !isLego)
     ? (rRoof + rimW + slopeRun + 0.01)
     : (rRoof + rimW + 0.01);
-  const taperSide = (useCurb && !isLego && !capToFront) ? 0.16 : (capToFront ? 0.14 : 0.32);
+  const taperSide = (useCurb && !isLego) ? 0.16 : 0.24;
   let xInBasinMax = Infinity;
-  if (useCurb && !isLego && !capToFront) {
+  if (useCurb && !isLego) {
     const top2D = ensureCCW(spec.buildOuterRing(rRoof, 10, 6));
     if (top2D.length >= 4) {
       xInBasinMax = Math.abs(top2D[top2D.length - 3][0]) - 0.01;
     }
   }
-  const capLayers = 6;
+  const capLayers = isLego ? 6 : 7;
   const capRings = [];
   const zStart = isLego ? zRoofFlat : (zRoofFlat + 0.002);
   for (let i = 0; i <= capLayers; i++) {
     const t = i / capLayers;
-    const insSide = baseInsSide + taperSide * t;
-    // In exterior mode, front edge reaches y = 0.00 (flush with front ear wall y = 0!) so it joins front mound seamlessly!
+    const ease = isLego ? t : Math.pow(t, 1.35);
+    const insSide = baseInsSide + taperSide * ease;
+    // When earthMound is ALSO enabled (`capToFront=true`), extend flat on the concrete roof deck right up to
+    // the banked roof edge (`rRoof + 0.002`) so `parts.mound` (which curves inward over `rRoof`) mates FLUSH
+    // with ZERO overhang and ZERO valley! When earthMound is OFF, dome smoothly down to `zRoofFlat`.
     const insFront = capToFront
-      ? (0.005 * t)
-      : ((rRoof + 0.02) + 0.34 * t);
-    const z = zStart + (zTurfCrown - zStart) * Math.sin(t * Math.PI * 0.5);
+      ? ((rRoof + 0.002) + 0.06 * Math.pow(t, 2.4))
+      : ((rRoof + 0.02) + 0.34 * ease);
+    const z = isLego
+      ? (zStart + (zTurfCrown - zStart) * Math.sin(t * Math.PI * 0.5))
+      : (zStart + (zTurfCrown - zStart) * Math.pow(Math.sin(t * Math.PI * 0.5), 0.78));
     const pts = ensureCCW(spec.buildBodyPlateauRing(insSide, insFront));
     if (Number.isFinite(xInBasinMax) && pts.length >= 2) {
-      // Only clamp front corners when they sit forward near the basin front rim (y > -0.60),
-      // leaving upper crown rings wide enough to keep full clearance around both R246 periscopes.
       const limX = Math.max(0.20, xInBasinMax + Math.max(0, (-pts[0][1] - (rRoof + 0.02)) * 0.55));
       if (pts[0][0] < -limX) pts[0] = [-limX, pts[0][1]];
       if (pts[pts.length - 1][0] > +limX) pts[pts.length - 1] = [+limX, pts[pts.length - 1][1]];
@@ -1399,9 +1441,8 @@ function addRoofTurfCap(mb, spec, capToFront) {
   const zBot = capRings[0].z;
   const zTop = capRings[capRings.length - 1].z;
 
-  // If periscopes R246 are enabled, carve watertight circular through-holes clearing the mushroom caps
-  // (+0.28 mm radial print tolerance) so the separate grass STL piece slides cleanly over the periscopes!
   const holeRingsCW = [];
+  const cutoutsForTex = [];
   if (spec.opts.details.periscopes && Array.isArray(spec.periscopes) && spec.periscopes.length > 0) {
     const clearM = 0.28 / Math.max(1, spec.mmPerM || 11.5);
     const ptInPoly = (px, py, poly) => {
@@ -1425,6 +1466,7 @@ function addRoofTurfCap(mb, spec, capToFront) {
     };
     for (const p of spec.periscopes) {
       const rH = p.r * 1.38 + clearM;
+      cutoutsForTex.push({ x: p.x, y: p.y, r: rH });
       if (!ptInPoly(p.x, p.y, topRing) || minEdgeD(p.x, p.y, topRing) <= rH + 0.02) continue;
       const pts = [];
       for (let k = 0; k < 16; k++) {
@@ -1436,123 +1478,113 @@ function addRoofTurfCap(mb, spec, capToFront) {
   }
 
   const roofLegoPts = isLego ? computeA180RoofLegoPts(spec) : [];
+  const useTex = Boolean(spec.opts.details.moundTexture && !isLego);
+  const dst = useTex ? new MeshBuilder(1e-5) : mb;
   if (holeRingsCW.length > 0 || roofLegoPts.length > 0) {
-    mb.addLoft(capRings, false, false);
+    dst.addLoft(capRings, false, false);
     if (roofLegoPts.length > 0) {
-      addLegoSocketCap(mb, botRing, holeRingsCW, zBot, roofLegoPts, spec.mmPerM);
-      addLegoStudCap(mb, topRing, holeRingsCW, zTop, roofLegoPts, spec.mmPerM);
+      addLegoSocketCap(dst, botRing, holeRingsCW, zBot, roofLegoPts, spec.mmPerM);
+      addLegoStudCap(dst, topRing, holeRingsCW, zTop, roofLegoPts, spec.mmPerM);
     } else {
-      mb.addHorizontalCap(botRing, holeRingsCW, zBot, false);
-      mb.addHorizontalCap(topRing, holeRingsCW, zTop, true);
+      dst.addHorizontalCap(botRing, holeRingsCW, zBot, false);
+      dst.addHorizontalCap(topRing, holeRingsCW, zTop, true);
     }
     for (const rcw of holeRingsCW) {
-      for (let k = 0; k < rcw.length; k++) mb.addVerticalWall(rcw[k], rcw[(k + 1) % rcw.length], zBot, zTop);
+      for (let k = 0; k < rcw.length; k++) dst.addVerticalWall(rcw[k], rcw[(k + 1) % rcw.length], zBot, zTop);
     }
-    return;
+  } else {
+    dst.addLoft(capRings, true, true);
   }
-  mb.addLoft(capRings, true, true);
+  if (useTex) {
+    const texMb = applyTurfTextureToMesh(dst, {
+      zLockBottom: zBot,
+      ampM: 0.042,
+      noiseScaleM: 1.0,
+      maxEdgeM: 0.30,
+      subdivRounds: 2,
+      roofBoundaryCCW: botRing,
+      seamChains: capToFront ? [getA180FrontSeamChain(spec)] : null,
+      cutouts: cutoutsForTex,
+      firingArcs: getA180FiringArcs(spec),
+      positiveOnly: true,
+    });
+    mb.mergeFrom(texMb, 1.0);
+  }
 }
 
-// 2. Organic OVAL-PLAN, ULTRA-ROUNDED front earth mound (`hromada hlíny`) — standalone printable part (y >= 0).
-// Back edge lies STRICTLY along y = 0.00 (front face of bunker & ears) on EVERY layer:
-//   - ZERO green ever crosses behind y = 0 onto the gray concrete ear tops!
-//   - When roof turf is enabled (`hasRoofTurf = true`): crest across the roof turf width matches `zTurfCrown`,
-//     and outside the roof turf (`|x| > xRimRoof`) height NEVER exceeds `zFilletStart = hTotal - rRoof`,
-//     smoothly hugging the flat concrete front wall and roof turf sides (ZERO protruding ears behind concrete!).
-//   - When roof turf is disabled (`hasRoofTurf = false`): crest rises smoothly up to `zFilletStart = hTotal - rRoof`
-//     (exact top of flat vertical concrete front wall), never rising above the bare concrete roof.
+// 2. Contour-hugging organic front earth mound (`zához před čelem`) — standalone printable part on Z = 0.
+// Hugs the EXACT front concrete contour (straight, ears_forward A-120/A-140, or wings_back A-200/A-220)
+// AND curves inward along the quarter-circle roof fillet `rRoof` across the open roof basin (`|x| <= xRimRoof`)
+// so there is ZERO gap horizontally or vertically! Outside `|x| > xRimRoof`, tapers cleanly down to `zWallTop`
+// so concrete ear tops remain exposed and both 60° flanking firing arcs remain 100% unobstructed.
 function addFrontMound(mb, spec, hasRoofTurf = true) {
   const { hTotal, rRoof, rEar } = spec.dimsM;
   const { halfWBody, halfWEars } = spec.coords;
-  const zFilletStart = hTotal - rRoof;
+  const zWallTop = hTotal - rRoof;
   const zRoofFlat = spec.opts.details.roofCurb ? (hTotal - spec.curb.drop) : hTotal;
   const zTurfCrown = hTotal + 0.14;
   const { rimW } = spec.curb;
   const frontMode = (spec.variant && spec.variant.frontMode) || 'straight';
   const xRimRoofBase = halfWBody - rRoof - rimW - 0.01;
-  // On chevron variants (A-200/A-220), roof turf spans out to the sloped wing corner (`xRoofTurfHalf`), not just the central knee!
   const xRimRoof = frontMode === 'wings_back' && spec.variant && spec.variant.xRoofTurfHalf != null
     ? spec.variant.xRoofTurfHalf
     : ((spec.variant && spec.variant.xFrontStraightHalf != null)
       ? Math.min(xRimRoofBase, spec.variant.xFrontStraightHalf - 0.01)
       : xRimRoofBase);
-  const xTurfTop = Math.max(0.40, xRimRoof - 0.14);
-  // Bottom width reaches all the way to the outer edges of both protective wings/ears (±halfWEars)!
-  const rxGround = halfWEars;
 
+  const outer = ensureCCW(spec.outerRing);
   const betaRad = (((spec.variant && spec.variant.betaDeg) || 0) * Math.PI) / 180;
   const tanBeta = Math.tan(betaRad);
   const xKnee = (spec.variant && spec.variant.xFrontKneeOut != null) ? spec.variant.xFrontKneeOut : halfWEars;
-  // Front concrete wall contour Y(x) that the back of the mound hugs cleanly on every variant:
-  //   - A-160/A-180 (straight): y = 0.00 across full width
-  //   - A-120/A-140 (ears_forward): y = 0 in center, rises (+Y) along forward-bent ears outside ±xKnee
-  //   - A-200/A-220 (wings_back): y = 0 in center, recedes (-Y) along backward-bent wings outside ±xKnee
-  const frontWallY = (x) => {
-    if (frontMode === 'straight') return 0.0;
-    const ax = Math.abs(x);
-    if (ax <= xKnee) return 0.0;
-    const axEff = Math.min(ax, Math.max(xKnee, halfWEars - rEar * 0.55));
-    return (axEff - xKnee) * tanBeta;
-  };
+  const xEnd = Math.max(xRimRoof + 0.15, halfWEars - rEar * 1.02);
+  const yEnd = frontMode === 'straight' ? 0.0 : Math.max(0, xEnd - xKnee) * tanBeta;
+  const xFilLim = frontMode === 'wings_back' ? Math.min(xRimRoof - 0.02, xKnee - 0.08) : (xRimRoof - 0.02);
+  const xBasinFlat = Math.max(0.35, Math.min(xRimRoof - spec.curb.slopeRun - 0.04, xFilLim - 0.22));
 
-  const zCrest = hasRoofTurf ? (zTurfCrown - 0.005) : zFilletStart;
-  const frontRun = zCrest * 2.15;
-  const arcSegs = 24;
-  const frontRings = [];
+  const frontChain = extractContourChain(outer, [+xEnd, yEnd], [-xEnd, yEnd]);
+  const firingArcs = getA180FiringArcs(spec);
+  const runM = (hasRoofTurf ? zTurfCrown : zRoofFlat) * 1.95;
 
-  const zSamples = [];
-  const layers = 20;
-  for (let i = 0; i <= layers; i++) {
-    const s = i / layers;
-    zSamples.push(zCrest * (1 - Math.pow(1 - s, 1.45)));
+  const useTex = Boolean(spec.opts.details.moundTexture && !spec.opts.lego);
+  const dst = useTex ? new MeshBuilder(1e-5) : mb;
+  const { seamChain } = addContourEmbankmentLobe(dst, {
+    chainPts: frontChain,
+    outerPolyCCW: outer,
+    zGround: 0,
+    zWallTop,
+    zDeck: zRoofFlat,
+    rRoof,
+    hasRoofTurf,
+    zTurfSeam: zTurfCrown - 0.012,
+    runM,
+    firingArcs,
+    endTaperM: [Math.max(0.65, xEnd - xRimRoof + 0.35), Math.max(0.65, xEnd - xRimRoof + 0.35)],
+    maxStepM: 0.32,
+    endArcSegs: 4,
+    wallEps: 0.008,
+    hugFillet: true,
+    filletMaskFn: ([x]) => {
+      const ax = Math.abs(x);
+      if (ax <= xBasinFlat) return 1.0;
+      if (ax >= xFilLim) return 0.0;
+      const u = (ax - xBasinFlat) / Math.max(0.05, xFilLim - xBasinFlat);
+      return 1 - u * u * (3 - 2 * u);
+    },
+  });
+  if (useTex) {
+    const texMb = applyTurfTextureToMesh(dst, {
+      zLockBottom: 0,
+      ampM: 0.044,
+      noiseScaleM: 1.0,
+      maxEdgeM: 0.34,
+      subdivRounds: 2,
+      concretePolyCCW: outer,
+      seamChains: hasRoofTurf ? [getA180FrontSeamChain(spec), seamChain] : null,
+      firingArcs,
+      positiveOnly: true,
+    });
+    mb.mergeFrom(texMb, 1.0);
   }
-
-  for (const z of zSamples) {
-    const hNorm = Math.max(0, Math.min(1, z / zCrest));
-    let rx;
-    if (hasRoofTurf) {
-      // Smooth natural convex/straight embankment flaring all the way out to wing edges (±halfWEars) at ground (z=0),
-      // while keeping upper width unchanged and clamped cleanly to roof turf!
-      const rawRx = xTurfTop + (rxGround - xTurfTop) * Math.pow(1 - Math.pow(hNorm, 1.30), 0.95);
-      // Clamp strictly against exact roof turf side profile above zRoofFlat - 0.01 so nothing ever peeks past roof turf!
-      const zTurfBot = zRoofFlat - 0.01;
-      let xMax = rxGround;
-      if (z > zTurfBot) {
-        const sinVal = Math.max(0, Math.min(1, (z - zTurfBot) / (zTurfCrown - zTurfBot)));
-        const tTurf = (2 / Math.PI) * Math.asin(sinVal);
-        xMax = xRimRoof - 0.14 * tTurf;
-      } else if (z > zFilletStart) {
-        const fT = (z - zFilletStart) / Math.max(1e-4, zTurfBot - zFilletStart);
-        xMax = Math.min(rxGround, (halfWEars - rRoof * (0.25 + 0.75 * fT)));
-      }
-      rx = Math.min(rawRx, xMax);
-    } else {
-      const rxTop = xTurfTop;
-      rx = rxTop + (rxGround - rxTop) * Math.pow(Math.cos(hNorm * Math.PI * 0.5), 0.90);
-    }
-
-    // Convex rounded hill profile in Y-Z
-    const ry = 0.12 + (frontRun - 0.12) * Math.pow(1 - hNorm, 0.82);
-
-    const ring = [];
-    for (let k = 0; k <= arcSegs; k++) {
-      const th = (Math.PI * k) / arcSegs; // 0 (right) -> PI/2 (front center) -> PI (left)
-      const c = Math.cos(th), sn = Math.sin(th);
-      const x = Math.sign(c) * Math.pow(Math.abs(c), 0.90) * rx;
-      const yB = frontWallY(x);
-      // For wings_back (yB <= 0), pull crest forward cleanly so back & front never cross even near ear tips
-      const y = yB + Math.pow(Math.max(0, sn), 0.92) * ry;
-      ring.push([x, y]);
-    }
-    if (frontMode !== 'straight') {
-      // Back edge follows the 3-segment bent front concrete wall (-rx -> -xK -> +xK -> +rx) with constant vertex count!
-      const xK = Math.min(xKnee, rx * 0.92);
-      ring.push([-xK, 0.0]);
-      ring.push([+xK, 0.0]);
-    }
-    frontRings.push({ z, pts: ensureCCW(ring) });
-  }
-  mb.addLoft(frontRings, true, true);
 }
 
 /** Travnatý zához na stropu (jen čepice). `capToFront`: čepice jde vpřed až na líc čela (spojuje se s náspem).
@@ -2450,7 +2482,7 @@ export function buildA180Model(spec) {
   // Front mound ALWAYS starts flat on build plate Z = 0 across full width; on stepped base we also add
   // the sloped hillside terrain pedestal underneath the raised upper half of the bunker!
   const moundLomMode = 'scaleFromZero';
-  const zMoundRef = spec.opts.details.grassMound ? (spec.dimsM.hTotal + 0.135) : (spec.dimsM.hTotal - spec.dimsM.rRoof);
+  const zMoundRef = spec.dimsM.hTotal - spec.dimsM.rRoof;
 
   if (spec.opts.mode === 'exterior') {
     const g = buildExteriorGroups(spec);

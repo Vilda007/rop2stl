@@ -9,6 +9,11 @@ import {
 } from '../geometry/polygon-ops.js?v=LATEST';
 import { addBottomCapWithStamp, STAMP_URL } from '../geometry/bottom-stamp.js?v=LATEST';
 import { addSoldierFromLibrary } from './crew-library.js?v=LATEST';
+import {
+  applyTurfTextureToMesh,
+  buildSmoothDomeRings,
+  blendRingToBankedSeams,
+} from './mound-engine.js?v=LATEST';
 
 export const MATERIAL_COLORS = {
   concrete:      0x8e969f,
@@ -696,31 +701,84 @@ export function addOpenSideCurbedRoofLoft(concreteMb, rawPoly, cornerRadii, zWal
 /**
  * Build a smooth watertight roof turf cap seated strictly INSIDE a recessed roof basin polygon
  * (`basinPolyCCW` at `zDeck`) with 0.000 mm³ overlap against surrounding curbs, slopes, and periscopes!
+ * Supports:
+ *  - `seamChains`: banked open edges where `parts.mound` meets `parts.grass` flush (`earthMound=true`).
+ *  - `moundTexture`: deterministic organic 3D turf/soil micro-relief (watertight, zero collision).
  */
-export function addBasinGrassCap(grassMb, basinPolyCCW, zDeck, zCrown, cutouts = [], shrinkBase = 0.02, shrinkTop = 0.07) {
+export function addBasinGrassCap(grassMb, basinPolyCCW, zDeck, zCrown, cutouts = [], shrinkBase = 0.02, shrinkTop = 0.07, extraOpts = null) {
   const zBot = zDeck + 0.002;
   const effRise = Math.max(0.06, zCrown - zBot);
-  const basePoly = ensureCCW(cleanSimpleRing2D(insetPolygonCCW(ensureCCW(basinPolyCCW), shrinkBase), 0.02));
-  const layers = 5;
-  const rings = [];
+  const seamChains = (extraOpts && extraOpts.seamChains) || null;
+  const hasSeams = Boolean(seamChains && seamChains.length > 0);
+  const rawBasin = ensureCCW(cleanSimpleRing2D(ensureCCW(basinPolyCCW), 0.02));
+  const insetBase = ensureCCW(cleanSimpleRing2D(insetPolygonCCW(rawBasin, shrinkBase), 0.02));
+  // Along banked open edges (when earthMound=true), extend base ring right up to the banked edge
+  // so roof turf & embankment meet seamlessly with ZERO valley!
+  const basePoly = (hasSeams && rawBasin.length === insetBase.length)
+    ? blendRingToBankedSeams(rawBasin, insetBase, seamChains, 0.24)
+    : insetBase;
+  const layers = 7;
+  const polyRings = [];
+  const effShrinkTop = shrinkTop;
   for (let i = 0; i <= layers; i++) {
     const t = i / layers;
-    const ins = shrinkTop * t;
-    const pts = ins > 1e-5 ? ensureCCW(cleanSimpleRing2D(insetPolygonCCW(basePoly, ins), 0.02)) : basePoly;
-    const z = zBot + effRise * Math.sin(t * Math.PI * 0.5);
-    rings.push({ z, pts });
+    // Ease-in taper so lower slope rises smoothly from basin edge and top rounds softly (zero sharp edge!)
+    const ins = effShrinkTop * Math.pow(t, 1.35);
+    let pts = ins > 1e-5 ? ensureCCW(cleanSimpleRing2D(insetPolygonCCW(basePoly, ins), 0.02)) : basePoly;
+    if (hasSeams && pts.length === basePoly.length) {
+      // Keep lower rings flush along banked seam, curving softly inward only near the very crown!
+      const seamLock = Math.max(0, 1 - Math.pow(t, 2.2));
+      if (seamLock > 0.05) {
+        const blended = blendRingToBankedSeams(basePoly, pts, seamChains, 0.24);
+        pts = pts.map((p, idx) => [
+          p[0] + (blended[idx][0] - p[0]) * seamLock,
+          p[1] + (blended[idx][1] - p[1]) * seamLock,
+        ]);
+      }
+    }
+    polyRings.push(pts);
   }
-  const n0 = rings[0].pts.length;
-  if (!rings.every(r => r.pts.length === n0)) {
+  const n0 = polyRings[0].length;
+  if (!polyRings.every(r => r.length === n0)) {
     let cx = 0, cy = 0;
     for (const p of basePoly) { cx += p[0]; cy += p[1]; }
     cx /= n0; cy /= n0;
     for (let i = 1; i <= layers; i++) {
-      const scale = 1 - 0.09 * (i / layers);
-      rings[i].pts = basePoly.map(([x, y]) => [cx + (x - cx) * scale, cy + (y - cy) * scale]);
+      const t = i / layers;
+      const scale = 1 - 0.12 * Math.pow(t, 1.35);
+      let pts = basePoly.map(([x, y]) => [cx + (x - cx) * scale, cy + (y - cy) * scale]);
+      if (hasSeams) {
+        const seamLock = Math.max(0, 1 - Math.pow(t, 2.2));
+        const blended = blendRingToBankedSeams(basePoly, pts, seamChains, 0.24);
+        pts = pts.map((p, idx) => [
+          p[0] + (blended[idx][0] - p[0]) * seamLock,
+          p[1] + (blended[idx][1] - p[1]) * seamLock,
+        ]);
+      }
+      polyRings[i] = pts;
     }
   }
-  addLoftedCapWithHoles(grassMb, rings, cutouts, 16, null);
+  const rings = buildSmoothDomeRings(polyRings, zBot, zBot + effRise, false);
+  const useTex = Boolean(extraOpts && extraOpts.moundTexture);
+  if (useTex) {
+    const tmp = new MeshBuilder(1e-5);
+    addLoftedCapWithHoles(tmp, rings, cutouts, 16, null);
+    const texMb = applyTurfTextureToMesh(tmp, {
+      zLockBottom: zBot,
+      ampM: extraOpts.ampM != null ? extraOpts.ampM : 0.042,
+      noiseScaleM: extraOpts.noiseScaleM != null ? extraOpts.noiseScaleM : 1.0,
+      maxEdgeM: extraOpts.maxEdgeM != null ? extraOpts.maxEdgeM : 0.30,
+      subdivRounds: 2,
+      roofBoundaryCCW: basePoly,
+      seamChains,
+      cutouts,
+      firingArcs: extraOpts.firingArcs || null,
+      positiveOnly: true,
+    });
+    grassMb.mergeFrom(texMb, 1.0);
+  } else {
+    addLoftedCapWithHoles(grassMb, rings, cutouts, 16, null);
+  }
 }
 
 /**
@@ -912,20 +970,37 @@ export function addLoftedCapWithHoles(mb, rings, cutouts = [], holeSegs = 16, le
  * Optional `cutouts` (`[{ x, y, r }, ...]`) carves watertight through-holes for periscopes/bells/vents.
  * Optional `legoOpts = { lego, mmPerM, studPts }` turns the grass cap into a 3.2mm-min LEGO plate with
  * underside sockets (snapping onto roof LEGO studs) and top LEGO studs!
+ * Optional `extraOpts = { moundTexture, seamChains, ampM, noiseScaleM, maxEdgeM, firingArcs }` enables
+ * seamless banked-seam blending (when earthMound=true) and organic turf texture relief!
  */
-export function addRoofGrassCap(grassMb, rawPoly, cornerRadii, zTop, rRoof, extraInset = 0.08, rise = 0.14, arcSegs = 4, cutouts = [], legoOpts = null) {
+export function addRoofGrassCap(grassMb, rawPoly, cornerRadii, zTop, rRoof, extraInset = 0.08, rise = 0.14, arcSegs = 4, cutouts = [], legoOpts = null, extraOpts = null) {
   const isLego = Boolean(legoOpts && legoOpts.lego);
   const mmPerM = (legoOpts && legoOpts.mmPerM) || 11.49;
+  const seamChains = (!isLego && extraOpts && extraOpts.seamChains) || null;
+  const hasSeams = Boolean(seamChains && seamChains.length > 0);
   // (hlášení Vildy 18.12. 17:41+17:42) univerzální pravidlo: zához sedí NA střeše bez kolize
   // (dřív −1 cm penetration do desky); LEGO drží flush (kit/stud spoje).
   const zBot = isLego ? zTop : (zTop + 0.002);
   const effRise = isLego ? Math.max(rise, LEGO_PLATE_MIN_H / mmPerM) : (rise + 0.01);
-  const layers = 5;
-  const polyRings = buildSafeRoofPlateauRings(rawPoly, cornerRadii, rRoof, extraInset, 0.22, layers, arcSegs);
-  const rings = polyRings.map((pts, i) => ({
-    z: zBot + effRise * Math.sin((i / layers) * Math.PI * 0.5),
-    pts,
-  }));
+  const layers = isLego ? 5 : 7;
+  // When earthMound is also ON, keep extraInset tighter on banked edges so grass meets mound flush!
+  const effExtraInset = hasSeams ? Math.min(extraInset, 0.04) : extraInset;
+  const taper = isLego ? 0.22 : (extraOpts && extraOpts.taper != null ? extraOpts.taper : 0.22);
+  const polyRingsRaw = buildSafeRoofPlateauRings(rawPoly, cornerRadii, rRoof, effExtraInset, taper, layers, arcSegs);
+  const basePoly = polyRingsRaw[0];
+  const polyRings = hasSeams
+    ? polyRingsRaw.map((pts, i) => {
+        const t = i / layers;
+        const seamLock = Math.max(0, 1 - Math.pow(t, 2.2));
+        if (seamLock <= 0.05 || pts.length !== basePoly.length) return pts;
+        const blended = blendRingToBankedSeams(basePoly, pts, seamChains, 0.36);
+        return pts.map((p, idx) => [
+          p[0] + (blended[idx][0] - p[0]) * seamLock,
+          p[1] + (blended[idx][1] - p[1]) * seamLock,
+        ]);
+      })
+    : polyRingsRaw;
+  const rings = buildSmoothDomeRings(polyRings, zBot, zBot + effRise, isLego);
   let passLego = null;
   if (isLego) {
     const pts = legoOpts.studPts != null
@@ -933,7 +1008,26 @@ export function addRoofGrassCap(grassMb, rawPoly, cornerRadii, zTop, rRoof, extr
       : computeRoofLegoStuds(rawPoly, cornerRadii, rRoof, extraInset, arcSegs, mmPerM, cutouts);
     passLego = { lego: true, mmPerM, socketPts: pts, studPts: pts };
   }
-  addLoftedCapWithHoles(grassMb, rings, cutouts, 16, passLego);
+  const useTex = Boolean(!isLego && extraOpts && extraOpts.moundTexture);
+  if (useTex) {
+    const tmp = new MeshBuilder(1e-5);
+    addLoftedCapWithHoles(tmp, rings, cutouts, 16, null);
+    const texMb = applyTurfTextureToMesh(tmp, {
+      zLockBottom: zBot,
+      ampM: extraOpts.ampM != null ? extraOpts.ampM : Math.min(0.075, Math.max(0.038, rise * 0.28)),
+      noiseScaleM: extraOpts.noiseScaleM != null ? extraOpts.noiseScaleM : (rise > 0.20 ? 1.8 : 1.0),
+      maxEdgeM: extraOpts.maxEdgeM != null ? extraOpts.maxEdgeM : (rise > 0.20 ? 0.65 : 0.34),
+      subdivRounds: 2,
+      roofBoundaryCCW: basePoly,
+      seamChains,
+      cutouts,
+      firingArcs: extraOpts.firingArcs || null,
+      positiveOnly: true,
+    });
+    grassMb.mergeFrom(texMb, 1.0);
+  } else {
+    addLoftedCapWithHoles(grassMb, rings, cutouts, 16, passLego);
+  }
 }
 
 /**
