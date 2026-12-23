@@ -2102,7 +2102,7 @@ export function buildTOKonkretniModel(spec, csg = null) {
         if (zDitchBot < lr.zBot - 0.01) {
           concreteMb.addBox(lr.xOut, lr.y0, zDitchBot, lr.xIn, lr.y1, lr.zBot);
         }
-        if (zRimOverride == null && zDitchBot >= hFloor - 0.55) {
+        if (zRimOverride == null && (spec.opts.mode === 'exterior' || zDitchBot >= hFloor - 0.55)) {
           concreteMb.addBox(lr.xOut, lr.y0, lr.zTop, lr.xIn, lr.y1, hKorpus);
         }
       }
@@ -2200,7 +2200,9 @@ export function buildTOKonkretniModel(spec, csg = null) {
     const concrete = new MeshBuilder(1e-5);
     const metal = new MeshBuilder(1e-5);
     const pancirM = removableArmor ? new MeshBuilder(1e-5) : null;
-    const zExtBot = (twoS && hFloor === 0) ? -0.35 : 0;
+    const zExtBot = (twoS && details.includeLowerFloor)
+      ? twoS.zBaseBot
+      : ((twoS && hFloor === 0) ? -0.35 : 0);
     const zWallTop = hTotal - rRoof;
     const ops = new Map();
     const pushOp = (seg, op) => { if (!seg) return; if (!ops.has(seg.idx)) ops.set(seg.idx, []); ops.get(seg.idx).push(op); };
