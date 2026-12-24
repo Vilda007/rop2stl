@@ -31,6 +31,10 @@ import {
 import { isSeparateEmbrasuresScaleAllowed, EmbrasurePlateCollector } from '../mesh/separate-embrasures.js?v=LATEST';
 import { addWallWithMultiOpenings } from './to-srub.js?v=LATEST';
 import {
+  EXTRA_ATYP_TYPES, computeLO37AtypExtraSpec, buildLO37AtypExtraModel,
+  renderLO37AtypExtraPlanSVG, renderLO37AtypExtraSection1SVG, renderLO37AtypExtraSection2SVG,
+} from './lo37-atyp-extra.js?v=LATEST';
+import {
   extractContourChain, makeFiringArc, addContourEmbankmentLobe, applyTurfTextureToMesh,
 } from '../mesh/mound-engine.js?v=LATEST';
 
@@ -47,6 +51,10 @@ export const LO37_ATYP_SWITCHERS = [
       { value: 'H-40-A120-PAO',  label: 'H-40/16/A-120 (Sušice–Kašperské Hory · štola 80/180) poválečná PAO' },
       { value: 'A-160X',         label: '5/1242/A-160X (Vranov · zeslabená 2P · vstup pod střílnou)' },
       { value: 'Brno-1-31',      label: 'Brno/1/31 AKA Jemnice/30/E (ZVV Brno 1936 · jednostřílnový atyp)' },
+      { value: 'G-kpuv',         label: 'Typ G (ŽSV IV/9/GZ · Opava · 3,7cm KPÚV čelní)' },
+      { value: 'H-bs2',          label: 'Typ H (B-S-II · Petržalka · podzemní úkryt KPÚV)' },
+      { value: 'Z1-24a',         label: 'A-1/24a/Z1 (Sazená – Váha · maskovaný s přístavbou)' },
+      { value: 'Z2-25a',         label: 'A-1/25a/Z2 (Sazená – Mlýn · vestavěný v nároží)' },
     ],
   },
   {
@@ -108,6 +116,9 @@ function liftMeshZ(mb, dz) {
 }
 
 export function computeLO37AtypSpec(userOpts = {}) {
+  if (EXTRA_ATYP_TYPES.includes(userOpts.atypType)) {
+    return computeLO37AtypExtraSpec(userOpts.atypType, userOpts);
+  }
   const validTypes = ['A-sikmy', 'C-180', 'A-dvoupatrovy', 'K-pozorovatelna', 'H-40-A120', 'H-40-A120-PAO', 'A-160X', 'Brno-1-31'];
   const atypType = validTypes.includes(userOpts.atypType) ? userOpts.atypType : 'A-sikmy';
   const provedeni = userOpts.provedeni === 'Z' ? 'Z' : 'N';
@@ -595,10 +606,10 @@ export function computeLO37AtypSpec(userOpts = {}) {
         { role: 'střelec horní vpravo',    pose: 'gunner',     x: +1.62, y: -1.38, z: zUpperFloor, facing: 0.35 },
         { role: 'velitel — horní patro',   pose: 'commander',  x: -0.75, y: -1.15, z: zUpperFloor, facing: Math.PI / 2 },
         { role: 'sluha ventilátoru R244',  pose: 'ventilator', x: +0.75, y: -1.15, z: zUpperFloor, facing: -Math.PI / 2 },
-        { role: 'střelec dolní vlevo',     pose: 'gunner',     x: -1.62, y: -1.38, z: zLowerFloor, facing: Math.PI - 0.35 },
-        { role: 'střelec dolní vpravo',    pose: 'gunner',     x: +1.62, y: -1.38, z: zLowerFloor, facing: 0.35 },
-        { role: 'nabíječ dolní vlevo',     pose: 'loader',     x: -0.95, y: -1.45, z: zLowerFloor, facing: Math.PI - 0.2 },
-        { role: 'nabíječ dolní vpravo',    pose: 'loader',     x: +0.95, y: -1.45, z: zLowerFloor, facing: 0.2 },
+        { role: 'střelec dolní vlevo',     pose: 'gunner',     x: -1.62, y: -1.38, z: zLowerFloor, floor: 'lower', facing: Math.PI - 0.35 },
+        { role: 'střelec dolní vpravo',    pose: 'gunner',     x: +1.62, y: -1.38, z: zLowerFloor, floor: 'lower', facing: 0.35 },
+        { role: 'nabíječ dolní vlevo',     pose: 'loader',     x: -0.95, y: -1.45, z: zLowerFloor, floor: 'lower', facing: Math.PI - 0.2 },
+        { role: 'nabíječ dolní vpravo',    pose: 'loader',     x: +0.95, y: -1.45, z: zLowerFloor, floor: 'lower', facing: 0.2 },
       ],
     };
 
@@ -3563,6 +3574,9 @@ function attachAtypMoundAndTexture(spec, parts) {
 
 export function buildLO37AtypModel(spec) {
   const { atypType, mmPerM } = spec;
+  if (EXTRA_ATYP_TYPES.includes(atypType)) {
+    return buildLO37AtypExtraModel(spec);
+  }
 
   if (atypType === 'A-sikmy') {
     const built = buildA180Model(spec.baseSpec);
@@ -3895,6 +3909,7 @@ function renderH40Section2SVG(spec) {
 }
 
 export function renderLO37AtypPlanSVG(spec) {
+  if (EXTRA_ATYP_TYPES.includes(spec.atypType)) return renderLO37AtypExtraPlanSVG(spec);
   if (spec.atypType === 'A-sikmy') {
     const baseSvg = renderA180PlanSVG(spec.baseSpec);
     return baseSvg.replace(spec.baseSpec.name, spec.name);
@@ -4195,6 +4210,7 @@ export function renderLO37AtypPlanSVG(spec) {
 }
 
 export function renderLO37AtypSection1SVG(spec) {
+  if (EXTRA_ATYP_TYPES.includes(spec.atypType)) return renderLO37AtypExtraSection1SVG(spec);
   if (spec.atypType === 'H-40-A120' || spec.atypType === 'H-40-A120-PAO') {
     return renderH40Section1SVG(spec);
   }
@@ -4398,6 +4414,7 @@ export function renderLO37AtypSection1SVG(spec) {
 }
 
 export function renderLO37AtypSection2SVG(spec) {
+  if (EXTRA_ATYP_TYPES.includes(spec.atypType)) return renderLO37AtypExtraSection2SVG(spec);
   if (spec.atypType === 'H-40-A120' || spec.atypType === 'H-40-A120-PAO') {
     return renderH40Section2SVG(spec);
   }

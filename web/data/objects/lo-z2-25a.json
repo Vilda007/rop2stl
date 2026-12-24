@@ -1,0 +1,63 @@
+{
+  "id": "lo-z2-25a",
+  "region": "cs-1935-1938",
+  "category": "atypy",
+  "engine": "lo37-atyp",
+  "preserveMetadata": true,
+  "defaults": {
+    "atypType": "Z2-25a",
+    "provedeni": "Z",
+    "scaleDenom": 48
+  },
+  "hideSwitchers": [
+    "atypType",
+    "provedeni",
+    "hatchOpenDeg"
+  ],
+  "badge": "A-1/25a/Z2",
+  "title": "LO vz. 37 — A-1/25a/Z2 (Sazená – Mlýn)",
+  "subtitle": "Atypický jednostřílnový objekt Z2 vestavěný do nároží historického mlýna v Sazené",
+  "status": "ready",
+  "provenance": "Měřítkový půdorys ropiky.net/draws/1_a-1_25a.png (0–5 m) a archivní karta úseku A-1 Velvary (id=1075718555).",
+  "desc": "Jedinečný atypický objekt Z2 vestavěný přímo do kamenného a cihlového nároží barokního mlýna čp. 38 v Sazené (úsek A-1 Velvary). Jednostřílnová pevnůstka v zesíleném provedení bez ochranných uší s jednou 60° střílnou mířící vpravo přes údolí Bakovského potoka, periskopem R246, ventilátorem R244 s nasáváním pod stropem a bočním vstupem dveřmi R239.",
+  "tags": [
+    "LO vz. 37",
+    "Typ Z2",
+    "A-1/25a",
+    "Sazená – Mlýn",
+    "Pražská čára"
+  ],
+  "specs": [
+    {
+      "k": "Objekt",
+      "v": "I. sbor · úsek A-1 Velvary · č. 25a (Sazená – Mlýn)"
+    },
+    {
+      "k": "Rozměry (reál)",
+      "v": "4,52 × 4,40 × 3,50 m (stěny 78/75/45 cm · strop 100 cm)"
+    },
+    {
+      "k": "Výzbroj",
+      "v": "1× boční 60° střílna + R241A + 1× R246"
+    },
+    {
+      "k": "Posádka",
+      "v": "3 muži (střelec, nabíječ, ventilace)"
+    }
+  ],
+  "variants": [
+    {
+      "code": "A-1/25a/Z2",
+      "wN": "4,52 × 4,40 × 3,50 m",
+      "note": "Jednostřílnový atyp vestavěný do nároží mlýna",
+      "active": true
+    }
+  ],
+  "links": [
+    {
+      "label": "Ropiky.net — A-1/25a/Z2",
+      "url": "https://www.ropiky.net/dbase_objekt.php?id=1075718555",
+      "desc": "Evidenční list a půdorys objektu 25a v Sazené"
+    }
+  ]
+}

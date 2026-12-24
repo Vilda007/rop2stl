@@ -456,6 +456,22 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
           subtitle = 'Konkrétní dvoupatrový atyp 5/1242/A-160 X (Vranov nad Dyjí) · zeslabená odolnost · vstup pod levou střílnou · sání ventilátoru na stropnici';
           desc = 'Unikátní dvoupatrový objekt LO vz. 37 typ A-160 v zeslabeném provedení (X / Y) ze stavebního úseku 5 (Vranov nad Dyjí, pod státním zámkem v prudkém svahu, zaměření Ludvík & Špinar 1991). Nemá týlový vchod ani vchodovou střílnu — vstup vede zleva přímo pod levou hlavní střílnou do dolního patra (1,90 m) s komorou "K" a středovou schodišťovou šachtou (127×60 cm) s žebříkem do horního bojového patra (2,00 m, 2× střílna 160° pro lafetu 38, 2× R246, 2× jímka). Nasávání ventilátoru je vyvedeno atypicky přímo na stropnici.';
           tags = ['LO vz. 37', '5/1242/A-160 X', 'Vranov nad Dyjí', '2 patra · 3 díly'];
+        } else if (spec.atypType === 'G-kpuv') {
+          subtitle = 'Jediný realizovaný objekt typu G (ŽSV IV/9/GZ, Malé Hoštice) · kanón + 2× TK/LK';
+          desc = 'Unikátní velký lehký objekt typu G z opavského úseku ŽSV IV (9/GZ), jediný vybetonovaný exemplář tohoto vzoru. Rozšířená půdorysná dispozice kombinuje čelní kasematní místnost pro protitankový kanón vz. 36 ráže 37 mm (nebo 4,7 cm) s dvojicí bočních a týlových kulometných střílen, dvěma periskopy a týlovou šíjí se vchodem a granulovým skluzem.';
+          tags = ['LO vz. 37', 'Typ G (ŽSV IV/9/GZ)', 'Malé Hoštice', 'Kanón + kulomety'];
+        } else if (spec.atypType === 'H-bs2') {
+          subtitle = 'Unikátní těžký atyp LO typu H (ŽS 21/B-S-II/H, Bratislava-Petržalka) · zvon + kasemata';
+          desc = 'Zvláštní zesílený objekt typu H z bratislavského předmostí Petržalka (B-S-II/H, dochované archivní výkresy VÚA Praha fond ŘOP 1:25). Kombinuje zalomenou vstupní chodbu s lomeným půdorysem bojové místnosti, dvojici bočních kulometných střílen, týlovou vchodovou střílnu a zesílenou stropnici nesoucí pancéřový zvon / pozorovací prvek.';
+          tags = ['LO vz. 37', 'Typ H (B-S-II/H)', 'Petržalka', 'Pancéřový prvek'];
+        } else if (spec.atypType === 'Z1-24a') {
+          subtitle = 'Atypický objekt A-1/24a/Z1 (Sazená – Váha) · zalomený týlový blok · 2× hlavní střílna';
+          desc = 'Jedinečný atypický objekt úseku A-1 Sazená (24a/Z1 u Váhy) se zalomeným půdorysem bojové a vstupní části, zesíleným čelem a dvojicí střílen hlavních zbraní doplněných vchodovou střílnou a samostatným periskopem.';
+          tags = ['LO vz. 37', 'A-1/24a/Z1', 'Sazená – Váha', 'Atyp'];
+        } else if (spec.atypType === 'Z2-25a') {
+          subtitle = 'Atypický objekt A-1/25a/Z2 (Sazená – Mlýn) · asymetrický půdorys · vstup s lomenou chodbou';
+          desc = 'Jedinečný atypický objekt úseku A-1 Sazená (25a/Z2 u Mlýna) s asymetrickým uspořádáním předprsní a zalomenou vstupní chodbou navazující na prostor u mlýnského náhonu.';
+          tags = ['LO vz. 37', 'A-1/25a/Z2', 'Sazená – Mlýn', 'Atyp'];
         } else {
           subtitle = 'Atypická velitelská pozorovatelna LO · 3 široké pozorovací průzory (180°) · 2× periskop R246';
           desc = 'Pětiboký lehký objekt určený pro velitele úseku nebo dělostřeleckého pozorovatele v linii LO vz. 37. Místo kulometných střílen nese 3 široké stupňovité pozorovací průzory pokrývající 180° horizontu, dva stropní periskopy R246 a vnitřní mapový a pozorovací stolek.';

@@ -263,6 +263,98 @@
       ]
     },
     {
+      "id": "lo-typ-g",
+      "region": "cs-1935-1938",
+      "category": "atypy",
+      "badge": "Typ G (ŽSV IV)",
+      "title": "LO vz. 37 — typ G (ŽSV IV/9/GZ Malé Hoštice)",
+      "subtitle": "Jediný realizovaný objekt typu G · kanón vz. 36 + 2× TK/LK · 2× periskop",
+      "desc": "Jediný vybetonovaný exemplář velkého lehkého objektu typu G (ŽSV IV/9/GZ, Malé Hoštice u Opavy). Široký čelní úsek pro protitankový kanón v kasematě doplněný dvěma kulometnými střílnami, dvěma periskopy a zalomenou týlovou šíjí se vchodem a granulovým skluzem.",
+      "status": "ready",
+      "engine": "lo37-atyp",
+      "dataFile": "data/objects/lo-typ-g.json",
+      "meta": [
+        "Kanón + 2× kulomet · ŽSV IV/9/GZ",
+        "Měřítkový půdorys ropiky.net",
+        "Exteriér + interiér + SVG"
+      ],
+      "links": [
+        {
+          "label": "Ropiky.net — typ G",
+          "url": "https://www.ropiky.net/katalog.php"
+        }
+      ]
+    },
+    {
+      "id": "lo-typ-h",
+      "region": "cs-1935-1938",
+      "category": "atypy",
+      "badge": "Typ H (B-S-II)",
+      "title": "LO vz. 37 — typ H (ŽS 21/B-S-II/H Petržalka)",
+      "subtitle": "Atypický těžký LO s pancéřovým zvonem · Petržalka · VÚA 1:25",
+      "desc": "Zesílený atypický objekt typu H z předmostí Bratislava-Petržalka (B-S-II/H), vymodelovaný přesně dle archivních výkresů VÚA Praha (fond ŘOP, karton 583, měřítko 1:25). Dvě boční kulometné střílny, lomená šíje se vchodovou střílnou a zesílená stropnice s pancéřovým prvkem.",
+      "status": "ready",
+      "engine": "lo37-atyp",
+      "dataFile": "data/objects/lo-typ-h.json",
+      "meta": [
+        "Zvon + 2× střílna · B-S-II/H",
+        "Archiv VÚA Praha 1:25",
+        "Exteriér + interiér + SVG"
+      ],
+      "links": [
+        {
+          "label": "VÚA Praha — B-S-II",
+          "url": "https://www.ropiky.net/"
+        }
+      ]
+    },
+    {
+      "id": "lo-z1-24a",
+      "region": "cs-1935-1938",
+      "category": "atypy",
+      "badge": "A-1/24a/Z1",
+      "title": "LO vz. 37 — atyp Z1 (A-1/24a/Z1 Sazená – Váha)",
+      "subtitle": "Zalomený oboustranný atyp úseku A-1 · 2× hlavní střílna + vchodová",
+      "desc": "Jedinečný atypický objekt úseku A-1 Sazená (24a/Z1 u Váhy) se zalomenou týlovou stěnou, dvojicí hlavních střílen pro kulomety, vchodovou střílnou a pozorovacím periskopem dle měřítkového půdorysu.",
+      "status": "ready",
+      "engine": "lo37-atyp",
+      "dataFile": "data/objects/lo-z1-24a.json",
+      "meta": [
+        "A-1/24a/Z1 · Sazená",
+        "Zalomený půdorys · 2× střílna",
+        "Exteriér + interiér + SVG"
+      ],
+      "links": [
+        {
+          "label": "Ropiky.net — A-1/24a/Z1",
+          "url": "https://www.ropiky.net/"
+        }
+      ]
+    },
+    {
+      "id": "lo-z2-25a",
+      "region": "cs-1935-1938",
+      "category": "atypy",
+      "badge": "A-1/25a/Z2",
+      "title": "LO vz. 37 — atyp Z2 (A-1/25a/Z2 Sazená – Mlýn)",
+      "subtitle": "Asymetrický atyp úseku A-1 · lomená vstupní chodba · 2× hlavní střílna",
+      "desc": "Jedinečný atypický objekt úseku A-1 Sazená (25a/Z2 u Mlýna) s asymetrickým půdorysem předprsní a zalomenou šíjí vchodu navrženou pro křížení palby v zástavbě u mlýna.",
+      "status": "ready",
+      "engine": "lo37-atyp",
+      "dataFile": "data/objects/lo-z2-25a.json",
+      "meta": [
+        "A-1/25a/Z2 · Sazená",
+        "Asymetrický půdorys · lomený vstup",
+        "Exteriér + interiér + SVG"
+      ],
+      "links": [
+        {
+          "label": "Ropiky.net — A-1/25a/Z2",
+          "url": "https://www.ropiky.net/"
+        }
+      ]
+    },
+    {
       "id": "lo-vz-36",
       "region": "cs-1935-1938",
       "category": "lo-vz-36",
@@ -282,6 +374,52 @@
         {
           "label": "Ropiky.cz — LO vz. 36",
           "url": "https://www.ropiky.cz/typologie/lo-vz-36/"
+        }
+      ]
+    },
+    {
+      "id": "lo-vz-36-bratislava",
+      "region": "cs-1935-1938",
+      "category": "lo-vz-36",
+      "badge": "vz. 36 Bratislava",
+      "title": "LO vz. 36 — ZVV Bratislava (36-B, 36-C1, 36-C2)",
+      "subtitle": "Slovenské varianty LO 1936 · předmostí Petržalka a jižní hranice (44 objektů)",
+      "desc": "Specifické bratislavské varianty lehkého opevnění 1936 (36-B tří-střílnová a 36-C1 / 36-C2 jednostřílnové asymetrické) ze stavební působnosti ZVV Bratislava. Vymodelováno dle měřítkových půdorysů z databáze ropiky.net.",
+      "status": "ready",
+      "engine": "lo36",
+      "dataFile": "data/objects/lo-vz-36-bratislava.json",
+      "meta": [
+        "36-B (3 střílny) · 36-C1 / 36-C2",
+        "ZVV Bratislava · 44 objektů",
+        "Exteriér + interiér + SVG"
+      ],
+      "links": [
+        {
+          "label": "Ropiky.net — LO 36 ZVV Bratislava",
+          "url": "https://www.ropiky.net/"
+        }
+      ]
+    },
+    {
+      "id": "lo-vz-36-brno",
+      "region": "cs-1935-1938",
+      "category": "lo-vz-36",
+      "badge": "LO 1936 Brno",
+      "title": "LO 1936 — ZVV Brno (14 regionálních variant A, B, C, D)",
+      "subtitle": "Moravské rané opevnění ZVV Brno (1936 · 181 objektů na Břeclavsku a Podyjí)",
+      "desc": "Kompletní sada 14 regionálních půdorysných variant ZVV Brno z roku 1936: vějířové dvoustřílnové typy A (90°, 110°, 110–135°, 150°, 200–220°), šestiúhelníkové a boční typy B (110°, 110–135°, 150°, 200–220°, B d, B 4), rozptýlené jednostřílnové C (160°, 180–200°) a raritní břeclavský typ D.",
+      "status": "ready",
+      "engine": "lo36",
+      "dataFile": "data/objects/lo-vz-36-brno.json",
+      "meta": [
+        "14 variant A / B / C / D · ZVV Brno",
+        "181 evidovaných objektů",
+        "Exteriér + interiér + SVG"
+      ],
+      "links": [
+        {
+          "label": "Ropiky.net — ZVV Brno 1936",
+          "url": "https://www.ropiky.net/"
         }
       ]
     },

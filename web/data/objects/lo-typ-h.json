@@ -1,0 +1,63 @@
+{
+  "id": "lo-typ-h",
+  "region": "cs-1935-1938",
+  "category": "atypy",
+  "engine": "lo37-atyp",
+  "preserveMetadata": true,
+  "defaults": {
+    "atypType": "H-bs2",
+    "provedeni": "N",
+    "scaleDenom": 48
+  },
+  "hideSwitchers": [
+    "atypType",
+    "provedeni",
+    "hatchOpenDeg"
+  ],
+  "badge": "Typ H (B-S-II)",
+  "title": "LO vz. 37 — typ H (ŽS 21/B-S-II/H · úkryt pro polní KPÚV)",
+  "subtitle": "Jediný postavený objekt typu H v ČSR (Bratislava-Petržalka) · podzemní garáž KPÚV, úkryt Um3 a sklad Md3 · světlá výška 1,30 m",
+  "status": "ready",
+  "provenance": "Originální archivní plány ŘOP 1:25 z 7/1937 (VÚA Praha, fond ŘOP karton 583, poř. č. 12 B-S II, listy 0296a/0296c/0297) a ropiky.net id=1075729040.",
+  "desc": "Unikátní a jediný vybetonovaný objekt typu H v celém čs. opevnění (4.–5. 11. 1937 v Petržalce v týlu mezi B-S-5b a B-S-6; v roce 1938 převzatý do řady K-5). Hluboko zapuštěný železobetonový úkryt bez střílny rozdělený na 3 místnosti: garáž pro 3,7cm polní protitankový kanón (150 cm), úkryt obsluhy Um3 (250 × 260 cm), sklad střeliva Md3 (120 × 260 cm) a týlovou chodbu (80 cm). Světlá výška interiéru je pouze 130 cm.",
+  "tags": [
+    "LO vz. 37",
+    "Typ H (B-S-II)",
+    "Úkryt KPÚV",
+    "Bratislava-Petržalka",
+    "VÚA 1:25"
+  ],
+  "specs": [
+    {
+      "k": "Evidenční označení",
+      "v": "ŽS 21/B-S-II/H (Bratislava-Petržalka · 4.–5. 11. 1937)"
+    },
+    {
+      "k": "Rozměry (reál VÚA)",
+      "v": "7,80 × 5,20 × 2,20 m (podlaha 30 · světlá výška 130 · strop 60 cm)"
+    },
+    {
+      "k": "Dispozice (3 místnosti)",
+      "v": "garáž KPÚV (150 cm) · úkryt Um3 (250×260) · sklad Md3 (120×260) · chodba 80 cm"
+    },
+    {
+      "k": "Posádka",
+      "v": "4 muži (nouzový sedící/ležící úkryt při výšce 130 cm)"
+    }
+  ],
+  "variants": [
+    {
+      "code": "ŽS 21/B-S-II/H",
+      "wN": "7,80 × 5,20 × 2,20 m",
+      "note": "Přesné rozměry dle archivních výkresů VÚA Praha (karton 583)",
+      "active": true
+    }
+  ],
+  "links": [
+    {
+      "label": "Ropiky.net — ŽS 21/B-S-II/H",
+      "url": "https://www.ropiky.net/dbase_objekt.php?id=1075729040",
+      "desc": "Evidenční list objektu B-S-II (typ H)"
+    }
+  ]
+}
