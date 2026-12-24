@@ -23,7 +23,7 @@
   "subtitle": "Slovenské objekty vz. 36 (úseky I Pastovce a II Šahy · 44 objektů) · zalomený vchod / přístavek",
   "status": "ready",
   "provenance": "Měřítkové půdorysy ropiky.net/draws/36-c1.png, 36-c2.png a 36-b.png (měřítko 0–2 m, 31,5 px/m).",
-  "desc": "Regionální konstrukční řada lehkého opevnění vz. 36 budovaná v působnosti ZVV Bratislava (stavební úseky I Pastovce a II Šahy, 44 objektů v registru). Typ 36-C1 (22 ks) má dvě schodkové střílny pod úhlem 90° (čelo + levý bok) a pozorovací průzor na zkosení; 36-C2 (17 ks) nese střílny pod 135° (levý bok + pravé čelní zkosení) s průzorem vpředu; 36-B (5 ks) kombinuje dvoustřílnovou pevnůstku s dodatečným týlovým zalomeným přístavkem.",
+  "desc": "Regionální konstrukční řada lehkého opevnění vz. 36 budovaná v působnosti ZVV Bratislava (stavební úseky I Pastovce a II Šahy, 44 objektů v registru). Typ 36-C1 (22 ks) má dvě schodkové střílny pod úhlem 90° (čelo + levý bok), opačně rozevíraný pozorovací průzor na čelním zkosení a lomenou východní předsíňku s vchodovou mříží a šikmými vnitřními dveřmi; 36-C2 (17 ks) nese střílny pod 135° (levý bok + pravé čelní zkosení), opačně rozevíraný čelní průzor, periskop, střílnu do předsíňky a lomenou předsíňku s mříží a dveřmi; 36-B (5 ks) kombinuje dvoustřílnovou pevnůstku s dvojpokojovým týlovým přístavkem (předsíňka s mříží + samostatná komora pro ruční ventilátor vz. 37).",
   "tags": [
     "LO vz. 36",
     "ZVV Bratislava",
@@ -37,11 +37,11 @@
     },
     {
       "k": "Rozměry (reál)",
-      "v": "36-C1/C2: 5,88 × 4,26 × 2,80 m · 36-B: 4,58 × 4,25 × 2,75 m"
+      "v": "36-C1: 5,95 × 4,32 × 2,80 m · 36-C2: 6,45 × 4,80 × 2,80 m · 36-B: 4,70 × 4,35 × 2,75 m"
     },
     {
       "k": "Stěny / strop",
-      "v": "čelo/boky 55–58 · týl 35–40 · strop 50–55 cm"
+      "v": "čelo/boky 52–65 · týl 32–40 · strop 50–55 cm"
     },
     {
       "k": "Posádka",
@@ -51,19 +51,19 @@
   "variants": [
     {
       "code": "36-C1",
-      "wN": "5,88 × 4,26 × 2,80 m",
-      "note": "90° střílny (čelní + levá boční) + průzor + lomený vchod",
+      "wN": "5,95 × 4,32 × 2,80 m",
+      "note": "90° střílny (čelní + levá boční) + průzor + lomený vchod z boku s mříží a dveřmi",
       "active": true
     },
     {
       "code": "36-C2",
-      "wN": "5,88 × 4,26 × 2,80 m",
-      "note": "135° střílny (levá boční + pravá šikmá) + čelní průzor + periskop"
+      "wN": "6,45 × 4,80 × 2,80 m",
+      "note": "135° střílny (levá boční + pravá šikmá) + čelní průzor + periskop + střílna do předsíňky + mříž a dveře"
     },
     {
       "code": "36-B",
-      "wN": "4,58 × 4,25 × 2,75 m",
-      "note": "2 šikmé čelní střílny + týlový přístavek s vchodem a ventilací"
+      "wN": "4,70 × 4,35 × 2,75 m",
+      "note": "2 šikmé čelní střílny + dvoudílný přístavek (předsíňka + komora ručního ventilátoru) s mříží a dveřmi"
     }
   ],
   "links": [

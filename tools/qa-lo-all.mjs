@@ -506,7 +506,8 @@ function countVerticalHits(mesh, px, py) {
     for (const sl of spec.slits || []) {
       if (countRayHits(korp, [sl.inXY[0] - sl.fireDir[0] * 0.35, sl.inXY[1] - sl.fireDir[1] * 0.35, spec.dimsM.hFloor + 1.25], [sl.fireDir[0], sl.fireDir[1], 0]) > 0) ok = false;
     }
-    for (const dr of spec.doors || []) {
+    const doorCheckList = Array.isArray(spec.doors) ? spec.doors : (spec.doorOpenings || []);
+    for (const dr of doorCheckList) {
       const dx = dr.outXY[0] - dr.inXY[0], dy = dr.outXY[1] - dr.inXY[1], L = Math.hypot(dx, dy) || 1;
       const maxD = spec.shaft ? (spec.shaft.isStairwell ? 2.5 : 0.90) : (label === '36-B' ? 1.50 : 2.0);
       const zRay = spec.shaft?.isStairwell ? dr.sillZ + 1.15 : dr.sillZ + 0.50;
@@ -515,7 +516,26 @@ function countVerticalHits(mesh, px, py) {
     if (label === '36-B' && countRayHits(korp, [1.2, -3.45, 0.9], [-1, 0, 0], 1.5) > 0) ok = false;
     if (label === 'H-bs2' && (countRayHits(korp, [0.15, -4.30, 0.85], [0, 1, 0], 2.0) > 0 || countRayHits(korp, [2.325, -4.30, 0.85], [0, 1, 0], 2.0) > 0)) ok = false;
     if (label === 'Z1-24a' && countRayHits(korp, [1.10, -4.99, 1.0], [-1, 0, 0], 1.2) > 0) ok = false;
-    if ((label === '36-C1' || label === '36-C2') && countRayHits(korp, [0.047 - 0.546 * 0.4, -2.790 - 0.838 * 0.4, 0.95], [0.546, 0.838, 0], 1.0) > 0) ok = false;
+    if (label === '36-C1') {
+      // Diagonal inner doorway between vestibule (+0.25, -2.95) -> combat room (+0.78, -2.42)
+      if (countRayHits(korp, [0.25, -2.95, 0.95], [Math.SQRT1_2, Math.SQRT1_2, 0], 0.95) > 0) ok = false;
+      const sD = computeLO36Spec({ vz36Type: '36-C1', mode: 'interior', scaleDenom: 48, details: { ...fullDet, doorsGrille: true }, doorOpenDeg: 90, grilleOpenDeg: 90 });
+      const bD = buildLO36Model(sD);
+      if (!bD.parts.doorsGrille?.qa?.watertight || !bD.parts.doorsGrille?.assembledQa?.watertight || !bD.parts.korpus.qa.watertight) ok = false;
+    }
+    if (label === '36-C2') {
+      // Diagonal inner doorway (+0.45, -3.22) -> (+0.95, -2.72) & vestibule loophole (-0.85, -3.93) -> (-0.15, -3.93)
+      if (countRayHits(korp, [0.45, -3.22, 0.95], [Math.SQRT1_2, Math.SQRT1_2, 0], 0.95) > 0) ok = false;
+      if (countRayHits(korp, [-0.85, -3.93, 1.56], [1, 0, 0], 0.65) > 0) ok = false;
+      const sD = computeLO36Spec({ vz36Type: '36-C2', mode: 'interior', scaleDenom: 48, details: { ...fullDet, doorsGrille: true }, doorOpenDeg: 90, grilleOpenDeg: 90 });
+      const bD = buildLO36Model(sD);
+      if (!bD.parts.doorsGrille?.qa?.watertight || !bD.parts.doorsGrille?.assembledQa?.watertight || !bD.parts.korpus.qa.watertight) ok = false;
+    }
+    if (label === '36-B') {
+      const sD = computeLO36Spec({ vz36Type: '36-B', mode: 'interior', scaleDenom: 48, details: { ...fullDet, doorsGrille: true }, doorOpenDeg: 90, grilleOpenDeg: 90 });
+      const bD = buildLO36Model(sD);
+      if (!bD.parts.doorsGrille?.qa?.watertight || !bD.parts.doorsGrille?.assembledQa?.watertight || !bD.parts.korpus.qa.watertight) ok = false;
+    }
     if (ok) {
       console.log(`  ✓ RAY-PASS ${label}: střílny (${(spec.embrasures || []).length}), průzory (${(spec.slits || []).length}) i průchody čisté`);
     } else {
