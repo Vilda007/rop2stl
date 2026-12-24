@@ -8,6 +8,7 @@ import {
   insetPolygonCCW, roundPolygonCorners, addSteppedEmbrasureInsert, addRoofGrassCap,
   computeRoofLegoStuds, addKorpusTopRimWithJoints, addRoofBottomWithJoints,
   addGunTableAndMG, addSoldier1938, addGenericBottomStamp, addPeriscopesGeneric, periscopeCutouts,
+  computeDoorHingeMetrics, addRobustDoorHingeMount, buildGenericArticulatedDoors,
   fmtM, fmtDual, ptsToPath, svgDefs, dimLineH, dimLineV,
 } from '../mesh/lo-shared.js?v=LATEST';
 import { addInteriorWallWithDoors, addWallWithMultiOpenings } from './to-srub.js?v=LATEST';
@@ -256,8 +257,11 @@ export function computeLO36RegionalSpec(vz36Type, userOpts = {}) {
     roofPins: true,
     grassMound: false,
     earthMound: false,
+    doorsGrille: false,
     ...(userOpts.details || {}),
   };
+  const doorOpenDeg   = Number(userOpts.doorOpenDeg) || 0;
+  const grilleOpenDeg = Number(userOpts.grilleOpenDeg) || 0;
   const equipment = {
     tables: true,
     lining: false,
@@ -277,165 +281,419 @@ export function computeLO36RegionalSpec(vz36Type, userOpts = {}) {
   // A. ZVV BRATISLAVA 1936 (36-B, 36-C1, 36-C2)
   // =========================================================================
   if (BRATISLAVA_36_TYPES.includes(vz36Type)) {
-    if (vz36Type === '36-C1' || vz36Type === '36-C2') {
-      const isC2 = vz36Type === '36-C2';
-      const tFront = 0.55, tSide = 0.55, tRear = 0.40;
+    if (vz36Type === '36-C1') {
+      // Exact pixel-measured blueprint (31.5 px/m from 0-2 m scale bar):
+      // Front/left & 45° front chamfers = 0.60 m; rear, east vestibule, SE wing & baffle = 0.29-0.32 m.
+      // Outer width = 5.95 m, depth = 4.32 m; re-entrant East entrance vestibule with outer grille R238 & diagonal inner door R239.
+      const tFront = 0.60, tSide = 0.60, tRear = 0.32, tVest = 0.29;
       const hFloor = 0.40, hInt = 1.85, hRoof = 0.55;
       const hKorpus = hFloor + hInt; // 2.25 m
       const hTotal = hKorpus + hRoof; // 2.80 m
-      const rRoof = 0.30;
-      const wBody = 5.88, dTotal = 4.26;
-      const halfW = wBody / 2; // 2.94 m
+      const rRoof = 0.28;
+      const wBody = 5.95, dTotal = 4.32;
+      const halfW = wBody / 2;
 
       const rawOuter = ensureCCW([
-        [-2.94, -4.26],
-        [+1.82, -4.26],
-        [+2.94, -2.50],
-        [+2.94, -1.75],
-        [+1.35, 0.00],
-        [-1.35, 0.00],
-        [-2.94, -1.75],
+        [-3.05, -4.32], // SW corner (rounded)
+        [+1.71, -4.32], // SE vestibule outer bottom corner
+        [+1.71, -3.11], // East re-entrant notch above outer entrance
+        [+3.02, -1.80], // East wing outer tip (rounded)
+        [+1.27,  0.00], // Front-right 45° corner
+        [-1.30,  0.00], // Front-left 45° corner
+        [-3.05, -1.75], // NW 45° corner
       ]);
-      const outerRadii = [0.22, 0.16, 0.22, 0.22, 0.24, 0.24, 0.22];
+      const outerRadii = [0.24, 0.04, 0.04, 0.26, 0.22, 0.22, 0.22];
       const outerRing = roundPolygonCorners(rawOuter, outerRadii, 3);
+
+      // Single continuous interior cavity enclosing combat room + East entrance vestibule + concrete door spur
       const roomPolyCCW = ensureCCW([
-        [-2.39, -3.86],
-        [+1.52, -3.86],
-        [+2.39, -2.42],
-        [+2.39, -1.90],
-        [+1.12, -0.55],
-        [-1.12, -0.55],
-        [-2.39, -1.90],
+        [-2.45, -4.00], // SW inner
+        [+1.42, -4.00], // SE vestibule inner bottom
+        [+1.42, -3.11], // East vestibule inner top (above outer doorway)
+        [+0.68, -3.11], // Vestibule ceiling west end (SE jamb bottom of inner doorway)
+        [+0.98, -2.79], // Concrete spur NW beveled jamb corner
+        [+1.55, -2.79], // Spur east end meeting SE inner wall
+        [+2.38, -1.96], // East wing inner tip
+        [+1.02, -0.60], // FR inner corner
+        [-1.05, -0.60], // FL inner corner
+        [-2.45, -2.00], // NW inner corner
       ]);
 
-      // Baffled rear-right entrance alcove inside roomPolyCCW
+      // L-shaped vestibule baffle wall jutting from rear wall (-0.59, -4.00) -> (-0.59, -2.43) -> (+0.16, -2.43),
+      // plus the 45° diagonal inner doorway pier + overhead lintel from (+0.16, -2.43) to (+0.86, -3.05).
+      const dDx = +0.70, dDy = -0.62, dLen = Math.hypot(dDx, dDy);
+      const dUx = dDx / dLen, dUy = dDy / dLen;
+      const dNxVest = dUy, dNyVest = -dUx; // inward normal pointing SW into vestibule
       const interiorWalls = [
+        { x0: -0.59, y0: -4.00, x1: -0.59, y1: -2.43, t: 0.28, kind: 'secondary', doors: [] },
+        { x0: -0.59, y0: -2.43, x1: +0.16, y1: -2.43, t: 0.28, kind: 'partition', doors: [] },
         {
-          x0: -0.52, y0: -3.86, x1: -0.52, y1: -2.42, t: 0.25, doors: [],
-        },
-        {
-          x0: -0.52, y0: -2.42, x1: +0.60, y1: -3.15, t: 0.25,
-          doors: [{ s: 0.68, w: 0.72, h: 1.56, sillZ: 0.02 }],
+          x0: +0.16, y0: -2.43, x1: +0.86, y1: -3.05, t: 0.26, kind: 'load',
+          doors: [{ s: 0.50, w: 0.72, h: 1.56, sillZ: 0.02, armored: true }],
         },
       ];
 
       const zEmbr = hFloor + 1.15;
-      const embrasures = isC2
-        ? [
-            // Left flank + front-right 45° (135° between axes)
-            { outXY: [-2.94, -2.95], inXY: [-2.39, -2.95], fireDir: [-1, 0], z: zEmbr, wallT: tSide, concreteOuterW: 1.02, concreteOuterH: 0.60, innerW: 0.60, innerH: 0.42, steps: steps3 },
-            { outXY: [+2.145, -0.875], inXY: [+1.755, -1.225], fireDir: [0.739, 0.674], z: zEmbr, wallT: tFront, concreteOuterW: 1.02, concreteOuterH: 0.60, innerW: 0.60, innerH: 0.42, steps: steps3 },
-          ]
-        : [
-            // Front + left flank (90° between axes)
-            { outXY: [0.00, 0.00], inXY: [0.00, -0.55], fireDir: [0, 1], z: zEmbr, wallT: tFront, concreteOuterW: 1.02, concreteOuterH: 0.60, innerW: 0.60, innerH: 0.42, steps: steps3 },
-            { outXY: [-2.94, -2.95], inXY: [-2.39, -2.95], fireDir: [-1, 0], z: zEmbr, wallT: tSide, concreteOuterW: 1.02, concreteOuterH: 0.60, innerW: 0.60, innerH: 0.42, steps: steps3 },
-          ];
-
-      const slits = isC2
-        ? [{ outXY: [0.00, 0.00], inXY: [0.00, -0.55], fireDir: [0, 1], wallT: tFront }]
-        : [{ outXY: [-2.145, -0.875], inXY: [-1.755, -1.225], fireDir: [-0.739, 0.674], wallT: tFront }];
-
-      const doors = [
-        { outXY: [+0.75, -4.26], inXY: [+0.75, -3.86], wallT: tRear, w: 0.72, h: 1.56, sillZ: hFloor + 0.02 },
+      const embrasures = [
+        { outXY: [0.00, 0.00], inXY: [0.00, -0.60], fireDir: [0, 1], z: zEmbr, wallT: tFront, concreteOuterW: 1.02, concreteOuterH: 0.60, innerW: 0.60, innerH: 0.42, steps: steps3 },
+        { outXY: [-3.05, -3.02], inXY: [-2.45, -3.02], fireDir: [-1, 0], z: zEmbr, wallT: tSide, concreteOuterW: 1.02, concreteOuterH: 0.60, innerW: 0.60, innerH: 0.42, steps: steps3 },
       ];
-      const periscopes = isC2 ? [{ x: -0.95, y: -1.65 }] : [];
+
+      // Reverse-flared observation slit on NW 45° chamfer (narrow 0.14 m outside -> wide 0.68 m inside)
+      const slits = [
+        { outXY: [-2.16, -0.86], inXY: [-1.736, -1.284], fireDir: [-Math.SQRT1_2, Math.SQRT1_2], wallT: tFront, wOut: 0.14, wIn: 0.68 },
+      ];
+
+      const doorOuterW = 0.80, doorOuterH = 1.56, doorOuterSillZ = hFloor + 0.02;
+      const doorInnerW = 0.72, doorInnerH = 1.56, doorInnerSillZ = hFloor + 0.02;
+      const doorOpenings = [
+        { outXY: [+1.71, -3.555], inXY: [+1.42, -3.555], wallT: tVest, w: doorOuterW, h: doorOuterH, sillZ: doorOuterSillZ },
+      ];
+
+      const doorsRecommended = scaleDenom <= 100;
+      const doors = (() => {
+        const m = computeDoorHingeMetrics(mmPerM);
+        const wallClr = Math.max(0.055, m.rIn + 0.015);
+        const clrM = 0.35 / mmPerM;
+        // R239 inner door sits flush on the vestibule face (0.13 m half-wall + wallClr offset into vestibule)
+        const vestOff239 = 0.13 + Math.max(0.06, wallClr);
+        const sStart239 = 0.50 - doorInnerW / 2 + 0.02;
+        const p239X = +0.16 + dUx * sStart239 + dNxVest * vestOff239;
+        const p239Y = -2.43 + dUy * sStart239 + dNyVest * vestOff239;
+        return {
+          metrics: m,
+          pivotR: m.pivotR, socketClearR: m.socketClearR, barR: m.barR,
+          // R238 outer entrance grille: on East wall (x = +1.59 recessed 0.12 m inside outer face), hinged at SOUTH jamb, swings INWARD (-X) into vestibule
+          r238Pivot: {
+            x: +1.59,
+            y: -3.555 - doorOuterW / 2 + wallClr,
+            zBot: doorOuterSillZ + clrM,
+            zTop: doorOuterSillZ + doorOuterH - clrM,
+            anchorDir: [0, -1],
+            anchorReach: wallClr + 0.08,
+            leafStart: -(wallClr - clrM),
+            leafW: doorOuterW - 2 * clrM,
+            closedAngle: +Math.PI / 2,
+            swingSign: +1,
+          },
+          // R239 inner armored door: in 45° diagonal opening, hinged at NW jamb, swings SW (-135°) INTO vestibule
+          r239Pivot: {
+            x: +p239X.toFixed(4),
+            y: +p239Y.toFixed(4),
+            zBot: doorInnerSillZ + 0.015,
+            zTop: doorInnerSillZ + doorInnerH - 0.015,
+            anchorDir: [-dNxVest, -dNyVest],
+            anchorReach: vestOff239 - 0.02,
+            leafStart: 0,
+            leafW: doorInnerW - 0.05,
+            closedAngle: Math.atan2(dUy, dUx),
+            swingSign: -1,
+            handleSide: -1,
+          },
+        };
+      })();
+
       const pins = {
-        r: Math.min(0.11, Math.max(0.08, 0.9 / mmPerM)),
-        h: Math.min(0.20, Math.max(0.14, 1.8 / mmPerM)),
+        r: Math.min(0.10, Math.max(0.075, 0.9 / mmPerM)),
+        h: Math.min(0.18, Math.max(0.13, 1.6 / mmPerM)),
         clearR: 0.20 / mmPerM, clearH: 0.30 / mmPerM,
         list: [
-          { x: -2.66, y: -1.85 }, { x: +2.66, y: -1.85 },
-          { x: -2.66, y: -3.96 }, { x: +1.65, y: -4.02 },
+          { x: -2.75, y: -2.12 }, { x: +1.76, y: -0.92 },
+          { x: -2.75, y: -4.08 }, { x: +0.55, y: -4.16 },
         ],
       };
+
       const gunPos = (em) => [+(em.inXY[0] - 0.96 * em.fireDir[0]).toFixed(2), +(em.inXY[1] - 0.96 * em.fireDir[1]).toFixed(2), Math.atan2(em.fireDir[1], em.fireDir[0])];
       const g0 = gunPos(embrasures[0]), g1 = gunPos(embrasures[1]);
       const crew = {
         count: 4,
-        positions: isC2
-          ? [
-              { role: 'levý střelec', pose: 'gunner', x: g0[0], y: g0[1], facing: g0[2] },
-              { role: 'pravý střelec', pose: 'gunner', x: g1[0], y: g1[1], facing: g1[2] },
-              { role: 'nabíječ', pose: 'loader', x: -1.15, y: -1.85, facing: Math.PI * 0.75 },
-              { role: 'velitel', pose: 'commander', x: +0.25, y: -1.35, facing: Math.PI / 2 },
-            ]
-          : [
-              { role: 'čelní střelec', pose: 'gunner', x: g0[0], y: g0[1], facing: g0[2] },
-              { role: 'boční střelec', pose: 'gunner', x: g1[0], y: g1[1], facing: g1[2] },
-              { role: 'nabíječ', pose: 'loader', x: -1.25, y: -1.95, facing: Math.PI * 0.75 },
-              { role: 'velitel', pose: 'commander', x: +1.15, y: -1.55, facing: Math.PI / 2 },
-            ],
+        positions: [
+          { role: 'čelní střelec', pose: 'gunner', x: g0[0], y: g0[1], facing: g0[2] },
+          { role: 'boční střelec', pose: 'gunner', x: g1[0], y: g1[1], facing: g1[2] },
+          { role: 'nabíječ / pozorovatel', pose: 'loader', x: -1.30, y: -1.75, facing: Math.PI * 0.75 },
+          { role: 'velitel', pose: 'commander', x: +1.55, y: -1.80, facing: Math.PI * 0.65 },
+        ],
       };
 
       return {
-        id: `lo36-${vz36Type.toLowerCase()}`,
+        id: 'lo36-36-c1',
         engine: 'lo36',
-        name: `LO vz. 36 (ZVV Bratislava) — typ ${vz36Type}`,
+        name: 'LO vz. 36 (ZVV Bratislava) — typ 36-C1',
         vz36Type, grade, isII: false, scaleDenom, mmPerM, isRegional36: true,
-        opts: { mode, scaleDenom, provedeni: grade, vz36Type, grade, details, equipment, lego: !!userOpts.lego },
+        opts: { mode, scaleDenom, provedeni: grade, vz36Type, grade, details, equipment, lego: !!userOpts.lego, doorOpenDeg, grilleOpenDeg },
         dimsM: {
-          wEars: wBody, wBody, wInt: 4.78, dTotal, dInt: 3.31,
+          wEars: wBody, wBody, wInt: 4.83, dTotal, dInt: 3.40,
           tFront, tSide, tRear, hFloor, hInt, hRoof, hKorpus, hTotal, rRoof,
           hRoofFront: hRoof, hRoofRear: hRoof,
-          doorOuterW: 0.72, doorOuterH: 1.56, doorOuterSillZ: hFloor + 0.02,
+          doorOuterW, doorOuterH, doorOuterSillZ,
+          doorInnerW, doorInnerH, doorInnerSillZ,
         },
         dimsMm: {
           wEars: +(wBody * mmPerM).toFixed(1), wBody: +(wBody * mmPerM).toFixed(1),
           dTotal: +(dTotal * mmPerM).toFixed(1), hTotal: +(hTotal * mmPerM).toFixed(1),
         },
-        coords: { halfW, yFrontOut: 0.00, yFrontIn: -tFront, yRearIn: -3.86, yRearOut: -4.26 },
+        coords: { halfW, yFrontOut: 0.00, yFrontIn: -tFront, yRearIn: -4.00, yRearOut: -4.32 },
         rawOuter, outerRadii, outerRing, roomPolyCCW,
-        embrasures, slits, doors, interiorWalls, periscopes, pins, crew, annex: null, shaft: null,
-        warnings: [], doorsRecommended: false,
-        variant: { id: vz36Type, angleDeg: isC2 ? 135 : 90 },
+        embrasures, slits, doorOpenings, doors, interiorWalls, periscopes: [], pins, crew, annex: null, shaft: null,
+        cratePos: [-2.28, -3.86, -1.88, -3.58],
+        warnings: doorsRecommended ? [] : ['Pro měřítka menší než 1:100 jsou panty mříže a dveří pod tiskovým minimem.'],
+        doorsRecommended,
+        variant: { id: vz36Type, angleDeg: 90 },
       };
     }
 
-    // 36-B (concrete casemate + baffled rear brick/concrete annex)
-    const tFront = 0.58, tSide = 0.45, tRear = 0.35;
+    if (vz36Type === '36-C2') {
+      // Exact pixel-measured blueprint II/71/36-C2 (28.5 px/m from 0-2 m bar):
+      // Front/FR chamfer = 0.65 m; left/FL chamfer = 0.60 m; rear, east vestibule, SE wing & baffle = 0.35 m.
+      // Outer width = 6.45 m, depth = 4.80 m; re-entrant East entrance vestibule with R238 grille + R239 diagonal door,
+      // baffle defensive loophole, NW roof periscope & reverse-flared front observation slit.
+      const tFront = 0.65, tSide = 0.60, tRear = 0.35, tVest = 0.35;
+      const hFloor = 0.40, hInt = 1.85, hRoof = 0.55;
+      const hKorpus = hFloor + hInt; // 2.25 m
+      const hTotal = hKorpus + hRoof; // 2.80 m
+      const rRoof = 0.28;
+      const wBody = 6.45, dTotal = 4.80;
+      const halfW = wBody / 2;
+
+      const rawOuter = ensureCCW([
+        [-3.30, -4.80], // SW corner (rounded)
+        [+1.96, -4.80], // SE vestibule outer bottom corner
+        [+1.96, -3.44], // East re-entrant notch above outer entrance
+        [+3.24, -2.16], // East wing outer tip (rounded)
+        [+1.08,  0.00], // Front-right 45° corner
+        [-1.33,  0.00], // Front-left 45° corner
+        [-3.30, -1.97], // NW 45° corner
+      ]);
+      const outerRadii = [0.24, 0.04, 0.04, 0.26, 0.22, 0.22, 0.22];
+      const outerRing = roundPolygonCorners(rawOuter, outerRadii, 3);
+
+      const roomPolyCCW = ensureCCW([
+        [-2.70, -4.45], // SW inner
+        [+1.61, -4.45], // SE vestibule inner bottom
+        [+1.61, -3.44], // East vestibule inner top
+        [+0.85, -3.44], // Vestibule north ceiling west end (SE jamb bottom of inner door)
+        [+1.20, -3.09], // Concrete spur NW beveled jamb corner
+        [+1.81, -3.09], // Spur east end meeting SE_in
+        [+2.53, -2.37], // East wing inner tip
+        [+0.81, -0.65], // FR inner corner
+        [-1.13, -0.65], // FL inner corner
+        [-2.70, -2.22], // NW inner corner
+      ]);
+
+      // L-shaped baffle with defensive vestibule loophole + diagonal 45° inner doorway
+      const dDx = +0.74, dDy = -0.66, dLen = Math.hypot(dDx, dDy);
+      const dUx = dDx / dLen, dUy = dDy / dLen;
+      const dNxVest = dUy, dNyVest = -dUx;
+      const interiorWalls = [
+        {
+          x0: -0.58, y0: -4.45, x1: -0.58, y1: -2.66, t: 0.30, kind: 'secondary',
+          doors: [{ s: 0.52, w: 0.24, h: 0.22, sillZ: 1.05, loophole: true }],
+        },
+        { x0: -0.58, y0: -2.66, x1: +0.26, y1: -2.66, t: 0.28, kind: 'partition', doors: [] },
+        {
+          x0: +0.26, y0: -2.66, x1: +1.00, y1: -3.32, t: 0.26, kind: 'load',
+          doors: [{ s: 0.52, w: 0.74, h: 1.56, sillZ: 0.02, armored: true }],
+        },
+      ];
+
+      const zEmbr = hFloor + 1.15;
+      const embrasures = [
+        { outXY: [-3.30, -3.33], inXY: [-2.70, -3.33], fireDir: [-1, 0], z: zEmbr, wallT: tSide, concreteOuterW: 1.02, concreteOuterH: 0.60, innerW: 0.60, innerH: 0.42, steps: steps3 },
+        { outXY: [+2.16, -1.08], inXY: [+1.70, -1.54], fireDir: [Math.SQRT1_2, Math.SQRT1_2], z: zEmbr, wallT: tFront, concreteOuterW: 1.02, concreteOuterH: 0.60, innerW: 0.60, innerH: 0.42, steps: steps3 },
+      ];
+
+      // Reverse-flared observation slit on horizontal front wall (narrow 0.14 m outside -> wide 0.68 m inside)
+      const slits = [
+        { outXY: [0.00, 0.00], inXY: [0.00, -0.65], fireDir: [0, 1], wallT: tFront, wOut: 0.14, wIn: 0.68 },
+      ];
+
+      const doorOuterW = 0.82, doorOuterH = 1.56, doorOuterSillZ = hFloor + 0.02;
+      const doorInnerW = 0.74, doorInnerH = 1.56, doorInnerSillZ = hFloor + 0.02;
+      const doorOpenings = [
+        { outXY: [+1.96, -3.945], inXY: [+1.61, -3.945], wallT: tVest, w: doorOuterW, h: doorOuterH, sillZ: doorOuterSillZ },
+      ];
+
+      const doorsRecommended = scaleDenom <= 100;
+      const doors = (() => {
+        const m = computeDoorHingeMetrics(mmPerM);
+        const wallClr = Math.max(0.055, m.rIn + 0.015);
+        const clrM = 0.35 / mmPerM;
+        const vestOff239 = 0.13 + Math.max(0.06, wallClr);
+        const sStart239 = 0.52 - doorInnerW / 2 + 0.02;
+        const p239X = +0.26 + dUx * sStart239 + dNxVest * vestOff239;
+        const p239Y = -2.66 + dUy * sStart239 + dNyVest * vestOff239;
+        return {
+          metrics: m,
+          pivotR: m.pivotR, socketClearR: m.socketClearR, barR: m.barR,
+          r238Pivot: {
+            x: +1.83,
+            y: -3.945 - doorOuterW / 2 + wallClr,
+            zBot: doorOuterSillZ + clrM,
+            zTop: doorOuterSillZ + doorOuterH - clrM,
+            anchorDir: [0, -1],
+            anchorReach: wallClr + 0.08,
+            leafStart: -(wallClr - clrM),
+            leafW: doorOuterW - 2 * clrM,
+            closedAngle: +Math.PI / 2,
+            swingSign: +1,
+          },
+          r239Pivot: {
+            x: +p239X.toFixed(4),
+            y: +p239Y.toFixed(4),
+            zBot: doorInnerSillZ + 0.015,
+            zTop: doorInnerSillZ + doorInnerH - 0.015,
+            anchorDir: [-dNxVest, -dNyVest],
+            anchorReach: vestOff239 - 0.02,
+            leafStart: 0,
+            leafW: doorInnerW - 0.05,
+            closedAngle: Math.atan2(dUy, dUx),
+            swingSign: -1,
+            handleSide: -1,
+          },
+        };
+      })();
+
+      const periscopes = [{ x: -0.94, y: -1.47 }];
+      const pins = {
+        r: Math.min(0.10, Math.max(0.075, 0.9 / mmPerM)),
+        h: Math.min(0.18, Math.max(0.13, 1.6 / mmPerM)),
+        clearR: 0.20 / mmPerM, clearH: 0.30 / mmPerM,
+        list: [
+          { x: -3.00, y: -2.28 }, { x: +2.10, y: -1.45 },
+          { x: -3.00, y: -4.52 }, { x: +0.75, y: -4.62 },
+        ],
+      };
+
+      const gunPos = (em) => [+(em.inXY[0] - 0.96 * em.fireDir[0]).toFixed(2), +(em.inXY[1] - 0.96 * em.fireDir[1]).toFixed(2), Math.atan2(em.fireDir[1], em.fireDir[0])];
+      const g0 = gunPos(embrasures[0]), g1 = gunPos(embrasures[1]);
+      const crew = {
+        count: 4,
+        positions: [
+          { role: 'levý střelec', pose: 'gunner', x: g0[0], y: g0[1], facing: g0[2] },
+          { role: 'pravý střelec', pose: 'gunner', x: g1[0], y: g1[1], facing: g1[2] },
+          { role: 'nabíječ / periskop', pose: 'periscope', x: -1.05, y: -2.02, facing: Math.PI * 0.65 },
+          { role: 'velitel', pose: 'commander', x: +0.25, y: -1.55, facing: Math.PI / 2 },
+        ],
+      };
+
+      return {
+        id: 'lo36-36-c2',
+        engine: 'lo36',
+        name: 'LO vz. 36 (ZVV Bratislava) — typ 36-C2',
+        vz36Type, grade, isII: false, scaleDenom, mmPerM, isRegional36: true,
+        opts: { mode, scaleDenom, provedeni: grade, vz36Type, grade, details, equipment, lego: !!userOpts.lego, doorOpenDeg, grilleOpenDeg },
+        dimsM: {
+          wEars: wBody, wBody, wInt: 5.15, dTotal, dInt: 3.80,
+          tFront, tSide, tRear, hFloor, hInt, hRoof, hKorpus, hTotal, rRoof,
+          hRoofFront: hRoof, hRoofRear: hRoof,
+          doorOuterW, doorOuterH, doorOuterSillZ,
+          doorInnerW, doorInnerH, doorInnerSillZ,
+        },
+        dimsMm: {
+          wEars: +(wBody * mmPerM).toFixed(1), wBody: +(wBody * mmPerM).toFixed(1),
+          dTotal: +(dTotal * mmPerM).toFixed(1), hTotal: +(hTotal * mmPerM).toFixed(1),
+        },
+        coords: { halfW, yFrontOut: 0.00, yFrontIn: -tFront, yRearIn: -4.45, yRearOut: -4.80 },
+        rawOuter, outerRadii, outerRing, roomPolyCCW,
+        embrasures, slits, doorOpenings, doors, interiorWalls, periscopes, pins, crew, annex: null, shaft: null,
+        cratePos: [-2.52, -4.30, -2.12, -4.02],
+        warnings: doorsRecommended ? [] : ['Pro měřítka menší než 1:100 jsou panty mříže a dveří pod tiskovým minimem.'],
+        doorsRecommended,
+        variant: { id: '36-C2', angleDeg: 135 },
+      };
+    }
+
+    // 36-B (II/77/36-B, 31.0 px/m: concrete casemate + two-room rear masonry annex with O.V. hand blower, East grille R238 & inward concrete rear door R239)
+    const tFront = 0.60, tSide = 0.52, tRear = 0.39;
     const hFloor = 0.40, hInt = 1.85, hRoof = 0.50;
     const hKorpus = hFloor + hInt; // 2.25 m
     const hTotal = hKorpus + hRoof; // 2.75 m
     const rRoof = 0.28;
-    const wBody = 4.58, dBody = 2.66, dTotal = 4.25;
-    const halfW = wBody / 2; // 2.29 m
+    const wBody = 4.70, dBody = 2.77, dTotal = 4.35;
+    const halfW = wBody / 2; // 2.35 m
 
     const rawOuter = ensureCCW([
-      [-2.29, -2.66],
-      [+2.29, -2.66],
-      [+2.29, -0.86],
-      [+0.80, 0.00],
-      [-0.80, 0.00],
-      [-2.29, -0.86],
+      [-2.35, -2.77],
+      [+2.35, -2.77],
+      [+2.35, -0.90],
+      [+0.82, 0.00],
+      [-0.82, 0.00],
+      [-2.35, -0.90],
     ]);
     const outerRadii = [0.16, 0.16, 0.22, 0.20, 0.20, 0.22];
     const outerRing = roundPolygonCorners(rawOuter, outerRadii, 3);
     const roomPolyCCW = ensureCCW([
-      [-1.84, -2.31],
-      [+1.84, -2.31],
-      [+1.84, -1.10],
-      [+0.64, -0.58],
-      [-0.64, -0.58],
-      [-1.84, -1.10],
+      [-1.83, -2.38],
+      [+1.83, -2.38],
+      [+1.83, -1.16],
+      [+0.66, -0.60],
+      [-0.66, -0.60],
+      [-1.83, -1.16],
     ]);
 
     const zEmbr = hFloor + 1.15;
     const embrasures = [
-      { outXY: [-1.545, -0.43], inXY: [-1.24, -0.84], fireDir: [-0.50, 0.866], z: zEmbr, wallT: tFront, concreteOuterW: 1.02, concreteOuterH: 0.60, innerW: 0.60, innerH: 0.42, steps: steps3 },
-      { outXY: [+1.545, -0.43], inXY: [+1.24, -0.84], fireDir: [+0.50, 0.866], z: zEmbr, wallT: tFront, concreteOuterW: 1.02, concreteOuterH: 0.60, innerW: 0.60, innerH: 0.42, steps: steps3 },
+      { outXY: [-1.585, -0.45], inXY: [-1.245, -0.88], fireDir: [-0.50, 0.866], z: zEmbr, wallT: tFront, concreteOuterW: 1.02, concreteOuterH: 0.60, innerW: 0.60, innerH: 0.42, steps: steps3 },
+      { outXY: [+1.585, -0.45], inXY: [+1.245, -0.88], fireDir: [+0.50, 0.866], z: zEmbr, wallT: tFront, concreteOuterW: 1.02, concreteOuterH: 0.60, innerW: 0.60, innerH: 0.42, steps: steps3 },
     ];
-    const doors = [
-      { outXY: [0.00, -2.66], inXY: [0.00, -2.31], wallT: tRear, w: 0.72, h: 1.56, sillZ: hFloor + 0.02 },
+    const doorOuterW = 0.72, doorOuterH = 1.56, doorOuterSillZ = 0.24;
+    const doorInnerW = 0.76, doorInnerH = 1.56, doorInnerSillZ = hFloor + 0.02;
+    const doorOpenings = [
+      { outXY: [0.00, -2.77], inXY: [0.00, -2.38], wallT: tRear, w: doorInnerW, h: doorInnerH, sillZ: doorInnerSillZ },
     ];
-    const annex = { x0: -2.29, x1: +0.66, y0: -4.25, y1: -2.664, wallT: 0.26, h: hKorpus, roofH: 0.30, doorY: -3.45, doorW: 0.72, doorH: 1.56, passX: 0.00, passSillZ: hFloor + 0.02 };
+    const annex = {
+      x0: -2.35, x1: +0.84, y0: -4.35, y1: -2.774,
+      wallT: 0.42, wallTRight: 0.32, dividerX: -0.78, dividerT: 0.38,
+      h: hKorpus, roofH: 0.30, doorY: -3.35, doorW: doorOuterW, doorH: doorOuterH,
+      passX: 0.00, passSillZ: doorInnerSillZ,
+    };
+
+    const doorsRecommended = scaleDenom <= 100;
+    const doors = (() => {
+      const m = computeDoorHingeMetrics(mmPerM);
+      const wallClr = Math.max(0.055, m.rIn + 0.015);
+      const clrM = 0.35 / mmPerM;
+      return {
+        metrics: m,
+        pivotR: m.pivotR, socketClearR: m.socketClearR, barR: m.barR,
+        // R238 East annex grille: on right masonry wall, hinged at SOUTH jamb, swings inward (-X) into vestibule
+        r238Pivot: {
+          x: +0.72,
+          y: annex.doorY - doorOuterW / 2 + wallClr,
+          zBot: doorOuterSillZ + clrM,
+          zTop: doorOuterSillZ + doorOuterH - clrM,
+          floorZ: 0.22,
+          anchorDir: [0, -1],
+          anchorReach: wallClr + 0.08,
+          leafStart: -(wallClr - clrM),
+          leafW: doorOuterW - 2 * clrM,
+          closedAngle: +Math.PI / 2,
+          swingSign: +1,
+        },
+        // R239 concrete rear armored door: hinged on RIGHT jamb inside combat room, swings INWARD (+Y)
+        r239Pivot: {
+          x: +(doorInnerW / 2 - wallClr).toFixed(4),
+          y: -2.38 + wallClr,
+          zBot: doorInnerSillZ + 0.015,
+          zTop: doorInnerSillZ + doorInnerH - 0.015,
+          anchorDir: [+1, 0],
+          anchorReach: wallClr + 0.08,
+          leafStart: -(wallClr - 0.015),
+          leafW: doorInnerW - 0.04,
+          closedAngle: Math.PI,
+          swingSign: -1,
+          handleSide: -1,
+        },
+      };
+    })();
+
     const pins = {
       r: Math.min(0.11, Math.max(0.08, 0.9 / mmPerM)),
       h: Math.min(0.20, Math.max(0.14, 1.8 / mmPerM)),
       clearR: 0.20 / mmPerM, clearH: 0.30 / mmPerM,
       list: [
-        { x: -2.06, y: -1.00 }, { x: +2.06, y: -1.00 },
-        { x: -2.06, y: -2.48 }, { x: +2.06, y: -2.48 },
+        { x: -2.12, y: -1.04 }, { x: +2.12, y: -1.04 },
+        { x: -2.12, y: -2.58 }, { x: +2.12, y: -2.58 },
       ],
     };
     const gunPos = (em) => [+(em.inXY[0] - 0.96 * em.fireDir[0]).toFixed(2), +(em.inXY[1] - 0.96 * em.fireDir[1]).toFixed(2), Math.atan2(em.fireDir[1], em.fireDir[0])];
@@ -445,8 +703,8 @@ export function computeLO36RegionalSpec(vz36Type, userOpts = {}) {
       positions: [
         { role: 'levý střelec', pose: 'gunner', x: g0[0], y: g0[1], facing: g0[2] },
         { role: 'pravý střelec', pose: 'gunner', x: g1[0], y: g1[1], facing: g1[2] },
-        { role: 'nabíječ', pose: 'loader', x: -0.25, y: -1.55, facing: Math.PI * 0.55 },
-        { role: 'velitel', pose: 'commander', x: +0.36, y: -1.95, facing: Math.PI * 0.45 },
+        { role: 'nabíječ', pose: 'loader', x: -0.14, y: -1.58, facing: Math.PI * 0.50 },
+        { role: 'velitel', pose: 'commander', x: -1.42, y: -1.95, facing: Math.PI * 0.25 },
       ],
     };
 
@@ -455,21 +713,24 @@ export function computeLO36RegionalSpec(vz36Type, userOpts = {}) {
       engine: 'lo36',
       name: 'LO vz. 36 (ZVV Bratislava) — typ 36-B',
       vz36Type, grade, isII: false, scaleDenom, mmPerM, isRegional36: true,
-      opts: { mode, scaleDenom, provedeni: grade, vz36Type, grade, details, equipment, lego: !!userOpts.lego },
+      opts: { mode, scaleDenom, provedeni: grade, vz36Type, grade, details, equipment, lego: !!userOpts.lego, doorOpenDeg, grilleOpenDeg },
       dimsM: {
-        wEars: wBody, wBody, wInt: 3.68, dTotal, dInt: 1.73,
+        wEars: wBody, wBody, wInt: 3.66, dTotal, dInt: 1.78,
         tFront, tSide, tRear, hFloor, hInt, hRoof, hKorpus, hTotal, rRoof,
         hRoofFront: hRoof, hRoofRear: hRoof,
-        doorOuterW: 0.72, doorOuterH: 1.56, doorOuterSillZ: hFloor + 0.02,
+        doorOuterW, doorOuterH, doorOuterSillZ,
+        doorInnerW, doorInnerH, doorInnerSillZ,
       },
       dimsMm: {
         wEars: +(wBody * mmPerM).toFixed(1), wBody: +(wBody * mmPerM).toFixed(1),
         dTotal: +(dTotal * mmPerM).toFixed(1), hTotal: +(hTotal * mmPerM).toFixed(1),
       },
-      coords: { halfW, yFrontOut: 0.00, yFrontIn: -tFront, yRearIn: -2.31, yRearOut: -4.25, yRearBodyOut: -2.66 },
+      coords: { halfW, yFrontOut: 0.00, yFrontIn: -tFront, yRearIn: -2.38, yRearOut: -4.35, yRearBodyOut: -2.77 },
       rawOuter, outerRadii, outerRing, roomPolyCCW,
-      embrasures, slits: [], doors, interiorWalls: [], periscopes: [], pins, crew, annex, shaft: null,
-      warnings: [], doorsRecommended: false,
+      embrasures, slits: [], doorOpenings, doors, interiorWalls: [], periscopes: [], pins, crew, annex, shaft: null,
+      cratePos: [+1.15, -2.30, +1.55, -2.02],
+      warnings: doorsRecommended ? [] : ['Pro měřítka menší než 1:100 jsou panty mříže a dveří pod tiskovým minimem.'],
+      doorsRecommended,
       variant: { id: '36-B', angleDeg: 60 },
     };
   }
@@ -574,7 +835,7 @@ export function computeLO36RegionalSpec(vz36Type, userOpts = {}) {
 // Sloped/chamfered roof loft for LO 1936 regional bunkers (level bottom at zWallTop, gently sloped top toward rear)
 function addSlopedChamferRoof(concreteMb, rawOuter, outerRadii, zWallTop, zTopFront, zTopRear, yRearMin, rChamf, legoOpts = null) {
   const r0 = roundPolygonCorners(rawOuter, outerRadii, 3);
-  const r1 = ensureCCW(roundPolygonCorners(insetPolygonCCW(rawOuter, rChamf), outerRadii.map(r => Math.max(0.03, r - rChamf * 0.3)), 3));
+  const r1 = ensureCCW(roundPolygonCorners(insetPolygonCCW(rawOuter, rChamf), outerRadii.map(r => (r <= 1e-4 ? 0 : Math.max(0.02, r - rChamf * 0.3))), 3));
   const zAt = (y) => {
     const t = Math.max(0, Math.min(1, (-y) / Math.max(0.5, -yRearMin)));
     return zTopFront + (zTopRear - zTopFront) * t;
@@ -613,17 +874,17 @@ function addSlopedChamferRoof(concreteMb, rawOuter, outerRadii, zWallTop, zTopFr
 
 function addClosedAnnex36B(concreteMb, annex, isInterior, hKorpus) {
   if (!annex) return;
-  const { x0, x1, y0, y1, wallT, h, roofH, doorY, doorW, doorH, passX, passSillZ } = annex;
+  const { x0, x1, y0, y1, wallT, wallTRight = wallT, dividerX = null, dividerT = 0.36, h, roofH, doorY, doorW, doorH, passX, passSillZ } = annex;
   const outer = ensureCCW([[x0, y0], [x1, y0], [x1, y1], [x0, y1]]);
-  const inner = ensureCW([[x0 + wallT, y0 + wallT], [x1 - wallT, y0 + wallT], [x1 - wallT, y1 - wallT], [x0 + wallT, y1 - wallT]]);
+  const inner = ensureCW([[x0 + wallT, y0 + wallT], [x1 - wallTRight, y0 + wallT], [x1 - wallTRight, y1 - wallT], [x0 + wallT, y1 - wallT]]);
   const zTop = isInterior ? hKorpus : h + roofH;
 
   const opsOut = new Map(), opsIn = new Map();
   const pushOp = (m, seg, op) => { if (!seg) return; if (!m.has(seg.idx)) m.set(seg.idx, []); m.get(seg.idx).push(op); };
 
-  // 1. East outer doorway (draws/36-b.png)
+  // 1. East outer doorway (II/77/36-B)
   const sOutE = findSegmentContaining(outer, x1, doorY, 0.25);
-  const sInE = findSegmentContaining(inner, x1 - wallT, doorY, 0.25);
+  const sInE = findSegmentContaining(inner, x1 - wallTRight, doorY, 0.25);
   if (sOutE && sInE) {
     const zTopE = Math.min(zTop - 0.14, 0.24 + doorH);
     const opOut = { u0: sOutE.u - (doorW / 2) / sOutE.len, u1: sOutE.u + (doorW / 2) / sOutE.len, z0: 0.24, z1: zTopE };
@@ -667,6 +928,16 @@ function addClosedAnnex36B(concreteMb, annex, isInterior, hKorpus) {
       concreteMb.addVerticalWallWithOpenings(inner[i], inner[(i + 1) % 4], 0.22, zTop, opsIn.get(i));
     }
     concreteMb.addHorizontalCap(outer, [inner], zTop, true);
+    // Vertical masonry divider separating left ventilator room from right vestibule (with vent duct opening at y = -3.14)
+    if (dividerX != null) {
+      const dx0 = dividerX - dividerT / 2, dx1 = dividerX + dividerT / 2;
+      const dy0 = y0 + wallT + 0.004, dy1 = y1 - wallT - 0.004;
+      const zBotD = 0.222, zTopD = zTop - 0.015;
+      concreteMb.addBox(dx0, dy0, zBotD, dx1, -3.26, zTopD);
+      concreteMb.addBox(dx0, -3.02, zBotD, dx1, dy1, zTopD);
+      concreteMb.addBox(dx0, -3.26 + 0.002, zBotD, dx1, -3.02 - 0.002, 1.04);
+      concreteMb.addBox(dx0, -3.26 + 0.002, 1.24, dx1, -3.02 - 0.002, zTopD);
+    }
   } else {
     for (let i = 0; i < 4; i++) concreteMb.addVerticalWallWithOpenings(outer[i], outer[(i + 1) % 4], 0, zTop, opsOut.get(i));
     concreteMb.addHorizontalCap(outer, [], zTop, true);
@@ -764,7 +1035,7 @@ export function buildLO36RegionalModel(spec) {
     for (const sl of spec.slits || []) {
       const seg = findSegmentContaining(outer, sl.outXY[0], sl.outXY[1], 0.14);
       if (!seg) continue;
-      const slitW = 0.34, slitH = 0.16, slitZ = hFloor + 1.25;
+      const slitW = sl.wOut ?? 0.34, slitH = 0.16, slitZ = hFloor + 1.25;
       const du = (slitW / 2) / seg.len;
       const op = { u0: seg.u - du, u1: seg.u + du, z0: slitZ - slitH / 2, z1: slitZ + slitH / 2 };
       pushOp(seg, op);
@@ -772,11 +1043,12 @@ export function buildLO36RegionalModel(spec) {
       const dx = seg.b[0] - seg.a[0], dy = seg.b[1] - seg.a[1];
       const dirU = [dx / seg.len, dy / seg.len], normalIn = [-dy / seg.len, dx / seg.len];
       const cXY = [seg.a[0] + seg.u * dx, seg.a[1] + seg.u * dy];
-      const r1 = centeredRectRing(cXY, dirU, normalIn, sl.wallT * 0.78, slitW - 0.04, slitZ, slitH - 0.02);
+      const r1 = centeredRectRing(cXY, dirU, normalIn, sl.wallT * 0.78, Math.max(0.08, slitW - 0.03), slitZ, slitH - 0.02);
       concrete.addSteppedTunnel([r0, r1], true);
     }
 
-    for (const d of spec.doors) {
+    const extDoorOps = Array.isArray(spec.doors) ? spec.doors : (spec.doorOpenings || []);
+    for (const d of extDoorOps) {
       const seg = findSegmentContaining(outer, d.outXY[0], d.outXY[1], 0.14);
       if (!seg) continue;
       const du = (d.w / 2) / seg.len;
@@ -840,7 +1112,7 @@ export function buildLO36RegionalModel(spec) {
       const sOut = findSegmentContaining(outer, sl.outXY[0], sl.outXY[1], 0.14);
       const sIn = findSegmentContaining(holeRoom, sl.inXY[0], sl.inXY[1], 0.14);
       if (!sOut || !sIn) continue;
-      const slitWOut = 0.34, slitWIn = 0.20, slitH = 0.16, slitZ = hFloor + 1.25;
+      const slitWOut = sl.wOut ?? 0.34, slitWIn = sl.wIn ?? 0.20, slitH = 0.16, slitZ = hFloor + 1.25;
       const opOut = { u0: sOut.u - (slitWOut / 2) / sOut.len, u1: sOut.u + (slitWOut / 2) / sOut.len, z0: slitZ - slitH / 2, z1: slitZ + slitH / 2 };
       const opIn = { u0: sIn.u - (slitWIn / 2) / sIn.len, u1: sIn.u + (slitWIn / 2) / sIn.len, z0: slitZ - slitH / 2, z1: slitZ + slitH / 2 };
       pushOp(outerOps, sOut, opOut); pushOp(roomOps, sIn, opIn);
@@ -849,7 +1121,8 @@ export function buildLO36RegionalModel(spec) {
       korpC.addSteppedTunnel([rOut, [rInRaw[1], rInRaw[0], rInRaw[3], rInRaw[2]]], false);
     }
 
-    for (const d of spec.doors) {
+    const intDoorOps = Array.isArray(spec.doors) ? spec.doors : (spec.doorOpenings || []);
+    for (const d of intDoorOps) {
       const dOut = findSegmentContaining(outer, d.outXY[0], d.outXY[1], 0.14);
       const dIn = findSegmentContaining(holeRoom, d.inXY[0], d.inXY[1], 0.14);
       if (!dOut || !dIn) continue;
@@ -874,8 +1147,28 @@ export function buildLO36RegionalModel(spec) {
     if (equipment.tables) {
       for (const em of spec.embrasures) addGunTableAndMG(eqMetal, eqWood, em.inXY, em.fireDir, hFloor, mmPerM, false, em.z);
     }
-    if (equipment.crates) eqWood.addBox(-0.35, spec.coords.yRearIn + 0.14, hFloor - 0.005, +0.05, spec.coords.yRearIn + 0.42, hFloor + 0.30);
+    if (equipment.crates) {
+      const [cx0, cy0, cx1, cy1] = spec.cratePos || [-0.35, spec.coords.yRearIn + 0.14, +0.05, spec.coords.yRearIn + 0.42];
+      eqWood.addBox(cx0, cy0, hFloor - 0.005, cx1, cy1, hFloor + 0.30);
+    }
+    if (spec.annex && spec.annex.dividerX != null && equipment.crates) {
+      // Hand-cranked LO vz. 37 pressure blower (O.V.) + feed duct in left ventilator chamber of 36-B annex
+      const bx = -1.16, by = -3.32;
+      eqMetal.addBox(bx - 0.18, by - 0.14, 0.96, bx + 0.14, by + 0.14, 1.32);
+      eqMetal.addCylinder(bx + 0.14, by + 0.06, 0.05, 1.12, 1.16, 10);
+      eqMetal.addBox(bx - 0.24, by - 0.03, 1.11, bx - 0.16, by + 0.03, 1.17);
+      eqMetal.addBox(bx - 0.28, by - 0.20, 1.10, bx - 0.22, by + 0.01, 1.16);
+    }
     if (equipment.crew) for (const p of spec.crew.positions) addSoldier1938(eqCrew, p.x, p.y, p.facing, hFloor, p.pose);
+
+    if (details.doorsGrille && spec.doorsRecommended && spec.doors?.r238Pivot) {
+      addRobustDoorHingeMount(korpC, spec.doors.r238Pivot, spec.doors.metrics, spec.doors.r238Pivot.floorZ ?? hFloor, hKorpus);
+      addRobustDoorHingeMount(korpC, spec.doors.r239Pivot, spec.doors.metrics, spec.doors.r239Pivot.floorZ ?? hFloor, hKorpus);
+    }
+    let doorsObj = null;
+    if (details.doorsGrille && spec.doorsRecommended && spec.doors?.r238Pivot) {
+      doorsObj = buildGenericArticulatedDoors(spec);
+    }
 
     const roofLegoPts = spec.opts.lego ? computeRoofLegoStuds(spec.rawOuter, spec.outerRadii, rRoof, 0.06, 3, mmPerM, cuts) : [];
     const roofLegoOpts = spec.opts.lego ? { lego: true, mmPerM, studPts: roofLegoPts } : null;
@@ -916,6 +1209,14 @@ export function buildLO36RegionalModel(spec) {
     if (roofGrass) roofSubs.push({ key: 'grass', color: MATERIAL_COLORS.grass, positionsMm: roofGrass.toPositionArray(mmPerM) });
     parts.strecha = { label: 'Střecha (oddělávací)', mesh: roofFull, qa: roofFull.verifyManifold(), submeshes: roofSubs };
     if (roofGrass) parts.grass = { label: 'Trávník na stropnici', mesh: roofGrass, qa: roofGrass.verifyManifold(), attachedToRoof: true, submeshes: [{ key: 'grass', color: MATERIAL_COLORS.grass, positionsMm: roofGrass.toPositionArray(mmPerM) }] };
+    if (doorsObj) {
+      parts.doorsGrille = {
+        label: 'Funkční mříž R238 + dveře R239 (vkládací čepy)',
+        mesh: doorsObj.printPlate, assembledMesh: doorsObj.assembled,
+        qa: doorsObj.printPlate.verifyManifold(), assembledQa: doorsObj.assembled.verifyManifold(),
+        submeshes: [{ key: 'metal', color: MATERIAL_COLORS.metal, positionsMm: doorsObj.assembled.toPositionArray(mmPerM) }],
+      };
+    }
   }
   return { spec, parts };
 }
@@ -935,8 +1236,37 @@ export function renderLO36RegionalPlanSVG(spec) {
   ];
   for (const w of spec.interiorWalls || []) {
     const dx = w.x1 - w.x0, dy = w.y1 - w.y0, len = Math.hypot(dx, dy) || 1;
-    const nx = (-dy / len) * (w.t / 2), ny = (dx / len) * (w.t / 2);
-    el.push(`<path d="${ptsToPath([[w.x0 - nx, w.y0 - ny], [w.x1 - nx, w.y1 - ny], [w.x1 + nx, w.y1 + ny], [w.x0 + nx, w.y0 + ny]], map)}" fill="url(#hatch-plan)" stroke="#d9a441" stroke-width="1.1"/>`);
+    const ux = dx / len, uy = dy / len;
+    const nx = -uy * (w.t / 2), ny = ux * (w.t / 2);
+    const d0 = w.doors && w.doors[0];
+    if (d0) {
+      const sA = Math.max(0, d0.s - d0.w / 2), sB = Math.min(len, d0.s + d0.w / 2);
+      if (sA > 0.02) el.push(`<path d="${ptsToPath([[w.x0 - nx, w.y0 - ny], [w.x0 + ux * sA - nx, w.y0 + uy * sA - ny], [w.x0 + ux * sA + nx, w.y0 + uy * sA + ny], [w.x0 - nx, w.y0 - ny]], map)}" fill="url(#hatch-plan)" stroke="#d9a441" stroke-width="1.1"/>`);
+      if (len - sB > 0.02) el.push(`<path d="${ptsToPath([[w.x0 + ux * sB - nx, w.y0 + uy * sB - ny], [w.x1 - nx, w.y1 - ny], [w.x1 + nx, w.y1 + ny], [w.x0 + ux * sB + nx, w.y0 + uy * sB + ny]], map)}" fill="url(#hatch-plan)" stroke="#d9a441" stroke-width="1.1"/>`);
+    } else {
+      el.push(`<path d="${ptsToPath([[w.x0 - nx, w.y0 - ny], [w.x1 - nx, w.y1 - ny], [w.x1 + nx, w.y1 + ny], [w.x0 + nx, w.y0 + ny]], map)}" fill="url(#hatch-plan)" stroke="#d9a441" stroke-width="1.1"/>`);
+    }
+  }
+  const svgDoorOps = Array.isArray(spec.doors) ? spec.doors : (spec.doorOpenings || []);
+  for (const d of svgDoorOps) {
+    const dx = d.inXY[0] - d.outXY[0], dy = d.inXY[1] - d.outXY[1], L = Math.hypot(dx, dy) || 1;
+    const tx = (-dy / L) * (d.w / 2), ty = (dx / L) * (d.w / 2);
+    el.push(`<path d="${ptsToPath([[d.outXY[0] - tx, d.outXY[1] - ty], [d.outXY[0] + tx, d.outXY[1] + ty], [d.inXY[0] + tx, d.inXY[1] + ty], [d.inXY[0] - tx, d.inXY[1] - ty]], map)}" fill="#12161c" stroke="#8a95a5" stroke-width="0.9"/>`);
+  }
+  if (spec.doors && spec.doors.r238Pivot) {
+    const drawDoorSwing = (p, leafLen, isGrille) => {
+      const [hx, hy] = map(p.x, p.y);
+      const aClosed = p.closedAngle, aOpen = p.closedAngle + (p.swingSign || 1) * (Math.PI / 2);
+      const rPx = leafLen * s;
+      const cx1 = hx + rPx * Math.cos(aClosed), cy1 = hy - rPx * Math.sin(aClosed);
+      const ox1 = hx + rPx * Math.cos(aOpen),   oy1 = hy - rPx * Math.sin(aOpen);
+      const sweep = (p.swingSign || 1) > 0 ? 0 : 1;
+      el.push(`<line x1="${hx.toFixed(1)}" y1="${hy.toFixed(1)}" x2="${cx1.toFixed(1)}" y2="${cy1.toFixed(1)}" stroke="${isGrille ? '#6b9ac4' : '#e8e6e3'}" stroke-width="1.5" ${isGrille ? 'stroke-dasharray="2,2"' : ''}/>`);
+      el.push(`<line x1="${hx.toFixed(1)}" y1="${hy.toFixed(1)}" x2="${ox1.toFixed(1)}" y2="${oy1.toFixed(1)}" stroke="#e8e6e3" stroke-width="1.0"/>`);
+      el.push(`<path d="M ${cx1.toFixed(1)},${cy1.toFixed(1)} A ${rPx.toFixed(1)},${rPx.toFixed(1)} 0 0,${sweep} ${ox1.toFixed(1)},${oy1.toFixed(1)}" fill="none" stroke="#8f9aa8" stroke-width="0.85" stroke-dasharray="3,2"/>`);
+    };
+    drawDoorSwing(spec.doors.r238Pivot, spec.dimsM.doorOuterW - 0.04, true);
+    drawDoorSwing(spec.doors.r239Pivot, spec.dimsM.doorInnerW - 0.04, false);
   }
   if (spec.annex) {
     const a = spec.annex;
