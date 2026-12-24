@@ -349,20 +349,22 @@ export function computeLO36RegionalSpec(vz36Type, userOpts = {}) {
           { x: -2.66, y: -3.96 }, { x: +1.65, y: -4.02 },
         ],
       };
+      const gunPos = (em) => [+(em.inXY[0] - 0.96 * em.fireDir[0]).toFixed(2), +(em.inXY[1] - 0.96 * em.fireDir[1]).toFixed(2), Math.atan2(em.fireDir[1], em.fireDir[0])];
+      const g0 = gunPos(embrasures[0]), g1 = gunPos(embrasures[1]);
       const crew = {
         count: 4,
         positions: isC2
           ? [
-              { role: 'levý střelec', pose: 'gunner', x: -1.55, y: -2.95, facing: Math.PI },
-              { role: 'pravý střelec', pose: 'gunner', x: +1.05, y: -1.65, facing: 0.72 },
-              { role: 'nabíječ', pose: 'loader', x: -1.25, y: -1.95, facing: Math.PI * 0.75 },
-              { role: 'velitel', pose: 'commander', x: +0.05, y: -1.35, facing: Math.PI / 2 },
+              { role: 'levý střelec', pose: 'gunner', x: g0[0], y: g0[1], facing: g0[2] },
+              { role: 'pravý střelec', pose: 'gunner', x: g1[0], y: g1[1], facing: g1[2] },
+              { role: 'nabíječ', pose: 'loader', x: -1.15, y: -1.85, facing: Math.PI * 0.75 },
+              { role: 'velitel', pose: 'commander', x: +0.25, y: -1.35, facing: Math.PI / 2 },
             ]
           : [
-              { role: 'čelní střelec', pose: 'gunner', x: 0.00, y: -1.45, facing: Math.PI / 2 },
-              { role: 'boční střelec', pose: 'gunner', x: -1.55, y: -2.95, facing: Math.PI },
-              { role: 'nabíječ', pose: 'loader', x: -1.20, y: -1.95, facing: Math.PI * 0.75 },
-              { role: 'velitel', pose: 'commander', x: +0.95, y: -1.65, facing: Math.PI / 2 },
+              { role: 'čelní střelec', pose: 'gunner', x: g0[0], y: g0[1], facing: g0[2] },
+              { role: 'boční střelec', pose: 'gunner', x: g1[0], y: g1[1], facing: g1[2] },
+              { role: 'nabíječ', pose: 'loader', x: -1.25, y: -1.95, facing: Math.PI * 0.75 },
+              { role: 'velitel', pose: 'commander', x: +1.15, y: -1.55, facing: Math.PI / 2 },
             ],
       };
 
@@ -436,13 +438,15 @@ export function computeLO36RegionalSpec(vz36Type, userOpts = {}) {
         { x: -2.06, y: -2.48 }, { x: +2.06, y: -2.48 },
       ],
     };
+    const gunPos = (em) => [+(em.inXY[0] - 0.96 * em.fireDir[0]).toFixed(2), +(em.inXY[1] - 0.96 * em.fireDir[1]).toFixed(2), Math.atan2(em.fireDir[1], em.fireDir[0])];
+    const g0 = gunPos(embrasures[0]), g1 = gunPos(embrasures[1]);
     const crew = {
       count: 4,
       positions: [
-        { role: 'levý střelec', pose: 'gunner', x: -0.92, y: -1.35, facing: Math.PI * 0.65 },
-        { role: 'pravý střelec', pose: 'gunner', x: +0.92, y: -1.35, facing: Math.PI * 0.35 },
-        { role: 'nabíječ', pose: 'loader', x: -0.55, y: -1.92, facing: Math.PI * 0.55 },
-        { role: 'velitel', pose: 'commander', x: +0.55, y: -1.92, facing: Math.PI * 0.45 },
+        { role: 'levý střelec', pose: 'gunner', x: g0[0], y: g0[1], facing: g0[2] },
+        { role: 'pravý střelec', pose: 'gunner', x: g1[0], y: g1[1], facing: g1[2] },
+        { role: 'nabíječ', pose: 'loader', x: -0.25, y: -1.55, facing: Math.PI * 0.55 },
+        { role: 'velitel', pose: 'commander', x: +0.36, y: -1.95, facing: Math.PI * 0.45 },
       ],
     };
 
@@ -511,28 +515,35 @@ export function computeLO36RegionalSpec(vz36Type, userOpts = {}) {
     ],
   };
 
+  const gunPos = (em) => [+(em.inXY[0] - 0.96 * em.fireDir[0]).toFixed(2), +(em.inXY[1] - 0.96 * em.fireDir[1]).toFixed(2), Math.atan2(em.fireDir[1], em.fireDir[0])];
   const is3Embr = embrasures.length >= 3;
   const crew = is3Embr
-    ? {
-        count: 6,
-        positions: [
-          { role: 'levý střelec', pose: 'gunner', x: -1.35, y: -2.05, facing: Math.PI * 0.85 },
-          { role: 'čelní střelec', pose: 'gunner', x: 0.00, y: -1.05, facing: Math.PI / 2 },
-          { role: 'pravý střelec', pose: 'gunner', x: +1.35, y: -2.05, facing: Math.PI * 0.15 },
-          { role: 'levý nabíječ', pose: 'loader', x: -0.82, y: -2.75, facing: Math.PI * 0.65 },
-          { role: 'pravý nabíječ', pose: 'loader', x: +0.82, y: -2.75, facing: Math.PI * 0.35 },
-          { role: 'velitel', pose: 'commander', x: 0.00, y: -2.25, facing: Math.PI / 2 },
-        ],
-      }
-    : {
-        count: 4,
-        positions: [
-          { role: 'levý střelec', pose: 'gunner', x: -0.85, y: -1.65, facing: Math.PI * 0.68 },
-          { role: 'pravý střelec', pose: 'gunner', x: +0.85, y: -1.65, facing: Math.PI * 0.32 },
-          { role: 'nabíječ', pose: 'loader', x: -0.52, y: -2.45, facing: Math.PI * 0.55 },
-          { role: 'velitel', pose: 'commander', x: +0.52, y: -2.45, facing: Math.PI * 0.45 },
-        ],
-      };
+    ? (() => {
+        const g0 = gunPos(embrasures[0]), g1 = gunPos(embrasures[1]), g2 = gunPos(embrasures[2]);
+        return {
+          count: 6,
+          positions: [
+            { role: 'pravý střelec', pose: 'gunner', x: g0[0], y: g0[1], facing: g0[2] },
+            { role: 'levý střelec', pose: 'gunner', x: g1[0], y: g1[1], facing: g1[2] },
+            { role: 'čelní střelec', pose: 'gunner', x: g2[0], y: g2[1], facing: g2[2] },
+            { role: 'levý nabíječ', pose: 'loader', x: -0.78, y: -2.95, facing: Math.PI * 0.65 },
+            { role: 'pravý nabíječ', pose: 'loader', x: +0.78, y: -2.95, facing: Math.PI * 0.35 },
+            { role: 'velitel', pose: 'commander', x: 0.00, y: -2.35, facing: Math.PI / 2 },
+          ],
+        };
+      })()
+    : (() => {
+        const gR = gunPos(embrasures[0]), gL = gunPos(embrasures[1]);
+        return {
+          count: 4,
+          positions: [
+            { role: 'pravý střelec', pose: 'gunner', x: gR[0], y: gR[1], facing: gR[2] },
+            { role: 'levý střelec', pose: 'gunner', x: gL[0], y: gL[1], facing: gL[2] },
+            { role: 'nabíječ', pose: 'loader', x: -0.52, y: -2.55, facing: Math.PI * 0.55 },
+            { role: 'velitel', pose: 'commander', x: +0.52, y: -2.55, facing: Math.PI * 0.45 },
+          ],
+        };
+      })();
 
   return {
     id: `lo36-${vz36Type.toLowerCase()}`,

@@ -75,11 +75,105 @@ function buildRestingSoldierTemplate() {
 }
 
 /**
+ * Build a seated 1938 ČS soldier using the latrine (WC).
+ * Pelvis sits cleanly at z >= 0.435 m above the 0.425 m WC rim, boots flat at z = 0 (x ~ 0.36 m).
+ */
+function buildSittingWCTemplate() {
+  const mb = new MeshBuilder(1e-5);
+  // 1. Legs (thighs forward from hip x=0.04 to knee x=0.35, shins straight down to boots at z=0)
+  for (const sy of [-1, +1]) {
+    const by = sy * 0.105;
+    const hip = [0.02, sy * 0.095, 0.535];
+    const knee = [0.34, by, 0.515];
+    const ankle = [0.35, by, 0.055];
+    mb.addSphere(hip[0], hip[1], hip[2], 0.072, 6, 10);
+    mb.addLimb(hip, knee, 0.084, 0.066, 12);
+    mb.addSphere(knee[0], knee[1], knee[2], 0.066, 6, 10);
+    mb.addLimb(knee, ankle, 0.062, 0.050, 12);
+    mb.addCylinder(ankle[0], by, 0.056, 0.042, 0.18, 12);
+    // Flat boot on floor (z = -0.004..0.068)
+    mb.addRotatedBox(ankle[0] + 0.045, by, 0.21, 0.096, 0, -0.004, 0.068);
+    mb.addSphere(ankle[0] + 0.135, by, 0.032, 0.044, 5, 10);
+  }
+  // 2. Seated pelvis (strictly z >= 0.435 m to sit cleanly on top of 0.425 m WC seat!)
+  mb.addFrustum(0.00, 0, 0.185, 0.155, 0.435, 0.67, 16);
+  mb.addCylinder(0.02, 0, 0.160, 0.62, 0.72, 16);
+  // 3. Torso upright / slightly leaned forward + collar
+  mb.addLimb([0.01, 0, 0.66], [0.08, 0, 1.13], 0.145, 0.168, 16);
+  mb.addLimb([0.08, -0.185, 1.09], [0.08, +0.185, 1.09], 0.072, 0.072, 12);
+  mb.addCylinder(0.09, 0, 0.076, 1.08, 1.21, 14);
+  // 4. Arms resting forward on knees
+  const addArm = (sh, el, hd) => {
+    mb.addSphere(sh[0], sh[1], sh[2], 0.064, 6, 10);
+    mb.addLimb(sh, el, 0.056, 0.048, 10);
+    mb.addSphere(el[0], el[1], el[2], 0.050, 6, 10);
+    mb.addLimb(el, hd, 0.046, 0.038, 10);
+    mb.addSphere(hd[0], hd[1], hd[2], 0.040, 6, 10);
+  };
+  for (const sy of [-1, +1]) {
+    addArm([0.08, sy * 0.185, 1.09], [0.19, sy * 0.195, 0.85], [0.30, sy * 0.11, 0.56]);
+  }
+  // 5. Neck + bare head (no helmet on WC!)
+  mb.addLimb([0.09, 0, 1.16], [0.10, 0, 1.29], 0.060, 0.052, 12);
+  mb.addSphere(0.11, 0, 1.335, 0.094, 8, 14);
+  mb.addSphere(0.155, 0, 1.29, 0.048, 6, 10);
+  mb.addSphere(0.195, 0, 1.33, 0.022, 5, 8);
+  return { verts: mb.verts, faces: mb.faces };
+}
+
+/**
+ * Build a standing 1938 ČS soldier washing hands at the washroom trough (umývárna).
+ * Feet at (0,0), hands extended forward over washbasin at x ~ 0.40 m, z ~ 0.88 m.
+ */
+function buildWashingSoldierTemplate() {
+  const mb = new MeshBuilder(1e-5);
+  const H = 1.042;
+  const pt = (lx, ly, lz) => [lx, ly, lz * H];
+  const lean = 0.075;
+  for (const sy of [-1, +1]) {
+    const sx = sy < 0 ? -0.025 : +0.025;
+    const by = sy * 0.10;
+    mb.addRotatedBox(sx + 0.04, by, 0.225, 0.098, 0, -0.004, 0.068 * H);
+    mb.addRotatedBox(sx - 0.035, by, 0.075, 0.094, 0, -0.004, 0.080 * H);
+    mb.addSphere(sx + 0.135, by, 0.032 * H, 0.046, 5, 10);
+    mb.addCylinder(sx, by, 0.058, 0.045 * H, 0.22 * H, 12);
+    const knee = pt(sx + 0.02, by, 0.44);
+    mb.addLimb(pt(sx, by, 0.05), knee, 0.056, 0.065, 12);
+    mb.addSphere(knee[0], knee[1], knee[2], 0.067, 6, 10);
+    mb.addLimb(knee, pt(0, sy * 0.088, 0.91), 0.066, 0.088, 12);
+  }
+  mb.addFrustum(0, 0, 0.184, 0.150, 0.72 * H, 1.01 * H, 16);
+  mb.addCylinder(0.01, 0, 0.156, 0.92 * H, 1.01 * H, 16);
+  mb.addLimb(pt(0, 0, 0.91), pt(lean, 0, 1.38), 0.144, 0.172, 16);
+  mb.addLimb(pt(lean, -0.185, 1.34), pt(lean, +0.185, 1.34), 0.074, 0.074, 12);
+  mb.addCylinder(lean + 0.01, 0, 0.078, 1.33 * H, 1.46 * H, 14);
+  const addArm = (sh, el, hd) => {
+    mb.addSphere(sh[0], sh[1], sh[2], 0.065, 6, 10);
+    mb.addLimb(sh, el, 0.057, 0.048, 10);
+    mb.addSphere(el[0], el[1], el[2], 0.051, 6, 10);
+    mb.addLimb(el, hd, 0.046, 0.038, 10);
+    mb.addSphere(hd[0], hd[1], hd[2], 0.042, 6, 10);
+  };
+  // Both hands together over washbasin (z ~ 0.88 m, x ~ 0.40 m)
+  for (const sy of [-1, +1]) {
+    addArm(pt(lean, sy * 0.185, 1.34), pt(lean + 0.13, sy * 0.17, 1.08), [0.39, sy * 0.032, 0.88]);
+  }
+  // Bare head tilted slightly toward basin
+  mb.addLimb(pt(lean + 0.01, 0, 1.35), pt(lean + 0.04, 0, 1.53), 0.062, 0.054, 12);
+  mb.addSphere(lean + 0.055, 0, 1.57 * H, 0.094, 8, 14);
+  mb.addSphere(lean + 0.10, 0, 1.525 * H, 0.048, 6, 10);
+  mb.addSphere(lean + 0.145, 0, 1.565 * H, 0.022, 5, 8);
+  return { verts: mb.verts, faces: mb.faces };
+}
+
+/**
  * Build a canonical 1938 ČS soldier template in local coordinates:
  * facing +X, feet at z = 0, bare head crown = 1.750 m, vz. 32 helmet top = 1.792 m.
  */
 function buildSoldierTemplate(pose = 'loader') {
   if (pose === 'resting') return buildRestingSoldierTemplate();
+  if (pose === 'sitting_wc') return buildSittingWCTemplate();
+  if (pose === 'washing') return buildWashingSoldierTemplate();
   const mb = new MeshBuilder(1e-5);
   const H = 1.042;
   const pt = (lx, ly, lz) => [lx, ly, lz * H];
@@ -190,7 +284,8 @@ function buildSoldierTemplate(pose = 'loader') {
 export function getSoldierTemplate(pose = 'loader') {
   const key = (
     pose === 'gunner' || pose === 'ventilator' || pose === 'commander' ||
-    pose === 'loader' || pose === 'periscope' || pose === 'resting'
+    pose === 'loader' || pose === 'periscope' || pose === 'resting' ||
+    pose === 'sitting_wc' || pose === 'washing'
   ) ? pose : 'loader';
   let tpl = _templateCache.get(key);
   if (!tpl) {

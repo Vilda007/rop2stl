@@ -128,10 +128,10 @@ export function computeLO37AtypExtraSpec(atypType, userOpts = {}) {
     const crew = {
       count: 4,
       positions: [
-        { role: 'střelec KPÚV', pose: 'gunner', x: +1.10, y: -2.05, facing: Math.PI / 2 },
-        { role: 'nabíječ KPÚV', pose: 'loader', x: +1.95, y: -2.35, facing: Math.PI * 0.65 },
-        { role: 'velitel objektu', pose: 'commander', x: -0.35, y: -2.60, facing: Math.PI * 0.40 },
-        { role: 'podavač munice', pose: 'loader', x: +0.55, y: -3.35, facing: Math.PI / 2 },
+        { role: 'střelec KPÚV', pose: 'gunner', x: +0.72, y: -2.45, facing: Math.PI / 2 },
+        { role: 'nabíječ KPÚV', pose: 'loader', x: +2.05, y: -2.45, facing: Math.PI * 0.72 },
+        { role: 'velitel objektu', pose: 'commander', x: -0.85, y: -3.20, facing: Math.PI * 0.38 },
+        { role: 'podavač munice', pose: 'loader', x: +0.60, y: -3.55, facing: Math.PI / 2 },
       ],
     };
 
@@ -246,7 +246,7 @@ export function computeLO37AtypExtraSpec(atypType, userOpts = {}) {
         { role: 'velitel družstva (Um3)', pose: 'resting', x: -0.60, y: -2.05, facing: Math.PI / 2 },
         { role: 'střelec KPÚV (Um3)', pose: 'resting', x: +0.05, y: -2.05, facing: Math.PI / 2 },
         { role: 'nabíječ KPÚV (Um3)', pose: 'resting', x: +0.75, y: -2.05, facing: Math.PI / 2 },
-        { role: 'obsluha munice (Md3)', pose: 'resting', x: +2.50, y: -2.05, facing: Math.PI / 2 },
+        { role: 'obsluha munice (Md3)', pose: 'resting', x: +2.48, y: -2.55, facing: Math.PI / 2 },
       ],
     };
 
@@ -383,13 +383,13 @@ export function computeLO37AtypExtraSpec(atypType, userOpts = {}) {
     const crew = {
       count: 7,
       positions: [
-        { role: 'střelec (pravá)', pose: 'gunner', x: +0.72, y: -1.65, facing: 0.45 },
-        { role: 'nabíječ (pravá)', pose: 'loader', x: +0.25, y: -2.05, facing: 0.25 },
-        { role: 'velitel', pose: 'commander', x: -0.55, y: -1.65, facing: Math.PI / 2 },
+        { role: 'střelec (pravá)', pose: 'gunner', x: +0.62, y: -2.10, facing: 0.52 },
+        { role: 'nabíječ (pravá)', pose: 'loader', x: +0.20, y: -2.58, facing: 0.30 },
+        { role: 'velitel', pose: 'commander', x: -0.58, y: -1.65, facing: Math.PI / 2 },
         { role: 'periskop', pose: 'periscope', x: -0.82, y: -2.85, facing: Math.PI / 2 },
-        { role: 'střelec (levá)', pose: 'gunner', x: -0.35, y: -4.25, facing: -2.65 },
-        { role: 'nabíječ (levá)', pose: 'loader', x: +0.18, y: -3.85, facing: -2.40 },
-        { role: 'ventilace R244', pose: 'ventilator', x: +0.10, y: -4.85, facing: 0.0 },
+        { role: 'střelec (levá)', pose: 'gunner', x: -0.10, y: -4.10, facing: -2.62 },
+        { role: 'nabíječ (levá)', pose: 'loader', x: +0.20, y: -3.55, facing: -2.40 },
+        { role: 'ventilace R244', pose: 'ventilator', x: +0.10, y: -4.95, facing: 0.0 },
       ],
     };
 
@@ -492,8 +492,8 @@ export function computeLO37AtypExtraSpec(atypType, userOpts = {}) {
   const crew = {
     count: 3,
     positions: [
-      { role: 'střelec LK vz. 26', pose: 'gunner', x: +0.85, y: -1.65, facing: 0 },
-      { role: 'nabíječ / velitel', pose: 'loader', x: +0.25, y: -2.25, facing: 0.3 },
+      { role: 'střelec LK vz. 26', pose: 'gunner', x: +0.54, y: -1.65, facing: 0 },
+      { role: 'nabíječ / velitel', pose: 'loader', x: +0.34, y: -2.26, facing: 0.3 },
       { role: 'ventilace R244', pose: 'ventilator', x: -0.55, y: -1.25, facing: -Math.PI / 2 },
     ],
   };
@@ -745,7 +745,7 @@ export function buildLO37AtypExtraModel(spec) {
     }
     if (equipment.crates) {
       if (atypType === 'H-bs2') {
-        eqWood.addBox(+2.15, -2.90, hFloor - 0.005, +2.85, -1.35, hFloor + 0.62); // ammo crates in Md3
+        eqWood.addBox(+2.15, -1.60, hFloor - 0.005, +2.85, -0.95, hFloor + 0.62); // ammo crates in north Md3
       } else {
         eqWood.addBox(-0.40, -2.80, hFloor - 0.005, +0.10, -2.40, hFloor + 0.36);
       }

@@ -22,7 +22,7 @@ import {
   tryBuildRoofCurbRings,
   addRoofGrassCap, computeRoofLegoStuds, addKorpusTopRimWithJoints, addRoofBottomWithJoints,
   buildRoofBellShafts,
-  addSoldier1938, addGenericBottomStamp,
+  addSoldier1938, addTOBunkBed, addTOWCUnit, addTOWashroomUnit, addGenericBottomStamp,
   fmtM, fmtDual, ptsToPath, svgDefs, dimLineH, dimLineV,
 } from '../mesh/lo-shared.js?v=LATEST';
 import {
@@ -238,6 +238,28 @@ export function computeTOKonkretniSpec(rawOpts = {}) {
         ...(rawOpts.equipment || {}),
       };
 
+  const populateBunkCrew = (bunks, wc, washrooms, dutyCrew) => {
+    const res = [...dutyCrew];
+    for (let bi = 0; bi < bunks.length; bi++) {
+      const bk = bunks[bi];
+      const tiers = bk.tiers || 3, stepZ = bk.stepZ || 0.56, facing = bk.facing ?? 0;
+      for (let l = 0; l < tiers; l++) {
+        res.push({
+          role: `odpočívající voják (palanda #${bi + 1}-${l + 1})`,
+          floor: 'lower', pose: 'resting',
+          x: bk.cx, y: bk.cy, zOff: 0.14 + stepZ * l, facing,
+        });
+      }
+    }
+    for (const w of wc || []) {
+      res.push({ role: 'voják na WC', floor: 'lower', pose: 'sitting_wc', x: w.cx, y: w.cy, facing: w.facing ?? -Math.PI / 2 });
+    }
+    for (const ws of washrooms || []) {
+      res.push({ role: 'voják v umývárně', floor: 'lower', pose: 'washing', x: ws.cx, y: ws.cy, facing: ws.facing ?? Math.PI / 2 });
+    }
+    return res;
+  };
+
   let cfg;
 
   if (toObject === 'ts-20') {
@@ -327,6 +349,19 @@ export function computeTOKonkretniSpec(rawOpts = {}) {
       { code: 'SVd', x: +2.85, y: -5.2 },
       { code: 'N3·Zlk', x: +6.5, y: -5.2 },
     ];
+    const ts20Bunks = [
+      { cx: -6.80, cy: -8.60, tiers: 3, len: 1.94, w: 0.80, stepZ: 0.56, facing: 0 },
+      { cx: -6.80, cy: -10.20, tiers: 3, len: 1.94, w: 0.80, stepZ: 0.56, facing: 0 },
+      { cx: -6.10, cy: -5.20, tiers: 3, len: 1.84, w: 0.80, stepZ: 0.56, facing: 0 },
+      { cx: +6.80, cy: -8.60, tiers: 3, len: 1.94, w: 0.80, stepZ: 0.56, facing: Math.PI },
+      { cx: +6.80, cy: -10.20, tiers: 3, len: 1.94, w: 0.80, stepZ: 0.56, facing: Math.PI },
+      { cx: +6.10, cy: -5.20, tiers: 3, len: 1.84, w: 0.80, stepZ: 0.56, facing: Math.PI },
+      { cx: +2.60, cy: -8.40, tiers: 3, len: 1.75, w: 0.78, stepZ: 0.56, facing: 0 },
+      { cx: +2.60, cy: -10.20, tiers: 3, len: 1.75, w: 0.78, stepZ: 0.56, facing: 0 },
+      { cx: -2.60, cy: -8.40, tiers: 2, len: 1.75, w: 0.78, stepZ: 0.62, facing: 0 },
+    ];
+    const ts20Wc = [{ cx: +1.00, cy: -10.40, facing: -Math.PI / 2 }];
+    const ts20Wash = [{ cx: -2.60, cy: -10.20, facing: Math.PI / 2, troughW: 0.86 }];
     cfg = {
       id: 'to-ts-20', code: 'T-S 20', shortStamp: 'T-S 20 Plan II',
       name: 'TO — T-S 20 „Pláň“ (Zbečník · 2 patra · odolnost II)',
@@ -336,6 +371,7 @@ export function computeTOKonkretniSpec(rawOpts = {}) {
         kind: 'stairs', tBase, hLower, tSlabLow, zBaseBot, zLowerBot,
         opening: { x0: -3.55, y0: -5.88, x1: -1.96, y1: -4.48 },
         lowerRoomPolyCCW, lowerWalls,
+        bunks: ts20Bunks, wc: ts20Wc, washrooms: ts20Wash,
       },
       rawOuter, cornerRadii, roomPolyCCW, embrasures,
       interiorWalls, interiorRooms,
@@ -355,11 +391,23 @@ export function computeTOKonkretniSpec(rawOpts = {}) {
         { xWall: +9.6, side: +1, y1: -11.3, y2: -6.9, w: 1.55 },
       ],
       pinsList: [{ x: -7.2, y: -3.0 }, { x: +7.2, y: -3.0 }, { x: -6.4, y: -11.9 }, { x: +6.4, y: -11.9 }],
-      crew: [
-        { x: -6.6, y: -8.3, facing: Math.PI, pose: 'gunner' },
-        { x: +6.6, y: -8.3, facing: 0, pose: 'gunner' },
-        { x: -5.4, y: -5.2, facing: Math.PI / 2, pose: 'commander' },
-      ],
+      crew: populateBunkCrew(ts20Bunks, ts20Wc, ts20Wash, [
+        { role: 'střelec L1 (vlevo)',      x: -6.20, y: -8.30, facing: Math.PI, pose: 'gunner' },
+        { role: 'nabíječ L1 (vlevo)',      x: -5.50, y: -8.90, facing: Math.PI, pose: 'loader' },
+        { role: 'střelec TK (vlevo)',      x: -6.40, y: -10.20, facing: Math.PI, pose: 'gunner' },
+        { role: 'nabíječ TK (vlevo)',      x: -5.50, y: -10.40, facing: Math.PI, pose: 'loader' },
+        { role: 'střelec L1 (vpravo)',     x: +6.20, y: -8.30, facing: 0, pose: 'gunner' },
+        { role: 'nabíječ L1 (vpravo)',     x: +5.50, y: -8.90, facing: 0, pose: 'loader' },
+        { role: 'střelec TK (vpravo)',     x: +6.40, y: -10.20, facing: 0, pose: 'gunner' },
+        { role: 'nabíječ TK (vpravo)',     x: +5.50, y: -10.40, facing: 0, pose: 'loader' },
+        { role: 'pozorovatel Zk (vlevo)',  x: -10.50, y: -5.15, facing: Math.PI / 2, pose: 'periscope' },
+        { role: 'pozorovatel Zp (čelní)',  x: 0.00, y: -2.85, facing: Math.PI / 2, pose: 'periscope' },
+        { role: 'pozorovatel Zlk (vpravo)',x: +10.50, y: -5.15, facing: Math.PI / 2, pose: 'periscope' },
+        { role: 'velitel srubu (SV)',      x: -5.40, y: -5.10, facing: Math.PI / 2, pose: 'commander' },
+        { role: 'velitel směny (SVd)',     x: +2.85, y: -5.15, facing: Math.PI / 2, pose: 'commander' },
+        { role: 'strážný SAS',             x: +0.98, y: -9.50, facing: -Math.PI / 2, pose: 'gunner' },
+        { role: 'obsluha filtrovny F',     floor: 'lower', x: +1.00, y: -8.20, facing: Math.PI / 2, pose: 'ventilator' },
+      ]),
       stampCenter: [0, -7.2], stampBox: [11.0, 2.4],
     };
   } else if (toObject === 'ts-73') {
@@ -420,6 +468,17 @@ export function computeTOKonkretniSpec(rawOpts = {}) {
       { x0: +3.60, y0: -8.55, x1: +9.85, y1: -8.55, t: 1.00, kind: 'load', doors: [{ s: 1.35, w: 0.85, h: 2.00 }] },
       { x0: -3.70, y0: -6.75, x1: +2.60, y1: -6.75, t: 0.45, kind: 'secondary', doors: [{ s: 3.15, w: 0.95, h: 2.00, armored: true }] },
     ];
+    const ts73Bunks = [
+      { cx: -6.80, cy: -8.60, tiers: 3, len: 1.94, w: 0.80, stepZ: 0.56, facing: 0 },
+      { cx: -6.80, cy: -10.10, tiers: 3, len: 1.94, w: 0.80, stepZ: 0.56, facing: 0 },
+      { cx: -6.80, cy: -5.60, tiers: 3, len: 1.94, w: 0.80, stepZ: 0.56, facing: 0 },
+      { cx: +5.20, cy: -6.00, tiers: 3, len: 1.94, w: 0.80, stepZ: 0.56, facing: Math.PI },
+      { cx: +7.80, cy: -6.00, tiers: 3, len: 1.94, w: 0.80, stepZ: 0.56, facing: Math.PI },
+      { cx: +5.40, cy: -9.80, tiers: 3, len: 1.94, w: 0.80, stepZ: 0.56, facing: Math.PI },
+      { cx: +5.40, cy: -11.10, tiers: 3, len: 1.94, w: 0.80, stepZ: 0.56, facing: Math.PI },
+    ];
+    const ts73Wc = [{ cx: +11.20, cy: -10.60, facing: -Math.PI / 2 }];
+    const ts73Wash = [{ cx: +8.20, cy: -10.40, facing: Math.PI / 2, troughW: 0.88 }];
     cfg = {
       id: 'to-ts-73', code: 'T-S 73', shortStamp: 'T-S 73 Polom IV',
       name: 'TO — T-S 73 „Polom“ (Tvrz Stachelberg · 2 patra · odolnost IV)',
@@ -429,6 +488,7 @@ export function computeTOKonkretniSpec(rawOpts = {}) {
         kind: 'vy', tBase, hLower, tSlabLow, zBaseBot, zLowerBot,
         opening: { x0: -1.80, y0: -10.15, x1: +0.70, y1: -7.75 },
         lowerRoomPolyCCW: roomPolyCCW, lowerWalls,
+        bunks: ts73Bunks, wc: ts73Wc, washrooms: ts73Wash,
       },
       rawOuter, cornerRadii, roomPolyCCW, embrasures,
       interiorWalls, interiorRooms,
@@ -444,11 +504,22 @@ export function computeTOKonkretniSpec(rawOpts = {}) {
       overhangsX: [{ xWall: -10.4, side: -1, y1: -11.8, y2: -6.8, proj: 1.40 }],
       ditchesX: [{ xWall: -10.4, side: -1, y1: -12.0, y2: -6.7, w: 1.70 }],
       pinsList: [{ x: -8.2, y: -2.0 }, { x: +2.6, y: -2.2 }, { x: -7.5, y: -11.8 }, { x: +8.2, y: -13.8 }],
-      crew: [
-        { x: -7.2, y: -8.8, facing: Math.PI, pose: 'gunner' },
-        { x: +6.8, y: -10.8, facing: -Math.PI * 0.42, pose: 'gunner' },
-        { x: +5.1, y: -6.1, facing: Math.PI / 2, pose: 'commander' },
-      ],
+      crew: populateBunkCrew(ts73Bunks, ts73Wc, ts73Wash, [
+        { role: 'střelec L1 (vlevo)',      x: -6.80, y: -8.80, facing: Math.PI, pose: 'gunner' },
+        { role: 'nabíječ L1 (vlevo)',      x: -5.60, y: -8.80, facing: Math.PI, pose: 'loader' },
+        { role: 'střelec LK (vlevo)',      x: -6.80, y: -10.40, facing: Math.PI, pose: 'gunner' },
+        { role: 'nabíječ LK (vlevo)',      x: -5.50, y: -10.20, facing: Math.PI, pose: 'loader' },
+        { role: 'střelec L1 (vpravo)',     x: +6.50, y: -10.60, facing: -1.31, pose: 'gunner' },
+        { role: 'nabíječ L1 (vpravo)',     x: +5.30, y: -10.20, facing: -1.31, pose: 'loader' },
+        { role: 'pozorovatel Zlk (vlevo)', x: -11.80, y: -4.50, facing: Math.PI / 2, pose: 'periscope' },
+        { role: 'střelec kopule K2k',      x: -3.20, y: -3.70, facing: Math.PI / 2, pose: 'periscope' },
+        { role: 'pozorovatel Zp (čelní)',  x: +7.20, y: -3.70, facing: Math.PI / 2, pose: 'periscope' },
+        { role: 'pozorovatel Zlk (vpravo)',x: +11.80, y: -11.20, facing: Math.PI / 2, pose: 'periscope' },
+        { role: 'velitel srubu (SV)',      x: +5.10, y: -6.10, facing: Math.PI / 2, pose: 'commander' },
+        { role: 'telefonista (T)',         x: -2.65, y: -5.85, facing: Math.PI / 2, pose: 'loader' },
+        { role: 'strážný SAS',             x: +0.50, y: -5.85, facing: Math.PI / 2, pose: 'gunner' },
+        { role: 'obsluha filtrovny F',     floor: 'lower', x: +1.80, y: -5.60, facing: -Math.PI / 2, pose: 'ventilator' },
+      ]),
       stampCenter: [0.0, -8.2], stampBox: [12.0, 2.5],
     };
   } else if (toObject === 'ts-72') {
@@ -503,6 +574,18 @@ export function computeTOKonkretniSpec(rawOpts = {}) {
       { x0: +1.05, y0: -9.85, x1: +4.78, y1: -9.85, t: 1.00, kind: 'load', doors: [{ s: 1.20, w: 0.85, h: 2.00 }] },
       { x0: -7.98, y0: -11.80, x1: -4.20, y1: -11.80, t: 0.45, kind: 'secondary', doors: [{ s: 2.20, w: 0.80, h: 1.95 }] },
     ];
+    const ts72Bunks = [
+      { cx: -6.00, cy: -13.00, tiers: 3, len: 1.94, w: 0.80, stepZ: 0.56, facing: 0 },
+      { cx: -6.00, cy: -14.10, tiers: 3, len: 1.94, w: 0.80, stepZ: 0.56, facing: 0 },
+      { cx: -6.00, cy: -6.80, tiers: 3, len: 1.94, w: 0.80, stepZ: 0.56, facing: 0 },
+      { cx: -6.00, cy: -10.80, tiers: 3, len: 1.94, w: 0.80, stepZ: 0.56, facing: 0 },
+      { cx: +2.90, cy: -11.20, tiers: 3, len: 1.94, w: 0.80, stepZ: 0.56, facing: Math.PI },
+      { cx: +2.90, cy: -12.60, tiers: 3, len: 1.94, w: 0.80, stepZ: 0.56, facing: Math.PI },
+      { cx: +2.90, cy: -14.00, tiers: 3, len: 1.94, w: 0.80, stepZ: 0.56, facing: Math.PI },
+      { cx: +2.90, cy: -8.80, tiers: 2, len: 1.94, w: 0.80, stepZ: 0.62, facing: Math.PI },
+    ];
+    const ts72Wc = [{ cx: +7.40, cy: -7.10, facing: Math.PI }];
+    const ts72Wash = [{ cx: +2.90, cy: -6.80, facing: -Math.PI / 2, troughW: 0.88 }];
     cfg = {
       id: 'to-ts-72', code: 'T-S 72', shortStamp: 'T-S 72 Chlum IV',
       name: `TO — T-S 72 „Chlum“ (věž OR ${isRaised ? 'vysunutá' : 'zasunutá'} · 2 patra · odolnost IV)`,
@@ -512,6 +595,7 @@ export function computeTOKonkretniSpec(rawOpts = {}) {
         kind: 'vy', tBase, hLower, tSlabLow, zBaseBot, zLowerBot,
         opening: { x0: -2.65, y0: -11.00, x1: -0.45, y1: -8.50 },
         lowerRoomPolyCCW: roomPolyCCW, lowerWalls,
+        bunks: ts72Bunks, wc: ts72Wc, washrooms: ts72Wash,
       },
       rawOuter, cornerRadii, roomPolyCCW, embrasures,
       interiorWalls, interiorRooms,
@@ -526,10 +610,20 @@ export function computeTOKonkretniSpec(rawOpts = {}) {
       overhangsX: [{ xWall: +6.2, side: +1, y1: -16.4, y2: -9.8, proj: 1.40 }],
       ditchesX: [{ xWall: +6.2, side: +1, y1: -16.6, y2: -9.7, w: 1.70 }],
       pinsList: [{ x: -9.4, y: -15.4 }, { x: +4.6, y: -16.0 }, { x: -9.4, y: -5.4 }, { x: +5.0, y: -1.6 }],
-      crew: [
-        { x: +3.0, y: -11.5, facing: 0, pose: 'gunner' },
-        { x: -5.8, y: -13.2, facing: Math.PI / 2, pose: 'commander' },
-      ],
+      crew: populateBunkCrew(ts72Bunks, ts72Wc, ts72Wash, [
+        { role: 'střelec L1 (vpravo)',    x: +2.70, y: -11.50, facing: 0, pose: 'gunner' },
+        { role: 'nabíječ L1 (vpravo)',    x: +1.70, y: -11.50, facing: 0, pose: 'loader' },
+        { role: 'střelec TK (vpravo)',    x: +2.70, y: -13.60, facing: 0, pose: 'gunner' },
+        { role: 'nabíječ TK (vpravo)',    x: +1.70, y: -13.60, facing: 0, pose: 'loader' },
+        { role: 'střelec věže OR',        x: -6.20, y: -10.80, facing: Math.PI / 2, pose: 'gunner' },
+        { role: 'nabíječ věže OR',        x: -4.90, y: -10.80, facing: Math.PI / 2, pose: 'loader' },
+        { role: 'pozorovatel Zp',         x: +2.50, y: -3.60, facing: Math.PI / 2, pose: 'periscope' },
+        { role: 'pozorovatel Zlk',        x: +7.80, y: -7.00, facing: Math.PI / 2, pose: 'periscope' },
+        { role: 'velitel srubu (SV)',     x: -5.80, y: -13.20, facing: Math.PI / 2, pose: 'commander' },
+        { role: 'nosič střeliva (Md4)',   x: -7.10, y: -13.20, facing: 0, pose: 'loader' },
+        { role: 'strážný SAS',            x: -1.55, y: -13.50, facing: -Math.PI / 2, pose: 'gunner' },
+        { role: 'telefonista (T·N2)',     x: +2.90, y: -8.80, facing: 0, pose: 'loader' },
+      ]),
       stampCenter: [-1.8, -10.5], stampBox: [10.0, 2.4],
     };
   } else if (toObject === 'ts-76a') {
@@ -570,6 +664,13 @@ export function computeTOKonkretniSpec(rawOpts = {}) {
       { x0: +0.20, y0: -11.18, x1: +0.20, y1: -7.60, t: 0.30, kind: 'secondary', doors: [{ s: 1.80, w: 0.75, h: 1.90 }] },
       { x0: +0.20, y0: -6.60, x1: +0.20, y1: -3.22, t: 0.20, kind: 'partition', doors: [{ s: 1.15, w: 0.70, h: 1.90 }] },
     ];
+    const ts76Bunks = [
+      { cx: -2.40, cy: -4.40, tiers: 3, len: 1.94, w: 0.80, stepZ: 0.56, facing: 0 },
+      { cx: -2.40, cy: -5.70, tiers: 3, len: 1.94, w: 0.80, stepZ: 0.56, facing: 0 },
+      { cx: -2.40, cy: -9.40, tiers: 3, len: 1.94, w: 0.80, stepZ: 0.56, facing: 0 },
+    ];
+    const ts76Wc = [{ cx: +3.40, cy: -10.20, facing: -Math.PI / 2 }];
+    const ts76Wash = [{ cx: +1.60, cy: -9.80, facing: -Math.PI / 2, troughW: 0.86 }];
     cfg = {
       id: 'to-ts-76a', code: 'T-S 76a', shortStamp: 'T-S 76a Baba III',
       name: 'TO — T-S 76a Samostatná dělostřelecká pozorovatelna (kóta 673 Baba · 2 patra · III)',
@@ -579,6 +680,7 @@ export function computeTOKonkretniSpec(rawOpts = {}) {
         kind: 'stairs', tBase, hLower, tSlabLow, zBaseBot, zLowerBot,
         opening: { x0: +1.10, y0: -6.20, x1: +3.20, y1: -3.60 },
         lowerRoomPolyCCW: roomPolyCCW, lowerWalls,
+        bunks: ts76Bunks, wc: ts76Wc, washrooms: ts76Wash,
       },
       rawOuter, cornerRadii, roomPolyCCW, embrasures,
       interiorWalls, interiorRooms,
@@ -591,10 +693,14 @@ export function computeTOKonkretniSpec(rawOpts = {}) {
       vents: [{ x: +3.2, y: -3.4 }],
       overhangsX: [], ditchesX: [],
       pinsList: [{ x: -5.8, y: -2.6 }, { x: +5.8, y: -2.6 }, { x: -5.8, y: -11.8 }, { x: +5.8, y: -11.8 }],
-      crew: [
-        { x: -2.2, y: -5.2, facing: Math.PI / 2, pose: 'commander' },
-        { x: +2.2, y: -9.8, facing: -Math.PI / 2, pose: 'gunner' },
-      ],
+      crew: populateBunkCrew(ts76Bunks, ts76Wc, ts76Wash, [
+        { role: 'dělostřelecký pozorovatel (Zp)', x: -2.40, y: -4.60, facing: Math.PI / 2, pose: 'periscope' },
+        { role: 'velitel pozorovatelny (SVd)',     x: -2.20, y: -5.70, facing: Math.PI / 2, pose: 'commander' },
+        { role: 'radista / spojař (T·Ra)',         x: +3.80, y: -5.00, facing: Math.PI / 2, pose: 'loader' },
+        { role: 'střelec LK (ochrana vchodu)',     x: +2.20, y: -9.80, facing: -Math.PI / 2, pose: 'gunner' },
+        { role: 'strážný SAS',                     x: -0.20, y: -9.50, facing: -Math.PI / 2, pose: 'gunner' },
+        { role: 'obsluha filtrovny / vchodu',      x: -2.80, y: -9.50, facing: Math.PI / 2, pose: 'ventilator' },
+      ]),
       stampCenter: [0, -7.0], stampBox: [8.0, 2.0],
     };
   } else if (toObject === 'ts-80') {
@@ -626,6 +732,19 @@ export function computeTOKonkretniSpec(rawOpts = {}) {
       { x0: +0.65, y0: -10.78, x1: +0.65, y1: -3.62, t: 1.00, kind: 'load', doors: [{ s: 4.90, w: 0.95, h: 2.00, armored: true }] },
       { x0: +1.15, y0: -6.45, x1: +6.38, y1: -6.45, t: 0.45, kind: 'secondary', doors: [{ s: 2.35, w: 0.90, h: 2.00 }] },
     ];
+    const ts80Bunks = [
+      { cx: -5.40, cy: -4.70, tiers: 3, len: 1.90, w: 0.78, stepZ: 0.56, facing: Math.PI / 2 },
+      { cx: -4.25, cy: -4.70, tiers: 3, len: 1.90, w: 0.78, stepZ: 0.56, facing: Math.PI / 2 },
+      { cx: -1.95, cy: -4.70, tiers: 3, len: 1.90, w: 0.78, stepZ: 0.56, facing: Math.PI / 2 },
+      { cx: -0.80, cy: -4.70, tiers: 3, len: 1.90, w: 0.78, stepZ: 0.56, facing: Math.PI / 2 },
+      { cx: -5.40, cy: -9.70, tiers: 3, len: 1.90, w: 0.78, stepZ: 0.56, facing: Math.PI / 2 },
+      { cx: -4.25, cy: -9.70, tiers: 3, len: 1.90, w: 0.78, stepZ: 0.56, facing: Math.PI / 2 },
+      { cx: -1.95, cy: -9.70, tiers: 3, len: 1.90, w: 0.78, stepZ: 0.56, facing: Math.PI / 2 },
+      { cx: -0.80, cy: -9.70, tiers: 3, len: 1.90, w: 0.78, stepZ: 0.56, facing: Math.PI / 2 },
+      { cx: -5.30, cy: -7.20, tiers: 3, len: 1.90, w: 0.78, stepZ: 0.56, facing: Math.PI / 2 },
+    ];
+    const ts80Wc = [{ cx: +5.40, cy: -5.00, facing: Math.PI }];
+    const ts80Wash = [{ cx: +2.60, cy: -4.90, facing: -Math.PI / 2, troughW: 0.88 }];
     cfg = {
       id: 'to-ts-80', code: 'T-S 80', shortStamp: 'T-S 80 G/JA IV',
       name: 'TO — T-S 80 Minometná kopule G/JA (2× 120mm B-12 · 2 patra · odolnost IV)',
@@ -635,6 +754,7 @@ export function computeTOKonkretniSpec(rawOpts = {}) {
         kind: 'vy', tBase, hLower, tSlabLow, zBaseBot, zLowerBot,
         opening: { x0: +2.60, y0: -9.75, x1: +4.90, y1: -7.55 },
         lowerRoomPolyCCW: roomPolyCCW, lowerWalls,
+        bunks: ts80Bunks, wc: ts80Wc, washrooms: ts80Wash,
       },
       rawOuter, cornerRadii, roomPolyCCW, embrasures: [],
       interiorWalls, interiorRooms,
@@ -647,10 +767,20 @@ export function computeTOKonkretniSpec(rawOpts = {}) {
       vents: [{ x: +4.8, y: -11.2 }],
       overhangsX: [], ditchesX: [],
       pinsList: [{ x: -8.2, y: -3.6 }, { x: +8.2, y: -3.6 }, { x: -7.6, y: -11.8 }, { x: +7.6, y: -11.8 }],
-      crew: [
-        { x: -3.2, y: -9.2, facing: Math.PI / 2, pose: 'loader' },
-        { x: +3.2, y: -5.0, facing: Math.PI, pose: 'commander' },
-      ],
+      crew: populateBunkCrew(ts80Bunks, ts80Wc, ts80Wash, [
+        { role: 'střelec minometu #1 (G/JA)',  x: -5.20, y: -4.70, facing: -0.78, pose: 'gunner' },
+        { role: 'nabíječ minometu #1 (G/JA)',  x: -3.10, y: -4.50, facing: -Math.PI / 2, pose: 'loader' },
+        { role: 'střelec minometu #2 (G/JA)',  x: -5.20, y: -9.60, facing: +0.78, pose: 'gunner' },
+        { role: 'nabíječ minometu #2 (G/JA)',  x: -3.10, y: -9.90, facing: Math.PI / 2, pose: 'loader' },
+        { role: 'časovač minometu #1',         x: -0.80, y: -4.70, facing: -2.35, pose: 'loader' },
+        { role: 'časovač minometu #2',         x: -0.80, y: -9.60, facing: +2.35, pose: 'loader' },
+        { role: 'pozorovatel zvonu Zlk',       x: +4.20, y: -4.90, facing: Math.PI / 2, pose: 'periscope' },
+        { role: 'velitel kopule (SV)',         x: +2.20, y: -4.90, facing: Math.PI, pose: 'commander' },
+        { role: 'strážný SAS',                 x: +5.50, y: -5.00, facing: Math.PI, pose: 'gunner' },
+        { role: 'obsluha výtahu Vý',           x: +1.80, y: -8.80, facing: 0, pose: 'loader' },
+        { role: 'obsluha filtrovny / strojovny', floor: 'lower', x: -0.75, y: -7.20, facing: Math.PI, pose: 'ventilator' },
+        { role: 'strojník výtahu (Vý)',         floor: 'lower', x: +1.65, y: -8.65, facing: 0, pose: 'commander' },
+      ]),
       stampCenter: [0, -7.2], stampBox: [10.0, 2.4],
     };
   } else if (toObject === 'mjs-13a') {
@@ -724,6 +854,44 @@ export function computeTOKonkretniSpec(rawOpts = {}) {
       { x0: -4.80, y0: -10.38, x1: -4.80, y1: -8.05, t: 0.50, kind: 'secondary', doors: [{ s: 1.15, w: 0.85, h: 2.00 }] },
       { x0: +2.20, y0: -10.38, x1: +2.20, y1: -8.05, t: 0.50, kind: 'secondary', doors: [{ s: 1.15, w: 0.85, h: 2.00 }] },
     ];
+    const mjsBunks = [];
+    const addMjsRow = (xs, y, tiers = 3) => xs.forEach(x => mjsBunks.push({ cx: x, cy: y, tiers, len: 1.90, w: 0.78, stepZ: 0.56, facing: Math.PI / 2 }));
+    addMjsRow([-10.10, -9.05], -5.50);
+    addMjsRow([-6.90, -5.85, -4.80, -3.75], -5.50);
+    addMjsRow([-2.00, -0.95, +0.10, +1.15], -5.50);
+    addMjsRow([+3.50, +4.55, +5.60, +6.65, +7.70, +8.75, +9.80, +10.80], -5.50);
+    addMjsRow([-3.95, -2.90, -1.85, -0.80, +0.25, +1.30], -9.20);
+    addMjsRow([+3.10, +4.15, +5.20, +6.25, +7.30], -9.20);
+    mjsBunks[mjsBunks.length - 1].tiers = 2;
+    const mjsWc = [{ cx: +10.50, cy: -9.20, facing: Math.PI }];
+    const mjsWash = [{ cx: +9.45, cy: -9.20, facing: -Math.PI / 2, troughW: 0.86 }];
+    const mjsDuty = [];
+    for (const [bi, hx] of [[-5.7, 0], [-0.3, 1], [+5.1, 2]]) {
+      mjsDuty.push({ role: `střelec ${hx + 1}.Y (10cm)`, floor: 'upper', x: bi - 1.25, y: -6.65, facing: Math.PI / 2, pose: 'gunner' });
+      mjsDuty.push({ role: `nabíječ ${hx + 1}.Y #1`, floor: 'upper', x: bi - 0.50, y: -6.40, facing: Math.PI / 2, pose: 'loader' });
+      mjsDuty.push({ role: `nabíječ ${hx + 1}.Y #2`, floor: 'upper', x: bi + 0.50, y: -6.20, facing: Math.PI / 2, pose: 'loader' });
+      mjsDuty.push({ role: `časovač ${hx + 1}.Y`, floor: 'upper', x: bi + 1.35, y: -6.10, facing: Math.PI / 2, pose: 'gunner' });
+      mjsDuty.push({ role: `velitel děla ${hx + 1}.Y`, floor: 'upper', x: bi - 0.10, y: -6.95, facing: Math.PI / 2, pose: 'commander' });
+      mjsDuty.push({ role: `podavač munice ${hx + 1}.Y`, floor: 'upper', x: bi + 0.65, y: -6.85, facing: Math.PI / 2, pose: 'loader' });
+    }
+    mjsDuty.push(
+      { role: 'střelec L1-vchod', floor: 'upper', x: -9.60, y: -5.90, facing: 2.1, pose: 'gunner' },
+      { role: 'nabíječ L1-vchod', floor: 'upper', x: -10.30, y: -6.20, facing: 2.1, pose: 'loader' },
+      { role: 'strážný L1·LK', floor: 'upper', x: -8.90, y: -6.50, facing: Math.PI / 2, pose: 'gunner' },
+      { role: 'pozorovatel Zlk (vlevo)', floor: 'upper', x: -14.00, y: -6.20, facing: Math.PI / 2, pose: 'periscope' },
+      { role: 'podavač Zlk (vlevo)', floor: 'upper', x: -12.60, y: -6.20, facing: Math.PI, pose: 'loader' },
+      { role: 'pozorovatel Zlk (vpravo)', floor: 'upper', x: +14.00, y: -6.80, facing: Math.PI / 2, pose: 'periscope' },
+      { role: 'podavač Zlk (vpravo)', floor: 'upper', x: +12.60, y: -6.80, facing: 0, pose: 'loader' },
+      { role: 'strážný vchodu E+SAS #1', floor: 'upper', x: -9.60, y: -9.00, facing: -Math.PI / 2, pose: 'gunner' },
+      { role: 'strážný SAS #2', floor: 'upper', x: -8.50, y: -9.30, facing: Math.PI, pose: 'loader' },
+      { role: 'velitel srubu (SVd)', floor: 'upper', x: -3.20, y: -9.20, facing: Math.PI / 2, pose: 'commander' },
+      { role: 'zástupce velitele (SVd)', floor: 'upper', x: -2.20, y: -9.20, facing: Math.PI / 2, pose: 'commander' },
+      { role: 'dělostřelecký návodčí', floor: 'upper', x: -0.20, y: -9.20, facing: Math.PI / 2, pose: 'loader' },
+      { role: 'telefonista (T·Kanc.)', floor: 'upper', x: +0.90, y: -9.20, facing: Math.PI / 2, pose: 'loader' },
+      { role: 'náčelník muničního skladiště', floor: 'upper', x: +5.20, y: -9.20, facing: 0, pose: 'commander' },
+      { role: 'podavač Md10', floor: 'upper', x: +7.40, y: -9.20, facing: 0, pose: 'loader' },
+      { role: 'obsluha filtrovny / strojovny', floor: 'lower', x: -9.40, y: -9.20, facing: Math.PI, pose: 'ventilator' },
+    );
     cfg = {
       id: 'to-mjs-13a', code: 'MJ-S 13a', shortStamp: 'MJ-S 13a Hradek III',
       name: 'TO — MJ-S 13a „Hrádek“ (Izolovaný dělostřelecký srub · 2 patra · Šatov · III)',
@@ -733,6 +901,7 @@ export function computeTOKonkretniSpec(rawOpts = {}) {
         kind: 'stairs', tBase, hLower, tSlabLow, zBaseBot, zLowerBot,
         opening: { x0: -7.15, y0: -10.15, x1: -5.25, y1: -8.25 },
         lowerRoomPolyCCW: roomPolyCCW, lowerWalls,
+        bunks: mjsBunks, wc: mjsWc, washrooms: mjsWash,
       },
       rawOuter, cornerRadii, roomPolyCCW, embrasures,
       interiorWalls, interiorRooms,
@@ -747,11 +916,7 @@ export function computeTOKonkretniSpec(rawOpts = {}) {
       frontDitchY: { x0: -10.5, x1: +11.5, y0: -1.5, y1: +2.0 },
       overhangsX: [], ditchesX: [],
       pinsList: [{ x: -10.5, y: -11.2 }, { x: +10.5, y: -11.2 }, { x: -12.6, y: -4.2 }, { x: +12.6, y: -4.2 }],
-      crew: [
-        { x: -5.7, y: -6.2, facing: Math.PI / 2, pose: 'gunner' },
-        { x: -0.3, y: -6.2, facing: Math.PI / 2, pose: 'gunner' },
-        { x: +5.1, y: -6.2, facing: Math.PI / 2, pose: 'loader' },
-      ],
+      crew: populateBunkCrew(mjsBunks, mjsWc, mjsWash, mjsDuty),
       stampCenter: [0, -7.2], stampBox: [13.0, 2.5],
       frontHeroCamera: true,
     };
@@ -839,6 +1004,19 @@ export function computeTOKonkretniSpec(rawOpts = {}) {
       { code: 'Schody', x: +0.35, y: -3.9, color: '#d9a441' },
       { code: 'T·SV', x: +4.8, y: -4.8 },
     ];
+    const ks14Bunks = [
+      { cx: -6.00, cy: -8.20, tiers: 3, len: 1.94, w: 0.80, stepZ: 0.56, facing: 0 },
+      { cx: -6.00, cy: -9.60, tiers: 3, len: 1.94, w: 0.80, stepZ: 0.56, facing: 0 },
+      { cx: -5.60, cy: -4.00, tiers: 3, len: 1.90, w: 0.80, stepZ: 0.56, facing: 0 },
+      { cx: -2.00, cy: -4.00, tiers: 3, len: 1.90, w: 0.80, stepZ: 0.56, facing: 0 },
+      { cx: +3.60, cy: -4.40, tiers: 3, len: 1.90, w: 0.80, stepZ: 0.56, facing: Math.PI },
+      { cx: +3.60, cy: -5.70, tiers: 3, len: 1.90, w: 0.80, stepZ: 0.56, facing: Math.PI },
+      { cx: +3.00, cy: -8.80, tiers: 3, len: 1.88, w: 0.78, stepZ: 0.56, facing: Math.PI },
+      { cx: +3.00, cy: -10.10, tiers: 3, len: 1.88, w: 0.78, stepZ: 0.56, facing: Math.PI },
+      { cx: -1.80, cy: -8.20, tiers: 2, len: 1.80, w: 0.78, stepZ: 0.62, facing: 0 },
+    ];
+    const ks14Wc = [{ cx: -5.60, cy: -5.50, facing: -Math.PI / 2 }];
+    const ks14Wash = [{ cx: -2.00, cy: -5.50, facing: -Math.PI / 2, troughW: 0.86 }];
     cfg = {
       id: 'to-ks-14', code: 'K-S 14', shortStamp: 'K-S 14 Cihelna III',
       name: 'TO — K-S 14 „U cihelny“ (Králíky · 2 patra · odolnost III)',
@@ -848,6 +1026,7 @@ export function computeTOKonkretniSpec(rawOpts = {}) {
         kind: 'stairs', tBase, hLower, tSlabLow, zBaseBot, zLowerBot,
         opening: { x0: -0.60, y0: -4.90, x1: +1.30, y1: -2.85 },
         lowerRoomPolyCCW, lowerWalls,
+        bunks: ks14Bunks, wc: ks14Wc, washrooms: ks14Wash,
       },
       rawOuter, cornerRadii, roomPolyCCW, embrasures,
       interiorWalls, interiorRooms,
@@ -898,11 +1077,23 @@ export function computeTOKonkretniSpec(rawOpts = {}) {
         },
       ],
       pinsList: [{ x: -6.8, y: -1.4 }, { x: +4.0, y: -1.4 }, { x: -7.8, y: -11.3 }, { x: +2.0, y: -12.3 }],
-      crew: [
-        { x: -6.2, y: -8.2, facing: Math.PI, pose: 'gunner' },
-        { x: +4.2, y: -9.8, facing: -0.6, pose: 'gunner' },
-        { x: -2.0, y: -5.9, facing: Math.PI / 2, pose: 'commander' },
-      ],
+      crew: populateBunkCrew(ks14Bunks, ks14Wc, ks14Wash, [
+        { role: 'střelec L1 (vlevo)',      x: -5.40, y: -8.00, facing: Math.PI, pose: 'gunner' },
+        { role: 'nabíječ L1 (vlevo)',      x: -4.70, y: -8.50, facing: Math.PI, pose: 'loader' },
+        { role: 'střelec M (vlevo)',       x: -5.60, y: -10.20, facing: Math.PI, pose: 'gunner' },
+        { role: 'střelec LK-R (týl)',      x: -2.75, y: -9.80, facing: -Math.PI / 2, pose: 'gunner' },
+        { role: 'střelec M (vpravo)',      x: +2.50, y: -9.80, facing: -0.88, pose: 'gunner' },
+        { role: 'nabíječ M (vpravo)',      x: +2.45, y: -8.90, facing: -0.88, pose: 'loader' },
+        { role: 'střelec L1 (vpravo)',     x: +4.10, y: -8.20, facing: -0.88, pose: 'gunner' },
+        { role: 'pozorovatel ZD (vlevo)',  x: -10.50, y: -3.55, facing: Math.PI / 2, pose: 'periscope' },
+        { role: 'pozorovatel ZN (vpravo)', x: +10.40, y: -7.00, facing: Math.PI / 2, pose: 'periscope' },
+        { role: 'velitel srubu (SV)',      x: +5.40, y: -4.80, facing: Math.PI / 2, pose: 'commander' },
+        { role: 'telefonista (T)',         x: -6.40, y: -4.00, facing: Math.PI / 2, pose: 'loader' },
+        { role: 'zásobovač (Prov.)',       x: -2.00, y: -4.00, facing: Math.PI / 2, pose: 'loader' },
+        { role: 'strážný SAS',             x: +0.35, y: -8.20, facing: -Math.PI / 2, pose: 'gunner' },
+        { role: 'podavač (Up)',            x: +2.90, y: -4.50, facing: Math.PI / 2, pose: 'loader' },
+        { role: 'obsluha filtrovny F',     floor: 'lower', x: -1.80, y: -9.60, facing: -Math.PI / 2, pose: 'ventilator' },
+      ]),
       stampCenter: [-0.5, -7.8], stampBox: [11.5, 2.4],
     };
   } else if (toObject === 'ks-15') {
@@ -1007,6 +1198,17 @@ export function computeTOKonkretniSpec(rawOpts = {}) {
       { code: 'Prov.', x: +2.25, y: -3.7 },
       { code: 'SV·T', x: +5.2, y: -3.7 },
     ];
+    const ks15Bunks = [
+      { cx: -4.80, cy: -7.40, tiers: 3, len: 1.94, w: 0.80, stepZ: 0.56, facing: 0 },
+      { cx: -4.80, cy: -8.90, tiers: 3, len: 1.94, w: 0.80, stepZ: 0.56, facing: 0 },
+      { cx: -4.80, cy: -3.80, tiers: 3, len: 1.94, w: 0.80, stepZ: 0.56, facing: 0 },
+      { cx: +4.80, cy: -7.40, tiers: 3, len: 1.94, w: 0.80, stepZ: 0.56, facing: Math.PI },
+      { cx: +4.80, cy: -8.90, tiers: 3, len: 1.94, w: 0.80, stepZ: 0.56, facing: Math.PI },
+      { cx: +4.80, cy: -3.80, tiers: 3, len: 1.94, w: 0.80, stepZ: 0.56, facing: Math.PI },
+      { cx: -0.30, cy: -8.80, tiers: 3, len: 1.94, w: 0.80, stepZ: 0.56, facing: 0 },
+    ];
+    const ks15Wc = [{ cx: +1.10, cy: -7.00, facing: -Math.PI / 2 }];
+    const ks15Wash = [{ cx: -1.10, cy: -7.00, facing: Math.PI / 2, troughW: 0.86 }];
     cfg = {
       id: 'to-ks-15', code: 'K-S 15', shortStamp: 'K-S 15 U Lipy II',
       name: 'TO — K-S 15 „U Lípy“ (Králíky · 2 patra · odolnost II)',
@@ -1016,6 +1218,7 @@ export function computeTOKonkretniSpec(rawOpts = {}) {
         kind: 'stairs', tBase, hLower, tSlabLow, zBaseBot, zLowerBot,
         opening: { x0: -0.95, y0: -4.85, x1: +0.95, y1: -2.65 },
         lowerRoomPolyCCW, lowerWalls,
+        bunks: ks15Bunks, wc: ks15Wc, washrooms: ks15Wash,
       },
       rawOuter, cornerRadii, roomPolyCCW, embrasures,
       interiorWalls, interiorRooms,
@@ -1062,11 +1265,21 @@ export function computeTOKonkretniSpec(rawOpts = {}) {
       ],
       ditchesX: [],
       pinsList: [{ x: -6.8, y: -1.1 }, { x: +6.8, y: -1.1 }, { x: -6.4, y: -11.0 }, { x: +6.4, y: -11.0 }],
-      crew: [
-        { x: -4.8, y: -8.8, facing: Math.PI, pose: 'gunner' },
-        { x: +4.8, y: -8.8, facing: 0, pose: 'gunner' },
-        { x: 0.0, y: -5.6, facing: Math.PI / 2, pose: 'commander' },
-      ],
+      crew: populateBunkCrew(ks15Bunks, ks15Wc, ks15Wash, [
+        { role: 'střelec L1 (vlevo)',      x: -4.80, y: -7.60, facing: Math.PI, pose: 'gunner' },
+        { role: 'nabíječ L1 (vlevo)',      x: -3.90, y: -8.00, facing: Math.PI, pose: 'loader' },
+        { role: 'střelec M (vlevo)',       x: -4.80, y: -9.50, facing: Math.PI, pose: 'gunner' },
+        { role: 'střelec L1 (vpravo)',     x: +4.80, y: -7.60, facing: 0, pose: 'gunner' },
+        { role: 'nabíječ L1 (vpravo)',     x: +3.90, y: -8.00, facing: 0, pose: 'loader' },
+        { role: 'střelec M (vpravo)',      x: +4.80, y: -9.50, facing: 0, pose: 'gunner' },
+        { role: 'střelec LK (týl vlevo)',  x: -3.10, y: -10.30, facing: -Math.PI * 0.7, pose: 'gunner' },
+        { role: 'střelec LK (týl vpravo)', x: +3.10, y: -10.30, facing: -Math.PI * 0.3, pose: 'gunner' },
+        { role: 'pozorovatel ZN (vlevo)',  x: -11.40, y: -4.20, facing: Math.PI / 2, pose: 'periscope' },
+        { role: 'pozorovatel ZD (vpravo)', x: +11.40, y: -4.20, facing: Math.PI / 2, pose: 'periscope' },
+        { role: 'velitel srubu (SV·T)',    x: +4.40, y: -3.70, facing: Math.PI / 2, pose: 'commander' },
+        { role: 'strážný SAS',             x: +0.65, y: -8.80, facing: -Math.PI / 2, pose: 'gunner' },
+        { role: 'obsluha filtrovny F',     floor: 'lower', x: +1.45, y: -9.00, facing: Math.PI / 2, pose: 'ventilator' },
+      ]),
       stampCenter: [0, -7.2], stampBox: [11.5, 2.4],
     };
   } else if (toObject === 'ts-70') {
@@ -1160,6 +1373,16 @@ export function computeTOKonkretniSpec(rawOpts = {}) {
       { code: 'SAS', x: +4.4, y: -9.3, color: '#e6b85c' },
       { code: 'r·T', x: +4.4, y: -7.0 },
     ];
+    const ts70Bunks = [
+      { cx: -0.80, cy: -7.00, tiers: 3, len: 1.88, w: 0.78, stepZ: 0.56, facing: Math.PI / 2 },
+      { cx: +0.35, cy: -7.00, tiers: 3, len: 1.88, w: 0.78, stepZ: 0.56, facing: Math.PI / 2 },
+      { cx: -0.80, cy: -9.15, tiers: 3, len: 1.88, w: 0.78, stepZ: 0.56, facing: Math.PI / 2 },
+      { cx: +3.30, cy: -7.20, tiers: 3, len: 1.80, w: 0.78, stepZ: 0.56, facing: 0 },
+      { cx: +3.30, cy: -8.80, tiers: 3, len: 1.80, w: 0.78, stepZ: 0.56, facing: 0 },
+      { cx: +0.35, cy: -9.15, tiers: 2, len: 1.88, w: 0.78, stepZ: 0.62, facing: Math.PI / 2 },
+    ];
+    const ts70Wc = [{ cx: +5.25, cy: -7.20, facing: Math.PI }];
+    const ts70Wash = [{ cx: +2.90, cy: -4.15, facing: -Math.PI / 2, troughW: 0.84 }];
     cfg = {
       id: 'to-ts-70', code: 'T-S 70', shortStamp: 'T-S 70 Stach. II',
       name: 'TO — T-S 70 (Stachelberg · levostranný · K2k + Zlk · 2 patra)',
@@ -1169,6 +1392,7 @@ export function computeTOKonkretniSpec(rawOpts = {}) {
         kind: 'stairs', tBase, hLower, tSlabLow, zBaseBot, zLowerBot,
         opening: { x0: -2.05, y0: -4.65, x1: -0.55, y1: -3.15 },
         lowerRoomPolyCCW, lowerWalls,
+        bunks: ts70Bunks, wc: ts70Wc, washrooms: ts70Wash,
       },
       rawOuter, cornerRadii, roomPolyCCW, embrasures,
       interiorWalls, interiorRooms,
@@ -1196,11 +1420,17 @@ export function computeTOKonkretniSpec(rawOpts = {}) {
       ],
       ditchesX: [],
       pinsList: [{ x: -3.8, y: -2.2 }, { x: +4.0, y: -2.2 }, { x: -2.2, y: -10.9 }, { x: +4.8, y: -10.3 }],
-      crew: [
-        { x: -0.2, y: -8.2, facing: Math.PI, pose: 'gunner' },
-        { x: -0.2, y: -9.6, facing: Math.PI, pose: 'gunner' },
-        { x: +2.6, y: -4.0, facing: Math.PI / 2, pose: 'commander' },
-      ],
+      crew: populateBunkCrew(ts70Bunks, ts70Wc, ts70Wash, [
+        { role: 'střelec L1 (kasemata S)',  x: +0.20, y: -8.00, facing: Math.PI, pose: 'gunner' },
+        { role: 'nabíječ L1 (kasemata S)',  x: +0.60, y: -8.70, facing: Math.PI, pose: 'loader' },
+        { role: 'střelec M (kasemata S)',   x: +0.35, y: -9.75, facing: Math.PI, pose: 'gunner' },
+        { role: 'střelec LK (týl vpravo)',  x: -0.55, y: -9.45, facing: -0.9, pose: 'gunner' },
+        { role: 'pozorovatel Zlk (vlevo)',  x: -7.00, y: -3.80, facing: Math.PI / 2, pose: 'periscope' },
+        { role: 'střelec kopule K2k',       x: +5.80, y: -2.30, facing: Math.PI / 2, pose: 'periscope' },
+        { role: 'velitel srubu (SV)',       x: +2.60, y: -4.00, facing: Math.PI / 2, pose: 'commander' },
+        { role: 'strážný SAS',              x: +4.40, y: -9.30, facing: -Math.PI / 2, pose: 'gunner' },
+        { role: 'telefonista (r·T)',        x: +4.40, y: -7.00, facing: 0, pose: 'loader' },
+      ]),
       stampCenter: [+1.5, -6.8], stampBox: [9.0, 2.2],
     };
   } else if (toObject === 'ts-71') {
@@ -1282,6 +1512,17 @@ export function computeTOKonkretniSpec(rawOpts = {}) {
       { code: 'Zp', sub: 'pozor.', x: +7.4, y: -10.8, color: '#8fb8d8' },
       { code: 'Zlk', x: -0.4, y: -14.8, color: '#8fb8d8' },
     ];
+    const ts71Bunks = [
+      { cx: -4.60, cy: -9.50, tiers: 3, len: 1.94, w: 0.80, stepZ: 0.56, facing: 0 },
+      { cx: -4.60, cy: -10.70, tiers: 3, len: 1.94, w: 0.80, stepZ: 0.56, facing: 0 },
+      { cx: -4.60, cy: -6.80, tiers: 3, len: 1.94, w: 0.80, stepZ: 0.56, facing: 0 },
+      { cx: -1.50, cy: -9.85, tiers: 3, len: 1.88, w: 0.78, stepZ: 0.56, facing: Math.PI / 2 },
+      { cx: +3.60, cy: -6.65, tiers: 3, len: 1.70, w: 0.78, stepZ: 0.56, facing: Math.PI / 2 },
+      { cx: +4.60, cy: -9.40, tiers: 3, len: 1.75, w: 0.78, stepZ: 0.56, facing: Math.PI },
+      { cx: +4.60, cy: -11.40, tiers: 3, len: 1.70, w: 0.78, stepZ: 0.56, facing: Math.PI },
+    ];
+    const ts71Wc = [{ cx: +6.80, cy: -10.80, facing: Math.PI }];
+    const ts71Wash = [{ cx: +2.00, cy: -6.70, facing: -Math.PI / 2, troughW: 0.86 }];
     cfg = {
       id: 'to-ts-71', code: 'T-S 71', shortStamp: 'T-S 71 Stach. IV',
       name: 'TO — T-S 71 (Tvrz Stachelberg · Vý-II · 2× K2k + Zp + Zlk)',
@@ -1291,6 +1532,7 @@ export function computeTOKonkretniSpec(rawOpts = {}) {
         kind: 'vy', tBase, hLower, tSlabLow, zBaseBot, zLowerBot,
         opening: { x0: +0.55, y0: -11.65, x1: +3.05, y1: -9.15 },
         lowerRoomPolyCCW: roomPolyCCW, lowerWalls,
+        bunks: ts71Bunks, wc: ts71Wc, washrooms: ts71Wash,
       },
       rawOuter, cornerRadii, roomPolyCCW, embrasures,
       interiorWalls, interiorRooms,
@@ -1308,10 +1550,20 @@ export function computeTOKonkretniSpec(rawOpts = {}) {
       frontDitchY: { x0: -6.2, y0: -14.4, x1: -3.4, y1: -12.6 },
       ditchesX: [],
       pinsList: [{ x: -3.8, y: -4.6 }, { x: +4.6, y: -4.6 }, { x: -5.2, y: -11.8 }, { x: +5.2, y: -12.4 }],
-      crew: [
-        { role: 'střelec L1 (kasemata S)', x: -4.8, y: -10.2, facing: -Math.PI / 2, pose: 'gunner' },
-        { role: 'velitel objektu (SV)',    x: -1.90, y: -6.80, facing: Math.PI / 2, pose: 'commander' },
-      ],
+      crew: populateBunkCrew(ts71Bunks, ts71Wc, ts71Wash, [
+        { role: 'střelec L1 (kasemata S)',  x: -4.80, y: -9.35, facing: -Math.PI / 2, pose: 'gunner' },
+        { role: 'nabíječ L1 (kasemata S)',  x: -3.85, y: -9.35, facing: -Math.PI / 2, pose: 'loader' },
+        { role: 'střelec LK (kasemata S)',  x: -3.90, y: -10.80, facing: -2.2, pose: 'gunner' },
+        { role: 'střelec kopule K2k (vlevo)', x: -8.20, y: -7.20, facing: -2.05, pose: 'periscope' },
+        { role: 'střelec kopule K2k (vpravo)',x: +2.40, y: -2.60, facing: 1.25, pose: 'periscope' },
+        { role: 'pozorovatel Zp',           x: +7.40, y: -10.80, facing: Math.PI / 2, pose: 'periscope' },
+        { role: 'pozorovatel Zlk (týl)',    x: -0.40, y: -14.60, facing: -Math.PI / 2, pose: 'periscope' },
+        { role: 'velitel objektu (SV·N3)',  x: -1.90, y: -6.80, facing: Math.PI / 2, pose: 'commander' },
+        { role: 'telefonista (SV·N3)',      x: +1.80, y: -6.80, facing: Math.PI / 2, pose: 'loader' },
+        { role: 'strážný SAS',              x: +4.80, y: -10.40, facing: -Math.PI / 2, pose: 'gunner' },
+        { role: 'dělostřelecký návodčí (Udd)', x: +4.60, y: -6.80, facing: Math.PI / 2, pose: 'commander' },
+        { role: 'obsluha filtrovny F',      floor: 'lower', x: +4.65, y: -6.90, facing: Math.PI, pose: 'ventilator' },
+      ]),
       stampCenter: [-0.2, -9.2], stampBox: [9.5, 2.2],
     };
   } else if (toObject === 'stm-s33') {
@@ -1350,6 +1602,13 @@ export function computeTOKonkretniSpec(rawOpts = {}) {
       { code: 'E', x: +0.75, y: -6.3, color: '#f09579' },
       { code: 'Mk·LK', x: -0.75, y: -6.3 },
     ];
+    const stmBunks = [
+      { cx: -3.15, cy: -3.20, tiers: 3, len: 1.90, w: 0.78, stepZ: 0.56, facing: 0 },
+      { cx: -3.15, cy: -5.60, tiers: 3, len: 1.90, w: 0.78, stepZ: 0.56, facing: 0 },
+      { cx: +3.15, cy: -3.20, tiers: 3, len: 1.90, w: 0.78, stepZ: 0.56, facing: Math.PI },
+    ];
+    const stmWc = [{ cx: +3.60, cy: -6.10, facing: -Math.PI / 2 }];
+    const stmWash = [{ cx: 0.00, cy: -5.80, facing: -Math.PI / 2, troughW: 0.86 }];
     cfg = {
       id: 'to-stm-s33', code: 'StM-S 33', shortStamp: 'StM-S 33 Lesik 2',
       name: 'TO — StM-S 33 „Lesík“ (dvoupatrový „arab 2“ s žebříkem · 490 m³)',
@@ -1360,6 +1619,7 @@ export function computeTOKonkretniSpec(rawOpts = {}) {
         opening: { x0: -0.95, y0: -3.25, x1: +0.05, y1: -2.25 },
         lowerRoomPolyCCW: roomPolyCCW,
         lowerWalls: interiorWalls.filter(x => x.kind === 'load'),
+        bunks: stmBunks, wc: stmWc, washrooms: stmWash,
       },
       twoStoryLadder: { tBase, hLower, tSlabLow, zBaseBot, zLowerBot, hatch: { x0: -0.95, y0: -3.25, x1: +0.05, y1: -2.25 } },
       rawOuter, cornerRadii, roomPolyCCW, embrasures,
@@ -1378,11 +1638,15 @@ export function computeTOKonkretniSpec(rawOpts = {}) {
         { xWall: +5.4, side: +1, y1: -7.1, y2: -3.5, w: 1.10 },
       ],
       pinsList: [{ x: -4.8, y: -0.9 }, { x: +4.8, y: -0.9 }, { x: -4.2, y: -7.7 }, { x: +4.2, y: -7.7 }],
-      crew: [
-        { x: -3.2, y: -5.2, facing: Math.PI, pose: 'gunner' },
-        { x: +3.2, y: -5.2, facing: 0, pose: 'gunner' },
-        { x: 0.0, y: -4.2, facing: Math.PI / 2, pose: 'commander' },
-      ],
+      crew: populateBunkCrew(stmBunks, stmWc, stmWash, [
+        { role: 'střelec TK (vlevo)',    x: -3.00, y: -5.20, facing: Math.PI, pose: 'gunner' },
+        { role: 'nabíječ TK (vlevo)',    x: -2.50, y: -3.80, facing: Math.PI, pose: 'loader' },
+        { role: 'střelec TK (vpravo)',   x: +3.00, y: -5.20, facing: 0, pose: 'gunner' },
+        { role: 'nabíječ TK (vpravo)',   x: +2.50, y: -3.80, facing: 0, pose: 'loader' },
+        { role: 'střelec LK (týl)',      x: -0.80, y: -5.90, facing: -Math.PI / 2, pose: 'gunner' },
+        { role: 'pozorovatel Zlk',       x: 0.00, y: -2.60, facing: Math.PI / 2, pose: 'periscope' },
+        { role: 'velitel objektu (SV)',  x: +0.50, y: -4.20, facing: Math.PI / 2, pose: 'commander' },
+      ]),
       stampCenter: [0, -4.4], stampBox: [7.5, 1.8],
     };
   } else if (toObject === 'ts-27') {
@@ -1544,6 +1808,8 @@ export function computeTOKonkretniSpec(rawOpts = {}) {
           { cx: -5.80, cy: -2.55, len: 1.85, w: 0.78, tiers: 3, stepZ: 0.56 },
           { cx: -3.85, cy: -2.55, len: 1.85, w: 0.78, tiers: 3, stepZ: 0.56 },
         ],
+        wc: [{ cx: +4.10, cy: -4.40, facing: Math.PI }],
+        washrooms: [{ cx: +1.90, cy: -2.70, facing: Math.PI / 2, troughW: 0.82 }],
       },
       rawOuter, cornerRadii, roomPolyCCW, embrasures,
       interiorWalls, interiorRooms,
@@ -1573,37 +1839,37 @@ export function computeTOKonkretniSpec(rawOpts = {}) {
         { x: -6.05, y: -0.88 }, { x: +1.50, y: -0.88 },
         { x: +7.15, y: -3.55 }, { x: -3.15, y: -8.05 },
       ],
-      // Exact historical crew of T-S 27 = 24 men (Crew Parity + Anti-Collision Rule: 16 combat floor + 8 lower floor)
+      // Exact historical crew of T-S 27 = 24 men (Crew Parity + Anti-Collision Rule: 15 combat floor + 9 lower floor)
       crew: [
         // Left casemate S (M-L + LK-L + LK-E): 4 men
-        { role: 'střelec M-L (dvojče TK)',   x: -5.35, y: -6.55, facing: Math.PI, pose: 'gunner' },
-        { role: 'nabíječ M-L',               x: -4.65, y: -6.15, facing: Math.PI, pose: 'loader' },
+        { role: 'střelec M-L (dvojče TK)',   x: -4.25, y: -6.55, facing: Math.PI, pose: 'gunner' },
+        { role: 'nabíječ M-L',               x: -3.50, y: -6.15, facing: Math.PI, pose: 'loader' },
         { role: 'střelec LK-L',              x: -4.85, y: -7.25, facing: -2.0,    pose: 'gunner' },
         { role: 'střelec LK-E (ochrana E)',  x: -3.75, y: -6.95, facing: -1.2,    pose: 'gunner' },
         // Right casemate S (L1-R + LK-R): 4 men
-        { role: 'střelec L1-R (4cm kanón)',  x: +3.35, y: -8.85, facing: -0.78,        pose: 'gunner' },
-        { role: 'nabíječ L1-R',              x: +2.65, y: -8.45, facing: -0.78,        pose: 'loader' },
+        { role: 'střelec L1-R (4cm kanón)',  x: +1.95, y: -7.75, facing: -0.78,        pose: 'gunner' },
+        { role: 'nabíječ L1-R',              x: +3.25, y: -7.25, facing: -0.78,        pose: 'loader' },
         { role: 'střelec LK-R',              x: +2.25, y: -9.45, facing: -Math.PI / 2, pose: 'gunner' },
-        { role: 'nabíječ LK-R',              x: +2.95, y: -9.45, facing: -0.70,        pose: 'loader' },
-        // Left & right Z LK bells: 4 men
+        { role: 'nabíječ LK-R',              x: +1.85, y: -8.85, facing: -0.70,        pose: 'loader' },
+        // Left & right Z LK bells: 3 men
         { role: 'pozorovatel levého zvonu Z LK',  x: bellL[0], y: bellL[1], facing: Math.PI / 2, pose: 'periscope' },
         { role: 'podavač levého zvonu',           x: -8.55,    y: -2.45,    facing: Math.PI,     pose: 'loader' },
         { role: 'pozorovatel pravého zvonu Z LK', x: bellR[0], y: bellR[1], facing: -0.5,        pose: 'periscope' },
-        { role: 'podavač pravého zvonu',          x: +8.75,    y: -7.45,    facing: 0.2,         pose: 'loader' },
         // Command post SV, telephone T, Up4 & SAS guard: 4 men
         { role: 'velitel srubu (SV)',             x: -4.15, y: -2.55, facing: Math.PI / 2,  pose: 'commander' },
         { role: 'telefonista (T)',                x: -6.45, y: -2.55, facing: Math.PI / 2,  pose: 'loader' },
         { role: 'poddůstojník (Up4)',             x: +2.35, y: -2.65, facing: Math.PI / 2,  pose: 'commander' },
         { role: 'strážný vchodu (SAS)',           x: -1.85, y: -5.65, facing: -Math.PI / 2, pose: 'gunner' },
-        // Lower floor: 6 off-duty soldiers resting on 2x 3-tier bunks in Um8 + strojovna A + filtrovna F = 8 men
-        { role: 'odpočívající voják (Um8 palanda 1/1)', floor: 'lower', pose: 'resting', x: -5.80, y: -2.55, zOff: 0.16, facing: 0 },
-        { role: 'odpočívající voják (Um8 palanda 1/2)', floor: 'lower', pose: 'resting', x: -5.80, y: -2.55, zOff: 0.72, facing: 0 },
-        { role: 'odpočívající voják (Um8 palanda 1/3)', floor: 'lower', pose: 'resting', x: -5.80, y: -2.55, zOff: 1.28, facing: 0 },
-        { role: 'odpočívající voják (Um8 palanda 2/1)', floor: 'lower', pose: 'resting', x: -3.85, y: -2.55, zOff: 0.16, facing: Math.PI },
-        { role: 'odpočívající voják (Um8 palanda 2/2)', floor: 'lower', pose: 'resting', x: -3.85, y: -2.55, zOff: 0.72, facing: Math.PI },
-        { role: 'odpočívající voják (Um8 palanda 2/3)', floor: 'lower', pose: 'resting', x: -3.85, y: -2.55, zOff: 1.28, facing: Math.PI },
-        { role: 'strojník (strojovna A)',               floor: 'lower', pose: 'commander',  x: +1.85, y: -3.10, facing: Math.PI / 2 },
+        // Lower floor: 6 resting on 2x 3-tier bunks + filtrovna F + umývárna + WC = 9 men
+        { role: 'odpočívající voják (Um8 palanda 1/1)', floor: 'lower', pose: 'resting', x: -5.80, y: -2.55, zOff: 0.14, facing: 0 },
+        { role: 'odpočívající voják (Um8 palanda 1/2)', floor: 'lower', pose: 'resting', x: -5.80, y: -2.55, zOff: 0.70, facing: 0 },
+        { role: 'odpočívající voják (Um8 palanda 1/3)', floor: 'lower', pose: 'resting', x: -5.80, y: -2.55, zOff: 1.26, facing: 0 },
+        { role: 'odpočívající voják (Um8 palanda 2/1)', floor: 'lower', pose: 'resting', x: -3.85, y: -2.55, zOff: 0.14, facing: Math.PI },
+        { role: 'odpočívající voják (Um8 palanda 2/2)', floor: 'lower', pose: 'resting', x: -3.85, y: -2.55, zOff: 0.70, facing: Math.PI },
+        { role: 'odpočívající voják (Um8 palanda 2/3)', floor: 'lower', pose: 'resting', x: -3.85, y: -2.55, zOff: 1.26, facing: Math.PI },
         { role: 'obsluha filtrovny (F)',                floor: 'lower', pose: 'ventilator', x: +3.95, y: -3.10, facing: Math.PI / 2 },
+        { role: 'voják v umývárně (A/Um)',              floor: 'lower', pose: 'washing',    x: +1.90, y: -2.70, facing: Math.PI / 2 },
+        { role: 'voják na WC (L+WC)',                   floor: 'lower', pose: 'sitting_wc', x: +4.10, y: -4.40, facing: Math.PI },
       ],
       stampCenter: [-0.8, -5.2], stampBox: [11.0, 2.4],
     };
@@ -1719,6 +1985,8 @@ export function computeTOKonkretniSpec(rawOpts = {}) {
           { cx: -2.75, cy: -4.687, len: 1.85, w: 0.78, tiers: 3, stepZ: 0.56 },
           { cx: -2.35, cy: -2.987, len: 1.75, w: 0.76, tiers: 2, stepZ: 0.62 },
         ],
+        wc: [{ cx: +0.20, cy: -4.40, facing: -Math.PI / 2 }],
+        washrooms: [{ cx: +0.20, cy: -2.85, facing: Math.PI / 2, troughW: 0.80 }],
       },
       twoStoryLadder: { tBase, hLower, tSlabLow, zBaseBot, zLowerBot, hatch: { x0: +1.51, y0: -4.656, x1: +2.535, y1: -3.417 } },
       rawOuter, cornerRadii, roomPolyCCW, embrasures,
@@ -1774,22 +2042,22 @@ export function computeTOKonkretniSpec(rawOpts = {}) {
         { role: 'nabíječ M-R',                 x: 3.121, y: -8.622, facing: 0.465, pose: 'loader' },
         { role: 'střelec N4-E (ochrana E)',    x: 2.25, y: -9.287, facing: -1.809, pose: 'gunner' },
         { role: 'střelec N5-R (pravé křídlo)', x: 3.90, y: -5.037, facing: -0.716, pose: 'gunner' },
-        // Zvony Zp + Z LK: 4 muži
+        // Zvony Zp + Z LK: 3 muži
         { role: 'dělostřelecký pozorovatel (Zp)', x: bellL[0], y: bellL[1], facing: Math.PI / 2, pose: 'periscope' },
         { role: 'zapisovatel / spojař (Zp)',      x: -5.25, y: -3.787, facing: Math.PI, pose: 'loader' },
         { role: 'pozorovatel / střelec (Z LK)',   x: 5.27, y: -1.90, facing: Math.PI / 2, pose: 'periscope' },
-        { role: 'podavač munice (Z LK)',          x: 4.20, y: -3.687, facing: 0.3, pose: 'loader' },
         // Velitel (Upd2) + strážný chodby: 2 muži
         { role: 'velitel srubu (Upd2)',           x: -1.00, y: -3.187, facing: Math.PI / 2, pose: 'commander' },
         { role: 'strážný chodby',                 x: -0.40, y: -5.237, facing: Math.PI, pose: 'gunner' },
-        // Dolní patro: 5 odpočívajících na palandách (Um6 / Up2) + A+F + R/SV2 = 7 mužů
-        { role: 'odpočívající voják (Um6 palanda #1)', floor: 'lower', pose: 'resting', x: -2.75, y: -4.687, zOff: 0.16, facing: 0 },
-        { role: 'odpočívající voják (Um6 palanda #2)', floor: 'lower', pose: 'resting', x: -2.75, y: -4.687, zOff: 0.72, facing: 0 },
-        { role: 'odpočívající voják (Um6 palanda #3)', floor: 'lower', pose: 'resting', x: -2.75, y: -4.687, zOff: 1.28, facing: 0 },
-        { role: 'odpočívající poddůstojník (Up2 #1)',  floor: 'lower', pose: 'resting', x: -2.35, y: -2.987, zOff: 0.16, facing: Math.PI },
-        { role: 'odpočívající poddůstojník (Up2 #2)',  floor: 'lower', pose: 'resting', x: -2.35, y: -2.987, zOff: 0.78, facing: Math.PI },
+        // Dolní patro: 5 odpočívajících na palandách (Um6 / Up2) + A+F + WC + Umývárna = 8 mužů
+        { role: 'odpočívající voják (Um6 palanda #1)', floor: 'lower', pose: 'resting', x: -2.75, y: -4.687, zOff: 0.14, facing: 0 },
+        { role: 'odpočívající voják (Um6 palanda #2)', floor: 'lower', pose: 'resting', x: -2.75, y: -4.687, zOff: 0.70, facing: 0 },
+        { role: 'odpočívající voják (Um6 palanda #3)', floor: 'lower', pose: 'resting', x: -2.75, y: -4.687, zOff: 1.26, facing: 0 },
+        { role: 'odpočívající poddůstojník (Up2 #1)',  floor: 'lower', pose: 'resting', x: -2.35, y: -2.987, zOff: 0.14, facing: Math.PI },
+        { role: 'odpočívající poddůstojník (Up2 #2)',  floor: 'lower', pose: 'resting', x: -2.35, y: -2.987, zOff: 0.76, facing: Math.PI },
         { role: 'obsluha filtrovny a strojovny (A+F)', floor: 'lower', pose: 'ventilator', x: 2.80, y: -2.687, facing: Math.PI / 2 },
-        { role: 'radista / velitel směny (R/SV2)',     floor: 'lower', pose: 'commander',  x: 0.20, y: -2.887, facing: Math.PI / 2 },
+        { role: 'voják na WC',                         floor: 'lower', pose: 'sitting_wc', x: +0.20, y: -4.40, facing: -Math.PI / 2 },
+        { role: 'voják v umývárně',                    floor: 'lower', pose: 'washing',    x: +0.20, y: -2.85, facing: Math.PI / 2 },
       ],
       stampCenter: [0.0, -5.6], stampBox: [9.0, 2.2],
     };
@@ -2518,16 +2786,18 @@ export function buildTOKonkretniModel(spec, csg = null) {
       }
       addDitches(lowC, twoS.zLowerBot, zSplit);
 
-      const lowWood = new MeshBuilder(1e-5), lowCrew = new MeshBuilder(1e-5);
-      if ((equipment.crates || equipment.tables || equipment.crew) && twoS.bunks) {
-        const zF = twoS.zLowerBot + 0.02;
-        for (const bk of twoS.bunks) {
-          const x0 = bk.cx - bk.len / 2, x1 = bk.cx + bk.len / 2;
-          const y0 = bk.cy - bk.w / 2, y1 = bk.cy + bk.w / 2;
-          const stepZ = bk.stepZ || 0.56;
-          for (let l = 0; l < (bk.tiers || 2); l++) {
-            lowWood.addBox(x0, y0, zF + stepZ * l, x1, y1, zF + 0.14 + stepZ * l);
-          }
+      const lowMetal = new MeshBuilder(1e-5), lowWood = new MeshBuilder(1e-5), lowCrew = new MeshBuilder(1e-5);
+      if (equipment.crates || equipment.tables || equipment.crew) {
+        for (const bk of twoS.bunks || []) {
+          addTOBunkBed(lowWood, bk.cx, bk.cy, twoS.zLowerBot, {
+            tiers: bk.tiers || 2, len: bk.len || 1.94, w: bk.w || 0.80, stepZ: bk.stepZ || 0.56, facing: bk.facing ?? 0,
+          });
+        }
+        for (const w of twoS.wc || []) {
+          addTOWCUnit(lowWood, lowMetal, w.cx, w.cy, twoS.zLowerBot, w.facing ?? -Math.PI / 2);
+        }
+        for (const ws of twoS.washrooms || []) {
+          addTOWashroomUnit(lowWood, lowMetal, ws.cx, ws.cy, twoS.zLowerBot, ws.facing ?? Math.PI / 2, ws.troughW || 0.90);
         }
       }
       if (equipment.crew) {
@@ -2540,8 +2810,8 @@ export function buildTOKonkretniModel(spec, csg = null) {
         : twoS.kind === 'vy' ? 'šachta Vý + muniční sklady / zázemí'
         : 'ocelový žebřík + zázemí';
       const lowBare = mergeAll([lowC, lowM]);
-      const lowEqOnly = mergeAll([lowWood, lowCrew]);
-      const lowFull = mergeAll([lowC, lowM, lowWood, lowCrew]);
+      const lowEqOnly = mergeAll([lowMetal, lowWood, lowCrew]);
+      const lowFull = mergeAll([lowC, lowM, lowMetal, lowWood, lowCrew]);
       parts.korpus = {
         label: `1. Dolní patro (${cfg.code} · ${lowKindLbl})`,
         mesh: lowBare, combinedMesh: lowFull,
@@ -2552,9 +2822,10 @@ export function buildTOKonkretniModel(spec, csg = null) {
         ],
       };
       const lowEqSubs = [];
-      if (lowWood.faces.length) lowEqSubs.push({ key: 'woodFurniture', color: MATERIAL_COLORS.woodFurniture, positionsMm: lowWood.toPositionArray(mmPerM) });
-      if (lowCrew.faces.length) lowEqSubs.push({ key: 'crew', color: MATERIAL_COLORS.crew, positionsMm: lowCrew.toPositionArray(mmPerM) });
-      if (lowEqSubs.length) parts.equipmentLower = { label: 'Vybavení dolního patra (palandy + osádka)', mesh: lowEqOnly, qa: lowEqOnly.verifyManifold(), submeshes: lowEqSubs };
+      if (lowWood.faces.length)  lowEqSubs.push({ key: 'woodFurniture', color: MATERIAL_COLORS.woodFurniture, positionsMm: lowWood.toPositionArray(mmPerM) });
+      if (lowMetal.faces.length) lowEqSubs.push({ key: 'metal', color: MATERIAL_COLORS.metal, positionsMm: lowMetal.toPositionArray(mmPerM) });
+      if (lowCrew.faces.length)  lowEqSubs.push({ key: 'crew', color: MATERIAL_COLORS.crew, positionsMm: lowCrew.toPositionArray(mmPerM) });
+      if (lowEqSubs.length) parts.equipmentLower = { label: 'Vybavení dolního patra (palandy, WC, umývárna + osádka)', mesh: lowEqOnly, qa: lowEqOnly.verifyManifold(), submeshes: lowEqSubs };
 
       // --- PART 2: 2. HORNÍ PATRO VČ. STROPU DOLNÍHO PATRA (flat base at zSplit!) ---
       const upC = new MeshBuilder(1e-5);

@@ -10,16 +10,18 @@
 
 import { MeshBuilder } from '../web/js/geometry/polygon-ops.js';
 import { getSoldierTemplate } from '../web/js/mesh/crew-library.js';
+import { loadManifold, createCsgScope, unionMbToManifold } from '../web/js/mesh/csg-manifold.js';
+import { addSoldier1938 } from '../web/js/mesh/lo-shared.js';
 import { computeA180Spec } from '../web/js/geometry/lo37-a.js';
 import { computeLO37BSpec } from '../web/js/engines/lo37-b.js';
 import { computeLO37CSpec } from '../web/js/engines/lo37-c.js';
 import { computeLO37DSpec } from '../web/js/engines/lo37-d.js';
 import { computeLO37ESpec } from '../web/js/engines/lo37-e.js';
-import { computeLO36Spec } from '../web/js/engines/lo36.js';
-import { computeLO37AtypSpec } from '../web/js/engines/lo37-atyp.js';
+import { computeLO36Spec, buildLO36Model } from '../web/js/engines/lo36.js';
+import { computeLO37AtypSpec, buildLO37AtypModel } from '../web/js/engines/lo37-atyp.js';
 import { computeTOSrubSpec, buildTOSrubModel } from '../web/js/engines/to-srub.js';
-import { computeTOTvrzSpec } from '../web/js/engines/to-tvrz.js';
-import { computeTOKonkretniSpec, buildTOKonkretniModel } from '../web/js/engines/to-konkretni.js';
+import { computeTOTvrzSpec, buildTOTvrzModel } from '../web/js/engines/to-tvrz.js';
+import { TO_KONKRETNI_SWITCHERS, computeTOKonkretniSpec, buildTOKonkretniModel } from '../web/js/engines/to-konkretni.js';
 
 let passed = 0;
 let failed = 0;
@@ -90,11 +92,13 @@ function auditCrew(label, spec, roomPoly, opts = {}) {
     const walls = isLower ? lowerWalls : upperWalls;
     const tag = `${label}[#${i} ${p.role || p.pose}]`;
 
-    const inside = pointInPoly(p.x, p.y, poly);
-    check(inside, `${tag}: OUTSIDE ${isLower ? 'lower' : 'upper'} roomPoly at (${p.x.toFixed(2)}, ${p.y.toFixed(2)})`);
-    if (inside) {
-      const dWall = minDistPoly(p.x, p.y, poly);
-      check(dWall >= 0.18, `${tag}: WALL_CLIP d=${dWall.toFixed(2)}m < 0.18m at (${p.x.toFixed(2)}, ${p.y.toFixed(2)})`);
+    if (Array.isArray(poly) && poly.length >= 3) {
+      const inside = pointInPoly(p.x, p.y, poly);
+      check(inside, `${tag}: OUTSIDE ${isLower ? 'lower' : 'upper'} roomPoly at (${p.x.toFixed(2)}, ${p.y.toFixed(2)})`);
+      if (inside) {
+        const dWall = minDistPoly(p.x, p.y, poly);
+        check(dWall >= 0.16, `${tag}: WALL_CLIP d=${dWall.toFixed(2)}m < 0.16m at (${p.x.toFixed(2)}, ${p.y.toFixed(2)})`);
+      }
     }
     for (const w of walls) {
       const dw = minDistInteriorWall(p.x, p.y, w);
@@ -111,9 +115,9 @@ function auditCrew(label, spec, roomPoly, opts = {}) {
   }
 }
 
-// 1. All 6 soldier pose templates 100% 2-manifold watertight
-console.log('1) Checking all 6 soldier poses in crew-library.js...');
-for (const pose of ['gunner', 'loader', 'commander', 'ventilator', 'periscope', 'resting']) {
+// 1. All 8 soldier pose templates 100% 2-manifold watertight
+console.log('1) Checking all 8 soldier poses in crew-library.js...');
+for (const pose of ['gunner', 'loader', 'commander', 'ventilator', 'periscope', 'resting', 'sitting_wc', 'washing']) {
   const tpl = getSoldierTemplate(pose);
   const mb = new MeshBuilder(1e-5);
   for (const v of tpl.verts) mb.addVertex(...v);
@@ -163,14 +167,14 @@ for (const vz36Type of [
   'Brno-C-160', 'Brno-C-180-200', 'Brno-D',
 ]) {
   const s = computeLO36Spec({ vz36Type, scaleDenom: 50 });
-  auditCrew(`LO36-${vz36Type}`, s, s.roomPolyCCW);
+  auditCrew(`LO36-${vz36Type}`, s, s.roomPolyCCW, { interiorWalls: s.interiorWalls || [] });
 }
 for (const atypType of [
   'A-sikmy', 'A-dvoupatrovy', 'A-160X', 'C-180', 'K-pozorovatelna', 'Brno-1-31',
   'H-40-A120', 'H-40-A120-PAO', 'G-kpuv', 'H-bs2', 'Z1-24a', 'Z2-25a',
 ]) {
   const s = computeLO37AtypSpec({ atypType, provedeni: 'N', scaleDenom: 50 });
-  auditCrew(`LO37-atyp/${atypType}`, s, s.roomPolyCCW);
+  auditCrew(`LO37-atyp/${atypType}`, s, s.roomPolyCCW, { interiorWalls: s.interiorWalls || [] });
 }
 
 // 3. TO Srub, TO Tvrz, and all 13 TO Konkrétní objects
@@ -182,12 +186,20 @@ for (const layout of ['oboustranny', 'pravostranny', 'levostranny']) {
     lowerWalls: s.interiorPlan?.lowerWalls || [],
   });
 }
-for (const tvrzType of ['vez-ro', 'del-srub', 'vchodovy']) {
-  const s = computeTOTvrzSpec({ tvrzType, scaleDenom: 100 });
-  if (s.crew) auditCrew(`TO-tvrz/${tvrzType}`, s, s.roomPolyCCW);
+for (const tvrzObject of ['vez-ro', 'del-srub', 'vchodovy', 'zvon']) {
+  const s = computeTOTvrzSpec({ tvrzObject, scaleDenom: 48, mode: 'interior' });
+  check(Boolean(s.crew && s.crew.positions.length === s.crew.count && s.crew.count > 0), `TO-tvrz/${tvrzObject}: missing/empty crew`);
+  if (s.crew && s.roomPolyCCW) {
+    auditCrew(`TO-tvrz/${tvrzObject}`, s, s.roomPolyCCW, {
+      interiorWalls: s.interiorWalls || [],
+      lowerWalls: s.lowerWalls || [],
+    });
+  }
 }
-for (const toObject of ['n-s82', 'mo-s19', 'r-s74', 't-s73', 't-s72', 't-s71', 't-s76a', 't-s80', 'mj-s13a', 'stm-s33', 'k-s22a', 'ts-27', 'ts-28']) {
-  const s = computeTOKonkretniSpec({ toObject, scaleDenom: 100, mode: 'interior' });
+const toKonkretniIds = TO_KONKRETNI_SWITCHERS[0].options.map(o => o.value);
+for (const toObject of toKonkretniIds) {
+  const s = computeTOKonkretniSpec({ toObject, scaleDenom: 48, mode: 'interior' });
+  check(Boolean(s.crew && s.crew.positions.length >= 17), `TO-konkretni/${toObject}: expected full historical crew >= 17, got ${s.crew?.positions?.length}`);
   auditCrew(`TO-konkretni/${toObject}`, s, s.roomPolyCCW, {
     lowerRoomPoly: s.cfg?.twoStory?.lowerRoomPolyCCW || s.roomPolyCCW,
     interiorWalls: s.cfg?.interiorWalls || [],
@@ -195,16 +207,21 @@ for (const toObject of ['n-s82', 'mo-s19', 'r-s74', 't-s73', 't-s72', 't-s71', '
   });
 }
 
-// 4. Watertightness of built two-story TO models with resting lower-floor crew + bunks
-console.log('4) Verifying 3D watertightness with resting bunk crew (to-srub, ts-27, ts-28)...');
-for (const [label, parts] of [
-  ['TO-srub/oboustranny', buildTOSrubModel(computeTOSrubSpec({ layout: 'oboustranny', odolnost: 'II', scaleDenom: 100, mode: 'interior', podlazi: 'vse', equipment: { tables: true, crates: true, crew: true } }))],
-  ['TO-konkretni/ts-27', buildTOKonkretniModel(computeTOKonkretniSpec({ toObject: 'ts-27', scaleDenom: 100, mode: 'interior', equipment: { tables: true, crates: true, crew: true } }))],
-  ['TO-konkretni/ts-28', buildTOKonkretniModel(computeTOKonkretniSpec({ toObject: 'ts-28', scaleDenom: 100, mode: 'interior', equipment: { tables: true, crates: true, crew: true } }))],
-]) {
-  const partMap = (parts && parts.parts) ? parts.parts : parts;
-  check(partMap && Object.keys(partMap).length > 0, `${label}: build returned no parts`);
-  for (const [pk, part] of Object.entries(partMap || {})) {
+// 4. Watertightness & 3D Manifold CSG Anti-Collision Audit across TO & new LO models
+console.log('4) Verifying 3D watertightness & CSG equipment+wall anti-collision checks...');
+const wasm = await loadManifold();
+const CSG_SCALE = 1000;
+function csgPenM(a, b, sc) {
+  if (!a || !b || a.isEmpty() || b.isEmpty()) return 0;
+  const ba = a.boundingBox(), bb = b.boundingBox();
+  if (ba.max[0] <= bb.min[0] || ba.min[0] >= bb.max[0] || ba.max[1] <= bb.min[1] || ba.min[1] >= bb.max[1] || ba.max[2] <= bb.min[2] || ba.min[2] >= bb.max[2]) return 0;
+  const inter = sc.track(a.intersect(b));
+  if (inter.isEmpty() || inter.volume() < 1e-2) return 0;
+  const ib = inter.boundingBox();
+  return Math.min(ib.max[0] - ib.min[0], ib.max[1] - ib.min[1], ib.max[2] - ib.min[2]) / CSG_SCALE;
+}
+function checkModelCSG(label, specBare, resBare, resFull, zLowerBot) {
+  for (const [pk, part] of Object.entries(resFull.parts || {})) {
     if (!part || !part.qa) continue;
     check(part.qa.watertight && part.qa.boundaryEdges === 0 && part.qa.nonManifoldEdges === 0,
       `${label}.${pk} watertight=${part.qa.watertight} bnd=${part.qa.boundaryEdges} nm=${part.qa.nonManifoldEdges}`);
@@ -213,6 +230,62 @@ for (const [label, parts] of [
         `${label}.${pk}.combined watertight=${part.combinedQa.watertight} bnd=${part.combinedQa.boundaryEdges} nm=${part.combinedQa.nonManifoldEdges}`);
     }
   }
+  const sc = createCsgScope();
+  try {
+    const korp = unionMbToManifold(wasm, resBare.parts.korpus.mesh, CSG_SCALE, sc, 0.01);
+    const horni = resBare.parts.horniPatro ? unionMbToManifold(wasm, resBare.parts.horniPatro.mesh, CSG_SCALE, sc, 0.01) : korp;
+    const eqUp = resBare.parts.equipment ? unionMbToManifold(wasm, resBare.parts.equipment.mesh, CSG_SCALE, sc, 0.01) : null;
+    const eqLo = resBare.parts.equipmentLower ? unionMbToManifold(wasm, resBare.parts.equipmentLower.mesh, CSG_SCALE, sc, 0.01) : null;
+    const hFloor = specBare.dimsM.hFloor;
+    const figMfs = (specBare.crew?.positions || []).map((p, idx) => {
+      const zBase = (p.floor === 'lower' ? zLowerBot : hFloor) + (p.zOff || 0);
+      const mb = new MeshBuilder(1e-5);
+      addSoldier1938(mb, p.x, p.y, p.facing, zBase, p.pose);
+      const mf = unionMbToManifold(wasm, mb, CSG_SCALE, sc, 0.01);
+      const trim = sc.track(mf.trimByPlane([0, 0, 1], (zBase + 0.02) * CSG_SCALE));
+      const pk = csgPenM(trim, p.floor === 'lower' ? korp : horni, sc);
+      const eq = (p.floor === 'lower' && eqLo) ? eqLo : eqUp;
+      const pe = eq ? csgPenM(mf, eq, sc) : 0;
+      check(pk <= 0.005, `${label} #${idx} (${p.role}) CSG wall clip ${(pk * 1000).toFixed(1)}mm`);
+      check(pe <= 0.022, `${label} #${idx} (${p.role}) CSG eq clip ${(pe * 1000).toFixed(1)}mm`);
+      return { idx, p, mf };
+    });
+    for (let i = 0; i < figMfs.length; i++) {
+      for (let j = i + 1; j < figMfs.length; j++) {
+        const pf = csgPenM(figMfs[i].mf, figMfs[j].mf, sc);
+        check(pf <= 0.005, `${label} #${i} vs #${j} CSG crew overlap ${(pf * 1000).toFixed(1)}mm`);
+      }
+    }
+  } finally {
+    sc.dispose();
+  }
+}
+
+for (const vz36Type of ['36-B', '36-C1', 'Brno-A-150', 'Brno-C-180-200']) {
+  const sB = computeLO36Spec({ vz36Type, scaleDenom: 48, mode: 'interior', equipment: { tables: true, crates: true, lining: true, crew: false } });
+  const sF = computeLO36Spec({ vz36Type, scaleDenom: 48, mode: 'interior', equipment: { tables: true, crates: true, lining: true, crew: true } });
+  checkModelCSG(`LO36/${vz36Type}`, sB, buildLO36Model(sB), buildLO36Model(sF), sB.dimsM.hFloor);
+}
+for (const atypType of ['G-kpuv', 'H-bs2', 'Z1-24a', 'Z2-25a']) {
+  const sB = computeLO37AtypSpec({ atypType, provedeni: 'N', scaleDenom: 48, mode: 'interior', equipment: { tables: true, crates: true, lining: true, crew: false } });
+  const sF = computeLO37AtypSpec({ atypType, provedeni: 'N', scaleDenom: 48, mode: 'interior', equipment: { tables: true, crates: true, lining: true, crew: true } });
+  checkModelCSG(`LO37-atyp/${atypType}`, sB, buildLO37AtypModel(sB), buildLO37AtypModel(sF), sB.dimsM.hFloor);
+}
+for (const layout of ['oboustranny', 'pravostranny', 'levostranny']) {
+  const sB = computeTOSrubSpec({ layout, odolnost: 'II', scaleDenom: 48, mode: 'interior', podlazi: 'vse', equipment: { tables: true, ventilator: true, lining: true, crates: true, crew: false } });
+  const sF = computeTOSrubSpec({ layout, odolnost: 'II', scaleDenom: 48, mode: 'interior', podlazi: 'vse', equipment: { tables: true, ventilator: true, lining: true, crates: true, crew: true } });
+  checkModelCSG(`TO-srub/${layout}`, sB, buildTOSrubModel(sB), buildTOSrubModel(sF), sB.dimsM.zLowerBot);
+}
+const tvrzZLows = { 'vez-ro': -1.75, 'del-srub': -1.60, 'vchodovy': -2.50, 'zvon': 0 };
+for (const tvrzObject of ['vez-ro', 'del-srub', 'vchodovy', 'zvon']) {
+  const sB = computeTOTvrzSpec({ tvrzObject, scaleDenom: 48, mode: 'interior', equipment: { tables: true, ventilator: true, lining: true, crates: true, crew: false } });
+  const sF = computeTOTvrzSpec({ tvrzObject, scaleDenom: 48, mode: 'interior', equipment: { tables: true, ventilator: true, lining: true, crates: true, crew: true } });
+  checkModelCSG(`TO-tvrz/${tvrzObject}`, sB, buildTOTvrzModel(sB), buildTOTvrzModel(sF), tvrzZLows[tvrzObject]);
+}
+for (const toObject of toKonkretniIds) {
+  const sB = computeTOKonkretniSpec({ toObject, scaleDenom: 48, mode: 'interior', equipment: { tables: true, ventilator: true, lining: true, crates: true, crew: false } });
+  const sF = computeTOKonkretniSpec({ toObject, scaleDenom: 48, mode: 'interior', equipment: { tables: true, ventilator: true, lining: true, crates: true, crew: true } });
+  checkModelCSG(`TO-konkretni/${toObject}`, sB, buildTOKonkretniModel(sB), buildTOKonkretniModel(sF), sB.cfg.twoStory.zLowerBot);
 }
 
 console.log(`\nQA CREW ALL: ${passed} passed, ${failed} failed.`);

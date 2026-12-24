@@ -1269,6 +1269,62 @@ export function addSoldier1938(crewMb, x, y, facingAngle, hFloor, pose = 'gunner
 }
 
 /**
+ * Build a framed 2-tier or 3-tier barracks bunk bed (palanda) for TO barracks (Um/Up).
+ * Corner posts (0.055 x 0.055 m) stand outside the mattress sleeping strip (0 collision with resting crew!).
+ */
+export function addTOBunkBed(woodMb, cx, cy, zFloor, { tiers = 2, len = 1.94, w = 0.80, stepZ = 0.64, facing = 0 } = {}) {
+  const zBase = zFloor - 0.01;
+  const topH = 0.16 + stepZ * Math.max(1, tiers - 1) + 0.18;
+  const hl = len / 2, hw = w / 2;
+  const pxOff = hl - 0.045, pyOff = hw - 0.045;
+  const c = Math.cos(facing), s = Math.sin(facing);
+  for (const sx of [-1, +1]) {
+    for (const sy of [-1, +1]) {
+      const rx = sx * pxOff, ry = sy * pyOff;
+      woodMb.addRotatedBox(cx + rx * c - ry * s, cy + rx * s + ry * c, 0.055, 0.055, facing, zBase, zFloor + topH);
+    }
+  }
+  for (let l = 0; l < tiers; l++) {
+    woodMb.addRotatedBox(cx, cy, len, w, facing, zFloor + 0.02 + stepZ * l, zFloor + 0.14 + stepZ * l);
+  }
+}
+
+/**
+ * Build a printable fortress latrine (WC) unit centered under a seated soldier at (cx, cy) facing `facing`.
+ */
+export function addTOWCUnit(woodMb, metalMb, cx, cy, zFloor, facing = -Math.PI / 2) {
+  const c = Math.cos(facing), s = Math.sin(facing);
+  const pt = (lx, ly) => [cx + lx * c - ly * s, cy + lx * s + ly * c];
+  const [px, py] = pt(-0.04, 0);
+  const [tx, ty] = pt(-0.28, 0);
+  woodMb.addCylinder(px, py, 0.145, zFloor - 0.01, zFloor + 0.35, 14);
+  woodMb.addRotatedBox(px + 0.02 * c, py + 0.02 * s, 0.36, 0.34, facing, zFloor + 0.34, zFloor + 0.425);
+  metalMb.addRotatedBox(tx, ty, 0.16, 0.36, facing, zFloor + 0.92, zFloor + 1.30);
+  // Watertight vertical flush cylinder + separate horizontal inlet block (zero shared edges at any angle)
+  metalMb.addCylinder(tx + 0.04 * c, ty + 0.04 * s, 0.024, zFloor + 0.355, zFloor + 0.95, 10);
+  const [ex, ey] = pt(-0.185, 0);
+  metalMb.addRotatedBox(ex, ey, 0.12, 0.044, facing, zFloor + 0.356, zFloor + 0.402);
+}
+
+/**
+ * Build a wall-mounted washroom trough (umývárna / výlevka) with 2 brass taps in front of (cx, cy, facing).
+ */
+export function addTOWashroomUnit(woodMb, metalMb, cx, cy, zFloor, facing = Math.PI / 2, troughW = 0.96) {
+  const c = Math.cos(facing), s = Math.sin(facing);
+  const pt = (lx, ly) => [cx + lx * c - ly * s, cy + lx * s + ly * c];
+  const [bx, by] = pt(+0.54, 0);
+  woodMb.addRotatedBox(bx, by, 0.34, troughW, facing, zFloor + 0.66, zFloor + 0.78);
+  for (const sy of [-1, +1]) {
+    const [sx, syW] = pt(+0.58, sy * (troughW * 0.34));
+    metalMb.addCylinder(sx, syW, 0.028, zFloor - 0.01, zFloor + 0.68, 10);
+    const [tx, ty] = pt(+0.64, sy * (troughW * 0.24));
+    metalMb.addCylinder(tx, ty, 0.022, zFloor + 0.76, zFloor + 0.96, 10);
+    const [fx, fy] = pt(+0.50, sy * (troughW * 0.24));
+    metalMb.addLimb([tx, ty, zFloor + 0.94], [fx, fy, zFloor + 0.92], 0.018, 0.014, 8);
+  }
+}
+
+/**
  * Compute scale-aware, FDM 0.4mm-printable metrics for roof-locked lift-and-drop pintle hinges
  * (used for rotating entry lattice grille R238 & inner armored door R239 across LO vz. 37 A, B, D, E).
  * Mechanics:
