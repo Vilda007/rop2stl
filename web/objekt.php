@@ -234,46 +234,50 @@ $jUrl   = rop_json_str($ogUrl);
       <h2>Interaktivní 3D náhled <span class="hint">— otáčej myší, kolečkem přibližuj</span></h2>
 
       <div class="viewer-toolbar">
-        <div id="roof-view-controls" style="display:flex;gap:6px;flex-wrap:wrap">
-          <button type="button" data-roofview="assembled" class="active">Střecha na</button>
-          <button type="button" data-roofview="open">Zvednutá střecha</button>
-          <button type="button" data-roofview="hidden">Bez střechy</button>
+        <div class="viewer-bar-row viewer-bar-main">
+          <div class="viewer-bar-group">
+            <span class="viewer-bar-lbl">Kamera</span>
+            <button type="button" data-cam="3d" class="active">3D</button>
+            <button type="button" data-cam="top">Shora</button>
+            <button type="button" data-cam="front">Z čela</button>
+            <button type="button" data-cam="rear">Z týlu</button>
+            <button type="button" data-cam="side">Z boku</button>
+            <button type="button" id="cam-dims">Kóty</button>
+          </div>
+          <div class="viewer-bar-group viewer-bar-modes">
+            <button type="button" id="btn-model-3d" class="btn-model-3d active" title="Klasický 3D model objektu">🧊 3D model</button>
+            <span id="btn-legalize-wrap" class="btn-legalize-wrap is-disabled" title="funguje pouze od měřítka 1:48 a výše">
+              <button type="button" id="btn-legalize" class="btn-legalize" disabled title="funguje pouze od měřítka 1:48 a výše">🧱 Lečalizuj!</button>
+            </span>
+            <span id="btn-mold-wrap" class="btn-mold-wrap is-disabled" title="funguje pouze od měřítka 1:48 a výše">
+              <button type="button" id="btn-mold" class="btn-mold" disabled title="funguje pouze od měřítka 1:48 a výše">🫧 Forma</button>
+            </span>
+            <button type="button" id="btn-wide-viewer" title="Zvětšit 3D prohlížeč na celou šířku stránky">⤢ Celá šířka</button>
+          </div>
         </div>
-        <div id="upper-floor-controls" style="display:none;gap:6px;flex-wrap:wrap">
-          <span class="sep"></span>
-          <button type="button" data-upperview="assembled" class="active">Horní patro na</button>
-          <button type="button" data-upperview="open">Zvednuté horní patro</button>
-          <button type="button" data-upperview="hidden">Bez horního patra</button>
-          <button type="button" id="btn-explode-3" title="Zvedne najednou horní patro i stropnici (rozstřel všech 3 dílů)">Rozstřel (3 díly)</button>
+        <div class="viewer-bar-row viewer-bar-parts" id="viewer-parts-row">
+          <div id="roof-view-controls" class="viewer-bar-group" style="display:flex">
+            <button type="button" data-roofview="assembled" class="active">Střecha na</button>
+            <button type="button" data-roofview="open">Zvednutá střecha</button>
+            <button type="button" data-roofview="hidden">Bez střechy</button>
+          </div>
+          <div id="upper-floor-controls" class="viewer-bar-group" style="display:none">
+            <button type="button" data-upperview="assembled" class="active">Horní patro na</button>
+            <button type="button" data-upperview="open">Zvednuté horní patro</button>
+            <button type="button" data-upperview="hidden">Bez horního patra</button>
+            <button type="button" id="btn-explode-3" title="Zvedne najednou horní patro i stropnici (rozstřel všech 3 dílů)">Rozstřel (3 díly)</button>
+          </div>
+          <div id="armor-view-controls" class="viewer-bar-group" style="display:none">
+            <button type="button" data-armorview="assembled" class="active">Pancíře na</button>
+            <button type="button" data-armorview="open">Zvednuté pancíře</button>
+            <button type="button" data-armorview="hidden">Bez pancířů</button>
+          </div>
+          <div id="embrasure-view-controls" class="viewer-bar-group" style="display:none">
+            <button type="button" data-embrview="assembled" class="active">Střílny na</button>
+            <button type="button" data-embrview="open">Vysunuté střílny</button>
+            <button type="button" data-embrview="hidden">Bez střílen</button>
+          </div>
         </div>
-        <div id="armor-view-controls" style="display:none;gap:6px;flex-wrap:wrap">
-          <span class="sep"></span>
-          <button type="button" data-armorview="assembled" class="active">Pancíře na</button>
-          <button type="button" data-armorview="open">Zvednuté pancíře</button>
-          <button type="button" data-armorview="hidden">Bez pancířů</button>
-        </div>
-        <div id="embrasure-view-controls" style="display:none;gap:6px;flex-wrap:wrap">
-          <span class="sep"></span>
-          <button type="button" data-embrview="assembled" class="active">Střílny na</button>
-          <button type="button" data-embrview="open">Vysunuté střílny</button>
-          <button type="button" data-embrview="hidden">Bez střílen</button>
-        </div>
-        <span class="sep"></span>
-        <button type="button" data-cam="3d" class="active">3D</button>
-        <button type="button" data-cam="top">Shora</button>
-        <button type="button" data-cam="front">Z čela</button>
-        <button type="button" data-cam="rear">Z týlu</button>
-        <button type="button" data-cam="side">Z boku</button>
-        <button type="button" id="cam-dims">Kóty</button>
-        <span class="sep"></span>
-        <button type="button" id="btn-model-3d" class="btn-model-3d active" title="Klasický 3D model objektu">🧊 3D model</button>
-        <span id="btn-legalize-wrap" class="btn-legalize-wrap is-disabled" title="funguje pouze od měřítka 1:48 a výše">
-          <button type="button" id="btn-legalize" class="btn-legalize" disabled title="funguje pouze od měřítka 1:48 a výše">🧱 Lečalizuj!</button>
-        </span>
-        <span id="btn-mold-wrap" class="btn-mold-wrap is-disabled" title="funguje pouze od měřítka 1:48 a výše">
-          <button type="button" id="btn-mold" class="btn-mold" disabled title="funguje pouze od měřítka 1:48 a výše">🫧 Forma</button>
-        </span>
-        <button type="button" id="btn-wide-viewer" title="Zvětšit 3D prohlížeč na celou šířku stránky">⤢ Celá šířka</button>
       </div>
 
       <div id="scene-3d"></div>
@@ -429,23 +433,36 @@ $jUrl   = rop_json_str($ogUrl);
         </div>
       </div>
 
-      <div class="cfg-group">
+      <div class="cfg-group" id="details-group">
         <span class="cfg-label">3. Konstrukční detaily a tisk</span>
-        <div class="check-grid">
-          <label class="check-item"><input type="checkbox" id="det-embrasure" checked> Ocelolitinové střílny R245 (úzká štěrbina) + asymetrická R241A</label>
-          <label class="check-item" id="det-separate-embrasures-wrap"><input type="checkbox" id="det-separate-embrasures"> Tisknout střílny samostatně (jiný filament · západky + žebírka · od 1:48 výše)</label>
-          <label class="check-item"><input type="checkbox" id="det-chute" checked> Kulatý skluz C (~50°, vedle vchodu) + poklop</label>
-          <label class="check-item interior-only"><input type="checkbox" id="det-cooling-grooves"> Žlábky na chlazení hlavní (R 410, zapuštěné v podlaze)</label>
-          <label class="check-item"><input type="checkbox" id="det-periscopes" checked> Periskopy R246 s polokoulí (hříbek)</label>
-          <label class="check-item"><input type="checkbox" id="det-curb" checked> Zapuštěná obruba záhozu stropu (otevřená vpředu)</label>
-          <label class="check-item interior-only"><input type="checkbox" id="det-pins" checked> 4 čepy stropnice (samec/samice)</label>
-          <label class="check-item interior-only" id="det-doors-wrap"><input type="checkbox" id="det-doors"> Otočná mříž R238 + dveře R239 — robustní vkládací panty v korpusu (od 1:100 výše)</label>
-          <label class="check-item" id="det-removable-armor-wrap" style="display:none"><input type="checkbox" id="det-removable-armor"> Oddělávací pancéřové prvky (vytahovací zvony / kopule do šachet ve stropnici)</label>
-          <label class="check-item" id="lego-studs-wrap"><input type="checkbox" id="lego-studs"> 🧱 LEČO systém — výstupky na podlahách, střeše i trávě + LEČO spoje korpus/střecha/tráva</label>
-          <label class="check-item"><input type="checkbox" id="det-grass"> Zához (tráva) na stropu — v obou režimech; s náspem na něj plynule navazuje</label>
-          <label class="check-item"><input type="checkbox" id="det-mound"> Zához před čelem / boky (násyp) — samostatný díl pro tisk, v obou režimech</label>
-          <label class="check-item" id="det-mound-texture-wrap"><input type="checkbox" id="det-mound-texture"> Textura záhozu — přirozené nerovnosti hlíny a drnů (organický reliéf)</label>
-          <label class="check-item"><input type="checkbox" id="det-minwall" checked> Ochrana min. tloušťky (N/TT)</label>
+        <div class="cfg-subblock" data-subblock="structure">
+          <span class="cfg-sublabel">Prvky objektu &amp; otvory</span>
+          <div class="check-grid">
+            <label class="check-item" id="det-embrasure-wrap" title="Ocelolitinové střílny R245 (úzká štěrbina) + asymetrická vchodová R241A / schodkové střílny"><input type="checkbox" id="det-embrasure" checked> Stupňovité střílny &amp; vložky</label>
+            <label class="check-item" id="det-separate-embrasures-wrap" title="Tisknout střílny samostatně z jiného filamentu se západkami a třecími žebírky (od 1:48 výše)"><input type="checkbox" id="det-separate-embrasures"> Tisknout střílny samostatně</label>
+            <label class="check-item" id="det-chute-wrap" title="Kulatý granátový skluz C (~50° sklon vedle vchodu) + poklop"><input type="checkbox" id="det-chute" checked> Granátový skluz (~50°)</label>
+            <label class="check-item interior-only" id="det-cooling-grooves-wrap" title="Zapuštěné žlábky R 410 v podlaze na odtok chladicí vody hlavní (LO zesílené Z)"><input type="checkbox" id="det-cooling-grooves"> Žlábky chlazení hlavní (R 410)</label>
+            <label class="check-item" id="det-periscopes-wrap" title="Periskopové / ventilační hlavice na stropnici"><input type="checkbox" id="det-periscopes" checked> Periskopy &amp; hlavice na stropě</label>
+            <label class="check-item interior-only" id="det-doors-wrap" title="Otočná vstupní mříž R238 + pancéřové dveře R239 na čepech (od 1:100 výše)"><input type="checkbox" id="det-doors"> Otočná mříž R238 + dveře R239</label>
+            <label class="check-item" id="det-removable-armor-wrap" style="display:none" title="Oddělávací pancéřové zvony / kopule vytažitelné ze šachet ve stropnici"><input type="checkbox" id="det-removable-armor"> Vytahovací pancéřové zvony / kopule</label>
+          </div>
+        </div>
+        <div class="cfg-subblock" data-subblock="terrain">
+          <span class="cfg-sublabel">Stropnice &amp; zemní zához</span>
+          <div class="check-grid">
+            <label class="check-item" id="det-curb-wrap" title="Zapuštěná obruba pro uchycení zemního záhozu stropu"><input type="checkbox" id="det-curb" checked> Zapuštěná obruba záhozu stropu</label>
+            <label class="check-item interior-only" id="det-pins-wrap" title="4 spojovací čepy stropnice (samec/samice pro přesné sesazení dílů)"><input type="checkbox" id="det-pins" checked> Spojovací čepy stropnice</label>
+            <label class="check-item" id="det-grass-wrap" title="Zához (tráva) na stropnici — plynule navazuje na boční násep"><input type="checkbox" id="det-grass"> Trávník na stropnici</label>
+            <label class="check-item" id="det-mound-wrap" title="Zemní zához před čelem / boky jako samostatný díl pro tisk"><input type="checkbox" id="det-mound"> Zemní násep (boční / týlový zához)</label>
+            <label class="check-item" id="det-mound-texture-wrap" title="Přirozené terénní nerovnosti drnů a hlíny místo hladké plochy"><input type="checkbox" id="det-mound-texture"> Organická textura hlíny a drnů</label>
+          </div>
+        </div>
+        <div class="cfg-subblock" data-subblock="print">
+          <span class="cfg-sublabel">Tisk &amp; kompatibilita</span>
+          <div class="check-grid">
+            <label class="check-item" id="lego-studs-wrap" title="Výstupky a dutiny kompatibilní se stavebnicovým systémem LEČO na podlahách, střeše i trávě"><input type="checkbox" id="lego-studs"> 🧱 LEČO systém (stud/anti-stud spoje)</label>
+            <label class="check-item" id="det-minwall-wrap" title="Automatické zesílení tenkých přepážek pro spolehlivý FDM tisk v malých měřítkách"><input type="checkbox" id="det-minwall" checked> Ochrana min. tloušťky stěn (N/TT)</label>
+          </div>
         </div>
         <div id="separate-embrasures-hint" style="display:none;font-size:.76rem;color:var(--text-dim);line-height:1.35;margin-top:6px">💡 Samostatné střílny: zasunutí zvenku do osazení s vůlí 0,20 mm, 4 třecími žebírky (nahoře/dole), 2 bočními 45° západkami do svislých drážek a zadním dorazem. STL plát leží zádí na Z=0 čelem vzhůru (0 podpor).</div>
         <div id="door-angle-row" style="display:none;flex-direction:column;gap:6px;margin-top:8px">
@@ -463,18 +480,18 @@ $jUrl   = rop_json_str($ogUrl);
         </div>
       </div>
 
-      <div class="cfg-group interior-only">
+      <div class="cfg-group interior-only" id="eq-section">
         <span class="cfg-label">4. Volitelné vnitřní vybavení</span>
         <div class="check-grid">
-          <label class="check-item"><input type="checkbox" id="eq-tables" checked> Stolky + žlábky + TK vz. 37 na lafetě</label>
-          <label class="check-item"><input type="checkbox" id="eq-ventilator" checked> Ventilátor R244 (klika do chodby) + široké lapače + výdechy</label>
-          <label class="check-item"><input type="checkbox" id="eq-lining"> Výdřeva stěn i stropu (bez chodbičky)</label>
-          <label class="check-item"><input type="checkbox" id="eq-crates"> Bedny s municí a výbavou</label>
-          <label class="check-item"><input type="checkbox" id="eq-crew"> Postavy osádky ČS 1938 (175 cm)</label>
+          <label class="check-item" id="eq-tables-wrap" title="Střelecké stolky, lafety kulometů, kanóny L1 / houfnice a technologické pulty"><input type="checkbox" id="eq-tables" checked> Výzbroj, stolky &amp; lafety</label>
+          <label class="check-item" id="eq-ventilator-wrap" title="Ruční ventilátor R244 s lapačem a výdechy"><input type="checkbox" id="eq-ventilator" checked> Ventilátor R244 &amp; vzduchotechnika</label>
+          <label class="check-item" id="eq-lining-wrap" title="Protiotřesová dřevěná výdřeva stěn a stropu střelecké místnosti"><input type="checkbox" id="eq-lining"> Výdřeva stěn i stropu</label>
+          <label class="check-item" id="eq-crates-wrap" title="Muniční bedny, zásobníky, palandy v ubikacích, WC a umývárna"><input type="checkbox" id="eq-crates"> Bedny, palandy, WC &amp; umývárna</label>
+          <label class="check-item" id="eq-crew-wrap" title="Historická osádka v měřítkové výšce 175 cm (obsluha zbraní, odpočinek na palandách, WC, umývárna)"><input type="checkbox" id="eq-crew"> Osádka ČS 1938 <span id="eq-crew-count-badge" class="crew-count-badge"></span></label>
         </div>
-        <div class="check-grid" style="margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)">
-          <label class="check-item"><input type="checkbox" id="opt-merge-eq" checked> Sloučit vybavení do korpusu</label>
-          <label class="check-item"><input type="checkbox" id="opt-flip-roof"> Exportovat střechu vzhůru nohama</label>
+        <div class="check-grid" id="eq-export-opts" style="margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)">
+          <label class="check-item" id="opt-merge-eq-wrap"><input type="checkbox" id="opt-merge-eq" checked> Sloučit vybavení do korpusu</label>
+          <label class="check-item" id="opt-flip-roof-wrap"><input type="checkbox" id="opt-flip-roof"> Exportovat střechu vzhůru nohama</label>
         </div>
       </div>
 

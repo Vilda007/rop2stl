@@ -16,7 +16,7 @@ import {
   tryBuildRoofCurbRings,
   addRoofGrassCap, computeRoofLegoStuds, addKorpusTopRimWithJoints, addRoofBottomWithJoints,
   buildRoofBellShafts,
-  addSoldier1938, addGenericBottomStamp,
+  addSoldier1938, addTOBunkBed, addTOWCUnit, addTOWashroomUnit, addGenericBottomStamp,
   fmtM, fmtDual, ptsToPath, svgDefs, dimLineH, dimLineV,
 } from '../mesh/lo-shared.js?v=LATEST';
 import { isSeparateEmbrasuresScaleAllowed, EmbrasurePlateCollector } from '../mesh/separate-embrasures.js?v=LATEST';
@@ -263,6 +263,12 @@ export function computeTOTvrzSpec(rawOpts = {}) {
         hKorpus: +(hFloor * mmPerM).toFixed(1), hTotal: +(hTotal * mmPerM).toFixed(1),
         doorOuterW: +(0.70 * mmPerM).toFixed(1), doorOuterH: +(0.70 * mmPerM).toFixed(1),
       },
+      crew: {
+        count: 1,
+        positions: [
+          { role: 'pozorovatel ve zvonu AJ/N', floor: 'upper', pose: 'commander', x: 0.0, y: 0.12, zOff: -0.50, facing: Math.PI / 2 },
+        ],
+      },
       warnings: [], doorsRecommended: false,
       variant: { id: isEmbedded ? 'Zvon-beton' : 'Zvon-odlitek', angleDeg: 180 },
     };
@@ -328,6 +334,35 @@ export function computeTOTvrzSpec(rawOpts = {}) {
       ],
     };
 
+    const roCrew = [
+      // Horní bojové patro věže RO (10 mužů): obsluha věže + Zlk + SAS
+      { role: 'střelec věže RO (levý)',     floor: 'upper', pose: 'gunner',    x: -4.25, y: -4.15, facing: Math.PI / 2 },
+      { role: 'střelec věže RO (pravý)',    floor: 'upper', pose: 'gunner',    x: +4.25, y: -4.15, facing: Math.PI / 2 },
+      { role: 'nabíječ věže RO (levý)',     floor: 'upper', pose: 'loader',    x: -4.25, y: -8.35, facing: 0 },
+      { role: 'nabíječ věže RO (pravý)',    floor: 'upper', pose: 'loader',    x: +4.25, y: -8.35, facing: Math.PI },
+      { role: 'časovač věže RO (levý)',     floor: 'upper', pose: 'loader',    x: -1.14, y: -3.95, facing: -Math.PI / 2 },
+      { role: 'velitel věže RO (SV)',       floor: 'upper', pose: 'commander', x: +2.62, y: -3.98, facing: -Math.PI * 0.75 },
+      { role: 'pozorovatel zvonu Zlk',      floor: 'upper', pose: 'periscope', x: +3.65, y: -10.55, facing: -Math.PI / 2 },
+      { role: 'nosič střeliva (Zlk·Mk)',    floor: 'upper', pose: 'loader',    x: +2.55, y: -11.55, facing: 0 },
+      { role: 'strážný SAS',                floor: 'upper', pose: 'gunner',    x: -0.55, y: -11.35, facing: Math.PI / 2 },
+      { role: 'spojař (SAS)',               floor: 'upper', pose: 'commander', x: +0.65, y: -11.35, facing: -Math.PI / 2 },
+      // Dolní patro (12 mužů): 3x 3-patrová palanda (9) + strojník (1) + WC (1) + umývárna (1)
+      { role: 'strojník věže RO',           floor: 'lower', pose: 'ventilator', x: +3.55, y: -7.50, facing: Math.PI },
+      { role: 'voják v umývárně',           floor: 'lower', pose: 'washing',    x: +2.00, y: -11.15, facing: -Math.PI / 2 },
+      { role: 'voják na WC',                floor: 'lower', pose: 'sitting_wc', x: +4.20, y: -11.35, facing: Math.PI },
+    ];
+    const roBunks = [
+      { cx: -3.55, cy: -4.60, tiers: 3, len: 1.94, w: 0.80, stepZ: 0.56, facing: 0 },
+      { cx: -3.55, cy: -6.00, tiers: 3, len: 1.94, w: 0.80, stepZ: 0.56, facing: 0 },
+      { cx: +3.55, cy: -4.60, tiers: 3, len: 1.94, w: 0.80, stepZ: 0.56, facing: Math.PI },
+    ];
+    for (let bi = 0; bi < roBunks.length; bi++) {
+      const bk = roBunks[bi];
+      for (let l = 0; l < bk.tiers; l++) {
+        roCrew.push({ role: `odpočívající voják (palanda #${bi + 1}-${l + 1})`, floor: 'lower', pose: 'resting', x: bk.cx, y: bk.cy, zOff: 0.14 + bk.stepZ * l, facing: bk.facing });
+      }
+    }
+
     return {
       id: 'to-tvrze-zvony',
       engine: 'to-tvrz',
@@ -351,6 +386,12 @@ export function computeTOTvrzSpec(rawOpts = {}) {
       coords: { halfW, yFront, yRear, wellY, rWell, bellPos: { x: +3.65, y: -11.45 } },
       bells: [{ kind: 'Zlk (AJ/N)', x: +3.65, y: -11.45, rOuter: 1.06, rInner: 0.68, hExposed: 1.02 }],
       interiorWalls, interiorRooms, vyShaft,
+      crew: { count: roCrew.length, positions: roCrew },
+      furnishings: {
+        bunks: roBunks,
+        wc: [{ cx: +4.20, cy: -11.35, facing: Math.PI }],
+        washrooms: [{ cx: +2.00, cy: -11.15, facing: -Math.PI / 2, troughW: 0.90 }],
+      },
       rawOuter, cornerRadii, outerRing, roomPolyCCW, pins,
       warnings: [], doorsRecommended: false, frontHeroCamera: true,
       variant: { id: isRaised ? 'RO-vysunuta' : 'RO-zasunuta', angleDeg: 180 },
@@ -486,6 +527,40 @@ export function computeTOTvrzSpec(rawOpts = {}) {
       ],
     };
 
+    const delCrew = [];
+    for (let bi = 0; bi < bayXs.length; bi++) {
+      const bx = bayXs[bi];
+      delCrew.push({ role: `střelec ${bi + 1}.D (10cm)`, floor: 'upper', pose: 'gunner', x: bx - 1.35, y: -6.20, facing: Math.PI / 2 });
+      delCrew.push({ role: `nabíječ ${bi + 1}.D (10cm)`, floor: 'upper', pose: 'loader', x: bx + 1.25, y: -6.60, facing: Math.PI / 2 });
+      delCrew.push({ role: `velitel děla ${bi + 1}.D`, floor: 'upper', pose: 'commander', x: bx - 0.10, y: -7.90, facing: Math.PI / 2 });
+    }
+    delCrew.push({ role: 'pozorovatel levého zvonu Zlk', floor: 'upper', pose: 'periscope', x: -15.60, y: -4.20, facing: Math.PI / 2 });
+    delCrew.push({ role: 'velitel úseku (N3)', floor: 'upper', pose: 'commander', x: -13.20, y: -4.20, facing: 0 });
+    delCrew.push({ role: 'strážný SAS', floor: 'upper', pose: 'gunner', x: -9.90, y: -8.60, facing: Math.PI / 2 });
+    delCrew.push({ role: 'velitel srubu (SVd)', floor: 'upper', pose: 'commander', x: -2.00, y: -10.30, facing: Math.PI / 2 });
+    delCrew.push({ role: 'dělostřelecký návodčí (KANC.D.)', floor: 'upper', pose: 'loader', x: +4.50, y: -10.30, facing: Math.PI / 2 });
+    delCrew.push({ role: 'telefonista (KANC.D.)', floor: 'upper', pose: 'loader', x: +11.00, y: -10.30, facing: Math.PI / 2 });
+    delCrew.push({ role: 'pozorovatel pravého zvonu Zlk', floor: 'upper', pose: 'periscope', x: +17.40, y: -6.20, facing: Math.PI / 2 });
+    delCrew.push({ role: 'střelec obranného lk', floor: 'upper', pose: 'gunner', x: +17.40, y: -9.20, facing: Math.PI });
+    delCrew.push({ role: 'obsluha filtrovny F', floor: 'lower', pose: 'ventilator', x: -10.00, y: -8.60, facing: Math.PI / 2 });
+    delCrew.push({ role: 'strojník výtahu Vý-IV', floor: 'lower', pose: 'commander', x: -10.00, y: -4.60, facing: -Math.PI / 2 });
+    delCrew.push({ role: 'voják na WC', floor: 'lower', pose: 'sitting_wc', x: +17.40, y: -7.20, facing: Math.PI });
+    delCrew.push({ role: 'voják v umývárně', floor: 'lower', pose: 'washing', x: +17.40, y: -10.10, facing: -Math.PI / 2 });
+    const delBunks = [
+      { cx: -4.00, cy: -5.20, tiers: 3, len: 1.94, w: 0.80, stepZ: 0.56, facing: 0 },
+      { cx: -4.00, cy: -7.20, tiers: 3, len: 1.94, w: 0.80, stepZ: 0.56, facing: 0 },
+      { cx: +3.00, cy: -5.20, tiers: 3, len: 1.94, w: 0.80, stepZ: 0.56, facing: 0 },
+      { cx: +3.00, cy: -7.20, tiers: 3, len: 1.94, w: 0.80, stepZ: 0.56, facing: 0 },
+      { cx: +10.00, cy: -5.20, tiers: 3, len: 1.94, w: 0.80, stepZ: 0.56, facing: 0 },
+      { cx: +10.00, cy: -7.20, tiers: 2, len: 1.94, w: 0.80, stepZ: 0.62, facing: 0 },
+    ];
+    for (let bi = 0; bi < delBunks.length; bi++) {
+      const bk = delBunks[bi];
+      for (let l = 0; l < bk.tiers; l++) {
+        delCrew.push({ role: `odpočívající voják (palanda #${bi + 1}-${l + 1})`, floor: 'lower', pose: 'resting', x: bk.cx, y: bk.cy, zOff: 0.14 + bk.stepZ * l, facing: bk.facing });
+      }
+    }
+
     return {
       id: 'to-tvrze-zvony',
       engine: 'to-tvrz',
@@ -508,6 +583,12 @@ export function computeTOTvrzSpec(rawOpts = {}) {
       },
       coords: { xLeft, xRight, yFire, yRear, xInL, xInR, yInF, yInR, bayXs },
       interiorWalls, interiorRooms, vyShaft,
+      crew: { count: delCrew.length, positions: delCrew },
+      furnishings: {
+        bunks: delBunks,
+        wc: [{ cx: +17.40, cy: -7.20, facing: Math.PI }],
+        washrooms: [{ cx: +17.40, cy: -10.10, facing: -Math.PI / 2, troughW: 0.90 }],
+      },
       rawOuter, cornerRadii, outerRing, roomPolyCCW, embrasures, bells, pins,
       warnings: [], doorsRecommended: false, frontHeroCamera: true,
       variant: { id: 'Del-srub-IV', angleDeg: 180 },
@@ -619,6 +700,41 @@ export function computeTOTvrzSpec(rawOpts = {}) {
     ],
   };
 
+  const lowerWallsVch = [
+    { x0: -5.40, y0: yInR + 0.02, x1: -5.40, y1: yInF - 0.02, t: 1.00, kind: 'load', doors: [{ s: 4.50, w: 1.00, h: 2.05 }, { s: 10.20, w: 0.90, h: 2.00 }] },
+    { x0: +5.40, y0: yInR + 0.02, x1: +5.40, y1: yInF - 0.02, t: 1.00, kind: 'load', doors: [{ s: 4.20, w: 1.00, h: 2.05 }, { s: 10.20, w: 0.90, h: 2.00 }] },
+    { x0: xInL + 0.02, y0: -7.80, x1: -5.90, y1: -7.80, t: 0.50, kind: 'secondary', doors: [{ s: 2.60, w: 0.85, h: 2.00 }] },
+    { x0: +5.90, y0: -8.40, x1: xInR - 0.02, y1: -8.40, t: 0.50, kind: 'secondary', doors: [{ s: 2.40, w: 0.85, h: 2.00 }] },
+  ];
+  const vchCrew = [
+    { role: 'střelec LK (S-L)',           floor: 'upper', pose: 'gunner',     x: -8.40, y: -4.25, facing: Math.PI / 2 },
+    { role: 'nabíječ LK (S-L)',           floor: 'upper', pose: 'loader',     x: -9.75, y: -4.85, facing: Math.PI / 2 },
+    { role: 'pozorovatel levého Zlk',     floor: 'upper', pose: 'periscope',  x: -7.10, y: -5.60, facing: Math.PI / 2 },
+    { role: 'střelec L1 (S-P)',           floor: 'upper', pose: 'gunner',     x: +8.40, y: -4.45, facing: Math.PI / 2 },
+    { role: 'nabíječ L1 (S-P)',           floor: 'upper', pose: 'loader',     x: +9.75, y: -4.95, facing: Math.PI / 2 },
+    { role: 'pozorovatel pravého Zlk',    floor: 'upper', pose: 'periscope',  x: +7.10, y: -5.60, facing: Math.PI / 2 },
+    { role: 'obsluha ventilátorů',        floor: 'upper', pose: 'ventilator', x: -8.40, y: -11.80, facing: Math.PI },
+    { role: 'strážný pěší SAS',           floor: 'upper', pose: 'gunner',     x: +2.30, y: -4.20, facing: Math.PI / 2 },
+    { role: 'velitel objektu (SV)',       floor: 'upper', pose: 'commander',  x: +4.10, y: -7.00, facing: Math.PI / 2 },
+    { role: 'hlídka DK',                  floor: 'upper', pose: 'gunner',     x: +8.50, y: -11.50, facing: Math.PI / 2 },
+    { role: 'velitel překladiště',        floor: 'upper', pose: 'commander',  x: +1.50, y: -12.50, facing: Math.PI },
+    { role: 'posunovač kolejiště 600mm',  floor: 'upper', pose: 'loader',     x: -1.60, y: -12.80, facing: 0 },
+    { role: 'voják v umývárně',           floor: 'lower', pose: 'washing',    x: -8.55, y: -4.60, facing: Math.PI / 2 },
+    { role: 'voják na WC',                floor: 'lower', pose: 'sitting_wc', x: +8.55, y: -4.50, facing: Math.PI / 2 },
+  ];
+  const vchBunks = [
+    { cx: -8.55, cy: -10.20, tiers: 3, len: 1.94, w: 0.80, stepZ: 0.56, facing: 0 },
+    { cx: -8.55, cy: -12.80, tiers: 3, len: 1.94, w: 0.80, stepZ: 0.56, facing: 0 },
+    { cx: 0.00,  cy: -5.00,  tiers: 3, len: 1.94, w: 0.80, stepZ: 0.56, facing: 0 },
+    { cx: 0.00,  cy: -8.00,  tiers: 2, len: 1.94, w: 0.80, stepZ: 0.62, facing: 0 },
+  ];
+  for (let bi = 0; bi < vchBunks.length; bi++) {
+    const bk = vchBunks[bi];
+    for (let l = 0; l < bk.tiers; l++) {
+      vchCrew.push({ role: `odpočívající voják (palanda #${bi + 1}-${l + 1})`, floor: 'lower', pose: 'resting', x: bk.cx, y: bk.cy, zOff: 0.14 + bk.stepZ * l, facing: bk.facing });
+    }
+  }
+
   return {
     id: 'to-tvrze-zvony',
     engine: 'to-tvrz',
@@ -640,11 +756,42 @@ export function computeTOTvrzSpec(rawOpts = {}) {
       doorOuterW: +(portalW * mmPerM).toFixed(1), doorOuterH: +(portalH * mmPerM).toFixed(1),
     },
     coords: { halfW, yPortal, yRear, xInL, xInR, yInF, yInR, portalX, portalW, portalH, portalSillZ, pedX, pedW, pedH, pedSillZ },
-    interiorWalls, interiorRooms,
+    interiorWalls, lowerWalls: lowerWallsVch, interiorRooms,
+    crew: { count: vchCrew.length, positions: vchCrew },
+    furnishings: {
+      bunks: vchBunks,
+      wc: [{ cx: +8.55, cy: -4.50, facing: Math.PI / 2 }],
+      washrooms: [{ cx: -8.55, cy: -4.60, facing: Math.PI / 2, troughW: 0.90 }],
+    },
     rawOuter, cornerRadii, outerRing, roomPolyCCW, embrasures, bells, pins,
     warnings: [], doorsRecommended: false, frontHeroCamera: true,
     variant: { id: 'Vchodovy-IV', angleDeg: 180 },
   };
+}
+
+function populateTvrzLowerAndCrew(spec, zLowerBot, bufs) {
+  const { dimsM: { hFloor }, opts: { equipment } } = spec;
+  const { eqM, eqW, eqCrew, lowEqM, lowEqW, lowEqCrew } = bufs;
+  if (equipment.tables || equipment.crates || equipment.crew) {
+    const f = spec.furnishings || {};
+    for (const b of f.bunks || []) {
+      addTOBunkBed(lowEqW, b.cx, b.cy, zLowerBot, b);
+    }
+    for (const w of f.wc || []) {
+      addTOWCUnit(lowEqW, lowEqM, w.cx, w.cy, zLowerBot, w.facing);
+    }
+    for (const ws of f.washrooms || []) {
+      addTOWashroomUnit(lowEqW, lowEqM, ws.cx, ws.cy, zLowerBot, ws.facing, ws.troughW || 0.90);
+    }
+  }
+  if (equipment.crew) {
+    for (const p of (spec.crew && spec.crew.positions) || []) {
+      const isLow = p.floor === 'lower';
+      const target = isLow ? lowEqCrew : eqCrew;
+      const zBase = (isLow ? zLowerBot : hFloor) + (p.zOff || 0);
+      addSoldier1938(target, p.x, p.y, p.facing, zBase, p.pose);
+    }
+  }
 }
 
 // ============================================================================
@@ -931,6 +1078,9 @@ function buildVezROModel(spec) {
     const eqM = new MeshBuilder(1e-5);
     const eqW = new MeshBuilder(1e-5);
     const eqCrew = new MeshBuilder(1e-5);
+    const lowEqM = new MeshBuilder(1e-5);
+    const lowEqW = new MeshBuilder(1e-5);
+    const lowEqCrew = new MeshBuilder(1e-5);
     if (equipment.tables) {
       // Central rotating turret hydraulic lift column + counterweight & twin 10cm breech carriage!
       eqM.addCylinder(0, wellY, 1.45, hFloor - 0.02, hFloor + 1.85, 20);
@@ -946,10 +1096,7 @@ function buildVezROModel(spec) {
         eqW.addRotatedBox(Math.cos(a) * 3.35, wellY + Math.sin(a) * 3.35, 0.72, 1.25, a, hFloor - 0.01, hFloor + 0.95);
       }
     }
-    if (equipment.crew) {
-      addSoldier1938(eqCrew, -2.10, wellY - 1.20, 0.5, hFloor, 'loader');
-      addSoldier1938(eqCrew, +2.10, wellY - 1.20, Math.PI - 0.5, hFloor, 'commander');
-    }
+    populateTvrzLowerAndCrew(spec, zLowerBot, { eqM, eqW, eqCrew, lowEqM, lowEqW, lowEqCrew });
 
     const clearM = 0.25 / Math.max(1, mmPerM);
     const roObs = [{ x: 0, y: wellY, r: 4.12 }];
@@ -998,15 +1145,19 @@ function buildVezROModel(spec) {
     }
 
     const lowBare  = mergeAll([lowC, lowM]);
+    const lowFull  = mergeAll([lowC, lowM, lowEqM, lowEqW, lowEqCrew]);
     const upBare   = mergeAll([upC, upM]);
-    const equipOnly = mergeAll([eqM, eqW, eqCrew]);
+    const allEqW   = mergeAll([eqW, lowEqW]);
+    const allEqM   = mergeAll([eqM, lowEqM]);
+    const allEqC   = mergeAll([eqCrew, lowEqCrew]);
+    const equipOnly = mergeAll([allEqM, allEqW, allEqC]);
     const upFull   = mergeAll([upC, upM, eqM, eqW, eqCrew]);
     const roofFull = mergeAll([roofC, roofM]);
 
     parts.korpus = {
-      label: '1. Dolní patro (strojovna věže RO + šachta Vý + muniční sklad)',
-      mesh: lowBare, combinedMesh: lowBare,
-      qa: lowBare.verifyManifold(), combinedQa: lowBare.verifyManifold(),
+      label: '1. Dolní patro (strojovna věže RO + šachta Vý + ubikace)',
+      mesh: lowBare, combinedMesh: lowFull,
+      qa: lowBare.verifyManifold(), combinedQa: lowFull.verifyManifold(),
       submeshes: [
         { key: 'concrete', color: MATERIAL_COLORS.concrete, positionsMm: lowC.toPositionArray(mmPerM) },
         ...(lowM.faces.length ? [{ key: 'metal', color: MATERIAL_COLORS.metal, positionsMm: lowM.toPositionArray(mmPerM) }] : []),
@@ -1022,10 +1173,10 @@ function buildVezROModel(spec) {
       ],
     };
     const eqSubs = [];
-    if (eqW.faces.length)    eqSubs.push({ key: 'woodFurniture', color: MATERIAL_COLORS.woodFurniture, positionsMm: eqW.toPositionArray(mmPerM) });
-    if (eqM.faces.length)    eqSubs.push({ key: 'metal', color: MATERIAL_COLORS.metal, positionsMm: eqM.toPositionArray(mmPerM) });
-    if (eqCrew.faces.length) eqSubs.push({ key: 'crew', color: MATERIAL_COLORS.crew, positionsMm: eqCrew.toPositionArray(mmPerM) });
-    if (eqSubs.length) parts.equipment = { label: 'Mechanismus věže RO a munice', mesh: equipOnly, qa: equipOnly.verifyManifold(), submeshes: eqSubs };
+    if (allEqW.faces.length) eqSubs.push({ key: 'woodFurniture', color: MATERIAL_COLORS.woodFurniture, positionsMm: allEqW.toPositionArray(mmPerM) });
+    if (allEqM.faces.length) eqSubs.push({ key: 'metal', color: MATERIAL_COLORS.metal, positionsMm: allEqM.toPositionArray(mmPerM) });
+    if (allEqC.faces.length) eqSubs.push({ key: 'crew', color: MATERIAL_COLORS.crew, positionsMm: allEqC.toPositionArray(mmPerM) });
+    if (eqSubs.length) parts.equipment = { label: 'Mechanismus věže RO, vybavení a osádka', mesh: equipOnly, qa: equipOnly.verifyManifold(), submeshes: eqSubs };
 
     const roofSubs = [
       { key: 'concreteRoof', color: MATERIAL_COLORS.concreteRoof, positionsMm: roofC.toPositionArray(mmPerM) },
@@ -1230,20 +1381,18 @@ function buildDelSrubModel(spec) {
     const eqM = new MeshBuilder(1e-5);
     const eqW = new MeshBuilder(1e-5);
     const eqCrew = new MeshBuilder(1e-5);
+    const lowEqM = new MeshBuilder(1e-5);
+    const lowEqW = new MeshBuilder(1e-5);
+    const lowEqCrew = new MeshBuilder(1e-5);
     if (equipment.tables) {
       for (const em of embrasures) addHowitzer10cm(eqM, eqW, em.inXY, em.fireDir, hFloor, em.z);
     }
     if (equipment.crates) {
       for (const bx of bayXs) {
-        eqW.addBox(bx - 1.25, yInR + 0.35, hFloor - 0.01, bx + 1.25, yInR + 1.25, hFloor + 0.95);
+        eqW.addBox(bx - 1.25, yInR + 0.14, hFloor - 0.01, bx + 1.25, yInR + 0.68, hFloor + 0.95);
       }
     }
-    if (equipment.crew) {
-      for (const bx of bayXs) {
-        addSoldier1938(eqCrew, bx - 1.05, yInF - 2.35, Math.PI / 2, hFloor, 'gunner');
-        addSoldier1938(eqCrew, bx + 1.15, yInF - 2.95, Math.PI / 2, hFloor, 'loader');
-      }
-    }
+    populateTvrzLowerAndCrew(spec, zLowerBot, { eqM, eqW, eqCrew, lowEqM, lowEqW, lowEqCrew });
 
     const { grassCuts, csgCuts } = delCuts();
     const roofLegoOpts = spec.opts.lego
@@ -1267,15 +1416,19 @@ function buildDelSrubModel(spec) {
     }
 
     const lowBare  = mergeAll([lowC, lowM]);
+    const lowFull  = mergeAll([lowC, lowM, lowEqM, lowEqW, lowEqCrew]);
     const upBare   = mergeAll([upC, upM]);
-    const equipOnly = mergeAll([eqM, eqW, eqCrew]);
+    const allEqW   = mergeAll([eqW, lowEqW]);
+    const allEqM   = mergeAll([eqM, lowEqM]);
+    const allEqC   = mergeAll([eqCrew, lowEqCrew]);
+    const equipOnly = mergeAll([allEqM, allEqW, allEqC]);
     const upFull   = mergeAll([upC, upM, eqM, eqW, eqCrew]);
     const roofFull = mergeAll([roofC, roofM]);
 
     parts.korpus = {
-      label: '1. Dolní patro (muniční sklady M100 + šachta Vý-IV + příkop)',
-      mesh: lowBare, combinedMesh: lowBare,
-      qa: lowBare.verifyManifold(), combinedQa: lowBare.verifyManifold(),
+      label: '1. Dolní patro (ubikace, muniční sklady M100, šachta Vý-IV + příkop)',
+      mesh: lowBare, combinedMesh: lowFull,
+      qa: lowBare.verifyManifold(), combinedQa: lowFull.verifyManifold(),
       submeshes: [
         { key: 'concrete', color: MATERIAL_COLORS.concrete, positionsMm: lowC.toPositionArray(mmPerM) },
         ...(lowM.faces.length ? [{ key: 'metal', color: MATERIAL_COLORS.metal, positionsMm: lowM.toPositionArray(mmPerM) }] : []),
@@ -1291,10 +1444,10 @@ function buildDelSrubModel(spec) {
       ],
     };
     const eqSubs = [];
-    if (eqW.faces.length)    eqSubs.push({ key: 'woodFurniture', color: MATERIAL_COLORS.woodFurniture, positionsMm: eqW.toPositionArray(mmPerM) });
-    if (eqM.faces.length)    eqSubs.push({ key: 'metal', color: MATERIAL_COLORS.metal, positionsMm: eqM.toPositionArray(mmPerM) });
-    if (eqCrew.faces.length) eqSubs.push({ key: 'crew', color: MATERIAL_COLORS.crew, positionsMm: eqCrew.toPositionArray(mmPerM) });
-    if (eqSubs.length) parts.equipment = { label: '3× 10cm houfnice vz. 38 + obsluha', mesh: equipOnly, qa: equipOnly.verifyManifold(), submeshes: eqSubs };
+    if (allEqW.faces.length) eqSubs.push({ key: 'woodFurniture', color: MATERIAL_COLORS.woodFurniture, positionsMm: allEqW.toPositionArray(mmPerM) });
+    if (allEqM.faces.length) eqSubs.push({ key: 'metal', color: MATERIAL_COLORS.metal, positionsMm: allEqM.toPositionArray(mmPerM) });
+    if (allEqC.faces.length) eqSubs.push({ key: 'crew', color: MATERIAL_COLORS.crew, positionsMm: allEqC.toPositionArray(mmPerM) });
+    if (eqSubs.length) parts.equipment = { label: '3× 10cm houfnice vz. 38, vybavení a osádka', mesh: equipOnly, qa: equipOnly.verifyManifold(), submeshes: eqSubs };
 
     const roofSubs = [{ key: 'concreteRoof', color: MATERIAL_COLORS.concreteRoof, positionsMm: roofC.toPositionArray(mmPerM) }];
     if (roofM.faces.length) roofSubs.push({ key: 'metal', color: MATERIAL_COLORS.metal, positionsMm: roofM.toPositionArray(mmPerM) });
@@ -1492,13 +1645,7 @@ function buildVchodovyModel(spec) {
     }
 
     // Lower floor interior: coaxial 1,00 m RC walls (filter room F, engine room St, guard quarters Um) + 2-flight staircase!
-    const vchLowerWalls = [
-      { x0: -5.40, y0: yInR + 0.02, x1: -5.40, y1: yInF - 0.02, t: 1.00, kind: 'load', doors: [{ s: 4.50, w: 1.00, h: 2.05 }, { s: 10.20, w: 0.90, h: 2.00 }] },
-      { x0: +5.40, y0: yInR + 0.02, x1: +5.40, y1: yInF - 0.02, t: 1.00, kind: 'load', doors: [{ s: 4.20, w: 1.00, h: 2.05 }, { s: 10.20, w: 0.90, h: 2.00 }] },
-      { x0: xInL + 0.02, y0: -7.80, x1: -5.90, y1: -7.80, t: 0.50, kind: 'secondary', doors: [{ s: 2.60, w: 0.85, h: 2.00 }] },
-      { x0: +5.90, y0: -8.40, x1: xInR - 0.02, y1: -8.40, t: 0.50, kind: 'secondary', doors: [{ s: 2.40, w: 0.85, h: 2.00 }] },
-    ];
-    for (const w of vchLowerWalls) addInteriorWallWithDoors(lowC, lowM, w, zLowerBot, zSplit, mmPerM);
+    for (const w of spec.lowerWalls || []) addInteriorWallWithDoors(lowC, lowM, w, zLowerBot, zSplit, mmPerM);
     addTwoFlightStaircase(lowC, lowM, opening.x0, opening.y0, opening.x1, opening.y1, zLowerBot, zSplit - 0.02, { stepsPerFlight: 6 });
 
     // Authentic T-S 80a / K-S 22a upper interior: 45° bent vehicle tunnel (gates A/B/C), 4-pillar PŘEKLADIŠTĚ,
@@ -1515,6 +1662,9 @@ function buildVchodovyModel(spec) {
     const eqM = new MeshBuilder(1e-5);
     const eqW = new MeshBuilder(1e-5);
     const eqCrew = new MeshBuilder(1e-5);
+    const lowEqM = new MeshBuilder(1e-5);
+    const lowEqW = new MeshBuilder(1e-5);
+    const lowEqCrew = new MeshBuilder(1e-5);
     if (equipment.tables) {
       for (const off of [-0.30, +0.30]) {
         eqM.addBox(portalX + off - 0.04, -6.80, hFloor - 0.01, portalX + off + 0.04, yPortal + 3.20, hFloor + 0.11);
@@ -1527,10 +1677,7 @@ function buildVchodovyModel(spec) {
       eqW.addBox(-4.85, -14.80, hFloor + 1.02, -3.75, -13.10, hFloor + 1.88);
       eqW.addBox(-4.85, -12.40, hFloor + 1.02, -3.75, -10.80, hFloor + 1.82);
     }
-    if (equipment.crew) {
-      addSoldier1938(eqCrew, +8.40, yInF - 1.55, Math.PI / 2, hFloor, 'gunner');
-      addSoldier1938(eqCrew, +1.50, -12.50, Math.PI, hFloor, 'commander');
-    }
+    populateTvrzLowerAndCrew(spec, zLowerBot, { eqM, eqW, eqCrew, lowEqM, lowEqW, lowEqCrew });
 
     const { grassCuts, csgCuts } = buildBellRoofCutouts(bells, spec.rawOuter, rRoof, mmPerM);
     const roofLegoOpts = spec.opts.lego
@@ -1563,15 +1710,19 @@ function buildVchodovyModel(spec) {
     }
 
     const lowBare  = mergeAll([lowC, lowM]);
+    const lowFull  = mergeAll([lowC, lowM, lowEqM, lowEqW, lowEqCrew]);
     const upBare   = mergeAll([upC, upM]);
-    const equipOnly = mergeAll([eqM, eqW, eqCrew]);
+    const allEqW   = mergeAll([eqW, lowEqW]);
+    const allEqM   = mergeAll([eqM, lowEqM]);
+    const allEqC   = mergeAll([eqCrew, lowEqCrew]);
+    const equipOnly = mergeAll([allEqM, allEqW, allEqC]);
     const upFull   = mergeAll([upC, upM, eqM, eqW, eqCrew]);
     const roofFull = mergeAll([roofC, roofM]);
 
     parts.korpus = {
       label: '1. Dolní patro (filtrovna F + strojovna + ubikace stráže + schodiště)',
-      mesh: lowBare, combinedMesh: lowBare,
-      qa: lowBare.verifyManifold(), combinedQa: lowBare.verifyManifold(),
+      mesh: lowBare, combinedMesh: lowFull,
+      qa: lowBare.verifyManifold(), combinedQa: lowFull.verifyManifold(),
       submeshes: [
         { key: 'concrete', color: MATERIAL_COLORS.concrete, positionsMm: lowC.toPositionArray(mmPerM) },
         ...(lowM.faces.length ? [{ key: 'metal', color: MATERIAL_COLORS.metal, positionsMm: lowM.toPositionArray(mmPerM) }] : []),
@@ -1587,10 +1738,10 @@ function buildVchodovyModel(spec) {
       ],
     };
     const eqSubs = [];
-    if (eqW.faces.length)    eqSubs.push({ key: 'woodFurniture', color: MATERIAL_COLORS.woodFurniture, positionsMm: eqW.toPositionArray(mmPerM) });
-    if (eqM.faces.length)    eqSubs.push({ key: 'metal', color: MATERIAL_COLORS.metal, positionsMm: eqM.toPositionArray(mmPerM) });
-    if (eqCrew.faces.length) eqSubs.push({ key: 'crew', color: MATERIAL_COLORS.crew, positionsMm: eqCrew.toPositionArray(mmPerM) });
-    if (eqSubs.length) parts.equipment = { label: 'Kolejiště 600 mm, náklad a stráž', mesh: equipOnly, qa: equipOnly.verifyManifold(), submeshes: eqSubs };
+    if (allEqW.faces.length) eqSubs.push({ key: 'woodFurniture', color: MATERIAL_COLORS.woodFurniture, positionsMm: allEqW.toPositionArray(mmPerM) });
+    if (allEqM.faces.length) eqSubs.push({ key: 'metal', color: MATERIAL_COLORS.metal, positionsMm: allEqM.toPositionArray(mmPerM) });
+    if (allEqC.faces.length) eqSubs.push({ key: 'crew', color: MATERIAL_COLORS.crew, positionsMm: allEqC.toPositionArray(mmPerM) });
+    if (eqSubs.length) parts.equipment = { label: 'Kolejiště 600 mm, ubikace a stráž', mesh: equipOnly, qa: equipOnly.verifyManifold(), submeshes: eqSubs };
 
     const roofSubs = [{ key: 'concreteRoof', color: MATERIAL_COLORS.concreteRoof, positionsMm: roofC.toPositionArray(mmPerM) }];
     if (roofM.faces.length) roofSubs.push({ key: 'metal', color: MATERIAL_COLORS.metal, positionsMm: roofM.toPositionArray(mmPerM) });

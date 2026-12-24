@@ -1889,29 +1889,76 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
       renderDimsTable(spec);
     }
 
-    // 4. Enable/disable interior-only UI sections & scale-gated articulated doors cleanly
+    // 4. Context-aware UI control visibility — hide nonsensical options for active engine/spec/mode
     const isInt = spec.opts.mode === 'interior';
     const hasUpperFloor = isInt && Boolean(parts.horniPatro);
     const hasPancir = Boolean(parts.pancir);
-    const hasEmbrasures = Boolean(parts.embrasures);
+    const hasEmbrasuresPart = Boolean(parts.embrasures);
+    const hasEmbrModel = Boolean((spec.embrasures && spec.embrasures.length > 0) || spec.embrasure || (spec.slits && spec.slits.length > 0));
+    const hasChute = Boolean(spec.grenadeChute || (spec.cfg && spec.cfg.grenadeChute) || (spec.chutes && spec.chutes.length > 0));
+    const hasCoolingGrooves = isInt && Boolean(spec.coolingGrooves && spec.coolingGrooves.length > 0);
+    const hasPeriscopes = Boolean(
+      (spec.periscopes && spec.periscopes.length > 0)
+      || (spec.vents && spec.vents.length > 0)
+      || (spec.cfg && spec.cfg.vents && spec.cfg.vents.length > 0)
+    );
+    const hasCurb = !(
+      engine.id === 'lo36'
+      || engine.id === 'lo37-c'
+      || (engine.id === 'to-tvrz' && spec.tvrzObject === 'zvon')
+      || Boolean(spec.cfg && spec.cfg.steppedUpperTier)
+      || (engine.id === 'lo37-atyp' && !['A-sikmy', 'A-dvoupatrovy', 'A-160X', 'K-pozorovatelna'].includes(spec.atypType))
+    );
+    const hasPins = isInt && spec.tvrzObject !== 'zvon' && Boolean(parts.strecha);
+    const hasDoorsSupport = isInt && Boolean(
+      spec.doorsRecommended
+      || ['lo37-a', 'lo37-b', 'lo37-d', 'lo37-e'].includes(engine.id)
+      || (engine.id === 'lo37-atyp' && spec.atypType === 'A-sikmy')
+    );
+    const hasMoundSupport = spec.tvrzObject !== 'zvon';
+    const hasMoundTex = hasMoundSupport && (Boolean(state.details.grassMound) || Boolean(state.details.earthMound));
+    const hasMinWall = ['lo37-a', 'lo37-b', 'lo37-c', 'lo37-d', 'lo37-e'].includes(engine.id) || spec.provedeni === 'N' || spec.grade === 'I';
+    const hasVentilator = isInt && !['lo37-c', 'lo36', 'to-konkretni', 'to-tvrz'].includes(engine.id)
+      && !(engine.id === 'lo37-atyp' && ['C-180', 'H-bs2'].includes(spec.atypType));
+    const hasLining = isInt && (
+      ['lo37-a', 'lo37-b', 'lo37-c', 'lo37-d', 'lo37-e'].includes(engine.id)
+      || (engine.id === 'lo37-atyp' && ['A-sikmy', 'A-dvoupatrovy', 'A-160X', 'K-pozorovatelna'].includes(spec.atypType))
+    );
+    const hasCrates = isInt && engine.id !== 'lo37-c' && spec.tvrzObject !== 'zvon';
+    const hasCrew = isInt && Boolean((spec.crew && spec.crew.positions && spec.crew.positions.length > 0) || spec.tvrzObject === 'zvon');
     const isTOEngine = ['to-srub', 'to-konkretni', 'to-tvrz'].includes(engine.id) && spec.tvrzObject !== 'zvon';
-    const supportsSepEmbr = engine.id !== 'lo36'
+    const supportsSepEmbr = hasEmbrModel
+      && engine.id !== 'lo36'
       && !(engine.id === 'to-tvrz' && (spec.tvrzObject === 'zvon' || spec.tvrzObject === 'vez-ro'))
       && !(engine.id === 'lo37-atyp' && spec.atypType === 'C-180');
     const sepEmbrAllowed = supportsSepEmbr && isSeparateEmbrasuresScaleAllowed(spec.scaleDenom);
+
+    const setShown = (id, show, displayVal = '') => {
+      const el = document.getElementById(id);
+      if (el) el.style.display = show ? displayVal : 'none';
+    };
+
     document.querySelectorAll('.interior-only').forEach(el => {
       el.classList.toggle('disabled-group', !isInt);
     });
-    const roofBtns = document.getElementById('roof-view-controls');
-    if (roofBtns) roofBtns.style.display = (isInt && Boolean(parts.strecha)) ? 'flex' : 'none';
-    const upperBtns = document.getElementById('upper-floor-controls');
-    if (upperBtns) upperBtns.style.display = hasUpperFloor ? 'flex' : 'none';
-    const armorBtns = document.getElementById('armor-view-controls');
-    if (armorBtns) armorBtns.style.display = hasPancir ? 'flex' : 'none';
-    const embrBtns = document.getElementById('embrasure-view-controls');
-    if (embrBtns) embrBtns.style.display = hasEmbrasures ? 'flex' : 'none';
-    const remArmorWrap = document.getElementById('det-removable-armor-wrap');
-    if (remArmorWrap) remArmorWrap.style.display = isTOEngine ? '' : 'none';
+    const showRoofBtns = isInt && Boolean(parts.strecha);
+    setShown('roof-view-controls', showRoofBtns, 'flex');
+    setShown('upper-floor-controls', hasUpperFloor, 'flex');
+    setShown('armor-view-controls', hasPancir, 'flex');
+    setShown('embrasure-view-controls', hasEmbrasuresPart, 'flex');
+    setShown('viewer-parts-row', showRoofBtns || hasUpperFloor || hasPancir || hasEmbrasuresPart, 'flex');
+
+    setShown('det-embrasure-wrap', hasEmbrModel);
+    setShown('det-chute-wrap', hasChute);
+    setShown('det-cooling-grooves-wrap', hasCoolingGrooves);
+    setShown('det-periscopes-wrap', hasPeriscopes);
+    setShown('det-curb-wrap', hasCurb);
+    setShown('det-pins-wrap', hasPins);
+    setShown('det-removable-armor-wrap', isTOEngine);
+    setShown('det-mound-wrap', hasMoundSupport);
+    setShown('det-mound-texture-wrap', hasMoundTex);
+    setShown('det-minwall-wrap', hasMinWall);
+
     const sepEmbrWrap = document.getElementById('det-separate-embrasures-wrap');
     const sepEmbrChk = document.getElementById('det-separate-embrasures');
     const sepEmbrHint = document.getElementById('separate-embrasures-hint');
@@ -1927,7 +1974,7 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
       sepEmbrChk.checked = sepEmbrAllowed && Boolean(state.details.separateEmbrasures);
     }
     if (sepEmbrHint) {
-      sepEmbrHint.style.display = (sepEmbrAllowed && hasEmbrasures) ? '' : 'none';
+      sepEmbrHint.style.display = (sepEmbrAllowed && hasEmbrasuresPart) ? '' : 'none';
     }
     const intModeBtn = document.querySelector('[data-mode="interior"]');
     if (intModeBtn) {
@@ -1936,7 +1983,7 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
         : 'Oddělávací střecha + interiér (2 díly)';
     }
 
-    const doorsAllowed = isInt && spec.doorsRecommended;
+    const doorsAllowed = hasDoorsSupport && Boolean(spec.doorsRecommended);
     const doorsChk = document.getElementById('det-doors');
     const doorsWrap = document.getElementById('det-doors-wrap');
     const doorsAngleRow = document.getElementById('door-angle-row');
@@ -1945,14 +1992,39 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
       doorsChk.checked = doorsAllowed && state.details.doorsGrille;
     }
     if (doorsWrap) {
+      doorsWrap.style.display = hasDoorsSupport ? '' : 'none';
       doorsWrap.classList.toggle('disabled-group', !doorsAllowed);
       doorsWrap.title = doorsAllowed
         ? 'Otočná vstupní mříž R238 a pancéřové dveře R239 na čepech (export na plocho bez podpor)'
-        : 'Dostupné v režimu interiéru od měřítka 1:100 výše (H0, 1:72, 1:48, 1:35)';
+        : 'Dostupné od měřítka 1:100 výše (H0, 1:72, 1:48, 1:35)';
     }
     if (doorsAngleRow) {
       doorsAngleRow.style.display = (doorsAllowed && state.details.doorsGrille) ? 'flex' : 'none';
     }
+
+    // Hide empty sub-blocks inside Section 3
+    document.querySelectorAll('#details-group .cfg-subblock').forEach(blk => {
+      const hasVisible = Array.from(blk.querySelectorAll('.check-item')).some(it => it.style.display !== 'none');
+      blk.style.display = hasVisible ? '' : 'none';
+    });
+
+    // Section 4: Interior equipment (hidden completely in exterior mode!)
+    setShown('eq-section', isInt);
+    setShown('eq-ventilator-wrap', hasVentilator);
+    setShown('eq-lining-wrap', hasLining);
+    setShown('eq-crates-wrap', hasCrates);
+    setShown('eq-crew-wrap', hasCrew);
+    const crewBadge = document.getElementById('eq-crew-count-badge');
+    if (crewBadge) {
+      const nCrew = (spec.crew && spec.crew.positions) ? spec.crew.positions.length : (spec.tvrzObject === 'zvon' ? 1 : 0);
+      crewBadge.textContent = nCrew > 0 ? `(${nCrew})` : '';
+    }
+    const showMergeEq = isInt && Boolean(parts.equipment || parts.equipmentLower);
+    const showFlipRoof = isInt && Boolean(parts.strecha);
+    setShown('opt-merge-eq-wrap', showMergeEq);
+    setShown('opt-flip-roof-wrap', showFlipRoof);
+    setShown('eq-export-opts', showMergeEq || showFlipRoof, 'grid');
+
     const baseGroup = document.getElementById('base-mode-group');
     if (baseGroup) {
       baseGroup.style.display = (state.slopeMode !== 'rovny') ? '' : 'none';

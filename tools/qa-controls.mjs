@@ -147,6 +147,14 @@ const requiredControlIds = [
   'roof-view-controls', 'upper-floor-controls', 'armor-view-controls', 'embrasure-view-controls',
   'det-cooling-grooves', 'det-mound-texture',
   'cam-dims', 'btn-wide-viewer',
+  'viewer-parts-row', 'eq-section',
+  'det-embrasure-wrap', 'det-separate-embrasures-wrap', 'det-cooling-grooves-wrap',
+  'det-chute-wrap', 'det-doors-wrap', 'det-periscopes-wrap',
+  'det-curb-wrap', 'det-pins-wrap', 'det-mound-wrap',
+  'det-mound-texture-wrap', 'det-minwall-wrap',
+  'eq-ventilator-wrap', 'eq-lining-wrap',
+  'eq-crates-wrap', 'eq-crew-wrap', 'eq-export-opts',
+  'opt-merge-eq-wrap', 'opt-flip-roof-wrap', 'eq-crew-count-badge',
 ];
 for (const id of requiredControlIds) {
   const inPhp = objektPhp.includes(`id="${id}"`);
@@ -154,6 +162,15 @@ for (const id of requiredControlIds) {
   ok(`Control #${id} present in objekt.php & wired in app-object.js`, inPhp && inJs,
     `php=${inPhp}, js=${inJs}`);
 }
+for (const id of ['details-group', 'det-grass-wrap', 'eq-tables-wrap']) {
+  ok(`Structural container #${id} present in objekt.php`, objektPhp.includes(`id="${id}"`));
+}
+ok('Context-aware gating hooks present in app-object.js',
+  appObjectJs.includes('hasCoolingGrooves') &&
+  appObjectJs.includes('hasEmbrModel') &&
+  appObjectJs.includes('hasMoundTex') &&
+  appObjectJs.includes('cfg-subblock'),
+  'Missing contextual visibility flags in app-object.js');
 ok('data-legmode & data-moldsplit radio groups present & wired',
   objektPhp.includes('data-legmode=') && appObjectJs.includes('data-legmode') &&
   objektPhp.includes('data-moldsplit=') && appObjectJs.includes('data-moldsplit'));

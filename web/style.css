@@ -269,11 +269,36 @@ dialog.modal::backdrop { background: rgba(0,0,0,.68); backdrop-filter: blur(4px)
 }
 
 .viewer-toolbar {
-  display: flex; flex-wrap: wrap; gap: 6px; align-items: center;
+  display: flex; flex-direction: column; gap: 8px;
+  padding: 10px 12px;
   margin-bottom: 10px;
+  background: var(--bg-inset);
+  border: 1px solid var(--line);
+  border-radius: 10px;
 }
+.viewer-bar-row {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 8px 12px;
+}
+.viewer-bar-parts {
+  padding-top: 8px;
+  border-top: 1px dashed var(--line);
+  justify-content: flex-start;
+  gap: 8px 14px;
+}
+.viewer-bar-group {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 5px;
+}
+.viewer-bar-lbl {
+  font-size: .72rem; font-weight: 700; text-transform: uppercase;
+  letter-spacing: .05em; color: var(--text-dim); margin-right: 3px;
+}
+.viewer-bar-modes { margin-left: auto; }
 .viewer-toolbar .sep { flex: 1; min-width: 8px; }
 .viewer-toolbar button { padding: 5px 10px; font-size: .8rem; }
+@media (max-width: 680px) {
+  .viewer-bar-modes { margin-left: 0; }
+}
 
 #scene-3d {
   position: relative;
@@ -638,4 +663,31 @@ dialog.support-modal::backdrop {
 }
 @media (max-width: 520px) {
   .support-modal-body { flex-direction: column; align-items: center; }
+}
+
+/* Configurator contextual subblocks & crew badge */
+.cfg-subblock {
+  background: rgba(255, 255, 255, .02);
+  border: 1px solid rgba(255, 255, 255, .06);
+  border-radius: 9px;
+  padding: 9px 11px;
+  margin-bottom: 8px;
+}
+.cfg-subblock:last-of-type { margin-bottom: 0; }
+.cfg-sublabel {
+  display: block;
+  font-size: .73rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+  color: var(--blue);
+  margin-bottom: 7px;
+}
+.crew-count-badge {
+  display: inline-block;
+  font-family: var(--mono);
+  font-size: .76rem;
+  color: var(--accent);
+  font-weight: 700;
+  margin-left: 4px;
 }
