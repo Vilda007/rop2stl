@@ -16,15 +16,35 @@ import {
 import {
   extractContourChain, makeFiringArc, addContourEmbankmentLobe, applyTurfTextureToMesh,
 } from '../mesh/mound-engine.js?v=LATEST';
+import {
+  REGIONAL_36_TYPES, computeLO36RegionalSpec, buildLO36RegionalModel, renderLO36RegionalPlanSVG,
+} from './lo36-regional.js?v=LATEST';
 
 export const LO36_SWITCHERS = [
   {
     key: 'vz36Type',
     label: 'Typ LO vz. 36 (počet střílen)',
     options: [
-      { value: 'A', label: 'Typ A (2 čelní šikmé)' },
-      { value: 'B', label: 'Typ B (3 čelní/boční)' },
-      { value: 'C', label: 'Typ C (1 čelní)' },
+      { value: 'A', label: 'Typ A (ZVV Praha · 2 čelní šikmé)' },
+      { value: 'B', label: 'Typ B (ZVV Praha · 3 čelní/boční)' },
+      { value: 'C', label: 'Typ C (ZVV Praha · 1 čelní)' },
+      { value: '36-C1', label: '36-C1 (ZVV Bratislava · 90° čelo + levý bok)' },
+      { value: '36-C2', label: '36-C2 (ZVV Bratislava · 135° bok + šikmá)' },
+      { value: '36-B', label: '36-B (ZVV Bratislava · 2 čelní + přístavek)' },
+      { value: 'Brno-A-90', label: 'ZVV Brno A 90 (2 střílny 170°)' },
+      { value: 'Brno-A-110', label: 'ZVV Brno A 110 (2 střílny 110°)' },
+      { value: 'Brno-A-110-135', label: 'ZVV Brno A 110-135 (2 střílny 135°)' },
+      { value: 'Brno-A-150', label: 'ZVV Brno A 150 (2 střílny 150°)' },
+      { value: 'Brno-A-200-220', label: 'ZVV Brno A 200-220 (2 boční 210°)' },
+      { value: 'Brno-B-110', label: 'ZVV Brno B 110 (zesílený · 110°)' },
+      { value: 'Brno-B-110-135', label: 'ZVV Brno B 110-135 (zesílený · 135° + šachta)' },
+      { value: 'Brno-B-150', label: 'ZVV Brno B 150 (zesílený · 150° + šachta)' },
+      { value: 'Brno-B-200-220', label: 'ZVV Brno B 200-220 (zesílený · 220°)' },
+      { value: 'Brno-B-d', label: 'ZVV Brno B d (Hevlín · 170°)' },
+      { value: 'Brno-B-4', label: 'ZVV Brno B 4 (2 boční + 2 průzory)' },
+      { value: 'Brno-C-160', label: 'ZVV Brno C 160 (3 střílny · 160°)' },
+      { value: 'Brno-C-180-200', label: 'ZVV Brno C 180-200 (3 střílny · 200°)' },
+      { value: 'Brno-D', label: 'ZVV Brno D (Břeclav · 120° + zadní schody)' },
     ],
   },
   {
@@ -34,10 +54,14 @@ export const LO36_SWITCHERS = [
       { value: 'I', label: 'Stupeň I (stěny 50 · strop 60 cm)' },
       { value: 'II', label: 'Stupeň II (stěny 60 · strop 80 cm)' },
     ],
+    showWhen: (st) => ['A', 'B', 'C'].includes(st.vz36Type),
   },
 ];
 
 export function computeLO36Spec(userOpts = {}) {
+  if (REGIONAL_36_TYPES.includes(userOpts.vz36Type)) {
+    return computeLO36RegionalSpec(userOpts.vz36Type, userOpts);
+  }
   const vz36Type = ['A', 'B', 'C'].includes(userOpts.vz36Type) ? userOpts.vz36Type : 'A';
   const grade = userOpts.grade === 'II' ? 'II' : 'I';
   const isII = grade === 'II';
@@ -317,6 +341,7 @@ function addVz36SideMounds(moundMb, spec) {
 }
 
 export function buildLO36Model(spec) {
+  if (spec.isRegional36) return buildLO36RegionalModel(spec);
   const { mmPerM } = spec;
   const { hFloor, hKorpus, hTotal, rRoof, tRear, doorOuterW, doorOuterH, doorOuterSillZ } = spec.dimsM;
   const { yRearOut, yRearIn } = spec.coords;
@@ -476,6 +501,7 @@ export function buildLO36Model(spec) {
 }
 
 export function renderLO36PlanSVG(spec) {
+  if (spec.isRegional36) return renderLO36RegionalPlanSVG(spec);
   const W = 760, H = 470, s = 78, cx = W / 2 - 15, cyFront = 148;
   const map = (x, y) => [cx + x * s, cyFront - y * s];
   const { wBody, dTotal, tFront, tRear, doorOuterW } = spec.dimsM;

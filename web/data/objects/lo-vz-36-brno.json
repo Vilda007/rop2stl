@@ -1,0 +1,88 @@
+{
+  "id": "lo-vz-36-brno",
+  "region": "cs-1935-1938",
+  "category": "lo-vz-36",
+  "engine": "lo36",
+  "preserveMetadata": true,
+  "defaults": {
+    "vz36Type": "Brno-B-110-135",
+    "scaleDenom": 48
+  },
+  "allowedSwitcherValues": {
+    "vz36Type": [
+      "Brno-B-110-135",
+      "Brno-B-150",
+      "Brno-A-110-135",
+      "Brno-C-180-200",
+      "Brno-A-110",
+      "Brno-A-150",
+      "Brno-C-160",
+      "Brno-B-110",
+      "Brno-B-d",
+      "Brno-A-200-220",
+      "Brno-A-90",
+      "Brno-B-200-220",
+      "Brno-B-4",
+      "Brno-D"
+    ]
+  },
+  "hideSwitchers": [
+    "grade"
+  ],
+  "badge": "vz. 36 · ZVV Brno",
+  "title": "LO 1936 — ZVV Brno (A, B, C, D · 14 jihomoravských variant)",
+  "subtitle": "Jihomoravské šestatřicítky (181 objektů v registru) · spádovaný strop · B 110-135, B 150, A 110-135, C 180-200, B d, B 4, D",
+  "status": "ready",
+  "provenance": "Měřítkové půdorysy všech 14 variant z ropiky.net/draws/ (měřítko 0–3 m, 33,0 px/m; úseky Břeclav, Mikulov, Znojmo, Jemnice).",
+  "desc": "Specifická jihomoravská typologie lehkého opevnění z roku 1936 v působnosti ZVV Brno (181 objektů v úsecích Břeclav, Mikulov, Znojmo a Jemnice). Charakteristická šilhajícími střílnami pro členitý terén, polygonálním tělesem protaženým do týlu se spádovanou stropnicí a v některých případech (B 110-135, B 150, D) se zadní vstupní šachtou nebo schodištěm.",
+  "tags": [
+    "LO 1936",
+    "ZVV Brno",
+    "14 variant (A/B/C/D)",
+    "Jižní Morava",
+    "181 objektů"
+  ],
+  "specs": [
+    {
+      "k": "Typ A (43 ks)",
+      "v": "A 90 · A 110 · A 110-135 · A 150 · A 200-220 (stěny 50/25 cm · strop 45→35 cm)"
+    },
+    {
+      "k": "Typ B (117 ks)",
+      "v": "B 110 · B 110-135 · B 150 · B 200-220 · B d · B 4 (stěny 60/30 cm · strop 55→40 cm)"
+    },
+    {
+      "k": "Typ C (19 ks)",
+      "v": "C 160 · C 180-200 (3 střílny · šířka 6,34–6,55 m)"
+    },
+    {
+      "k": "Typ D (2 ks)",
+      "v": "D Břeclav 1/2 (4,36 × 4,84 m · zadní schodiště)"
+    }
+  ],
+  "variants": [
+    {
+      "code": "Brno-B-110-135",
+      "wN": "4,90 × 4,66 × 2,65 m",
+      "note": "Nejpočetnější jihomoravská varianta (72 ks) se zadní vstupní šachtou",
+      "active": true
+    },
+    {
+      "code": "Brno-B-150",
+      "wN": "4,52 × 4,62 × 2,65 m",
+      "note": "31 objektů · zesílené stěny + zadní šachta"
+    },
+    {
+      "code": "Brno-C-180-200",
+      "wN": "6,55 × 4,40 × 2,65 m",
+      "note": "Třístřílnový objekt ZVV Brno (1 čelní + 2 boční)"
+    }
+  ],
+  "links": [
+    {
+      "label": "Ropiky.net — ZVV Brno",
+      "url": "https://www.ropiky.net/",
+      "desc": "Evidence jihomoravských objektů vz. 36"
+    }
+  ]
+}

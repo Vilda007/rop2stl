@@ -1,0 +1,63 @@
+{
+  "id": "lo-typ-g",
+  "region": "cs-1935-1938",
+  "category": "atypy",
+  "engine": "lo37-atyp",
+  "preserveMetadata": true,
+  "defaults": {
+    "atypType": "G-kpuv",
+    "provedeni": "Z",
+    "scaleDenom": 48
+  },
+  "hideSwitchers": [
+    "atypType",
+    "provedeni",
+    "hatchOpenDeg"
+  ],
+  "badge": "Typ G (KPÚV)",
+  "title": "LO vz. 37 — typ G (ŽSV IV/9/GZ · Malé Hoštice)",
+  "subtitle": "Jediný postavený čs. kanónový řopík typu G · 3,7cm KPÚV vz. 36 (50° čelní střílna) · zesílené provedení Z",
+  "status": "ready",
+  "provenance": "Měřítkový půdorys ropiky.net/draws/gz.png (měřítko 0–5 m, 25,0 px/m) a evidenční karta ŽSV IV/9/GZ (id=1075729003).",
+  "desc": "Jediný vybetonovaný objekt lehkého opevnění vz. 37 typu G na celém území Československa (vybetonován 30. 7. 1938 na Opavsku u Malých Hoštic mezi sruby OP-S 10 a OP-S 11). Kanónový řopík v zesíleném provedení Z (čelo 120 cm, strop 100 cm) s širokou 5stupňovou čelní střílnou pro 3,7cm protitankový kanón KPÚV (50°), šikmou levou čelní stěnou a zalomenou vstupní chodbičkou se širokým vchodem pro zatažení zbraně.",
+  "tags": [
+    "LO vz. 37",
+    "Typ G (GZ)",
+    "3,7cm KPÚV",
+    "ŽSV IV Opava",
+    "Malé Hoštice"
+  ],
+  "specs": [
+    {
+      "k": "Evidenční označení",
+      "v": "ŽSV IV/9/GZ (Malé Hoštice · Opavsko)"
+    },
+    {
+      "k": "Rozměry (reál)",
+      "v": "7,36 × 6,96 × 3,50 m (stěny 120 / 108 / 50 cm · strop 100 cm)"
+    },
+    {
+      "k": "Výzbroj",
+      "v": "1× 3,7cm protitankový kanón KPÚV vz. 36 (čelní střílna 50°)"
+    },
+    {
+      "k": "Posádka",
+      "v": "4 muži (velitel, střelec, nabíječ, podavač munice)"
+    }
+  ],
+  "variants": [
+    {
+      "code": "ŽSV IV/9/GZ",
+      "wN": "7,36 × 6,96 × 3,50 m",
+      "note": "Kanónový typ G v zesílené odolnosti Z (jediný postavený kus v ČSR)",
+      "active": true
+    }
+  ],
+  "links": [
+    {
+      "label": "Ropiky.net — ŽSV IV/9/GZ",
+      "url": "https://www.ropiky.net/dbase_objekt.php?id=1075729003",
+      "desc": "Evidenční list a půdorys jediného objektu typu G"
+    }
+  ]
+}

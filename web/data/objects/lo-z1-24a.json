@@ -1,0 +1,63 @@
+{
+  "id": "lo-z1-24a",
+  "region": "cs-1935-1938",
+  "category": "atypy",
+  "engine": "lo37-atyp",
+  "preserveMetadata": true,
+  "defaults": {
+    "atypType": "Z1-24a",
+    "provedeni": "Z",
+    "scaleDenom": 48
+  },
+  "hideSwitchers": [
+    "atypType",
+    "provedeni",
+    "hatchOpenDeg"
+  ],
+  "badge": "A-1/24a/Z1",
+  "title": "LO vz. 37 — A-1/24a/Z1 (Sazená – Váha)",
+  "subtitle": "Atypický dvoustřílnový objekt Z1 bez ochranných uší · maskovaný v obecní váze · přístavba váhy",
+  "status": "ready",
+  "provenance": "Měřítkový půdorys ropiky.net/draws/1_a-1_24a.png (0–5 m) a archivní zaměření úseku A-1 Velvary (Aleš Crha / Muzeum Sazená).",
+  "desc": "Unikátní atypický objekt Z1 postavený na návsi v obci Sazená (úsek A-1 Velvary, Pražská čára) a maskovaný jako obecní váha se sedlovou střechou. Železobetonové těleso v zesíleném provedení (čelo a střílny 80 cm, strop 100 cm, týl 50 cm) bez ochranných uší má asymetrické střílny (vpravo vpřed a vlevo vzad na zkosení se dvěma granátovými skluzy), 2× R246 a přilehlou zděnou místnost váhy na pravé straně.",
+  "tags": [
+    "LO vz. 37",
+    "Typ Z1",
+    "A-1/24a",
+    "Sazená",
+    "Pražská čára"
+  ],
+  "specs": [
+    {
+      "k": "Objekt",
+      "v": "I. sbor · úsek A-1 Velvary · č. 24a (Sazená – Váha)"
+    },
+    {
+      "k": "Rozměry (reál)",
+      "v": "beton 4,16 × 6,07 × 3,50 m (s přístavbou váhy 6,94 × 6,07 m)"
+    },
+    {
+      "k": "Stěny / strop",
+      "v": "čelo 80 · boky 70/60 · týl 50 · strop 100 cm · 2× R246"
+    },
+    {
+      "k": "Posádka",
+      "v": "7 mužů (2 střílny + ventilace R244)"
+    }
+  ],
+  "variants": [
+    {
+      "code": "A-1/24a/Z1",
+      "wN": "4,16 × 6,07 × 3,50 m",
+      "note": "Betonový atyp Z1 + zděná místnost váhy (6,94 m celkem)",
+      "active": true
+    }
+  ],
+  "links": [
+    {
+      "label": "Ropiky.net — A-1/24a/Z1",
+      "url": "https://www.ropiky.net/dbase_objekt.php?id=1075718557",
+      "desc": "Evidenční list a půdorys objektu 24a v Sazené"
+    }
+  ]
+}

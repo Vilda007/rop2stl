@@ -4,20 +4,39 @@ let DATA = null;
 let state = { page: 0 };
 
 // model = KONKRÉTNÍ typ z záznamu (A-120..A-220 má vlastní kartu; B/C/D/E rodinné karty; prov dle provedení)
+const BRNO_36_TYPES_SET = new Set([
+  'A 90', 'A 110', 'A 110-135', 'A 150', 'A 200-220',
+  'B 110', 'B 110-135', 'B 150', 'B 200-220', 'B d', 'B 4',
+  'C 160', 'C 180-200', 'D',
+]);
 function modelFor(r) {
   const typ = r[1] || '';
+  const zvv = r[4] || '';
   const fam = r[10] || '';
   const od = r[2] || '';
   const hasProv = (od === 'N' || od === 'Z');
-  const m = typ.match(/^A-(120|140|160|180|200|220)$/);
+  const normTyp = typ.replace(/^\((.+)\)$/, '$1').replace(/\?$/, '');
+  const m = normTyp.match(/^A-(120|140|160|180|200|220)$/);
   if (m) return { id: m[1] === '180' ? 'lo-vz-37-a' : 'lo-vz-37-a-' + m[1], prov: hasProv ? od : '' };           // přesné rozměry → vlastní karty
-  if (fam === 'A' && /^A(-\d+)?$/.test(typ)) return { id: 'lo-vz-37-a', prov: hasProv ? od : '' };   // generické A
-  if (fam === 'B' && /^(B|B[12]-?(80|90|100))$/.test(typ)) return { id: 'lo-vz-37-b', prov: hasProv ? od : '' };
-  if (fam === 'C' && /^(C|C1|C2)$/.test(typ)) return { id: 'lo-vz-37-c', prov: hasProv ? od : '' };
-  if (fam === 'D' && /^(D1|D2)$/.test(typ)) return { id: 'lo-vz-37-d', prov: hasProv ? od : '' };
-  if (fam === 'E' && /^(E|E1)$/.test(typ)) return { id: 'lo-vz-37-e', prov: hasProv ? od : '' };
+  if (fam === 'A' && /^A(-\d+)?$/.test(normTyp)) return { id: 'lo-vz-37-a', prov: hasProv ? od : '' };   // generické A / A?
+  if (fam === 'B' && /^(B|B[12]-?(80|90|100))$/.test(normTyp)) return { id: 'lo-vz-37-b', prov: hasProv ? od : '' };
+  if (typ === 'C-180') return { id: 'lo-vz-37-atypy', prov: '', qs: '&atypType=C-180' };
+  if (fam === 'C' && /^(C|C1|C2)$/.test(normTyp)) return { id: 'lo-vz-37-c', prov: hasProv ? od : '' };
+  if ((fam === 'D' || fam === '(D1)') && /^(D1|D2)$/.test(normTyp)) return { id: 'lo-vz-37-d', prov: hasProv ? od : '' };
+  if (fam === 'E' && /^(E|E1)$/.test(normTyp)) return { id: 'lo-vz-37-e', prov: hasProv ? od : '' };
+  if (typ === 'G') return { id: 'lo-typ-g', prov: '' };
+  if (typ === 'H') return { id: 'lo-typ-h', prov: '' };
+  if (typ === 'Z1') return { id: 'lo-z1-24a', prov: '' };
+  if (typ === 'Z2') return { id: 'lo-z2-25a', prov: '' };
+  if (typ === '36-B' || typ === '36-C1' || typ === '36-C2') {
+    return { id: 'lo-vz-36-bratislava', prov: '', qs: '&vz36Type=' + typ };
+  }
+  if ((zvv === 'ZVV Brno' || typ !== 'D') && BRNO_36_TYPES_SET.has(typ)) {
+    return { id: 'lo-vz-36-brno', prov: '', qs: '&vz36Type=Brno-' + typ.replace(/\s+/g, '-') };
+  }
   if (fam === 'vz. 36') return { id: 'lo-vz-36', prov: hasProv ? od : '' };
-  return { id: 'lo-vz-37-atypy', prov: '' };   // nekotované rozměry, rozsahy (110-135/150/…), (A-), vel.st, Z1/Z2… → atypy
+  if (typ === 'vel.st' || typ === '?' || !typ) return { id: '', prov: '' };   // chybí kótovaná výkresová dokumentace
+  return { id: 'lo-vz-37-atypy', prov: '' };
 }
 
 function fmtRow(r, modelMap, modelFallback, typeFam) {
@@ -43,7 +62,9 @@ function fmtRow(r, modelMap, modelFallback, typeFam) {
     const sep = document.createElement('span'); sep.textContent = ' · ';
     td5.appendChild(sep);
     const a2 = document.createElement('a');
-    a2.href = 'objekt.php?id=' + encodeURIComponent(modelId) + (mdl.prov ? '&prov=' + encodeURIComponent(mdl.prov) : '');
+    a2.href = 'objekt.php?id=' + encodeURIComponent(modelId)
+      + (mdl.prov ? '&prov=' + encodeURIComponent(mdl.prov) : '')
+      + (mdl.qs || '');
     a2.textContent = 'model ▸ ' + typ + (mdl.prov ? ' ' + mdl.prov : '');
     td5.appendChild(a2);
   }

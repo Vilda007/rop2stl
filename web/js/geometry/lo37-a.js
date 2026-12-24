@@ -1424,10 +1424,10 @@ function buildAngledLO37ASpec({
   // Crew positions adapted cleanly to each wing's local firing-axis frame!
   const leftGunner  = [embrInL[0] - 0.88 * uL[0], embrInL[1] - 0.88 * uL[1]];
   const rightGunner = [embrInR[0] - 0.88 * uR[0], embrInR[1] - 0.88 * uR[1]];
-  const leftLoader  = [embrInL[0] - 0.82 * uL[0] + 0.36 * wL[0], embrInL[1] - 0.82 * uL[1] + 0.36 * wL[1]];
-  const rightLoader = [embrInR[0] - 0.82 * uR[0] + 0.36 * wR[0], embrInR[1] - 0.82 * uR[1] + 0.36 * wR[1]];
-  const cmdR_x = frontMode === 'wings_back' ? +1.18 : +0.74;
-  const cmdR_y = frontMode === 'wings_back' ? (yFrontIn - 0.56) : (yFrontIn - 0.34);
+  const leftLoader  = [embrInL[0] - 0.82 * uL[0] + 0.45 * wL[0], embrInL[1] - 0.82 * uL[1] + 0.45 * wL[1]];
+  const rightLoader = [embrInR[0] - 0.82 * uR[0] + 0.45 * wR[0], embrInR[1] - 0.82 * uR[1] + 0.45 * wR[1]];
+  const cmdR_x = frontMode === 'wings_back' ? +1.05 : +1.36;
+  const cmdR_y = frontMode === 'wings_back' ? (yFrontIn - 0.36) : (yFrontIn - 0.62);
   const crew = {
     count: 7,
     source: `osádka LO vz. 37 typ A-${angleDeg} = 7 mužů (střelci a nabíječi zarovnáni na osy střílen ${angleDeg}°)`,

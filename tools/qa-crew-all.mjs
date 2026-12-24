@@ -127,7 +127,7 @@ for (const pose of ['gunner', 'loader', 'commander', 'ventilator', 'periscope', 
 console.log('2) Auditing LO vz. 37 typ A, B, C, D, E, LO vz. 36 & Atypy...');
 for (const variant of ['A-120', 'A-140', 'A-160', 'A-180', 'A-200', 'A-220']) {
   for (const provedeni of ['N', 'Z']) {
-    const s = computeA180Spec({ variant, provedeni, scaleDenom: 50 });
+    const s = computeA180Spec({ angleDeg: Number(variant.slice(2)), provedeni, scaleDenom: 50 });
     auditCrew(`LO37-${variant}${provedeni}`, s, s.roomPolyCCW);
   }
 }
@@ -155,13 +155,22 @@ for (const provedeni of ['N', 'Z']) {
   const s = computeLO37ESpec({ provedeni, scaleDenom: 50 });
   auditCrew(`LO37-E${provedeni}`, s, s.roomPolyCCW);
 }
-for (const typ of ['A', 'B', 'C']) {
-  const s = computeLO36Spec({ typ, scaleDenom: 50 });
-  auditCrew(`LO36-${typ}`, s, s.roomPolyCCW);
+for (const vz36Type of [
+  'A', 'B', 'C',
+  '36-B', '36-C1', '36-C2',
+  'Brno-A-90', 'Brno-A-110', 'Brno-A-110-135', 'Brno-A-150', 'Brno-A-200-220',
+  'Brno-B-110', 'Brno-B-110-135', 'Brno-B-150', 'Brno-B-200-220', 'Brno-B-d', 'Brno-B-4',
+  'Brno-C-160', 'Brno-C-180-200', 'Brno-D',
+]) {
+  const s = computeLO36Spec({ vz36Type, scaleDenom: 50 });
+  auditCrew(`LO36-${vz36Type}`, s, s.roomPolyCCW);
 }
-for (const atyp of ['a-sikmy', 'c-180', 'brno-1-31', 'k-pozorovatelna', 'h-40', '2p-a140', 'li27-srub', '5-1242-3']) {
-  const s = computeLO37AtypSpec({ atyp, provedeni: 'N', scaleDenom: 50 });
-  auditCrew(`LO37-atyp/${atyp}`, s, s.roomPolyCCW);
+for (const atypType of [
+  'A-sikmy', 'A-dvoupatrovy', 'A-160X', 'C-180', 'K-pozorovatelna', 'Brno-1-31',
+  'H-40-A120', 'H-40-A120-PAO', 'G-kpuv', 'H-bs2', 'Z1-24a', 'Z2-25a',
+]) {
+  const s = computeLO37AtypSpec({ atypType, provedeni: 'N', scaleDenom: 50 });
+  auditCrew(`LO37-atyp/${atypType}`, s, s.roomPolyCCW);
 }
 
 // 3. TO Srub, TO Tvrz, and all 13 TO Konkrétní objects

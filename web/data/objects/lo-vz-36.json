@@ -9,6 +9,13 @@
   "provenance": "Rozměry a tvar vycházejí z technických parametrů LO vz. 36 (data/typ-vz36.json, pudorys-lo-vz-36.svg a fotodokumentace lo-vz-36-hostovice.jpg): Stupeň I stěny 50/40 cm, strop 60 cm; Stupeň II stěny 60/50 cm, strop 80 cm; světlá výška 1,90 m.",
   "status": "ready",
   "engine": "lo36",
+  "allowedSwitcherValues": {
+    "vz36Type": [
+      "A",
+      "B",
+      "C"
+    ]
+  },
   "tags": [
     "LO vz. 36",
     "Typy A / B / C",

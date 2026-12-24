@@ -73,7 +73,7 @@ for (const provedeni of ['N', 'Z']) {
   }
 }
 
-// 5. LO vz. 36 (12 configs)
+// 5. LO vz. 36 (12 ZVV Praha + 34 regional Bratislava/Brno configs = 46 configs)
 for (const vz36Type of ['A', 'B', 'C']) {
   for (const grade of ['I', 'II']) {
     for (const mode of ['exterior', 'interior']) {
@@ -81,9 +81,23 @@ for (const vz36Type of ['A', 'B', 'C']) {
     }
   }
 }
+for (const vz36Type of [
+  '36-B', '36-C1', '36-C2',
+  'Brno-A-90', 'Brno-A-110', 'Brno-A-110-135', 'Brno-A-150', 'Brno-A-200-220',
+  'Brno-B-110', 'Brno-B-110-135', 'Brno-B-150', 'Brno-B-200-220', 'Brno-B-d', 'Brno-B-4',
+  'Brno-C-160', 'Brno-C-180-200', 'Brno-D',
+]) {
+  for (const mode of ['exterior', 'interior']) {
+    testOne(`LO36-REG-${vz36Type} ${mode}`, computeLO36Spec({ vz36Type, grade: 'II', mode, details: fullDet, equipment: fullEq }), buildLO36Model, [renderLO36PlanSVG, renderLO36Section1SVG, renderLO36Section2SVG]);
+  }
+}
 
-// 5b. LO vz. 37 Atypy (14 configs, incl. H-40-A120 & H-40-A120-PAO)
-for (const [atypType, provs] of [['A-sikmy', ['N', 'Z']], ['A-dvoupatrovy', ['N', 'Z']], ['A-160X', ['N']], ['C-180', ['N']], ['K-pozorovatelna', ['N']], ['Brno-1-31', ['N']], ['H-40-A120', ['N']], ['H-40-A120-PAO', ['N']]]) {
+// 5b. LO vz. 37 Atypy (incl. H-40-A120/PAO & G-kpuv/H-bs2/Z1-24a/Z2-25a)
+for (const [atypType, provs] of [
+  ['A-sikmy', ['N', 'Z']], ['A-dvoupatrovy', ['N', 'Z']], ['A-160X', ['N']], ['C-180', ['N']],
+  ['K-pozorovatelna', ['N']], ['Brno-1-31', ['N']], ['H-40-A120', ['N']], ['H-40-A120-PAO', ['N']],
+  ['G-kpuv', ['N']], ['H-bs2', ['N']], ['Z1-24a', ['N']], ['Z2-25a', ['N']],
+]) {
   for (const provedeni of provs) {
     for (const mode of ['exterior', 'interior']) {
       testOne(`LO37-ATYP-${atypType}-${provedeni} ${mode}`, computeLO37AtypSpec({ atypType, provedeni, mode, details: fullDet, equipment: fullEq }), buildLO37AtypModel, [renderLO37AtypPlanSVG, renderLO37AtypSection1SVG, renderLO37AtypSection2SVG]);
