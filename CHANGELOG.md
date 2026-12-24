@@ -1,3 +1,4 @@
+## 24. 12. 2026 — v1.4.0 — Sádrové licí formy, ocelové střílny, nové TO (T-S 27/28, K-S 15, T-S 70/71) a přepracované LO vz. 37
 # Changelog — rop2stl
 
 Formát: každá tvarová i architektonická iterace modelu a generátoru = jeden záznam. Podrobnosti viz

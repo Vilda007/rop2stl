@@ -3,7 +3,7 @@
 ![ŘOP2STL — Databáze opevnění a parametrický generátor 3D STL modelů](web/og-preview.png)
 
 [![License: CC BY-NC-SA 4.0](https://img.shields.io/badge/License-CC%20BY--NC--SA%204.0-lightgrey.svg)](https://creativecommons.org/licenses/by-nc-sa/4.0/)
-[![DEUSPROOF: v1.3.0 notarized](https://deusproof.com/api/verify/bd2e6aab-f713-43ae-b08e-09b08c0f1646/badge.svg)](https://deusproof.com/verify/bd2e6aab-f713-43ae-b08e-09b08c0f1646)
+[![DEUSPROOF: v1.4.0 notarized](https://deusproof.com/api/verify/15d082c0-d4c5-44c3-954e-524cee6991d0/badge.svg)](https://deusproof.com/verify/15d082c0-d4c5-44c3-954e-524cee6991d0)
 
 Otevřená databáze pevnostních objektů meziválečného československého opevnění (**LO vz. 37 typy A–E + Atypy**, **LO vz. 36**, **těžké opevnění TO — pěchotní sruby, dělostřelecké tvrze i konkrétní historické objekty**) spojená s **online parametrickým generátorem 100 % vodotěsných 3D STL modelů, stavebnic LEČO a technických CAD výkresů (SVG)** běžícím kompletně v prohlížeči.
 
