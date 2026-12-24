@@ -48,8 +48,10 @@ function triggerDownload(data, filename, mimeType = 'application/octet-stream') 
   const modal = document.getElementById('support-modal');
   if (!modal) return;
   const finish = (choice) => {
+    // Vilda 25.12.2026: volba v popupu podpory se loguje jako act=p (vlastní počítadlo),
+    // NE jako act=d — dřívější varianty znečišťovaly statistiku „Stažení STL — konfigurace“.
     try {
-      fetch(`api/stats.php?act=d&obj=support&piece=${choice}&cfg=popup`, { keepalive: true }).catch(() => {});
+      fetch(`api/stats.php?act=p&c=${choice}`, { keepalive: true }).catch(() => {});
     } catch (_) {}
     if (modal.open) modal.close();
     if (pendingSupportDl) {

@@ -10,9 +10,19 @@ if ($dataDir === false || $dataDir === '') $dataDir = dirname(__FILE__) . '/../r
 $DATA_PATH = $dataDir . '/.ht-stats.pstore';
 
 /* ---- store loader (shodný formát jako api/stats.php) ---- */
+function rop_pop_migrate_s(&$st, $dkey, $n) {
+    $segs = explode('|', $dkey);
+    if (count($segs) >= 2 && ($segs[0] === 'support') && ($segs[1] === 'yes' || $segs[1] === 'no')) {
+        $pk = $segs[1];
+        if (isset($st['pop'][$pk])) $st['pop'][$pk] = (int)$st['pop'][$pk] + (int)$n;
+        else $st['pop'][$pk] = (int)$n;
+        return true;
+    }
+    return false;
+}
 function loadStoreS() {
     global $DATA_PATH;
-    $st = array('views' => array(), 'dls' => array(), 'marks' => array(), 'started' => 0);
+    $st = array('views' => array(), 'dls' => array(), 'marks' => array(), 'pop' => array(), 'started' => 0);
     if (!is_file($DATA_PATH)) return $st;
     $fh = @fopen($DATA_PATH, 'rb');
     if (!$fh) return $st;
@@ -21,7 +31,12 @@ function loadStoreS() {
         if ($line === '') continue;
         $p = explode("\t", $line);
         if ($p[0] === 'V' && count($p) >= 3) $st['views'][$p[1]] = (int)$p[2];
-        else if ($p[0] === 'D' && count($p) >= 3) $st['dls'][$p[1]] = (int)$p[2];
+        else if ($p[0] === 'D' && count($p) >= 3) {
+            /* legacy popup klíče (act=d&obj=support&…, Vilda 25.12.2026) NEJSOU stažení STL */
+            if (rop_pop_migrate_s($st, $p[1], (int)$p[2])) continue;
+            $st['dls'][$p[1]] = (int)$p[2];
+        }
+        else if ($p[0] === 'P' && count($p) >= 3) $st['pop'][$p[1]] = (int)$p[2];
         else if ($p[0] === 'M' && count($p) >= 5) { /* dedup značky se na webu nezobrazují */ }
         else if ($p[0] === 'S' && count($p) >= 2) $st['started'] = (int)$p[1];
     }
@@ -107,6 +122,11 @@ if (count($keysM) && (int)$modelAgg[$keysM[0]] > 0) $maxModel = (int)$modelAgg[$
 $keysV = array_keys($views);
 $maxView = 1;
 if (count($keysV) && (int)$views[$keysV[0]] > 0) $maxView = (int)$views[$keysV[0]];
+/* Popup výzvy k podpoře (act=p; dříve chybně logováno jako stažení STL) */
+$popYes = isset($st['pop']['yes']) ? (int)$st['pop']['yes'] : 0;
+$popNo = isset($st['pop']['no']) ? (int)$st['pop']['no'] : 0;
+$popAll = $popYes + $popNo;
+$popYesPct = ($popAll > 0) ? (int)round(100 * $popYes / $popAll) : 0;
 ?>
 <!DOCTYPE html>
 <html lang="cs">
@@ -248,6 +268,26 @@ if (count($keysV) && (int)$views[$keysV[0]] > 0) $maxView = (int)$views[$keysV[0
     <p class="stats-fine">Konfigurace = model | provedení | patro | rozvržení | odolnost | zvony | měřítko | režim — čísla spojují dle nastavení na kartě v momentě stažení.</p>
 <?php endif; ?>
   </section>
+
+<?php if ($popAll > 0): ?>
+  <section class="stats-section">
+    <h2>❤️ Výzva k podpoře (popup před stažením)</h2>
+    <table class="stats">
+      <tr><th>Volba návštěvníka</th><th>Počet</th><th class="bar-cell"></th></tr>
+      <tr>
+        <td>🙏 „Určitě přispěju“</td>
+        <td class="num"><?php echo number_format($popYes, 0, ',', '&nbsp;'); ?></td>
+        <td class="bar-cell"><div class="bar" style="width:<?php echo max(1, (int)round(100 * $popYes / max($popAll, 1))); ?>%"></div></td>
+      </tr>
+      <tr>
+        <td class="piece">„Kašlu na to“</td>
+        <td class="num"><?php echo number_format($popNo, 0, ',', '&nbsp;'); ?></td>
+        <td class="bar-cell"><div class="bar amber" style="width:<?php echo max(1, (int)round(100 * $popNo / max($popAll, 1))); ?>%"></div></td>
+      </tr>
+    </table>
+    <p class="stats-fine">Reakce na výzvu k dobrovolnému příspěvku před stažením (odděleně od stažení STL): celkem <?php echo number_format($popAll, 0, ',', '&nbsp;'); ?>× zobrazený popup, <?php echo $popYesPct; ?>&nbsp;% návštěvníků volí příspěvěk.</p>
+  </section>
+<?php endif; ?>
 <?php endif; ?>
 </main>
 
