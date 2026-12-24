@@ -198,8 +198,8 @@ export function computeLO37AtypExtraSpec(atypType, userOpts = {}) {
       {
         x0: -1.10, y0: -3.65, x1: +3.10, y1: -3.65, t: 0.50,
         doors: [
-          { s: 1.25, w: 0.90, h: 1.22, sillZ: hFloor }, // Um3 center x = +0.15
-          { s: 3.425, w: 0.85, h: 1.22, sillZ: hFloor }, // Md3 center x = +2.325
+          { s: 1.25, w: 0.90, h: 1.22, sillZ: 0.02 }, // Um3 center x = +0.15
+          { s: 3.425, w: 0.85, h: 1.22, sillZ: 0.02 }, // Md3 center x = +2.325
         ],
       },
     ];
@@ -309,7 +309,7 @@ export function computeLO37AtypExtraSpec(atypType, userOpts = {}) {
     const interiorWalls = [
       {
         x0: +0.72, y0: -5.57, x1: +0.72, y1: -4.25, t: 0.28,
-        doors: [{ s: 0.58, w: 0.65, h: 1.60, sillZ: hFloor + 0.02 }],
+        doors: [{ s: 0.58, w: 0.65, h: 1.60, sillZ: 0.02 }],
       },
       { x0: +0.72, y0: -4.25, x1: +1.48, y1: -4.25, t: 0.28, doors: [] },
     ];
@@ -318,16 +318,16 @@ export function computeLO37AtypExtraSpec(atypType, userOpts = {}) {
       // Right-wall forward-angled embrasure (clears adjacent brick weighhouse starting at y = -1.92!)
       {
         outXY: [+2.08, -1.25],
-        inXY: [+1.48, -1.25],
+        inXY: [+1.48, -1.60],
         fireDir: [0.866, 0.50],
         z: hFloor + 1.30,
         wallT: 0.60,
-        outerW: 0.94, outerH: 0.62, innerW: 0.62, innerH: 0.42,
+        outerW: 0.94, outerH: 0.62, innerW: 0.72, innerH: 0.44,
         steps: [
           { d: 0.00, w: 0.90, h: 0.58 },
           { d: 0.14, w: 0.72, h: 0.48 },
-          { d: 0.28, w: 0.54, h: 0.38 },
-          { d: 0.42, w: 0.38, h: 0.30 },
+          { d: 0.28, w: 0.56, h: 0.38 },
+          { d: 0.42, w: 0.42, h: 0.32 },
         ],
       },
       // Left-rear bevel embrasure
@@ -613,13 +613,18 @@ export function buildLO37AtypExtraModel(spec) {
       const dx = seg.b[0] - seg.a[0], dy = seg.b[1] - seg.a[1];
       const dirU = [dx / seg.len, dy / seg.len], normalIn = [-dy / seg.len, dx / seg.len];
       const cXY = [seg.a[0] + seg.u * dx, seg.a[1] + seg.u * dy];
-      const r1 = centeredRectRing(cXY, dirU, normalIn, em.wallT * 0.85, em.outerW - 0.02, em.z, em.outerH - 0.02);
+      const fireIn = em.fireDir ? [-em.fireDir[0], -em.fireDir[1]] : normalIn;
+      const fireU = [-fireIn[1], fireIn[0]];
+      const cosObl = Math.max(0.6, fireIn[0] * normalIn[0] + fireIn[1] * normalIn[1]);
+      const effDepth = em.wallT * 0.92;
+      const effSteps = em.steps.map(st => ({ ...st, d: st.d * 0.92 }));
+      const r1 = centeredRectRing(cXY, fireU, fireIn, effDepth * 0.85, em.outerW - 0.04, em.z, em.outerH - 0.02);
       concrete.addSteppedTunnel([r0, r1], true);
       if (details.embrasureSteps) {
         if (embrCollector) {
-          embrCollector.addStepped(cXY, dirU, normalIn, em.z, em.wallT, em.steps, em.outerW - 0.01, em.outerH - 0.01, true);
+          embrCollector.addStepped(cXY, fireU, fireIn, em.z, effDepth, effSteps, (em.outerW - 0.04) * cosObl, em.outerH - 0.01, true);
         } else {
-          addSteppedEmbrasureInsert(metal, cXY, dirU, normalIn, em.z, em.wallT, em.steps, em.outerW - 0.01, em.outerH - 0.01, true);
+          addSteppedEmbrasureInsert(metal, cXY, fireU, fireIn, em.z, effDepth, effSteps, (em.outerW - 0.04) * cosObl, em.outerH - 0.01, true);
         }
       }
     }
@@ -684,12 +689,17 @@ export function buildLO37AtypExtraModel(spec) {
       korpC.addSteppedTunnel([rOut, [rInRaw[1], rInRaw[0], rInRaw[3], rInRaw[2]]], false);
       if (details.embrasureSteps) {
         const dx = sOut.b[0] - sOut.a[0], dy = sOut.b[1] - sOut.a[1];
-        const dirU = [dx / sOut.len, dy / sOut.len], normalIn = [-dy / sOut.len, dx / sOut.len];
+        const normalIn = [-dy / sOut.len, dx / sOut.len];
         const cXY = [sOut.a[0] + sOut.u * dx, sOut.a[1] + sOut.u * dy];
+        const fireIn = em.fireDir ? [-em.fireDir[0], -em.fireDir[1]] : normalIn;
+        const fireU = [-fireIn[1], fireIn[0]];
+        const cosObl = Math.max(0.6, fireIn[0] * normalIn[0] + fireIn[1] * normalIn[1]);
+        const effDepth = em.wallT * 0.92;
+        const effSteps = em.steps.map(st => ({ ...st, d: st.d * 0.92 }));
         if (embrCollector) {
-          embrCollector.addStepped(cXY, dirU, normalIn, em.z, em.wallT, em.steps, em.outerW - 0.01, em.outerH - 0.01, false);
+          embrCollector.addStepped(cXY, fireU, fireIn, em.z, effDepth, effSteps, (em.outerW - 0.04) * cosObl, em.outerH - 0.01, false);
         } else {
-          addSteppedEmbrasureInsert(korpM, cXY, dirU, normalIn, em.z, em.wallT, em.steps, em.outerW - 0.01, em.outerH - 0.01, false);
+          addSteppedEmbrasureInsert(korpM, cXY, fireU, fireIn, em.z, effDepth, effSteps, (em.outerW - 0.04) * cosObl, em.outerH - 0.01, false);
         }
       }
     }

@@ -465,5 +465,65 @@ function countVerticalHits(mesh, px, py) {
   }
 }
 
+// 13. Ray-cast průchodnosti střílen, průzorů a vstupních šachet/chodeb u 21 nových typů LO 1936/37
+{
+  const countRayHits = (mesh, o, d, maxT = Infinity) => {
+    let hits = 0;
+    for (const f of mesh.faces) {
+      const a = mesh.verts[f[0]], b = mesh.verts[f[1]], c = mesh.verts[f[2]];
+      const e1 = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], e2 = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
+      const p = [d[1] * e2[2] - d[2] * e2[1], d[2] * e2[0] - d[0] * e2[2], d[0] * e2[1] - d[1] * e2[0]];
+      const det = e1[0] * p[0] + e1[1] * p[1] + e1[2] * p[2];
+      if (Math.abs(det) < 1e-9) continue;
+      const inv = 1 / det, tv = [o[0] - a[0], o[1] - a[1], o[2] - a[2]];
+      const u = (tv[0] * p[0] + tv[1] * p[1] + tv[2] * p[2]) * inv;
+      if (u < -1e-6 || u > 1 + 1e-6) continue;
+      const q = [tv[1] * e1[2] - tv[2] * e1[1], tv[2] * e1[0] - tv[0] * e1[2], tv[0] * e1[1] - tv[1] * e1[0]];
+      const v = (d[0] * q[0] + d[1] * q[1] + d[2] * q[2]) * inv;
+      if (v < -1e-6 || u + v > 1 + 1e-6) continue;
+      const t = (e2[0] * q[0] + e2[1] * q[1] + e2[2] * q[2]) * inv;
+      if (t > 0.01 && t < maxT) hits++;
+    }
+    return hits;
+  };
+  const checks = [
+    ...['G-kpuv', 'H-bs2', 'Z1-24a', 'Z2-25a'].map(a => [a, computeLO37AtypSpec({ atypType: a, provedeni: 'N', mode: 'interior', details: fullDet, equipment: fullEq }), buildLO37AtypModel]),
+    ...[
+      '36-B', '36-C1', '36-C2',
+      'Brno-A-90', 'Brno-A-110', 'Brno-A-110-135', 'Brno-A-150', 'Brno-A-200-220',
+      'Brno-B-110', 'Brno-B-110-135', 'Brno-B-150', 'Brno-B-200-220', 'Brno-B-d', 'Brno-B-4',
+      'Brno-C-160', 'Brno-C-180-200', 'Brno-D',
+    ].map(v => [v, computeLO36Spec({ vz36Type: v, grade: 'II', mode: 'interior', details: fullDet, equipment: fullEq }), buildLO36Model]),
+  ];
+  for (const [label, spec, builder] of checks) {
+    total++;
+    const korp = builder(spec).parts.korpus.mesh;
+    let ok = true;
+    if (label !== 'H-bs2' && (!spec.embrasures || spec.embrasures.length === 0)) ok = false;
+    for (const em of spec.embrasures || []) {
+      if (countRayHits(korp, [em.inXY[0] - em.fireDir[0] * 0.35, em.inXY[1] - em.fireDir[1] * 0.35, em.z], [em.fireDir[0], em.fireDir[1], 0]) > 0) ok = false;
+    }
+    for (const sl of spec.slits || []) {
+      if (countRayHits(korp, [sl.inXY[0] - sl.fireDir[0] * 0.35, sl.inXY[1] - sl.fireDir[1] * 0.35, spec.dimsM.hFloor + 1.25], [sl.fireDir[0], sl.fireDir[1], 0]) > 0) ok = false;
+    }
+    for (const dr of spec.doors || []) {
+      const dx = dr.outXY[0] - dr.inXY[0], dy = dr.outXY[1] - dr.inXY[1], L = Math.hypot(dx, dy) || 1;
+      const maxD = spec.shaft ? (spec.shaft.isStairwell ? 2.5 : 0.90) : (label === '36-B' ? 1.50 : 2.0);
+      const zRay = spec.shaft?.isStairwell ? dr.sillZ + 1.15 : dr.sillZ + 0.50;
+      if (countRayHits(korp, [dr.inXY[0] - (dx / L) * 0.20, dr.inXY[1] - (dy / L) * 0.20, zRay], [dx / L, dy / L, 0], maxD) > 0) ok = false;
+    }
+    if (label === '36-B' && countRayHits(korp, [1.2, -3.45, 0.9], [-1, 0, 0], 1.5) > 0) ok = false;
+    if (label === 'H-bs2' && (countRayHits(korp, [0.15, -4.30, 0.85], [0, 1, 0], 2.0) > 0 || countRayHits(korp, [2.325, -4.30, 0.85], [0, 1, 0], 2.0) > 0)) ok = false;
+    if (label === 'Z1-24a' && countRayHits(korp, [1.10, -4.99, 1.0], [-1, 0, 0], 1.2) > 0) ok = false;
+    if ((label === '36-C1' || label === '36-C2') && countRayHits(korp, [0.047 - 0.546 * 0.4, -2.790 - 0.838 * 0.4, 0.95], [0.546, 0.838, 0], 1.0) > 0) ok = false;
+    if (ok) {
+      console.log(`  ✓ RAY-PASS ${label}: střílny (${(spec.embrasures || []).length}), průzory (${(spec.slits || []).length}) i průchody čisté`);
+    } else {
+      fails++;
+      console.log(`FAIL RAY-PASS ${label}`);
+    }
+  }
+}
+
 console.log(fails === 0 ? `ALL ${total} CONFIGURATIONS (LO vz. 37 C/B/D/E/Atypy + vz. 36 + TO Srub/Tvrze, vč. os hlavně, otvorů v trávě a dveří R239) PASS ✓` : `FAILED: ${fails}/${total}`);
 process.exit(fails === 0 ? 0 : 1);
