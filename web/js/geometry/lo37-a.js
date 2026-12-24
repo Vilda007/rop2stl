@@ -977,6 +977,15 @@ function buildAngledLO37ASpec({
   }
   const xInFront = Math.max(0.45, xRimFront - curb.slopeRun);
 
+  // Envelope clamp — autoritativní šířka (CAD A-120 6,40 / DENK): obrys mezi ušmi a týlovými šikmými
+  // stěnami se dozadu zuží, žádný boční výstupek nepřesahuje rovinu uší (qa-a-family width check).
+  const clampEnvelopeX = (arr) => {
+    for (const p of arr) {
+      if (Math.abs(p[0]) > halfWEars) p[0] = Math.sign(p[0]) * halfWEars;
+    }
+    return arr;
+  };
+
   // --- Parametric outer ring generator (identical vertex count for EVERY inset in [0, rRoof]!) ---
   function buildOuterRing(inset = 0, segsEar = 10, segsCorner = 6) {
     const ins = Math.max(0, inset);
@@ -1130,7 +1139,7 @@ function buildAngledLO37ASpec({
     pts.push([-xInFront,  yF]);
     pts.push([-xRimFront, yF]);
 
-    return pts;
+    return clampEnvelopeX(pts);
   }
 
   /**
@@ -1167,13 +1176,13 @@ function buildAngledLO37ASpec({
       const pKneeR = intersectLines([0, yF], [1, yF], wingFrontPtR, [wingFrontPtR[0] + uR[0], wingFrontPtR[1] + uR[1]]);
       const pWingL = [-pWingR[0], pWingR[1]];
       const pKneeL = [-pKneeR[0], pKneeR[1]];
-      return [pKneeL, pWingL, lc, lrf, rrf, rc, pWingR, pKneeR];
+      return clampEnvelopeX([pKneeL, pWingL, lc, lrf, rrf, rc, pWingR, pKneeR]);
     }
 
     // 6-vertex straight-front body plateau (A-120, A-140, A-160)
     const pFrontR = intersectLines(sOut0R, sOut1R, [0, yF], [1, yF]);
     const pFrontL = [-pFrontR[0], pFrontR[1]];
-    return [pFrontL, lc, lrf, rrf, rc, pFrontR];
+    return clampEnvelopeX([pFrontL, lc, lrf, rrf, rc, pFrontR]);
   }
 
   const outerRing = buildOuterRing(0, 10, 6);
