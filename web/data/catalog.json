@@ -268,13 +268,13 @@
       "category": "atypy",
       "badge": "Typ G (ŽSV IV)",
       "title": "LO vz. 37 — typ G (ŽSV IV/9/GZ Malé Hoštice)",
-      "subtitle": "Jediný realizovaný objekt typu G · kanón vz. 36 + 2× TK/LK · 2× periskop",
-      "desc": "Jediný vybetonovaný exemplář velkého lehkého objektu typu G (ŽSV IV/9/GZ, Malé Hoštice u Opavy). Široký čelní úsek pro protitankový kanón v kasematě doplněný dvěma kulometnými střílnami, dvěma periskopy a zalomenou týlovou šíjí se vchodem a granulovým skluzem.",
+      "subtitle": "Jediný realizovaný objekt typu G · čelní 50° střílna 3,7cm KPÚV · periskop",
+      "desc": "Jediný vybetonovaný exemplář objektu typu G (ŽSV IV/9/GZ, Malé Hoštice u Opavy). Široká čelní 50° schodková střílna pro 3,7cm protitankový kanón vz. 36 v kasematě doplněná periskopem a šikmým týlovým vchodem v kryté šíji.",
       "status": "ready",
       "engine": "lo37-atyp",
       "dataFile": "data/objects/lo-typ-g.json",
       "meta": [
-        "Kanón + 2× kulomet · ŽSV IV/9/GZ",
+        "3,7cm KPÚV vz. 36 · ŽSV IV/9/GZ",
         "Měřítkový půdorys ropiky.net",
         "Exteriér + interiér + SVG"
       ],
@@ -291,13 +291,13 @@
       "category": "atypy",
       "badge": "Typ H (B-S-II)",
       "title": "LO vz. 37 — typ H (ŽS 21/B-S-II/H Petržalka)",
-      "subtitle": "Atypický těžký LO s pancéřovým zvonem · Petržalka · VÚA 1:25",
-      "desc": "Zesílený atypický objekt typu H z předmostí Bratislava-Petržalka (B-S-II/H), vymodelovaný přesně dle archivních výkresů VÚA Praha (fond ŘOP, karton 583, měřítko 1:25). Dvě boční kulometné střílny, lomená šíje se vchodovou střílnou a zesílená stropnice s pancéřovým prvkem.",
+      "subtitle": "Úkryt pro 3,7cm polní KPÚV · garáž + Um3 + Md3 · VÚA 1:25 (bez střílen)",
+      "desc": "Zesílený pasivní úkryt typu H pro polní protitankový kanón KPÚV z předmostí Bratislava-Petržalka (B-S-II/H), vymodelovaný dle archivních výkresů VÚA Praha (fond ŘOP, karton 583, měřítko 1:25). Garážový portál (150 cm), zadní chodba a vnitřní komory Um3 a Md3 (světlá výška 130 cm).",
       "status": "ready",
       "engine": "lo37-atyp",
       "dataFile": "data/objects/lo-typ-h.json",
       "meta": [
-        "Zvon + 2× střílna · B-S-II/H",
+        "Úkryt KPÚV (bez střílen) · B-S-II/H",
         "Archiv VÚA Praha 1:25",
         "Exteriér + interiér + SVG"
       ],
