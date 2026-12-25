@@ -605,6 +605,7 @@ export function addContourEmbankmentLobe(moundMb, opts) {
     maxHeightFn = null,       // optional (pt, sFrac) -> max Z (e.g. for sloped ll/lp or below 180° slits)
     hugFillet = true,         // true: follow concrete roof bevel inward from zWallTop to zDeck!
     seamReachM = 0,           // optional extra horizontal reach ABOVE zDeck+0.008 to meet inset roof turf edge-to-edge!
+    seamReachMaxM = null,     // optional hard cap on TOTAL inward inset in the seam band (turf-rim protection; T-S 27 ts-27 overlap fix 25.12.2026)
   } = opts;
 
   const pts = resampleChain(chainPts, maxStepM, 0.03);
@@ -713,7 +714,13 @@ export function addContourEmbankmentLobe(moundMb, opts) {
     if (hasRoofTurf && seamReachM > 0 && wf > 0.5 && z > zDeck + 0.008) {
       const zSpan = Math.max(0.04, effSeamZ - (zDeck + 0.008));
       const tSeam = smoothstep((z - (zDeck + 0.008)) / zSpan);
+      const insBefore = ins;
       ins += seamReachM * wf * tSeam;
+      if (seamReachMaxM != null && seamReachMaxM > 0) {
+        // Násep smí vjet dovnitř jen do úrovně okraje trávníku (turf inset) − mezera: jinak nad střechou prořízne
+        // okraj trávníku (T-S 27: 1–4 mm³ sliver na rohu po zarovnání obrysu CAD, c0f0ef2). Fillet inset zůstává!
+        ins = Math.min(ins, Math.max(insBefore, seamReachMaxM));
+      }
     }
     return ins;
   };

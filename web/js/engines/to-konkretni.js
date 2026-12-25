@@ -2201,6 +2201,9 @@ function buildTOKonkretniFrontalMound(spec) {
       wallEps: cfg.roofRawOuter ? 0.040 : 0.025,
       hugFillet: true,
       seamReachM: 0.11,
+      // Trávník s násepem má inset 0,04 (effExtraInset v addRoofGrassCap): vrch náspu smí dovnitř jen 0,032,
+      // jinak nad střechou prořízne lem trávníku (T-S 27 overlap 1–4 mm³ od commitu c0f0ef2).
+      seamReachMaxM: 0.032,
     });
     if (res.seamChain.length >= 2) seamChains.push(res.seamChain);
   }
