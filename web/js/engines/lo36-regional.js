@@ -325,8 +325,10 @@ export function computeLO36RegionalSpec(vz36Type, userOpts = {}) {
       const dUx = dDx / dLen, dUy = dDy / dLen;
       const dNxVest = dUy, dNyVest = -dUx; // inward normal pointing SW into vestibule
       const interiorWalls = [
-        { x0: -0.59, y0: -4.00, x1: -0.59, y1: -2.43, t: 0.28, kind: 'secondary', doors: [] },
-        { x0: -0.59, y0: -2.43, x1: +0.16, y1: -2.43, t: 0.28, kind: 'partition', doors: [] },
+        // Průzor obrany vchodu: ocelový rám, z 1.25..1.55 (plán Vildy 25.12.2026 — červená značka; s v metrech od paty stěny)
+        { x0: -0.59, y0: -4.00, x1: -0.59, y1: -2.43, t: 0.28, kind: 'secondary', doors: [{ s: 0.69, w: 0.18, h: 0.30, sillZ: 0.85, loophole: true }] },
+        // Nasák s mříží: otvor v příčce ze vstupní chodbičky, z 1.72..2.02 (zelená značka)
+        { x0: -0.59, y0: -2.43, x1: +0.16, y1: -2.43, t: 0.28, kind: 'partition', doors: [{ s: 0.42, w: 0.25, h: 0.30, sillZ: 1.32 }] },
         {
           x0: +0.16, y0: -2.43, x1: +0.86, y1: -3.05, t: 0.26, kind: 'load',
           doors: [{ s: 0.50, w: 0.72, h: 1.56, sillZ: 0.02, armored: true }],
@@ -343,6 +345,18 @@ export function computeLO36RegionalSpec(vz36Type, userOpts = {}) {
       const slits = [
         { outXY: [-2.16, -0.86], inXY: [-1.736, -1.284], fireDir: [-Math.SQRT1_2, Math.SQRT1_2], wallT: tFront, wOut: 0.14, wIn: 0.68 },
       ];
+
+      // ==== Vchodové + ventilační detaily 36-C1 (plán anotovaný Vildou 25.12.2026, archiv VÚA II/71/36-C1 [VUA]; rozměry otvorů [≈] ze skenů) ====
+      // Průzor obrany vchodu: v přepážce (baffle x = -0.59) proti mříži R238 — červená značka; ocelový rám (vz. entrance defense loophole).
+      // Nasák s mříží: v příčce (y = -2.43) ze vstupní chodbičky — zelená značka (mříž na vestibulové tváři).
+      // 2× odvod zplodin s mříží: týlní zeď u SW rohu (modrá) + diagonální stěna nad vestibulem (pravá červená, ~26 % stěny od záložky).
+      // Periskop: kroužek v archivním půdorysu u závěru přepážky — pozice (−0.20, −2.00) [≈ čtení skenu ±0.15 m].
+      const wallVents = [
+        { id: 'vydech-tul', outXY: [-2.17, -4.32], inXY: [-2.17, -4.00], w: 0.45, h: 0.20, z: 1.80, grille: 'outer' },
+        { id: 'vydech-diag', outXY: [+2.05, -2.77], inXY: [+1.81, -2.53], w: 0.30, h: 0.30, z: 1.80, grille: 'outer' },
+      ];
+      const periscopes = [{ x: -0.20, y: -2.00, r: 0.14 }];
+      const intakeVent = { s: 0.42, w: 0.25, h: 0.30, sillZ: 1.32 }; // nasák — mříž na vestibulové tváři příčky (s v metrech)
 
       const doorOuterW = 0.80, doorOuterH = 1.56, doorOuterSillZ = hFloor + 0.02;
       const doorInnerW = 0.72, doorInnerH = 1.56, doorInnerSillZ = hFloor + 0.02;
@@ -434,7 +448,7 @@ export function computeLO36RegionalSpec(vz36Type, userOpts = {}) {
         },
         coords: { halfW, yFrontOut: 0.00, yFrontIn: -tFront, yRearIn: -4.00, yRearOut: -4.32 },
         rawOuter, outerRadii, outerRing, roomPolyCCW,
-        embrasures, slits, doorOpenings, doors, interiorWalls, periscopes: [], pins, crew, annex: null, shaft: null,
+        embrasures, slits, doorOpenings, doors, interiorWalls, wallVents, intakeVent, periscopes, pins, crew, annex: null, shaft: null,
         cratePos: [-2.28, -3.86, -1.88, -3.58],
         warnings: doorsRecommended ? [] : ['Pro měřítka menší než 1:100 jsou panty mříže a dveří pod tiskovým minimem.'],
         doorsRecommended,
@@ -553,7 +567,7 @@ export function computeLO36RegionalSpec(vz36Type, userOpts = {}) {
         };
       })();
 
-      const periscopes = [{ x: -0.94, y: -1.47 }];
+      const periscopes = [{ x: -0.94, y: -1.47, r: 0.14 }];
       const pins = {
         r: Math.min(0.10, Math.max(0.075, 0.9 / mmPerM)),
         h: Math.min(0.18, Math.max(0.13, 1.6 / mmPerM)),
@@ -995,6 +1009,31 @@ function addRearShaftBrno(concreteMb, shaft, hFloor) {
   concreteMb.addHorizontalCap(outer, [inner], hTop, true);
 }
 
+/**
+ * Mříž ventilačního okénka: vodorovné kovové pásy zapuštěné za tvář otvoru
+ * (plán Vildy 25.12.2026 — "mřížkou kryté"; archiv VÚA II/71/36-C1 [VUA]).
+ * Pásy zakotví >25 mm do bočních klenáků otvoru; při malých měřítcích (< 2 pásy) se nekreslí.
+ */
+function addVentGrilleBars(metalMb, cXY, dirU, normalIn, openW, zBot, zTop, mmPerM, depthM = 0.025, lego = false) {
+  if (lego || mmPerM < 20) return;
+  const barT = Math.max(0.016, 0.9 / mmPerM); // tloušťka pásu (z); ~0.9 mm tisk
+  const gap = Math.max(barT * 1.4, 0.035);
+  const z1 = zTop - 0.015, z0 = zBot + 0.015;
+  const span = z1 - z0;
+  if (span < barT * 3) return;
+  const nBars = Math.max(0, Math.floor((span + gap) / (barT + gap)));
+  if (nBars < 2) return;
+  const step = (span - barT) / (nBars - 1);
+  const embed = Math.min(0.030, openW * 0.12);
+  const len = openW + 2 * embed;
+  const cx = cXY[0] + normalIn[0] * depthM, cy = cXY[1] + normalIn[1] * depthM;
+  const ang = Math.atan2(dirU[1], dirU[0]);
+  for (let i = 0; i < nBars; i++) {
+    const z = z0 + i * step;
+    metalMb.addRotatedBox(cx, cy, len, Math.max(0.026, 0.6 / mmPerM), ang, z, z + barT);
+  }
+}
+
 export function buildLO36RegionalModel(spec) {
   const { mmPerM } = spec;
   const { hFloor, hKorpus, hTotal, rRoof, hRoofFront, hRoofRear } = spec.dimsM;
@@ -1061,6 +1100,23 @@ export function buildLO36RegionalModel(spec) {
       const cXY = [seg.a[0] + seg.u * dx, seg.a[1] + seg.u * dy];
       const r1 = centeredRectRing(cXY, dirU, normalIn, d.wallT * 0.78, d.w, (op.z0 + op.z1) / 2, d.h);
       concrete.addSteppedTunnel([r0, r1], true);
+    }
+
+    // Ventilační okénka s mřížkou (2× odvod zplodin) — plán Vildy 25.12.2026
+    for (const vt of spec.wallVents || []) {
+      const seg = findSegmentContaining(outer, vt.outXY[0], vt.outXY[1], 0.15);
+      if (!seg) continue;
+      const du = (vt.w / 2) / seg.len;
+      const op = { u0: seg.u - du, u1: seg.u + du, z0: vt.z - vt.h / 2, z1: vt.z + vt.h / 2 };
+      pushOp(seg, op);
+      const r0 = openingRingOnSegment(seg.a, seg.b, op.u0, op.u1, op.z0, op.z1);
+      const dx = seg.b[0] - seg.a[0], dy = seg.b[1] - seg.a[1];
+      const dirU = [dx / seg.len, dy / seg.len], normalIn = [-dy / seg.len, dx / seg.len];
+      const cXY = [seg.a[0] + seg.u * dx, seg.a[1] + seg.u * dy];
+      const depth = Math.hypot(vt.inXY[0] - vt.outXY[0], vt.inXY[1] - vt.outXY[1]) * 0.82;
+      const r1 = centeredRectRing(cXY, dirU, normalIn, depth, vt.w - 0.03, vt.z, vt.h - 0.03);
+      concrete.addSteppedTunnel([r0, r1], true);
+      addVentGrilleBars(metal, cXY, dirU, normalIn, vt.w, op.z0, op.z1, mmPerM, depth + 0.02, spec.opts.lego);
     }
 
     const roofLegoPts = spec.opts.lego ? computeRoofLegoStuds(spec.rawOuter, spec.outerRadii, rRoof, 0.06, 3, mmPerM, cuts) : [];
@@ -1132,6 +1188,48 @@ export function buildLO36RegionalModel(spec) {
       const rOut = openingRingOnSegment(dOut.a, dOut.b, opOut.u0, opOut.u1, opOut.z0, opOut.z1);
       const rInRaw = openingRingOnSegment(dIn.a, dIn.b, opIn.u0, opIn.u1, opIn.z0, opIn.z1);
       korpC.addSteppedTunnel([rOut, [rInRaw[1], rInRaw[0], rInRaw[3], rInRaw[2]]], false);
+    }
+
+    // Ventilační okénka s mřížkou (2× odvod zplodin) — plán Vildy 25.12.2026
+    for (const vt of spec.wallVents || []) {
+      const sOut = findSegmentContaining(outer, vt.outXY[0], vt.outXY[1], 0.15);
+      const sIn = findSegmentContaining(holeRoom, vt.inXY[0], vt.inXY[1], 0.15);
+      if (!sOut || !sIn) continue;
+      const opOut = { u0: sOut.u - (vt.w / 2) / sOut.len, u1: sOut.u + (vt.w / 2) / sOut.len, z0: vt.z - vt.h / 2, z1: vt.z + vt.h / 2 };
+      const opIn = { u0: sIn.u - (vt.w / 2) / sIn.len, u1: sIn.u + (vt.w / 2) / sIn.len, z0: vt.z - vt.h / 2, z1: vt.z + vt.h / 2 };
+      pushOp(outerOps, sOut, opOut); pushOp(roomOps, sIn, opIn);
+      const rOut = openingRingOnSegment(sOut.a, sOut.b, opOut.u0, opOut.u1, opOut.z0, opOut.z1);
+      const rInRaw = openingRingOnSegment(sIn.a, sIn.b, opIn.u0, opIn.u1, opIn.z0, opIn.z1);
+      korpC.addSteppedTunnel([rOut, [rInRaw[1], rInRaw[0], rInRaw[3], rInRaw[2]]], false);
+      const dx = sOut.b[0] - sOut.a[0], dy = sOut.b[1] - sOut.a[1];
+      const dirU = [dx / sOut.len, dy / sOut.len], normalIn = [-dy / sOut.len, dx / sOut.len];
+      const cXY = [sOut.a[0] + sOut.u * dx, sOut.a[1] + sOut.u * dy];
+      addVentGrilleBars(korpM, cXY, dirU, normalIn, vt.w, opOut.z0, opOut.z1, mmPerM, 0.025, spec.opts.lego);
+    }
+
+    // Nasák: mřížové pásy u vestibulové tváře příčky (wall y = -2.43, tvář -2.57); pás v rovině stěny
+    if (spec.intakeVent) {
+      const iv = spec.intakeVent; // { s, w, h, sillZ } v metrech dle interiorWalls[1] (partition, x -0.59..+0.16)
+      const pLen = 0.75, x0p = -0.59;
+      const sx0 = x0p + (iv.s - iv.w / 2), sx1 = x0p + (iv.s + iv.w / 2);
+      const zB = iv.sillZ + hFloor, zT = zB + iv.h;
+      const yFace = -2.57 + 0.008;
+      const barT = Math.max(0.016, 0.9 / mmPerM);
+      if (!spec.opts.lego && mmPerM >= 20 && zT - zB > barT * 3) {
+        const gap = Math.max(barT * 1.4, 0.035);
+        const z1b = zT - 0.015, z0b = zB + 0.015;
+        const nBars = Math.max(0, Math.floor(((z1b - z0b) + gap) / (barT + gap)));
+        if (nBars >= 2) {
+          const step = ((z1b - z0b) - barT) / (nBars - 1);
+          const embed = Math.min(0.030, iv.w * 0.12);
+          const len = (sx1 - sx0) + 2 * embed;
+          const cx = (sx0 + sx1) / 2;
+          for (let i = 0; i < nBars; i++) {
+            const z = z0b + i * step;
+            korpM.addRotatedBox(cx, yFace, len, Math.max(0.026, 0.6 / mmPerM), 0, z, z + barT);
+          }
+        }
+      }
     }
 
     addGenericBottomStamp(korpC, outer, stampLabel, mmPerM, { centerX: 0, centerY: yRearOut * 0.50, maxWidthM: spec.dimsM.wBody * 0.60, maxHeightM: 0.90 });
@@ -1290,9 +1388,37 @@ export function renderLO36RegionalPlanSVG(spec) {
     const ang = Math.atan2(sl.fireDir[1], sl.fireDir[0]);
     el.push(`<line x1="${tx.toFixed(1)}" y1="${ty.toFixed(1)}" x2="${(tx + 0.9 * s * Math.cos(ang)).toFixed(1)}" y2="${(ty - 0.9 * s * Math.sin(ang)).toFixed(1)}" stroke="#8ea3b5" stroke-width="1" stroke-dasharray="3,2"/>`);
   }
+  // Vchodové + ventilační detaily (plán Vildy 25.12.2026): průzor obrany vchodu, nasák, 2× odvod zplodin, periskop
+  const detailMarks = [];
+  for (const w of spec.interiorWalls || []) {
+    const dxw = w.x1 - w.x0, dyw = w.y1 - w.y0, lw = Math.hypot(dxw, dyw) || 1;
+    const uxw = dxw / lw, uyw = dyw / lw;
+    for (const d of (w.doors || []).filter(dd => dd.loophole || dd.armored !== true)) {
+      const mx = w.x0 + uxw * d.s, my = w.y0 + uyw * d.s;
+      const label = d.loophole ? 'průzor' : 'nasák';
+      detailMarks.push({ x: mx, y: my, w: d.w, hh: d.h, label });
+    }
+  }
+  for (const vt of spec.wallVents || []) {
+    detailMarks.push({ x: vt.outXY[0], y: vt.outXY[1], w: vt.w, hh: vt.h, label: 'odvod', along: 0 });
+  }
+  for (const mk of detailMarks) {
+    const [mx, my] = map(mk.x, mk.y);
+    const px = mk.w * s, pz = mk.hh * s;
+    el.push(`<rect x="${(mx - px / 2).toFixed(1)}" y="${(my - pz / 2).toFixed(1)}" width="${px.toFixed(1)}" height="${pz.toFixed(1)}" fill="none" stroke="#7fc47f" stroke-width="1.2" stroke-dasharray="3,2"/>`);
+  }
+  for (const pc of spec.periscopes || []) {
+    const [pxc, pyc] = map(pc.x, pc.y);
+    const pr = Math.max(5, pc.r * s * 1.8);
+    el.push(`<circle cx="${pxc.toFixed(1)}" cy="${pyc.toFixed(1)}" r="${pr.toFixed(1)}" fill="none" stroke="#e8e6e3" stroke-width="1.1" stroke-dasharray="3,2"/>`);
+    el.push(`<text x="${(pxc + pr + 4).toFixed(1)}" y="${(pyc + 3.5).toFixed(1)}" fill="#8f9aa8" font-size="9" font-family="Inter, sans-serif">periskop</text>`);
+  }
   const [bL, yTop] = map(-halfW, 0), [bR, yBot] = map(+halfW, spec.shaft ? spec.shaft.y0 : yRearOut);
   el.push(dimLineH(bL, bR, yBot + 28, `šířka ${fmtDual(wBody, spec)}`, yBot));
   el.push(dimLineV(bR + 28, yTop, yBot, fmtDual(dTotal, spec), bR, '#d9a441'));
-  el.push(`<text x="18" y="${H - 14}" fill="#8f9aa8" font-size="9.5" font-family="Inter, sans-serif">Stěny: čelo/boky ${fmtM(tFront)} m · týl ${fmtM(tRear)} m · strop ${fmtM(spec.dimsM.hRoofFront)} m</text>`);
+  const ventNote = (spec.wallVents && spec.wallVents.length)
+    ? ` · mřížkou kryté větrání (nasák + ${spec.wallVents.length}× odvod zplodin) · průzor obrany vchodu` + (spec.periscopes && spec.periscopes.length ? ' · periskop' : '')
+    : (spec.periscopes && spec.periscopes.length ? ' · periskop' : '');
+  el.push(`<text x="18" y="${H - 14}" fill="#8f9aa8" font-size="9.5" font-family="Inter, sans-serif">Stěny: čelo/boky ${fmtM(tFront)} m · týl ${fmtM(tRear)} m · strop ${fmtM(spec.dimsM.hRoofFront)} m${ventNote}</text>`);
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Půdorys ${spec.name}">${svgDefs('plan')}${el.join('\n')}</svg>`;
 }
