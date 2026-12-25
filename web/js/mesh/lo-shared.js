@@ -970,9 +970,304 @@ export function addLoftedCapWithHoles(mb, rings, cutouts = [], holeSegs = 16, le
  * Optional `cutouts` (`[{ x, y, r }, ...]`) carves watertight through-holes for periscopes/bells/vents.
  * Optional `legoOpts = { lego, mmPerM, studPts }` turns the grass cap into a 3.2mm-min LEGO plate with
  * underside sockets (snapping onto roof LEGO studs) and top LEGO studs!
- * Optional `extraOpts = { moundTexture, seamChains, ampM, noiseScaleM, maxEdgeM, firingArcs }` enables
- * seamless banked-seam blending (when earthMound=true) and organic turf texture relief!
+ * Optional `extraOpts = { moundTexture, seamChains, ampM, noiseScaleM, maxEdgeM, firingArcs, earDiscs }` enables
+ * seamless banked-seam blending (when earthMound=true) and organic turf texture relief;
+ * `earDiscs = [{ x, y, r }]` trims the grass footprint around TO bell ear aprons (Vilda 25.12.:
+ * kolem zvonu nikdy tráva — ucho je jen beton a klesá k okrajům strměji).
  */
+/**
+ * Vilda 25.12.2026: „kolem zvonu nebyl kolem dokola zához — ucho, ve kterém je zvon,
+ * už bylo jen betonové (a klesalo dolů k vnějším okrajům strměji).“
+ * Ušní disky (bare-concrete ear aprons) kolem zvonů TO: oříznou footprint trávy o kruhové
+ * oblasti uší až k obrysu střechy — tráva tak nikdy nedosahuje k okrajům v uších zvonů.
+ * `discs = [{ x, y, r }]`; vrací { poly, radii } (CCW polygon + matching cornerRadii)
+ * nebo null, když se nic nezměnilo. Per-disk shrink guard: u konkávních rohů může disk
+ * odříznout samostatný ostrov (výsledek = 2 komponenty) — pak se disk zmenšuje (0,15 m kroky)
+ * a při trvalém selhání se přeskočí (tráva zajde pod kužel ucha, v Z bez kolize).
+ */
+export function trimGrassPolyByEarDiscsCCW(poly, cornerRadii, discs) {
+  if (!Array.isArray(discs) || discs.length === 0) return null;
+  let pts = ensureCCW(poly.map(p => [p[0], p[1]]));
+  let radii = (Array.isArray(cornerRadii) && cornerRadii.length === poly.length)
+    ? cornerRadii.slice()
+    : pts.map(() => 0.12);
+  let changed = false;
+  for (const d0 of discs) {
+    if (!d0 || !(d0.r > 0.01) || !Number.isFinite(d0.x) || !Number.isFinite(d0.y)) continue;
+    const res = _ropTrimOneDiscGuarded(pts, radii, d0);
+    if (res) {
+      pts = res.poly;
+      radii = res.radii;
+      changed = true;
+    }
+  }
+  if (!changed) return null;
+  return { poly: pts, radii };
+}
+
+/** polygon ∖ disk: boundary walk — hranice uvnitř disku nahradí obloukem kružnice
+ *  (výkous do střechy). Vrací { poly, radii } | null (nedotýká se) | 'DISCONNECTED'. */
+function _ropPolyMinusDiscWalk(pts, radii, cx, cy, r) {
+  const n = pts.length;
+  const EPS = 1e-9;
+  const r2 = r * r;
+  const dist2 = (p) => { const dx = p[0] - cx, dy = p[1] - cy; return dx * dx + dy * dy; };
+  let startIdx = -1;
+  for (let i = 0; i < n; i++) {
+    if (dist2(pts[i]) >= r2 + 1e-6) { startIdx = i; break; }
+  }
+  if (startIdx < 0) return null;
+  const events = [];
+  for (let k = 0; k < n; k++) {
+    const i = (startIdx + k) % n;
+    const a = pts[i], b = pts[(i + 1) % n];
+    const ax = a[0] - cx, ay = a[1] - cy;
+    const dx = b[0] - a[0], dy = b[1] - a[1];
+    const A = dx * dx + dy * dy;
+    if (A < EPS) continue;
+    const B = 2 * (ax * dx + ay * dy);
+    const C = ax * ax + ay * ay - r2;
+    const disc = B * B - 4 * A * C;
+    if (disc < EPS) continue;
+    const sq = Math.sqrt(disc);
+    const cand = [(-B - sq) / (2 * A), (-B + sq) / (2 * A)];
+    for (const t of cand) {
+      if (t < -1e-9 || t >= 1 - 1e-9) continue;
+      const tt = Math.max(0, t);
+      const x = a[0] + dx * tt, y = a[1] + dy * tt;
+      events.push({ k, t: tt, x, y, ang: Math.atan2(y - cy, x - cx) });
+    }
+  }
+  if (events.length === 0) return null;
+  events.sort((p, q) => (p.k - q.k) || (p.t - q.t));
+  if (events.length % 2 !== 0) return 'DISCONNECTED'; // tangence/degenerace — defenzivně
+  const outPts = [];
+  const outRadii = [];
+  const ARC_STEP = 0.11;
+  const pushKept = (i) => { outPts.push([pts[i][0], pts[i][1]]); outRadii.push(radii[i] != null ? radii[i] : 0.12); };
+  const norm = (a) => { while (a < 0) a += 2 * Math.PI; while (a >= 2 * Math.PI) a -= 2 * Math.PI; return a; };
+  const midInPoly = (ang) => pointInPoly2D(cx + r * Math.cos(ang), cy + r * Math.sin(ang), pts);
+  let evIdx = 0;
+  for (let k = 0; k < n; k++) {
+    pushKept((startIdx + k) % n);
+    while (evIdx + 1 < events.length && events[evIdx].k === k) {
+      const enter = events[evIdx];
+      const exit = events[evIdx + 1];
+      const cwTravel = norm(enter.ang - exit.ang);
+      const ccwTravel = norm(exit.ang - enter.ang);
+      const useCW = midInPoly(enter.ang - cwTravel / 2);
+      const travel = useCW ? -cwTravel : ccwTravel;
+      const steps = Math.max(4, Math.ceil(Math.abs(travel) / ARC_STEP));
+      for (let s = 0; s <= steps; s++) {
+        const a = enter.ang + travel * (s / steps);
+        outPts.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]);
+        outRadii.push(0.05);
+      }
+      k = exit.k;
+      evIdx += 2;
+    }
+  }
+  if (outPts.length < 3) return null;
+  const ded = _ropDedupeRing(outPts);
+  if (ded.length < 3) return null;
+  const dedRadii = outRadii.slice(0, ded.length);
+  if (_ropRingHasSpike(ded) || !isRingNonSelfIntersecting(ded)) return 'DISCONNECTED';
+  return { poly: ded, radii: dedRadii };
+}
+
+
+/** Vzdálenosti disku od polygonu: k nejbližší HRANĚ a k nejbližšímu VRCHOLU. */
+function _ropNearestEdgeAndVertexDist(pts, cx, cy) {
+  let edgeDist = Infinity;
+  let vertexDist = Infinity;
+  const n = pts.length;
+  for (let i = 0; i < n; i++) {
+    const a = pts[i], b = pts[(i + 1) % n];
+    const dx = b[0] - a[0], dy = b[1] - a[1];
+    const L2 = dx * dx + dy * dy || 1e-12;
+    let t = ((cx - a[0]) * dx + (cy - a[1]) * dy) / L2;
+    t = Math.max(0, Math.min(1, t));
+    const d = Math.hypot(cx - (a[0] + t * dx), cy - (a[1] + t * dy));
+    if (d < edgeDist) edgeDist = d;
+    const vd = Math.hypot(cx - a[0], cy - a[1]);
+    if (vd < vertexDist) vertexDist = vd;
+  }
+  return { edgeDist, vertexDist };
+}
+
+/** Jeden ušní disk s guardem: zkus plný poloměr, pak SNAP kandidáta mezi
+ *  (nejbližší hrana + 0,03) a (nejbližší vrchol − 0,03) — tam je kousnutí vždy
+ *  jednoduché (disk protíná jednu hranu, žádný vrchol nespolkne) — a pak jemnou
+ *  mřížku (0,02 m). Vrací { poly, radii } | null (nic nedotknutelné). */
+function _ropTrimOneDiscGuarded(pts, radii, d0) {
+  const cands = [];
+  if (d0.r > 0.01) cands.push(d0.r);
+  const nv = _ropNearestEdgeAndVertexDist(pts, d0.x, d0.y);
+  // Funkční okno poloměru: (dist k nejbližší hraně, dist k nejbližšímu vrcholu) — tam
+  // kousnutí vždy protíná jedinou hranu a nespolkne žádný vrchol (jednoduchý výsledek).
+  // Okno může být velmi tenké (to-srub křídlový roh: 0,039 m) — proto střed okna,
+  // ne pevné marže.
+  if (nv.vertexDist > nv.edgeDist + 0.012) {
+    const snap = Math.min(nv.vertexDist - 0.006, Math.max(nv.edgeDist + 0.006, d0.r));
+    if (snap > 0.05 && Math.abs(snap - d0.r) > 1e-6) cands.push(snap);
+  }
+  for (let shrink = 0.02; shrink <= 1.20 + 1e-9; shrink += 0.02) {
+    cands.push(Math.max(0.5, d0.r - shrink));
+  }
+  for (const r of cands) {
+    const res = _ropPolyMinusDiscWalk(pts, radii, d0.x, d0.y, r);
+    if (res === null) continue; // tento poloměr polygon nedotýká (menší už taky ne)
+    if (res === 'DISCONNECTED') continue;
+    return res;
+  }
+  return null;
+}
+
+function _ropDedupeRing(pts, eps = 1e-6) {
+  const out = [];
+  for (const p of pts) {
+    if (out.length) {
+      const q = out[out.length - 1];
+      if (Math.hypot(p[0] - q[0], p[1] - q[1]) < eps) continue;
+    }
+    out.push([p[0], p[1]]);
+  }
+  while (out.length > 1) {
+    const a = out[0], b = out[out.length - 1];
+    if (Math.hypot(a[0] - b[0], a[1] - b[1]) < eps) out.pop(); else break;
+  }
+  return out;
+}
+
+function _ropRingHasSpike(pts, eps = 1e-4) {
+  const n = pts.length;
+  for (let i = 0; i < n; i++) {
+    const a = pts[i], c = pts[(i + 2) % n];
+    if (Math.hypot(a[0] - c[0], a[1] - c[1]) < eps) return true;
+  }
+  return false;
+}
+
+/** polygon ∖ disk (Sutherland–Hodgman proti pravidelnému 48úhelníku, keep = vně).
+ *  Vrací CCW pole bodů, null (disk polygon nedotkl / vymazal ho celý), nebo 'DISCONNECTED'
+ *  (disk odříznul samostatný ostrov — např. křídlo střechy; volající má zmenšit disk). */
+function _ropPolyOutsideDiscSH(pts, cx, cy, r) {
+  let cur = pts.map(p => [p[0], p[1]]);
+  const SEGS = 48;
+  const EPS = 1e-12;
+  for (let k = 0; k < SEGS && cur.length > 2; k++) {
+    const a1 = (2 * Math.PI * k) / SEGS, a2 = (2 * Math.PI * (k + 1)) / SEGS;
+    const p1x = cx + r * Math.cos(a1), p1y = cy + r * Math.sin(a1);
+    const ex = cx + r * Math.cos(a2) - p1x, ey = cy + r * Math.sin(a2) - p1y;
+    const nxt = [];
+    const n = cur.length;
+    for (let i = 0; i < n; i++) {
+      const A = cur[i], B = cur[(i + 1) % n];
+      const sa = ex * (A[1] - p1y) - ey * (A[0] - p1x); // >0 = vlevo = UVNITŘ 48úhelníku
+      const sb = ex * (B[1] - p1y) - ey * (B[0] - p1x);
+      const keepA = sa <= EPS;
+      const keepB = sb <= EPS;
+      if (keepA) nxt.push(A);
+      if (keepA !== keepB) {
+        const t = sa / (sa - sb);
+        nxt.push([A[0] + (B[0] - A[0]) * t, A[1] + (B[1] - A[1]) * t]);
+      }
+    }
+    cur = nxt;
+  }
+  cur = _ropDedupeRing(cur);
+  if (cur.length < 3) return null; // polygon vymizel celý (vše uvnitř disku)
+  if (cur.length === pts.length) {
+    let same = true;
+    for (let i = 0; i < cur.length; i++) {
+      if (Math.abs(cur[i][0] - pts[i][0]) > 1e-9 || Math.abs(cur[i][1] - pts[i][1]) > 1e-9) { same = false; break; }
+    }
+    if (same) return null; // disk polygon nedotkl
+  }
+  if (_ropRingHasSpike(cur) || !isRingNonSelfIntersecting(cur)) return 'DISCONNECTED';
+  return cur;
+}
+
+/** Otoč ring tak, aby začínal v bodě s MAXIMÁLNÍ min-vzdáleností od daných disků
+ *  (společný kotvicí bod pro všechna patra prstců — jinak by resample zkřížil stěny loftu). */
+function _ropRotateRingToDiscAnchor(pts, discs) {
+  if (!discs || !discs.length) return pts.map(q => [q[0], q[1]]);
+  let bestI = 0, bestV = -Infinity;
+  for (let i = 0; i < pts.length; i++) {
+    let dmin = Infinity;
+    for (const d of discs) {
+      const dd = Math.hypot(pts[i][0] - d.x, pts[i][1] - d.y);
+      if (dd < dmin) dmin = dd;
+    }
+    if (dmin > bestV) { bestV = dmin; bestI = i; }
+  }
+  return pts.slice(bestI).concat(pts.slice(0, bestI));
+}
+
+/** Všechny ringy otočí tak, aby index 0 ležel NA STEJNÉM místě hranice (nejbližší bod
+ *  k ringu 0) — jinak resample rovnoměrnou délkou zamíchá k-korespondenci mezi ringy
+ *  a loft vygeneruje zdi tažené napříč střechou (vchodovy: 13,5m segmenty, tráva nad zvonem). */
+function _ropAlignRingsToRing0(rings) {
+  if (!rings || rings.length < 2) return rings;
+  const a0 = rings[0][0];
+  return rings.map((r, i) => {
+    if (i === 0) return r;
+    let bestI = 0, bestD = Infinity;
+    for (let k = 0; k < r.length; k++) {
+      const dd = Math.hypot(r[k][0] - a0[0], r[k][1] - a0[1]);
+      if (dd < bestD) { bestD = dd; bestI = k; }
+    }
+    return r.slice(bestI).concat(r.slice(0, bestI));
+  });
+}
+
+/** Resample uzavřeného CCW ringu na přesně M bodů rovnoměrně podle obloukové délky. */
+function _ropResampleRingByArclengthCCW(pts, M) {
+  const P = ensureCCW(pts.map(p => [p[0], p[1]]));
+  const n = P.length;
+  if (n < 3 || M < 3) return P;
+  const segLen = [];
+  let total = 0;
+  for (let i = 0; i < n; i++) {
+    const a = P[i], b = P[(i + 1) % n];
+    const L = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    segLen.push(L);
+    total += L;
+  }
+  if (total < 1e-9) return P;
+  const step = total / M;
+  const out = [];
+  let seg = 0, acc = 0;
+  for (let k = 0; k < M; k++) {
+    const target = k * step;
+    while (seg < n - 1 && acc + segLen[seg] < target) { acc += segLen[seg]; seg++; }
+    const L = segLen[seg] || 1e-9;
+    const tt = Math.min(1, Math.max(0, (target - acc) / L));
+    const a = P[seg], b = P[(seg + 1) % n];
+    out.push([a[0] + (b[0] - a[0]) * tt, a[1] + (b[1] - a[1]) * tt]);
+  }
+  return out;
+}
+
+/** Ořízni ring o ušní disky PO JEDNOM, s guardem: u konkávních rohů může disk
+ *  odříznout celý „křídlový vrchol“ (výsledek = 2 komponenty, walk vrátí
+ *  'DISCONNECTED'). V takovém případě se DANÝ disk zmenšuje (0,15 m kroky), dokud
+ *  výsledek není jednoduchý; při selhání se disk pro ten ring přeskočí (tráva pak
+ *  zajde pod kužel ucha, což je v Z pod kuželem — viz Vilda 25.12.). */
+function _ropTrimRingByEarDiscsGuarded(pts, discs) {
+  let cur = pts.map(p => [p[0], p[1]]);
+  let radii = cur.map(() => 0.12);
+  for (const d0 of discs) {
+    if (!d0 || !(d0.r > 0.01) || !Number.isFinite(d0.x) || !Number.isFinite(d0.y)) continue;
+    const res = _ropTrimOneDiscGuarded(cur, radii, d0);
+    if (res) {
+      cur = res.poly;
+      radii = res.radii;
+    }
+  }
+  return cur;
+}
+
 export function addRoofGrassCap(grassMb, rawPoly, cornerRadii, zTop, rRoof, extraInset = 0.08, rise = 0.14, arcSegs = 4, cutouts = [], legoOpts = null, extraOpts = null) {
   const isLego = Boolean(legoOpts && legoOpts.lego);
   const mmPerM = (legoOpts && legoOpts.mmPerM) || 11.49;
@@ -986,26 +1281,159 @@ export function addRoofGrassCap(grassMb, rawPoly, cornerRadii, zTop, rRoof, extr
   // When earthMound is also ON, keep extraInset tighter on banked edges so grass meets mound flush!
   const effExtraInset = hasSeams ? Math.min(extraInset, 0.04) : extraInset;
   const taper = isLego ? 0.22 : (extraOpts && extraOpts.taper != null ? extraOpts.taper : 0.22);
+  // Uši zvonů (Vilda 25.12.): oříznutí footprintu trávy o ušní disky — kolem zvonu jen beton.
+  // Prstce stavíme z NEOŘEZANÉHO footprintu (naivní inset křižuje notch×hrana → self-intersecting
+  // ring a buildSafeRoofPlateauRings by spadl do fallbacku); místo toho ořízneme každý prstenec
+  // diskem ZVĚTŠENÝM o jeho erozní hloubku (exaktní Minkowski eroze = erode(roof∖disc, s)) a pak
+  // všechna patra převzorkujeme na společný počet bodů (addLoft/blendRingToBankedSeams stejný count).
+  let earDiscs = (extraOpts && Array.isArray(extraOpts.earDiscs) && extraOpts.earDiscs.length)
+    ? extraOpts.earDiscs
+    : null;
+  const earTrim = (earDiscs && !isLego) ? trimGrassPolyByEarDiscsCCW(rawPoly, cornerRadii, earDiscs) : null;
+  const effPoly = earTrim ? earTrim.poly : rawPoly;
+  const effRadii = earTrim ? earTrim.radii : cornerRadii;
   const polyRingsRaw = buildSafeRoofPlateauRings(rawPoly, cornerRadii, rRoof, effExtraInset, taper, layers, arcSegs);
-  const basePoly = polyRingsRaw[0];
+  let ringBase = polyRingsRaw;
+  // LEGO: ring-o\u0159ez + resample zat\u00edm VYPNUT\u00fd (interakce seam-blend + ear-clip d\u00e1v\u00e1
+  // newatertight desku = netisknutelnou). LEGO dr\u017e\u00ed p\u016fvodn\u00ed ringy (watertight); footprint trim
+  // + stud/socket vylou\u010den\u00ed z u\u0161\u00ed z\u016fst\u00e1v\u00e1 \u2014 tr\u00e1va pod ku\u017eelem ucha je v\u017edy pod ku\u017eelem (Vilda 25.12.).
+  const earHoleDiscs = [];
+  if (earDiscs && earDiscs.length && !isLego) {
+    const nl = Math.max(1, polyRingsRaw.length - 1);
+    // Verdikt NEJDŘÍV na top ringu: disk, který tam nelze čistě oříznout (konkávní roh /
+    // zcela uvnitř ringu), musí být hole-mode NA VŠECH ringech (kombinace trim+hole mezi
+    // ringy láme loft). Zbývající disky trimují všechny ringy jednotně.
+    {
+      // Simulace NA VŠECH ringech: disk musí ořezat ČISTĚ každý ring, jinak hole-mode
+      // na všech (kombinace oříznutých a neoříznutých ringů = tráva na bocích dómu nad zvonem).
+      const badIdx = new Set();
+      const circCuts = (cutouts || []).filter(c => c && c.r != null && Number.isFinite(c.x));
+      for (let i = 0; i < polyRingsRaw.length; i++) {
+        const sI = rRoof + effExtraInset + taper * (i / nl);
+        let cur = polyRingsRaw[i].map(q => [q[0], q[1]]);
+        const radii = cur.map(() => 0.12);
+        for (let di = 0; di < earDiscs.length; di++) {
+          if (badIdx.has(di)) continue;
+          const g = { x: earDiscs[di].x, y: earDiscs[di].y, r: earDiscs[di].r + sI };
+          const res = _ropTrimOneDiscGuarded(cur, radii, g);
+          if (res) {
+            // Ořez nesmí sežrat cizí cutouty (vez-ro: ear notch vs studna) — každý kruhový
+            // cutout musí zůstat přísně uvnitř oříznutého ringu. VLASTNÍ teardrop zvonu
+            // (cutout u disku, v notchu záměrně) je exempt — jinak by simulace zamítla
+            // i čistý ořez (K-S 14: tráva by se vrátila do ucha).
+            let ok = true;
+            for (const c of circCuts) {
+              const dc = Math.hypot(c.x - earDiscs[di].x, c.y - earDiscs[di].y);
+              if (dc < earDiscs[di].r + 1.0) continue; // vlastní cutout zvonu
+              const dAfter = minDistToPolyEdges(c.x, c.y, res.poly);
+              if (dAfter < c.r + 0.05) {
+                // Odmítni jen tehdy, když ořez situaci ZHORŠIL (vez-ro: notch sežral
+                // hranu studny). Teardrop druhého zvonu ležící u hranice ringu už PŘED
+                // ořezem (K-S 14: dist 2.16 vs r+0.05 2.19) je false positive!
+                const dBefore = minDistToPolyEdges(c.x, c.y, cur);
+                if (dAfter < dBefore - 1e-6) { ok = false; break; }
+              }
+            }
+            if (ok) cur = res.poly;
+            else badIdx.add(di);
+          } else {
+            badIdx.add(di);
+          }
+        }
+      }
+      if (badIdx.size) {
+        earHoleDiscs.push(...earDiscs.filter((_, di) => badIdx.has(di)));
+        earDiscs = earDiscs.filter((_, di) => !badIdx.has(di));
+      }
+    }
+    ringBase = polyRingsRaw.map((pts, i) => {
+      const sI = rRoof + effExtraInset + taper * (i / nl);
+      const grown = earDiscs.map(d => ({ x: d.x, y: d.y, r: d.r + sI }));
+      const trimmed = _ropTrimRingByEarDiscsGuarded(pts, grown);
+      return _ropRotateRingToDiscAnchor(trimmed, grown);
+    });
+    ringBase = _ropAlignRingsToRing0(ringBase);
+    let perimMax = 0;
+    for (const r of ringBase) {
+      let per = 0;
+      for (let i = 0; i < r.length; i++) {
+        const a = r[i], b = r[(i + 1) % r.length];
+        per += Math.hypot(b[0] - a[0], b[1] - a[1]);
+      }
+      if (per > perimMax) perimMax = per;
+    }
+    let M = Math.max(96, Math.max(...ringBase.map(r => r.length)), Math.ceil(perimMax / 0.35));
+    // Resample rovnou délkou chrupkuje rohy; u REFLEXNÍCH rohů notchu může chrup
+    // překřížit sousední segment → self-intersectující ring → ear-clip triangulace
+    // cap vygeneruje trojúhelníky PŘES otvor (vchodovy: tráva nad zvonem). Kontrola
+    // jednoduchosti + zdvojnásobení M, dokud nevypadne; úplný fallback = bez resample.
+    for (let attempt = 0; attempt < 4; attempt++) {
+      const rs = ringBase.map(r => _ropResampleRingByArclengthCCW(r, M));
+      const bad = rs.some(r => !isRingNonSelfIntersecting(ensureCCW(r)));
+      if (!bad) { ringBase = rs; break; }
+      if (attempt === 3) {
+        // ani 8×M nepomohlo — nechme původní (neoříznuté) ringy, disky jdou do hole fallbacku
+        earHoleDiscs.push(...earDiscs);
+        earDiscs = [];
+        ringBase = polyRingsRaw;
+      } else {
+        M *= 2;
+      }
+    }
+    if (earHoleDiscs.length && Array.isArray(cutouts)) {
+      // Hole-mode fallback (tvrz / rohové zvony): enclosed hole zmenšená přísně do top ringu —
+      // nad zvonem nikdy tráva (ray-test qa-lo-all), apron zčásti travnatý, kužel ucha nad tím.
+      const topRing = ringBase[ringBase.length - 1];
+      for (const d of earHoleDiscs) {
+        const dist = minDistToPolyEdges(d.x, d.y, topRing);
+        let rHole = Math.min(d.r, dist - 0.10);
+        // Nesmí překrývat ostatní cutouty (vez-ro: studna) — jinak by validace jednu
+        // zahozena a zůstala by tráva nad otvorem, který měl být průchozí.
+        for (const c of cutouts) {
+          if (c.r == null || !Number.isFinite(c.x)) continue;
+          const cap = Math.hypot(d.x - c.x, d.y - c.y) - c.r - 0.06;
+          rHole = Math.min(rHole, cap);
+        }
+        if (rHole > 0.55) {
+          cutouts.push({ x: d.x, y: d.y, r: rHole });
+        }
+      }
+    }
+  }
+  const basePoly = ringBase[0];
   const polyRings = hasSeams
-    ? polyRingsRaw.map((pts, i) => {
+    ? ringBase.map((pts, i) => {
         const t = i / layers;
         const seamLock = Math.max(0, 1 - Math.pow(t, 2.2));
         if (seamLock <= 0.05 || pts.length !== basePoly.length) return pts;
-        const blended = blendRingToBankedSeams(basePoly, pts, seamChains, 0.36);
+        const blended = blendRingToBankedSeams(basePoly, pts, seamChains, 0.36, earDiscs);
         return pts.map((p, idx) => [
           p[0] + (blended[idx][0] - p[0]) * seamLock,
           p[1] + (blended[idx][1] - p[1]) * seamLock,
         ]);
       })
-    : polyRingsRaw;
+    : ringBase;
   const rings = buildSmoothDomeRings(polyRings, zBot, zBot + effRise, isLego);
   let passLego = null;
   if (isLego) {
-    const pts = legoOpts.studPts != null
+    // Při ořezu uší se stud/socket grid počítá z OŘÍZNUTÉHO polygonu (jinak by kolíčky visely přes uši).
+    // LEGO: grid V\u017edy z p\u016fvodn\u00edho (neo\u0159ezan\u00e9ho) footprintu \u2014 v\u00fdpo\u010det z o\u0159ezan\u00e9ho
+    // earTrim polygonu d\u00e1v\u00e1 newatertight desku (bisect 25.12. 02:32). U\u0161i se vy\u0159ad\u00ed
+    // \u010dist\u011b distan\u010dn\u00edm filtrem (stud/socket nikdy v uchu zvonu).
+    let pts = legoOpts.studPts != null
       ? legoOpts.studPts
       : computeRoofLegoStuds(rawPoly, cornerRadii, rRoof, extraInset, arcSegs, mmPerM, cutouts);
+    // POZOR: žádný ear filtr — LEGO ringy jsou neoříznuté (ring pipeline je pro LEGO
+    // vypnutá), sockets/studs tedy nikdy nevisí přes hranici; blízko zvonů jsou pod
+    // kuželem ucha (Vilda 25.12.: LEGO kompromis). Grid přitom sám respektuje grassCuts
+    // (malé vyjížďky zvonů + větrány), takže v otvorech nikdy nestojí kolíček.
+
+    if (earTrim) {
+      // Resample ringu chamferuje rohy notchu; seam-blend posouva hranici o az 0.36 m.
+      // Filtr proti FINALNIMU (seam-blen) spodnimu ringu + rezerva socket+sten — jinak by
+      // socket protrhl hranici LEGO desky (newatertight).
+      pts = pts.filter((q) => minDistToPolyEdges(q[0], q[1], polyRings[0]) > 0.30);
+    }
     passLego = { lego: true, mmPerM, socketPts: pts, studPts: pts };
   }
   const useTex = Boolean(!isLego && extraOpts && extraOpts.moundTexture);

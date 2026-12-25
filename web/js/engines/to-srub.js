@@ -23,7 +23,7 @@ import {
 } from '../mesh/lo-shared.js?v=LATEST';
 import { isSeparateEmbrasuresScaleAllowed, EmbrasurePlateCollector } from '../mesh/separate-embrasures.js?v=LATEST';
 import {
-  extractContourChain, makeFiringArc, addContourEmbankmentLobe, applyTurfTextureToMesh,
+  extractContourChain, makeFiringArc, addContourEmbankmentLobe, applyTurfTextureToMesh, minDistToPolyEdges,
 } from '../mesh/mound-engine.js?v=LATEST';
 
 // ============================================================================
@@ -380,9 +380,10 @@ export function computeBellRampParams(bell, roofPoly = null, rRoof = 0.40, extra
 
   // Conical concrete glacis around bell base (T-S 28 STL: +18..20 cm above roof rim / +30 cm above recessed deck)
   const glacisH = bell.collarH != null ? bell.collarH : (hasRoof ? Math.min(0.20, hExposed * 0.19) : 0.22);
+  let minEdge = Infinity;
+  if (hasRoof) minEdge = _bellMinEdgeDist2D(bell.x, bell.y, roofPoly);
   let rGlacis = rOuter + 0.42;
   if (hasRoof) {
-    const minEdge = _bellMinEdgeDist2D(bell.x, bell.y, roofPoly);
     const flatAvail = minEdge - (rRoof || 0.40) - 0.08;
     rGlacis = Math.max(rOuter + 0.18, Math.min(rOuter + 1.05, flatAvail));
   }
@@ -392,6 +393,44 @@ export function computeBellRampParams(bell, roofPoly = null, rRoof = 0.40, extra
     if (dist < 0.25) continue;
     const maxR = dist - (obs.r || 1.1) - 0.18;
     if (maxR < rGlacis) rGlacis = Math.max(rOuter + 0.16, maxR);
+  }
+
+  // Betonové ucho („ucho“, ve kterém je zvon) — holý betonový apron sahající k obrysu střechy.
+  // Vilda 25.12.2026: „kolem zvonu nebyl kolem dokola zához, ucho už bylo jen betonové
+  // (a klesalo dolů k vnějším okrajům strměji)“ — platí pro VŠECHNY objekty TO se zvony.
+  // trim = zvon u okraje → grass footprint se ořízne o ušní disk (tráva nikdy k hraně v uchu);
+  // hole = zvon hluboko ve střeše → větší cutout v trávě (apron bez trávy kolem dokola).
+  const rEarBase = rOuter + 2.3;
+  const marginTopRing = 0.85; // inset travního vrcholového prstence (rRoof+extraInset+taper ≈ 0.76–0.78) + bezpečná marže
+  let earMode = null, rEarDisc = 0, earRays = null;
+  if (hasRoof && !bell.noEar) {
+    if (minEdge + 0.03 >= rEarBase - 0.06 + marginTopRing) {
+      earMode = 'hole';
+      rEarDisc = rEarBase - 0.06;
+    } else {
+      earMode = 'trim';
+      rEarDisc = Math.max(rEarBase, minEdge + 0.03);
+    }
+    const N = 48;
+    earRays = new Array(N);
+    for (let k = 0; k < N; k++) {
+      const ang = (2 * Math.PI * k) / N;
+      const ux = Math.cos(ang), uy = Math.sin(ang);
+      let rr = Math.min(_bellRayDistInside2D(bell.x, bell.y, ang, roofPoly) - 0.05, rEarDisc - 0.06);
+      for (const obs of extraOpts.obstacles || []) {
+        if (!obs || !Number.isFinite(obs.x) || !Number.isFinite(obs.y)) continue;
+        const dx = obs.x - bell.x, dy = obs.y - bell.y;
+        if (Math.hypot(dx, dy) < 0.25) continue;
+        const proj = dx * ux + dy * uy;
+        const perp = Math.abs(-dx * uy + dy * ux);
+        const obsR = (obs.r || 1.1);
+        if (proj > obsR && perp < obsR + 0.20) {
+          const sHit = proj - Math.sqrt(Math.max(0, obsR * obsR - perp * perp));
+          if (sHit > 0) rr = Math.min(rr, Math.max(rOuter + 0.12, sHit - 0.18));
+        }
+      }
+      earRays[k] = Math.max(rOuter + 0.12, Math.min(rr, rEarDisc - 0.06));
+    }
   }
 
   // Smooth tapered concrete tail ramp behind bell (T-S 28 STL: rises to ~76% of exposed bell height at rear wall,
@@ -472,6 +511,9 @@ export function computeBellRampParams(bell, roofPoly = null, rRoof = 0.40, extra
     isCupola, rOuter, rInner, hExposed, glacisH, rGlacis,
     hasRamp: rampRun >= 0.45, rampAngleRad, rampRun, rampTipDist, rampTopZOffset,
     cutoutPoly, csgCircles, rCut,
+    // Betonové ucho (Vilda 25.12.): earMode 'trim' (ořez footprintu trávy) | 'hole' (cutout) | null;
+    // earRays = per-úhlové poloměry betonového kužele ucha (48 směrů, překážkově škrtané).
+    earMode, rEarDisc, earRays,
   };
 }
 
@@ -479,8 +521,11 @@ export function computeBellRampParams(bell, roofPoly = null, rRoof = 0.40, extra
  * Build unified grass cutout entries (`grassCuts`: teardrop polygons for `addRoofGrassCap`)
  * and circle exclusion entries (`csgCuts`: overlapping circles for `carveVerticalCutoutsCsg` & LEČO studs)
  * for all bells on a TO roof.
+ * Vilda 25.12.: navíc vrací `earDiscs` — u okraje stojící zvony oříznou footprint trávy
+ * o celé ucho („kolem zvonu nebyl kolem dokola zához“); zvony hluboko ve střeše
+ * dostanou cutout o poloměru betonového ucha místo dosavadního úzkého límce.
  */
-export function buildBellRoofCutouts(bells, roofPoly, rRoof, mmPerM, extraObstacles = []) {
+export function buildBellRoofCutouts(bells, roofPoly, rRoof, mmPerM, extraObstacles = [], opts = {}) {
   const clearM = 0.25 / Math.max(1, mmPerM);
   const allObs = [
     ...(bells || []).filter(b => !b.zOffset).map(b => ({ x: b.x, y: b.y, r: (b.rOuter || 1.03) + 0.35 })),
@@ -488,15 +533,45 @@ export function buildBellRoofCutouts(bells, roofPoly, rRoof, mmPerM, extraObstac
   ];
   const grassCuts = [];
   const csgCuts = [];
+  const earDiscs = [];
   for (const b of bells || []) {
     if (b.zOffset) continue;
     const rp = computeBellRampParams(b, roofPoly, rRoof, { clearM, obstacles: allObs });
-    grassCuts.push(rp.cutoutPoly
-      ? { x: b.x, y: b.y, r: rp.rCut, poly: rp.cutoutPoly }
-      : { x: b.x, y: b.y, r: rp.rCut });
-    for (const c of rp.csgCircles) csgCuts.push(c);
+    if (rp.earMode === 'trim') {
+      // Vertikální CSG carve ušního disku JEN pro non-LEGO: (a) carve odstraňuje trávu
+      // zóny ucha i tam, kde ring-ořez selhal (roh); (b) pro LEGO by csgCut vyřadil
+      // studPts kolem zvonů z gridu (1:160: celý grid v uších, Δ tráva záporný).
+      // STARÝ TEARDROP cutout (zvon + nálitek rampy) ZŮSTÁVÁ v grassCuts: u rohových
+      // zvonů, kde ring-ořez selže a fallback hole nedosáhne na ocas rampy, by jinak
+      // tráva prostínula tail ramp (turf collision II-2z, 3.567 mm³)!
+      earDiscs.push({ x: b.x, y: b.y, r: rp.rEarDisc });
+      grassCuts.push(rp.cutoutPoly
+        ? { x: b.x, y: b.y, r: rp.rCut, poly: rp.cutoutPoly }
+        : { x: b.x, y: b.y, r: rp.rCut });
+      for (const c of rp.csgCircles) csgCuts.push(c);
+      if (!opts.lego) csgCuts.push({ x: b.x, y: b.y, r: rp.rEarDisc });
+    } else if (rp.earMode === 'hole') {
+      // Zvon hluboko od hran. LEGO: malá klasická vyjížďka (rCut) — LEGO ring pipeline je
+      // vypnutá, earDiscs by se nikam nedostaly; grid i cap rCut umí. NON-LEGO: disk jde
+      // do ring pipeline (earDiscs) — trim-simulace nebo top-ring-fitovaná enclosed hole
+      // (fallback v lo-shared). Obojí najednou by se vzájemně překrývalo (T-S 80: 7/34).
+      if (opts.lego) {
+        grassCuts.push(rp.cutoutPoly
+          ? { x: b.x, y: b.y, r: rp.rCut, poly: rp.cutoutPoly }
+          : { x: b.x, y: b.y, r: rp.rCut });
+        for (const c of rp.csgCircles) csgCuts.push(c);
+      } else {
+        earDiscs.push({ x: b.x, y: b.y, r: rp.rEarDisc });
+        csgCuts.push({ x: b.x, y: b.y, r: rp.rEarDisc });
+      }
+    } else {
+      grassCuts.push(rp.cutoutPoly
+        ? { x: b.x, y: b.y, r: rp.rCut, poly: rp.cutoutPoly }
+        : { x: b.x, y: b.y, r: rp.rCut });
+      for (const c of rp.csgCircles) csgCuts.push(c);
+    }
   }
-  return { grassCuts, csgCuts };
+  return { grassCuts, csgCuts, earDiscs };
 }
 
 /**
@@ -532,7 +607,88 @@ export function addBellConcreteTopology(concreteMb, cx, cy, zRoof, opts = {}) {
       }
       return pts;
     };
-    if (socketHoleR > 0) {
+    const earOn = Array.isArray(opts.earRays) && opts.earRays.length >= 8;
+    if (earOn) {
+      // Betonové ucho (Vilda 25.12.): široký mělký kužel od věnce zvonu klesající až k obrysu
+      // střechy (k vnějším okrajům strměji než travní dóm) — kolem zvonu nikdy tráva.
+      // Landí těsně NAD rovinou stropnice (zRoof+0.06), takže je vidět nad obrubou/vanou;
+      // sukno se ponoří hluboko do střechy (garantované sloučení, žádný přesah přes stěnu).
+      const N = opts.earRays.length;
+      const mkEarRing = () => ensureCCW(opts.earRays.map((rr, k) => {
+        const a = (2 * Math.PI * k) / N;
+        return [cx + rr * Math.cos(a), cy + rr * Math.sin(a)];
+      }));
+      const mkCircleN = (rad) => {
+        const pts = [];
+        for (let k = 0; k < N; k++) {
+          const a = (2 * Math.PI * k) / N;
+          pts.push([cx + rad * Math.cos(a), cy + rad * Math.sin(a)]);
+        }
+        return pts;
+      };
+      // Rim kužele SLEDUJE terén: nad stropnicí zRoof+0.06, nad travním dómem jeho
+      // výšku +0.06 (kolize tráva×kužel = 0; II-2z turf test). Bez grassPoly = staré chování.
+      const grassZAt = Array.isArray(opts.grassPoly) && opts.grassPoly.length > 2
+        ? (px, py) => {
+            const dToBd = minDistToPolyEdges(px, py, opts.grassPoly);
+            const gg = (dToBd - ((opts.rRoof || 0.40) + (opts.grassInset != null ? opts.grassInset : 0.14))) / 0.22;
+            const tt = Math.max(0, Math.min(1, gg));
+            const effRiseG = (opts.grassRise != null ? opts.grassRise : 0.24) + 0.01;
+            return (zRoof + 0.002) + effRiseG * Math.pow(Math.sin(tt * Math.PI * 0.5), 0.78);
+          }
+        : null;
+      const zLandK = (px, py) => (grassZAt ? Math.max(zRoof + 0.06, grassZAt(px, py) + 0.12) : zRoof + 0.06);
+      const zAnchorEar = Math.min(zBaseDeck - 0.14, zRoof - (opts.rRoof || 0.40) - 0.10);
+      const earBot = mkEarRing();
+      const topRingN = mkCircleN(rTop);
+      // Spodní plocha ucha sleduje terén (travní dóm / rovina stropnice) + 0.10 marže —
+      // hluboká FLAT kotva (zAnchorEar pod celým discem) by prostínula trávu v annulu
+      // tam, kde ring-ořez selhal (roh) a fallback hole nedosáhne (turf collision II-2z).
+      // Svařování do stropnice zajišťuje vnitřní šachta (socket/inner shaft), ne disc.
+      const terrZAt = (px, py) => (grassZAt ? Math.max(zRoof, grassZAt(px, py)) : zRoof) + 0.12;
+      const addTerrainBottomCap = (outer2D, innerCW2D) => {
+        const { points, triangles } = triangulatePolygon(outer2D, innerCW2D ? [innerCW2D] : []);
+        const idx = points.map(([px, py]) => concreteMb.addVertex(px, py, terrZAt(px, py)));
+        for (const [a2, b2, c2] of triangles) concreteMb.addTri(idx[a2], idx[c2], idx[b2]);
+      };
+      if (socketHoleR > 0) {
+        const rIn = socketHoleR + 0.006;
+        const inCW = ensureCW(mkCircleN(rIn));
+        // Terrain disk S dírou šachty: díra + JEDNA stěna (terrain→zTop) = přesně 2 faces
+        // na sdílené hraně (manifold). Dno šachty = horní strana stropnice pod terénem
+        // (disk končí na terénu, šachta vede jen vzhůru k top cap se socketem).
+        addTerrainBottomCap(ensureCCW(earBot.map(q => [q[0], q[1]])), inCW);
+        concreteMb.addHorizontalCap(ensureCCW(topRingN), [inCW], zTop, true);
+        const rA = earBot.map(p => concreteMb.addVertex(p[0], p[1], terrZAt(p[0], p[1])));
+        const rB = earBot.map(p => concreteMb.addVertex(p[0], p[1], zLandK(p[0], p[1])));
+        const rC = topRingN.map(p => concreteMb.addVertex(p[0], p[1], zTop));
+        for (let k = 0; k < N; k++) {
+          const kn = (k + 1) % N;
+          concreteMb.addQuadIdx(rA[k], rA[kn], rB[kn], rB[k]);
+          concreteMb.addQuadIdx(rB[k], rB[kn], rC[kn], rC[k]);
+        }
+        // šachta: stěny od úrovně terénu nahoru (dno = horní strana terénního disku)
+        const sMid = inCW.map(p => concreteMb.addVertex(p[0], p[1], terrZAt(p[0], p[1])));
+        const sTop = inCW.map(p => concreteMb.addVertex(p[0], p[1], zTop));
+        for (let k = 0; k < N; k++) {
+          const kn = (k + 1) % N;
+          concreteMb.addQuadIdx(sMid[k], sMid[kn], sTop[kn], sTop[k]);
+        }
+      } else {
+        // Manuální quady místo addLoft: rim sleduje terén per-ray (zLandK) — flat loft by
+        // kolidoval s trávou u neoříznutých ringů (turf collision, II-2z 1:160).
+        addTerrainBottomCap(ensureCCW(earBot.map(q => [q[0], q[1]])), null);
+        concreteMb.addHorizontalCap(ensureCCW(topRingN.map(q => [q[0], q[1]])), [], zTop, true);
+        const rA2 = earBot.map(p => concreteMb.addVertex(p[0], p[1], terrZAt(p[0], p[1])));
+        const rB2 = earBot.map(p => concreteMb.addVertex(p[0], p[1], zLandK(p[0], p[1])));
+        const rC2 = topRingN.map(p => concreteMb.addVertex(p[0], p[1], zTop));
+        for (let k = 0; k < N; k++) {
+          const kn = (k + 1) % N;
+          concreteMb.addQuadIdx(rA2[k], rA2[kn], rB2[kn], rB2[k]);
+          concreteMb.addQuadIdx(rB2[k], rB2[kn], rC2[kn], rC2[k]);
+        }
+      }
+    } else if (socketHoleR > 0) {
       const rIn = socketHoleR + 0.006;
       const outBot = ensureCCW(mkCircle(rOut));
       const outTop = ensureCCW(mkCircle(rTop));
@@ -1671,6 +1827,7 @@ export function buildTOSrubModel(spec) {
       if (pancirMb && zLedge != null) {
         addBellConcreteTopology(concreteMb, b.x, b.y, hTotal, {
           ...rp, zDeck, socketHoleR: (b.rOuter || 1.03) + clearM,
+          grassPoly: spec.rawOuter, grassInset: 0.14, grassRise: 0.24,
         });
         addArmoredBellOrCupola(pancirMb, null, b.x, b.y, hTotal, {
           ...rp, fireAngleRad: b.fireAngleRad, slitAngles: b.slitAngles,
@@ -1687,7 +1844,7 @@ export function buildTOSrubModel(spec) {
 
   const roofGrassCutouts = () => {
     const clearM = 0.25 / Math.max(1, mmPerM);
-    const { grassCuts, csgCuts } = buildBellRoofCutouts(bells, spec.rawOuter, rRoof, mmPerM);
+    const { grassCuts, csgCuts, earDiscs } = buildBellRoofCutouts(bells, spec.rawOuter, rRoof, mmPerM, [], { lego: Boolean(spec.opts.lego) });
     if (details.periscopes) {
       const ventX = hasLeft && hasRight ? [-2.40, +2.40] : [doorX];
       for (const vx of ventX) {
@@ -1696,7 +1853,7 @@ export function buildTOSrubModel(spec) {
         csgCuts.push(vc);
       }
     }
-    return { grassCuts, csgCuts };
+    return { grassCuts, csgCuts, earDiscs };
   };
   const roofLegoOptsFor = (studCuts) => (
     spec.opts.lego
@@ -2007,7 +2164,7 @@ export function buildTOSrubModel(spec) {
 
   // ---- PART 3: 3. STROPNICE SE ŠACHTAMI ZVONŮ (hKorpus .. hTotal) + volitelně oddělávací pancíře ----
   const buildRoofParts = (horniRimLegoPts) => {
-    const { grassCuts, csgCuts } = roofGrassCutouts();
+    const { grassCuts, csgCuts, earDiscs } = roofGrassCutouts();
     const roofLegoOpts = roofLegoOptsFor(csgCuts);
     const roofC = new MeshBuilder(1e-5);
     const roofM = new MeshBuilder(1e-5);
@@ -2035,6 +2192,7 @@ export function buildTOSrubModel(spec) {
         seamChains: preBuiltMoundSeamChains,
         ampM: 0.080, noiseScaleM: 2.0, maxEdgeM: 0.72,
         firingArcs: getTOSrubFiringArcs(spec),
+        earDiscs,
       };
       addRoofGrassCap(roofGrass, spec.rawOuter, spec.cornerRadii, hTotal, rRoof, 0.14, 0.24, 2, grassCuts, roofLegoOpts, grassExtra);
     }
@@ -2121,7 +2279,7 @@ export function buildTOSrubModel(spec) {
     }
 
     const zExtBot = details.includeLowerFloor ? zBaseBot : zCut;
-    const { grassCuts, csgCuts } = roofGrassCutouts();
+    const { grassCuts, csgCuts, earDiscs } = roofGrassCutouts();
     const roofLegoOpts = roofLegoOptsFor(csgCuts);
     addGenericBottomStamp(concrete, outer, `TO Srub ${spec.odolnost}`, mmPerM, {
       centerX: (xLeftFlank + xRightFlank) / 2, centerY: (yFrontOut + yRearOut) / 2, maxWidthM: Math.min(8.5, spec.dimsM.wBody * 0.55), maxHeightM: 2.20, zBase: zExtBot,
@@ -2189,6 +2347,7 @@ export function buildTOSrubModel(spec) {
         seamChains: extSeamChains,
         ampM: 0.080, noiseScaleM: 2.0, maxEdgeM: 0.72,
         firingArcs: getTOSrubFiringArcs(spec),
+        earDiscs,
       };
       addRoofGrassCap(grass, spec.rawOuter, spec.cornerRadii, hTotal, rRoof, 0.14, 0.24, 2, grassCuts, roofLegoOpts, grassExtra);
       parts.grass = {

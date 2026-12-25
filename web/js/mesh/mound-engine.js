@@ -1114,9 +1114,18 @@ export function buildSmoothDomeRings(baseRings, zBot, zCrown, isLego = false) {
  * meeting `parts.mound`), so `parts.grass` extends FLUSH to the banked seam when `earthMound === true`
  * while still smoothly doming inward along curbed/exposed edges!
  */
-export function blendRingToBankedSeams(basePoly, insetPoly, seamChains, seamTolM = 0.28) {
+export function blendRingToBankedSeams(basePoly, insetPoly, seamChains, seamTolM = 0.28, earDiscs = null) {
   if (!seamChains || !seamChains.length || basePoly.length !== insetPoly.length) return insetPoly;
   return insetPoly.map((pIn, i) => {
+    // Body v zóně ucha zvonu NETAHAT k seamu: jde o hranu notchu/vyjížďky — přitažení
+    // by ji zdeformovalo a v konvexních rozích protlačilo vnitřní líc valu (ts-27 GM).
+    if (earDiscs && earDiscs.length) {
+      let inEar = false;
+      for (const d of earDiscs) {
+        if (Math.hypot(pIn[0] - d.x, pIn[1] - d.y) < d.r + 1.20) { inEar = true; break; }
+      }
+      if (inEar) return pIn;
+    }
     const pBase = basePoly[i];
     let minD = Infinity;
     for (const sc of seamChains) {
@@ -1127,7 +1136,10 @@ export function blendRingToBankedSeams(basePoly, insetPoly, seamChains, seamTolM
     // Keep vertex anchored close to banked seam edge so roof turf meets mound flush with zero valley!
     const keep = 1 - smoothstep(minD / seamTolM);
     return [
-      pIn[0] + (pBase[0] - pIn[0]) * keep * 0.88,
+      // 0.85 (dříve 0.88): na resamplovaných rings se přitažený oblouk v konvexních
+      // rozích protne vnitřní líc valu o vlásek (ts-27: GM 1.03/4.40 mm³) — 3 % méně
+      // přitažení vrací vůli a seam zůstává vizuálně flush.
+      pIn[0] + (pBase[0] - pIn[0]) * keep * 0.85,
       pIn[1] + (pBase[1] - pIn[1]) * keep * 0.88,
     ];
   });

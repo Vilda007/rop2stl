@@ -2234,7 +2234,7 @@ export function buildTOKonkretniModel(spec, csg = null) {
   ];
   const roofGrassCutouts = () => {
     const clearM = 0.25 / Math.max(1, mmPerM);
-    const { grassCuts, csgCuts } = buildBellRoofCutouts(bells, roofPolyBase, rRoof, mmPerM, bellObstacles);
+    const { grassCuts, csgCuts, earDiscs } = buildBellRoofCutouts(bells, roofPolyBase, rRoof, mmPerM, bellObstacles, { lego: Boolean(spec.opts.lego) });
     const pushBoth = (c) => { grassCuts.push(c); csgCuts.push(c); };
     if (cfg.turretOR) pushBoth({ x: cfg.turretOR.x, y: cfg.turretOR.y, r: 2.58 + clearM });
     if (cfg.mortarGJA) pushBoth({ x: cfg.mortarGJA.x, y: cfg.mortarGJA.y, r: 3.48 + clearM });
@@ -2245,7 +2245,7 @@ export function buildTOKonkretniModel(spec, csg = null) {
     if (details.periscopes && cfg.vents) {
       for (const v of cfg.vents) pushBoth({ x: v.x, y: v.y, r: 0.34 + clearM });
     }
-    return { grassCuts, csgCuts };
+    return { grassCuts, csgCuts, earDiscs };
   };
 
   const removableArmor = Boolean(details.removableArmor);
@@ -2319,6 +2319,7 @@ export function buildTOKonkretniModel(spec, csg = null) {
       if (pancirMb && zLedge != null && !b.zOffset) {
         addBellConcreteTopology(concreteMb, b.x, b.y, hTotal, {
           ...rp, zDeck, socketHoleR: (b.rOuter || 1.03) + clearM,
+          grassPoly: (cfg.roofRawOuter || spec.rawOuter), grassInset: 0.14, grassRise: 0.24,
         });
         addArmoredBellOrCupola(pancirMb, null, b.x, b.y, hTotal, {
           ...rp, fireAngleRad: b.fireAngleRad, slitAngles: b.slitAngles,
@@ -2555,7 +2556,7 @@ export function buildTOKonkretniModel(spec, csg = null) {
       }
     }
 
-    const { grassCuts, csgCuts } = roofGrassCutouts();
+    const { grassCuts, csgCuts, earDiscs } = roofGrassCutouts();
     const roofRawOuter = cfg.roofRawOuter || spec.rawOuter;
     const roofCornerRadii = cfg.roofCornerRadii || spec.cornerRadii;
     const roofOuter = cfg.roofRawOuter ? roundPolygonCorners(roofRawOuter, roofCornerRadii, 2) : outer;
@@ -2662,6 +2663,7 @@ export function buildTOKonkretniModel(spec, csg = null) {
         seamChains: extSeamChains,
         ampM: 0.080, noiseScaleM: 2.0, maxEdgeM: 0.72,
         firingArcs: getTOKonkretniFiringArcs(spec),
+        earDiscs,
       };
       addRoofGrassCap(grass, roofRawOuter, roofCornerRadii, hTotal, rRoof, 0.14, 0.24, 2, grassCuts, roofLegoOpts, grassExtra);
       if (csg && csgCuts.length && !spec.opts.lego) {
@@ -2998,7 +3000,7 @@ export function buildTOKonkretniModel(spec, csg = null) {
     }
 
     // --- STROPNICE (3. díl u dvoupatrových / 2. díl u jednopatrových) + válcové šachty zvonů + volitelné vytahovací pancíře ---
-    const { grassCuts, csgCuts } = roofGrassCutouts();
+    const { grassCuts, csgCuts, earDiscs } = roofGrassCutouts();
     const roofRawOuter = cfg.roofRawOuter || spec.rawOuter;
     const roofCornerRadii = cfg.roofCornerRadii || spec.cornerRadii;
     const roofOuter = cfg.roofRawOuter ? roundPolygonCorners(roofRawOuter, roofCornerRadii, 2) : outer;
@@ -3040,6 +3042,7 @@ export function buildTOKonkretniModel(spec, csg = null) {
         seamChains: intSeamChains,
         ampM: 0.080, noiseScaleM: 2.0, maxEdgeM: 0.72,
         firingArcs: getTOKonkretniFiringArcs(spec),
+        earDiscs,
       };
       addRoofGrassCap(roofGrass, roofRawOuter, roofCornerRadii, hTotal, rRoof, 0.14, 0.24, 2, grassCuts, roofLegoOpts, grassExtra);
       if (csg && csgCuts.length && !spec.opts.lego) {
