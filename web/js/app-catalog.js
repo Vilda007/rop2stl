@@ -75,7 +75,13 @@ export async function initCatalog() {
       if (mdl === 'no' && o.engine) return false;
       if (q) {
         const hay = `${o.title} ${o.subtitle} ${o.desc} ${(o.meta || []).join(' ')}`.toLowerCase();
-        if (!hay.includes(q)) return false;
+        if (!hay.includes(q)) {
+          // Kompletní označení řopíku ("G3/266/A-120"): kombinovaný dotaz ≥2 surových segmentů —
+          // stačí, aby některý z segmentů (≥4 zn.) zasáhl kartu (typ) (Vilda 25.12.)
+          const raw = q.split(/[\s\/,]+/).filter(Boolean);
+          const segs = raw.filter(sg => sg.length >= 4);
+          if (!(raw.length > 1 && segs.some(sg => hay.includes(sg)))) return false;
+        }
       }
       return true;
     });

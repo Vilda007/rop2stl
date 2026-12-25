@@ -70,7 +70,7 @@ header("Pragma: no-cache");
     <select id="r-filter-odol" aria-label="Filtrovat podle provedení"><option value="">Nezávislé provedení N/Z/S</option></select>
     <select id="r-filter-sbor" aria-label="Filtrovat podle sboru"><option value="">Všechny sbory</option></select>
     <select id="r-filter-stav" aria-label="Filtrovat podle stavu dnes"><option value="">Nezávisle na stavu dnes</option></select>
-    <input type="search" id="r-filter-search" placeholder="Sled číslo, úsek, prostor, typ (např. „1037“, „Křelov“)…">
+    <input type="search" id="r-filter-search" placeholder="Sled číslo, úsek, prostor, typ, celé označení (např. „1037“, „Křelov“, „G3/266/A-120“)…">
   </div>
   <div class="filter-meta">
     <span id="r-count">Načítám registr…</span>

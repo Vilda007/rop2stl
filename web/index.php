@@ -125,7 +125,7 @@
       <option value="no">Bez 3D modelu</option>
       <option value="">S modelem i bez něj</option>
     </select>
-    <input type="search" id="filter-search" placeholder="Hledat typ, označení, popis (např. A-180, srub, Regelbau)…">
+    <input type="search" id="filter-search" placeholder="Hledat typ, označení, popis (např. A-180, srub, Regelbau, označení řopíku G3/266/A-120)…">
     <button type="button" id="btn-add-object" class="btn-amber">+ Přidat objekt</button>
   </div>
 

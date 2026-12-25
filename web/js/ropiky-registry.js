@@ -83,6 +83,33 @@ function fmtRow(r, modelMap, modelFallback, typeFam) {
   return tr;
 }
 
+function rowMatchesQuery(r, qRaw) { // rowMatchesQuery:BEGIN (pure, testovatelné node QA)
+  const q = String(qRaw || '').trim().toLowerCase();
+  if (!q) return true;
+  const qDigits = q.replace(/\s+/g, '');
+  let hit = false;
+  if (qDigits.length > 0) {
+    if (String(r[0]).includes(qDigits) || qDigits.indexOf(r[3].toLowerCase()) === 0) hit = true;
+    if (String(r[5]).toLowerCase() === qDigits || String(r[6]).toLowerCase() === qDigits) hit = true;
+  }
+  if (!hit && ((r[5] + ' ' + r[6] + ' ' + r[4]).toLowerCase().indexOf(q) === 0 || (r[5] + ' ' + r[6]).toLowerCase().indexOf(q) >= 0)) hit = true;
+  if (!hit && r[1].toLowerCase().indexOf(q) === 0) hit = true;
+  if (!hit) {
+    // Kompletní označení ("G3/266/A-120", "266/A-120", "G3 266"): segmenty = stavitel / sled číslo / typ / obec (Vilda 25.12.)
+    const segs = q.split(/[\s\/,]+/).filter(Boolean);
+    if (segs.length > 1) {
+      const tokens = new Set();
+      for (const v of [r[5], r[3], r[1], r[6], r[4]]) tokens.add(String(v ?? '').toLowerCase());
+      hit = segs.every(sg => {
+        if (tokens.has(sg)) return true;
+        if (sg.length >= 4) return Array.from(tokens).some(t => t && t.indexOf(sg) === 0);
+        return false;
+      });
+    }
+  }
+  return hit;
+} // rowMatchesQuery:END
+
 function applyFilters() {
   if (!DATA) return [];
   const typ = document.getElementById('r-filter-type').value;
@@ -92,22 +119,12 @@ function applyFilters() {
   const q = document.getElementById('r-filter-search').value.trim().toLowerCase();
   const rows = DATA.rows;
   const out = [];
-  const qDigits = q.replace(/\s+/g, '');
   for (const r of rows) {
     if (typ && r[1] !== typ) continue;
     if (od && r[2] !== od) continue;
     if (sbor && r[4] !== sbor) continue;
     if (stav && r[9] !== (stav === '—' ? '' : stav)) continue;
-    if (q) {
-      let hit = false;
-      if (qDigits.length > 0) {
-        if (String(r[0]).includes(qDigits) || qDigits.indexOf(r[3].toLowerCase()) === 0) hit = true;
-        if (String(r[5]).toLowerCase() === qDigits || String(r[6]).toLowerCase() === qDigits) hit = true;
-      }
-      if (!hit && ((r[5] + ' ' + r[6] + ' ' + r[4]).toLowerCase().indexOf(q) === 0 || (r[5] + ' ' + r[6]).toLowerCase().indexOf(q) >= 0)) hit = true;
-      if (!hit && r[1].toLowerCase().indexOf(q) === 0) hit = true;
-      if (!hit) continue;
-    }
+    if (q && !rowMatchesQuery(r, q)) continue;
     out.push(r);
   }
   return out;
