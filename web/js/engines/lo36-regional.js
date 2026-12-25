@@ -503,7 +503,7 @@ export function computeLO36RegionalSpec(vz36Type, userOpts = {}) {
           x0: -0.58, y0: -4.45, x1: -0.58, y1: -2.66, t: 0.30, kind: 'secondary',
           doors: [{ s: 0.52, w: 0.24, h: 0.22, sillZ: 1.05, loophole: true }],
         },
-        { x0: -0.58, y0: -2.66, x1: +0.26, y1: -2.66, t: 0.28, kind: 'partition', doors: [] },
+        { x0: -0.58, y0: -2.66, x1: +0.26, y1: -2.66, t: 0.28, kind: 'partition', doors: [{ s: 0.42, w: 0.25, h: 0.30, sillZ: 1.32 }] }, // nasák s mříží (plán Vildy 25.12.)
         {
           x0: +0.26, y0: -2.66, x1: +1.00, y1: -3.32, t: 0.26, kind: 'load',
           doors: [{ s: 0.52, w: 0.74, h: 1.56, sillZ: 0.02, armored: true }],
@@ -568,6 +568,14 @@ export function computeLO36RegionalSpec(vz36Type, userOpts = {}) {
       })();
 
       const periscopes = [{ x: -0.94, y: -1.47, r: 0.14 }];
+      // Ventilační okénka s mřížkou — plán Vildy 25.12. (36-C2 analogie 36-C1):
+      // 1× odvod zplodin v týlní zdi u SW rohu + 1× na diagonální východní stěně nad vestibulem,
+      // nasák (mříž) na vestibulové tváři příčky.
+      const wallVents = [
+        { id: 'vydech-tul', outXY: [-2.42, -4.80], inXY: [-2.42, -4.45], w: 0.45, h: 0.20, z: 1.80, grille: 'outer' },
+        { id: 'vydech-diag', outXY: [+2.29, -3.11], inXY: [+2.04, -2.86], w: 0.30, h: 0.30, z: 1.80, grille: 'outer' },
+      ];
+      const intakeVent = { s: 0.42, w: 0.25, h: 0.30, sillZ: 1.32 }; // s v metrech od paty příčky
       const pins = {
         r: Math.min(0.10, Math.max(0.075, 0.9 / mmPerM)),
         h: Math.min(0.18, Math.max(0.13, 1.6 / mmPerM)),
@@ -609,7 +617,7 @@ export function computeLO36RegionalSpec(vz36Type, userOpts = {}) {
         },
         coords: { halfW, yFrontOut: 0.00, yFrontIn: -tFront, yRearIn: -4.45, yRearOut: -4.80 },
         rawOuter, outerRadii, outerRing, roomPolyCCW,
-        embrasures, slits, doorOpenings, doors, interiorWalls, periscopes, pins, crew, annex: null, shaft: null,
+        embrasures, slits, doorOpenings, doors, interiorWalls, wallVents, intakeVent, periscopes, pins, crew, annex: null, shaft: null,
         cratePos: [-2.52, -4.30, -2.12, -4.02],
         warnings: doorsRecommended ? [] : ['Pro měřítka menší než 1:100 jsou panty mříže a dveří pod tiskovým minimem.'],
         doorsRecommended,
@@ -1209,11 +1217,14 @@ export function buildLO36RegionalModel(spec) {
 
     // Nasák: mřížové pásy u vestibulové tváře příčky (wall y = -2.43, tvář -2.57); pás v rovině stěny
     if (spec.intakeVent) {
-      const iv = spec.intakeVent; // { s, w, h, sillZ } v metrech dle interiorWalls[1] (partition, x -0.59..+0.16)
-      const pLen = 0.75, x0p = -0.59;
+      const iv = spec.intakeVent; // { s, w, h, sillZ } v metrech od paty partirovací stěny
+      const part = (spec.interiorWalls || []).find(w => w.kind === 'partition') ||
+        { x0: -0.59, y0: -2.43, x1: +0.16, y1: -2.43 };
+      const pLen = Math.hypot(part.x1 - part.x0, part.y1 - part.y0) || 0.75;
+      const x0p = part.x0;
       const sx0 = x0p + (iv.s - iv.w / 2), sx1 = x0p + (iv.s + iv.w / 2);
       const zB = iv.sillZ + hFloor, zT = zB + iv.h;
-      const yFace = -2.57 + 0.008;
+      const yFace = part.y1 - part.t / 2 + 0.008; // vestibulová tvář příčky (C1: −2.57, C2: −2.80)
       const barT = Math.max(0.016, 0.9 / mmPerM);
       if (!spec.opts.lego && mmPerM >= 20 && zT - zB > barT * 3) {
         const gap = Math.max(barT * 1.4, 0.035);
