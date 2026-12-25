@@ -69,12 +69,12 @@ function fmtRow(r, modelMap, modelFallback, typeFam) {
     td5.appendChild(a2);
   }
   const td6 = document.createElement('td');
-  if (r[11]) {
-    const parts = r[11].split(',');
+  if (r[11] && String(r[11]).includes(',')) {
+    const parts = String(r[11]).split(',');
     const a3 = document.createElement('a');
     a3.rel = 'noopener'; a3.target = '_blank';
-    a3.href = 'https://mapy.com/cs/zakladni?source=coor&id=' + encodeURIComponent(parts[1] + ',' + parts[0]) + '&x=' + encodeURIComponent(parts[1]) + '&y=' + encodeURIComponent(parts[0]) + '&z=19'; + encodeURIComponent(parts[1]) + '&y=' + encodeURIComponent(parts[0]) + '&z=17';
-    a3.textContent = '📍 ' + parts[0].slice(0, 8) + ', ' + parts[1].slice(0, 8);
+    a3.href = 'https://mapy.com/cs/zakladni?source=coor&id=' + encodeURIComponent(parts[1] + ',' + parts[0]) + '&x=' + encodeURIComponent(parts[1]) + '&y=' + encodeURIComponent(parts[0]) + '&z=17';
+    a3.textContent = '📍 ' + parts[0].slice(0, 8) + ', ' + parts[1].slice(0, 10);
     td6.appendChild(a3);
   } else {
     td6.textContent = '—';
