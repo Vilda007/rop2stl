@@ -393,9 +393,22 @@ export function addKorpusTopRimWithJoints(korpC, outerCCW, holeCWs, hKorpus, hRo
 export function addRoofBottomWithJoints(roofC, outerCCW, hKorpus, hRoof, spec, rimPts = [], pins = spec.pins, extraHolesCW = []) {
   const { lego, details } = spec.opts;
   const mmPerM = spec.mmPerM;
+  const curbDrop = (details && details.roofCurb && spec.curb && spec.curb.drop) ? spec.curb.drop : ((details && details.roofCurb) ? 0.14 : 0);
+  const hRoofSafe = Math.max(0.18, hRoof - curbDrop);
+  const periHolesCW = addPeriscopeRoofSockets(
+    roofC,
+    outerCCW,
+    hKorpus,
+    hRoofSafe,
+    spec,
+    extraHolesCW,
+    (details && details.roofPins && pins && pins.list) ? pins.list : [],
+    (lego && rimPts) ? rimPts : []
+  );
+  const allExtraHoles = periHolesCW.length ? [...extraHolesCW, ...periHolesCW] : extraHolesCW;
   if (lego && rimPts && rimPts.length > 0) {
     const { sockHMm } = computeLegoRimDepths(hRoof, mmPerM);
-    addLegoSocketCap(roofC, outerCCW, extraHolesCW, hKorpus, rimPts, mmPerM, sockHMm);
+    addLegoSocketCap(roofC, outerCCW, allExtraHoles, hKorpus, rimPts, mmPerM, sockHMm);
     return;
   }
   if (details.roofPins && pins && pins.list) {
@@ -413,9 +426,9 @@ export function addRoofBottomWithJoints(roofC, outerCCW, hKorpus, hRoof, spec, r
       for (let k = 0; k < 12; k++) roofC.addVerticalWall(rcw[k], rcw[(k + 1) % 12], hKorpus, zSock);
       roofC.addHorizontalCap(rc, [], zSock, false);
     }
-    roofC.addHorizontalCap(outerCCW, [...holeRingsCW, ...extraHolesCW], hKorpus, false);
+    roofC.addHorizontalCap(outerCCW, [...holeRingsCW, ...allExtraHoles], hKorpus, false);
   } else {
-    roofC.addHorizontalCap(outerCCW, extraHolesCW, hKorpus, false);
+    roofC.addHorizontalCap(outerCCW, allExtraHoles, hKorpus, false);
   }
 }
 
@@ -1483,6 +1496,341 @@ export function addPeriscopesGeneric(metalMb, periscopes, zRoofTop, hasGrass = f
     metalMb.addCylinder(p.x, p.y, p.r * 1.32, zRoofTop - 0.03, zRoofTop + 0.05, 16);
     metalMb.addHemisphere(p.x, p.y, zDomeBase, p.r * 1.38, 6, 16);
   }
+}
+
+// =====================================================================
+// INTERIOR CEILING PERISCOPES R246 + WATERTIGHT ROOF UNDERSIDE SOCKETS
+// =====================================================================
+
+export function isInteriorPeriscopesEnabled(spec) {
+  return Boolean(
+    spec &&
+    spec.opts &&
+    spec.opts.mode === 'interior' &&
+    spec.opts.details &&
+    spec.opts.details.periscopes !== false &&
+    (!spec.opts.equipment || spec.opts.equipment.periscopes !== false) &&
+    Array.isArray(spec.periscopes) &&
+    spec.periscopes.length > 0
+  );
+}
+
+export function computePeriscopeSocketDims(p, hRoofSafe, mmPerM) {
+  const mpm = Math.max(1, mmPerM || 11.5);
+  const pr = (p && Number.isFinite(p.r)) ? p.r : 0.075;
+  const rTube = Math.max(0.056, Math.min(0.095, Math.max(pr * 0.80, 0.72 / mpm)));
+  const rPeg = Math.min(0.115, Math.max(pr, 0.90 / mpm));
+  const clearR = 0.22 / mpm;
+  const clearH = 0.25 / mpm;
+  const rSocket = rPeg + clearR;
+  const maxSafeDepth = Math.max(0.07, Math.max(0.14, hRoofSafe) * 0.52);
+  const socketDepth = Math.min(maxSafeDepth, Math.max(0.14, 2.4 / mpm));
+  const pegLen = Math.max(0.05, socketDepth - clearH);
+  const rFlange = Math.max(rSocket + 0.035, 0.145);
+  return { rTube, rPeg, clearR, clearH, rSocket, socketDepth, pegLen, rFlange };
+}
+
+function _periMinEdgeDist2D(px, py, poly) {
+  let best = Infinity;
+  for (let i = 0; i < poly.length; i++) {
+    const a = poly[i], b = poly[(i + 1) % poly.length];
+    const dx = b[0] - a[0], dy = b[1] - a[1];
+    const l2 = dx * dx + dy * dy;
+    const u = l2 > 1e-12 ? Math.max(0, Math.min(1, ((px - a[0]) * dx + (py - a[1]) * dy) / l2)) : 0;
+    const d = Math.hypot(px - (a[0] + u * dx), py - (a[1] + u * dy));
+    if (d < best) best = d;
+  }
+  return best;
+}
+
+function _periRingBounds2D(ring) {
+  let cx = 0, cy = 0;
+  for (const pt of ring) { cx += pt[0]; cy += pt[1]; }
+  cx /= ring.length; cy /= ring.length;
+  let r = 0;
+  for (const pt of ring) {
+    const d = Math.hypot(pt[0] - cx, pt[1] - cy);
+    if (d > r) r = d;
+  }
+  return { cx, cy, r };
+}
+
+function _periCircleCCW(cx, cy, r, segs = 16) {
+  const pts = [];
+  for (let k = 0; k < segs; k++) {
+    const a = (2 * Math.PI * k) / segs;
+    pts.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]);
+  }
+  return ensureCCW(pts);
+}
+
+/**
+ * Carve watertight circular blind sockets into the underside of `strecha` at `hKorpus`
+ * so interior R246 periscopes plug cleanly into the ceiling slab.
+ */
+export function addPeriscopeRoofSockets(roofC, outerCCW, hKorpus, hRoofSafe, spec, existingHolesCW = [], pinsList = [], rimLegoPts = []) {
+  if (!isInteriorPeriscopesEnabled(spec)) return [];
+  const mpm = Math.max(1, spec.mmPerM || 11.5);
+  const pinR = (spec.pins && Number.isFinite(spec.pins.r)) ? (spec.pins.r + (spec.pins.clearR || 0)) : (1.2 / mpm);
+  const existingBounds = (existingHolesCW || []).filter(r => r && r.length >= 3).map(_periRingBounds2D);
+  const holeRingsCW = [];
+  const placedBounds = [];
+  const segs = 16;
+
+  for (const p of spec.periscopes) {
+    const dims = computePeriscopeSocketDims(p, hRoofSafe, mpm);
+    if (!pointInPoly2D(p.x, p.y, outerCCW)) continue;
+    if (_periMinEdgeDist2D(p.x, p.y, outerCCW) < dims.rSocket + 0.025) continue;
+
+    let blocked = false;
+    if (Array.isArray(pinsList)) {
+      for (const pin of pinsList) {
+        if (Math.hypot(p.x - pin.x, p.y - pin.y) < dims.rSocket + pinR + 0.04) { blocked = true; break; }
+      }
+    }
+    if (!blocked) {
+      for (const hb of existingBounds) {
+        if (Math.hypot(p.x - hb.cx, p.y - hb.cy) < dims.rSocket + hb.r + 0.03) { blocked = true; break; }
+      }
+    }
+    if (!blocked) {
+      for (const pb of placedBounds) {
+        if (Math.hypot(p.x - pb.cx, p.y - pb.cy) < dims.rSocket + pb.r + 0.03) { blocked = true; break; }
+      }
+    }
+    if (!blocked && Array.isArray(rimLegoPts) && rimLegoPts.length > 0) {
+      const minLegoD = dims.rSocket + 3.8 / mpm;
+      for (const lp of rimLegoPts) {
+        const lx = Array.isArray(lp) ? lp[0] : lp.x;
+        const ly = Array.isArray(lp) ? lp[1] : lp.y;
+        if (Math.hypot(p.x - lx, p.y - ly) < minLegoD) { blocked = true; break; }
+      }
+    }
+    if (blocked) continue;
+
+    const ringCCW = _periCircleCCW(p.x, p.y, dims.rSocket, segs);
+    const ringCW = ensureCW(ringCCW);
+    const zSockTop = hKorpus + dims.socketDepth;
+    for (let k = 0; k < segs; k++) {
+      roofC.addVerticalWall(ringCW[k], ringCW[(k + 1) % segs], hKorpus, zSockTop);
+    }
+    roofC.addHorizontalCap(ringCCW, [], zSockTop, false);
+    holeRingsCW.push(ringCW);
+    placedBounds.push({ cx: p.x, cy: p.y, r: dims.rSocket });
+  }
+  return holeRingsCW;
+}
+
+/**
+ * Build one watertight, high-detail ceiling-hung interior periscope R246 matching `crew-library.js`.
+ * Bottoms of both handle grips and lower prism cap sit flush at `zBot` for support-free upright printing.
+ */
+export function addInteriorPeriscopeR246(metalMb, gripMb, px, py, zFloor, zCeil, eyeAng, dims) {
+  const hInt = Math.max(1.2, zCeil - zFloor);
+  const zEye = zFloor + Math.min(1.58, hInt - 0.34);
+  const zBot = zEye - 0.12;
+  const ux = Math.cos(eyeAng), uy = Math.sin(eyeAng);
+  const tx = -uy, ty = ux;
+  const pt = (dU, dT, z) => [px + dU * ux + dT * tx, py + dU * uy + dT * ty, z];
+  const ptXY = (dU, dT) => [px + dU * ux + dT * tx, py + dU * uy + dT * ty];
+
+  // Lower optical prism cap + housing (facing observer along +u)
+  const [capX, capY] = ptXY(0.03, 0);
+  metalMb.addRotatedBox(capX, capY, 0.14, 0.13, eyeAng, zBot, zBot + 0.04);
+  metalMb.addRotatedBox(capX, capY, 0.15, 0.14, eyeAng, zBot + 0.02, zEye + 0.08);
+
+  // Rubber eyepiece guard facing observer (+u)
+  gripMb.addLimb(pt(0.09, 0, zEye), pt(0.18, 0, zEye), 0.036, 0.044, 12);
+
+  // Twin rotating handle cross-arms & vertical dark rubber/wood grips (flush at zBot!)
+  for (const sy of [-1, +1]) {
+    metalMb.addLimb(pt(0.04, sy * 0.065, zBot + 0.06), pt(0.19, sy * 0.105, zBot + 0.06), 0.017, 0.016, 8);
+    const [gx, gy] = ptXY(0.19, sy * 0.105);
+    gripMb.addCylinder(gx, gy, 0.023, zBot, zBot + 0.12, 10);
+  }
+
+  // Elevation collar + locking knob
+  const rCollar = Math.max(0.088, dims.rTube * 1.38);
+  metalMb.addCylinder(px, py, rCollar, zEye + 0.06, zEye + 0.14, 16);
+  metalMb.addLimb(pt(0, 0.075, zEye + 0.10), pt(0, 0.125, zEye + 0.10), 0.014, 0.018, 8);
+
+  // Main vertical sighting tube (overlaps cleanly with housing & conical collar)
+  metalMb.addCylinder(px, py, dims.rTube, zEye + 0.06, zCeil - 0.03, 16);
+
+  // Support-free 45° conical transition collar -> ceiling mounting flange
+  const coneBot = zCeil - 0.12;
+  const coneTop = zCeil - 0.04;
+  metalMb.addLoft([
+    { z: coneBot, pts: _periCircleCCW(px, py, dims.rTube * 0.99, 18) },
+    { z: coneTop, pts: _periCircleCCW(px, py, dims.rFlange, 18) },
+  ], true, true);
+
+  // Ceiling underside mounting flange + 4 bolt heads
+  metalMb.addCylinder(px, py, dims.rFlange, zCeil - 0.045, zCeil, 18);
+  const boltR = dims.rFlange * 0.78;
+  for (let bi = 0; bi < 4; bi++) {
+    const ba = (Math.PI / 4) + bi * (Math.PI / 2);
+    metalMb.addSphere(px + boltR * Math.cos(ba), py + boltR * Math.sin(ba), zCeil - 0.045, 0.014, 4, 6);
+  }
+
+  // Top mounting peg for blind roof socket (+ top chamfer for easy insertion)
+  const zPegChBot = zCeil + Math.max(0.02, dims.pegLen - 0.015);
+  const zPegTop = zCeil + dims.pegLen;
+  metalMb.addCylinder(px, py, dims.rPeg, zCeil - 0.01, zPegChBot + 0.004, 16);
+  metalMb.addLoft([
+    { z: zPegChBot, pts: _periCircleCCW(px, py, dims.rPeg, 16) },
+    { z: zPegTop,   pts: _periCircleCCW(px, py, dims.rPeg * 0.84, 16) },
+  ], true, true);
+
+  return { zBot, zEye, zCeil, zPegTop };
+}
+
+function _periWrapAngleDiff(a, b) {
+  let d = a - b;
+  while (d > Math.PI) d -= 2 * Math.PI;
+  while (d < -Math.PI) d += 2 * Math.PI;
+  return Math.abs(d);
+}
+
+/**
+ * Generate all interior R246 periscopes for a bunker (both assembled in-situ and upright flat print-plate).
+ * Crew-held periscopes are placed in `heldMb` (merged into `korpus.combinedMesh`); unmanned ones in `unheldMb`
+ * (kept in `parts.equipment` and `parts.interiorPeriscopes` so they never float mid-air when roof is lifted!).
+ */
+export function buildInteriorPeriscopesForBunker(spec, opts = {}) {
+  if (!isInteriorPeriscopesEnabled(spec)) return null;
+  const mmPerM = spec.mmPerM;
+  const mpm = Math.max(1, mmPerM || 11.5);
+  const {
+    hFloorFn = null,
+    zCeilFn = null,
+    hRoofSafe = null,
+    crewPositions = (spec.crew && spec.crew.positions) || [],
+    roomCentroidXY = null,
+    floorTag = 'upper',
+  } = opts;
+
+  const curbDrop = (spec.opts && spec.opts.details && spec.opts.details.roofCurb && spec.curb && spec.curb.drop)
+    ? spec.curb.drop
+    : ((spec.opts && spec.opts.details && spec.opts.details.roofCurb) ? 0.14 : 0);
+  const hRoofBase = hRoofSafe != null
+    ? hRoofSafe
+    : Math.max(0.18, (spec.dimsM.hRoof || (spec.dimsM.hTotal - spec.dimsM.hKorpus)) - curbDrop);
+
+  const sameFloorCrew = Array.isArray(crewPositions)
+    ? crewPositions.filter(c => !c.floor || c.floor === floorTag)
+    : [];
+  const crewEnabled = Boolean(spec.opts && spec.opts.equipment && spec.opts.equipment.crew);
+
+  const allMb = new MeshBuilder(1e-5);
+  const allMetal = new MeshBuilder(1e-5);
+  const allGrip = new MeshBuilder(1e-5);
+  const heldMb = new MeshBuilder(1e-5);
+  const unheldMb = new MeshBuilder(1e-5);
+  const printPlateMb = new MeshBuilder(1e-5);
+  const items = [];
+  let heldCount = 0;
+  let unheldCount = 0;
+
+  const n = spec.periscopes.length;
+  const plateSpacing = Math.max(0.56, 6.0 / mpm);
+
+  for (let i = 0; i < n; i++) {
+    const p = spec.periscopes[i];
+    const zFlr = hFloorFn ? hFloorFn(p) : spec.dimsM.hFloor;
+    const zCeil = zCeilFn ? zCeilFn(p) : spec.dimsM.hKorpus;
+    const dims = computePeriscopeSocketDims(p, hRoofBase, mpm);
+
+    // Check if a periscope observer holds this R246
+    let heldByCrew = false;
+    let obs = null;
+    if (crewEnabled && sameFloorCrew.length) {
+      let bestD = Infinity;
+      for (const c of sameFloorCrew) {
+        const isPeriRole = c.pose === 'periscope' || /periskop/i.test(c.role || '');
+        if (!isPeriRole) continue;
+        const d = Math.hypot(c.x - p.x, c.y - p.y);
+        if (d >= 0.24 && d <= 0.52 && d < bestD) {
+          bestD = d;
+          obs = c;
+        }
+      }
+      if (obs) heldByCrew = true;
+    }
+
+    let eyeAng;
+    if (heldByCrew) {
+      eyeAng = Math.atan2(obs.y - p.y, obs.x - p.x);
+    } else {
+      const cx = roomCentroidXY ? roomCentroidXY[0] : 0;
+      const cy = roomCentroidXY ? roomCentroidXY[1] : (p.y - 1.0);
+      eyeAng = Math.atan2(cy - p.y, cx - p.x);
+      // Avoid clipping nearby crewmen (even when crew === false, for bare-equipment collision QA!)
+      let nearest = null;
+      let nearestD = Infinity;
+      for (const c of sameFloorCrew) {
+        const d = Math.hypot(c.x - p.x, c.y - p.y);
+        if (d < 0.48 && d < nearestD) { nearestD = d; nearest = c; }
+      }
+      if (nearest) {
+        const angToCrew = Math.atan2(nearest.y - p.y, nearest.x - p.x);
+        if (_periWrapAngleDiff(eyeAng, angToCrew) < (70 * Math.PI) / 180) {
+          eyeAng = angToCrew + Math.PI;
+        }
+      }
+    }
+
+    const pMetal = new MeshBuilder(1e-5);
+    const pGrip = new MeshBuilder(1e-5);
+    const info = addInteriorPeriscopeR246(pMetal, pGrip, p.x, p.y, zFlr, zCeil, eyeAng, dims);
+    allMetal.mergeFrom(pMetal, 1.0);
+    allGrip.mergeFrom(pGrip, 1.0);
+    allMb.mergeFrom(pMetal, 1.0);
+    allMb.mergeFrom(pGrip, 1.0);
+    if (heldByCrew) {
+      heldMb.mergeFrom(pMetal, 1.0);
+      heldMb.mergeFrom(pGrip, 1.0);
+      heldCount++;
+    } else {
+      unheldMb.mergeFrom(pMetal, 1.0);
+      unheldMb.mergeFrom(pGrip, 1.0);
+      unheldCount++;
+    }
+
+    // Upright flat print-plate copy centered around XY=0, zBot = 0
+    const plateX = (i - (n - 1) * 0.5) * plateSpacing;
+    const hInt = Math.max(1.2, zCeil - zFlr);
+    const zEyeRel = Math.min(1.58, hInt - 0.34);
+    const zBotRel = zEyeRel - 0.12;
+    const plM = new MeshBuilder(1e-5);
+    const plG = new MeshBuilder(1e-5);
+    addInteriorPeriscopeR246(plM, plG, plateX, 0, -zBotRel, hInt - zBotRel, -Math.PI / 2, dims);
+    printPlateMb.mergeFrom(plM, 1.0);
+    printPlateMb.mergeFrom(plG, 1.0);
+
+    items.push({ x: p.x, y: p.y, eyeAng, heldByCrew, dims, ...info });
+  }
+
+  const submesh = {
+    key: 'periscope',
+    color: MATERIAL_COLORS.metal,
+    positionsMm: allMb.toPositionArray(mmPerM),
+    renderSubmeshes: [
+      ...(allMetal.faces.length ? [{ key: 'periscope_metal', color: MATERIAL_COLORS.metal, positionsMm: allMetal.toPositionArray(mmPerM) }] : []),
+      ...(allGrip.faces.length ? [{ key: 'periscope_grip', color: 0x5c3e26, positionsMm: allGrip.toPositionArray(mmPerM) }] : []),
+    ],
+  };
+  const part = {
+    label: `Vnitřní periskopy R246 (${items.length}× do slotů ve stropnici)`,
+    mesh: printPlateMb,
+    assembledMesh: allMb,
+    qa: printPlateMb.verifyManifold(),
+    assembledQa: allMb.verifyManifold(),
+    count: items.length,
+    heldCount,
+    unheldCount,
+  };
+  return { allMb, allMetal, allGrip, heldMb, unheldMb, printPlateMb, submesh, part, count: items.length, heldCount, unheldCount, items };
 }
 
 /**

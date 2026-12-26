@@ -22,6 +22,8 @@ import {
   computeDoorHingeMetrics, addRobustDoorHingeMount, buildGenericArticulatedDoors,
   filterValidCoolingGrooves, makeCoolingGrooveHoleCW, addCoolingGrooveCavity,
   computeLiningEdgeSpan,
+  isInteriorPeriscopesEnabled, computePeriscopeSocketDims, addPeriscopeRoofSockets,
+  buildInteriorPeriscopesForBunker,
 } from './lo-shared.js?v=LATEST';
 import {
   isSeparateEmbrasuresScaleAllowed, EmbrasurePlateCollector,
@@ -1178,6 +1180,33 @@ function addCeilingTimberLining(woodLiningMb, spec) {
 
   const angleDeg = (spec.variant && spec.variant.angleDeg) || 180;
   const isLP = Boolean(spec.variant && spec.variant.slope && spec.variant.slope.isLP);
+  const periClearCircles = [];
+  if (isInteriorPeriscopesEnabled(spec)) {
+    const hRoofSafe = Math.max(0.18, spec.dimsM.hRoof - (spec.opts.details.roofCurb ? spec.curb.drop : 0));
+    for (const p of spec.periscopes) {
+      const d = computePeriscopeSocketDims(p, hRoofSafe, spec.mmPerM);
+      periClearCircles.push({ x: p.x, y: p.y, r: d.rSocket + 0.025 });
+    }
+  }
+  const addCeilingPlank = (xl, y0, xr, y1) => {
+    let segs = [[xl, xr]];
+    for (const c of periClearCircles) {
+      const dy = Math.max(0, y0 - c.y, c.y - y1);
+      if (dy >= c.r) continue;
+      const dx = Math.sqrt(c.r * c.r - dy * dy);
+      const cutL = c.x - dx, cutR = c.x + dx;
+      const next = [];
+      for (const [a, b] of segs) {
+        if (cutR <= a || cutL >= b) { next.push([a, b]); continue; }
+        if (cutL - a > 0.10) next.push([a, cutL]);
+        if (b - cutR > 0.10) next.push([cutR, b]);
+      }
+      segs = next;
+    }
+    for (const [a, b] of segs) {
+      if (b - a > 0.10) woodLiningMb.addBox(a, y0, zBot, b, y1, zTop);
+    }
+  };
   if (angleDeg !== 180 || isLP) {
     // Generalized horizontal scanline clipping against exact roomPolyCCW for ANY angled A-XXX variant!
     const room = ensureCCW(spec.roomPolyCCW);
@@ -1203,7 +1232,7 @@ function addCeilingTimberLining(woodLiningMb, spec) {
         for (const [l1, r1] of a1) {
           const xl = Math.max(l0, l1) + 0.06;
           const xr = Math.min(r0, r1) - 0.06;
-          if (xr - xl > 0.14) woodLiningMb.addBox(xl, y, zBot, xr, y1, zTop);
+          if (xr - xl > 0.14) addCeilingPlank(xl, y, xr, y1);
         }
       }
     }
@@ -1212,22 +1241,22 @@ function addCeilingTimberLining(woodLiningMb, spec) {
 
   // Front corridor in front of wing walls (yWingFront .. yFrontIn)
   for (let y = yWingFront + 0.04; y + 0.08 <= yFrontIn - 0.05; y += plankW + gap) {
-    woodLiningMb.addBox(-halfWInt + 0.06, y, zBot, +halfWInt - 0.06, Math.min(y + plankW, yFrontIn - 0.05), zTop);
+    addCeilingPlank(-halfWInt + 0.06, y, +halfWInt - 0.06, Math.min(y + plankW, yFrontIn - 0.05));
   }
   // Inside central U-niche (between flanking wing walls, yBaffleFront .. yWingFront)
   for (let y = yBaffleFront + 0.04; y + 0.08 <= yWingFront + 0.02; y += plankW + gap) {
-    woodLiningMb.addBox(-nicheHalfW + 0.04, y, zBot, +nicheHalfW - 0.04, Math.min(y + plankW, yWingFront + 0.02), zTop);
+    addCeilingPlank(-nicheHalfW + 0.04, y, +nicheHalfW - 0.04, Math.min(y + plankW, yWingFront + 0.02));
   }
   // Left combat wing
   for (let y = yRearIn + 0.36; y + 0.08 <= yWingFront + 0.02; y += plankW + gap) {
-    woodLiningMb.addBox(-halfWInt + 0.22, y, zBot, -pierHalfW - 0.06, Math.min(y + plankW, yWingFront + 0.02), zTop);
+    addCeilingPlank(-halfWInt + 0.22, y, -pierHalfW - 0.06, Math.min(y + plankW, yWingFront + 0.02));
   }
   // Right combat wing (extends left into short R239 doorway alcove r239RoomX .. pierHalfW below yVestFront!)
   for (let y = yRearIn + 0.22; y + 0.08 <= yVestFront - 0.02; y += plankW + gap) {
-    woodLiningMb.addBox(+r239RoomX + 0.05, y, zBot, +halfWInt - 0.14, Math.min(y + plankW, yVestFront - 0.02), zTop);
+    addCeilingPlank(+r239RoomX + 0.05, y, +halfWInt - 0.14, Math.min(y + plankW, yVestFront - 0.02));
   }
   for (let y = yVestFront + 0.04; y + 0.08 <= yWingFront + 0.02; y += plankW + gap) {
-    woodLiningMb.addBox(+pierHalfW + 0.06, y, zBot, +halfWInt - 0.06, Math.min(y + plankW, yWingFront + 0.02), zTop);
+    addCeilingPlank(+pierHalfW + 0.06, y, +halfWInt - 0.06, Math.min(y + plankW, yWingFront + 0.02));
   }
 }
 
@@ -1349,7 +1378,17 @@ export function buildInteriorEquipmentGroups(spec) {
     }
   }
 
-  return { metal, woodFurniture, woodLining, crew, crewParts };
+  // 6. Vnitřní zrcadlové tubusy stropních periskopů R246 (pro zasunutí do slotů ve stropnici nebo držené osádkou)
+  const hRoofSafe = Math.max(0.18, spec.dimsM.hRoof - (spec.opts.details.roofCurb ? spec.curb.drop : 0));
+  const periscopes = spec.opts.lego ? null : buildInteriorPeriscopesForBunker(spec, {
+    hFloorFn: (p) => isLom ? zLomenyFloorAt(p.x, p.y, spec) : hFloor,
+    zCeilFn: (p) => spec.dimsM.hKorpus + (isLom ? zRampAtX(p.x, sl) : 0),
+    hRoofSafe,
+    crewPositions: (spec.crew && spec.crew.positions) || [],
+    roomCentroidXY: [0, (yFrontIn + yRearIn) * 0.5],
+  });
+
+  return { metal, woodFurniture, woodLining, crew, crewParts, periscopes };
 }
 
 /**
@@ -2365,10 +2404,22 @@ export function buildRoofGroups(spec) {
   const botOuter = addRoofShellWithRecessedBasin(concrete, spec, hKorpus, 10);
 
   // Smooth flat underside WITH matching female LEGO sockets (lego=true) OR 4 recessed female pin sockets (samice)!
+  // Plus blind circular ceiling sockets for interior R246 periscopes when enabled!
   const rimLegoPts = computeA180RimLegoPts(spec);
+  const hRoofSafe = Math.max(0.18, spec.dimsM.hRoof - (details.roofCurb ? spec.curb.drop : 0));
+  const periHolesCW = addPeriscopeRoofSockets(
+    concrete,
+    botOuter,
+    hKorpus,
+    hRoofSafe,
+    spec,
+    [],
+    (details.roofPins && spec.pins && spec.pins.list) ? spec.pins.list : [],
+    rimLegoPts
+  );
   if (rimLegoPts.length > 0) {
     const { sockHMm } = computeLegoRimDepths(spec.dimsM.hRoof, spec.mmPerM);
-    addLegoSocketCap(concrete, botOuter, [], hKorpus, rimLegoPts, spec.mmPerM, sockHMm);
+    addLegoSocketCap(concrete, botOuter, periHolesCW, hKorpus, rimLegoPts, spec.mmPerM, sockHMm);
   } else if (details.roofPins) {
     const { list, r, h, clearR, clearH } = spec.pins;
     const rHole = r + clearR;
@@ -2389,9 +2440,9 @@ export function buildRoofGroups(spec) {
       }
       concrete.addHorizontalCap(ringCCW, [], zSocketTop, false);
     }
-    concrete.addHorizontalCap(botOuter, holeRingsCW, hKorpus, false);
+    concrete.addHorizontalCap(botOuter, [...holeRingsCW, ...periHolesCW], hKorpus, false);
   } else {
-    concrete.addHorizontalCap(botOuter, [], hKorpus, false);
+    concrete.addHorizontalCap(botOuter, periHolesCW, hKorpus, false);
   }
 
   const slRoof = spec.variant && spec.variant.slope;
@@ -2558,8 +2609,8 @@ export function buildA180Model(spec) {
     }
 
     const korpusBare = mergeAll([korpusG.concrete, korpusG.metal]);
-    const equipOnly  = mergeAll([eq.metal, eq.woodFurniture, eq.woodLining, eq.crew]);
-    const korpusFull = mergeAll([korpusG.concrete, korpusG.metal, eq.metal, eq.woodFurniture, eq.woodLining, eq.crew]);
+    const equipOnly  = mergeAll([eq.metal, eq.woodFurniture, eq.woodLining, eq.crew, eq.periscopes && eq.periscopes.allMb]);
+    const korpusFull = mergeAll([korpusG.concrete, korpusG.metal, eq.metal, eq.woodFurniture, eq.woodLining, eq.crew, eq.periscopes && eq.periscopes.heldMb]);
     const roofFull   = mergeAll([roofG.concrete, roofG.metal, roofG.woodLining]);
 
     if (isLom) {
@@ -2589,6 +2640,7 @@ export function buildA180Model(spec) {
     if (eq.woodLining.faces.length)    eqSubs.push({ key: 'woodLining',    color: MATERIAL_COLORS.woodLining,    positionsMm: eq.woodLining.toPositionArray(mmPerM) });
     if (eq.woodFurniture.faces.length) eqSubs.push({ key: 'woodFurniture', color: MATERIAL_COLORS.woodFurniture, positionsMm: eq.woodFurniture.toPositionArray(mmPerM) });
     if (eq.metal.faces.length)         eqSubs.push({ key: 'metal',         color: MATERIAL_COLORS.metal,         positionsMm: eq.metal.toPositionArray(mmPerM) });
+    if (eq.periscopes)                 eqSubs.push(eq.periscopes.submesh);
     if (eq.crew.faces.length)          eqSubs.push(makeCrewSubmesh(eq.crew, mmPerM, MATERIAL_COLORS.crew));
 
     if (eqSubs.length > 0) {
@@ -2598,6 +2650,9 @@ export function buildA180Model(spec) {
         qa: equipOnly.verifyManifold(),
         submeshes: eqSubs,
       };
+    }
+    if (eq.periscopes) {
+      parts.interiorPeriscopes = eq.periscopes.part;
     }
 
     // In interior mode, roof grass turf attaches directly to the removable roof group so it lifts WITH the roof!

@@ -15,6 +15,7 @@ import {
   filterValidCoolingGrooves, makeCoolingGrooveHoleCW, addCoolingGrooveCavity,
   svgCoolingGrooves,
   fmtM, fmtDual, ptsToPath, svgDefs, dimLineH, dimLineV,
+  buildInteriorPeriscopesForBunker,
 } from '../mesh/lo-shared.js?v=LATEST';
 import { isSeparateEmbrasuresScaleAllowed, EmbrasurePlateCollector } from '../mesh/separate-embrasures.js?v=LATEST';
 import {
@@ -179,7 +180,7 @@ export function computeLO37ESpec(userOpts = {}) {
     positions: [
       { role: 'střelec LK vz. 26',        pose: 'gunner',     x:  0.00, y: yFrontIn - 0.58, facing: Math.PI / 2 },
       { role: 'nabíječ / pomocník',       pose: 'loader',     x: -0.68, y: yFrontIn - 0.58, facing: Math.PI / 2 - 0.3 },
-      { role: 'velitel / pozorovatel R246', pose: 'periscope', x: +0.68, y: yFrontIn - 0.58, facing: Math.PI / 2 + 0.2 },
+      { role: 'velitel / pozorovatel R246', pose: 'periscope', x: +0.72, y: yFrontIn - 0.91, facing: Math.PI / 2 },
     ],
   };
 
@@ -564,9 +565,12 @@ export function buildLO37EModel(spec) {
       addRobustDoorHingeMount(korpC, spec.doors.r239Pivot, spec.doors.metrics, hFloor, hKorpus);
     }
 
+    const periRes = spec.opts.lego ? null : buildInteriorPeriscopesForBunker(spec, {
+      roomCentroidXY: [0, (spec.coords.yFrontIn + yRearIn) * 0.5],
+    });
     const korpusBare = mergeAll([korpC, korpM]);
-    const equipOnly  = mergeAll([eqMetal, eqWood, eqLining, eqCrew]);
-    const korpusFull = mergeAll([korpC, korpM, eqMetal, eqWood, eqLining, eqCrew]);
+    const equipOnly  = mergeAll([eqMetal, eqWood, eqLining, eqCrew, periRes && periRes.allMb]);
+    const korpusFull = mergeAll([korpC, korpM, eqMetal, eqWood, eqLining, eqCrew, periRes && periRes.heldMb]);
     const roofFull   = mergeAll([roofC, roofM]);
 
     parts.korpus = {
@@ -581,8 +585,10 @@ export function buildLO37EModel(spec) {
     if (eqLining.faces.length) eqSubs.push({ key: 'woodLining', color: MATERIAL_COLORS.woodLining, positionsMm: eqLining.toPositionArray(mmPerM) });
     if (eqWood.faces.length)   eqSubs.push({ key: 'woodFurniture', color: MATERIAL_COLORS.woodFurniture, positionsMm: eqWood.toPositionArray(mmPerM) });
     if (eqMetal.faces.length)  eqSubs.push({ key: 'metal', color: MATERIAL_COLORS.metal, positionsMm: eqMetal.toPositionArray(mmPerM) });
+    if (periRes)               eqSubs.push(periRes.submesh);
     if (eqCrew.faces.length)   eqSubs.push(makeCrewSubmesh(eqCrew, mmPerM, MATERIAL_COLORS.crew));
     if (eqSubs.length) parts.equipment = { label: 'Vnitřní vybavení', mesh: equipOnly, qa: equipOnly.verifyManifold(), submeshes: eqSubs };
+    if (periRes) parts.interiorPeriscopes = periRes.part;
 
     const roofSubs = [{ key: 'concreteRoof', color: MATERIAL_COLORS.concreteRoof, positionsMm: roofC.toPositionArray(mmPerM) }];
     if (roofM.faces.length) roofSubs.push({ key: 'metal', color: MATERIAL_COLORS.metal, positionsMm: roofM.toPositionArray(mmPerM) });

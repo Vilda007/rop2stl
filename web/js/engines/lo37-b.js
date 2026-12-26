@@ -16,6 +16,7 @@ import {
   filterValidCoolingGrooves, makeCoolingGrooveHoleCW, addCoolingGrooveCavity,
   makeCoolingGrooveAlongCCWEdge, svgCoolingGrooves, computeLiningEdgeSpan,
   fmtM, fmtDual, ptsToPath, svgDefs, dimLineH, dimLineV,
+  buildInteriorPeriscopesForBunker,
 } from '../mesh/lo-shared.js?v=LATEST';
 import { isSeparateEmbrasuresScaleAllowed, EmbrasurePlateCollector } from '../mesh/separate-embrasures.js?v=LATEST';
 import {
@@ -439,8 +440,8 @@ export function computeLO37BSpec(userOpts = {}) {
       { role: 'nabíječ boční R245',            pose: 'loader',     x: flankInMid[0] - fNx * 0.84 - fTx * 0.52 * dirSignF, y: flankInMid[1] - fNy * 0.84 - fTy * 0.52 * dirSignF, facing: Math.atan2(fNy, fNx) },
       { role: 'střelec čelní R245',            pose: 'gunner',     x: xDirectEmbr,                               y: yFrontIn - 0.88,                            facing: Math.PI / 2 },
       { role: 'nabíječ čelní R245',            pose: 'loader',     x: xDirectEmbr + dirSignF * 0.56,             y: yFrontIn - 1.08,                            facing: Math.PI / 2 + dirSignF * 0.35 },
-      { role: 'velitel objektu — periskop',    pose: 'periscope',  x: periscopes[1].x,                           y: periscopes[1].y - 0.14,                     facing: Math.PI / 2 },
-      { role: 'pozorovatel — boční periskop',  pose: 'periscope',  x: periscopes[0].x - fNx * 0.22 + fTx * 0.08 * dirSignF, y: periscopes[0].y - fNy * 0.22 + fTy * 0.08 * dirSignF, facing: Math.atan2(fNy, fNx) },
+      { role: 'velitel objektu — periskop',    pose: 'periscope',  x: periscopes[1].x + dirSignF * 0.39,         y: periscopes[1].y - 0.14,                      facing: Math.atan2(0.14, -dirSignF * 0.39) },
+      { role: 'pozorovatel — boční periskop',  pose: 'periscope',  x: periscopes[0].x - fNx * 0.43,              y: periscopes[0].y - fNy * 0.43,               facing: Math.atan2(fNy, fNx) },
       { role: 'obsluha ventilátoru R244',      pose: 'ventilator', x: ventIntake.x,                              y: yBaffleFront + 0.58,                        facing: -Math.PI / 2 },
     ],
   };
@@ -1340,9 +1341,12 @@ export function buildLO37BModel(spec) {
       doorsObj = buildGenericArticulatedDoors(spec);
     }
 
+    const periRes = spec.opts.lego ? null : buildInteriorPeriscopesForBunker(spec, {
+      roomCentroidXY: [spec.coords.xDirectEmbr || 0, (yRearIn + spec.coords.yFrontIn) * 0.5],
+    });
     const korpusBare = mergeAll([korpC, korpM]);
-    const equipOnly  = mergeAll([eqMetal, eqWood, eqLining, eqCrew]);
-    const korpusFull = mergeAll([korpC, korpM, eqMetal, eqWood, eqLining, eqCrew]);
+    const equipOnly  = mergeAll([eqMetal, eqWood, eqLining, eqCrew, periRes && periRes.allMb]);
+    const korpusFull = mergeAll([korpC, korpM, eqMetal, eqWood, eqLining, eqCrew, periRes && periRes.heldMb]);
     const roofFull   = mergeAll([roofC, roofM]);
 
     parts.korpus = {
@@ -1357,8 +1361,10 @@ export function buildLO37BModel(spec) {
     if (eqLining.faces.length)  eqSubs.push({ key: 'woodLining', color: MATERIAL_COLORS.woodLining, positionsMm: eqLining.toPositionArray(mmPerM) });
     if (eqWood.faces.length)    eqSubs.push({ key: 'woodFurniture', color: MATERIAL_COLORS.woodFurniture, positionsMm: eqWood.toPositionArray(mmPerM) });
     if (eqMetal.faces.length)   eqSubs.push({ key: 'metal', color: MATERIAL_COLORS.metal, positionsMm: eqMetal.toPositionArray(mmPerM) });
+    if (periRes)                eqSubs.push(periRes.submesh);
     if (eqCrew.faces.length)    eqSubs.push(makeCrewSubmesh(eqCrew, mmPerM, MATERIAL_COLORS.crew));
     if (eqSubs.length) parts.equipment = { label: 'Vnitřní vybavení', mesh: equipOnly, qa: equipOnly.verifyManifold(), submeshes: eqSubs };
+    if (periRes) parts.interiorPeriscopes = periRes.part;
 
     const roofSubs = [{ key: 'concreteRoof', color: MATERIAL_COLORS.concreteRoof, positionsMm: roofC.toPositionArray(mmPerM) }];
     if (roofM.faces.length) roofSubs.push({ key: 'metal', color: MATERIAL_COLORS.metal, positionsMm: roofM.toPositionArray(mmPerM) });

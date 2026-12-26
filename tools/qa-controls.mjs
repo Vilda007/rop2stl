@@ -152,7 +152,7 @@ const requiredControlIds = [
   'det-chute-wrap', 'det-doors-wrap', 'det-periscopes-wrap',
   'det-curb-wrap', 'det-pins-wrap', 'det-mound-wrap',
   'det-mound-texture-wrap', 'det-minwall-wrap',
-  'eq-ventilator-wrap', 'eq-lining-wrap',
+  'eq-ventilator-wrap', 'eq-periscopes-wrap', 'eq-periscopes', 'eq-lining-wrap',
   'eq-crates-wrap', 'eq-crew-wrap', 'eq-export-opts',
   'opt-merge-eq-wrap', 'opt-flip-roof-wrap', 'eq-crew-count-badge',
   'mode-group', 'det-crew-accessory', 'det-crew-accessory-wrap', 'det-crew-accessory-label',
@@ -201,6 +201,19 @@ ok('data-legmode & data-moldsplit radio groups present & wired',
     b1.parts.mound.mesh.faces.length > b0.parts.mound.mesh.faces.length &&
     b1.parts.grass.qa.watertight && b1.parts.mound.qa.watertight,
     `grass ${b0.parts.grass.mesh.faces.length}->${b1.parts.grass.mesh.faces.length}, mound ${b0.parts.mound.mesh.faces.length}->${b1.parts.mound.mesh.faces.length}`);
+}
+
+// Verify equipment.periscopes toggle switches interior R246 periscopes & roof underside sockets cleanly
+{
+  const sOn = computeA180Spec({ angleDeg: 180, provedeni: 'N', mode: 'interior', scaleDenom: 48, details: { periscopes: true }, equipment: { tables: true, ventilator: true, periscopes: true, crew: true } });
+  const sOff = computeA180Spec({ angleDeg: 180, provedeni: 'N', mode: 'interior', scaleDenom: 48, details: { periscopes: true }, equipment: { tables: true, ventilator: true, periscopes: false, crew: true } });
+  const bOn = buildA180Model(sOn), bOff = buildA180Model(sOff);
+  ok('eq-periscopes toggles parts.interiorPeriscopes & roof sockets cleanly (watertight)',
+    Boolean(bOn.parts.interiorPeriscopes) && !bOff.parts.interiorPeriscopes &&
+    bOn.parts.interiorPeriscopes.qa.watertight && bOn.parts.strecha.qa.watertight &&
+    bOff.parts.strecha.qa.watertight &&
+    bOn.parts.strecha.mesh.verts.length > bOff.parts.strecha.mesh.verts.length,
+    `strecha verts ${bOff.parts.strecha.mesh.verts.length} -> ${bOn.parts.strecha.mesh.verts.length}`);
 }
 
 console.log('\n=== 5. ENGINE REGISTRY SWITCHERS SMOKE CHECK ===');

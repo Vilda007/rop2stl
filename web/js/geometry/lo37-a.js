@@ -110,6 +110,7 @@ export const DEFAULT_OPTIONS = {
   equipment: {
     tables: true,          // střelecké stolky (90 cm) + žlábky chlazení + TK vz. 37 na lafetě
     ventilator: true,      // ruční ventilátor R244 (osa kliky do chodby) + široké lapače zplodin + lícující výdechy
+    periscopes: true,      // vnitřní zrcadlové tubusy stropních periskopů R246 (zasouvací čep do slotu ve stropnici)
     lining: false,         // vnitřní výdřeva hlavních místností a stropu (bez vstupní chodbičky!)
     crates: false,         // muniční bedny a výbava
     crew: false,           // postavy osádky ČS armády 1938 (výška 175 cm, přilba vz. 32)
@@ -638,7 +639,7 @@ export function computeA180Spec(userOpts = {}) {
     positions: [
       { x: -1.32, y: yEmbrAxis,        facing: Math.PI,             pose: 'gunner',     role: 'střelec levé střílny R245' },
       { x: +1.32, y: yEmbrAxis,        facing: 0,                   pose: 'gunner',     role: 'střelec pravé střílny R245' },
-      { x: -1.28, y: yFrontIn - 0.36,  facing: Math.PI / 2,         pose: 'periscope',  role: 'velitel — periskop vlevo' },
+      { x: -1.05, y: yFrontIn - 0.38,  facing: Math.PI,             pose: 'periscope',  role: 'velitel — periskop vlevo' },
       { x: +0.16, y: yFrontIn - 0.30,  facing: -Math.PI / 2 - 0.42, pose: 'ventilator', role: 'sluha ventilátoru R244' },
       { x: -1.55, y: yEmbrAxis - 0.44, facing: Math.PI,             pose: 'loader',     role: 'nabíječ levé střílny' },
       { x: +1.35, y: yEmbrAxis - 0.61, facing: 0,                   pose: 'loader',     role: 'nabíječ pravé střílny' },

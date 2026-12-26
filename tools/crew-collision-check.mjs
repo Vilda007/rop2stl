@@ -72,9 +72,17 @@ export function runCrewCollisionCheck({ provedeni = 'N', scaleDenom = 87, doorOp
   }
 
   const hFloor = spec.dimsM.hFloor;
+  const metalAll = (eq.periscopes && eq.periscopes.allMb && eq.periscopes.allMb.faces.length)
+    ? (() => {
+        const m = new (eq.metal.constructor)(1e-5);
+        m.mergeFrom(eq.metal, 1.0);
+        m.mergeFrom(eq.periscopes.allMb, 1.0);
+        return m;
+      })()
+    : eq.metal;
   const rawTargets = [
     ['korpus (stěny)', model.parts.korpus.mesh],
-    ['kov (zbraně/ventilátor)', eq.metal],
+    ['kov (zbraně/ventilátor/periskopy)', metalAll],
     ['nábytek+bedny', eq.woodFurniture],
     ['výdřeva', eq.woodLining],
   ];

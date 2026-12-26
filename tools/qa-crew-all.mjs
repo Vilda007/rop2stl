@@ -16,10 +16,10 @@ import { addSoldier1938 } from '../web/js/mesh/lo-shared.js';
 import { computeA180Spec } from '../web/js/geometry/lo37-a.js';
 import { buildA180Model } from '../web/js/mesh/a180-builder.js';
 import { buildEquipmentPartsZip } from '../web/js/mesh/equipment-export.js';
-import { computeLO37BSpec } from '../web/js/engines/lo37-b.js';
-import { computeLO37CSpec } from '../web/js/engines/lo37-c.js';
+import { computeLO37BSpec, buildLO37BModel } from '../web/js/engines/lo37-b.js';
+import { computeLO37CSpec, buildLO37CModel } from '../web/js/engines/lo37-c.js';
 import { computeLO37DSpec, buildLO37DModel } from '../web/js/engines/lo37-d.js';
-import { computeLO37ESpec } from '../web/js/engines/lo37-e.js';
+import { computeLO37ESpec, buildLO37EModel } from '../web/js/engines/lo37-e.js';
 import { computeLO36Spec, buildLO36Model } from '../web/js/engines/lo36.js';
 import { computeLO37AtypSpec, buildLO37AtypModel } from '../web/js/engines/lo37-atyp.js';
 import { computeTOSrubSpec, buildTOSrubModel } from '../web/js/engines/to-srub.js';
@@ -389,6 +389,64 @@ console.log('5) Verifying high-detail crew figures (bare & handheld) & cs-posadk
         check(zip.fileCount >= spec.crew.count - 1 && zip.zipBytes.length > 0,
           `${label}: ZIP exports crew STLs cleanly (got ${zip.fileCount} files for ${spec.crew.count} soldiers)`);
       }
+    }
+  }
+}
+
+// 6. Interior ceiling periscopes R246 across all LO engines (print plate, roof sockets, ZIP, held vs unheld)
+console.log('6) Verifying interior R246 periscopes, roof sockets & held/unheld split across LO engines...');
+{
+  const periCases = [
+    ['LO37-A180', (crew) => buildA180Model(computeA180Spec({ angleDeg: 180, provedeni: 'N', mode: 'interior', scaleDenom: 48, details: { periscopes: true }, equipment: { tables: true, ventilator: true, periscopes: true, crew } }))],
+    ['LO37-B1', (crew) => buildLO37BModel(computeLO37BSpec({ side: 'B1', bAngle: 90, provedeni: 'N', mode: 'interior', scaleDenom: 48, details: { periscopes: true }, equipment: { tables: true, ventilator: true, periscopes: true, crew } }))],
+    ['LO37-C1-beton', (crew) => buildLO37CModel(computeLO37CSpec({ subVariant: 'C1', roofType: 'beton', mode: 'interior', scaleDenom: 48, details: { periscopes: true }, equipment: { tables: true, periscopes: true, crew } }))],
+    ['LO37-D2-mirrored', (crew) => buildLO37DModel(computeLO37DSpec({ side: 'D2', provedeni: 'N', mode: 'interior', scaleDenom: 48, details: { periscopes: true }, equipment: { tables: true, ventilator: true, periscopes: true, crew } }))],
+    ['LO37-E', (crew) => buildLO37EModel(computeLO37ESpec({ provedeni: 'N', mode: 'interior', scaleDenom: 48, details: { periscopes: true }, equipment: { tables: true, periscopes: true, crew } }))],
+    ['LO36-C1', (crew) => buildLO36Model(computeLO36Spec({ vz36Type: '36-C1', mode: 'interior', scaleDenom: 48, details: { periscopes: true }, equipment: { tables: true, periscopes: true, crew } }))],
+    ['LO37-atyp/A-dvoupatrovy', (crew) => buildLO37AtypModel(computeLO37AtypSpec({ atypType: 'A-dvoupatrovy', provedeni: 'N', mode: 'interior', scaleDenom: 48, details: { periscopes: true }, equipment: { tables: true, ventilator: true, periscopes: true, crew } }))],
+    ['LO37-atyp/A-160X', (crew) => buildLO37AtypModel(computeLO37AtypSpec({ atypType: 'A-160X', provedeni: 'N', mode: 'interior', scaleDenom: 48, details: { periscopes: true }, equipment: { tables: true, ventilator: true, periscopes: true, crew } }))],
+    ['LO37-atyp/K-pozorovatelna', (crew) => buildLO37AtypModel(computeLO37AtypSpec({ atypType: 'K-pozorovatelna', mode: 'interior', scaleDenom: 48, details: { periscopes: true }, equipment: { tables: true, periscopes: true, crew } }))],
+    ['LO37-atyp/A-sikmy', (crew) => buildLO37AtypModel(computeLO37AtypSpec({ atypType: 'A-sikmy', provedeni: 'N', mode: 'interior', scaleDenom: 48, details: { periscopes: true }, equipment: { tables: true, ventilator: true, periscopes: true, crew } }))],
+    ['LO37-atyp/G-kpuv', (crew) => buildLO37AtypModel(computeLO37AtypSpec({ atypType: 'G-kpuv', provedeni: 'N', mode: 'interior', scaleDenom: 48, details: { periscopes: true }, equipment: { tables: true, periscopes: true, crew } }))],
+  ];
+  for (const [label, buildFn] of periCases) {
+    const bOff = buildFn(false);
+    const bOn = buildFn(true);
+    const ipOff = bOff.parts.interiorPeriscopes;
+    const ipOn = bOn.parts.interiorPeriscopes;
+    const nExp = (bOn.spec.periscopes || []).length;
+    check(Boolean(ipOn && ipOff), `${label}: parts.interiorPeriscopes present`);
+    if (!ipOn || !ipOff) continue;
+    check(ipOn.count === nExp, `${label}: interiorPeriscopes count ${ipOn.count} === ${nExp}`);
+    check(ipOn.qa.watertight && ipOn.qa.boundaryEdges === 0 && ipOn.qa.nonManifoldEdges === 0,
+      `${label}: interiorPeriscopes print plate watertight`);
+    check(ipOn.assembledQa.watertight && ipOn.assembledQa.boundaryEdges === 0 && ipOn.assembledQa.nonManifoldEdges === 0,
+      `${label}: interiorPeriscopes assembled watertight`);
+    let minZ = Infinity;
+    for (const v of ipOn.mesh.verts) if (v[2] < minZ) minZ = v[2];
+    check(Math.abs(minZ) < 0.01, `${label}: interiorPeriscopes print plate rests flat on Z=0 (minZ=${minZ.toFixed(4)})`);
+    check(bOn.parts.strecha.qa.watertight && bOn.parts.strecha.qa.boundaryEdges === 0 && bOn.parts.strecha.qa.nonManifoldEdges === 0,
+      `${label}: strecha with periscope sockets watertight`);
+    const p0 = bOn.spec.periscopes[0];
+    const px = label === 'LO37-D2-mirrored' ? -p0.x : p0.x;
+    const hK = bOn.spec.dimsM.hKorpus;
+    const hasSocketVerts = bOn.parts.strecha.mesh.verts.some(v =>
+      Math.hypot(v[0] - px, v[1] - p0.y) < 0.22 && v[2] > hK + 0.03 && v[2] < bOn.spec.dimsM.hTotal - 0.02
+    );
+    check(hasSocketVerts, `${label}: strecha contains blind periscope socket vertices above hKorpus`);
+    const periSub = (bOn.parts.equipment?.submeshes || []).find(sm => sm.key === 'periscope');
+    check(Boolean(periSub && periSub.renderSubmeshes && periSub.renderSubmeshes.length === 2),
+      `${label}: equipment periscope submesh has 2-material renderSubmeshes`);
+    if (periSub) {
+      const z = buildEquipmentPartsZip({ submeshes: [periSub] }, { varId: label, provedeni: 'N', scaleDenom: 48, section: 'periskopy' });
+      check(z.fileCount === nExp && z.zipBytes.length > 0,
+        `${label}: ZIP exports ${nExp} periscope STLs (got ${z.fileCount})`);
+    }
+    check(ipOff.heldCount === 0 && ipOff.unheldCount === nExp,
+      `${label}: crew=false keeps all ${nExp} periscopes unheld (no floating islands in korpus.combinedMesh)`);
+    if (ipOn.heldCount > 0) {
+      const hostOn = bOn.parts.horniPatro || bOn.parts.korpus;
+      check(hostOn.combinedQa.watertight, `${label}: crew=true host.combinedMesh with held periscopes watertight`);
     }
   }
 }

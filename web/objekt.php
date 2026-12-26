@@ -491,6 +491,7 @@ $jUrl   = rop_json_str($ogUrl);
         <div class="check-grid">
           <label class="check-item" id="eq-tables-wrap" title="Střelecké stolky, lafety kulometů, kanóny L1 / houfnice a technologické pulty"><input type="checkbox" id="eq-tables" checked> Výzbroj, stolky &amp; lafety</label>
           <label class="check-item" id="eq-ventilator-wrap" title="Ruční ventilátor R244 s lapačem a výdechy"><input type="checkbox" id="eq-ventilator" checked> Ventilátor R244 &amp; vzduchotechnika</label>
+          <label class="check-item" id="eq-periscopes-wrap" title="Vnitřní zrcadlové tubusy stropních periskopů R246 (zasouvací čep do slotu ve stropnici + optická hlava s rukojeťmi)"><input type="checkbox" id="eq-periscopes" checked> Vnitřní periskopy R246</label>
           <label class="check-item" id="eq-lining-wrap" title="Protiotřesová dřevěná výdřeva stěn a stropu střelecké místnosti"><input type="checkbox" id="eq-lining"> Výdřeva stěn i stropu</label>
           <label class="check-item" id="eq-crates-wrap" title="Muniční bedny, zásobníky, palandy v ubikacích, WC a umývárna"><input type="checkbox" id="eq-crates"> Bedny, palandy, WC &amp; umývárna</label>
           <label class="check-item" id="eq-crew-wrap" title="Historická osádka v měřítkové výšce 175 cm (obsluha zbraní, odpočinek na palandách, WC, umývárna)"><input type="checkbox" id="eq-crew"> Osádka ČS 1938 <span id="eq-crew-count-badge" class="crew-count-badge"></span></label>
