@@ -1,0 +1,78 @@
+{
+  "id": "posadka-1938-odpocivajici",
+  "region": "cs-1935-1938",
+  "category": "cs-posadka-1938",
+  "engine": "cs-posadka-1938",
+  "status": "ready",
+  "preserveMetadata": true,
+  "title": "ČS posádka 1938 — Odpočívající voják na palandě",
+  "subtitle": "Detailní 3D figurka prostovlasého vojáka odpočívajícího mimo směnu na kasárenské palandě s matrací, dekou a polštářem",
+  "tags": [
+    "ČS posádka 1938",
+    "ubikace",
+    "palanda",
+    "odpočinek",
+    "dolní patro TO",
+    "figurka 3D"
+  ],
+  "badge": "Odpočinek",
+  "desc": "V dvoupatrových objektech těžkého opevnění se osádka střídala na směnách a část mužstva odpočívala v podzemních ubikacích mužstva (Um) a poddůstojníků (Up). Figurka představuje vojáka ležícího na zádech bez přilby, s krátce střiženými vlasy, rozepnutými pažemi složenými na břiše a stejnokrojem vz. 30 s ovinkami a střevíci. Se zapnutým příslušenstvím leží přímo na matraci ocelové kasárenské palandy s dřevěným roštem, složenou vlněnou dekou a polštářem; po vypnutí volby se uloží samostatně naplocho na Z = 0 pro snadný tisk a vložení na libovolné patro palandy v srubu.",
+  "specs": [
+    {
+      "k": "Role / funkce",
+      "v": "Voják mimo bojovou směnu odpočívající v podzemní ubikaci Um / Up"
+    },
+    {
+      "k": "Výstroj & stejnokroj",
+      "v": "Prostovlasý (krátký účes), blůza a kalhoty vz. 30, opasek s přezkou, ovinky a střevíce vz. 27"
+    },
+    {
+      "k": "Příslušenství",
+      "v": "Ocelová kasárenská palanda s dřevěným roštem, matrací, vlněnou dekou a polštářem"
+    },
+    {
+      "k": "Kde ji najdeme v ŘOP2STL",
+      "v": "Dolní patra (ubikace Um/Up) všech dvoupatrových TO: pěchotní sruby, T-S 20, T-S 27, T-S 28, K-S 14, věž RO, T-S 77"
+    },
+    {
+      "k": "Délka postavy (1:1)",
+      "v": "~1,70 m vleže (palanda 2,00 × 0,88 m)"
+    }
+  ],
+  "variants": [
+    {
+      "code": "S příslušenstvím",
+      "wN": "Voják ležící na palandě s polštářem",
+      "note": "Figurka je automaticky zvednuta na úroveň matrace",
+      "active": true
+    },
+    {
+      "code": "Samotná postavička",
+      "wN": "Pouze ležící voják na Z = 0",
+      "note": "Bez polštáře i rámu palandy — vhodné pro tisk na libovolnou postel"
+    }
+  ],
+  "provenance": "Geometrie odpovídá jednotné 3D knihovně posádky ŘOP2STL (web/js/mesh/crew-library.js, póza resting).",
+  "links": [
+    {
+      "label": "TO — Samostatný pěchotní srub",
+      "url": "objekt.php?id=to-pechotni-srub",
+      "desc": "Ubikace Um8 a Up2 s patrovými palandami v dolním patře"
+    },
+    {
+      "label": "TO — T-S 27",
+      "url": "objekt.php?id=to-t-s-27",
+      "desc": "Kompletní osádka 24 mužů včetně odpočívajících na palandách"
+    }
+  ],
+  "defaults": {
+    "crewPose": "resting",
+    "scaleDenom": 35,
+    "details": {
+      "crewAccessory": true
+    }
+  },
+  "hideSwitchers": [
+    "crewPose"
+  ]
+}

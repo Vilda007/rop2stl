@@ -49,6 +49,14 @@ function walk(dir, out = []) {
 function phpFiles() { return walk(WEB).filter(f => f.endsWith('.php')); }
 
 function checkPhpLint() {
+  if (!canRunPhp()) {
+    if (process.env.CI) {
+      fail('php-lint', 'php není v PATH (v CI je povinné)');
+    } else {
+      console.log('  SKIP php-lint (php není v PATH)');
+    }
+    return;
+  }
   let bad = 0;
   for (const f of phpFiles()) {
     try {
@@ -59,6 +67,16 @@ function checkPhpLint() {
     }
   }
   if (bad === 0) ok(`php-lint (${phpFiles().length} files)`);
+}
+
+function canRunPhp() {
+  try {
+    execFileSync('php', ['-v'], { stdio: 'pipe' });
+    return true;
+  } catch (e) {
+    if (e && e.code === 'ENOENT') return false;
+    return true;
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -129,12 +147,17 @@ async function checkModuleGraph(base = WEB, label = 'repo') {
         // External CDN references — verify availability online (with small cache).
         if (!checked.has(ref)) {
           checked.add(ref);
-          try {
-            const r = await fetch(ref, { method: 'GET' });
-            if (r.status >= 400) { bad++; fail('module-graph', `externí ref ${ref} → HTTP ${r.status} (CDN?)`); }
-          } catch (e) {
-            bad++; fail('module-graph', `externí ref ${ref} → ${String(e).slice(0, 80)}`);
+          let okFetch = false, lastErr = '';
+          for (let attempt = 0; attempt < 2; attempt++) {
+            try {
+              const r = await fetch(ref, { method: 'GET', signal: AbortSignal.timeout(8000) });
+              if (r.status < 400) { okFetch = true; break; }
+              lastErr = `HTTP ${r.status} (CDN?)`;
+            } catch (e) {
+              lastErr = String(e).slice(0, 80);
+            }
           }
+          if (!okFetch) { bad++; fail('module-graph', `externí ref ${ref} → ${lastErr}`); }
         }
         continue;
       }
@@ -154,7 +177,10 @@ async function checkModuleGraph(base = WEB, label = 'repo') {
 // ---------------------------------------------------------------------------
 function checkMirrorSync() {
   const MIRROR = path.join(REPO_ROOT, '..', '..', 'web', 'klepeto', 'rop');
-  if (!existsSync(MIRROR)) { fail('mirror-sync', 'mirror chybí'); return; }
+  if (!existsSync(MIRROR)) {
+    console.log('  SKIP mirror-sync (lokální mirror ../../web/klepeto/rop není přítomen)');
+    return;
+  }
   const repoFiles = walk(WEB);
   let diff = 0;
   for (const rf of repoFiles) {
@@ -213,15 +239,43 @@ async function fetchText(url) {
 // 5. RUNTIME — headless browser loads objekt.php for ready slugs:
 //    no fallback text, <canvas> in #scene-3d, diag shows "renderer: OK", no ERR/REJ
 // ---------------------------------------------------------------------------
-async function readySlugs(base) {
+async function readySlugs(base, { ciSample = false } = {}) {
   const { text } = await fetchText(`${base}/data/catalog.json`);
   const cat = JSON.parse(text);
   const items = Array.isArray(cat) ? cat : (cat.objects || Object.values(cat)[0]);
-  return items.filter(o => o.status === 'ready').map(o => o.id);
+  const ready = items.filter(o => o.status === 'ready');
+  if (!ciSample) return ready.map(o => o.id);
+  const seen = new Set();
+  const sample = [];
+  for (const o of ready) {
+    const eng = o.engine || o.id;
+    if (seen.has(eng)) continue;
+    seen.add(eng);
+    sample.push(o.id);
+  }
+  return sample;
+}
+
+function findChromeBinary() {
+  const candidates = [
+    process.env.CHROME_BIN,
+    '/usr/bin/chromium',
+    '/usr/bin/chromium-browser',
+    '/usr/bin/google-chrome',
+    '/usr/bin/google-chrome-stable',
+  ].filter(Boolean);
+  for (const c of candidates) {
+    if (existsSync(c)) return c;
+  }
+  return null;
 }
 
 async function checkViewerRuntime(base, slugs, label) {
-  const CHROME = '/usr/bin/chromium';
+  const CHROME = findChromeBinary();
+  if (!CHROME) {
+    fail(`${label} viewer`, 'Chrome/Chromium binary nenalezen (zkus CHROME_BIN)');
+    return 1;
+  }
   let failures = 0;
   for (const slug of slugs) {
     const url = `${base}/objekt.php?id=${encodeURIComponent(slug)}&diag=1`;
@@ -272,6 +326,7 @@ async function checkViewerRuntime(base, slugs, label) {
 async function main() {
   const live = process.argv.includes('--live');
   const noBrowser = process.argv.includes('--no-browser');
+  const ciSample = process.argv.includes('--ci-sample');
 
   checkPhpLint();
   await checkJsSyntax();
@@ -281,14 +336,14 @@ async function main() {
 
   if (!noBrowser) {
     if (live) {
-      const slugs = await readySlugs(LIVE_BASE);
+      const slugs = await readySlugs(LIVE_BASE, { ciSample });
       await checkViewerRuntime(LIVE_BASE, slugs, 'LIVE');
     } else {
       let srv;
       try {
         srv = await startPhpServer();
         const base = `http://127.0.0.1:${srv.port}`;
-        const slugs = await readySlugs(base);
+        const slugs = await readySlugs(base, { ciSample });
         await checkViewerRuntime(base, slugs, 'LOCAL');
       } catch (e) {
         fail('local-server', String(e).slice(0, 160));

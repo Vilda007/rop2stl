@@ -22,6 +22,7 @@ import {
   fmtM, fmtDual, ptsToPath, svgDefs, dimLineH, dimLineV,
 } from '../mesh/lo-shared.js?v=LATEST';
 import { isSeparateEmbrasuresScaleAllowed, EmbrasurePlateCollector } from '../mesh/separate-embrasures.js?v=LATEST';
+import { carveVerticalCutoutsCsg } from '../mesh/csg-manifold.js?v=LATEST';
 import {
   extractContourChain, makeFiringArc, addContourEmbankmentLobe, applyTurfTextureToMesh, minDistToPolyEdges,
 } from '../mesh/mound-engine.js?v=LATEST';
@@ -406,7 +407,7 @@ export function computeBellRampParams(bell, roofPoly = null, rRoof = 0.40, extra
   // hole = zvon hluboko ve střeše → větší cutout v trávě (apron bez trávy kolem dokola).
   const rEarBase = rOuter + 2.3;
   const marginTopRing = 0.85; // inset travního vrcholového prstence (rRoof+extraInset+taper ≈ 0.76–0.78) + bezpečná marže
-  let earMode = null, rEarDisc = 0, earRays = null;
+  let earMode = null, rEarDisc = 0, earRays = null, glacisRays = null;
   if (hasRoof && !bell.noEar) {
     if (minEdge + 0.03 >= rEarBase - 0.06 + marginTopRing) {
       earMode = 'hole';
@@ -417,10 +418,52 @@ export function computeBellRampParams(bell, roofPoly = null, rRoof = 0.40, extra
     }
     const N = 48;
     earRays = new Array(N);
+    glacisRays = new Array(N);
+    const hasCornerRadii = Array.isArray(extraOpts.cornerRadii) && extraOpts.cornerRadii.length === roofPoly.length;
+    const roundedRoofPoly = hasCornerRadii ? roundPolygonCorners(roofPoly, extraOpts.cornerRadii, 2) : roofPoly;
+    const glacisInset = Math.max(0.30, (rRoof || 0.38) + 0.12) + (bell.zOffset ? 0.35 : 0);
+    // Strict rounded-polygon clamping across full ray AND adjacent chords (concave corner safety, e.g., T-S 20 & T-S 72!)
+    const _glacisSafeOnPoly = (px, py, rad) => {
+      for (let i = 0; i < roundedRoofPoly.length; i++) {
+        const a = roundedRoofPoly[i], b = roundedRoofPoly[(i + 1) % roundedRoofPoly.length];
+        const dx = b[0] - a[0], dy = b[1] - a[1], l2 = dx * dx + dy * dy;
+        const t = l2 > 1e-12 ? Math.max(0, Math.min(1, ((px - a[0]) * dx + (py - a[1]) * dy) / l2)) : 0;
+        if (Math.hypot(px - (a[0] + t * dx), py - (a[1] + t * dy)) < rad) return false;
+      }
+      return true;
+    };
+    const _glacisRayMaxSafe = (ux, uy, maxR) => {
+      const rMin = rOuter + 0.12;
+      if (maxR <= rMin) return rMin;
+      let prev = rMin;
+      for (let s = rMin + 0.08; s < maxR; s += 0.08) {
+        if (!_glacisSafeOnPoly(bell.x + ux * s, bell.y + uy * s, glacisInset)) {
+          let lo = prev, hi = s;
+          for (let it = 0; it < 8; it++) {
+            const mid = (lo + hi) * 0.5;
+            if (_glacisSafeOnPoly(bell.x + ux * mid, bell.y + uy * mid, glacisInset)) lo = mid; else hi = mid;
+          }
+          return lo;
+        }
+        prev = s;
+      }
+      if (!_glacisSafeOnPoly(bell.x + ux * maxR, bell.y + uy * maxR, glacisInset)) {
+        let lo = prev, hi = maxR;
+        for (let it = 0; it < 8; it++) {
+          const mid = (lo + hi) * 0.5;
+          if (_glacisSafeOnPoly(bell.x + ux * mid, bell.y + uy * mid, glacisInset)) lo = mid; else hi = mid;
+        }
+        return lo;
+      }
+      return maxR;
+    };
     for (let k = 0; k < N; k++) {
       const ang = (2 * Math.PI * k) / N;
       const ux = Math.cos(ang), uy = Math.sin(ang);
       let rr = Math.min(_bellRayDistInside2D(bell.x, bell.y, ang, roofPoly) - 0.05, rEarDisc - 0.06);
+      let rg = Math.min(_bellRayDistInside2D(bell.x, bell.y, ang, roundedRoofPoly) - glacisInset, rEarDisc - 0.12);
+      // Full-ray march & binary clamp so ray never skims outside a concave corner (T-S 20, T-S 72)
+      rg = _glacisRayMaxSafe(ux, uy, rg);
       for (const obs of extraOpts.obstacles || []) {
         if (!obs || !Number.isFinite(obs.x) || !Number.isFinite(obs.y)) continue;
         const dx = obs.x - bell.x, dy = obs.y - bell.y;
@@ -430,10 +473,60 @@ export function computeBellRampParams(bell, roofPoly = null, rRoof = 0.40, extra
         const obsR = (obs.r || 1.1);
         if (proj > obsR && perp < obsR + 0.20) {
           const sHit = proj - Math.sqrt(Math.max(0, obsR * obsR - perp * perp));
-          if (sHit > 0) rr = Math.min(rr, Math.max(rOuter + 0.12, sHit - 0.18));
+          if (sHit > 0) {
+            rr = Math.min(rr, Math.max(rOuter + 0.12, sHit - 0.18));
+            rg = Math.min(rg, Math.max(rOuter + 0.12, sHit - 0.18));
+          }
+        }
+      }
+      if (extraOpts.avoidBox && !bell.zOffset) {
+        const bx0 = extraOpts.avoidBox.x0 - 0.12, bx1 = extraOpts.avoidBox.x1 + 0.12;
+        const by0 = extraOpts.avoidBox.y0 - 0.12, by1 = extraOpts.avoidBox.y1 + 0.12;
+        let tNear = -Infinity, tFar = Infinity;
+        if (Math.abs(ux) > 1e-9) {
+          const t1 = (bx0 - bell.x) / ux, t2 = (bx1 - bell.x) / ux;
+          tNear = Math.max(tNear, Math.min(t1, t2)); tFar = Math.min(tFar, Math.max(t1, t2));
+        } else if (bell.x < bx0 || bell.x > bx1) { tNear = 1; tFar = 0; }
+        if (Math.abs(uy) > 1e-9) {
+          const t1 = (by0 - bell.y) / uy, t2 = (by1 - bell.y) / uy;
+          tNear = Math.max(tNear, Math.min(t1, t2)); tFar = Math.min(tFar, Math.max(t1, t2));
+        } else if (bell.y < by0 || bell.y > by1) { tNear = 1; tFar = 0; }
+        if (tFar >= tNear && tNear > 0) {
+          rg = Math.min(rg, Math.max(rOuter + 0.12, tNear));
         }
       }
       earRays[k] = Math.max(rOuter + 0.12, Math.min(rr, rEarDisc - 0.06));
+      glacisRays[k] = Math.max(rOuter + 0.12, Math.min(rg, rEarDisc - 0.12));
+    }
+    // 2 chord-safety passes: shrink the longer of any two adjacent rays if their chord cuts across a concave corner
+    const _chordSafe = (k0, r0, k1, r1, rad) => {
+      const a0 = (2 * Math.PI * k0) / N, a1 = (2 * Math.PI * k1) / N;
+      const x0 = bell.x + r0 * Math.cos(a0), y0 = bell.y + r0 * Math.sin(a0);
+      const x1 = bell.x + r1 * Math.cos(a1), y1 = bell.y + r1 * Math.sin(a1);
+      for (const t of [0.25, 0.50, 0.75]) {
+        if (!_glacisSafeOnPoly(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, rad)) return false;
+      }
+      return true;
+    };
+    const rChordMin = rOuter + 0.12;
+    const chordRad = Math.max(0.05, glacisInset - 0.02);
+    for (let pass = 0; pass < 2; pass++) {
+      for (let k = 0; k < N; k++) {
+        const kn = (k + 1) % N;
+        if (_chordSafe(k, glacisRays[k], kn, glacisRays[kn], chordRad)) continue;
+        const kLong = glacisRays[k] >= glacisRays[kn] ? k : kn;
+        const kShort = kLong === k ? kn : k;
+        let lo = rChordMin, hi = glacisRays[kLong];
+        if (!_chordSafe(kLong, lo, kShort, glacisRays[kShort], chordRad)) {
+          glacisRays[kLong] = lo;
+          continue;
+        }
+        for (let it = 0; it < 10; it++) {
+          const mid = (lo + hi) * 0.5;
+          if (_chordSafe(kLong, mid, kShort, glacisRays[kShort], chordRad)) lo = mid; else hi = mid;
+        }
+        glacisRays[kLong] = lo;
+      }
     }
   }
 
@@ -517,7 +610,8 @@ export function computeBellRampParams(bell, roofPoly = null, rRoof = 0.40, extra
     cutoutPoly, csgCircles, rCut,
     // Betonové ucho (Vilda 25.12.): earMode 'trim' (ořez footprintu trávy) | 'hole' (cutout) | null;
     // earRays = per-úhlové poloměry betonového kužele ucha (48 směrů, překážkově škrtané).
-    earMode, rEarDisc, earRays,
+    // glacisRays = bezpečně zaoblením i insetem omezené poloměry nálitku (bez převisu mimo střechu).
+    earMode, rEarDisc, earRays, glacisRays,
   };
 }
 
@@ -595,7 +689,7 @@ export function addBellConcreteTopology(concreteMb, cx, cy, zRoof, opts = {}) {
   const zDeck = opts.zDeck != null ? opts.zDeck : zRoof;
   const socketHoleR = opts.socketHoleR > 0 ? opts.socketHoleR : 0;
   const zBaseDeck = Math.min(zRoof, zDeck);
-  const zAnchor = zBaseDeck - 0.14;
+  const zAnchor = Math.max(zBaseDeck - 0.08, zRoof - 0.16);
   // Hlášení #12 (K-S 14, 25.12.2026): nálitek má zvedat se z roviny stropnice POSTUPNĚ A PLYNULE
   // (ne prudký 45° kužel od paty) a v oblasti ucha má sahát k obrysu střechy (hranka vany pod nálitkem zmizí).
   // Paprskový obrys (opts.outerRays z computeBellRampParams earRays) — bez nich klasický kruh.
@@ -722,8 +816,7 @@ export function addBellConcreteTopology(concreteMb, cx, cy, zRoof, opts = {}) {
       const mkFootRing = raysN
         ? ensureCCW(opts.outerRays.map((rr, k) => {
             const a = (2 * Math.PI * k) / raysN;
-            // +0.04 m marze za clip outline−0.05 → nálitek dosahuje k obrubě, nikdy ne přes ni
-            return [cx + Math.max(rr + 0.04, rTop * 0.9) * Math.cos(a), cy + Math.max(rr + 0.04, rTop * 0.9) * Math.sin(a)];
+            return [cx + Math.max(rr, rTop + 0.06) * Math.cos(a), cy + Math.max(rr, rTop + 0.06) * Math.sin(a)];
           }))
         : ensureCCW(mkCircle(rOut));
       const nF = mkFootRing.length;
@@ -835,8 +928,8 @@ export function addArmoredBellOrCupola(metalMb, concreteMb, cx, cy, zRoof, opts 
     addBellConcreteTopology(concreteMb, cx, cy, zRoof, {
       isCupola, rOuter, hExposed, glacisH,
       rGlacis: opts.rGlacis, zDeck: opts.zDeck,
-      // Hlášení #12: paprskový obrys nálitku (ucho až k obrysu střechy) pro ne-ear cestu
-      outerRays: opts.earRays,
+      // Hlášení #12: paprskový obrys nálitku (bezpečně omezený na zaoblený obrys střechy)
+      outerRays: opts.glacisRays || opts.earRays,
       rampAngleRad: opts.rampAngleRad, rampRun: opts.rampRun,
       rampTopZOffset: opts.rampTopZOffset, noConcreteRamp: opts.noConcreteRamp,
     });
@@ -1752,7 +1845,7 @@ export function addWallWithMultiOpenings(mb, a, b, zBot, zTop, ops) {
   for (const [i0, i1, i2] of triangles) mb.addTri(vIdx[i0], vIdx[i1], vIdx[i2]);
 }
 
-export function buildTOSrubModel(spec) {
+export function buildTOSrubModel(spec, csg = null) {
   const { mmPerM, hasLeft, hasRight, embrasures, bells, pins, crew, interiorPlan } = spec;
   const { hFloor, hKorpus, hTotal, rRoof, tRear, doorOuterW, doorOuterH, doorOuterSillZ, overhangW, ditchW,
           zBaseBot, zLowerBot, zLowerTop, zCut, hLower, tSlabLow } = spec.dimsM;
@@ -1859,7 +1952,7 @@ export function buildTOSrubModel(spec) {
   const addRoofBellsAndVents = (concreteMb, metalMb, pancirMb = null, zLedge = null, zDeck = hTotal) => {
     const clearM = 0.28 / Math.max(1, mmPerM);
     for (const b of bells) {
-      const rp = computeBellRampParams(b, spec.rawOuter, rRoof, { obstacles: bellObs });
+      const rp = computeBellRampParams(b, spec.rawOuter, rRoof, { obstacles: bellObs, cornerRadii: spec.cornerRadii });
       if (pancirMb && zLedge != null) {
         addBellConcreteTopology(concreteMb, b.x, b.y, hTotal, {
           ...rp, zDeck, socketHoleR: (b.rOuter || 1.03) + clearM,
@@ -2231,6 +2324,9 @@ export function buildTOSrubModel(spec) {
         earDiscs,
       };
       addRoofGrassCap(roofGrass, spec.rawOuter, spec.cornerRadii, hTotal, rRoof, 0.14, 0.24, 2, grassCuts, roofLegoOpts, grassExtra);
+      if (csg && csgCuts.length && !spec.opts.lego) {
+        carveVerticalCutoutsCsg(csg, roofGrass, csgCuts, mmPerM, 24);
+      }
     }
 
     const roofFull = mergeAll([roofC, roofM]);
@@ -2386,6 +2482,9 @@ export function buildTOSrubModel(spec) {
         earDiscs,
       };
       addRoofGrassCap(grass, spec.rawOuter, spec.cornerRadii, hTotal, rRoof, 0.14, 0.24, 2, grassCuts, roofLegoOpts, grassExtra);
+      if (csg && csgCuts.length && !spec.opts.lego) {
+        carveVerticalCutoutsCsg(csg, grass, csgCuts, mmPerM, 24);
+      }
       parts.grass = {
         label: 'Terénní zához na stropnici (tráva)',
         mesh: grass, qa: grass.verifyManifold(),

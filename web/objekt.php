@@ -425,7 +425,7 @@ $jUrl   = rop_json_str($ogUrl);
         </div>
       </div>
 
-      <div class="cfg-group">
+      <div class="cfg-group" id="mode-group">
         <span class="cfg-label">2. Režim 3D modelu</span>
         <div class="btn-row">
           <button type="button" data-mode="interior" class="active">Oddělávací střecha + interiér (2 díly)</button>
@@ -435,6 +435,12 @@ $jUrl   = rop_json_str($ogUrl);
 
       <div class="cfg-group" id="details-group">
         <span class="cfg-label">3. Konstrukční detaily a tisk</span>
+        <div class="cfg-subblock" data-subblock="crew-figure" style="display:none">
+          <span class="cfg-sublabel">Zobrazení figurky a vybavení</span>
+          <div class="check-grid">
+            <label class="check-item" id="det-crew-accessory-wrap" title="Vykreslit a exportovat postavičku společně s jejím historickým příslušenstvím; po vypnutí zůstane pouze samotná postavička"><input type="checkbox" id="det-crew-accessory" checked> <span id="det-crew-accessory-label">Vykreslit příslušenství</span></label>
+          </div>
+        </div>
         <div class="cfg-subblock" data-subblock="structure">
           <span class="cfg-sublabel">Prvky objektu &amp; otvory</span>
           <div class="check-grid">

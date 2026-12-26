@@ -1,0 +1,78 @@
+{
+  "id": "posadka-1938-pozorovatel-periskop",
+  "region": "cs-1935-1938",
+  "category": "cs-posadka-1938",
+  "engine": "cs-posadka-1938",
+  "status": "ready",
+  "preserveMetadata": true,
+  "title": "ČS posádka 1938 — Pozorovatel u periskopu R246",
+  "subtitle": "Detailní 3D figurka pozorovatele ČS armády s oběma rukama zvednutýma k rukojetím zrcadlového periskopu R246 ve stojanu",
+  "tags": [
+    "ČS posádka 1938",
+    "pozorovatel",
+    "periskop R246",
+    "přilba vz. 32",
+    "pancéřový zvon",
+    "figurka 3D"
+  ],
+  "badge": "Periskop",
+  "desc": "Pozorovatel zajišťuje nepřetržitý výhled z nitra objektu nad stropnici, aniž by se vystavil nepřátelské palbě. Oběma rukama otáčí a sklání pevnostní zrcadlový periskop vz. R246 a hlásí pohyb protivníka i dopady dělostřeleckých granátů. Figurka má kompletní polní výstroj vz. 30 a přilbu vz. 32; v režimu s příslušenstvím je spárována s autentickým ocelovým stojanem, průchodkou, svislou trubkou s pancéřovým kloboukem, pryžovou očnicí a dvojicí rukojetí přesně v úrovni dlaní. Najdeme ji pod stropními periskopy v LO vz. 37 (A, B, D, E), v pozorovatelně K i pod pancéřovými zvony AJ/N a Zlk v objektech TO.",
+  "specs": [
+    {
+      "k": "Role / funkce",
+      "v": "Pozorovatel předpolí u zrcadlového periskopu R246 nebo ve zvonu AJ/N"
+    },
+    {
+      "k": "Výstroj & stejnokroj",
+      "v": "Blůza a kalhoty vz. 30, přilba vz. 32, střevíce vz. 27, ovinky, dvojsumky vz. 24, maska vz. 35, bodák vz. 24"
+    },
+    {
+      "k": "Příslušenství",
+      "v": "Pevnostní zrcadlový periskop R246 v ocelovém stojanu s pancéřovým kloboukem a rukojeťmi"
+    },
+    {
+      "k": "Kde ji najdeme v ŘOP2STL",
+      "v": "LO vz. 37 A/B/D/E, K-pozorovatelna, zvonové šachty AJ/N a Zlk v TO srubech i tvrzích"
+    },
+    {
+      "k": "Výška postavy (1:1)",
+      "v": "1,75 m (s periskopem R246 celková výška sestavy ~2,26 m)"
+    }
+  ],
+  "variants": [
+    {
+      "code": "S příslušenstvím",
+      "wN": "Pozorovatel + periskop R246 ve stojanu",
+      "note": "Rukojeti periskopu navazují přímo na zvednuté dlaně figurky",
+      "active": true
+    },
+    {
+      "code": "Samotná postavička",
+      "wN": "Pouze figurka pozorovatele",
+      "note": "Vypněte volbu „Vykreslit příslušenství“ pro vložení pod zvonový periskop"
+    }
+  ],
+  "provenance": "Geometrie odpovídá jednotné 3D knihovně posádky ŘOP2STL (web/js/mesh/crew-library.js, póza periscope).",
+  "links": [
+    {
+      "label": "LO vz. 37 — Atypy (včetně K-pozorovatelny)",
+      "url": "objekt.php?id=lo-vz-37-atypy",
+      "desc": "Pozorovací stanoviště s periskopem R246"
+    },
+    {
+      "label": "TO — T-S 76a (děl. pozorovatelna)",
+      "url": "objekt.php?id=to-t-s-76a",
+      "desc": "Pozorovatelé v pancéřových zvonech Zp a Zlk"
+    }
+  ],
+  "defaults": {
+    "crewPose": "periscope",
+    "scaleDenom": 35,
+    "details": {
+      "crewAccessory": true
+    }
+  },
+  "hideSwitchers": [
+    "crewPose"
+  ]
+}

@@ -2318,7 +2318,11 @@ export function buildTOKonkretniModel(spec, csg = null) {
         ? ensureCCW([[cfg.steppedUpperTier.x0, cfg.steppedUpperTier.y1], [cfg.steppedUpperTier.x0, cfg.steppedUpperTier.y0], [cfg.steppedUpperTier.x1, cfg.steppedUpperTier.y0], [cfg.steppedUpperTier.x1, cfg.steppedUpperTier.y1]])
         : roofPolyBase;
       const bRRoof = b.zOffset ? 0.32 : rRoof;
-      const rp = computeBellRampParams(b, bPoly, bRRoof, { obstacles: b.zOffset ? [] : bellObstacles });
+      const rp = computeBellRampParams(b, bPoly, bRRoof, {
+        obstacles: b.zOffset ? [] : bellObstacles,
+        cornerRadii: b.zOffset ? null : (cfg.roofCornerRadii || spec.cornerRadii),
+        avoidBox: b.zOffset ? null : (cfg.steppedUpperTier || null),
+      });
       if (pancirMb && zLedge != null && !b.zOffset) {
         addBellConcreteTopology(concreteMb, b.x, b.y, hTotal, {
           ...rp, zDeck, socketHoleR: (b.rOuter || 1.03) + clearM,

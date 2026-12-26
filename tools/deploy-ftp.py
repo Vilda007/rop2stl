@@ -251,6 +251,14 @@ DEFAULT_WEB_FILES = [
     'data/objects/to-mj-s-13a.json',
     'data/objects/to-stm-s-33.json',
     'data/objects/to-n-s-82.json',
+    'data/objects/posadka-1938-strelec.json',
+    'data/objects/posadka-1938-nabijec.json',
+    'data/objects/posadka-1938-velitel.json',
+    'data/objects/posadka-1938-pozorovatel-periskop.json',
+    'data/objects/posadka-1938-ventilator.json',
+    'data/objects/posadka-1938-odpocivajici.json',
+    'data/objects/posadka-1938-wc.json',
+    'data/objects/posadka-1938-umyvarna.json',
     'js/app-catalog.js',
     'js/app-object.js',
     'js/leco-core/polygon-ops.js',
@@ -295,6 +303,7 @@ DEFAULT_WEB_FILES = [
     'js/engines/to-srub.js',
     'js/engines/to-tvrz.js',
     'js/engines/to-konkretni.js',
+    'js/engines/cs-posadka.js',
 
     # (Vilda 19.12. — deploy list zaostal za webem: ručně nasazené soubory z 17.12. chyběly,
     # nové PHP se vůbec nenahrávaly) explicitní doplnění + auto-discovery karet objektů:

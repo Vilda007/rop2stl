@@ -1,0 +1,78 @@
+{
+  "id": "posadka-1938-strelec",
+  "region": "cs-1935-1938",
+  "category": "cs-posadka-1938",
+  "engine": "cs-posadka-1938",
+  "status": "ready",
+  "preserveMetadata": true,
+  "title": "ČS posádka 1938 — Střelec u kulometu / zbraně",
+  "subtitle": "Detailní 3D figurka střelce ČS armády (stejnokroj vz. 30, přilba vz. 32) se střeleckým stolkem, lafetou a těžkým kulometem TK vz. 37",
+  "tags": [
+    "ČS posádka 1938",
+    "střelec",
+    "TK vz. 37",
+    "přilba vz. 32",
+    "stejnokroj vz. 30",
+    "figurka 3D"
+  ],
+  "badge": "Střelec",
+  "desc": "Střelec představuje klíčového obsluhovače hlavní zbraně pevnostního objektu v předválečném československém opevnění (1935–1938). Má kompletní dobový stejnokroj vz. 30 se stojáčkem, 5 mosaznými knoflíky, 4 patkami kapes, nárameníky, střevíci vz. 27, ovinutými ovinkami, opaskem s Y-řemením, dvojsumkami vz. 24, bodákem vz. 24, žebrovanou plechovkou plynové masky vz. 35, chlebníkem, polní láhví a ikonickou přilbou vz. 32 (hříbek). Drží obouruč spoušťový rám zbraně a míří skrz ocelolitinovou střílnu do palebného vějíře. V objektech ŘOP2STL jej najdeme ve všech střeleckých místnostech LO vz. 37 (typy A–E i atypy), v LO vz. 36 a v bojových kasematách pěchotních srubů i tvrzových objektů TO.",
+  "specs": [
+    {
+      "k": "Role / funkce",
+      "v": "Střelec u kulometu / hlavní zbraně (TK vz. 37, LK vz. 26, kanón L1)"
+    },
+    {
+      "k": "Výstroj & stejnokroj",
+      "v": "Blůza a kalhoty vz. 30, přilba vz. 32, střevíce vz. 27, ovinky, dvojsumky vz. 24, maska vz. 35, bodák vz. 24"
+    },
+    {
+      "k": "Příslušenství",
+      "v": "Střelecký stolek, ocelová lafeta, těžký kulomet TK vz. 37 s pásovou schránkou a kryt drážky R410"
+    },
+    {
+      "k": "Kde ji najdeme v ŘOP2STL",
+      "v": "Střelecké místnosti LO vz. 37 A–E, LO vz. 36, atypy (H-40, LI/27, 5/1242), kasematy S v TO pěchotních srubech a tvrzích"
+    },
+    {
+      "k": "Výška postavy (1:1)",
+      "v": "1,75 m (s přilbou vz. 32 celkem ~1,79 m)"
+    }
+  ],
+  "variants": [
+    {
+      "code": "S příslušenstvím",
+      "wN": "Postavička + stolek + TK vz. 37",
+      "note": "Výchozí sestava pro samostatnou dioramatu nebo prezentaci ve vitríně (lze stáhnout i odděleně)",
+      "active": true
+    },
+    {
+      "code": "Samotná postavička",
+      "wN": "Pouze figurka střelce bez stolku",
+      "note": "Vhodná k přímému usazení za stolek v tištěných objektech LO/TO (vypněte volbu „Vykreslit příslušenství“)"
+    }
+  ],
+  "provenance": "Geometrie odpovídá jednotné 3D knihovně posádky ŘOP2STL (web/js/mesh/crew-library.js, póza gunner). Rozměry odvozeny ze standardní výšky čs. vojáka 175 cm v měřítkách 1:35 až 1:160.",
+  "links": [
+    {
+      "label": "LO vz. 37 — typ A (A-120..220)",
+      "url": "objekt.php?id=lo-vz-37-a",
+      "desc": "Střelec v obou bočních střeleckých místnostech řopíku"
+    },
+    {
+      "label": "TO — Samostatný pěchotní srub",
+      "url": "objekt.php?id=to-pechotni-srub",
+      "desc": "Obsluha zbraní L1 a dvojčat TK vz. 37 v kasematách S"
+    }
+  ],
+  "defaults": {
+    "crewPose": "gunner",
+    "scaleDenom": 35,
+    "details": {
+      "crewAccessory": true
+    }
+  },
+  "hideSwitchers": [
+    "crewPose"
+  ]
+}

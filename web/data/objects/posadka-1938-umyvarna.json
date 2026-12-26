@@ -1,0 +1,78 @@
+{
+  "id": "posadka-1938-umyvarna",
+  "region": "cs-1935-1938",
+  "category": "cs-posadka-1938",
+  "engine": "cs-posadka-1938",
+  "status": "ready",
+  "preserveMetadata": true,
+  "title": "ČS posádka 1938 — Voják v pevnostní umývárně",
+  "subtitle": "Detailní 3D figurka prostovlasého vojáka myjícího si ruce nad smaltovaným žlabem umývárny se dvěma mosaznými kohoutky a mýdlem",
+  "tags": [
+    "ČS posádka 1938",
+    "umývárna",
+    "hygiena",
+    "zázemí TO",
+    "dolní patro",
+    "figurka 3D"
+  ],
+  "badge": "Umývárna",
+  "desc": "Hygienický kout s umývárnou (označení L) zajišťoval základní očistu mužstva při střídání směn a práci ve strojovně či muničních skladech. Prostovlasá figurka s krátce střiženými vlasy, bez přilby a těžké bojové výstroje je lehce předkloněná s rukama nataženýma před tělo k proudu vody. V režimu s příslušenstvím před ní stojí smaltovaný umývací žlab se zvýšenou zadní stěnou, ocelové nohy s rozpěrou, sifon odpadu, mýdlo na okraji a přívodní trubka se dvěma křížovými mosaznými kohoutky. V ŘOP2STL ji najdeme v hygienickém zázemí objektů TO srubů, T-S 20, T-S 27, T-S 28, věže RO i tvrzového dělostřeleckého srubu.",
+  "specs": [
+    {
+      "k": "Role / funkce",
+      "v": "Voják při hygieně po službě v pevnostní umývárně (L)"
+    },
+    {
+      "k": "Výstroj & stejnokroj",
+      "v": "Prostovlasý, blůza a kalhoty vz. 30, opasek bez sumek, ovinky a střevíce vz. 27"
+    },
+    {
+      "k": "Příslušenství",
+      "v": "Smaltovaný žlab na ocelových nohách, odpadní potrubí, mýdlo a 2 mosazné kohoutky"
+    },
+    {
+      "k": "Kde ji najdeme v ŘOP2STL",
+      "v": "Umývárny L v dolním patře TO pěchotních srubů, T-S 20, T-S 27, T-S 28, K-S 14, věže RO a vchodového objektu"
+    },
+    {
+      "k": "Výška postavy (1:1)",
+      "v": "1,74 m (umývárna šířka 0,96 m, výška zadní stěny 1,20 m)"
+    }
+  ],
+  "variants": [
+    {
+      "code": "S příslušenstvím",
+      "wN": "Voják + žlab umývárny + 2 kohoutky",
+      "note": "Kompletní sestava hygienického koutu TO",
+      "active": true
+    },
+    {
+      "code": "Samotná postavička",
+      "wN": "Pouze stojící voják",
+      "note": "Bez umývárny — vypněte volbu „Vykreslit příslušenství“"
+    }
+  ],
+  "provenance": "Geometrie odpovídá jednotné 3D knihovně posádky ŘOP2STL (web/js/mesh/crew-library.js, póza washing).",
+  "links": [
+    {
+      "label": "TO — Samostatný pěchotní srub",
+      "url": "objekt.php?id=to-pechotni-srub",
+      "desc": "Umývárna v dolním patře u ubikací"
+    },
+    {
+      "label": "TO — Vchodový objekt tvrze",
+      "url": "objekt.php?id=to-tvrze-zvony",
+      "desc": "Sociální zázemí v dolním patře vchodového objektu"
+    }
+  ],
+  "defaults": {
+    "crewPose": "washing",
+    "scaleDenom": 35,
+    "details": {
+      "crewAccessory": true
+    }
+  },
+  "hideSwitchers": [
+    "crewPose"
+  ]
+}

@@ -818,10 +818,10 @@ export function svgCurbedSectionPath(xL, xR, yGround, yTop, rPx, curbLeft, curbR
  *   separate cast-steel armored bells (`parts.pancir`) drop in cleanly and sit on an internal concrete ledge!
  * Returns { bottomHolesCW, topHolesCW } to pass to addRoofBottomWithJoints & addRoundedRoofLoft.
  */
-export function buildRoofBellShafts(roofC, elements, zBot, zTop, mmPerM, removable = false) {
+export function buildRoofBellShafts(roofC, elements, zBot, zTop, mmPerM, removable = false, opts = {}) {
   const bottomHolesCW = [];
   const topHolesCW = [];
-  const clearM = 0.28 / Math.max(1, mmPerM);
+  const clearM = (opts && opts.clearMm != null ? opts.clearMm : 0.28) / Math.max(1, mmPerM);
   const zLedge = Math.min(zTop - 0.35, zBot + Math.max(0.32, (zTop - zBot) * 0.24));
   const segs = 24;
   const circlePts = (cx, cy, r) => {

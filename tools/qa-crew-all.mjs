@@ -9,7 +9,8 @@
 //   5. Two-story TO models with lower-floor bunks & resting crew (to-srub, ts-27, ts-28) remain 100% watertight.
 
 import { MeshBuilder } from '../web/js/geometry/polygon-ops.js';
-import { getSoldierTemplate } from '../web/js/mesh/crew-library.js';
+import { CREW_POSES, getSoldierTemplate, buildSoldierFigure } from '../web/js/mesh/crew-library.js';
+import { computeCsPosadkaSpec, buildCsPosadkaModel } from '../web/js/engines/cs-posadka.js';
 import { loadManifold, createCsgScope, unionMbToManifold } from '../web/js/mesh/csg-manifold.js';
 import { addSoldier1938 } from '../web/js/mesh/lo-shared.js';
 import { computeA180Spec } from '../web/js/geometry/lo37-a.js';
@@ -286,6 +287,53 @@ for (const toObject of toKonkretniIds) {
   const sB = computeTOKonkretniSpec({ toObject, scaleDenom: 48, mode: 'interior', equipment: { tables: true, ventilator: true, lining: true, crates: true, crew: false } });
   const sF = computeTOKonkretniSpec({ toObject, scaleDenom: 48, mode: 'interior', equipment: { tables: true, ventilator: true, lining: true, crates: true, crew: true } });
   checkModelCSG(`TO-konkretni/${toObject}`, sB, buildTOKonkretniModel(sB), buildTOKonkretniModel(sF), sB.cfg.twoStory.zLowerBot);
+}
+
+// 5. High-detail crew library (bare & handheld) + standalone cs-posadka-1938 engine checks
+console.log('5) Verifying high-detail crew figures (bare & handheld) & cs-posadka-1938 engine...');
+{
+  const checkUnionSingle = (mb) => {
+    const sc = createCsgScope();
+    const u = unionMbToManifold(wasm, mb, 1000.0, sc, 0);
+    const ds = u ? u.decompose() : [];
+    const n = ds.length;
+    for (const d of ds) d.delete();
+    sc.dispose();
+    return n;
+  };
+  for (const pose of CREW_POSES) {
+    for (const hh of [false, true]) {
+      const f = buildSoldierFigure(pose, { includeBunkerHandheld: hh });
+      const qa = f.mesh.verifyManifold();
+      check(qa.watertight && qa.boundaryEdges === 0 && qa.nonManifoldEdges === 0,
+        `crew-library ${pose} (hh=${hh}) watertight`);
+      check(f.mesh.faces.length >= 900,
+        `crew-library ${pose} (hh=${hh}) high-detail faces >= 900 (got ${f.mesh.faces.length})`);
+      if (!hh) {
+        const comps = checkUnionSingle(f.mesh);
+        check(comps === 1, `crew-library ${pose} bare single CSG component (got ${comps})`);
+      }
+    }
+    // Engine cs-posadka-1938: accessory ON vs OFF
+    const sOn = computeCsPosadkaSpec({ crewPose: pose, scaleDenom: 35, details: { crewAccessory: true } });
+    const sOff = computeCsPosadkaSpec({ crewPose: pose, scaleDenom: 35, details: { crewAccessory: false } });
+    const bOn = buildCsPosadkaModel(sOn);
+    const bOff = buildCsPosadkaModel(sOff);
+    for (const [k, p] of Object.entries(bOn.parts)) {
+      check(p.qa.watertight && p.qa.boundaryEdges === 0 && p.qa.nonManifoldEdges === 0,
+        `cs-posadka-1938/${pose} (acc=ON) part ${k} watertight`);
+    }
+    check(bOff.parts.exterior.qa.watertight && bOff.parts.exterior.qa.boundaryEdges === 0 && bOff.parts.exterior.qa.nonManifoldEdges === 0,
+      `cs-posadka-1938/${pose} (acc=OFF) exterior watertight`);
+    check(bOn.parts.exterior.mesh.faces.length > bOff.parts.exterior.mesh.faces.length,
+      `cs-posadka-1938/${pose} accessory ON increases triangle count`);
+    check(Boolean(bOn.parts.postavicka && bOn.parts.prislusenstvi),
+      `cs-posadka-1938/${pose} accessory ON exports separate postavicka + prislusenstvi parts`);
+    check(!bOff.parts.postavicka && !bOff.parts.prislusenstvi,
+      `cs-posadka-1938/${pose} accessory OFF emits only exterior`);
+    const minZOff = Math.min(...bOff.parts.exterior.mesh.verts.map(v => v[2]));
+    check(Math.abs(minZOff) < 1e-4, `cs-posadka-1938/${pose} bare figure sits flat at Z=0 (got ${minZOff})`);
+  }
 }
 
 console.log(`\nQA CREW ALL: ${passed} passed, ${failed} failed.`);

@@ -71,7 +71,8 @@
         { "@type": "ListItem", "position": 6, "name": "LO vz. 36 (typy A, B, C · třída I / II)", "url": "https://klepeto.kuzelovi.cz/rop/objekt.php?id=lo-vz-36" },
         { "@type": "ListItem", "position": 7, "name": "Atypy LO vz. 37 (A-180 šikmý 10 %, C-180 Vranov, dvoupatrový, pozorovatelna)", "url": "https://klepeto.kuzelovi.cz/rop/objekt.php?id=lo-vz-37-atypy" },
         { "@type": "ListItem", "position": 8, "name": "TO — Samostatný pěchotní srub (oboustranný i jednostranný · odolnost I–III)", "url": "https://klepeto.kuzelovi.cz/rop/objekt.php?id=to-pechotni-srub" },
-        { "@type": "ListItem", "position": 9, "name": "TO — Dělostřelecké tvrze, věže RO, dělostřelecký srub, vchodový objekt a zvony AJ/N", "url": "https://klepeto.kuzelovi.cz/rop/objekt.php?id=to-tvrze-zvony" }
+        { "@type": "ListItem", "position": 9, "name": "TO — Dělostřelecké tvrze, věže RO, dělostřelecký srub, vchodový objekt a zvony AJ/N", "url": "https://klepeto.kuzelovi.cz/rop/objekt.php?id=to-tvrze-zvony" },
+        { "@type": "ListItem", "position": 10, "name": "ČS posádka 1938 — 3D figurky osádky s příslušenstvím (8 typů)", "url": "https://klepeto.kuzelovi.cz/rop/objekt.php?id=posadka-1938-strelec" }
       ]
     }
   ]
@@ -99,7 +100,7 @@
       <h1>Generátor 3D modelů pevnostních objektů<br><em>pro modeláře v libovolném měřítku</em></h1>
       <p class="lead">Databáze objektů meziválečného československého opevnění (LO vz. 36, LO vz. 37 A–E, atypy, těžké sruby a tvrze TO) s technickými výkresy SVG a online generátorem 100 % vodotěsných 3D STL modelů — jednodílný exteriér, 2dílný i 3dílný interiér s oddělávací střechou i funkce <strong>🧱 Lečalizuj!</strong> (stavebnice LEČO a přesný řez na LEČO dílky).</p>
       <div class="hero-badges">
-        <span class="badge">LO vz. 37 (A–E + Atypy) · LO vz. 36 · TO Sruby &amp; Tvrze</span>
+        <span class="badge">LO vz. 37 (A–E + Atypy) · LO vz. 36 · TO Sruby &amp; Tvrze · ČS posádka 1938</span>
         <span class="badge badge-blue">N (1:160) · TT (1:120) · H0 (1:87) · 1:72 · 1:48 · 1:35 · volné 1:X</span>
         <span class="badge badge-dim">Exteriér / 2–3dílný interiér / 🧱 Lečalizuj! (≤ 1:48)</span>
       </div>

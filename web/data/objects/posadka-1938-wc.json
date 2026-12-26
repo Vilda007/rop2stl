@@ -1,0 +1,78 @@
+{
+  "id": "posadka-1938-wc",
+  "region": "cs-1935-1938",
+  "category": "cs-posadka-1938",
+  "engine": "cs-posadka-1938",
+  "status": "ready",
+  "preserveMetadata": true,
+  "title": "ČS posádka 1938 — Voják na pevnostním WC",
+  "subtitle": "Detailní 3D figurka sedícího vojáka v posádkové lodičce vz. 30 na keramické pevnostní WC míse s vysoko zavěšenou nádržkou a táhlem",
+  "tags": [
+    "ČS posádka 1938",
+    "WC",
+    "latrína",
+    "lodička vz. 30",
+    "zázemí TO",
+    "figurka 3D"
+  ],
+  "badge": "WC",
+  "desc": "Sociální zázemí (L+WC) tvořilo nedílnou součást každého samostatného pěchotního srubu i tvrzového objektu těžkého opevnění, kde osádka musela přežít dny až týdny v bojové pohotovosti. Postavička zachycuje sedícího vojáka v měkké posádkové lodičce vz. 30 s rukama složenýma na kolenou a povolenou blůzou vz. 30. Výchozí sestava obsahuje autentickou keramickou pevnostní WC mísu s dřevěným prkénkem, vysoko zavěšenou splachovací nádržku, svislou splachovací trubku a boční táhlo s řetízkem a dřevěným madlem. V ŘOP2STL ji najdeme v místnostech WC u objektů TO srubů, T-S 20, T-S 28, věže RO a vchodového objektu.",
+  "specs": [
+    {
+      "k": "Role / funkce",
+      "v": "Voják využívající pevnostní sociální zařízení (místnost L+WC)"
+    },
+    {
+      "k": "Výstroj & stejnokroj",
+      "v": "Posádková čepice lodička vz. 30, blůza a kalhoty vz. 30, opasek, ovinky a střevíce vz. 27"
+    },
+    {
+      "k": "Příslušenství",
+      "v": "Keramická WC mísa s dřevěným prkénkem, vysoká splachovací nádržka, splachovací trubka a táhlo s rukojetí"
+    },
+    {
+      "k": "Kde ji najdeme v ŘOP2STL",
+      "v": "Sociální zázemí L+WC v TO pěchotních srubech, T-S 20, T-S 28, T-S 77, věži RO a vchodovém objektu"
+    },
+    {
+      "k": "Výška sedící postavy (1:1)",
+      "v": "~1,50 m (s vysokou nádržkou WC celkem ~1,86 m)"
+    }
+  ],
+  "variants": [
+    {
+      "code": "S příslušenstvím",
+      "wN": "Voják na WC míse s nádržkou a táhlem",
+      "note": "Ikonický detail života v čs. bunkrech 1938",
+      "active": true
+    },
+    {
+      "code": "Samotná postavička",
+      "wN": "Pouze sedící voják",
+      "note": "Bez WC mísy a nádržky — vypněte volbu „Vykreslit příslušenství“"
+    }
+  ],
+  "provenance": "Geometrie odpovídá jednotné 3D knihovně posádky ŘOP2STL (web/js/mesh/crew-library.js, póza sitting_wc).",
+  "links": [
+    {
+      "label": "TO — Samostatný pěchotní srub",
+      "url": "objekt.php?id=to-pechotni-srub",
+      "desc": "Místnost L+WC na horním patře objektu"
+    },
+    {
+      "label": "TO — T-S 28",
+      "url": "objekt.php?id=to-t-s-28",
+      "desc": "Historický interiér včetně sociálního zázemí"
+    }
+  ],
+  "defaults": {
+    "crewPose": "sitting_wc",
+    "scaleDenom": 35,
+    "details": {
+      "crewAccessory": true
+    }
+  },
+  "hideSwitchers": [
+    "crewPose"
+  ]
+}
