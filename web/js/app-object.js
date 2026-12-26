@@ -908,7 +908,7 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
       const geom = new THREE.BufferGeometry();
       geom.setAttribute('position', new THREE.BufferAttribute(sm.positionsMm, 3));
       geom.computeVertexNormals();
-      const isMetal = sm.key === 'metal';
+      const isMetal = sm.key === 'metal' || sm.key === 'periscope_metal';
       const isGrass = sm.key === 'grass';
       const isCeramic = sm.key === 'ceramic';
       const mat = new THREE.MeshStandardMaterial({
@@ -2065,6 +2065,7 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
     // Section 4: Interior equipment (hidden completely in exterior mode!)
     setShown('eq-section', isInt);
     setShown('eq-ventilator-wrap', hasVentilator);
+    setShown('eq-periscopes-wrap', hasPeriscopes && state.details.periscopes);
     setShown('eq-lining-wrap', hasLining);
     setShown('eq-crates-wrap', hasCrates);
     setShown('eq-crew-wrap', hasCrew);
@@ -2150,6 +2151,10 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
       const embrBtnHtml = hasEmbrasures
         ? `<button class="btn-secondary" id="dl-embrasures">⬇ Samostatné střílny STL (${parts.embrasures.count || ''} ks · na plocho čelem vzhůru)</button>`
         : '';
+      const hasIntPeris = Boolean(parts.interiorPeriscopes && parts.interiorPeriscopes.mesh);
+      const intPeriBtnHtml = hasIntPeris
+        ? `<button class="btn-secondary" id="dl-periscopes">⬇ Vnitřní periskopy R246 STL (${parts.interiorPeriscopes.count}× do slotů ve stropnici)</button>`
+        : '';
       const hasUpper = Boolean(parts.horniPatro);
       const hasEquipLow = Boolean(parts.equipmentLower);
       if (spec.engine === 'cs-posadka-1938') {
@@ -2211,6 +2216,7 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
           ${embrBtnHtml}
           ${hasPancir ? `<button class="btn-secondary" id="dl-pancir">⬇ Stáhnout Pancéřové prvky STL (zvony/kopule)</button>` : ''}
           ${hasDoors ? `<button class="btn-secondary" id="dl-doors">⬇ Otočná mříž R238 + dveře R239 STL (na plocho)</button>` : ''}
+          ${intPeriBtnHtml}
           ${hasEquipLow ? `<button class="btn-secondary" id="dl-equip-low">⬇ Vybavení dolního patra zvlášť (ZIP po dílech)</button>` : ''}
           ${hasEquip ? `<button class="btn-secondary" id="dl-equip">⬇ Výzbroj horního patra zvlášť (ZIP po dílech)</button>` : ''}
           ${hasGrass ? `<button class="btn-secondary" id="dl-grass">⬇ Zához / tráva STL</button>` : ''}
@@ -2268,6 +2274,7 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
           ${hasPancir ? `<button class="btn-secondary" id="dl-pancir">⬇ Stáhnout Pancéřové prvky STL (zvony/kopule)</button>` : ''}
           ${hasDoors ? `<button class="btn-secondary" id="dl-doors">⬇ Otočná mříž R238 + dveře R239 STL (na plocho)</button>` : ''}
           ${hasPoklop ? `<button class="btn-secondary" id="dl-poklop">⬇ Ocelový poklop šachty PAO STL (otočný na 2 pantech, na plocho)</button>` : ''}
+          ${intPeriBtnHtml}
           ${hasEquip ? `<button class="btn-secondary" id="dl-equip">⬇ Vybavení zvlášť (ZIP po dílech)</button>` : ''}
           ${hasGrass ? `<button class="btn-secondary" id="dl-grass">⬇ Zához / tráva STL</button>` : ''}
           ${hasMound ? `<button class="btn-secondary" id="dl-mound">⬇ Stáhnout Násep STL (oblý, samostatný díl)</button>` : ''}
@@ -2296,6 +2303,18 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
             });
             triggerDownload(zipBytes, `${tag}-vybaveni.zip`);
             trackDl(spec, 'vybaveni');
+          };
+        }
+      }
+      if (hasIntPeris) {
+        const pBtn = document.getElementById('dl-periscopes');
+        if (pBtn) {
+          pBtn.onclick = () => {
+            const stl = meshToBinarySTL(parts.interiorPeriscopes.mesh, spec.mmPerM, {
+              headerText: `rop2stl ${varId} ${spec.opts.provedeni} periskopy-r246 1:${spec.scaleDenom}`,
+            });
+            triggerDownload(stl, `${tag}-periskopy-r246.stl`);
+            trackDl(spec, 'periskopy');
           };
         }
       }
@@ -3042,6 +3061,7 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
 
   bindCheck('eq-tables',     () => state.equipment.tables,       v => { state.equipment.tables = v; });
   bindCheck('eq-ventilator', () => state.equipment.ventilator,   v => { state.equipment.ventilator = v; });
+  bindCheck('eq-periscopes', () => state.equipment.periscopes !== false, v => { state.equipment.periscopes = v; });
   bindCheck('eq-lining',     () => state.equipment.lining,       v => { state.equipment.lining = v; });
   bindCheck('eq-crates',     () => state.equipment.crates,       v => { state.equipment.crates = v; });
   bindCheck('eq-crew',       () => state.equipment.crew,         v => { state.equipment.crew = v; });

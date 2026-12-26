@@ -20,6 +20,7 @@ import {
   filterValidCoolingGrooves, makeCoolingGrooveHoleCW, addCoolingGrooveCavity,
   makeCoolingGrooveAlongCCWEdge, svgCoolingGrooves,
   fmtM, fmtDual, ptsToPath, svgDefs, dimLineH, dimLineV,
+  buildInteriorPeriscopesForBunker,
 } from '../mesh/lo-shared.js?v=LATEST';
 import { isSeparateEmbrasuresScaleAllowed, EmbrasurePlateCollector } from '../mesh/separate-embrasures.js?v=LATEST';
 import {
@@ -261,7 +262,7 @@ export function computeLO37DSpec(userOpts = {}) {
     count: 4,
     positions: [
       { role: 'střelec R245', pose: 'gunner', x: sx(xIntR - 0.78), y: yEmbr, facing: 0 },
-      { role: 'velitel / pozorovatel R246', pose: 'periscope', x: sx(xIntL + 1.65), y: yFrontIn - 0.50, facing: Math.PI / 2 },
+      { role: 'velitel / pozorovatel R246', pose: 'periscope', x: sx(xIntL + 1.65 + 0.43), y: yFrontIn - 0.42, facing: Math.PI },
       { role: 'nabíječ', pose: 'loader', x: sx(xIntR - 1.15), y: yEmbr - 0.45, facing: 0.25 },
       { role: 'obsluha ventilátoru R244', pose: 'ventilator', x: sx(xIntL + 0.65), y: yBaffleFront + 0.45, facing: Math.PI },
     ],
@@ -718,7 +719,14 @@ export function buildLO37DModel(spec) {
 
     const fKorpC = maybeMirror(korpC);
     if (mirrored) addGenericBottomStamp(fKorpC, mirrorRingX(outer), stampLabel, mmPerM, { centerX: -stampCx, centerY: stampCy, maxWidthM: 3.1, maxHeightM: 1.15 });
+    const periRes = spec.opts.lego ? null : buildInteriorPeriscopesForBunker(spec, {
+      roomCentroidXY: [(xIntL + spec.coords.xIntR) * 0.5, (spec.coords.yFrontIn + yRearIn) * 0.5],
+    });
     const fKorpM = maybeMirror(korpM), fEqM = maybeMirror(eqMetal), fEqW = maybeMirror(eqWood), fEqL = maybeMirror(eqLining), fEqCr = maybeMirror(eqCrew);
+    const fPeriAll = periRes ? maybeMirror(periRes.allMb) : null;
+    const fPeriMetal = periRes ? maybeMirror(periRes.allMetal) : null;
+    const fPeriGrip = periRes ? maybeMirror(periRes.allGrip) : null;
+    const fPeriHeld = periRes ? maybeMirror(periRes.heldMb) : null;
     const fRoofC = maybeMirror(roofC), fRoofM = maybeMirror(roofM), fGrass = maybeMirror(roofGrass), fMound = maybeMirror(mound);
     let doorsObj = null;
     if (details.doorsGrille && spec.doorsRecommended && spec.doors) {
@@ -727,8 +735,8 @@ export function buildLO37DModel(spec) {
     }
 
     const korpusBare = mergeAll([fKorpC, fKorpM]);
-    const equipOnly  = mergeAll([fEqM, fEqW, fEqL, fEqCr]);
-    const korpusFull = mergeAll([fKorpC, fKorpM, fEqM, fEqW, fEqL, fEqCr]);
+    const equipOnly  = mergeAll([fEqM, fEqW, fEqL, fEqCr, fPeriAll]);
+    const korpusFull = mergeAll([fKorpC, fKorpM, fEqM, fEqW, fEqL, fEqCr, fPeriHeld]);
     const roofFull   = mergeAll([fRoofC, fRoofM]);
 
     parts.korpus = {
@@ -743,8 +751,26 @@ export function buildLO37DModel(spec) {
     if (fEqL.faces.length)  eqSubs.push({ key: 'woodLining', color: MATERIAL_COLORS.woodLining, positionsMm: fEqL.toPositionArray(mmPerM) });
     if (fEqW.faces.length)  eqSubs.push({ key: 'woodFurniture', color: MATERIAL_COLORS.woodFurniture, positionsMm: fEqW.toPositionArray(mmPerM) });
     if (fEqM.faces.length)  eqSubs.push({ key: 'metal', color: MATERIAL_COLORS.metal, positionsMm: fEqM.toPositionArray(mmPerM) });
+    if (fPeriAll && fPeriAll.faces.length) {
+      eqSubs.push({
+        key: 'periscope',
+        color: MATERIAL_COLORS.metal,
+        positionsMm: fPeriAll.toPositionArray(mmPerM),
+        renderSubmeshes: [
+          ...(fPeriMetal && fPeriMetal.faces.length ? [{ key: 'periscope_metal', color: MATERIAL_COLORS.metal, positionsMm: fPeriMetal.toPositionArray(mmPerM) }] : []),
+          ...(fPeriGrip && fPeriGrip.faces.length ? [{ key: 'periscope_grip', color: 0x5c3e26, positionsMm: fPeriGrip.toPositionArray(mmPerM) }] : []),
+        ],
+      });
+    }
     if (fEqCr.faces.length) eqSubs.push(makeCrewSubmesh(fEqCr, mmPerM, MATERIAL_COLORS.crew));
     if (eqSubs.length) parts.equipment = { label: 'Vnitřní vybavení', mesh: equipOnly, qa: equipOnly.verifyManifold(), submeshes: eqSubs };
+    if (periRes) {
+      parts.interiorPeriscopes = {
+        ...periRes.part,
+        assembledMesh: fPeriAll,
+        assembledQa: fPeriAll.verifyManifold(),
+      };
+    }
 
     const roofSubs = [{ key: 'concreteRoof', color: MATERIAL_COLORS.concreteRoof, positionsMm: fRoofC.toPositionArray(mmPerM) }];
     if (fRoofM.faces.length) roofSubs.push({ key: 'metal', color: MATERIAL_COLORS.metal, positionsMm: fRoofM.toPositionArray(mmPerM) });

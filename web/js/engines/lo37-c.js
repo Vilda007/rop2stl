@@ -20,6 +20,7 @@ import {
   addRoofGrassCap, periscopeCutouts, computeRoofLegoStuds, addKorpusTopRimWithJoints, addRoofBottomWithJoints,
   addPeriscopesGeneric, addGunTableAndMG, addSoldier1938, makeCrewSubmesh, addGenericBottomStamp,
   fmtM, fmtDual, ptsToPath, svgDefs, dimLineH, dimLineV,
+  buildInteriorPeriscopesForBunker,
 } from '../mesh/lo-shared.js?v=LATEST';
 import { isSeparateEmbrasuresScaleAllowed, EmbrasurePlateCollector } from '../mesh/separate-embrasures.js?v=LATEST';
 import {
@@ -1045,9 +1046,13 @@ export function buildLO37CModel(spec, csg = null) {
       }
     }
 
+    const periRes = (isCorrugated || spec.opts.lego) ? null : buildInteriorPeriscopesForBunker(spec, {
+      hRoofSafe: Math.max(0.18, effRoofThick),
+      roomCentroidXY: [0, (spec.coords.yFrontIn + spec.coords.yRearIn) * 0.5],
+    });
     const korpusBare = mergeAll([korpC, korpM]);
-    const equipOnly  = mergeAll([eqMetal, eqWood, eqLining, eqCrew]);
-    const korpusFull = mergeAll([korpC, korpM, eqMetal, eqWood, eqLining, eqCrew]);
+    const equipOnly  = mergeAll([eqMetal, eqWood, eqLining, eqCrew, periRes && periRes.allMb]);
+    const korpusFull = mergeAll([korpC, korpM, eqMetal, eqWood, eqLining, eqCrew, periRes && periRes.heldMb]);
     const roofFull   = mergeAll([roofC, roofM]);
 
     parts.korpus = {
@@ -1065,8 +1070,10 @@ export function buildLO37CModel(spec, csg = null) {
     if (eqLining.faces.length) eqSubs.push({ key: 'woodLining', color: MATERIAL_COLORS.woodLining, positionsMm: eqLining.toPositionArray(mmPerM) });
     if (eqWood.faces.length)   eqSubs.push({ key: 'woodFurniture', color: MATERIAL_COLORS.woodFurniture, positionsMm: eqWood.toPositionArray(mmPerM) });
     if (eqMetal.faces.length)  eqSubs.push({ key: 'metal', color: MATERIAL_COLORS.metal, positionsMm: eqMetal.toPositionArray(mmPerM) });
+    if (periRes)               eqSubs.push(periRes.submesh);
     if (eqCrew.faces.length)   eqSubs.push(makeCrewSubmesh(eqCrew, mmPerM, MATERIAL_COLORS.crew));
     if (eqSubs.length) parts.equipment = { label: 'Vnitřní vybavení', mesh: equipOnly, qa: equipOnly.verifyManifold(), submeshes: eqSubs };
+    if (periRes) parts.interiorPeriscopes = periRes.part;
 
     const roofSubs = [{ key: 'concreteRoof', color: MATERIAL_COLORS.concreteRoof, positionsMm: roofC.toPositionArray(mmPerM) }];
     if (roofM.faces.length) roofSubs.push({ key: 'metal', color: MATERIAL_COLORS.metal, positionsMm: roofM.toPositionArray(mmPerM) });

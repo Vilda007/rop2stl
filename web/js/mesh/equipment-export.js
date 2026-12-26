@@ -5,6 +5,7 @@ import { buildZipArchive } from './legalize.js?v=LATEST';
 
 const SUBMESH_FOLDER = {
   metal:         { dir: 'kov',          prefix: 'kov' },
+  periscope:     { dir: 'periskopy',    prefix: 'periskop' },
   woodFurniture: { dir: 'nabytek',      prefix: 'nabytek' },
   woodLining:    { dir: 'vydreva',      prefix: 'vydreva' },
   crew:          { dir: 'osadka',       prefix: 'vojak' },

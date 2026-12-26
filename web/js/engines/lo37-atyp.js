@@ -27,6 +27,7 @@ import {
   addPeriscopesGeneric, addGunTableAndMG, addSoldier1938, makeCrewSubmesh, addGenericBottomStamp,
   computeDoorHingeMetrics, addRobustDoorHingeMount, buildGenericArticulatedDoors,
   fmtM, fmtDual, ptsToPath, svgDefs, dimLineH, dimLineV,
+  buildInteriorPeriscopesForBunker,
 } from '../mesh/lo-shared.js?v=LATEST';
 import { isSeparateEmbrasuresScaleAllowed, EmbrasurePlateCollector } from '../mesh/separate-embrasures.js?v=LATEST';
 import { addWallWithMultiOpenings } from './to-srub.js?v=LATEST';
@@ -1285,7 +1286,7 @@ export function computeLO37AtypSpec(userOpts = {}) {
     count: 3,
     positions: [
       { role: 'velitel pozorovatelny', pose: 'commander', x: -0.22, y: -1.42, facing: Math.PI / 2 },
-      { role: 'pozorovatel (průzory)', pose: 'gunner',    x: +0.42, y: -1.36, facing: Math.PI / 2 - 0.25 },
+      { role: 'pozorovatel (průzory)', pose: 'gunner',    x: +0.32, y: -1.06, facing: Math.PI / 2 - 0.2 },
       { role: 'spojař / radista',      pose: 'loader',    x: +0.52, y: -1.85, facing: Math.PI / 2 + 0.6 },
     ],
   };
@@ -2071,12 +2072,18 @@ function buildLI27TwoStoryModel(spec) {
       addRoofGrassCap(roofGrass, spec.rawGrassOuter || spec.rawBodyOuter, spec.grassCornerRadii || spec.bodyCornerRadii, hTotal, rRoof, 0.04, 0.14, 3, pCuts, roofLegoOpts);
     }
 
+    const periRes = spec.opts.lego ? null : buildInteriorPeriscopesForBunker(spec, {
+      hFloorFn: () => zUpperFloor,
+      zCeilFn: () => hKorpus,
+      crewPositions: spec.crew.positions.filter(c => c.z >= zSplit),
+      roomCentroidXY: [0, -1.75],
+    });
     const lowBare = mergeAll([lowC, lowM]);
     const lowEqOnly = mergeAll([eqLowM, eqLowW, eqLowCrew]);
     const lowFull = mergeAll([lowC, lowM, eqLowM, eqLowW, eqLowCrew]);
     const upBare = mergeAll([upC, upM]);
-    const upEqOnly = mergeAll([eqUpM, eqUpW, eqUpCrew]);
-    const upFull = mergeAll([upC, upM, eqUpM, eqUpW, eqUpCrew]);
+    const upEqOnly = mergeAll([eqUpM, eqUpW, eqUpCrew, periRes && periRes.allMb]);
+    const upFull = mergeAll([upC, upM, eqUpM, eqUpW, eqUpCrew, periRes && periRes.heldMb]);
     const roofFull = mergeAll([roofC, roofM]);
 
     parts.korpus = {
@@ -2106,8 +2113,10 @@ function buildLI27TwoStoryModel(spec) {
     const upEqSubs = [];
     if (eqUpW.faces.length)    upEqSubs.push({ key: 'woodFurniture', color: MATERIAL_COLORS.woodFurniture, positionsMm: eqUpW.toPositionArray(mmPerM) });
     if (eqUpM.faces.length)    upEqSubs.push({ key: 'metal', color: MATERIAL_COLORS.metal, positionsMm: eqUpM.toPositionArray(mmPerM) });
+    if (periRes)               upEqSubs.push(periRes.submesh);
     if (eqUpCrew.faces.length) upEqSubs.push(makeCrewSubmesh(eqUpCrew, mmPerM, MATERIAL_COLORS.crew));
     if (upEqSubs.length) parts.equipment = { label: 'Výzbroj horního patra (2× kulomet)', mesh: upEqOnly, qa: upEqOnly.verifyManifold(), submeshes: upEqSubs };
+    if (periRes) parts.interiorPeriscopes = periRes.part;
 
     const roofSubs = [{ key: 'concreteRoof', color: MATERIAL_COLORS.concreteRoof, positionsMm: roofC.toPositionArray(mmPerM) }];
     if (roofM.faces.length) roofSubs.push({ key: 'metal', color: MATERIAL_COLORS.metal, positionsMm: roofM.toPositionArray(mmPerM) });
@@ -2491,10 +2500,17 @@ function buildA160XModel(spec) {
       addRoofGrassCap(roofGrass, spec.rawGrassOuter || spec.rawBodyOuter, spec.grassCornerRadii || spec.bodyCornerRadii, hTotal, rRoof, 0.04, 0.14, 3, grassCuts160, roofLegoOpts);
     }
 
+    const periRes = spec.opts.lego ? null : buildInteriorPeriscopesForBunker(spec, {
+      hFloorFn: () => spec.dimsM.hFloor,
+      zCeilFn: () => hKorpus,
+      hRoofSafe: Math.max(0.18, hRoof),
+      crewPositions: spec.crew.positions.filter(c => c.z >= zSplit),
+      roomCentroidXY: [0, -1.55],
+    });
     const lowFull = mergeAll([lowC, lowM]);
     const upBare = mergeAll([upC, upM]);
-    const upEqOnly = mergeAll([eqUpM, eqUpW, eqUpCrew]);
-    const upFull = mergeAll([upC, upM, eqUpM, eqUpW, eqUpCrew]);
+    const upEqOnly = mergeAll([eqUpM, eqUpW, eqUpCrew, periRes && periRes.allMb]);
+    const upFull = mergeAll([upC, upM, eqUpM, eqUpW, eqUpCrew, periRes && periRes.heldMb]);
     const roofFull = mergeAll([roofC, roofM]);
 
     parts.korpus = {
@@ -2518,8 +2534,10 @@ function buildA160XModel(spec) {
     const upEqSubs = [];
     if (eqUpW.faces.length)    upEqSubs.push({ key: 'woodFurniture', color: MATERIAL_COLORS.woodFurniture, positionsMm: eqUpW.toPositionArray(mmPerM) });
     if (eqUpM.faces.length)    upEqSubs.push({ key: 'metal', color: MATERIAL_COLORS.metal, positionsMm: eqUpM.toPositionArray(mmPerM) });
+    if (periRes)               upEqSubs.push(periRes.submesh);
     if (eqUpCrew.faces.length) upEqSubs.push(makeCrewSubmesh(eqUpCrew, mmPerM, MATERIAL_COLORS.crew));
     if (upEqSubs.length) parts.equipment = { label: 'Výzbroj horního patra (2× kulomet + ventilátor)', mesh: upEqOnly, qa: upEqOnly.verifyManifold(), submeshes: upEqSubs };
+    if (periRes) parts.interiorPeriscopes = periRes.part;
 
     const roofSubs = [{ key: 'concreteRoof', color: MATERIAL_COLORS.concreteRoof, positionsMm: roofC.toPositionArray(mmPerM) }];
     if (roofM.faces.length) roofSubs.push({ key: 'metal', color: MATERIAL_COLORS.metal, positionsMm: roofM.toPositionArray(mmPerM) });
@@ -2754,9 +2772,12 @@ function buildCompactAtypModel(spec) {
       addRoofGrassCap(roofGrass, spec.rawGrassOuter || spec.rawBodyOuter, spec.grassCornerRadii || spec.bodyCornerRadii, hTotal, rRoof, 0.04, 0.14, 3, pCuts, roofLegoOpts);
     }
 
+    const periRes = spec.opts.lego ? null : buildInteriorPeriscopesForBunker(spec, {
+      roomCentroidXY: [0, (yRearIn - 0.8) * 0.5],
+    });
     const korpusBare = mergeAll([korpC, korpM]);
-    const equipOnly  = mergeAll([eqMetal, eqWood, eqCrew]);
-    const korpusFull = mergeAll([korpC, korpM, eqMetal, eqWood, eqCrew]);
+    const equipOnly  = mergeAll([eqMetal, eqWood, eqCrew, periRes && periRes.allMb]);
+    const korpusFull = mergeAll([korpC, korpM, eqMetal, eqWood, eqCrew, periRes && periRes.heldMb]);
     const roofFull   = mergeAll([roofC, roofM]);
 
     parts.korpus = {
@@ -2771,8 +2792,10 @@ function buildCompactAtypModel(spec) {
     const eqSubs = [];
     if (eqWood.faces.length)  eqSubs.push({ key: 'woodFurniture', color: MATERIAL_COLORS.woodFurniture, positionsMm: eqWood.toPositionArray(mmPerM) });
     if (eqMetal.faces.length) eqSubs.push({ key: 'metal', color: MATERIAL_COLORS.metal, positionsMm: eqMetal.toPositionArray(mmPerM) });
+    if (periRes)              eqSubs.push(periRes.submesh);
     if (eqCrew.faces.length)  eqSubs.push(makeCrewSubmesh(eqCrew, mmPerM, MATERIAL_COLORS.crew));
     if (eqSubs.length) parts.equipment = { label: 'Vnitřní vybavení', mesh: equipOnly, qa: equipOnly.verifyManifold(), submeshes: eqSubs };
+    if (periRes) parts.interiorPeriscopes = periRes.part;
 
     const roofSubs = [{ key: 'concreteRoof', color: MATERIAL_COLORS.concreteRoof, positionsMm: roofC.toPositionArray(mmPerM) }];
     if (roofM.faces.length) roofSubs.push({ key: 'metal', color: MATERIAL_COLORS.metal, positionsMm: roofM.toPositionArray(mmPerM) });
@@ -3619,7 +3642,7 @@ export function buildLO37AtypModel(spec) {
         continue;
       }
       const keepBot = (k === 'exterior' || k === 'korpus' || k === 'mound');
-      const isFlatPlatePart = (k === 'embrasures' || k === 'doorsGrille');
+      const isFlatPlatePart = (k === 'embrasures' || k === 'doorsGrille' || k === 'interiorPeriscopes');
       let newMesh = isFlatPlatePart ? part.mesh : shearMeshSlopeX(part.mesh, slope, xMinRef, keepBot);
       let newComb = part.combinedMesh ? shearMeshSlopeX(part.combinedMesh, slope, xMinRef, keepBot) : null;
       const newAssembled = part.assembledMesh ? shearMeshSlopeX(part.assembledMesh, slope, xMinRef, false) : null;
@@ -3628,23 +3651,30 @@ export function buildLO37AtypModel(spec) {
         if (newComb) newComb = mergeAll([newComb, hingeMb]);
       }
       const hingePosMm = (k === 'korpus' && hingeMb) ? hingeMb.toPositionArray(mmPerM) : null;
-      const newSubs = (part.submeshes || []).map(sm => {
-        const arr = new Float32Array(sm.positionsMm.length);
+      const shearPosMm = (src, keepSub) => {
+        const arr = new Float32Array(src.length);
         const xMinMm = xMinRef * mmPerM;
         const zCutMm = 0.12 * mmPerM;
-        const keepSub = keepBot && (sm.key === 'concrete' || sm.key === 'grass' || sm.key === 'mound' || sm.key === 'earth');
-        for (let i = 0; i < sm.positionsMm.length; i += 3) {
-          const x = sm.positionsMm[i], y = sm.positionsMm[i + 1], z = sm.positionsMm[i + 2];
+        for (let i = 0; i < src.length; i += 3) {
+          const x = src[i], y = src[i + 1], z = src[i + 2];
           const dz = Math.max(0, (x - xMinMm) * slope);
           arr[i] = x; arr[i + 1] = y; arr[i + 2] = (keepSub && z <= zCutMm) ? z : (z + dz);
         }
+        return arr;
+      };
+      const newSubs = (part.submeshes || []).map(sm => {
+        const keepSub = keepBot && (sm.key === 'concrete' || sm.key === 'grass' || sm.key === 'mound' || sm.key === 'earth');
+        const arr = shearPosMm(sm.positionsMm, keepSub);
+        const nextSub = Array.isArray(sm.renderSubmeshes)
+          ? { ...sm, positionsMm: arr, renderSubmeshes: sm.renderSubmeshes.map(rs => ({ ...rs, positionsMm: shearPosMm(rs.positionsMm, false) })) }
+          : { ...sm, positionsMm: arr };
         if (hingePosMm && sm.key === 'concrete') {
           const merged = new Float32Array(arr.length + hingePosMm.length);
           merged.set(arr, 0);
           merged.set(hingePosMm, arr.length);
-          return { ...sm, positionsMm: merged };
+          return { ...nextSub, positionsMm: merged };
         }
-        return { ...sm, positionsMm: arr };
+        return nextSub;
       });
       outParts[k] = {
         ...part,
