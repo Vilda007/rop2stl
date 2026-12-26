@@ -219,6 +219,18 @@ export function clampOutwardByFiringArcs(origin, nDir, dDesired, z, firingArcs, 
       }
       dMax = Math.max(minD, lo);
     }
+    // Plynulý náběh reachu blízko okraje wedge (blend; Vilda 25.12.: zához = hromada hlíny, ŽÁDNÉ převisy):
+    // binární hranice výše dává svislou stěnu (skok plný reach → minD na sousedních stanicích v ringu)
+    // -> reach se snižuje hladce od cT = margin+blendM k cT = margin; tvrdá mezera (≥ margin) zůstává.
+    const blendM = (arc.blendM != null) ? arc.blendM : 0.9;
+    const Px = origin[0] + dMax * nDir[0], Py = origin[1] + dMax * nDir[1];
+    const cT = firingArcClearance2D(Px, Py, arc);
+    if (cT < margin + blendM) {
+      const u = Math.max(0, Math.min(1, (cT - margin) / blendM));
+      const sT = u * u * (3 - 2 * u);
+      const target = margin + Math.max(0.05, dMax - margin) * sT;
+      dMax = Math.min(dMax, target);
+    }
   }
   return dMax;
 }

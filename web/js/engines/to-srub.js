@@ -378,8 +378,12 @@ export function computeBellRampParams(bell, roofPoly = null, rRoof = 0.40, extra
   const hasRoof = Array.isArray(roofPoly) && roofPoly.length >= 3;
   const hasRamp = !bell.noConcreteRamp && hasRoof;
 
-  // Conical concrete glacis around bell base (T-S 28 STL: +18..20 cm above roof rim / +30 cm above recessed deck)
-  const glacisH = bell.collarH != null ? bell.collarH : (hasRoof ? Math.min(0.20, hExposed * 0.19) : 0.22);
+  // Hlášení #12 (K-S 14, 25.12.2026): nálitky zvonů musí být VYŠŠÍ a DELŠÍ.
+  // Původní glacisH ≤ 0,20 m = nízký; u zvonu u okraje (minEdge malý → arc bulge kolem zvony
+  // je široký) navíc cap na rOuter+1,05 → nálitek skoro v rovině zvony. Nově: vyšší glacis
+  // (≤0,28 m, pod spodní hranu střílen zSlitBotOut=+0,30 hExposed) a u okrajových zvonů cap rOuter+2,0,
+  // aby nálitek zvedl celé ucho až k obrubě (hranka vany u ucha zmizí pod betonem).
+  const glacisH = bell.collarH != null ? bell.collarH : (hasRoof ? Math.min(0.28, hExposed * 0.27) : 0.22);
   let minEdge = Infinity;
   if (hasRoof) minEdge = _bellMinEdgeDist2D(bell.x, bell.y, roofPoly);
   let rGlacis = rOuter + 0.42;
@@ -583,6 +587,7 @@ export function buildBellRoofCutouts(bells, roofPoly, rRoof, mmPerM, extraObstac
  */
 export function addBellConcreteTopology(concreteMb, cx, cy, zRoof, opts = {}) {
   if (!concreteMb) return;
+  if (globalThis.__DBG_GLACIS) console.log('[glacis-dbg]', JSON.stringify({cx,cy,rOut:opts.rGlacis, rays:opts.outerRays?Math.round(Math.min(...opts.outerRays)*10)/10+'..'+Math.round(Math.max(...opts.outerRays)*10)/10:null, raysN:opts.outerRays?opts.outerRays.length:0, glacisH:opts.glacisH, zDeck:opts.zDeck}));
   const rOuter = opts.rOuter || (opts.isCupola ? 1.18 : 1.03);
   const hExposed = opts.hExposed || (opts.isCupola ? 0.94 : 1.02);
   const glacisH = opts.glacisH != null ? opts.glacisH : (opts.collarH != null ? opts.collarH : 0.20);
@@ -591,6 +596,11 @@ export function addBellConcreteTopology(concreteMb, cx, cy, zRoof, opts = {}) {
   const socketHoleR = opts.socketHoleR > 0 ? opts.socketHoleR : 0;
   const zBaseDeck = Math.min(zRoof, zDeck);
   const zAnchor = zBaseDeck - 0.14;
+  // Hlášení #12 (K-S 14, 25.12.2026): nálitek má zvedat se z roviny stropnice POSTUPNĚ A PLYNULE
+  // (ne prudký 45° kužel od paty) a v oblasti ucha má sahát k obrysu střechy (hranka vany pod nálitkem zmizí).
+  // Paprskový obrys (opts.outerRays z computeBellRampParams earRays) — bez nich klasický kruh.
+  const hasOuterRays = (n) => Array.isArray(n) && n.length >= 8;
+  const raysN = hasOuterRays(opts.outerRays) ? opts.outerRays.length : 0;
 
   // 1. Conical concrete glacis apron around the bell base
   if (glacisH > 0.01) {
@@ -707,12 +717,36 @@ export function addBellConcreteTopology(concreteMb, cx, cy, zRoof, opts = {}) {
         concreteMb.addVerticalWall(inCW[k], inCW[(k + 1) % segs], zAnchor, zTop);
       }
     } else {
-      const outBot = ensureCCW(mkCircle(rOut));
-      const outTop = ensureCCW(mkCircle(rTop));
+      // Plynulý náběh (hlášení #12): stopní prstence s konvexním profilováním (u^1.35),
+      // pata flush s rovinou stropnice/deck; paprskový obrys (ucho) sahá až k obrysu střechy.
+      const mkFootRing = raysN
+        ? ensureCCW(opts.outerRays.map((rr, k) => {
+            const a = (2 * Math.PI * k) / raysN;
+            // +0.04 m marze za clip outline−0.05 → nálitek dosahuje k obrubě, nikdy ne přes ni
+            return [cx + Math.max(rr + 0.04, rTop * 0.9) * Math.cos(a), cy + Math.max(rr + 0.04, rTop * 0.9) * Math.sin(a)];
+          }))
+        : ensureCCW(mkCircle(rOut));
+      const nF = mkFootRing.length;
+      const mkTopRing = ensureCCW(Array.from({ length: nF }, (_, k) => {
+        const a = (2 * Math.PI * k) / nF;
+        return [cx + rTop * Math.cos(a), cy + rTop * Math.sin(a)];
+      }));
+      const footRadAt = (k) => Math.hypot(mkFootRing[k][0] - cx, mkFootRing[k][1] - cy);
+      const ringFor = (u) => ensureCCW(mkFootRing.map((p, k) => {
+        const rr = footRadAt(k) + (rTop - footRadAt(k)) * Math.pow(u, 1.35);
+        const a = (2 * Math.PI * k) / nF;
+        return [cx + rr * Math.cos(a), cy + rr * Math.sin(a)];
+      }));
+      const zFoot2 = zFoot - 0.002; // pata flush pod deck — žádná svislá stěnka (hlášení #12)
+      const zMid1 = zFoot2 + (zTop - zFoot2) * 0.34;
+      const zMid2 = zFoot2 + (zTop - zFoot2) * 0.72;
+      if (globalThis.__DBG_GLACIS) console.log('[glacis-else]', JSON.stringify({cx,cy,rays:raysN,rOut,zTop,nF, zFoot2, sampleRays: raysN?[0,12,24,36].map(k=>Math.round(opts.outerRays[k]*100)/100):null}));
       concreteMb.addLoft([
-        { z: zAnchor, pts: outBot },
-        { z: zFoot, pts: outBot },
-        { z: zTop, pts: outTop },
+        { z: zAnchor, pts: mkFootRing },
+        { z: zFoot2, pts: mkFootRing },
+        { z: zMid1, pts: ringFor(0.34) },
+        { z: zMid2, pts: ringFor(0.72) },
+        { z: zTop, pts: mkTopRing },
       ], true, true);
     }
   }
@@ -801,6 +835,8 @@ export function addArmoredBellOrCupola(metalMb, concreteMb, cx, cy, zRoof, opts 
     addBellConcreteTopology(concreteMb, cx, cy, zRoof, {
       isCupola, rOuter, hExposed, glacisH,
       rGlacis: opts.rGlacis, zDeck: opts.zDeck,
+      // Hlášení #12: paprskový obrys nálitku (ucho až k obrysu střechy) pro ne-ear cestu
+      outerRays: opts.earRays,
       rampAngleRad: opts.rampAngleRad, rampRun: opts.rampRun,
       rampTopZOffset: opts.rampTopZOffset, noConcreteRamp: opts.noConcreteRamp,
     });
