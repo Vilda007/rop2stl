@@ -22,7 +22,7 @@ import {
   tryBuildRoofCurbRings,
   addRoofGrassCap, computeRoofLegoStuds, addKorpusTopRimWithJoints, addRoofBottomWithJoints,
   buildRoofBellShafts,
-  addSoldier1938, addTOBunkBed, addTOWCUnit, addTOWashroomUnit, addGenericBottomStamp,
+  addSoldier1938, makeCrewSubmesh, addTOBunkBed, addTOWCUnit, addTOWashroomUnit, addGenericBottomStamp,
   fmtM, fmtDual, ptsToPath, svgDefs, dimLineH, dimLineV,
 } from '../mesh/lo-shared.js?v=LATEST';
 import {
@@ -2833,7 +2833,7 @@ export function buildTOKonkretniModel(spec, csg = null) {
       const lowEqSubs = [];
       if (lowWood.faces.length)  lowEqSubs.push({ key: 'woodFurniture', color: MATERIAL_COLORS.woodFurniture, positionsMm: lowWood.toPositionArray(mmPerM) });
       if (lowMetal.faces.length) lowEqSubs.push({ key: 'metal', color: MATERIAL_COLORS.metal, positionsMm: lowMetal.toPositionArray(mmPerM) });
-      if (lowCrew.faces.length)  lowEqSubs.push({ key: 'crew', color: MATERIAL_COLORS.crew, positionsMm: lowCrew.toPositionArray(mmPerM) });
+      if (lowCrew.faces.length)  lowEqSubs.push(makeCrewSubmesh(lowCrew, mmPerM, MATERIAL_COLORS.crew));
       if (lowEqSubs.length) parts.equipmentLower = { label: 'Vybavení dolního patra (palandy, WC, umývárna + osádka)', mesh: lowEqOnly, qa: lowEqOnly.verifyManifold(), submeshes: lowEqSubs };
 
       // --- PART 2: 2. HORNÍ PATRO VČ. STROPU DOLNÍHO PATRA (flat base at zSplit!) ---
@@ -2938,7 +2938,7 @@ export function buildTOKonkretniModel(spec, csg = null) {
       const eqSubs = [];
       if (eqWood.faces.length)  eqSubs.push({ key: 'woodFurniture', color: MATERIAL_COLORS.woodFurniture, positionsMm: eqWood.toPositionArray(mmPerM) });
       if (eqMetal.faces.length) eqSubs.push({ key: 'metal', color: MATERIAL_COLORS.metal, positionsMm: eqMetal.toPositionArray(mmPerM) });
-      if (eqCrew.faces.length)  eqSubs.push({ key: 'crew', color: MATERIAL_COLORS.crew, positionsMm: eqCrew.toPositionArray(mmPerM) });
+      if (eqCrew.faces.length)  eqSubs.push(makeCrewSubmesh(eqCrew, mmPerM, MATERIAL_COLORS.crew));
       if (eqSubs.length) parts.equipment = { label: 'Výzbroj bojového patra', mesh: equipOnly, qa: equipOnly.verifyManifold(), submeshes: eqSubs };
     } else {
       // SINGLE-FLOOR FORTRESS BLOCKHOUSE (T-S 73, T-S 72, T-S 76a, T-S 80, MJ-S 13a)
@@ -3002,7 +3002,7 @@ export function buildTOKonkretniModel(spec, csg = null) {
       const eqSubs = [];
       if (eqWood.faces.length)  eqSubs.push({ key: 'woodFurniture', color: MATERIAL_COLORS.woodFurniture, positionsMm: eqWood.toPositionArray(mmPerM) });
       if (eqMetal.faces.length) eqSubs.push({ key: 'metal', color: MATERIAL_COLORS.metal, positionsMm: eqMetal.toPositionArray(mmPerM) });
-      if (eqCrew.faces.length)  eqSubs.push({ key: 'crew', color: MATERIAL_COLORS.crew, positionsMm: eqCrew.toPositionArray(mmPerM) });
+      if (eqCrew.faces.length)  eqSubs.push(makeCrewSubmesh(eqCrew, mmPerM, MATERIAL_COLORS.crew));
       if (eqSubs.length) parts.equipment = { label: 'Výzbroj a vybavení', mesh: equipOnly, qa: equipOnly.verifyManifold(), submeshes: eqSubs };
     }
 

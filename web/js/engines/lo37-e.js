@@ -11,7 +11,7 @@ import {
   addRoofGrassCap, addBasinGrassCap, findNearestVertexIdx, svgCurbedSectionPath,
   periscopeCutouts, computeRoofLegoStuds, addKorpusTopRimWithJoints, addRoofBottomWithJoints,
   computeDoorHingeMetrics, addRobustDoorHingeMount, buildGenericArticulatedDoors,
-  addPeriscopesGeneric, addGunTableAndMG, addSoldier1938, addGenericBottomStamp,
+  addPeriscopesGeneric, addGunTableAndMG, addSoldier1938, makeCrewSubmesh, addGenericBottomStamp,
   filterValidCoolingGrooves, makeCoolingGrooveHoleCW, addCoolingGrooveCavity,
   svgCoolingGrooves,
   fmtM, fmtDual, ptsToPath, svgDefs, dimLineH, dimLineV,
@@ -581,7 +581,7 @@ export function buildLO37EModel(spec) {
     if (eqLining.faces.length) eqSubs.push({ key: 'woodLining', color: MATERIAL_COLORS.woodLining, positionsMm: eqLining.toPositionArray(mmPerM) });
     if (eqWood.faces.length)   eqSubs.push({ key: 'woodFurniture', color: MATERIAL_COLORS.woodFurniture, positionsMm: eqWood.toPositionArray(mmPerM) });
     if (eqMetal.faces.length)  eqSubs.push({ key: 'metal', color: MATERIAL_COLORS.metal, positionsMm: eqMetal.toPositionArray(mmPerM) });
-    if (eqCrew.faces.length)   eqSubs.push({ key: 'crew', color: MATERIAL_COLORS.crew, positionsMm: eqCrew.toPositionArray(mmPerM) });
+    if (eqCrew.faces.length)   eqSubs.push(makeCrewSubmesh(eqCrew, mmPerM, MATERIAL_COLORS.crew));
     if (eqSubs.length) parts.equipment = { label: 'Vnitřní vybavení', mesh: equipOnly, qa: equipOnly.verifyManifold(), submeshes: eqSubs };
 
     const roofSubs = [{ key: 'concreteRoof', color: MATERIAL_COLORS.concreteRoof, positionsMm: roofC.toPositionArray(mmPerM) }];

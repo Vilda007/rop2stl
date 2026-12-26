@@ -198,6 +198,7 @@
           <option value="lo-vz-36">LO vz. 36</option>
           <option value="to">Těžké opevnění (TO)</option>
           <option value="atypy">Atypy</option>
+          <option value="cs-posadka-1938">ČS posádka 1938</option>
           <option value="jine" selected>Jiné oblasti / vlastní</option>
         </select>
       </label>

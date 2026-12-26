@@ -86,6 +86,22 @@ ok(aj['to-482'] === 'to-t-s-28' && aj['to-ts-28'] === 'to-t-s-28', 'T-S 28 alias
 ok(aj['a-180'] === 'lo-vz-37-a' && aj['lo37-b'] === 'lo-vz-37-b', 'LO aliasy (a-180, lo37-b)');
 ok(/HTTP\/1\.1 301/.test(fs.readFileSync(W('objekt.php'), 'utf8')) && /id-aliases\.php/.test(fs.readFileSync(W('objekt.php'), 'utf8')), 'objekt.php: 301 redirect přes id-aliases.php');
 
+// 4b: formular-api.php: regex pro hlášení chyb ($cid) musí přijmout VŠECHNY existující ID karet (vč. posadka-1938-*) a odmítnout traversal/skryté soubory
+{
+  const fa = fs.readFileSync(W('formular-api.php'), 'utf8');
+  const mRx = fa.match(/preg_match\('\/([^']+)\/',\s*\$cid\)/);
+  ok(Boolean(mRx), 'formular-api.php: nenalezen preg_match pro $cid');
+  if (mRx) {
+    const rx = new RegExp(mRx[1]);
+    for (const fid of fileIds) {
+      ok(rx.test(fid), `formular-api.php: regex $cid odmítá platnou kartu ${fid}`);
+    }
+    ok(!rx.test('../etc/passwd'), 'formular-api.php: regex $cid musí odmítnout ../etc/passwd');
+    ok(!rx.test('.ht-salt'), 'formular-api.php: regex $cid musí odmítnout .ht-salt');
+  }
+  ok(/'cs-posadka-1938'\s*=>\s*1/.test(fa), 'formular-api.php: kategorie cs-posadka-1938 chybí v $catOK');
+}
+
 // 5: odkazy v index.php / sitemap.xml
 for (const f of ['index.php', 'sitemap.xml']) {
   const s = fs.readFileSync(W(f), 'utf8');

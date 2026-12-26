@@ -6,7 +6,7 @@
   "status": "ready",
   "preserveMetadata": true,
   "title": "ČS posádka 1938 — Voják na pevnostním WC",
-  "subtitle": "Detailní 3D figurka sedícího vojáka v posádkové lodičce vz. 30 na keramické pevnostní WC míse s vysoko zavěšenou nádržkou a táhlem",
+  "subtitle": "Detailní 3D figurka sedícího vojáka v posádkové lodičce vz. 30 se staženými kalhotami na keramické pevnostní WC míse",
   "tags": [
     "ČS posádka 1938",
     "WC",
@@ -16,7 +16,7 @@
     "figurka 3D"
   ],
   "badge": "WC",
-  "desc": "Sociální zázemí (L+WC) tvořilo nedílnou součást každého samostatného pěchotního srubu i tvrzového objektu těžkého opevnění, kde osádka musela přežít dny až týdny v bojové pohotovosti. Postavička zachycuje sedícího vojáka v měkké posádkové lodičce vz. 30 s rukama složenýma na kolenou a povolenou blůzou vz. 30. Výchozí sestava obsahuje autentickou keramickou pevnostní WC mísu s dřevěným prkénkem, vysoko zavěšenou splachovací nádržku, svislou splachovací trubku a boční táhlo s řetízkem a dřevěným madlem. V ŘOP2STL ji najdeme v místnostech WC u objektů TO srubů, T-S 20, T-S 28, věže RO a vchodového objektu.",
+  "desc": "Sociální zázemí (L+WC) tvořilo nedílnou součást každého samostatného pěchotního srubu i tvrzového objektu těžkého opevnění, kde osádka musela přežít dny až týdny v bojové pohotovosti. Postavička zachycuje sedícího vojáka v měkké posádkové lodičce vz. 30 s rukama složenýma na obnažených kolenou, vyhrnutou blůzou vz. 30 a autenticky staženými kalhotami vz. 30 (i s rozepnutým opaskem) shrnutými ke kotníkům nad střevíci vz. 27. Výchozí sestava obsahuje autentickou keramickou pevnostní WC mísu s dřevěným prkénkem, vysoko zavěšenou splachovací nádržku, svislou splachovací trubku a boční táhlo s řetízkem a dřevěným madlem. V ŘOP2STL ji najdeme v místnostech WC u objektů TO srubů, T-S 20, T-S 28, věže RO a vchodového objektu.",
   "specs": [
     {
       "k": "Role / funkce",
@@ -24,7 +24,7 @@
     },
     {
       "k": "Výstroj & stejnokroj",
-      "v": "Posádková čepice lodička vz. 30, blůza a kalhoty vz. 30, opasek, ovinky a střevíce vz. 27"
+      "v": "Posádková čepice lodička vz. 30, vyhrnutá blůza vz. 30, stažené kalhoty vz. 30 s rozepnutým opaskem u kotníků a střevíce vz. 27"
     },
     {
       "k": "Příslušenství",

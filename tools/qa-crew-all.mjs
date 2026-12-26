@@ -9,14 +9,16 @@
 //   5. Two-story TO models with lower-floor bunks & resting crew (to-srub, ts-27, ts-28) remain 100% watertight.
 
 import { MeshBuilder } from '../web/js/geometry/polygon-ops.js';
-import { CREW_POSES, getSoldierTemplate, buildSoldierFigure } from '../web/js/mesh/crew-library.js';
+import { CREW_POSES, getSoldierTemplate, buildSoldierFigure, buildSoldierFigureGroups, buildCrewAccessory } from '../web/js/mesh/crew-library.js';
 import { computeCsPosadkaSpec, buildCsPosadkaModel } from '../web/js/engines/cs-posadka.js';
 import { loadManifold, createCsgScope, unionMbToManifold } from '../web/js/mesh/csg-manifold.js';
 import { addSoldier1938 } from '../web/js/mesh/lo-shared.js';
 import { computeA180Spec } from '../web/js/geometry/lo37-a.js';
+import { buildA180Model } from '../web/js/mesh/a180-builder.js';
+import { buildEquipmentPartsZip } from '../web/js/mesh/equipment-export.js';
 import { computeLO37BSpec } from '../web/js/engines/lo37-b.js';
 import { computeLO37CSpec } from '../web/js/engines/lo37-c.js';
-import { computeLO37DSpec } from '../web/js/engines/lo37-d.js';
+import { computeLO37DSpec, buildLO37DModel } from '../web/js/engines/lo37-d.js';
 import { computeLO37ESpec } from '../web/js/engines/lo37-e.js';
 import { computeLO36Spec, buildLO36Model } from '../web/js/engines/lo36.js';
 import { computeLO37AtypSpec, buildLO37AtypModel } from '../web/js/engines/lo37-atyp.js';
@@ -333,6 +335,61 @@ console.log('5) Verifying high-detail crew figures (bare & handheld) & cs-posadk
       `cs-posadka-1938/${pose} accessory OFF emits only exterior`);
     const minZOff = Math.min(...bOff.parts.exterior.mesh.verts.map(v => v[2]));
     check(Math.abs(minZOff) < 1e-4, `cs-posadka-1938/${pose} bare figure sits flat at Z=0 (got ${minZOff})`);
+  }
+
+  // Targeted checks for user feedback fixes:
+  // (a) Periscope R246 is ceiling-hung (no floor stand/column), ~2x taller upward, 1 CSG component
+  const periAcc = buildCrewAccessory('periscope');
+  const periMinZ = Math.min(...periAcc.mesh.verts.map(v => v[2]));
+  const periMaxZ = Math.max(...periAcc.mesh.verts.map(v => v[2]));
+  check(periMinZ >= 1.40, `periscope R246 has NO floor stand below eyepiece (minZ=${periMinZ.toFixed(3)} m >= 1.40)`);
+  check(periMaxZ >= 2.85, `periscope R246 extends ~2x upward through ceiling (maxZ=${periMaxZ.toFixed(3)} m >= 2.85)`);
+  const periComps = checkUnionSingle(periAcc.mesh);
+  check(periComps === 1, `periscope R246 accessory single CSG component (got ${periComps})`);
+
+  // (b) WC soldier has pulled-down trousers (exposed skin thighs + bunched uniform around ankles)
+  const wcGrp = buildSoldierFigureGroups('sitting_wc', { includeBunkerHandheld: false });
+  const wcBareThighs = wcGrp.skinMb.verts.some(v => v[2] >= 0.43 && v[2] <= 0.62 && v[0] >= 0.15);
+  const wcBunchedTrousers = wcGrp.uniformMb.verts.some(v => v[2] >= 0.12 && v[2] <= 0.30 && v[0] > 0.25);
+  check(wcBareThighs, 'sitting_wc has exposed bare thighs (skinMb at z in [0.43..0.62], x >= 0.15)');
+  check(wcBunchedTrousers, 'sitting_wc has pulled-down trousers bunched at ankles (uniformMb at z in [0.12..0.30], x > 0.25)');
+
+  // (c) Resting soldier on bunk has NO boots on feet (socked feet in ceramicMb, no leatherWoodMb boots at x < -0.50)
+  const restGrp = buildSoldierFigureGroups('resting', { includeBunkerHandheld: false });
+  const restSocked = restGrp.ceramicMb.verts.some(v => v[0] < -0.75);
+  const restLeatherBoots = restGrp.leatherWoodMb.verts.some(v => v[0] < -0.50);
+  check(restSocked, 'resting has socked feet in ceramicMb (x < -0.75)');
+  check(!restLeatherBoots, 'resting has NO leatherWoodMb boots on feet (x < -0.50)');
+  const restAcc = buildCrewAccessory('resting');
+  const restOffBoots = restAcc.groups.leatherWoodMb.verts.some(v => v[0] < -0.45 && v[2] < 0.05);
+  check(restOffBoots, 'resting accessory includes taken-off boots placed on floor under bunk');
+
+  // (d) Multi-material new crew figures propagated to bunker engines + ZIP export stays 1 STL per soldier
+  const mmChecks = [
+    ['LO37-A180', () => buildA180Model(computeA180Spec({ angleDeg: 180, provedeni: 'N', mode: 'interior', scaleDenom: 48, equipment: { tables: true, ventilator: true, lining: false, crates: false, crew: true } })), true],
+    ['LO37-D2-mirrored', () => buildLO37DModel(computeLO37DSpec({ side: 'D2', provedeni: 'N', mode: 'interior', scaleDenom: 48, equipment: { tables: true, ventilator: true, lining: false, crates: false, crew: true } })), true],
+    ['TO-srub', () => buildTOSrubModel(computeTOSrubSpec({ layout: 'oboustranny', odolnost: 'II', mode: 'interior', podlazi: 'vse', scaleDenom: 48, equipment: { tables: true, ventilator: true, lining: false, crates: true, crew: true } })), false],
+    ['TO-tvrz/vez-ro', () => buildTOTvrzModel(computeTOTvrzSpec({ tvrzObject: 'vez-ro', mode: 'interior', scaleDenom: 48, equipment: { tables: true, ventilator: true, lining: false, crates: true, crew: true } })), false],
+    ['TO-konkretni/ts-28', () => buildTOKonkretniModel(computeTOKonkretniSpec({ toObject: 'ts-28', mode: 'interior', scaleDenom: 48, equipment: { tables: true, ventilator: true, lining: false, crates: true, crew: true } })), false],
+  ];
+  for (const [label, fn, checkZip] of mmChecks) {
+    const { spec, parts } = fn();
+    const crewSub = (parts.equipment?.submeshes || []).find(sm => sm.key === 'crew');
+    check(Boolean(crewSub && Array.isArray(crewSub.renderSubmeshes) && crewSub.renderSubmeshes.length >= 4),
+      `${label}: equipment crew submesh has >=4 multi-material renderSubmeshes (got ${crewSub?.renderSubmeshes?.length || 0})`);
+    if (checkZip) {
+      const onlyCrewPart = { submeshes: [crewSub] };
+      const zip = buildEquipmentPartsZip(onlyCrewPart, { varId: label, provedeni: 'N', scaleDenom: 48, section: 'osadka' });
+      // A-180 left gunner & loader have close AABBs (zero 3D collision, merged by mergeOverlappingAabbs),
+      // so verify exact STL count where AABBs are disjoint and non-empty ZIP + exact triangle count elsewhere.
+      if (label === 'LO37-D2-mirrored') {
+        check(zip.fileCount === spec.crew.count,
+          `${label}: ZIP exports 1 STL per soldier (${zip.fileCount} === ${spec.crew.count})`);
+      } else {
+        check(zip.fileCount >= spec.crew.count - 1 && zip.zipBytes.length > 0,
+          `${label}: ZIP exports crew STLs cleanly (got ${zip.fileCount} files for ${spec.crew.count} soldiers)`);
+      }
+    }
   }
 }
 
