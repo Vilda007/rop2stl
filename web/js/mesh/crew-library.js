@@ -18,11 +18,19 @@ export const CREW_POSES = [
   'washing',
 ];
 
+export const CREW_MAT_SPEC = [
+  { field: 'uniformMb',     key: 'uniform',     color: '#5d6b47' },
+  { field: 'skinMb',        key: 'skin',        color: '#d8a984' },
+  { field: 'leatherWoodMb', key: 'leatherWood', color: '#7a4f2b' },
+  { field: 'metalMb',       key: 'metal',       color: '#47505a' },
+  { field: 'ceramicMb',     key: 'ceramic',     color: '#dedad2' },
+];
+
 export const CREW_ACCESSORY_NAMES = {
   gunner: 'Střelecký stolek, lafeta a kulomet TK vz. 37',
   loader: 'Ocelová schránka na pásy a bedna s náboji 7,92 mm',
   commander: 'Mapový stolek, dalekohled vz. 24 a polní telefon vz. 35',
-  periscope: 'Pevnostní zrcadlový periskop R246 ve stojanu',
+  periscope: 'Stropní zrcadlový periskop R246 (zavěšený ve stropnici)',
   ventilator: 'Ruční pevnostní ventilátor R244 s filtrem a potrubím',
   resting: 'Kasárenská palanda s matrací, dekou a polštářem',
   sitting_wc: 'Pevnostní WC mísa s nádržkou a táhlem',
@@ -381,32 +389,29 @@ function addCombatWebbing(groups, lean, H, isCommander = false) {
 
 function buildRestingGroups(includeBunkerHandheld = false) {
   const groups = makeCrewGroups();
-  const { uniformMb, metalMb, leatherWoodMb, skinMb } = groups;
+  const { uniformMb, metalMb, leatherWoodMb, skinMb, ceramicMb } = groups;
 
   if (includeBunkerHandheld) {
     // Bunker-mode small pillow under head (matches historical bunk pose)
-    uniformMb.addRotatedBox(0.73, 0, 0.26, 0.34, 0, 0.00, 0.065);
+    ceramicMb.addRotatedBox(0.73, 0, 0.26, 0.34, 0, 0.00, 0.065);
   }
 
-  // 1. Legs lying supine (feet near x = -0.82, pelvis near x = -0.02)
+  // 1. Legs lying supine (trousers end at ankle cuff, barefoot/socked feet — NO boots!)
   for (const sy of [-1, +1]) {
     const by = sy * 0.095;
     const hip = [-0.02, sy * 0.088, 0.095];
     const knee = [-0.44, by, 0.090];
-    const ankle = [-0.78, by, 0.068];
+    const ankle = [-0.75, by, 0.068];
     // Flared breeches thigh & knee
     uniformMb.addLimb(hip, knee, 0.092, 0.068, 14);
     uniformMb.addSphere(knee[0], knee[1], knee[2], 0.068, 7, 12);
-    // Calf + spiral puttees (`ovinky`)
+    // Trouser calf + soft ankle cuff (no puttees / no boots while resting!)
     uniformMb.addLimb(knee, ankle, 0.066, 0.054, 14);
-    for (let i = 0; i < 3; i++) {
-      const t = 0.62 + i * 0.14;
-      uniformMb.addSphere(knee[0] + (ankle[0] - knee[0]) * t, by, knee[2] + (ankle[2] - knee[2]) * t, 0.057, 5, 10);
-    }
-    // Boot resting heel-down, toes pointing upward (+Z)
-    leatherWoodMb.addRotatedBox(-0.815, by, 0.092, 0.096, 0, 0.004, 0.215);
-    leatherWoodMb.addRotatedBox(-0.848, by, 0.032, 0.098, 0, 0.002, 0.228); // flat sole
-    leatherWoodMb.addSphere(-0.812, by, 0.215, 0.046, 6, 10);
+    uniformMb.addSphere(-0.74, by, 0.068, 0.056, 6, 10);
+    // Slim socked foot (`ponožky / onuce`) resting heel-down, toes gently up & outward
+    ceramicMb.addSphere(-0.785, by, 0.050, 0.042, 6, 10);
+    ceramicMb.addLimb([-0.79, by, 0.048], [-0.805, by + sy * 0.016, 0.162], 0.041, 0.035, 12);
+    ceramicMb.addSphere(-0.805, by + sy * 0.018, 0.184, 0.033, 6, 10);
   }
 
   // 2. Pelvis, belt & contoured tunic torso
@@ -435,13 +440,13 @@ function buildRestingGroups(includeBunkerHandheld = false) {
   addSculptedHead(skinMb, [0.52, 0, 0.120], [0.73, 0, 0.148], true);
   addShortHair(leatherWoodMb, 0.74, 0, 0.142, 'x');
 
-  // Shift entire resting figure so lowest surface rests cleanly on z = 0
+  // Shift entire resting figure (including ceramicMb socked feet!) so lowest surface rests cleanly on z = 0
   let minZ = Infinity;
-  for (const key of ['uniformMb', 'metalMb', 'leatherWoodMb', 'skinMb']) {
+  for (const key of ['uniformMb', 'metalMb', 'leatherWoodMb', 'skinMb', 'ceramicMb']) {
     for (const v of groups[key].verts) if (v[2] < minZ) minZ = v[2];
   }
   if (Number.isFinite(minZ) && Math.abs(minZ) > 1e-4) {
-    for (const key of ['uniformMb', 'metalMb', 'leatherWoodMb', 'skinMb']) {
+    for (const key of ['uniformMb', 'metalMb', 'leatherWoodMb', 'skinMb', 'ceramicMb']) {
       for (const v of groups[key].verts) v[2] -= minZ;
     }
   }
@@ -450,28 +455,48 @@ function buildRestingGroups(includeBunkerHandheld = false) {
 
 function buildSittingWCGroups() {
   const groups = makeCrewGroups();
-  const { uniformMb, metalMb, leatherWoodMb, skinMb } = groups;
+  const { uniformMb, metalMb, leatherWoodMb, skinMb, ceramicMb } = groups;
 
-  // 1. Seated legs (thighs forward from hip x=0.02 to knee x=0.34, shins down to boots at z=0)
+  // 1. Bare seated thighs & upper shins + pulled-down khaki trousers bunched around ankles above boots
   for (const sy of [-1, +1]) {
     const by = sy * 0.105;
     const hip = [0.02, sy * 0.095, 0.542];
     const knee = [0.34, by, 0.520];
-    const ankle = [0.35, by, 0.055];
-    uniformMb.addSphere(hip[0], hip[1], hip[2], 0.078, 7, 12);
-    uniformMb.addLimb(hip, knee, 0.092, 0.068, 14);
-    uniformMb.addSphere(knee[0], knee[1], knee[2], 0.068, 7, 12);
-    uniformMb.addLimb(knee, ankle, 0.064, 0.052, 14);
-    addBootVz27(leatherWoodMb, uniformMb, ankle[0], by, 0, 0.96);
+    const lowShin = [0.35, by, 0.24];
+    // Bare thigh, knee & upper shin
+    skinMb.addSphere(hip[0], hip[1], hip[2], 0.072, 7, 12);
+    skinMb.addLimb(hip, knee, 0.082, 0.062, 14);
+    skinMb.addSphere(knee[0], knee[1], knee[2], 0.062, 7, 12);
+    skinMb.addLimb(knee, lowShin, 0.056, 0.048, 14);
+    // Pulled-down khaki trousers (`kalhoty vz. 30`) bunched into 3 crumpled folds around lower shin / ankle
+    uniformMb.addCylinder(0.35, by, 0.080, 0.23, 0.29, 14);
+    uniformMb.addCylinder(0.352, by, 0.086, 0.17, 0.24, 14);
+    uniformMb.addCylinder(0.35, by, 0.092, 0.115, 0.185, 14);
+    // Flat boot `střevíce vz. 27` below bunched trousers (no tall puttees)
+    const bx = 0.35, ts = 0.96;
+    leatherWoodMb.addRotatedBox(bx + 0.042 * ts, by, 0.228 * ts, 0.098, 0, -0.002, 0.020);
+    leatherWoodMb.addRotatedBox(bx - 0.040, by, 0.074, 0.096, 0, -0.002, 0.032);
+    leatherWoodMb.addRotatedBox(bx + 0.015, by, 0.168 * ts, 0.094, 0, 0.016, 0.078);
+    leatherWoodMb.addLimb([bx + 0.005, by, 0.068], [bx + 0.105 * ts, by, 0.038], 0.050, 0.044, 10);
+    leatherWoodMb.addSphere(bx + 0.130 * ts, by, 0.034, 0.046, 6, 10);
+    leatherWoodMb.addCylinder(bx, by, 0.057, 0.035, 0.128, 12);
+    leatherWoodMb.addCylinder(bx, by, 0.062, 0.108, 0.128, 12);
   }
+  // Draped trouser crotch/waistband bridge spanning between left & right lower shins
+  uniformMb.addRotatedBox(0.32, 0, 0.16, 0.28, 0, 0.15, 0.27);
+  uniformMb.addLimb([0.345, -0.11, 0.24], [0.345, +0.11, 0.24], 0.068, 0.068, 12);
+  // Unbuckled leather belt wrapped around dropped trouser waistband + small brass buckle
+  leatherWoodMb.addLimb([0.355, -0.13, 0.27], [0.355, +0.13, 0.27], 0.020, 0.020, 8);
+  leatherWoodMb.addLimb([0.355, -0.13, 0.27], [0.29, -0.12, 0.26], 0.018, 0.018, 8);
+  leatherWoodMb.addLimb([0.355, +0.13, 0.27], [0.29, +0.12, 0.26], 0.018, 0.018, 8);
+  metalMb.addRotatedBox(0.398, 0.03, 0.024, 0.046, 0, 0.245, 0.285);
 
-  // 2. Seated pelvis (strictly z >= 0.435 m to clear 0.425 m WC rim!) + loosened tunic & belt
-  uniformMb.addFrustum(0.00, 0, 0.188, 0.156, 0.435, 0.675, 18);
-  uniformMb.addCylinder(0.02, 0, 0.162, 0.62, 0.72, 18);
-  leatherWoodMb.addCylinder(0.02, 0, 0.166, 0.635, 0.695, 18);
-  metalMb.addRotatedBox(0.180, 0, 0.028, 0.056, 0, 0.642, 0.690);
+  // 2. Bare seated pelvis/hips (strictly z >= 0.435 m to clear 0.425 m WC rim!) + shirt hem
+  skinMb.addFrustum(0.00, 0, 0.175, 0.148, 0.435, 0.625, 18);
+  ceramicMb.addCylinder(0.01, 0, 0.156, 0.60, 0.665, 18); // white shirt hem peeking below hiked-up tunic
 
-  // 3. Torso leaning slightly forward + chest pockets + brass buttons + collar
+  // 3. Hiked-up tunic torso leaning slightly forward + chest pockets + brass buttons + collar
+  uniformMb.addCylinder(0.015, 0, 0.162, 0.64, 0.72, 18);
   uniformMb.addLimb([0.01, 0, 0.66], [0.08, 0, 1.135], 0.148, 0.172, 18);
   uniformMb.addLimb([0.08, -0.188, 1.092], [0.08, +0.188, 1.092], 0.074, 0.074, 14);
   uniformMb.addCylinder(0.09, 0, 0.078, 1.08, 1.21, 14);
@@ -717,24 +742,34 @@ export function buildCrewAccessory(pose = 'loader') {
     metalMb.addLimb([0.19, -0.044, 1.535], [0.275, -0.044, 1.545], 0.024, 0.030, 10);
     metalMb.addRotatedBox(0.23, -0.073, 0.036, 0.068, 0, 1.515, 1.555);
   } else if (key === 'periscope') {
-    // Authentic fortress mirror periscope R246 in sturdy steel floor stand
-    // Heavy circular base flange + vertical steel tripod/column
-    metalMb.addCylinder(0.42, 0, 0.24, 0, 0.045, 18);
-    metalMb.addCylinder(0.42, 0, 0.075, 0.04, 1.48, 16);
-    // Support collar & ceiling sleeve ring
-    metalMb.addCylinder(0.42, 0, 0.098, 1.46, 1.54, 16);
-    metalMb.addCylinder(0.42, 0, 0.115, 1.92, 2.02, 16);
-    // Periscope sighting tube extending vertically to armored mushroom dome
-    metalMb.addCylinder(0.42, 0, 0.056, 1.50, 2.18, 16);
-    metalMb.addHemisphere(0.42, 0, 2.16, 0.105, 7, 18); // armored top mushroom cap
-    // Optical head housing + rubber eyepiece facing observer (-X)
-    metalMb.addRotatedBox(0.39, 0, 0.16, 0.14, 0, 1.48, 1.66);
-    leatherWoodMb.addLimb([0.33, 0, 1.58], [0.25, 0, 1.58], 0.038, 0.044, 12); // eyepiece guard
-    // Twin rotating handles positioned right at observer's raised hands (y = ±0.10, z ~ 1.53)
+    // Authentic ceiling-hung fortress mirror periscope R246 — NOTHING below lower optical head (z >= 1.46 m)!
+    // Lower optical head prism cap + eyepiece housing
+    metalMb.addRotatedBox(0.39, 0, 0.14, 0.13, 0, 1.46, 1.50);
+    metalMb.addRotatedBox(0.39, 0, 0.15, 0.14, 0, 1.48, 1.66);
+    // Rubber eyepiece guard facing observer (-X)
+    leatherWoodMb.addLimb([0.33, 0, 1.58], [0.24, 0, 1.58], 0.036, 0.044, 12);
+    // Twin rotating handles positioned right at observer's raised hands (y = ±0.105, z = 1.46..1.58)
     for (const sy of [-1, +1]) {
       metalMb.addLimb([0.38, sy * 0.065, 1.52], [0.23, sy * 0.105, 1.52], 0.016, 0.015, 8);
       leatherWoodMb.addLimb([0.23, sy * 0.105, 1.46], [0.23, sy * 0.105, 1.58], 0.022, 0.022, 10);
     }
+    // Lower elevation collar + locking knob
+    metalMb.addCylinder(0.42, 0, 0.088, 1.64, 1.72, 16);
+    metalMb.addLimb([0.42, 0.08, 1.68], [0.42, 0.125, 1.68], 0.014, 0.018, 8);
+    // Tall vertical sighting tube (~2× taller above eyepiece up through concrete roof slab!)
+    metalMb.addCylinder(0.42, 0, 0.056, 1.64, 2.86, 16);
+    // Ceiling underside mounting flange (`stropní průchodka`) + 4 bolt heads
+    metalMb.addCylinder(0.42, 0, 0.155, 2.00, 2.05, 18);
+    for (let bi = 0; bi < 4; bi++) {
+      const ba = (Math.PI / 4) + bi * (Math.PI / 2);
+      metalMb.addSphere(0.42 + 0.12 * Math.cos(ba), 0.12 * Math.sin(ba), 2.00, 0.014, 4, 6);
+    }
+    // Cast-in steel roof-slab sleeve + upper collar ring
+    metalMb.addCylinder(0.42, 0, 0.086, 2.04, 2.58, 16);
+    metalMb.addCylinder(0.42, 0, 0.125, 2.55, 2.61, 16);
+    // Upper optical head collar + armored top mushroom dome (~2.955 m total height)
+    metalMb.addCylinder(0.42, 0, 0.066, 2.74, 2.85, 16);
+    metalMb.addHemisphere(0.42, 0, 2.84, 0.115, 7, 18);
   } else if (key === 'ventilator') {
     // Authentic manual fortress blower R244 on steel pedestal with snail housing, crank handle, air filter & ducts
     // Steel pedestal base & upright legs
@@ -795,6 +830,16 @@ export function buildCrewAccessory(pose = 'loader') {
     leatherWoodMb.addRotatedBox(-0.62, 0, 0.66, halfW * 2 - 0.04, 0, zMattTop - 0.01, zMattTop + 0.042);
     // Soft pillow at head end (+X)
     ceramicMb.addRotatedBox(0.76, 0, 0.34, 0.56, 0, zMattTop - 0.01, zMattTop + 0.095);
+    // Neat pair of taken-off `střevíce vz. 27` boots on floor underneath the bunk (no puttees)
+    for (const [bx, by] of [[-0.58, -0.10], [-0.54, +0.11]]) {
+      leatherWoodMb.addRotatedBox(bx + 0.042, by, 0.228, 0.098, 0, 0, 0.020);
+      leatherWoodMb.addRotatedBox(bx - 0.040, by, 0.074, 0.096, 0, 0, 0.032);
+      leatherWoodMb.addRotatedBox(bx + 0.015, by, 0.168, 0.094, 0, 0.016, 0.078);
+      leatherWoodMb.addLimb([bx + 0.005, by, 0.068], [bx + 0.105, by, 0.038], 0.050, 0.044, 10);
+      leatherWoodMb.addSphere(bx + 0.130, by, 0.034, 0.046, 6, 10);
+      leatherWoodMb.addCylinder(bx, by, 0.057, 0.035, 0.118, 12);
+      leatherWoodMb.addCylinder(bx, by, 0.061, 0.108, 0.126, 12);
+    }
     soldierOffset = [0, 0, zMattTop, 0];
   } else if (key === 'sitting_wc') {
     // Authentic fortress WC unit: ceramic pedestal bowl, flared rim, wooden seat ring, high cistern, flush pipe & pull-chain
@@ -868,8 +913,15 @@ export function getSoldierTemplate(pose = 'loader') {
   const key = CREW_POSES.includes(pose) ? pose : 'loader';
   let tpl = _templateCache.get(key);
   if (!tpl) {
-    const { mesh } = buildSoldierFigure(key, { includeBunkerHandheld: true });
-    tpl = { verts: mesh.verts, faces: mesh.faces };
+    const { mesh, groups } = buildSoldierFigure(key, { includeBunkerHandheld: true });
+    const matTemplates = [];
+    for (const ms of CREW_MAT_SPEC) {
+      const mb = groups[ms.field];
+      if (mb && mb.faces.length) {
+        matTemplates.push({ key: ms.key, color: ms.color, verts: mb.verts, faces: mb.faces });
+      }
+    }
+    tpl = { verts: mesh.verts, faces: mesh.faces, matTemplates };
     _templateCache.set(key, tpl);
   }
   return tpl;
@@ -877,6 +929,7 @@ export function getSoldierTemplate(pose = 'loader') {
 
 /**
  * Instantiate a cached 1938 ČS soldier figure into `crewMb` at (x, y, hFloor) rotated by `facingAngle`.
+ * Also records per-material channels in `crewMb._crewMatMbs` for full 5-color 3D rendering.
  */
 export function addSoldierFromLibrary(crewMb, x, y, facingAngle, hFloor, pose = 'gunner') {
   const tpl = getSoldierTemplate(pose);
@@ -889,6 +942,45 @@ export function addSoldierFromLibrary(crewMb, x, y, facingAngle, hFloor, pose = 
   for (const [i0, i1, i2] of tpl.faces) {
     crewMb.faces.push([i0 + off, i1 + off, i2 + off]);
   }
+  if (!crewMb._crewMatMbs) crewMb._crewMatMbs = {};
+  for (const mt of tpl.matTemplates || []) {
+    let mb = crewMb._crewMatMbs[mt.key];
+    if (!mb) { mb = new MeshBuilder(1e-5); crewMb._crewMatMbs[mt.key] = mb; }
+    const mOff = mb.verts.length;
+    for (const [lx, ly, lz] of mt.verts) {
+      mb.addVertex(x + lx * c - ly * s, y + lx * s + ly * c, hFloor + lz);
+    }
+    for (const [i0, i1, i2] of mt.faces) {
+      mb.faces.push([i0 + mOff, i1 + mOff, i2 + mOff]);
+    }
+  }
+}
+
+/**
+ * Build a crew submesh entry preserving `key: 'crew'` and single merged `positionsMm`
+ * (for per-soldier STL ZIP export & QA compatibility) while attaching multi-color `renderSubmeshes`
+ * for 3D viewer rendering matching the `"ČS posádka 1938"` showcase cards.
+ */
+export function makeCrewSubmesh(crewMb, mmPerM, fallbackColor = 0x556b45) {
+  const renderSubmeshes = [];
+  if (crewMb && crewMb._crewMatMbs) {
+    for (const ms of CREW_MAT_SPEC) {
+      const mb = crewMb._crewMatMbs[ms.key];
+      if (mb && mb.faces.length) {
+        renderSubmeshes.push({
+          key: ms.key,
+          color: ms.color,
+          positionsMm: mb.toPositionArray(mmPerM),
+        });
+      }
+    }
+  }
+  return {
+    key: 'crew',
+    color: fallbackColor,
+    positionsMm: crewMb.toPositionArray(mmPerM),
+    ...(renderSubmeshes.length ? { renderSubmeshes } : {}),
+  };
 }
 
 // Keep unused ensureCCW import tree-shake safe without lint complaints

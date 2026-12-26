@@ -11390,7 +11390,7 @@
       "engine": "cs-posadka-1938",
       "status": "ready",
       "title": "ČS posádka 1938 — Pozorovatel u periskopu R246",
-      "subtitle": "Detailní 3D figurka pozorovatele ČS armády s oběma rukama zvednutýma k rukojetím zrcadlového periskopu R246 ve stojanu",
+      "subtitle": "Detailní 3D figurka pozorovatele ČS armády s oběma rukama zvednutýma k rukojetím stropního zrcadlového periskopu R246",
       "tags": [
         "ČS posádka 1938",
         "pozorovatel",
@@ -11400,7 +11400,7 @@
         "figurka 3D"
       ],
       "badge": "Periskop",
-      "desc": "Pozorovatel zajišťuje nepřetržitý výhled z nitra objektu nad stropnici, aniž by se vystavil nepřátelské palbě. Oběma rukama otáčí a sklání pevnostní zrcadlový periskop vz. R246 a hlásí pohyb protivníka i dopady dělostřeleckých granátů. Figurka má kompletní polní výstroj vz. 30 a přilbu vz. 32; v režimu s příslušenstvím je spárována s autentickým ocelovým stojanem, průchodkou, svislou trubkou s pancéřovým kloboukem, pryžovou očnicí a dvojicí rukojetí přesně v úrovni dlaní. Najdeme ji pod stropními periskopy v LO vz. 37 (A, B, D, E), v pozorovatelně K i pod pancéřovými zvony AJ/N a Zlk v objektech TO.",
+      "desc": "Pozorovatel zajišťuje nepřetržitý výhled z nitra objektu nad stropnici, aniž by se vystavil nepřátelské palbě. Oběma rukama otáčí a sklání pevnostní zrcadlový periskop vz. R246 a hlásí pohyb protivníka i dopady dělostřeleckých granátů. Figurka má kompletní polní výstroj vz. 30 a přilbu vz. 32; v režimu s příslušenstvím je spárována se stropním periskopem R246 zavěšeným shora ve stropní průchodce — pod dolním okulárem a rukojeťmi už nic nepokračuje k podlaze a dlouhý tubus stoupá vzhůru přes stropnici až k pancéřovému klobouku (~2,95 m). Najdeme ji pod stropními periskopy v LO vz. 37 (A, B, D, E), v pozorovatelně K i pod pancéřovými zvony AJ/N a Zlk v objektech TO.",
       "defaults": {
         "crewPose": "periscope",
         "scaleDenom": 35,
@@ -11442,7 +11442,7 @@
       "engine": "cs-posadka-1938",
       "status": "ready",
       "title": "ČS posádka 1938 — Odpočívající voják na palandě",
-      "subtitle": "Detailní 3D figurka prostovlasého vojáka odpočívajícího mimo směnu na kasárenské palandě s matrací, dekou a polštářem",
+      "subtitle": "Detailní 3D figurka prostovlasého vojáka bez bot (v ponožkách) odpočívajícího mimo směnu na kasárenské palandě s matrací, dekou a polštářem",
       "tags": [
         "ČS posádka 1938",
         "ubikace",
@@ -11452,7 +11452,7 @@
         "figurka 3D"
       ],
       "badge": "Odpočinek",
-      "desc": "V dvoupatrových objektech těžkého opevnění se osádka střídala na směnách a část mužstva odpočívala v podzemních ubikacích mužstva (Um) a poddůstojníků (Up). Figurka představuje vojáka ležícího na zádech bez přilby, s krátce střiženými vlasy, rozepnutými pažemi složenými na břiše a stejnokrojem vz. 30 s ovinkami a střevíci. Se zapnutým příslušenstvím leží přímo na matraci ocelové kasárenské palandy s dřevěným roštem, složenou vlněnou dekou a polštářem; po vypnutí volby se uloží samostatně naplocho na Z = 0 pro snadný tisk a vložení na libovolné patro palandy v srubu.",
+      "desc": "V dvoupatrových objektech těžkého opevnění se osádka střídala na směnách a část mužstva odpočívala v podzemních ubikacích mužstva (Um) a poddůstojníků (Up). Figurka představuje vojáka ležícího na zádech bez přilby a se sundanými botami (v ponožkách / onucích), s krátce střiženými vlasy, pažemi složenými na břiše a stejnokrojem vz. 30. Se zapnutým příslušenstvím leží přímo na matraci ocelové kasárenské palandy s dřevěným roštem, složenou vlněnou dekou a polštářem, zatímco vyzutý pár střevíců vz. 27 je úhledně srovnaný pod palandou; po vypnutí volby se uloží samostatně naplocho na Z = 0 pro snadný tisk a vložení na libovolné patro palandy v srubu.",
       "defaults": {
         "crewPose": "resting",
         "scaleDenom": 35,
@@ -11468,7 +11468,7 @@
       "engine": "cs-posadka-1938",
       "status": "ready",
       "title": "ČS posádka 1938 — Voják na pevnostním WC",
-      "subtitle": "Detailní 3D figurka sedícího vojáka v posádkové lodičce vz. 30 na keramické pevnostní WC míse s vysoko zavěšenou nádržkou a táhlem",
+      "subtitle": "Detailní 3D figurka sedícího vojáka v posádkové lodičce vz. 30 se staženými kalhotami na keramické pevnostní WC míse",
       "tags": [
         "ČS posádka 1938",
         "WC",
@@ -11478,7 +11478,7 @@
         "figurka 3D"
       ],
       "badge": "WC",
-      "desc": "Sociální zázemí (L+WC) tvořilo nedílnou součást každého samostatného pěchotního srubu i tvrzového objektu těžkého opevnění, kde osádka musela přežít dny až týdny v bojové pohotovosti. Postavička zachycuje sedícího vojáka v měkké posádkové lodičce vz. 30 s rukama složenýma na kolenou a povolenou blůzou vz. 30. Výchozí sestava obsahuje autentickou keramickou pevnostní WC mísu s dřevěným prkénkem, vysoko zavěšenou splachovací nádržku, svislou splachovací trubku a boční táhlo s řetízkem a dřevěným madlem. V ŘOP2STL ji najdeme v místnostech WC u objektů TO srubů, T-S 20, T-S 28, věže RO a vchodového objektu.",
+      "desc": "Sociální zázemí (L+WC) tvořilo nedílnou součást každého samostatného pěchotního srubu i tvrzového objektu těžkého opevnění, kde osádka musela přežít dny až týdny v bojové pohotovosti. Postavička zachycuje sedícího vojáka v měkké posádkové lodičce vz. 30 s rukama složenýma na obnažených kolenou, vyhrnutou blůzou vz. 30 a autenticky staženými kalhotami vz. 30 (i s rozepnutým opaskem) shrnutými ke kotníkům nad střevíci vz. 27. Výchozí sestava obsahuje autentickou keramickou pevnostní WC mísu s dřevěným prkénkem, vysoko zavěšenou splachovací nádržku, svislou splachovací trubku a boční táhlo s řetízkem a dřevěným madlem. V ŘOP2STL ji najdeme v místnostech WC u objektů TO srubů, T-S 20, T-S 28, věže RO a vchodového objektu.",
       "defaults": {
         "crewPose": "sitting_wc",
         "scaleDenom": 35,

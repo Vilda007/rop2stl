@@ -7,7 +7,7 @@ import {
   MATERIAL_COLORS, mergeAll, findSegmentContaining, openingRingOnSegment, centeredRectRing,
   insetPolygonCCW, roundPolygonCorners, addSteppedEmbrasureInsert, addRoofGrassCap,
   computeRoofLegoStuds, addKorpusTopRimWithJoints, addRoofBottomWithJoints,
-  addGunTableAndMG, addSoldier1938, addGenericBottomStamp, addPeriscopesGeneric, periscopeCutouts,
+  addGunTableAndMG, addSoldier1938, makeCrewSubmesh, addGenericBottomStamp, addPeriscopesGeneric, periscopeCutouts,
   computeDoorHingeMetrics, addRobustDoorHingeMount, buildGenericArticulatedDoors,
   fmtM, fmtDual, ptsToPath, svgDefs, dimLineH, dimLineV,
 } from '../mesh/lo-shared.js?v=LATEST';
@@ -1310,7 +1310,7 @@ export function buildLO36RegionalModel(spec) {
     const eqSubs = [];
     if (eqWood.faces.length) eqSubs.push({ key: 'woodFurniture', color: MATERIAL_COLORS.woodFurniture, positionsMm: eqWood.toPositionArray(mmPerM) });
     if (eqMetal.faces.length) eqSubs.push({ key: 'metal', color: MATERIAL_COLORS.metal, positionsMm: eqMetal.toPositionArray(mmPerM) });
-    if (eqCrew.faces.length) eqSubs.push({ key: 'crew', color: MATERIAL_COLORS.crew, positionsMm: eqCrew.toPositionArray(mmPerM) });
+    if (eqCrew.faces.length) eqSubs.push(makeCrewSubmesh(eqCrew, mmPerM, MATERIAL_COLORS.crew));
     if (eqSubs.length) parts.equipment = { label: 'Vnitřní vybavení', mesh: equipOnly, qa: equipOnly.verifyManifold(), submeshes: eqSubs };
 
     const roofSubs = [{ key: 'concreteRoof', color: MATERIAL_COLORS.concreteRoof, positionsMm: roofC.toPositionArray(mmPerM) }];

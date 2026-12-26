@@ -16,7 +16,7 @@ import {
   tryBuildRoofCurbRings,
   addRoofGrassCap, computeRoofLegoStuds, addKorpusTopRimWithJoints, addRoofBottomWithJoints,
   buildRoofBellShafts,
-  addSoldier1938, addTOBunkBed, addTOWCUnit, addTOWashroomUnit, addGenericBottomStamp,
+  addSoldier1938, makeCrewSubmesh, addTOBunkBed, addTOWCUnit, addTOWashroomUnit, addGenericBottomStamp,
   fmtM, fmtDual, ptsToPath, svgDefs, dimLineH, dimLineV,
 } from '../mesh/lo-shared.js?v=LATEST';
 import { isSeparateEmbrasuresScaleAllowed, EmbrasurePlateCollector } from '../mesh/separate-embrasures.js?v=LATEST';
@@ -1241,7 +1241,7 @@ function buildZvonModel(spec) {
     };
     const eqSubs = [];
     if (eqM.faces.length)    eqSubs.push({ key: 'metal', color: MATERIAL_COLORS.metal, positionsMm: eqM.toPositionArray(mmPerM) });
-    if (eqCrew.faces.length) eqSubs.push({ key: 'crew', color: MATERIAL_COLORS.crew, positionsMm: eqCrew.toPositionArray(mmPerM) });
+    if (eqCrew.faces.length) eqSubs.push(makeCrewSubmesh(eqCrew, mmPerM, MATERIAL_COLORS.crew));
     if (eqSubs.length) parts.equipment = { label: 'Vnitřní plošina a pozorovatel', mesh: equipOnly, qa: equipOnly.verifyManifold(), submeshes: eqSubs };
 
     const roofSubs = [];
@@ -1612,7 +1612,7 @@ function buildVezROModel(spec, csg = null) {
     const eqSubs = [];
     if (allEqW.faces.length) eqSubs.push({ key: 'woodFurniture', color: MATERIAL_COLORS.woodFurniture, positionsMm: allEqW.toPositionArray(mmPerM) });
     if (allEqM.faces.length) eqSubs.push({ key: 'metal', color: MATERIAL_COLORS.metal, positionsMm: allEqM.toPositionArray(mmPerM) });
-    if (allEqC.faces.length) eqSubs.push({ key: 'crew', color: MATERIAL_COLORS.crew, positionsMm: allEqC.toPositionArray(mmPerM) });
+    if (allEqC.faces.length) eqSubs.push(makeCrewSubmesh(allEqC, mmPerM, MATERIAL_COLORS.crew));
     if (eqSubs.length) parts.equipment = { label: 'Mechanismus věže RO, vybavení a osádka', mesh: equipOnly, qa: equipOnly.verifyManifold(), submeshes: eqSubs };
 
     const roofSubs = [
@@ -1897,7 +1897,7 @@ function buildDelSrubModel(spec, csg = null) {
     const eqSubs = [];
     if (allEqW.faces.length) eqSubs.push({ key: 'woodFurniture', color: MATERIAL_COLORS.woodFurniture, positionsMm: allEqW.toPositionArray(mmPerM) });
     if (allEqM.faces.length) eqSubs.push({ key: 'metal', color: MATERIAL_COLORS.metal, positionsMm: allEqM.toPositionArray(mmPerM) });
-    if (allEqC.faces.length) eqSubs.push({ key: 'crew', color: MATERIAL_COLORS.crew, positionsMm: allEqC.toPositionArray(mmPerM) });
+    if (allEqC.faces.length) eqSubs.push(makeCrewSubmesh(allEqC, mmPerM, MATERIAL_COLORS.crew));
     if (eqSubs.length) parts.equipment = { label: '3× 10cm houfnice vz. 38, vybavení a osádka', mesh: equipOnly, qa: equipOnly.verifyManifold(), submeshes: eqSubs };
 
     const roofSubs = [{ key: 'concreteRoof', color: MATERIAL_COLORS.concreteRoof, positionsMm: roofC.toPositionArray(mmPerM) }];
@@ -2197,7 +2197,7 @@ function buildVchodovyModel(spec, csg = null) {
     const eqSubs = [];
     if (allEqW.faces.length) eqSubs.push({ key: 'woodFurniture', color: MATERIAL_COLORS.woodFurniture, positionsMm: allEqW.toPositionArray(mmPerM) });
     if (allEqM.faces.length) eqSubs.push({ key: 'metal', color: MATERIAL_COLORS.metal, positionsMm: allEqM.toPositionArray(mmPerM) });
-    if (allEqC.faces.length) eqSubs.push({ key: 'crew', color: MATERIAL_COLORS.crew, positionsMm: allEqC.toPositionArray(mmPerM) });
+    if (allEqC.faces.length) eqSubs.push(makeCrewSubmesh(allEqC, mmPerM, MATERIAL_COLORS.crew));
     if (eqSubs.length) parts.equipment = { label: 'Kolejiště 600 mm, ubikace a stráž', mesh: equipOnly, qa: equipOnly.verifyManifold(), submeshes: eqSubs };
 
     const roofSubs = [{ key: 'concreteRoof', color: MATERIAL_COLORS.concreteRoof, positionsMm: roofC.toPositionArray(mmPerM) }];

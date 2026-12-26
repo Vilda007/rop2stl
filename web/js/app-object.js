@@ -889,16 +889,31 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
 
   function makeThreeGroup(submeshes, offsetXY) {
     const grp = new THREE.Group();
+    const expanded = [];
     for (const sm of submeshes) {
+      if (Array.isArray(sm.renderSubmeshes) && sm.renderSubmeshes.length > 0) {
+        for (const rsm of sm.renderSubmeshes) {
+          expanded.push({
+            ...rsm,
+            ...(sm.explodeDir ? { explodeDir: sm.explodeDir } : {}),
+            ...(sm.attachedToUpper ? { attachedToUpper: sm.attachedToUpper } : {}),
+          });
+        }
+      } else {
+        expanded.push(sm);
+      }
+    }
+    for (const sm of expanded) {
       if (!sm.positionsMm || sm.positionsMm.length === 0) continue;
       const geom = new THREE.BufferGeometry();
       geom.setAttribute('position', new THREE.BufferAttribute(sm.positionsMm, 3));
       geom.computeVertexNormals();
       const isMetal = sm.key === 'metal';
       const isGrass = sm.key === 'grass';
+      const isCeramic = sm.key === 'ceramic';
       const mat = new THREE.MeshStandardMaterial({
         color: sm.color,
-        roughness: isMetal ? 0.45 : isGrass ? 0.92 : 0.80,
+        roughness: isMetal ? 0.45 : isGrass ? 0.92 : isCeramic ? 0.55 : 0.80,
         metalness: isMetal ? 0.45 : 0.04,
       });
       const mesh = new THREE.Mesh(geom, mat);

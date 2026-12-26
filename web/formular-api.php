@@ -222,7 +222,7 @@ if ($tok !== substr(md5($salt . '|' . $action . '|' . $cid . '|' . date('Ymd')),
 fa_rl_check($dataDir, $ipHash, $action);
 
 if ($action === 'chyba') {
-  if (!preg_match('/^(a-|lo37|lo-vz|to-|h-40|5-|hel-)[a-z0-9_-]{1,60}$/', $cid)) { fa_out('err', 'neznámé ID objektu', 0); }
+  if (!preg_match('/^[a-z0-9][a-z0-9_-]{1,79}$/', $cid)) { fa_out('err', 'neznámé ID objektu', 0); }
   $objFile = $dataDir . '/objects/' . $cid . '.json';
   $raw = '';
   if (is_file($objFile)) $raw = @file_get_contents($objFile);
@@ -324,7 +324,7 @@ $regOK = array('cs-1935-1938' => 1, 'cs-povalecne' => 1, 'zahranicni' => 1, 'pl-
 if (!isset($regOK[$fRegion])) { fa_out('err', 'neznámá oblast', 0); }
 $fCat = '';
 if (isset($_POST['category'])) $fCat = substr(preg_replace('/[^a-z0-9-]/', '', $_POST['category']), 0, 32);
-$catOK = array('lo-vz-37' => 1, 'lo-vz-36' => 1, 'to' => 1, 'atypy' => 1, 'jine' => 1, 'bat-nadbrezne' => 1, 'bunkry-stanoviska' => 1, 'podpurne-infra' => 1, 'moderni-systemy' => 1);
+$catOK = array('lo-vz-37' => 1, 'lo-vz-36' => 1, 'to' => 1, 'atypy' => 1, 'cs-posadka-1938' => 1, 'jine' => 1, 'bat-nadbrezne' => 1, 'bunkry-stanoviska' => 1, 'podpurne-infra' => 1, 'moderni-systemy' => 1);
 if (!isset($catOK[$fCat])) { fa_out('err', 'neznámá kategorie', 0); }
 $fDims = '';
 if (isset($_POST['dims'])) $fDims = substr(trim(preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/', ' ', $_POST['dims'])), 0, 80);

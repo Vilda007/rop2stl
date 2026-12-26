@@ -26,7 +26,7 @@ import {
 import {
   isSeparateEmbrasuresScaleAllowed, EmbrasurePlateCollector,
 } from './separate-embrasures.js?v=LATEST';
-import { addSoldierFromLibrary } from './crew-library.js?v=LATEST';
+import { addSoldierFromLibrary, makeCrewSubmesh } from './crew-library.js?v=LATEST';
 import {
   extractContourChain, makeFiringArc, addContourEmbankmentLobe,
   applyTurfTextureToMesh,
@@ -1337,6 +1337,15 @@ export function buildInteriorEquipmentGroups(spec) {
       const off = crew.verts.length;
       for (const v of cp.mb.verts) crew.addVertex(v[0], v[1], v[2]);
       for (const f of cp.mb.faces) crew.faces.push([f[0] + off, f[1] + off, f[2] + off]);
+      if (cp.mb._crewMatMbs) {
+        if (!crew._crewMatMbs) crew._crewMatMbs = {};
+        for (const [mk, mmb] of Object.entries(cp.mb._crewMatMbs)) {
+          if (!mmb || !mmb.faces.length) continue;
+          let dst = crew._crewMatMbs[mk];
+          if (!dst) { dst = new MeshBuilder(1e-5); crew._crewMatMbs[mk] = dst; }
+          dst.mergeFrom(mmb, 1.0);
+        }
+      }
     }
   }
 
@@ -2580,7 +2589,7 @@ export function buildA180Model(spec) {
     if (eq.woodLining.faces.length)    eqSubs.push({ key: 'woodLining',    color: MATERIAL_COLORS.woodLining,    positionsMm: eq.woodLining.toPositionArray(mmPerM) });
     if (eq.woodFurniture.faces.length) eqSubs.push({ key: 'woodFurniture', color: MATERIAL_COLORS.woodFurniture, positionsMm: eq.woodFurniture.toPositionArray(mmPerM) });
     if (eq.metal.faces.length)         eqSubs.push({ key: 'metal',         color: MATERIAL_COLORS.metal,         positionsMm: eq.metal.toPositionArray(mmPerM) });
-    if (eq.crew.faces.length)          eqSubs.push({ key: 'crew',          color: MATERIAL_COLORS.crew,          positionsMm: eq.crew.toPositionArray(mmPerM) });
+    if (eq.crew.faces.length)          eqSubs.push(makeCrewSubmesh(eq.crew, mmPerM, MATERIAL_COLORS.crew));
 
     if (eqSubs.length > 0) {
       parts.equipment = {

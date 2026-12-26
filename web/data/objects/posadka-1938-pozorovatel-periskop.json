@@ -6,7 +6,7 @@
   "status": "ready",
   "preserveMetadata": true,
   "title": "ČS posádka 1938 — Pozorovatel u periskopu R246",
-  "subtitle": "Detailní 3D figurka pozorovatele ČS armády s oběma rukama zvednutýma k rukojetím zrcadlového periskopu R246 ve stojanu",
+  "subtitle": "Detailní 3D figurka pozorovatele ČS armády s oběma rukama zvednutýma k rukojetím stropního zrcadlového periskopu R246",
   "tags": [
     "ČS posádka 1938",
     "pozorovatel",
@@ -16,7 +16,7 @@
     "figurka 3D"
   ],
   "badge": "Periskop",
-  "desc": "Pozorovatel zajišťuje nepřetržitý výhled z nitra objektu nad stropnici, aniž by se vystavil nepřátelské palbě. Oběma rukama otáčí a sklání pevnostní zrcadlový periskop vz. R246 a hlásí pohyb protivníka i dopady dělostřeleckých granátů. Figurka má kompletní polní výstroj vz. 30 a přilbu vz. 32; v režimu s příslušenstvím je spárována s autentickým ocelovým stojanem, průchodkou, svislou trubkou s pancéřovým kloboukem, pryžovou očnicí a dvojicí rukojetí přesně v úrovni dlaní. Najdeme ji pod stropními periskopy v LO vz. 37 (A, B, D, E), v pozorovatelně K i pod pancéřovými zvony AJ/N a Zlk v objektech TO.",
+  "desc": "Pozorovatel zajišťuje nepřetržitý výhled z nitra objektu nad stropnici, aniž by se vystavil nepřátelské palbě. Oběma rukama otáčí a sklání pevnostní zrcadlový periskop vz. R246 a hlásí pohyb protivníka i dopady dělostřeleckých granátů. Figurka má kompletní polní výstroj vz. 30 a přilbu vz. 32; v režimu s příslušenstvím je spárována se stropním periskopem R246 zavěšeným shora ve stropní průchodce — pod dolním okulárem a rukojeťmi už nic nepokračuje k podlaze a dlouhý tubus stoupá vzhůru přes stropnici až k pancéřovému klobouku (~2,95 m). Najdeme ji pod stropními periskopy v LO vz. 37 (A, B, D, E), v pozorovatelně K i pod pancéřovými zvony AJ/N a Zlk v objektech TO.",
   "specs": [
     {
       "k": "Role / funkce",
@@ -28,7 +28,7 @@
     },
     {
       "k": "Příslušenství",
-      "v": "Pevnostní zrcadlový periskop R246 v ocelovém stojanu s pancéřovým kloboukem a rukojeťmi"
+      "v": "Stropní zrcadlový periskop R246 zavěšený ve stropní průchodce (bez spodního sloupu, pancéřový klobouk nahoře)"
     },
     {
       "k": "Kde ji najdeme v ŘOP2STL",
@@ -36,14 +36,14 @@
     },
     {
       "k": "Výška postavy (1:1)",
-      "v": "1,75 m (s periskopem R246 celková výška sestavy ~2,26 m)"
+      "v": "1,75 m (se stropním periskopem R246 celková výška sestavy ~2,95 m)"
     }
   ],
   "variants": [
     {
       "code": "S příslušenstvím",
-      "wN": "Pozorovatel + periskop R246 ve stojanu",
-      "note": "Rukojeti periskopu navazují přímo na zvednuté dlaně figurky",
+      "wN": "Pozorovatel + stropní periskop R246",
+      "note": "Periskop visí shora ze stropní průchodky (nad okulárem ~1,4 m tubusu, bez spodního sloupu)",
       "active": true
     },
     {

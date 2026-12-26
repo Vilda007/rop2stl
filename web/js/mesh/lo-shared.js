@@ -8,7 +8,8 @@ import {
   computeLegoRimPoints, computeLegoRimDepths, addLegoStudCap, addLegoSocketCap,
 } from '../geometry/polygon-ops.js?v=LATEST';
 import { addBottomCapWithStamp, STAMP_URL } from '../geometry/bottom-stamp.js?v=LATEST';
-import { addSoldierFromLibrary } from './crew-library.js?v=LATEST';
+import { addSoldierFromLibrary, makeCrewSubmesh } from './crew-library.js?v=LATEST';
+export { makeCrewSubmesh };
 import {
   applyTurfTextureToMesh,
   buildSmoothDomeRings,
@@ -29,6 +30,15 @@ export function mergeAll(list) {
   const out = new MeshBuilder(1e-5);
   for (const m of list) {
     if (m && m.faces.length > 0) out.mergeFrom(m, 1.0);
+    if (m && m._crewMatMbs) {
+      if (!out._crewMatMbs) out._crewMatMbs = {};
+      for (const [mk, mmb] of Object.entries(m._crewMatMbs)) {
+        if (!mmb || !mmb.faces.length) continue;
+        let dst = out._crewMatMbs[mk];
+        if (!dst) { dst = new MeshBuilder(1e-5); out._crewMatMbs[mk] = dst; }
+        dst.mergeFrom(mmb, 1.0);
+      }
+    }
   }
   return out;
 }

@@ -16,7 +16,7 @@ import {
   addOpenSideCurbedRoofLoft, addRoofGrassCap, addBasinGrassCap, findNearestVertexIdx, svgCurbedSectionPath,
   periscopeCutouts, computeRoofLegoStuds, addKorpusTopRimWithJoints, addRoofBottomWithJoints,
   computeDoorHingeMetrics, addRobustDoorHingeMount, buildGenericArticulatedDoors,
-  addPeriscopesGeneric, addGunTableAndMG, addSoldier1938, addGenericBottomStamp,
+  addPeriscopesGeneric, addGunTableAndMG, addSoldier1938, makeCrewSubmesh, addGenericBottomStamp,
   filterValidCoolingGrooves, makeCoolingGrooveHoleCW, addCoolingGrooveCavity,
   makeCoolingGrooveAlongCCWEdge, svgCoolingGrooves,
   fmtM, fmtDual, ptsToPath, svgDefs, dimLineH, dimLineV,
@@ -55,6 +55,12 @@ function mirrorMeshX(mb) {
   }
   if (Array.isArray(mb._lecoJoints) && mb._lecoJoints.length) {
     out._lecoJoints = mb._lecoJoints.map(j => ({ ...j, x: -j.x }));
+  }
+  if (mb._crewMatMbs) {
+    out._crewMatMbs = {};
+    for (const [mk, mmb] of Object.entries(mb._crewMatMbs)) {
+      if (mmb && mmb.faces.length) out._crewMatMbs[mk] = mirrorMeshX(mmb);
+    }
   }
   return out;
 }
@@ -737,7 +743,7 @@ export function buildLO37DModel(spec) {
     if (fEqL.faces.length)  eqSubs.push({ key: 'woodLining', color: MATERIAL_COLORS.woodLining, positionsMm: fEqL.toPositionArray(mmPerM) });
     if (fEqW.faces.length)  eqSubs.push({ key: 'woodFurniture', color: MATERIAL_COLORS.woodFurniture, positionsMm: fEqW.toPositionArray(mmPerM) });
     if (fEqM.faces.length)  eqSubs.push({ key: 'metal', color: MATERIAL_COLORS.metal, positionsMm: fEqM.toPositionArray(mmPerM) });
-    if (fEqCr.faces.length) eqSubs.push({ key: 'crew', color: MATERIAL_COLORS.crew, positionsMm: fEqCr.toPositionArray(mmPerM) });
+    if (fEqCr.faces.length) eqSubs.push(makeCrewSubmesh(fEqCr, mmPerM, MATERIAL_COLORS.crew));
     if (eqSubs.length) parts.equipment = { label: 'Vnitřní vybavení', mesh: equipOnly, qa: equipOnly.verifyManifold(), submeshes: eqSubs };
 
     const roofSubs = [{ key: 'concreteRoof', color: MATERIAL_COLORS.concreteRoof, positionsMm: fRoofC.toPositionArray(mmPerM) }];

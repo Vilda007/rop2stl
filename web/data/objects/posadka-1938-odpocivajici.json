@@ -6,7 +6,7 @@
   "status": "ready",
   "preserveMetadata": true,
   "title": "ČS posádka 1938 — Odpočívající voják na palandě",
-  "subtitle": "Detailní 3D figurka prostovlasého vojáka odpočívajícího mimo směnu na kasárenské palandě s matrací, dekou a polštářem",
+  "subtitle": "Detailní 3D figurka prostovlasého vojáka bez bot (v ponožkách) odpočívajícího mimo směnu na kasárenské palandě s matrací, dekou a polštářem",
   "tags": [
     "ČS posádka 1938",
     "ubikace",
@@ -16,7 +16,7 @@
     "figurka 3D"
   ],
   "badge": "Odpočinek",
-  "desc": "V dvoupatrových objektech těžkého opevnění se osádka střídala na směnách a část mužstva odpočívala v podzemních ubikacích mužstva (Um) a poddůstojníků (Up). Figurka představuje vojáka ležícího na zádech bez přilby, s krátce střiženými vlasy, rozepnutými pažemi složenými na břiše a stejnokrojem vz. 30 s ovinkami a střevíci. Se zapnutým příslušenstvím leží přímo na matraci ocelové kasárenské palandy s dřevěným roštem, složenou vlněnou dekou a polštářem; po vypnutí volby se uloží samostatně naplocho na Z = 0 pro snadný tisk a vložení na libovolné patro palandy v srubu.",
+  "desc": "V dvoupatrových objektech těžkého opevnění se osádka střídala na směnách a část mužstva odpočívala v podzemních ubikacích mužstva (Um) a poddůstojníků (Up). Figurka představuje vojáka ležícího na zádech bez přilby a se sundanými botami (v ponožkách / onucích), s krátce střiženými vlasy, pažemi složenými na břiše a stejnokrojem vz. 30. Se zapnutým příslušenstvím leží přímo na matraci ocelové kasárenské palandy s dřevěným roštem, složenou vlněnou dekou a polštářem, zatímco vyzutý pár střevíců vz. 27 je úhledně srovnaný pod palandou; po vypnutí volby se uloží samostatně naplocho na Z = 0 pro snadný tisk a vložení na libovolné patro palandy v srubu.",
   "specs": [
     {
       "k": "Role / funkce",
@@ -24,11 +24,11 @@
     },
     {
       "k": "Výstroj & stejnokroj",
-      "v": "Prostovlasý (krátký účes), blůza a kalhoty vz. 30, opasek s přezkou, ovinky a střevíce vz. 27"
+      "v": "Prostovlasý (krátký účes), blůza a kalhoty vz. 30, opasek s přezkou, ponožky / onuce (bez bot)"
     },
     {
       "k": "Příslušenství",
-      "v": "Ocelová kasárenská palanda s dřevěným roštem, matrací, vlněnou dekou a polštářem"
+      "v": "Ocelová kasárenská palanda s dřevěným roštem, matrací, vlněnou dekou, polštářem a vyzutými botami vz. 27 pod palandou"
     },
     {
       "k": "Kde ji najdeme v ŘOP2STL",
