@@ -103,14 +103,14 @@ $jUrl   = rop_json_str($ogUrl);
 <meta property="og:url" content="<?php echo $eUrl; ?>">
 <meta property="og:title" content="<?php echo $eTitle; ?>">
 <meta property="og:description" content="<?php echo $eDesc; ?>">
-<meta property="og:image" content="https://klepeto.kuzelovi.cz/rop/og-preview.png">
+<meta property="og:image" content="https://klepeto.kuzelovi.cz/rop/og-preview.png?v=LATEST">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="<?php echo htmlspecialchars($baseTitle . ' — 3D STL model a technické výkresy ŘOP2STL', ENT_QUOTES); ?>">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="<?php echo $eTitle; ?>">
 <meta name="twitter:description" content="<?php echo $eDesc; ?>">
-<meta name="twitter:image" content="https://klepeto.kuzelovi.cz/rop/og-preview.png">
+<meta name="twitter:image" content="https://klepeto.kuzelovi.cz/rop/og-preview.png?v=LATEST">
 <meta name="twitter:image:alt" content="<?php echo htmlspecialchars($baseTitle . ' — 3D STL model a technické výkresy ŘOP2STL', ENT_QUOTES); ?>">
 <meta name="theme-color" content="#11151b">
 <link rel="stylesheet" href="style.css?v=LATEST">
@@ -135,7 +135,7 @@ $jUrl   = rop_json_str($ogUrl);
       "url": "<?php echo $jUrl; ?>",
       "inLanguage": "cs",
       "description": "<?php echo $jDesc; ?>",
-      "primaryImageOfPage": "https://klepeto.kuzelovi.cz/rop/og-preview.png"
+      "primaryImageOfPage": "https://klepeto.kuzelovi.cz/rop/og-preview.png?v=LATEST"
     }
   ]
 }

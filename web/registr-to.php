@@ -25,11 +25,11 @@ header("Pragma: no-cache");
 <meta property="og:url" content="https://klepeto.kuzelovi.cz/rop/registr-to.php">
 <meta property="og:title" content="Registr TO — databáze 602 objektů těžkého opevnění">
 <meta property="og:description" content="Filtry ŽSV/stav/odolnost/S 3D modelem, výkresy opevneni.cz a vlastní 3D karty.">
-<meta property="og:image" content="https://klepeto.kuzelovi.cz/rop/og-preview.png">
+<meta property="og:image" content="https://klepeto.kuzelovi.cz/rop/og-preview.png?v=LATEST">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Registr TO — databáze 602 objektů těžkého opevnění">
 <meta name="twitter:description" content="Filtry ŽSV/stav/odolnost/S 3D modelem, výkresy opevneni.cz a vlastní 3D karty.">
-<meta name="twitter:image" content="https://klepeto.kuzelovi.cz/rop/og-preview.png">
+<meta name="twitter:image" content="https://klepeto.kuzelovi.cz/rop/og-preview.png?v=LATEST">
 
 <meta name="description" content="Databáze objektů těžkého opevnění (TO 1935–1938) — úsek/podúsek, odolnost, stav, napojení, výkresy; odkazy na opevneni.cz a karty objektů.">
 <link rel="stylesheet" href="style.css?v=LATEST">

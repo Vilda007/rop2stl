@@ -18,14 +18,14 @@
 <meta property="og:url" content="https://klepeto.kuzelovi.cz/rop/">
 <meta property="og:title" content="ŘOP2STL — Katalog a 3D generátor STL modelů ČS opevnění">
 <meta property="og:description" content="Databáze objektů meziválečného ČS opevnění (LO vz. 37 typ A–E, LO vz. 36) s technickými výkresy SVG a online generátorem vodotěsných 3D STL modelů v libovolném měřítku.">
-<meta property="og:image" content="https://klepeto.kuzelovi.cz/rop/og-preview.png">
+<meta property="og:image" content="https://klepeto.kuzelovi.cz/rop/og-preview.png?v=LATEST">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="ŘOP2STL — 3D model lehkého objektu LO vz. 37 A-180 s oddělávací střechou a interiérem">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="ŘOP2STL — Katalog a 3D generátor STL modelů ČS opevnění">
 <meta name="twitter:description" content="Online generátor vodotěsných 3D STL modelů a technických výkresů SVG objektů ČS opevnění v libovolném měřítku.">
-<meta name="twitter:image" content="https://klepeto.kuzelovi.cz/rop/og-preview.png">
+<meta name="twitter:image" content="https://klepeto.kuzelovi.cz/rop/og-preview.png?v=LATEST">
 <meta name="twitter:image:alt" content="ŘOP2STL — 3D model lehkého objektu LO vz. 37 A-180 s oddělávací střechou a interiérem">
 <meta name="theme-color" content="#11151b">
 <link rel="stylesheet" href="style.css?v=LATEST">
@@ -52,7 +52,7 @@
       "operatingSystem": "Web",
       "inLanguage": "cs",
       "isAccessibleForFree": true,
-      "image": "https://klepeto.kuzelovi.cz/rop/og-preview.png",
+      "image": "https://klepeto.kuzelovi.cz/rop/og-preview.png?v=LATEST",
       "offers": {
         "@type": "Offer",
         "price": "0",
@@ -106,7 +106,7 @@
       </div>
     </div>
     <a href="objekt.php?id=lo-vz-37-a" class="hero-media" title="Interaktivní 3D model LO vz. 37 — A-180">
-      <img src="hero-preview.jpg" alt="3D model řopíku LO vz. 37 s odklopenou stropnicí, interiérem, osádkou, periskopy a čelním záhozem" width="640" height="559" decoding="async">
+      <img src="hero-preview.jpg?v=LATEST" alt="3D model řopíku LO vz. 37 s odklopenou stropnicí, interiérem, osádkou, periskopy a čelním záhozem" width="640" height="559" decoding="async">
     </a>
   </div>
 </section>

@@ -44,11 +44,11 @@ function f_preview($s, $limit) {
 <meta property="og:url" content="https://klepeto.kuzelovi.cz/rop/chyby.php">
 <meta property="og:title" content="Hlášení chyb — ŘOP2STL">
 <meta property="og:description" content="Přehled hlášení chyb (rozměry, výkresy, data) a jejich stavů oprav.">
-<meta property="og:image" content="https://klepeto.kuzelovi.cz/rop/og-preview.png">
+<meta property="og:image" content="https://klepeto.kuzelovi.cz/rop/og-preview.png?v=LATEST">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Hlášení chyb — ŘOP2STL">
 <meta name="twitter:description" content="Přehled hlášení chyb (rozměry, výkresy, data) a jejich stavů oprav.">
-<meta name="twitter:image" content="https://klepeto.kuzelovi.cz/rop/og-preview.png">
+<meta name="twitter:image" content="https://klepeto.kuzelovi.cz/rop/og-preview.png?v=LATEST">
 
 <style>
 body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;margin:0;background:#0b1622;color:#e8e4d8}

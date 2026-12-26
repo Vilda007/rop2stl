@@ -149,11 +149,11 @@ $popYesPct = ($popAll > 0) ? (int)round(100 * $popYes / $popAll) : 0;
 <meta property="og:url" content="https://klepeto.kuzelovi.cz/rop/statistiky.php">
 <meta property="og:title" content="Statistiky — ŘOP2STL">
 <meta property="og:description" content="Počítadla stažení a zobrazení 3D modelů objektů ČS opevnění.">
-<meta property="og:image" content="https://klepeto.kuzelovi.cz/rop/og-preview.png">
+<meta property="og:image" content="https://klepeto.kuzelovi.cz/rop/og-preview.png?v=LATEST">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Statistiky — ŘOP2STL">
 <meta name="twitter:description" content="Počítadla stažení a zobrazení 3D modelů objektů ČS opevnění.">
-<meta name="twitter:image" content="https://klepeto.kuzelovi.cz/rop/og-preview.png">
+<meta name="twitter:image" content="https://klepeto.kuzelovi.cz/rop/og-preview.png?v=LATEST">
 
 <meta name="description" content="Statistika návštěvnosti karet objektů a stažení STL modelů (varianty, konfigurace) — katalog 3D modelů meziválečného ČS opevnění.">
 <meta name="robots" content="noindex, follow">

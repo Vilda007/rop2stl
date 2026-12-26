@@ -29,11 +29,11 @@ function n_esc($s) {
 <meta property="og:url" content="https://klepeto.kuzelovi.cz/rop/navrhy.php">
 <meta property="og:title" content="Návžené objekty — ŘOP2STL">
 <meta property="og:description" content="Seznam návžených objektů a jejich stavů (zařazeno/čeká).">
-<meta property="og:image" content="https://klepeto.kuzelovi.cz/rop/og-preview.png">
+<meta property="og:image" content="https://klepeto.kuzelovi.cz/rop/og-preview.png?v=LATEST">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Návžené objekty — ŘOP2STL">
 <meta name="twitter:description" content="Seznam návžených objektů a jejich stavů (zařazeno/čeká).">
-<meta name="twitter:image" content="https://klepeto.kuzelovi.cz/rop/og-preview.png">
+<meta name="twitter:image" content="https://klepeto.kuzelovi.cz/rop/og-preview.png?v=LATEST">
 
 <style>
 body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;margin:0;background:#0b1622;color:#e8e4d8}

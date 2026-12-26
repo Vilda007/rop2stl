@@ -25,11 +25,11 @@ header("Pragma: no-cache");
 <meta property="og:url" content="https://klepeto.kuzelovi.cz/rop/ropiky.php">
 <meta property="og:title" content="Registr ŘOPíků — databáze 12 695 lehkých objektů vz. 37">
 <meta property="og:description" content="Filtry typ/provedení/sbor/stav, vazba cada sledu na typový 3D model STL a kartu ropeiky.net.">
-<meta property="og:image" content="https://klepeto.kuzelovi.cz/rop/og-preview.png">
+<meta property="og:image" content="https://klepeto.kuzelovi.cz/rop/og-preview.png?v=LATEST">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Registr ŘOPíků — databáze 12 695 lehkých objektů vz. 37">
 <meta name="twitter:description" content="Filtry typ/provedení/sbor/stav, vazba cada sledu na typový 3D model STL a kartu ropeiky.net.">
-<meta name="twitter:image" content="https://klepeto.kuzelovi.cz/rop/og-preview.png">
+<meta name="twitter:image" content="https://klepeto.kuzelovi.cz/rop/og-preview.png?v=LATEST">
 
 <meta name="description" content="Databáze ŘOPíků (lehké objekty vz. 37, 1935–1938) — sled, úsek, odolnost, stav 1938 i dnes; odkazy na ropiky.net a typové 3D modely.">
 <link rel="stylesheet" href="style.css?v=LATEST">
