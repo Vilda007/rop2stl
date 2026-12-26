@@ -20,6 +20,7 @@ import {
   fmtM, fmtDual, ptsToPath, svgDefs, dimLineH, dimLineV,
 } from '../mesh/lo-shared.js?v=LATEST';
 import { isSeparateEmbrasuresScaleAllowed, EmbrasurePlateCollector } from '../mesh/separate-embrasures.js?v=LATEST';
+import { carveVerticalCutoutsCsg } from '../mesh/csg-manifold.js?v=LATEST';
 import {
   extractSafeBlindChains, makeFiringArc, addContourEmbankmentLobe, applyTurfTextureToMesh,
 } from '../mesh/mound-engine.js?v=LATEST';
@@ -87,69 +88,405 @@ export function addHowitzer10cm(metalMb, woodMb, embrInXY, fireDir, hFloor, zAxi
 }
 
 /**
- * Watertight retractable/rotating armored artillery turret RO (twin 10cm howitzers) + steel glacis ring (předpancíř).
+ * Shared geometric constants for the retractable/rotating artillery turret RO (bug #13).
+ * - Turret cylinder & dome outer radius: 2.40 m (every vertex above the bottom bayonet lugs <= 2.40 m!)
+ * - Recessed twin 10cm howitzer ports carved inward into +Y face (barrels NEVER protrude past 2.40 m).
+ * - Interior removableArmor mode: 3 symmetric bottom bayonet lugs (rLug = 2.72 m) inserted from BELOW
+ *   the roof slab through Channel A (20/140/260 deg), twisting into:
+ *     - Upper Shelf B (60/180/300 deg, zShelfHigh = 5.20 m -> vysunuta / firing, barrels aimed +Y)
+ *     - Lower Shelf C (340/100/220 deg, zShelfLow = 4.15 m -> zasunuta / stowed, shielded by předpancíř)
  */
-function addArtilleryTurretRO(metalMb, concreteMb, cx, cy, zRoof, isRaised) {
-  const segs = 32;
-  // 1. Massive sloped concrete apron around steel glacis collar
-  concreteMb.addFrustum(cx, cy, 4.10, 3.25, zRoof - 0.15, zRoof + 0.38, segs);
-  // 2. Cast-steel fixed glacis armor ring (předpancíř, Ø 6.20 m)
-  metalMb.addFrustum(cx, cy, 3.22, 2.75, zRoof + 0.24, zRoof + 0.66, segs);
+const RO_TURRET_R = 2.40;
+const RO_DOME_H = 0.78;
+const RO_SKIRT_H_INT = 2.68; // keeps turret roof height identical to raised silhouette while extending to bottom shelf
+const RO_LUG_R = 2.72;
+const RO_LUG_H = 0.28;
+const RO_LUG_BEVEL = 0.28;
+const RO_LUG_HALF_DEG = 16; // 32° wide lug inside 40° wide channel/shelf (4° rotational play per side)
+const RO_LUG_CENTERS_DEG = [60, 180, 300]; // Shelf B (raised) centers -> barrels point +Y (90°)
+const RO_SHELF_HIGH_Z = 5.20; // hKorpus=4.00 .. hTotal=7.50
+const RO_SHELF_LOW_Z  = 4.15;
 
-  // 3. Rotating armored turret dome (Ø 4.80 m, r = 2.40 m)
-  const rTurret = 2.40;
-  const lift = isRaised ? 1.05 : 0.00;
-  const zCylBot = zRoof + 0.45;
-  const zCylTop = zRoof + 0.72 + lift;
-  const domeH   = 0.78;
-
-  const profile = [
-    [rTurret, zCylBot],
-    [rTurret, zCylTop],
-  ];
-  const domeSteps = 6;
-  for (let s = 1; s < domeSteps; s++) {
-    const phi = (Math.PI / 2) * (s / domeSteps);
-    profile.push([rTurret * Math.cos(phi), zCylTop + domeH * Math.sin(phi)]);
-  }
-  const rings = profile.map(([rad, z]) => {
-    const ring = [];
+/**
+ * Watertight fixed concrete apron + cast-steel glacis ring (předpancíř) around the RO turret pit.
+ * When `boreR > 0` (removableArmor mode), leaves an open circular through-hole of radius `boreR`
+ * right up to z = zRoof + 0.66 m so the turret passes vertically with exact clearance (0.20 mm!).
+ */
+function addROFixedCollar(metalMb, concreteMb, cx, cy, zRoof, boreR = 0) {
+  const segs = 36;
+  const mkC = (rad) => {
+    const pts = [];
     for (let k = 0; k < segs; k++) {
       const a = (2 * Math.PI * k) / segs;
-      ring.push(metalMb.addVertex(cx + rad * Math.cos(a), cy + rad * Math.sin(a), z));
+      pts.push([cx + rad * Math.cos(a), cy + rad * Math.sin(a)]);
     }
-    return ring;
-  });
-  const botCenter = metalMb.addVertex(cx, cy, zCylBot);
-  for (let k = 0; k < segs; k++) metalMb.addTri(botCenter, rings[0][(k + 1) % segs], rings[0][k]);
-  for (let j = 0; j < rings.length - 1; j++) {
-    const ra = rings[j], rb = rings[j + 1];
+    return pts;
+  };
+  if (boreR <= 0) {
+    concreteMb.addFrustum(cx, cy, 4.10, 3.25, zRoof - 0.15, zRoof + 0.38, segs);
+    metalMb.addFrustum(cx, cy, 3.22, 2.75, zRoof + 0.24, zRoof + 0.66, segs);
+    return;
+  }
+  // Hollow concrete apron (r = 4.10 -> 3.25 outer, boreR inner wall from zRoof+0.002..zRoof+0.38)
+  // Slight +0.002 m vertical offset prevents exact coplanar edge welding with roof top hole ring!
+  const zC0 = zRoof + 0.002, zC1 = zRoof + 0.38;
+  const cInCW = ensureCW(mkC(boreR + 0.002));
+  const cOutBotCCW = ensureCCW(mkC(4.10));
+  const cOutTopCCW = ensureCCW(mkC(3.25));
+  const rCB = cOutBotCCW.map(p => concreteMb.addVertex(p[0], p[1], zC0));
+  const rCT = cOutTopCCW.map(p => concreteMb.addVertex(p[0], p[1], zC1));
+  for (let k = 0; k < segs; k++) {
+    const kn = (k + 1) % segs;
+    concreteMb.addQuadIdx(rCB[k], rCB[kn], rCT[kn], rCT[k]);
+  }
+  concreteMb.addHorizontalCap(cOutBotCCW, [cInCW], zC0, false);
+  concreteMb.addHorizontalCap(cOutTopCCW, [cInCW], zC1, true);
+  for (let k = 0; k < segs; k++) concreteMb.addVerticalWall(cInCW[k], cInCW[(k + 1) % segs], zC0, zC1);
+
+  // Hollow cast-steel předpancíř ring (r = 3.11 -> 2.75 outer, boreR+0.004 inner wall from zRoof+0.382..zRoof+0.66)
+  const zM0 = zRoof + 0.382, zM1 = zRoof + 0.66;
+  const mInCW = ensureCW(mkC(boreR + 0.004));
+  const mOutBotCCW = ensureCCW(mkC(3.11));
+  const mOutTopCCW = ensureCCW(mkC(2.75));
+  const rMB = mOutBotCCW.map(p => metalMb.addVertex(p[0], p[1], zM0));
+  const rMT = mOutTopCCW.map(p => metalMb.addVertex(p[0], p[1], zM1));
+  for (let k = 0; k < segs; k++) {
+    const kn = (k + 1) % segs;
+    metalMb.addQuadIdx(rMB[k], rMB[kn], rMT[kn], rMT[k]);
+  }
+  metalMb.addHorizontalCap(mOutBotCCW, [mInCW], zM0, false);
+  metalMb.addHorizontalCap(mOutTopCCW, [mInCW], zM1, true);
+  for (let k = 0; k < segs; k++) metalMb.addVerticalWall(mInCW[k], mInCW[(k + 1) % segs], zM0, zM1);
+}
+
+/**
+ * Watertight 3-fold stepped bayonet bore inside `roofC` (zBot = hKorpus .. zTop = hTotal)
+ * for bottom-inserted removable RO turret (bug #13).
+ * Sector layout repeated every 120° (72 angular segments, 5° per segment):
+ *   - Channel A (0°..40°): vertical keyway full height rChan up to zShelfHigh + 0.32 m, then 45° stop cone to rBore
+ *   - Shelf B (40°..80°): solid up to zShelfHigh (5.20 m), flat shelf, rChan pocket, 45° stop cone to rBore (vysunuta!)
+ *   - Shelf C (80°..120°): solid up to zShelfLow (4.15 m), flat shelf, rChan pocket, 45° stop cone to rBore (zasunuta!)
+ * Returns { bottomHoleCW, topHoleCW, rBore, rChan } so roof caps punch cleanly around the bore.
+ */
+function buildROBayonetBore(roofC, cx, cy, zBot, zTop, rBore, rChan) {
+  const N = 72; // 5° per segment; 24 segments per 120° period
+  const dA = (2 * Math.PI) / N;
+  const zH0 = RO_SHELF_HIGH_Z;
+  const zH1 = zH0 + RO_LUG_H + 0.04; // 5.52 m (4 cm vertical headroom above lug)
+  const zH2 = zH1 + (rChan - rBore);  // 45° inward stop taper to rBore (~5.86 m)
+  const zL0 = RO_SHELF_LOW_Z;
+  const zL1 = zL0 + RO_LUG_H + 0.04; // 4.47 m
+  const zL2 = zL1 + (rChan - rBore);  // ~4.81 m
+
+  // Sector type for segment k in [0..71] spanning angles [k*5°, (k+1)*5°]:
+  //   0 = Channel A (0..40°), 1 = Shelf B high (40..80°), 2 = Shelf C low (80..120°)
+  const sectorOf = (k) => Math.floor(((k % 24) + 24) % 24 / 8);
+  const radProfile = (sec, z) => {
+    if (sec === 0) {
+      if (z < zH1) return rChan;
+      if (z < zH2) return rChan - (z - zH1);
+      return rBore;
+    }
+    if (sec === 1) {
+      if (z < zH0) return rBore;
+      if (z < zH1) return rChan;
+      if (z < zH2) return rChan - (z - zH1);
+      return rBore;
+    }
+    // sec === 2 (lower shelf)
+    if (z < zL0) return rBore;
+    if (z < zL1) return rChan;
+    if (z < zL2) return rChan - (z - zL1);
+    return rBore;
+  };
+
+  // Build watertight 3-fold bayonet bore using exact shared vertex grid (100% 2-manifold, 0 T-junctions!).
+  // For each angular sector k in [0..71], the radial wall radius depends on (sec, z):
+  //   - Channel A (0..40°): rChan from zBot to zH1, 45° stop taper rChan->rBore to zH2, rBore to zTop
+  //   - Shelf B  (40..80°): rBore from zBot to zH0, upward shelf rBore->rChan at zH0, rChan to zH1, taper to zH2, rBore to zTop
+  //   - Shelf C (80..120°): rBore from zBot to zL0, upward shelf rBore->rChan at zL0, rChan to zL1, taper to zL2, rBore to zTop
+  const zLevels = [zBot, zL0, zL1, zL2, zH0, zH1, zH2, zTop];
+  const nZ = zLevels.length;
+  const ptAt = (ang, r, z) => [cx + r * Math.cos(ang), cy + r * Math.sin(ang), z];
+  const rAt = (sec, zi, side) => {
+    // side = 'above' (interval [zi, zi+1]) or 'below' (interval [zi-1, zi])
+    const zMid = side === 'above' ? (zLevels[zi] + zLevels[zi + 1]) * 0.5 : (zLevels[zi - 1] + zLevels[zi]) * 0.5;
+    if (zMid < zL0) return sec === 0 ? rChan : rBore;
+    if (zMid < zL1) return sec === 1 ? rBore : rChan;
+    if (zMid < zL2) {
+      if (sec === 0) return rChan;
+      if (sec === 1) return rBore;
+      // sec 2 tapers linearly rChan -> rBore over [zL1..zL2]
+      return side === 'above' ? (zi === 2 ? rChan : rBore) : (zi === 3 ? rBore : rChan);
+    }
+    if (zMid < zH0) return sec === 0 ? rChan : rBore;
+    if (zMid < zH1) return sec === 2 ? rBore : rChan;
+    if (zMid < zH2) {
+      if (sec === 2) return rBore;
+      return side === 'above' ? (zi === 5 ? rChan : rBore) : (zi === 6 ? rBore : rChan);
+    }
+    return rBore;
+  };
+  const emitInwardQuad = (a0, a1, r0, r1, z0, z1) => {
+    roofC.addQuadPts(ptAt(a1, r0, z0), ptAt(a0, r0, z0), ptAt(a0, r1, z1), ptAt(a1, r1, z1));
+  };
+
+  for (let k = 0; k < N; k++) {
+    const a0 = k * dA;
+    const a1 = (k + 1) * dA;
+    const sec = sectorOf(k);
+    const secNext = sectorOf(k + 1);
+    for (let zi = 0; zi < nZ - 1; zi++) {
+      const z0 = zLevels[zi], z1 = zLevels[zi + 1];
+      const r0 = rAt(sec, zi, 'above');
+      const r1 = rAt(sec, zi + 1, 'below');
+      emitInwardQuad(a0, a1, r0, r1, z0, z1);
+
+      // Horizontal upward-facing shelf annulus when sec's radius jumps outward/inward at z1
+      if (zi + 1 < nZ - 1) {
+        const rNext = rAt(sec, zi + 1, 'above');
+        if (Math.abs(rNext - r1) > 1e-4) {
+          if (rNext > r1) {
+            // Upward shelf face (+Z normal) from r1 -> rNext at z1 (shares r1 edge a0->a1 with inward quad above? NO: opposite dir!)
+            roofC.addQuadPts(ptAt(a1, r1, z1), ptAt(a0, r1, z1), ptAt(a0, rNext, z1), ptAt(a1, rNext, z1));
+          } else {
+            roofC.addQuadPts(ptAt(a1, rNext, z1), ptAt(a0, rNext, z1), ptAt(a0, r1, z1), ptAt(a1, r1, z1));
+          }
+        }
+      }
+
+      // Vertical radial wall at sector boundary angle a1 where sec and secNext have different radial profiles!
+      // Inward quad of sec traverses a1 upward (z0->z1); inward quad of secNext traverses a1 downward (z1->z0).
+      // So radial wall must traverse sec edge DOWNWARD (z1->z0) and secNext edge UPWARD (z0->z1)!
+      if (secNext !== sec) {
+        const rn0 = rAt(secNext, zi, 'above');
+        const rn1 = rAt(secNext, zi + 1, 'below');
+        if (Math.abs(r0 - rn0) > 1e-4 || Math.abs(r1 - rn1) > 1e-4) {
+          if (Math.abs(r0 - rn0) > 1e-4 && Math.abs(r1 - rn1) > 1e-4) {
+            roofC.addQuadPts(ptAt(a1, r0, z0), ptAt(a1, r1, z1), ptAt(a1, rn1, z1), ptAt(a1, rn0, z0));
+          } else if (Math.abs(r0 - rn0) > 1e-4) {
+            const v0 = roofC.addVertex(...ptAt(a1, r0, z0));
+            const v1 = roofC.addVertex(...ptAt(a1, r1, z1));
+            const v2 = roofC.addVertex(...ptAt(a1, rn0, z0));
+            roofC.addTri(v0, v1, v2);
+          } else {
+            const v0 = roofC.addVertex(...ptAt(a1, r0, z0));
+            const v1 = roofC.addVertex(...ptAt(a1, r1, z1));
+            const v2 = roofC.addVertex(...ptAt(a1, rn1, z1));
+            roofC.addTri(v0, v1, v2);
+          }
+        }
+      }
+    }
+  }
+
+  // Exact bottom & top hole rings (CW) matching EVERY radial step vertex of the bore!
+  const botPtsCCW = [];
+  for (let k = 0; k < N; k++) {
+    const a0 = k * dA;
+    const rPrev = rAt(sectorOf(k - 1), 0, 'above');
+    const rCur = rAt(sectorOf(k), 0, 'above');
+    if (Math.abs(rPrev - rCur) > 1e-4) {
+      botPtsCCW.push([cx + rPrev * Math.cos(a0), cy + rPrev * Math.sin(a0)]);
+    }
+    botPtsCCW.push([cx + rCur * Math.cos(a0), cy + rCur * Math.sin(a0)]);
+  }
+  const topPtsCCW = [];
+  for (let k = 0; k < N; k++) {
+    const a0 = k * dA;
+    topPtsCCW.push([cx + rBore * Math.cos(a0), cy + rBore * Math.sin(a0)]);
+  }
+  return {
+    bottomHoleCW: ensureCW(botPtsCCW),
+    topHoleCW: ensureCW(topPtsCCW),
+    rBore, rChan,
+  };
+}
+
+/**
+ * Watertight movable RO artillery turret (twin 10cm howitzers recessed strictly inside r <= 2.40 m!).
+ * Zero boxes or barrels protrude beyond `rTurret = 2.40 m`, so the turret smoothly retracts into
+ * the předpancíř collar AND passes vertically through the circular roof bore (bug #13).
+ * Optional `withBayonetLugs = true` adds 3 symmetric bottom retention lugs (r = 2.72 m > rBore)
+ * with 45° self-supporting upper bevels.
+ */
+function addROTurretBody(metalMb, cx, cy, zBot, zCylTop, yawRad = 0, { withBayonetLugs = false, rTurret = RO_TURRET_R, domeH = RO_DOME_H } = {}) {
+  const segs = 48;
+  const cY = Math.cos(yawRad), sY = Math.sin(yawRad);
+  const wPt = (lx, ly, z) => [cx + lx * cY - ly * sY, cy + lx * sY + ly * cY, z];
+  const zGun = zCylTop - 0.34;
+  const portHalfAng = (19 * Math.PI) / 180; // twin recessed embrasure arc on local +Y (pi/2)
+  const portZ0 = zGun - 0.25;
+  const portZ1 = zGun + 0.25;
+  const rRecess = rTurret - 0.42; // 1.98 m inner recess back wall — keeps barrels fully inside r <= 2.38 m!
+
+  const zList = [zBot];
+  if (zGun - 0.25 > zBot + 0.08) zList.push(portZ0, portZ1);
+  zList.push(zCylTop);
+  const zSteps = [...new Set(zList)].sort((a, b) => a - b);
+
+  // Build watertight cylinder with recessed twin-howitzer embrasure pocket carved INWARD on +Y!
+  const isPortAng = (angLocal) => {
+    const d = Math.atan2(Math.sin(angLocal - Math.PI / 2), Math.cos(angLocal - Math.PI / 2));
+    return Math.abs(d) < portHalfAng;
+  };
+  const dA = (2 * Math.PI) / segs;
+  // Base bottom cap at zBot (CCW from below -> downward normal)
+  const botRing = [];
+  for (let k = 0; k < segs; k++) {
+    const aL = k * dA;
+    botRing.push(metalMb.addVertex(...wPt(rTurret * Math.cos(aL), rTurret * Math.sin(aL), zBot)));
+  }
+  const botCtr = metalMb.addVertex(cx, cy, zBot);
+  for (let k = 0; k < segs; k++) metalMb.addTri(botCtr, botRing[(k + 1) % segs], botRing[k]);
+
+  // Cylindrical side bands with inward pocket on (+Y, [portZ0..portZ1])
+  for (let zi = 0; zi < zSteps.length - 1; zi++) {
+    const za = zSteps[zi], zb = zSteps[zi + 1];
+    const inPortZ = (za >= portZ0 - 1e-4 && zb <= portZ1 + 1e-4);
+    for (let k = 0; k < segs; k++) {
+      const a0 = k * dA, a1 = (k + 1) * dA;
+      const aMid = (a0 + a1) * 0.5;
+      const inPortA = isPortAng(aMid);
+      const r = (inPortZ && inPortA) ? rRecess : rTurret;
+      metalMb.addQuadPts(
+        wPt(r * Math.cos(a0), r * Math.sin(a0), za),
+        wPt(r * Math.cos(a1), r * Math.sin(a1), za),
+        wPt(r * Math.cos(a1), r * Math.sin(a1), zb),
+        wPt(r * Math.cos(a0), r * Math.sin(a0), zb)
+      );
+      if (inPortZ && inPortA) {
+        // Horizontal port floor (at za, +Z normal) & ceiling (at zb, -Z normal)
+        metalMb.addQuadPts(
+          wPt(rRecess * Math.cos(a0), rRecess * Math.sin(a0), za),
+          wPt(rTurret * Math.cos(a0), rTurret * Math.sin(a0), za),
+          wPt(rTurret * Math.cos(a1), rTurret * Math.sin(a1), za),
+          wPt(rRecess * Math.cos(a1), rRecess * Math.sin(a1), za)
+        );
+        metalMb.addQuadPts(
+          wPt(rRecess * Math.cos(a0), rRecess * Math.sin(a0), zb),
+          wPt(rRecess * Math.cos(a1), rRecess * Math.sin(a1), zb),
+          wPt(rTurret * Math.cos(a1), rTurret * Math.sin(a1), zb),
+          wPt(rTurret * Math.cos(a0), rTurret * Math.sin(a0), zb)
+        );
+        // Side cheek walls at port edges
+        if (!isPortAng(aMid - dA)) {
+          metalMb.addQuadPts(
+            wPt(rTurret * Math.cos(a0), rTurret * Math.sin(a0), za),
+            wPt(rRecess * Math.cos(a0), rRecess * Math.sin(a0), za),
+            wPt(rRecess * Math.cos(a0), rRecess * Math.sin(a0), zb),
+            wPt(rTurret * Math.cos(a0), rTurret * Math.sin(a0), zb)
+          );
+        }
+        if (!isPortAng(aMid + dA)) {
+          metalMb.addQuadPts(
+            wPt(rRecess * Math.cos(a1), rRecess * Math.sin(a1), za),
+            wPt(rTurret * Math.cos(a1), rTurret * Math.sin(a1), za),
+            wPt(rTurret * Math.cos(a1), rTurret * Math.sin(a1), zb),
+            wPt(rRecess * Math.cos(a1), rRecess * Math.sin(a1), zb)
+          );
+        }
+      }
+    }
+  }
+
+  // Ellipsoidal dome top (zCylTop .. zCylTop + domeH)
+  const domeSteps = 7;
+  const domeRings = [];
+  for (let s = 0; s < domeSteps; s++) {
+    const phi = (Math.PI / 2) * (s / domeSteps);
+    const rad = rTurret * Math.cos(phi);
+    const z = zCylTop + domeH * Math.sin(phi);
+    const ring = [];
+    for (let k = 0; k < segs; k++) {
+      const aL = k * dA;
+      ring.push(metalMb.addVertex(...wPt(rad * Math.cos(aL), rad * Math.sin(aL), z)));
+    }
+    domeRings.push(ring);
+  }
+  for (let s = 0; s < domeSteps - 1; s++) {
+    const ra = domeRings[s], rb = domeRings[s + 1];
     for (let k = 0; k < segs; k++) {
       const kn = (k + 1) % segs;
       metalMb.addQuadIdx(ra[k], ra[kn], rb[kn], rb[k]);
     }
   }
   const topPole = metalMb.addVertex(cx, cy, zCylTop + domeH);
-  const rTop = rings[rings.length - 1];
-  for (let k = 0; k < segs; k++) metalMb.addTri(rTop[k], rTop[(k + 1) % segs], topPole);
+  const rTopD = domeRings[domeSteps - 1];
+  for (let k = 0; k < segs; k++) metalMb.addTri(rTopD[k], rTopD[(k + 1) % segs], topPole);
 
-  // 4. When raised: protruding armored twin-howitzer embrasure shroud + twin 10cm howitzer barrels facing +Y!
-  // Report #11 (web-report issue #27): barrels are fixed-length and must NOT protrude
-  // beyond the turret cylinder silhouette — muzzles stay level with/inside the embrasure hood face.
-  if (isRaised) {
-    const zGun = zCylBot + 0.78;
-    // Armored turret embrasure hood
-    metalMb.addBox(cx - 0.92, cy + rTurret - 0.35, zGun - 0.32, cx + 0.92, cy + rTurret + 0.22, zGun + 0.32);
-    // Twin 10cm howitzer barrels (+Y firing direction, elevated +8°): housings inside the turret,
-    // muzzles flush with the hood face (cy + rTurret + 0.10) — never past the cylinder silhouette.
-    for (const sx of [-0.36, +0.36]) {
-      metalMb.addBox(cx + sx - 0.11, cy + rTurret - 1.45, zGun - 0.11, cx + sx + 0.11, cy + rTurret + 0.10, zGun + 0.11);
-      // Muzzle collar ring at the barrel tip (inside the silhouette)
-      metalMb.addBox(cx + sx - 0.15, cy + rTurret - 0.05, zGun - 0.15, cx + sx + 0.15, cy + rTurret + 0.10, zGun + 0.15);
-    }
-    // Armored periscope sighting hood on turret crown
-    metalMb.addCylinder(cx, cy - 0.45, 0.22, zCylTop + domeH - 0.12, zCylTop + domeH + 0.22, 14);
+  // Twin 10cm howitzer barrels & armored ball-mantlets recessed strictly inside the embrasure niche!
+  // Monotonic forward taper eliminates rear undercuts on +Y mold pull while staying inside r <= 2.36 m.
+  for (const sx of [-0.36, +0.36]) {
+    const [mx, my, mz] = wPt(sx, rRecess - 0.03, zGun);
+    metalMb.addSphere(mx, my, mz, 0.19, 6, 12);
+    metalMb.addLimb(wPt(sx, rRecess - 0.02, zGun), wPt(sx, 2.16, zGun), 0.135, 0.122, 12);
+    metalMb.addLimb(wPt(sx, 2.14, zGun), wPt(sx, 2.32, zGun), 0.105, 0.096, 12);
   }
+  // Recessed armored sighting periscope hood on dome crown
+  const [px, py] = wPt(0, -0.45, zCylTop + domeH);
+  metalMb.addCylinder(px, py, 0.22, zCylTop + domeH - 0.14, zCylTop + domeH + 0.22, 14);
+
+  // 3 symmetric bottom bayonet retention lugs (rLug = 2.72 m > rBore) for bottom-inserted roof slot!
+  if (withBayonetLugs) {
+    const zLTop = zBot + RO_LUG_H;
+    const zLBevel = zLTop + RO_LUG_BEVEL;
+    const rInOverlap = rTurret - 0.14;
+    for (const cDeg of RO_LUG_CENTERS_DEG) {
+      const a0 = ((cDeg - RO_LUG_HALF_DEG) * Math.PI) / 180 + yawRad;
+      const a1 = ((cDeg + RO_LUG_HALF_DEG) * Math.PI) / 180 + yawRad;
+      const lSegs = 6;
+      const mkArc = (rad, z) => {
+        const arr = [];
+        for (let i = 0; i <= lSegs; i++) {
+          const a = a0 + ((a1 - a0) * i) / lSegs;
+          arr.push([cx + rad * Math.cos(a), cy + rad * Math.sin(a), z]);
+        }
+        return arr;
+      };
+      // Outer vertical wall, 45° self-supporting upper slope, bottom cap (-Z), inner overlap wall (-R)
+      // Emit each lug as a closed watertight prism with clean winding & slight +0.002 m vertical inset
+      // so the lug bottom never coplanar-welds with the turret cylinder's bottom rim!
+      const iBot = mkArc(rInOverlap, zBot + 0.002);
+      const oBot = mkArc(RO_LUG_R, zBot + 0.002);
+      const oTop = mkArc(RO_LUG_R, zLTop);
+      const iBev = mkArc(rInOverlap, zLBevel);
+      for (let i = 0; i < lSegs; i++) {
+        // Consistent outward winding (every shared edge traversed once in each direction!)
+        metalMb.addQuadPts(oBot[i], oBot[i + 1], oTop[i + 1], oTop[i]);
+        metalMb.addQuadPts(oTop[i], oTop[i + 1], iBev[i + 1], iBev[i]);
+        metalMb.addQuadPts(iBev[i], iBev[i + 1], iBot[i + 1], iBot[i]);
+        metalMb.addQuadPts(iBot[i], iBot[i + 1], oBot[i + 1], oBot[i]);
+      }
+      // Radial side end caps (at a0 and a1) matching edge directions above
+      const vi0 = metalMb.addVertex(...iBot[0]), vo0 = metalMb.addVertex(...oBot[0]);
+      const vt0 = metalMb.addVertex(...oTop[0]), vb0 = metalMb.addVertex(...iBev[0]);
+      metalMb.addTri(vi0, vo0, vt0);
+      metalMb.addTri(vi0, vt0, vb0);
+      const viL = metalMb.addVertex(...iBot[lSegs]), voL = metalMb.addVertex(...oBot[lSegs]);
+      const vtL = metalMb.addVertex(...oTop[lSegs]), vbL = metalMb.addVertex(...iBev[lSegs]);
+      metalMb.addTri(viL, vbL, vtL);
+      metalMb.addTri(viL, vtL, voL);
+    }
+  }
+}
+
+/**
+ * Watertight small armored roof ventilation hood (with stepped bottom skirt when removable).
+ */
+function addROVentHood(metalMb, cx, cy, zRoof, vh, buriedSkirtZ = null) {
+  const zBot = buriedSkirtZ != null ? buriedSkirtZ : (zRoof - 0.10);
+  metalMb.addCylinder(cx, cy, 0.22, zBot, zRoof + vh, 16);
+  metalMb.addFrustum(cx, cy, 0.36, 0.12, zRoof + vh - 0.04, zRoof + vh + 0.14, 16);
+}
+
+/**
+ * Watertight retractable/rotating armored artillery turret RO (fixed mode convenience wrapper).
+ */
+function addArtilleryTurretRO(metalMb, concreteMb, cx, cy, zRoof, isRaised) {
+  addROFixedCollar(metalMb, concreteMb, cx, cy, zRoof, 0);
+  const lift = isRaised ? 1.05 : 0.00;
+  addROTurretBody(metalMb, cx, cy, zRoof + 0.45, zRoof + 0.72 + lift, 0, { withBayonetLugs: false });
 }
 
 /**
@@ -985,7 +1322,7 @@ function buildTvrzLowerAndUpperShell(spec, outer, holeRoom, outerOps, roomOps, c
 // ============================================================================
 // BUILDER 2: Artillery Turret Block RO (odolnost IV)
 // ============================================================================
-function buildVezROModel(spec) {
+function buildVezROModel(spec, csg = null) {
   const { mmPerM, isRaised, pins } = spec;
   const { hFloor, hKorpus, hTotal, rRoof } = spec.dimsM;
   const { wellY, rWell, bellPos } = spec.coords;
@@ -1004,9 +1341,11 @@ function buildVezROModel(spec) {
     });
     for (let i = 0; i < outer.length; i++) concrete.addVerticalWall(outer[i], outer[(i + 1) % outer.length], zExtBot, zWallTop);
     const clearM = 0.25 / Math.max(1, mmPerM);
+    const clearArmorM = 0.20 / Math.max(1, mmPerM); // exact 0.20 mm radial clearance for all 3 removable armor elements (bug #13)
+    const removableArmor = Boolean(details.removableArmor);
     const roObs = [{ x: 0, y: wellY, r: 4.12 }];
     const bellObj = { x: bellPos.x, y: bellPos.y, isCupola: false, rOuter: 1.06, rInner: 0.68, hExposed: 1.02 };
-    const rpBell = computeBellRampParams(bellObj, spec.rawOuter, rRoof, { clearM, obstacles: roObs });
+    const rpBell = computeBellRampParams(bellObj, spec.rawOuter, rRoof, { clearM, obstacles: roObs, cornerRadii: spec.cornerRadii });
     const { grassCuts: bellGrassCuts, csgCuts: bellCsgCuts, earDiscs: bellEarDiscs } = buildBellRoofCutouts([bellObj], spec.rawOuter, rRoof, mmPerM, roObs, { lego: Boolean(spec.opts.lego) });
     const grassCuts = [
       { x: 0, y: wellY, r: 4.12 + clearM },
@@ -1021,15 +1360,59 @@ function buildVezROModel(spec) {
     const roofLegoOpts = spec.opts.lego
       ? { lego: true, mmPerM, studPts: computeRoofLegoStuds(spec.rawOuter, spec.cornerRadii, rRoof, 0.16, 2, mmPerM, studCuts) }
       : null;
-    addRoundedRoofLoft(concrete, spec.rawOuter, spec.cornerRadii, zWallTop, hTotal, rRoof, 6, 2, roofLegoOpts);
+    const vh = (spec.opts.lego && details.grassMound) ? Math.max(0.42, (LEGO_PLATE_MIN_H + 1.0) / mmPerM) : 0.42;
 
-    // Massive retractable artillery turret RO + steel glacis + rear observation bell AJ/N!
-    addArtilleryTurretRO(metal, concrete, 0, wellY, hTotal, isRaised);
-    addArmoredBellOrCupola(metal, concrete, bellPos.x, bellPos.y, hTotal, rpBell);
-    if (details.periscopes) {
-      const vh = (spec.opts.lego && details.grassMound) ? Math.max(0.42, (LEGO_PLATE_MIN_H + 1.0) / mmPerM) : 0.42;
-      metal.addCylinder(-4.80, -12.20, 0.22, hTotal - 0.10, hTotal + vh, 12);
-      metal.addFrustum(-4.80, -12.20, 0.36, 0.12, hTotal + vh - 0.04, hTotal + vh + 0.14, 12);
+    let extTopHolesCW = [];
+    const pancirAsm = removableArmor ? new MeshBuilder(1e-5) : null;
+    const pancirPlate = removableArmor ? new MeshBuilder(1e-5) : null;
+    if (removableArmor) {
+      const mkHoleCW = (hx, hy, hr, n = 24) => {
+        const pts = [];
+        for (let k = 0; k < n; k++) { const a = (2 * Math.PI * k) / n; pts.push([hx + hr * Math.cos(a), hy + hr * Math.sin(a)]); }
+        return ensureCW(pts);
+      };
+      const mkHoleCCW = (hx, hy, hr, n = 24) => ensureCCW(mkHoleCW(hx, hy, hr, n).slice().reverse());
+      // 1. RO turret top-entry bore (exterior 1-piece block)
+      const rBore = RO_TURRET_R + clearArmorM;
+      const zTurLedge = hTotal - 0.55;
+      const tHoleCW = mkHoleCW(0, wellY, rBore, 36);
+      extTopHolesCW.push(tHoleCW);
+      for (let k = 0; k < 36; k++) concrete.addVerticalWall(tHoleCW[k], tHoleCW[(k + 1) % 36], zTurLedge, hTotal);
+      concrete.addHorizontalCap(mkHoleCCW(0, wellY, rBore, 36), [], zTurLedge, true);
+      addROFixedCollar(metal, concrete, 0, wellY, hTotal, rBore);
+      const tZBot = zTurLedge + 0.015;
+      const tZCylTop = hTotal + 0.72 + (isRaised ? 1.05 : 0.00);
+      addROTurretBody(pancirAsm, 0, wellY, tZBot, tZCylTop, 0, { withBayonetLugs: false });
+      addROTurretBody(pancirPlate, 0, 0, 0, tZCylTop - tZBot, 0, { withBayonetLugs: false });
+
+      // 2. Zlk observation bell socket
+      const rBellSock = 1.06 + clearArmorM;
+      const zBellLedge = hTotal - 0.55;
+      const bHoleCW = mkHoleCW(bellPos.x, bellPos.y, rBellSock, 24);
+      extTopHolesCW.push(bHoleCW);
+      for (let k = 0; k < 24; k++) concrete.addVerticalWall(bHoleCW[k], bHoleCW[(k + 1) % 24], zBellLedge, hTotal);
+      concrete.addHorizontalCap(mkHoleCCW(bellPos.x, bellPos.y, rBellSock, 24), [], zBellLedge, true);
+      addBellConcreteTopology(concrete, bellPos.x, bellPos.y, hTotal, { ...rpBell, socketHoleR: rBellSock, grassPoly: spec.rawOuter, grassInset: 0.16, grassRise: 0.26 });
+      addArmoredBellOrCupola(pancirAsm, null, bellPos.x, bellPos.y, hTotal, { ...rpBell, buriedSkirtZ: zBellLedge + 0.015 });
+      addArmoredBellOrCupola(pancirPlate, null, 3.95, 0, hTotal - (zBellLedge + 0.015), { ...rpBell, buriedSkirtZ: 0 });
+
+      // 3. Small armored vent hood socket (when periscopes enabled)
+      if (details.periscopes) {
+        const rVentSock = 0.22 + clearArmorM;
+        const zVentLedge = hTotal - 0.45;
+        const vHoleCW = mkHoleCW(-4.80, -12.20, rVentSock, 18);
+        extTopHolesCW.push(vHoleCW);
+        for (let k = 0; k < 18; k++) concrete.addVerticalWall(vHoleCW[k], vHoleCW[(k + 1) % 18], zVentLedge, hTotal);
+        concrete.addHorizontalCap(mkHoleCCW(-4.80, -12.20, rVentSock, 18), [], zVentLedge, true);
+        addROVentHood(pancirAsm, -4.80, -12.20, hTotal, vh, zVentLedge + 0.015);
+        addROVentHood(pancirPlate, 5.75, 0, hTotal - (zVentLedge + 0.015), vh, 0);
+      }
+      addRoundedRoofLoft(concrete, spec.rawOuter, spec.cornerRadii, zWallTop, hTotal, rRoof, 6, 2, roofLegoOpts, extTopHolesCW);
+    } else {
+      addRoundedRoofLoft(concrete, spec.rawOuter, spec.cornerRadii, zWallTop, hTotal, rRoof, 6, 2, roofLegoOpts);
+      addArtilleryTurretRO(metal, concrete, 0, wellY, hTotal, isRaised);
+      addArmoredBellOrCupola(metal, concrete, bellPos.x, bellPos.y, hTotal, rpBell);
+      if (details.periscopes) addROVentHood(metal, -4.80, -12.20, hTotal, vh, null);
     }
 
     const printable = mergeAll([concrete, metal]);
@@ -1041,9 +1424,21 @@ function buildVezROModel(spec) {
         { key: 'metal',    color: MATERIAL_COLORS.metal,    positionsMm: metal.toPositionArray(mmPerM) },
       ],
     };
+    if (pancirPlate && pancirPlate.faces.length) {
+      parts.pancir = {
+        label: 'Pancéřové prvky (věž RO + zvon Zlk + hlavice, na Z=0)',
+        mesh: pancirPlate, assembledMesh: pancirAsm,
+        qa: pancirPlate.verifyManifold(), assembledQa: pancirAsm.verifyManifold(),
+        attachedToRoof: true,
+        submeshes: [{ key: 'metal', color: MATERIAL_COLORS.metal, positionsMm: pancirAsm.toPositionArray(mmPerM) }],
+      };
+    }
     if (details.grassMound) {
       const grass = new MeshBuilder(1e-5);
       addRoofGrassCap(grass, spec.rawOuter, spec.cornerRadii, hTotal, rRoof, 0.16, 0.26, 2, grassCuts, roofLegoOpts, { earDiscs: bellEarDiscs });
+      if (csg && studCuts.length && !spec.opts.lego) {
+        carveVerticalCutoutsCsg(csg, grass, studCuts, mmPerM, 24);
+      }
       parts.grass = { label: 'Trávník na stropnici', mesh: grass, qa: grass.verifyManifold(), submeshes: [{ key: 'grass', color: MATERIAL_COLORS.grass, positionsMm: grass.toPositionArray(mmPerM) }] };
     }
   } else {
@@ -1099,9 +1494,10 @@ function buildVezROModel(spec) {
     populateTvrzLowerAndCrew(spec, zLowerBot, { eqM, eqW, eqCrew, lowEqM, lowEqW, lowEqCrew });
 
     const clearM = 0.25 / Math.max(1, mmPerM);
+    const clearArmorM = 0.20 / Math.max(1, mmPerM); // exact 0.20 mm radial clearance for all 3 removable armor elements (bug #13)
     const roObs = [{ x: 0, y: wellY, r: 4.12 }];
     const bellObj = { x: bellPos.x, y: bellPos.y, isCupola: false, rOuter: 1.06, rInner: 0.68, hExposed: 1.02 };
-    const rpBell = computeBellRampParams(bellObj, spec.rawOuter, rRoof, { clearM, obstacles: roObs });
+    const rpBell = computeBellRampParams(bellObj, spec.rawOuter, rRoof, { clearM, obstacles: roObs, cornerRadii: spec.cornerRadii });
     const { grassCuts: bellGrassCuts, csgCuts: bellCsgCuts, earDiscs: bellEarDiscs } = buildBellRoofCutouts([bellObj], spec.rawOuter, rRoof, mmPerM, roObs, { lego: Boolean(spec.opts.lego) });
     const grassCuts = [
       { x: 0, y: wellY, r: 4.12 + clearM },
@@ -1119,29 +1515,70 @@ function buildVezROModel(spec) {
     const removableArmor = Boolean(details.removableArmor);
     const roofC = new MeshBuilder(1e-5);
     const roofM = new MeshBuilder(1e-5);
-    const pancirM = removableArmor ? new MeshBuilder(1e-5) : null;
+    const pancirAsm = removableArmor ? new MeshBuilder(1e-5) : null;
+    const pancirPlate = removableArmor ? new MeshBuilder(1e-5) : null;
     const zFillet = hTotal - rRoof;
+    const vh = (spec.opts.lego && details.grassMound) ? Math.max(0.42, (LEGO_PLATE_MIN_H + 1.0) / mmPerM) : 0.42;
+
     for (let i = 0; i < outer.length; i++) roofC.addVerticalWall(outer[i], outer[(i + 1) % outer.length], hKorpus, zFillet);
-    const { bottomHolesCW, topHolesCW, zLedge } = buildRoofBellShafts(roofC, spec.bells, hKorpus, hTotal, mmPerM, removableArmor);
-    addRoundedRoofLoft(roofC, spec.rawOuter, spec.cornerRadii, zFillet, hTotal, rRoof, 6, 2, roofLegoOpts, topHolesCW);
-    addRoofBottomWithJoints(roofC, outer, hKorpus, spec.dimsM.hRoof, spec, rimLegoPts, spec.pins, bottomHolesCW);
-    addArtilleryTurretRO(roofM, roofC, 0, wellY, hTotal, isRaised);
-    if (pancirM) {
-      addBellConcreteTopology(roofC, bellPos.x, bellPos.y, hTotal, { ...rpBell, socketHoleR: 1.06 + (0.28 / Math.max(1, mmPerM)), grassPoly: spec.rawOuter, grassInset: 0.16, grassRise: 0.26 });
-      addArmoredBellOrCupola(pancirM, null, bellPos.x, bellPos.y, hTotal, { ...rpBell, buriedSkirtZ: zLedge + 0.015 });
+    const { bottomHolesCW, topHolesCW, zLedge } = buildRoofBellShafts(roofC, spec.bells, hKorpus, hTotal, mmPerM, removableArmor, { clearMm: 0.20 });
+
+    if (removableArmor) {
+      // 1. RO turret bottom-inserted 2-position bayonet slot inside roof slab (cannot be pulled out upward!)
+      const rBore = RO_TURRET_R + clearArmorM;
+      const rChan = RO_LUG_R + clearArmorM;
+      const roBore = buildROBayonetBore(roofC, 0, wellY, hKorpus, hTotal, rBore, rChan);
+      bottomHolesCW.push(roBore.bottomHoleCW);
+      topHolesCW.push(roBore.topHoleCW);
+      addROFixedCollar(roofM, roofC, 0, wellY, hTotal, rBore);
+
+      // Seat movable RO turret lugs on Shelf B (vysunuta, yaw=0 -> barrels +Y) or Shelf C (zasunuta, yaw=-80° -> shielded!)
+      const lugClearZ = Math.min(0.025, 0.15 / Math.max(1, mmPerM));
+      const tZBot = (isRaised ? RO_SHELF_HIGH_Z : RO_SHELF_LOW_Z) + lugClearZ;
+      const tYaw  = isRaised ? 0 : ((-80 * Math.PI) / 180);
+      const tHToCylTop = RO_SKIRT_H_INT + 0.34; // puts dome top at hTotal+1.77+0.78 when raised, +0.72+0.78 when lowered!
+      addROTurretBody(pancirAsm, 0, wellY, tZBot, tZBot + tHToCylTop, tYaw, { withBayonetLugs: true });
+      addROTurretBody(pancirPlate, 0, 0, 0, tHToCylTop, 0, { withBayonetLugs: true });
+
+      // 2. Zlk observation bell (exact 0.20 mm clearance)
+      addBellConcreteTopology(roofC, bellPos.x, bellPos.y, hTotal, { ...rpBell, socketHoleR: 1.06 + clearArmorM, grassPoly: spec.rawOuter, grassInset: 0.16, grassRise: 0.26 });
+      addArmoredBellOrCupola(pancirAsm, null, bellPos.x, bellPos.y, hTotal, { ...rpBell, buriedSkirtZ: zLedge + 0.015 });
+      addArmoredBellOrCupola(pancirPlate, null, 4.35, 0, hTotal - (zLedge + 0.015), { ...rpBell, buriedSkirtZ: 0 });
+
+      // 3. Small armored vent hood (exact 0.20 mm clearance stepped socket)
+      if (details.periscopes) {
+        const vx = -4.80, vy = -12.20;
+        const rVIn = 0.14, rVSock = 0.22 + clearArmorM;
+        const zVLedge = hTotal - 0.45;
+        const mkRing = (r, n = 18) => Array.from({ length: n }, (_, k) => { const a = (2 * Math.PI * k) / n; return [vx + r * Math.cos(a), vy + r * Math.sin(a)]; });
+        const vBotCCW = ensureCCW(mkRing(rVIn)), vBotCW = ensureCW(vBotCCW);
+        const vTopCCW = ensureCCW(mkRing(rVSock)), vTopCW = ensureCW(vTopCCW);
+        bottomHolesCW.push(vBotCW);
+        topHolesCW.push(vTopCW);
+        for (let k = 0; k < 18; k++) roofC.addVerticalWall(vBotCW[k], vBotCW[(k + 1) % 18], hKorpus, zVLedge);
+        roofC.addHorizontalCap(vTopCCW, [vBotCW], zVLedge, true);
+        for (let k = 0; k < 18; k++) roofC.addVerticalWall(vTopCW[k], vTopCW[(k + 1) % 18], zVLedge, hTotal);
+        addROVentHood(pancirAsm, vx, vy, hTotal, vh, zVLedge + 0.015);
+        addROVentHood(pancirPlate, 6.20, 0, hTotal - (zVLedge + 0.015), vh, 0);
+      }
+
+      addRoundedRoofLoft(roofC, spec.rawOuter, spec.cornerRadii, zFillet, hTotal, rRoof, 6, 2, roofLegoOpts, topHolesCW);
+      addRoofBottomWithJoints(roofC, outer, hKorpus, spec.dimsM.hRoof, spec, rimLegoPts, spec.pins, bottomHolesCW);
     } else {
+      addRoundedRoofLoft(roofC, spec.rawOuter, spec.cornerRadii, zFillet, hTotal, rRoof, 6, 2, roofLegoOpts, topHolesCW);
+      addRoofBottomWithJoints(roofC, outer, hKorpus, spec.dimsM.hRoof, spec, rimLegoPts, spec.pins, bottomHolesCW);
+      addArtilleryTurretRO(roofM, roofC, 0, wellY, hTotal, isRaised);
       addArmoredBellOrCupola(roofM, roofC, bellPos.x, bellPos.y, hTotal, rpBell);
-    }
-    if (details.periscopes) {
-      const vh = (spec.opts.lego && details.grassMound) ? Math.max(0.42, (LEGO_PLATE_MIN_H + 1.0) / mmPerM) : 0.42;
-      roofM.addCylinder(-4.80, -12.20, 0.22, hTotal - 0.10, hTotal + vh, 12);
-      roofM.addFrustum(-4.80, -12.20, 0.36, 0.12, hTotal + vh - 0.04, hTotal + vh + 0.14, 12);
+      if (details.periscopes) addROVentHood(roofM, -4.80, -12.20, hTotal, vh, null);
     }
 
     let roofGrass = null;
     if (details.grassMound) {
       roofGrass = new MeshBuilder(1e-5);
       addRoofGrassCap(roofGrass, spec.rawOuter, spec.cornerRadii, hTotal, rRoof, 0.16, 0.26, 2, grassCuts, roofLegoOpts, { earDiscs: bellEarDiscs });
+      if (csg && studCuts.length && !spec.opts.lego) {
+        carveVerticalCutoutsCsg(csg, roofGrass, studCuts, mmPerM, 24);
+      }
     }
 
     const lowBare  = mergeAll([lowC, lowM]);
@@ -1184,7 +1621,15 @@ function buildVezROModel(spec) {
     ];
     if (roofGrass) roofSubs.push({ key: 'grass', color: MATERIAL_COLORS.grass, positionsMm: roofGrass.toPositionArray(mmPerM) });
     parts.strecha = { label: '3. Stropnice s věží RO (oddělávací)', mesh: roofFull, qa: roofFull.verifyManifold(), submeshes: roofSubs };
-    if (pancirM && pancirM.faces.length) parts.pancir = { label: 'Pancéřový zvon Zlk (vytahovací)', mesh: pancirM, qa: pancirM.verifyManifold(), attachedToRoof: true, submeshes: [{ key: 'metal', color: MATERIAL_COLORS.metal, positionsMm: pancirM.toPositionArray(mmPerM) }] };
+    if (pancirPlate && pancirPlate.faces.length) {
+      parts.pancir = {
+        label: 'Pancéřové prvky — věž RO (bajonet zespodu) + zvon Zlk + hlavice',
+        mesh: pancirPlate, assembledMesh: pancirAsm,
+        qa: pancirPlate.verifyManifold(), assembledQa: pancirAsm.verifyManifold(),
+        attachedToRoof: true,
+        submeshes: [{ key: 'metal', color: MATERIAL_COLORS.metal, positionsMm: pancirAsm.toPositionArray(mmPerM) }],
+      };
+    }
     if (roofGrass) parts.grass = { label: 'Trávník na stropnici', mesh: roofGrass, qa: roofGrass.verifyManifold(), attachedToRoof: true, submeshes: [{ key: 'grass', color: MATERIAL_COLORS.grass, positionsMm: roofGrass.toPositionArray(mmPerM) }] };
   }
 
@@ -1194,7 +1639,7 @@ function buildVezROModel(spec) {
 // ============================================================================
 // BUILDER 3: Fortress Artillery Casemate (3× 10cm Howitzers, odolnost IV)
 // ============================================================================
-function buildDelSrubModel(spec) {
+function buildDelSrubModel(spec, csg = null) {
   const { mmPerM, embrasures, bells, pins } = spec;
   const { hFloor, hKorpus, hTotal, rRoof, overhangD, ditchD } = spec.dimsM;
   const { xLeft, xRight, yFire, yInF, yInR, bayXs } = spec.coords;
@@ -1305,6 +1750,9 @@ function buildDelSrubModel(spec) {
     if (details.grassMound) {
       const grass = new MeshBuilder(1e-5);
       addRoofGrassCap(grass, spec.rawOuter, spec.cornerRadii, hTotal, rRoof, 0.16, 0.26, 2, grassCuts, roofLegoOpts, { earDiscs: bellEarDiscs });
+      if (csg && csgCuts.length && !spec.opts.lego) {
+        carveVerticalCutoutsCsg(csg, grass, csgCuts, mmPerM, 24);
+      }
       parts.grass = { label: 'Trávník na stropnici', mesh: grass, qa: grass.verifyManifold(), submeshes: [{ key: 'grass', color: MATERIAL_COLORS.grass, positionsMm: grass.toPositionArray(mmPerM) }] };
     }
     if (embrCol) { const ep = embrCol.buildPart(); if (ep) parts.embrasures = ep; }
@@ -1413,6 +1861,9 @@ function buildDelSrubModel(spec) {
     if (details.grassMound) {
       roofGrass = new MeshBuilder(1e-5);
       addRoofGrassCap(roofGrass, spec.rawOuter, spec.cornerRadii, hTotal, rRoof, 0.16, 0.26, 2, grassCuts, roofLegoOpts, { earDiscs: bellEarDiscs });
+      if (csg && csgCuts.length && !spec.opts.lego) {
+        carveVerticalCutoutsCsg(csg, roofGrass, csgCuts, mmPerM, 24);
+      }
     }
 
     const lowBare  = mergeAll([lowC, lowM]);
@@ -1464,7 +1915,7 @@ function buildDelSrubModel(spec) {
 // ============================================================================
 // BUILDER 4: Fortress Entrance Block (Vchodový objekt K-S 22a Krok)
 // ============================================================================
-function buildVchodovyModel(spec) {
+function buildVchodovyModel(spec, csg = null) {
   const { mmPerM, embrasures, bells, pins } = spec;
   const { hFloor, hKorpus, hTotal, rRoof, tFront } = spec.dimsM;
   const { halfW, yPortal, yInF, yInR, xInL, xInR, portalX, portalW, portalH, portalSillZ, pedX, pedW, pedH, pedSillZ } = spec.coords;
@@ -1570,6 +2021,9 @@ function buildVchodovyModel(spec) {
     if (details.grassMound) {
       const grass = new MeshBuilder(1e-5);
       addRoofGrassCap(grass, spec.rawOuter, spec.cornerRadii, hTotal, rRoof, 0.16, 0.26, 2, grassCuts, roofLegoOpts, { earDiscs: bellEarDiscs });
+      if (csg && csgCuts.length && !spec.opts.lego) {
+        carveVerticalCutoutsCsg(csg, grass, csgCuts, mmPerM, 24);
+      }
       parts.grass = { label: 'Trávník na stropnici', mesh: grass, qa: grass.verifyManifold(), submeshes: [{ key: 'grass', color: MATERIAL_COLORS.grass, positionsMm: grass.toPositionArray(mmPerM) }] };
     }
     if (embrCol) { const ep = embrCol.buildPart(); if (ep) parts.embrasures = ep; }
@@ -1707,6 +2161,9 @@ function buildVchodovyModel(spec) {
     if (details.grassMound) {
       roofGrass = new MeshBuilder(1e-5);
       addRoofGrassCap(roofGrass, spec.rawOuter, spec.cornerRadii, hTotal, rRoof, 0.16, 0.26, 2, grassCuts, roofLegoOpts, { earDiscs: bellEarDiscs });
+      if (csg && csgCuts.length && !spec.opts.lego) {
+        carveVerticalCutoutsCsg(csg, roofGrass, csgCuts, mmPerM, 24);
+      }
     }
 
     const lowBare  = mergeAll([lowC, lowM]);
@@ -1835,12 +2292,12 @@ function attachTvrzMoundAndTexture(spec, parts) {
   }
 }
 
-export function buildTOTvrzModel(spec) {
+export function buildTOTvrzModel(spec, csg = null) {
   let res;
   if (spec.tvrzObject === 'zvon')     res = buildZvonModel(spec);
-  else if (spec.tvrzObject === 'vez-ro')   res = buildVezROModel(spec);
-  else if (spec.tvrzObject === 'del-srub') res = buildDelSrubModel(spec);
-  else res = buildVchodovyModel(spec);
+  else if (spec.tvrzObject === 'vez-ro')   res = buildVezROModel(spec, csg);
+  else if (spec.tvrzObject === 'del-srub') res = buildDelSrubModel(spec, csg);
+  else res = buildVchodovyModel(spec, csg);
   attachTvrzMoundAndTexture(spec, res.parts);
   return res;
 }

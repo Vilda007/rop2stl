@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "title": "ŘOP2STL — Katalog a 3D generátor pevnostních objektů",
-  "updated": "2026-12-23",
+  "updated": "2026-12-26",
   "regions": [
     {
       "id": "cs-1935-1938",
@@ -40,6 +40,10 @@
     {
       "id": "atypy",
       "name": "Atypy a speciální objekty"
+    },
+    {
+      "id": "cs-posadka-1938",
+      "name": "ČS posádka 1938"
     },
     {
       "id": "jine",
@@ -11300,6 +11304,214 @@
         "Odolnost: II"
       ],
       "links": []
+    },
+    {
+      "id": "posadka-1938-strelec",
+      "region": "cs-1935-1938",
+      "category": "cs-posadka-1938",
+      "engine": "cs-posadka-1938",
+      "status": "ready",
+      "title": "ČS posádka 1938 — Střelec u kulometu / zbraně",
+      "subtitle": "Detailní 3D figurka střelce ČS armády (stejnokroj vz. 30, přilba vz. 32) se střeleckým stolkem, lafetou a těžkým kulometem TK vz. 37",
+      "tags": [
+        "ČS posádka 1938",
+        "střelec",
+        "TK vz. 37",
+        "přilba vz. 32",
+        "stejnokroj vz. 30",
+        "figurka 3D"
+      ],
+      "badge": "Střelec",
+      "desc": "Střelec představuje klíčového obsluhovače hlavní zbraně pevnostního objektu v předválečném československém opevnění (1935–1938). Má kompletní dobový stejnokroj vz. 30 se stojáčkem, 5 mosaznými knoflíky, 4 patkami kapes, nárameníky, střevíci vz. 27, ovinutými ovinkami, opaskem s Y-řemením, dvojsumkami vz. 24, bodákem vz. 24, žebrovanou plechovkou plynové masky vz. 35, chlebníkem, polní láhví a ikonickou přilbou vz. 32 (hříbek). Drží obouruč spoušťový rám zbraně a míří skrz ocelolitinovou střílnu do palebného vějíře. V objektech ŘOP2STL jej najdeme ve všech střeleckých místnostech LO vz. 37 (typy A–E i atypy), v LO vz. 36 a v bojových kasematách pěchotních srubů i tvrzových objektů TO.",
+      "defaults": {
+        "crewPose": "gunner",
+        "scaleDenom": 35,
+        "details": {
+          "crewAccessory": true
+        }
+      }
+    },
+    {
+      "id": "posadka-1938-nabijec",
+      "region": "cs-1935-1938",
+      "category": "cs-posadka-1938",
+      "engine": "cs-posadka-1938",
+      "status": "ready",
+      "title": "ČS posádka 1938 — Nabíječ a podavač střeliva",
+      "subtitle": "Detailní 3D figurka pomocníka střelce ČS armády s ocelovou schránkou na pásy a otevřenou dřevěnou bednou nábojů 7,92 mm",
+      "tags": [
+        "ČS posádka 1938",
+        "nabíječ",
+        "podavač",
+        "střelivo 7,92 mm",
+        "přilba vz. 32",
+        "figurka 3D"
+      ],
+      "badge": "Nabíječ",
+      "desc": "Nabíječ (podavač střeliva) zajišťuje nepřetržitý přísun nábojových pásů a zásobníků ke kulometům i kanónům a při dlouhé palbě vyměňuje rozžhavené hlavně a chladí je vodou. Figurka v plné polní výstroji vz. 30 a přilbě vz. 32 má mírný předklon a ruce připravené k přenášení munice. Výchozí sestava obsahuje příslušenství: ocelovou schránku na nábojové pásy před tělem a otevřenou dřevěnou bednu se srovnanými nábojovými schránkami ráže 7,92 mm. V objektech ŘOP2STL najdeme nabíječe v každé střelecké místnosti LO vz. 37 (A, B, D, E), u houfnic a kanónů TO srubů, v dělové hale MJ-S 13a, T-S 77 i ve věži RO.",
+      "defaults": {
+        "crewPose": "loader",
+        "scaleDenom": 35,
+        "details": {
+          "crewAccessory": true
+        }
+      }
+    },
+    {
+      "id": "posadka-1938-velitel",
+      "region": "cs-1935-1938",
+      "category": "cs-posadka-1938",
+      "engine": "cs-posadka-1938",
+      "status": "ready",
+      "title": "ČS posádka 1938 — Velitel objektu (důstojník / poddůstojník)",
+      "subtitle": "Detailní 3D figurka velitele ČS opevnění s pouzdrem pistole vz. 24, mapovou brašnou, dalekohledem vz. 24, mapovým stolkem a polním telefonem vz. 35",
+      "tags": [
+        "ČS posádka 1938",
+        "velitel",
+        "důstojník",
+        "dalekohled vz. 24",
+        "polní telefon vz. 35",
+        "figurka 3D"
+      ],
+      "badge": "Velitel",
+      "desc": "Velitel objektu (důstojník nebo zkušený poddůstojník) řídí palbu všech zbraní, sleduje předpolí, vede situační mapu a udržuje telefonické či rádiové spojení se sousedními objekty a velitelstvím úseku. Od řadového mužstva se liší velitelskou výstrojí na opasku: koženým pouzdrem pistole vz. 24 na pravém boku a koženou mapovou brašnou na levém boku. S příslušenstvím jej doprovází dřevěný mapový stolek se srolovanou mapou úseku, polní telefon vz. 35 se sluchátkem a mosazný dalekohled vz. 24 zvednutý k očím. Najdeme jej na stanovišti velitele SV v TO srubech a tvrzích, v předsíňkách LO vz. 37 i v dělostřeleckých pozorovatelnách.",
+      "defaults": {
+        "crewPose": "commander",
+        "scaleDenom": 35,
+        "details": {
+          "crewAccessory": true
+        }
+      }
+    },
+    {
+      "id": "posadka-1938-pozorovatel-periskop",
+      "region": "cs-1935-1938",
+      "category": "cs-posadka-1938",
+      "engine": "cs-posadka-1938",
+      "status": "ready",
+      "title": "ČS posádka 1938 — Pozorovatel u periskopu R246",
+      "subtitle": "Detailní 3D figurka pozorovatele ČS armády s oběma rukama zvednutýma k rukojetím zrcadlového periskopu R246 ve stojanu",
+      "tags": [
+        "ČS posádka 1938",
+        "pozorovatel",
+        "periskop R246",
+        "přilba vz. 32",
+        "pancéřový zvon",
+        "figurka 3D"
+      ],
+      "badge": "Periskop",
+      "desc": "Pozorovatel zajišťuje nepřetržitý výhled z nitra objektu nad stropnici, aniž by se vystavil nepřátelské palbě. Oběma rukama otáčí a sklání pevnostní zrcadlový periskop vz. R246 a hlásí pohyb protivníka i dopady dělostřeleckých granátů. Figurka má kompletní polní výstroj vz. 30 a přilbu vz. 32; v režimu s příslušenstvím je spárována s autentickým ocelovým stojanem, průchodkou, svislou trubkou s pancéřovým kloboukem, pryžovou očnicí a dvojicí rukojetí přesně v úrovni dlaní. Najdeme ji pod stropními periskopy v LO vz. 37 (A, B, D, E), v pozorovatelně K i pod pancéřovými zvony AJ/N a Zlk v objektech TO.",
+      "defaults": {
+        "crewPose": "periscope",
+        "scaleDenom": 35,
+        "details": {
+          "crewAccessory": true
+        }
+      }
+    },
+    {
+      "id": "posadka-1938-ventilator",
+      "region": "cs-1935-1938",
+      "category": "cs-posadka-1938",
+      "engine": "cs-posadka-1938",
+      "status": "ready",
+      "title": "ČS posádka 1938 — Obsluha ručního ventilátoru R244 / filtrovny",
+      "subtitle": "Detailní 3D figurka vojáka obsluhujícího kliku ručního pevnostního ventilátoru R244 s protiplynovým filtrem a potrubím",
+      "tags": [
+        "ČS posádka 1938",
+        "ventilátor R244",
+        "filtrovna",
+        "strojník",
+        "přilba vz. 32",
+        "figurka 3D"
+      ],
+      "badge": "Ventilátor",
+      "desc": "Obsluha ručního ventilátoru udržuje uvnitř uzavřeného bunkru přetlak filtrovaného vzduchu, aby se do místností nedostaly zplodiny ze střelby ani bojové plyny z předpolí. Postavička zachycuje vojáka při otáčení kliky zařízení. S výchozím příslušenstvím zahrnuje autentický šnekový ruční ventilátor R244 na ocelovém podstavci, dřevěné madlo kliky, výfukové koleno směrem ke stropu a sousední válcovou nádobu protiplynového filtru propojenou sacím potrubím. V objektech ŘOP2STL ji najdeme u týlových stěn LO vz. 37 A/B/D/E a ve strojovnách (A) a filtrovnách (F) v dolním patře těžkého opevnění TO.",
+      "defaults": {
+        "crewPose": "ventilator",
+        "scaleDenom": 35,
+        "details": {
+          "crewAccessory": true
+        }
+      }
+    },
+    {
+      "id": "posadka-1938-odpocivajici",
+      "region": "cs-1935-1938",
+      "category": "cs-posadka-1938",
+      "engine": "cs-posadka-1938",
+      "status": "ready",
+      "title": "ČS posádka 1938 — Odpočívající voják na palandě",
+      "subtitle": "Detailní 3D figurka prostovlasého vojáka odpočívajícího mimo směnu na kasárenské palandě s matrací, dekou a polštářem",
+      "tags": [
+        "ČS posádka 1938",
+        "ubikace",
+        "palanda",
+        "odpočinek",
+        "dolní patro TO",
+        "figurka 3D"
+      ],
+      "badge": "Odpočinek",
+      "desc": "V dvoupatrových objektech těžkého opevnění se osádka střídala na směnách a část mužstva odpočívala v podzemních ubikacích mužstva (Um) a poddůstojníků (Up). Figurka představuje vojáka ležícího na zádech bez přilby, s krátce střiženými vlasy, rozepnutými pažemi složenými na břiše a stejnokrojem vz. 30 s ovinkami a střevíci. Se zapnutým příslušenstvím leží přímo na matraci ocelové kasárenské palandy s dřevěným roštem, složenou vlněnou dekou a polštářem; po vypnutí volby se uloží samostatně naplocho na Z = 0 pro snadný tisk a vložení na libovolné patro palandy v srubu.",
+      "defaults": {
+        "crewPose": "resting",
+        "scaleDenom": 35,
+        "details": {
+          "crewAccessory": true
+        }
+      }
+    },
+    {
+      "id": "posadka-1938-wc",
+      "region": "cs-1935-1938",
+      "category": "cs-posadka-1938",
+      "engine": "cs-posadka-1938",
+      "status": "ready",
+      "title": "ČS posádka 1938 — Voják na pevnostním WC",
+      "subtitle": "Detailní 3D figurka sedícího vojáka v posádkové lodičce vz. 30 na keramické pevnostní WC míse s vysoko zavěšenou nádržkou a táhlem",
+      "tags": [
+        "ČS posádka 1938",
+        "WC",
+        "latrína",
+        "lodička vz. 30",
+        "zázemí TO",
+        "figurka 3D"
+      ],
+      "badge": "WC",
+      "desc": "Sociální zázemí (L+WC) tvořilo nedílnou součást každého samostatného pěchotního srubu i tvrzového objektu těžkého opevnění, kde osádka musela přežít dny až týdny v bojové pohotovosti. Postavička zachycuje sedícího vojáka v měkké posádkové lodičce vz. 30 s rukama složenýma na kolenou a povolenou blůzou vz. 30. Výchozí sestava obsahuje autentickou keramickou pevnostní WC mísu s dřevěným prkénkem, vysoko zavěšenou splachovací nádržku, svislou splachovací trubku a boční táhlo s řetízkem a dřevěným madlem. V ŘOP2STL ji najdeme v místnostech WC u objektů TO srubů, T-S 20, T-S 28, věže RO a vchodového objektu.",
+      "defaults": {
+        "crewPose": "sitting_wc",
+        "scaleDenom": 35,
+        "details": {
+          "crewAccessory": true
+        }
+      }
+    },
+    {
+      "id": "posadka-1938-umyvarna",
+      "region": "cs-1935-1938",
+      "category": "cs-posadka-1938",
+      "engine": "cs-posadka-1938",
+      "status": "ready",
+      "title": "ČS posádka 1938 — Voják v pevnostní umývárně",
+      "subtitle": "Detailní 3D figurka prostovlasého vojáka myjícího si ruce nad smaltovaným žlabem umývárny se dvěma mosaznými kohoutky a mýdlem",
+      "tags": [
+        "ČS posádka 1938",
+        "umývárna",
+        "hygiena",
+        "zázemí TO",
+        "dolní patro",
+        "figurka 3D"
+      ],
+      "badge": "Umývárna",
+      "desc": "Hygienický kout s umývárnou (označení L) zajišťoval základní očistu mužstva při střídání směn a práci ve strojovně či muničních skladech. Prostovlasá figurka s krátce střiženými vlasy, bez přilby a těžké bojové výstroje je lehce předkloněná s rukama nataženýma před tělo k proudu vody. V režimu s příslušenstvím před ní stojí smaltovaný umývací žlab se zvýšenou zadní stěnou, ocelové nohy s rozpěrou, sifon odpadu, mýdlo na okraji a přívodní trubka se dvěma křížovými mosaznými kohoutky. V ŘOP2STL ji najdeme v hygienickém zázemí objektů TO srubů, T-S 20, T-S 27, T-S 28, věže RO i tvrzového dělostřeleckého srubu.",
+      "defaults": {
+        "crewPose": "washing",
+        "scaleDenom": 35,
+        "details": {
+          "crewAccessory": true
+        }
+      }
     }
   ],
   "license": "CC BY-NC-SA 4.0",

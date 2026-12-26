@@ -1,0 +1,78 @@
+{
+  "id": "posadka-1938-ventilator",
+  "region": "cs-1935-1938",
+  "category": "cs-posadka-1938",
+  "engine": "cs-posadka-1938",
+  "status": "ready",
+  "preserveMetadata": true,
+  "title": "ČS posádka 1938 — Obsluha ručního ventilátoru R244 / filtrovny",
+  "subtitle": "Detailní 3D figurka vojáka obsluhujícího kliku ručního pevnostního ventilátoru R244 s protiplynovým filtrem a potrubím",
+  "tags": [
+    "ČS posádka 1938",
+    "ventilátor R244",
+    "filtrovna",
+    "strojník",
+    "přilba vz. 32",
+    "figurka 3D"
+  ],
+  "badge": "Ventilátor",
+  "desc": "Obsluha ručního ventilátoru udržuje uvnitř uzavřeného bunkru přetlak filtrovaného vzduchu, aby se do místností nedostaly zplodiny ze střelby ani bojové plyny z předpolí. Postavička zachycuje vojáka při otáčení kliky zařízení. S výchozím příslušenstvím zahrnuje autentický šnekový ruční ventilátor R244 na ocelovém podstavci, dřevěné madlo kliky, výfukové koleno směrem ke stropu a sousední válcovou nádobu protiplynového filtru propojenou sacím potrubím. V objektech ŘOP2STL ji najdeme u týlových stěn LO vz. 37 A/B/D/E a ve strojovnách (A) a filtrovnách (F) v dolním patře těžkého opevnění TO.",
+  "specs": [
+    {
+      "k": "Role / funkce",
+      "v": "Obsluha ručního ventilátoru R244 (LO) a strojník filtrovny F (TO)"
+    },
+    {
+      "k": "Výstroj & stejnokroj",
+      "v": "Blůza a kalhoty vz. 30, přilba vz. 32, střevíce vz. 27, ovinky, dvojsumky vz. 24, maska vz. 35, bodák vz. 24"
+    },
+    {
+      "k": "Příslušenství",
+      "v": "Ruční ventilátor R244 (šnekové těleso, podstavec, klika), protiplynový filtr a propojovací potrubí"
+    },
+    {
+      "k": "Kde ji najdeme v ŘOP2STL",
+      "v": "Týlová stěna LO vz. 37 A/B/D/E, filtrovny F a strojovny A v dolním patře TO srubů, věže RO a vchodového objektu"
+    },
+    {
+      "k": "Výška postavy (1:1)",
+      "v": "1,75 m (s výfukovým kolenem ventilátoru ~1,92 m)"
+    }
+  ],
+  "variants": [
+    {
+      "code": "S příslušenstvím",
+      "wN": "Obsluha + ventilátor R244 + filtr",
+      "note": "Kompletní větrací sestava do filtrovny či řopíku",
+      "active": true
+    },
+    {
+      "code": "Samotná postavička",
+      "wN": "Pouze figurka obsluhy",
+      "note": "Pro zasazení k existujícímu ventilátoru v modelu bunkru"
+    }
+  ],
+  "provenance": "Geometrie odpovídá jednotné 3D knihovně posádky ŘOP2STL (web/js/mesh/crew-library.js, póza ventilator).",
+  "links": [
+    {
+      "label": "LO vz. 37 — typ A (A-120..220)",
+      "url": "objekt.php?id=lo-vz-37-a",
+      "desc": "Ruční ventilátor R244 na středovém pilíři"
+    },
+    {
+      "label": "TO — T-S 20 „Pláň“",
+      "url": "objekt.php?id=to-t-s-20",
+      "desc": "Filtrovna F a strojovna A v dolním patře"
+    }
+  ],
+  "defaults": {
+    "crewPose": "ventilator",
+    "scaleDenom": 35,
+    "details": {
+      "crewAccessory": true
+    }
+  },
+  "hideSwitchers": [
+    "crewPose"
+  ]
+}

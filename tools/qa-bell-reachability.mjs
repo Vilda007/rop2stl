@@ -7,6 +7,8 @@ import { computeTOSrubSpec, buildTOSrubModel } from '../web/js/engines/to-srub.j
 import { computeTOKonkretniSpec, buildTOKonkretniModel } from '../web/js/engines/to-konkretni.js';
 import { computeTOTvrzSpec, buildTOTvrzModel } from '../web/js/engines/to-tvrz.js';
 import { computeLO37AtypSpec, buildLO37AtypModel } from '../web/js/engines/lo37-atyp.js';
+import { splitPositionsMmIntoPieces } from '../web/js/mesh/equipment-export.js';
+import { loadManifold, mbToManifold } from '../web/js/mesh/csg-manifold.js';
 
 let pass = 0, fail = 0;
 const ok = (name, cond, extra = '') => {
@@ -219,6 +221,63 @@ for (const [label, fn] of twoStoryCases) {
   const has3 = Boolean(parts.korpus && parts.horniPatro && parts.strecha);
   const allWt = Object.values(parts).every(p => p.qa.watertight && !p.qa.boundaryEdges && !p.qa.nonManifoldEdges);
   ok(`${label} má 3 samostatné vertikální díly (korpus/horniPatro/strecha) + 100% vodotěsné`, has3 && allWt, Object.keys(parts).join(', '));
+}
+
+console.log('\n=== 5. BUG #13: VĚŽ RO — 3 VYTAHOVACÍ PANCÍŘE, BAJONETOVÝ ZÁMEK & PRŮCHODNOST ===');
+{
+  const wasm = await loadManifold();
+  const M = wasm.Manifold;
+  for (const mode of ['exterior', 'interior']) {
+    for (const turretPos of ['vysunuta', 'zasunuta']) {
+      const spec = computeTOTvrzSpec({ tvrzObject: 'vez-ro', mode, turretPos, details: { removableArmor: true } });
+      const { parts } = buildTOTvrzModel(spec, wasm);
+      const hasPancir = Boolean(parts.pancir && parts.pancir.mesh && parts.pancir.assembledMesh);
+      ok(`vez-ro ${mode}/${turretPos}: parts.pancir + assembledMesh present`, hasPancir);
+      if (!hasPancir) continue;
+      ok(`vez-ro ${mode}/${turretPos}: parts.pancir watertight`, parts.pancir.qa.watertight && !parts.pancir.qa.boundaryEdges && !parts.pancir.qa.nonManifoldEdges);
+      ok(`vez-ro ${mode}/${turretPos}: assembledMesh watertight`, parts.pancir.assembledQa.watertight && !parts.pancir.assembledQa.boundaryEdges && !parts.pancir.assembledQa.nonManifoldEdges);
+      const pieces = splitPositionsMmIntoPieces(parts.pancir.mesh.toPositionArray(spec.mmPerM), { mergeOverlappingAabbs: true });
+      ok(`vez-ro ${mode}/${turretPos}: print plate has 3 distinct pieces (got ${pieces.length})`, pieces.length === 3);
+      for (let pi = 0; pi < pieces.length; pi++) {
+        let minZ = Infinity;
+        for (const tri of pieces[pi]) for (let k = 2; k < 9; k += 3) if (tri[k] < minZ) minZ = tri[k];
+        ok(`vez-ro ${mode}/${turretPos}: plate piece #${pi + 1} sits flat on Z=0 (minZ=${minZ.toFixed(3)} mm)`, Math.abs(minZ) < 0.05);
+      }
+      // Upper turret cylinder clearance (r <= 2.4001 m < rBore)
+      const wellY = spec.coords.wellY;
+      const zCut = spec.dimsM.hTotal - 0.50;
+      let maxRUpper = 0;
+      for (const v of parts.pancir.assembledMesh.verts) {
+        if (v[2] >= zCut && v[0] < 1.5 && v[1] > -10 && v[1] < -3) {
+          const r = Math.hypot(v[0], v[1] - wellY);
+          if (r > maxRUpper) maxRUpper = r;
+        }
+      }
+      const rBore = 2.40 + 0.20 / Math.max(1, spec.mmPerM);
+      ok(`vez-ro ${mode}/${turretPos}: upper turret r <= 2.4001 m < rBore (${maxRUpper.toFixed(4)} < ${rBore.toFixed(4)})`, maxRUpper <= 2.4001 && maxRUpper < rBore);
+    }
+  }
+  // Dual-position bayonet lock verification (interior mode)
+  const spV = computeTOTvrzSpec({ tvrzObject: 'vez-ro', mode: 'interior', turretPos: 'vysunuta', details: { removableArmor: true } });
+  const mV = buildTOTvrzModel(spV, wasm);
+  const mm = spV.mmPerM;
+  const wellY = spV.coords.wellY;
+  const roofMf = mbToManifold(wasm, mV.parts.strecha.mesh, 1.0);
+  const asmMf = mbToManifold(wasm, mV.parts.pancir.assembledMesh, 1.0);
+  const ovV = roofMf.intersect(asmMf).volume() * mm ** 3;
+  ok(`vez-ro interior vysunuta (Shelf B) zero CSG overlap (${ovV.toFixed(3)} mm³)`, ovV < 0.01);
+  const turOnly = asmMf.intersect(M.cube([6.5, 6.5, 14], true).translate([0, wellY, 7]));
+  const pullUpHit = roofMf.intersect(turOnly.translate([0, 0, 1.0])).volume() * mm ** 3;
+  ok(`vez-ro bayonet blocks straight upward pull (${pullUpHit.toFixed(1)} mm³ > 100)`, pullUpHit > 100);
+  const inChan = turOnly.translate([0, -wellY, 0]).rotate([0, 0, -40]).translate([0, wellY, 0]);
+  const inChanHit = roofMf.intersect(inChan).volume() * mm ** 3;
+  const dropDownHit = roofMf.intersect(inChan.translate([0, 0, -2.5])).volume() * mm ** 3;
+  ok(`vez-ro Channel A (-40°) insert/remove clearance (inChan=${inChanHit.toFixed(3)}, drop=${dropDownHit.toFixed(3)} mm³)`, inChanHit < 0.01 && dropDownHit < 0.01);
+
+  const spZ = computeTOTvrzSpec({ tvrzObject: 'vez-ro', mode: 'interior', turretPos: 'zasunuta', details: { removableArmor: true } });
+  const mZ = buildTOTvrzModel(spZ, wasm);
+  const ovZ = mbToManifold(wasm, mZ.parts.strecha.mesh, 1.0).intersect(mbToManifold(wasm, mZ.parts.pancir.assembledMesh, 1.0)).volume() * mm ** 3;
+  ok(`vez-ro interior zasunuta (Shelf C) zero CSG overlap (${ovZ.toFixed(3)} mm³)`, ovZ < 0.01);
 }
 
 console.log(`\nQA BELL REACHABILITY & 3-PART SPLIT: PASS=${pass} FAIL=${fail}`);

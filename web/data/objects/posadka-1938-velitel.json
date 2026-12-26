@@ -1,0 +1,78 @@
+{
+  "id": "posadka-1938-velitel",
+  "region": "cs-1935-1938",
+  "category": "cs-posadka-1938",
+  "engine": "cs-posadka-1938",
+  "status": "ready",
+  "preserveMetadata": true,
+  "title": "ČS posádka 1938 — Velitel objektu (důstojník / poddůstojník)",
+  "subtitle": "Detailní 3D figurka velitele ČS opevnění s pouzdrem pistole vz. 24, mapovou brašnou, dalekohledem vz. 24, mapovým stolkem a polním telefonem vz. 35",
+  "tags": [
+    "ČS posádka 1938",
+    "velitel",
+    "důstojník",
+    "dalekohled vz. 24",
+    "polní telefon vz. 35",
+    "figurka 3D"
+  ],
+  "badge": "Velitel",
+  "desc": "Velitel objektu (důstojník nebo zkušený poddůstojník) řídí palbu všech zbraní, sleduje předpolí, vede situační mapu a udržuje telefonické či rádiové spojení se sousedními objekty a velitelstvím úseku. Od řadového mužstva se liší velitelskou výstrojí na opasku: koženým pouzdrem pistole vz. 24 na pravém boku a koženou mapovou brašnou na levém boku. S příslušenstvím jej doprovází dřevěný mapový stolek se srolovanou mapou úseku, polní telefon vz. 35 se sluchátkem a mosazný dalekohled vz. 24 zvednutý k očím. Najdeme jej na stanovišti velitele SV v TO srubech a tvrzích, v předsíňkách LO vz. 37 i v dělostřeleckých pozorovatelnách.",
+  "specs": [
+    {
+      "k": "Role / funkce",
+      "v": "Velitel objektu, řízení palby, pozorování a spojení s velitelstvím"
+    },
+    {
+      "k": "Výstroj & stejnokroj",
+      "v": "Blůza vz. 30, přilba vz. 32, pouzdro pistole vz. 24, kožená mapová brašna, bodák vz. 24, maska vz. 35"
+    },
+    {
+      "k": "Příslušenství",
+      "v": "Mapový stolek s deskou a srolovanou mapou, polní telefon vz. 35 a dalekohled vz. 24"
+    },
+    {
+      "k": "Kde ji najdeme v ŘOP2STL",
+      "v": "Stanoviště velitele SV v TO srubech a tvrzích, T-S 28, T-S 76a, LO vz. 37 typ A/B/D/E a K-pozorovatelna"
+    },
+    {
+      "k": "Výška postavy (1:1)",
+      "v": "1,75 m (s přilbou vz. 32 celkem ~1,79 m)"
+    }
+  ],
+  "variants": [
+    {
+      "code": "S příslušenstvím",
+      "wN": "Velitel + mapový stolek + telefon + dalekohled",
+      "note": "Kompletní velitelské stanoviště SV připravené k tisku",
+      "active": true
+    },
+    {
+      "code": "Samotná postavička",
+      "wN": "Pouze figurka velitele",
+      "note": "Bez dalekohledu i stolku — vypněte volbu „Vykreslit příslušenství“"
+    }
+  ],
+  "provenance": "Geometrie odpovídá jednotné 3D knihovně posádky ŘOP2STL (web/js/mesh/crew-library.js, póza commander).",
+  "links": [
+    {
+      "label": "TO — T-S 28",
+      "url": "objekt.php?id=to-t-s-28",
+      "desc": "Velitelské stanoviště SV v horním patře"
+    },
+    {
+      "label": "TO — K-S 14 „U cihelny“",
+      "url": "objekt.php?id=to-k-s-14",
+      "desc": "Velitel oboustranného pěchotního srubu"
+    }
+  ],
+  "defaults": {
+    "crewPose": "commander",
+    "scaleDenom": 35,
+    "details": {
+      "crewAccessory": true
+    }
+  },
+  "hideSwitchers": [
+    "crewPose"
+  ]
+}

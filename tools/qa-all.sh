@@ -13,6 +13,8 @@ case "$GROUP" in
   core)
     run qa-leco-core.mjs
     run qa-a180.mjs
+    run qa-a-family.mjs
+    run qa-a140.mjs
     run qa-h40.mjs
     run qa-bell-reachability.mjs
     run qa-crew-all.mjs
@@ -20,6 +22,7 @@ case "$GROUP" in
     run qa-ts28-stl.mjs
     run qa-controls.mjs
     run qa-separate-embrasures.mjs
+    node tools/qa-viewer.mjs --no-browser
     node --check web/js/app-object.js
     node --check web/js/app-catalog.js
     python3 tools/deploy-ftp.py --dry-run
@@ -61,7 +64,11 @@ case "$GROUP" in
     run qa-mound-geometry.mjs
     run qa-csg-collisions.mjs
     node tools/crew-collision-check.mjs
-    run qa-viewer.mjs
+    if [ -n "${CI:-}" ]; then
+      node tools/qa-viewer.mjs --ci-sample
+    else
+      run qa-viewer.mjs
+    fi
     node --check web/js/app-object.js
     node --check web/js/app-catalog.js
     python3 tools/deploy-ftp.py --dry-run

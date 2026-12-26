@@ -236,6 +236,15 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
     const entries = [];
     if (!spec || !parts) return entries;
     const isExt = spec.opts && spec.opts.mode === 'exterior';
+    if (spec.engine === 'cs-posadka-1938') {
+      return parts.exterior?.mesh
+        ? [{
+            key: 'exterior',
+            label: (spec.opts.details && spec.opts.details.crewAccessory) ? 'Postavička + příslušenství' : 'Samotná postavička',
+            mesh: parts.exterior.mesh,
+          }]
+        : [];
+    }
     const hasUpper = !isExt && Boolean(parts.horniPatro);
     if (isExt) {
       if (parts.exterior?.mesh) entries.push({ key: 'exterior', label: 'Exteriér', mesh: parts.exterior.mesh });
@@ -590,6 +599,7 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
     return;
   }
   const isEngineA = engine.id === 'lo37-a';
+  const isCrewEngine = engine.id === 'cs-posadka-1938';
 
   // =====================================================================
   // STATE for Parametric Engine
@@ -612,6 +622,14 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
   state.details.moundTexture = qp.get('textura') === '1';
   state.details.removableArmor = qp.get('pancir') === '1';
   state.details.separateEmbrasures = qp.get('strilny') === '1';
+  if (isCrewEngine) {
+    state.crewPose = qp.get('pose') || state.crewPose || 'gunner';
+    state.details.crewAccessory = qp.get('prislusenstvi') === '0'
+      ? false
+      : ((objData?.defaults?.details && typeof objData.defaults.details.crewAccessory === 'boolean')
+        ? objData.defaults.details.crewAccessory
+        : (engine.defaults?.details?.crewAccessory !== false));
+  }
   state.angleDeg = 180;
   if (objData && objData.generator) {
     const g = objData.generator;
@@ -843,7 +861,7 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
     if (!currentBuild || !controls) return;
     const s = currentBuild.spec.dimsMm;
     const span = Math.max(s.wEars, s.dTotal, s.hTotal, 1);
-    controls.minDistance = Math.max(8, span * 0.25);
+    controls.minDistance = isCrewEngine ? Math.max(2.5, span * 0.22) : Math.max(8, span * 0.25);
     controls.maxDistance = Math.max(span * 14, 2500);
     const neededFar = Math.max(10000, span * 30);
     if (camera.far !== neededFar) {
@@ -1892,19 +1910,19 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
     }
 
     // 4. Context-aware UI control visibility — hide nonsensical options for active engine/spec/mode
-    const isInt = spec.opts.mode === 'interior';
+    const isInt = !isCrewEngine && spec.opts.mode === 'interior';
     const hasUpperFloor = isInt && Boolean(parts.horniPatro);
-    const hasPancir = Boolean(parts.pancir);
-    const hasEmbrasuresPart = Boolean(parts.embrasures);
-    const hasEmbrModel = Boolean((spec.embrasures && spec.embrasures.length > 0) || spec.embrasure || (spec.slits && spec.slits.length > 0));
-    const hasChute = Boolean(spec.grenadeChute || (spec.cfg && spec.cfg.grenadeChute) || (spec.chutes && spec.chutes.length > 0));
+    const hasPancir = !isCrewEngine && Boolean(parts.pancir);
+    const hasEmbrasuresPart = !isCrewEngine && Boolean(parts.embrasures);
+    const hasEmbrModel = !isCrewEngine && Boolean((spec.embrasures && spec.embrasures.length > 0) || spec.embrasure || (spec.slits && spec.slits.length > 0));
+    const hasChute = !isCrewEngine && Boolean(spec.grenadeChute || (spec.cfg && spec.cfg.grenadeChute) || (spec.chutes && spec.chutes.length > 0));
     const hasCoolingGrooves = isInt && Boolean(spec.coolingGrooves && spec.coolingGrooves.length > 0);
-    const hasPeriscopes = Boolean(
+    const hasPeriscopes = !isCrewEngine && Boolean(
       (spec.periscopes && spec.periscopes.length > 0)
       || (spec.vents && spec.vents.length > 0)
       || (spec.cfg && spec.cfg.vents && spec.cfg.vents.length > 0)
     );
-    const hasCurb = !(
+    const hasCurb = !isCrewEngine && !(
       engine.id === 'lo36'
       || engine.id === 'lo37-c'
       || (engine.id === 'to-tvrz' && spec.tvrzObject === 'zvon')
@@ -1917,9 +1935,9 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
       || ['lo37-a', 'lo37-b', 'lo37-d', 'lo37-e'].includes(engine.id)
       || (engine.id === 'lo37-atyp' && spec.atypType === 'A-sikmy')
     );
-    const hasMoundSupport = spec.tvrzObject !== 'zvon';
+    const hasMoundSupport = !isCrewEngine && spec.tvrzObject !== 'zvon';
     const hasMoundTex = hasMoundSupport && (Boolean(state.details.grassMound) || Boolean(state.details.earthMound));
-    const hasMinWall = ['lo37-a', 'lo37-b', 'lo37-c', 'lo37-d', 'lo37-e'].includes(engine.id) || spec.provedeni === 'N' || spec.grade === 'I';
+    const hasMinWall = !isCrewEngine && (['lo37-a', 'lo37-b', 'lo37-c', 'lo37-d', 'lo37-e'].includes(engine.id) || spec.provedeni === 'N' || spec.grade === 'I');
     const hasVentilator = isInt && !['lo37-c', 'lo36', 'to-konkretni', 'to-tvrz'].includes(engine.id)
       && !(engine.id === 'lo37-atyp' && ['C-180', 'H-bs2'].includes(spec.atypType));
     const hasLining = isInt && (
@@ -1928,7 +1946,7 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
     );
     const hasCrates = isInt && engine.id !== 'lo37-c' && spec.tvrzObject !== 'zvon';
     const hasCrew = isInt && Boolean((spec.crew && spec.crew.positions && spec.crew.positions.length > 0) || spec.tvrzObject === 'zvon');
-    const isTOEngine = ['to-srub', 'to-konkretni', 'to-tvrz'].includes(engine.id) && spec.tvrzObject !== 'zvon';
+    const isTOEngine = !isCrewEngine && ['to-srub', 'to-konkretni', 'to-tvrz'].includes(engine.id) && spec.tvrzObject !== 'zvon';
     const supportsSepEmbr = hasEmbrModel
       && engine.id !== 'lo36'
       && !(engine.id === 'to-tvrz' && (spec.tvrzObject === 'zvon' || spec.tvrzObject === 'vez-ro'))
@@ -1939,6 +1957,25 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
       const el = document.getElementById(id);
       if (el) el.style.display = show ? displayVal : 'none';
     };
+
+    setShown('mode-group', !isCrewEngine);
+    setShown('btn-legalize-wrap', !isCrewEngine, 'inline-flex');
+    setShown('btn-mold-wrap', !isCrewEngine, 'inline-flex');
+    setShown('lego-studs-wrap', !isCrewEngine);
+    setShown('det-grass-wrap', !isCrewEngine);
+    setShown('det-crew-accessory-wrap', isCrewEngine);
+    const accLbl = document.getElementById('det-crew-accessory-label');
+    if (accLbl && isCrewEngine) {
+      accLbl.textContent = spec.accessoryNameCz
+        ? `Vykreslit příslušenství (${spec.accessoryNameCz})`
+        : 'Vykreslit příslušenství';
+    }
+    const tabPlan = document.querySelector('[data-drawtab="plan"]');
+    const tabSec1 = document.querySelector('[data-drawtab="sec1"]');
+    const tabSec2 = document.querySelector('[data-drawtab="sec2"]');
+    if (tabPlan) tabPlan.textContent = isCrewEngine ? 'Půdorys (shora)' : 'Půdorys horního patra';
+    if (tabSec1) tabSec1.textContent = isCrewEngine ? 'Nárys (zpředu)' : 'Podélný řez I–I\'';
+    if (tabSec2) tabSec2.textContent = isCrewEngine ? 'Bokorys (z boku)' : 'Příčný řez II–II\'';
 
     document.querySelectorAll('.interior-only').forEach(el => {
       el.classList.toggle('disabled-group', !isInt);
@@ -2100,7 +2137,40 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
         : '';
       const hasUpper = Boolean(parts.horniPatro);
       const hasEquipLow = Boolean(parts.equipmentLower);
-      if (spec.opts.mode === 'exterior') {
+      if (spec.engine === 'cs-posadka-1938') {
+        const hasAcc = Boolean(spec.opts.details && spec.opts.details.crewAccessory && parts.postavicka && parts.prislusenstvi);
+        const crewTag = `${code}-1_${spec.scaleDenom}`;
+        dlEl.innerHTML = `
+          <button class="btn-primary" id="dl-exterior">${hasAcc
+            ? `⬇ Stáhnout celek s příslušenstvím STL (${spec.dimsMm.wEars}×${spec.dimsMm.dTotal}×${spec.dimsMm.hTotal} mm)`
+            : `⬇ Stáhnout samotnou postavičku STL (${spec.dimsMm.wEars}×${spec.dimsMm.dTotal}×${spec.dimsMm.hTotal} mm)`}</button>
+          ${hasAcc ? `<button class="btn-secondary" id="dl-crew-only">⬇ Samotná postavička STL (bez příslušenství)</button>` : ''}
+          ${hasAcc ? `<button class="btn-secondary" id="dl-acc-only">⬇ Pouze příslušenství STL (${esc(spec.accessoryNameCz)})</button>` : ''}
+        `;
+        document.getElementById('dl-exterior').onclick = () => {
+          const stl = meshToBinarySTL(parts.exterior.mesh, spec.mmPerM, {
+            headerText: `rop2stl ${varId} ${hasAcc ? 'celek' : 'postavicka'} 1:${spec.scaleDenom}`,
+          });
+          triggerDownload(stl, `${crewTag}-${hasAcc ? 'celek' : 'postavicka'}.stl`);
+          trackDl(spec, hasAcc ? 'posadka-celek' : 'posadka-postavicka');
+        };
+        if (hasAcc) {
+          document.getElementById('dl-crew-only').onclick = () => {
+            const stl = meshToBinarySTL(parts.postavicka.mesh, spec.mmPerM, {
+              headerText: `rop2stl ${varId} postavicka 1:${spec.scaleDenom}`,
+            });
+            triggerDownload(stl, `${crewTag}-postavicka.stl`);
+            trackDl(spec, 'posadka-postavicka');
+          };
+          document.getElementById('dl-acc-only').onclick = () => {
+            const stl = meshToBinarySTL(parts.prislusenstvi.mesh, spec.mmPerM, {
+              headerText: `rop2stl ${varId} prislusenstvi 1:${spec.scaleDenom}`,
+            });
+            triggerDownload(stl, `${crewTag}-prislusenstvi.stl`);
+            trackDl(spec, 'posadka-prislusenstvi');
+          };
+        }
+      } else if (spec.opts.mode === 'exterior') {
         dlEl.innerHTML = `
           <button class="btn-primary" id="dl-exterior">⬇ Stáhnout Exteriér STL (1 díl · ${spec.dimsMm.wEars}×${spec.dimsMm.dTotal} mm)</button>
           ${embrBtnHtml}
@@ -2319,6 +2389,25 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
     const isLom = Boolean(sl && sl.isLomeny);
     const angleDeg = (spec.variant && spec.variant.angleDeg) || 180;
     const hMaxMm = isLom ? +(sl.hTotalMaxM * spec.mmPerM).toFixed(1) : mm.hTotal;
+    if (spec.engine === 'cs-posadka-1938') {
+      const figH = Number(spec.figureHeightM || m.hTotal);
+      const figHMm = +(figH * spec.mmPerM).toFixed(1);
+      const hasAcc = Boolean(spec.opts.details && spec.opts.details.crewAccessory);
+      const crewRows = [
+        ['Role / postava', spec.roleNameCz || 'Voják ČS armády 1938', '—', '[ČS armáda 1938]'],
+        ['Výstroj a výzbroj', 'Stejnokroj vz. 30, střevíce vz. 27, ovinky, opasek + řemení', '—', '[MNO 1938]'],
+        ['Příslušenství', hasAcc ? (spec.accessoryNameCz || '—') : 'Vypnuto (samotná postavička)', '—', '[ŘOP2STL]'],
+        ['Celková šířka × hloubka', `${fmtM(m.wEars)} × ${fmtM(m.dTotal)} m`, `${mm.wEars} × ${mm.dTotal} mm`, '[3D model]'],
+        ['Celková výška sestavy', `${fmtM(m.hTotal)} m`, `${mm.hTotal} mm`, '[3D model]'],
+        ['Výška samotné postavy', `${fmtM(figH)} m`, `${figHMm} mm`, '[norma 175 cm]'],
+        ['Doporučená měřítka', '1:35 · 1:48 · 1:72 · H0 (1:87)', 'SLA / 0,2 mm tryska FDM', '[modelářství]'],
+      ];
+      tb.innerHTML = `<tr><th>Parametr</th><th>Reál (1:1)</th><th>Model (1:${spec.scaleDenom})</th><th>Pramen</th></tr>` +
+        crewRows.map(([k, v1, v2, src]) =>
+          `<tr><td>${k}</td><td class="num">${v1}</td><td class="num" style="color:var(--blue)">${v2}</td><td style="color:var(--text-dim);font-size:.78rem">${src}</td></tr>`
+        ).join('');
+      return;
+    }
     const rows = isEngineA ? [
       ['Celková šířka přes uši', `${fmtM(m.wEars)} m`, `${mm.wEars} mm`, spec.isZ ? '[KST Z výpočet]' : '[DENK 8,70]'],
       ['Šířka hlavního těla', `${fmtM(m.wBody)} m`, `${mm.wBody} mm`, '[KST: 4,65 + 2×stěna]'],
@@ -2932,6 +3021,7 @@ export async function initObjectPage({ fullscreenViewer = false } = {}) {
   bindCheck('det-mound',     () => state.details.earthMound,      v => { state.details.earthMound = v; });   // issue #1
   bindCheck('det-mound-texture', () => Boolean(state.details.moundTexture), v => { state.details.moundTexture = v; });
   bindCheck('det-removable-armor', () => state.details.removableArmor, v => { state.details.removableArmor = v; });
+  bindCheck('det-crew-accessory', () => state.details.crewAccessory !== false, v => { state.details.crewAccessory = v; });
   bindCheck('lego-studs', () => state.lego, v => { state.lego = v; });
     bindCheck('det-minwall',   () => state.minWallProtect,         v => { state.minWallProtect = v; });
 

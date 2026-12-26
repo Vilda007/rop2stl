@@ -6,6 +6,7 @@
 //   5. Všechny odkazy objekt.php?id=… v index.php a sitemap.xml míří na existující kartu.
 import fs from 'node:fs';
 import path from 'node:path';
+import { CREW_POSES } from '../web/js/mesh/crew-library.js';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')), '..');
 const W = (p) => path.join(ROOT, 'web', p);
@@ -55,6 +56,21 @@ for (const o of objs.filter(x => ['lo-vz-37', 'lo-vz-36', 'atypy'].includes(x.ca
   ok(o.id.startsWith('lo-'), `LO karta ${o.id} nezačíná 'lo-'`);
 }
 for (const v of ['120', '140', '160', '200', '220']) ok(fileIds.has('lo-vz-37-a-' + v), `chybí variantní karta lo-vz-37-a-${v}`);
+
+// 3b: ČS posádka 1938 (kategorie cs-posadka-1938: 8 unikátních karet, žádné duplicitní pózy)
+ok(cat.categories.some(c => c.id === 'cs-posadka-1938' && c.name === 'ČS posádka 1938'), 'chybí kategorie cs-posadka-1938');
+const crewCards = objs.filter(x => x.category === 'cs-posadka-1938');
+ok(crewCards.length === CREW_POSES.length, `cs-posadka-1938 má ${crewCards.length} karet (očekáváno ${CREW_POSES.length})`);
+const seenPoses = new Set();
+for (const c of crewCards) {
+  ok(/^posadka-1938-[a-z0-9-]+$/.test(c.id), `crew karta ${c.id} neodpovídá vzoru posadka-1938-*`);
+  ok(c.engine === 'cs-posadka-1938' && c.status === 'ready', `crew karta ${c.id} musí mít engine=cs-posadka-1938 a status=ready`);
+  const pose = c.defaults && c.defaults.crewPose;
+  ok(CREW_POSES.includes(pose), `crew karta ${c.id} má neznámou pózu ${pose}`);
+  ok(!seenPoses.has(pose), `duplicitní póza ${pose} v kategorii cs-posadka-1938`);
+  seenPoses.add(pose);
+  ok(c.defaults && c.defaults.details && c.defaults.details.crewAccessory === true, `crew karta ${c.id}: výchozí crewAccessory musí být true`);
+}
 
 // 4: aliasy
 const aj = JSON.parse(fs.readFileSync(W('data/id-aliases.json'), 'utf8')).aliases;

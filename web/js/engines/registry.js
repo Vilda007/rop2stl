@@ -48,6 +48,11 @@ import {
   renderTOKonkretniPlanSVG, renderTOKonkretniSection1SVG, renderTOKonkretniSection2SVG,
 } from './to-konkretni.js?v=LATEST';
 
+import {
+  CS_POSADKA_SWITCHERS, computeCsPosadkaSpec, buildCsPosadkaModel,
+  renderCsPosadkaPlanSVG, renderCsPosadkaFrontSVG, renderCsPosadkaSideSVG,
+} from './cs-posadka.js?v=LATEST';
+
 export const ENGINE_REGISTRY = {
   'lo37-a': {
     id: 'lo37-a',
@@ -148,6 +153,16 @@ export const ENGINE_REGISTRY = {
     renderSec2: renderTOKonkretniSection2SVG,
     switchers: TO_KONKRETNI_SWITCHERS,
     defaults: { toObject: 'ts-20', turretPos: 'vysunuta', scaleDenom: 48 },
+  },
+  'cs-posadka-1938': {
+    id: 'cs-posadka-1938',
+    computeSpec: computeCsPosadkaSpec,
+    buildModel: buildCsPosadkaModel,
+    renderPlan: renderCsPosadkaPlanSVG,
+    renderSec1: renderCsPosadkaFrontSVG,
+    renderSec2: renderCsPosadkaSideSVG,
+    switchers: CS_POSADKA_SWITCHERS,
+    defaults: { crewPose: 'gunner', scaleDenom: 35, mode: 'exterior', details: { crewAccessory: true } },
   },
 };
 

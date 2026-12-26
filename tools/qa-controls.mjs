@@ -155,6 +155,7 @@ const requiredControlIds = [
   'eq-ventilator-wrap', 'eq-lining-wrap',
   'eq-crates-wrap', 'eq-crew-wrap', 'eq-export-opts',
   'opt-merge-eq-wrap', 'opt-flip-roof-wrap', 'eq-crew-count-badge',
+  'mode-group', 'det-crew-accessory', 'det-crew-accessory-wrap', 'det-crew-accessory-label',
 ];
 for (const id of requiredControlIds) {
   const inPhp = objektPhp.includes(`id="${id}"`);
@@ -164,6 +165,21 @@ for (const id of requiredControlIds) {
 }
 for (const id of ['details-group', 'det-grass-wrap', 'eq-tables-wrap']) {
   ok(`Structural container #${id} present in objekt.php`, objektPhp.includes(`id="${id}"`));
+}
+ok('objekt.php #det-crew-accessory checked by default',
+  /id="det-crew-accessory"[^>]*checked/.test(objektPhp));
+{
+  const cp = ENGINE_REGISTRY['cs-posadka-1938'];
+  ok('cs-posadka-1938 registered with default crewAccessory=true',
+    Boolean(cp && cp.defaults && cp.defaults.details && cp.defaults.details.crewAccessory === true));
+  const spOn = cp.computeSpec({ crewPose: 'sitting_wc', scaleDenom: 35, details: { crewAccessory: true } });
+  const spOff = cp.computeSpec({ crewPose: 'sitting_wc', scaleDenom: 35, details: { crewAccessory: false } });
+  const bOn = cp.buildModel(spOn), bOff = cp.buildModel(spOff);
+  ok('cs-posadka-1938 crewAccessory toggle switches geometry cleanly',
+    bOn.parts.exterior.mesh.faces.length > bOff.parts.exterior.mesh.faces.length &&
+    Boolean(bOn.parts.postavicka && bOn.parts.prislusenstvi) &&
+    !bOff.parts.postavicka &&
+    bOn.parts.exterior.qa.watertight && bOff.parts.exterior.qa.watertight);
 }
 ok('Context-aware gating hooks present in app-object.js',
   appObjectJs.includes('hasCoolingGrooves') &&

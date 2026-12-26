@@ -1,0 +1,78 @@
+{
+  "id": "posadka-1938-nabijec",
+  "region": "cs-1935-1938",
+  "category": "cs-posadka-1938",
+  "engine": "cs-posadka-1938",
+  "status": "ready",
+  "preserveMetadata": true,
+  "title": "ČS posádka 1938 — Nabíječ a podavač střeliva",
+  "subtitle": "Detailní 3D figurka pomocníka střelce ČS armády s ocelovou schránkou na pásy a otevřenou dřevěnou bednou nábojů 7,92 mm",
+  "tags": [
+    "ČS posádka 1938",
+    "nabíječ",
+    "podavač",
+    "střelivo 7,92 mm",
+    "přilba vz. 32",
+    "figurka 3D"
+  ],
+  "badge": "Nabíječ",
+  "desc": "Nabíječ (podavač střeliva) zajišťuje nepřetržitý přísun nábojových pásů a zásobníků ke kulometům i kanónům a při dlouhé palbě vyměňuje rozžhavené hlavně a chladí je vodou. Figurka v plné polní výstroji vz. 30 a přilbě vz. 32 má mírný předklon a ruce připravené k přenášení munice. Výchozí sestava obsahuje příslušenství: ocelovou schránku na nábojové pásy před tělem a otevřenou dřevěnou bednu se srovnanými nábojovými schránkami ráže 7,92 mm. V objektech ŘOP2STL najdeme nabíječe v každé střelecké místnosti LO vz. 37 (A, B, D, E), u houfnic a kanónů TO srubů, v dělové hale MJ-S 13a, T-S 77 i ve věži RO.",
+  "specs": [
+    {
+      "k": "Role / funkce",
+      "v": "Nabíječ a podavač střeliva (pásy 7,92 mm, náboje 4 cm L1 a 10 cm houfnice)"
+    },
+    {
+      "k": "Výstroj & stejnokroj",
+      "v": "Blůza a kalhoty vz. 30, přilba vz. 32, střevíce vz. 27, ovinky, dvojsumky vz. 24, maska vz. 35, bodák vz. 24"
+    },
+    {
+      "k": "Příslušenství",
+      "v": "Ocelová schránka na nábojové pásy a otevřená dřevěná bedna s muničními krabicemi 7,92 mm"
+    },
+    {
+      "k": "Kde ji najdeme v ŘOP2STL",
+      "v": "LO vz. 37 A/B/D/E, LO vz. 36, kasematy TO srubů, MJ-S 13a, T-S 77 a dělostřelecká věž RO"
+    },
+    {
+      "k": "Výška postavy (1:1)",
+      "v": "1,75 m (s přilbou vz. 32 celkem ~1,79 m)"
+    }
+  ],
+  "variants": [
+    {
+      "code": "S příslušenstvím",
+      "wN": "Postavička + schránka + muniční bedna",
+      "note": "Výchozí sestava pro samostatný tisk i dioráma",
+      "active": true
+    },
+    {
+      "code": "Samotná postavička",
+      "wN": "Pouze figurka nabíječe",
+      "note": "Čistá figurka bez krabic v rukou — vypněte volbu „Vykreslit příslušenství“"
+    }
+  ],
+  "provenance": "Geometrie odpovídá jednotné 3D knihovně posádky ŘOP2STL (web/js/mesh/crew-library.js, póza loader).",
+  "links": [
+    {
+      "label": "TO — MJ-S 13a „Hrádek“",
+      "url": "objekt.php?id=to-mj-s-13a",
+      "desc": "Podavači munice v otevřené dělové hale"
+    },
+    {
+      "label": "TO — Dělostřelecká věž RO",
+      "url": "objekt.php?id=to-tvrze-zvony",
+      "desc": "Nabíječi a časovači pro dvojče 10cm houfnic"
+    }
+  ],
+  "defaults": {
+    "crewPose": "loader",
+    "scaleDenom": 35,
+    "details": {
+      "crewAccessory": true
+    }
+  },
+  "hideSwitchers": [
+    "crewPose"
+  ]
+}
