@@ -643,7 +643,7 @@ export function computeA180Spec(userOpts = {}) {
       { x: +0.16, y: yFrontIn - 0.30,  facing: -Math.PI / 2 - 0.42, pose: 'ventilator', role: 'sluha ventilátoru R244' },
       { x: -1.55, y: yEmbrAxis - 0.44, facing: Math.PI,             pose: 'loader',     role: 'nabíječ levé střílny' },
       { x: +1.35, y: yEmbrAxis - 0.61, facing: 0,                   pose: 'loader',     role: 'nabíječ pravé střílny' },
-      { x: +0.74, y: yFrontIn - 0.34,  facing: Math.PI / 2,         pose: 'periscope',  role: 'pozorovatel pravého periskopu R246' },
+      { x: +0.79, y: yFrontIn - 0.305, facing: 0,                  pose: 'periscope',  role: 'pozorovatel pravého periskopu R246' },
     ],
   };
 
