@@ -1653,7 +1653,7 @@ export function computeTOKonkretniSpec(rawOpts = {}) {
     // T-S 27 „Nad vesnicí“ (ŽSV VI. Trutnov, podúsek 4./VI. Odolov · I. st. odolnosti · 24,85 × 11,27 m / 12,86 m s příkopem · 2 patra · 1 036 m³ · 24 mužů)
     // Přesná geometrie 1:1 dle VÚA/VAMO plánů P 5, P 6, P 7, P 8 a REV. 3 CAD podkladů (T-S-27.scad / TS27-horní patro.png).
     // Transformace z REV. 3 (mm): xM = xMm / 1000 - 1.05, yM = (yMm - 8487) / 1000 (rovné čelo y = 0,00 m; pravý týl y = -10,94 m).
-    const hFloor = 0.00, hInt = 2.40, hKorpus = 2.40, hRoof = 1.70, hTotal = 4.10, rRoof = 0.55;
+    const hFloor = 0.00, hInt = 2.40, hKorpus = 2.40, hRoof = 1.39, hTotal = 3.79, rRoof = 0.39;
     const tBase = 0.50, hLower = 2.40, tSlabLow = 0.50;
     const zLowerBot = hFloor - tSlabLow - hLower; // -2,90 m (604,00 m n. m.)
     const zBaseBot = zLowerBot - tBase;           // -3,40 m (603,50 m n. m.)
@@ -1815,8 +1815,8 @@ export function computeTOKonkretniSpec(rawOpts = {}) {
       interiorWalls, interiorRooms,
       door: { outXY: [-0.075, -7.24], inXY: [-0.075, -6.24], w: 0.86, h: 1.94, sillZ: hFloor + 0.06, dir: [0, -1], noWingWall: true },
       bells: [
-        { kind: 'ZN (LK vz.26)', isCupola: false, x: bellL[0], y: bellL[1], rOuter: 1.07, rInner: 0.71, hExposed: 0.96 },
-        { kind: 'ZN (LK vz.26)', isCupola: false, x: bellR[0], y: bellR[1], rOuter: 1.07, rInner: 0.71, hExposed: 0.96 },
+        { kind: 'ZN (LK vz.26)', isCupola: false, x: bellL[0], y: bellL[1], rOuter: 1.03, rInner: 0.71, hExposed: 1.15 },
+        { kind: 'ZN (LK vz.26)', isCupola: false, x: bellR[0], y: bellR[1], rOuter: 1.03, rInner: 0.71, hExposed: 1.15 },
       ],
       vents: [],
       overhangsX: [],
@@ -1836,8 +1836,9 @@ export function computeTOKonkretniSpec(rawOpts = {}) {
       ],
       ditchesX: [],
       pinsList: [
-        { x: -6.05, y: -0.88 }, { x: +1.50, y: -0.88 },
-        { x: +7.15, y: -3.55 }, { x: -3.15, y: -8.05 },
+        // T27_strecha STL: 9 kruhových čepových klobouků Ø 50 cm (2,41–2,59), pozice dle STL (Cx 1338/y 1225)
+        { x: +0.60, y: -5.88 }, { x: +1.25, y: -10.31 }, { x: +9.97, y: -9.32 }, { x: +10.10, y: -5.98 },
+        { x: +3.81, y: -0.66 }, { x: -4.79, y: -0.66 }, { x: -6.43, y: -7.64 }, { x: -10.64, y: -3.35 }, { x: -10.13, y: -0.56 },
       ],
       // Exact historical crew of T-S 27 = 24 men (Crew Parity + Anti-Collision Rule: 15 combat floor + 9 lower floor)
       crew: [
