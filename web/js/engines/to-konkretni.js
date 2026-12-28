@@ -1750,8 +1750,8 @@ export function computeTOKonkretniSpec(rawOpts = {}) {
     ];
     // Exact interior load-bearing concrete walls + thin partitions matching REV.3 combat_concrete & combat_partitions!
     const interiorWalls = [
-      // Main transverse 0.95 m load-bearing wall right of N2 stairs (separating N2/E from Up4/right S)
-      { x0: +0.86, y0: -5.45, x1: +0.86, y1: -1.74, t: 0.92, kind: 'load', doors: [{ s: 1.45, w: 0.90, h: 2.00 }] },
+      // Main transverse ~1.0 m load-bearing wall (T27_boj_patro STL: roviny x 1354/1453, rozpětí y až k vnitřnímu líci čela; dveře zachovány na abs. pozici)
+      { x0: +0.65, y0: -9.71, x1: +0.65, y1: -1.75, t: 0.99, kind: 'load', doors: [{ s: 5.71, w: 0.90, h: 2.00 }] },
       // Load-bearing wall between left S / SAS and central N2
       { x0: -2.47, y0: -7.15, x1: -2.47, y1: -1.74, t: 0.45, kind: 'load', doors: [{ s: 3.15, w: 0.90, h: 2.00 }] },
       // Thick 0.95 m concrete baffle wall separating left casemate S from main corridor
@@ -1773,7 +1773,7 @@ export function computeTOKonkretniSpec(rawOpts = {}) {
       { x0: +7.48, y0: -6.99, x1: +8.55, y1: -5.74, t: 0.18, kind: 'partition', doors: [] },
     ];
     const lowerWalls = [
-      { x0: +0.86, y0: -5.45, x1: +0.86, y1: -1.74, t: 0.92, kind: 'load', doors: [{ s: 1.45, w: 0.90, h: 2.00 }] },
+      { x0: +0.65, y0: -9.71, x1: +0.65, y1: -1.75, t: 0.99, kind: 'load', doors: [{ s: 5.71, w: 0.90, h: 2.00 }] },
       { x0: -2.47, y0: -7.15, x1: -2.47, y1: -1.74, t: 0.45, kind: 'load', doors: [{ s: 3.15, w: 0.90, h: 2.00 }] },
       { x0: -5.95, y0: -4.92, x1: -2.70, y1: -4.92, t: 0.45, kind: 'secondary', doors: [{ s: 1.65, w: 0.85, h: 1.95 }] },
       { x0: -2.20, y0: -4.45, x1: +0.40, y1: -4.45, t: 0.40, kind: 'secondary', doors: [{ s: 1.25, w: 0.80, h: 1.90 }] },
