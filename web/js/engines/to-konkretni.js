@@ -1750,27 +1750,27 @@ export function computeTOKonkretniSpec(rawOpts = {}) {
     ];
     // Exact interior load-bearing concrete walls + thin partitions matching REV.3 combat_concrete & combat_partitions!
     const interiorWalls = [
-      // Main transverse ~1.0 m load-bearing wall (T27_boj_patro STL: roviny x 1354/1453, rozpětí y až k vnitřnímu líci čela; dveře zachovány na abs. pozici)
-      { x0: +0.65, y0: -9.71, x1: +0.65, y1: -1.75, t: 0.99, kind: 'load', doors: [{ s: 5.71, w: 0.90, h: 2.00 }] },
-      // Load-bearing wall between left S / SAS and central N2
-      { x0: -2.47, y0: -7.15, x1: -2.47, y1: -1.74, t: 0.45, kind: 'load', doors: [{ s: 3.15, w: 0.90, h: 2.00 }] },
-      // Thick 0.95 m concrete baffle wall separating left casemate S from main corridor
-      { x0: -5.95, y0: -4.92, x1: -2.70, y1: -4.92, t: 0.92, kind: 'load', doors: [{ s: 1.15, w: 0.85, h: 1.95 }] },
-      // Thick concrete baffle between SAS & E (with armored SAS doors)
-      { x0: -1.05, y0: -6.20, x1: -1.05, y1: -4.45, t: 0.85, kind: 'load', doors: [{ s: 0.95, w: 0.85, h: 1.95, armored: true }] },
-      { x0: -2.20, y0: -4.45, x1: +0.40, y1: -4.45, t: 0.40, kind: 'secondary', doors: [{ s: 0.75, w: 0.90, h: 2.00, armored: true }] },
-      // Thick 0.90 m angled concrete wall between right casemate S and right wing corridor (parallel to 40°39' front!)
-      { x0: +3.35, y0: -5.35, x1: +5.95, y1: -7.65, t: 0.88, kind: 'load', doors: [{ s: 0.55, w: 0.85, h: 1.95 }] },
-      // Corridor front walls for MK / T / SV & Up4
-      { x0: -7.15, y0: -3.54, x1: -2.75, y1: -3.54, t: 0.28, kind: 'secondary', doors: [{ s: 1.05, w: 0.75, h: 1.90 }, { s: 3.05, w: 0.85, h: 1.95 }] },
-      { x0: +1.35, y0: -4.29, x1: +3.25, y1: -4.29, t: 0.28, kind: 'secondary', doors: [{ s: 0.95, w: 0.85, h: 1.95 }] },
-      // Utility partitions: MK | T | SV
-      { x0: -7.15, y0: -3.54, x1: -7.15, y1: -1.74, t: 0.25, kind: 'partition', doors: [] },
-      { x0: -5.80, y0: -3.54, x1: -5.80, y1: -1.74, t: 0.15, kind: 'partition', doors: [] },
-      // Right angled wing partitions (perpendicular to 40°39' front: Up4 | Md3 | Mk | MK, exact REV.3 combat_partitions)
-      { x0: +4.12, y0: -4.11, x1: +5.19, y1: -2.85, t: 0.18, kind: 'partition', doors: [] },
-      { x0: +6.28, y0: -5.96, x1: +7.35, y1: -4.71, t: 0.18, kind: 'partition', doors: [] },
-      { x0: +7.48, y0: -6.99, x1: +8.55, y1: -5.74, t: 0.18, kind: 'partition', doors: [] },
+      // Main transverse ~1.0 m load-bearing wall (T27_boj_patro STL: roviny x 1354/1452, t 0,99; otvor −6,32…−4,12 jako plnovýškový průchod, dveře nejsou)
+      { x0: +0.65, y0: -8.83, x1: +0.65, y1: -1.75, t: 0.99, kind: 'load', doors: [{ s: 3.61, w: 2.20, h: 2.30 }] },
+      // Load-bearing wall between left S / SAS and stair shaft (STL: plochy x −2,62/−1,74, t 0,88, y −7,21…−4,90; otvor −4,90…−3,54)
+      { x0: -2.18, y0: -7.21, x1: -2.18, y1: -4.90, t: 0.88, kind: 'load', doors: [{ s: 2.99, w: 1.36, h: 2.00 }] },
+      // Thick 1.00 m concrete baffle wall separating left casemate S from main corridor (STL: plochy y −5,43/−4,43, x −6,09…−0,72; dveře z0–1,90)
+      { x0: -6.09, y0: -4.93, x1: -0.72, y1: -4.93, t: 1.00, kind: 'load', doors: [{ s: 1.05, w: 0.92, h: 1.90, armored: true }] },
+      // SAS flank wall x −1,74…−0,71 (STL t 1,03, y −7,21…−4,43): plnovýškový průchod −6,30…−5,31 + pancéřové dveře −5,31…−4,43 (křídlo z0–1,90 v STL)
+      { x0: -1.23, y0: -7.21, x1: -1.23, y1: -4.43, t: 1.03, kind: 'load', doors: [{ s: 1.40, w: 0.99, h: 2.30 }, { s: 2.34, w: 0.88, h: 1.90, armored: true }] },
+      // Corridor north walls for MK / T / SV & Up4 (STL: plochy y −3,53/−3,23 → t 0,30, střed −3,38)
+      { x0: -7.15, y0: -3.38, x1: -2.61, y1: -3.38, t: 0.30, kind: 'secondary', doors: [{ s: 1.05, w: 0.75, h: 1.90 }, { s: 3.05, w: 0.85, h: 1.95 }] },
+      { x0: +0.46, y0: -4.29, x1: +3.73, y1: -4.29, t: 0.31, kind: 'secondary', doors: [{ s: 1.84, w: 0.85, h: 1.95 }] },
+      // Utility partitions: MK | T | SV (STL plochy −7,38/−7,10 → −7,24 a −5,69, y dle STL)
+      { x0: -7.24, y0: -3.36, x1: -7.24, y1: -1.78, t: 0.28, kind: 'partition', doors: [] },
+      { x0: -5.69, y0: -3.23, x1: -5.69, y1: -1.78, t: 0.15, kind: 'partition', doors: [] },
+      // Right angled flank mass (STL plochy 1536/1628/1718–1728: souvislá hmota n −2,05…−0,10, t 1,95, osa y −5,57…−6,74)
+      { x0: +4.08, y0: -5.57, x1: +5.51, y1: -6.74, t: 1.95, kind: 'load', doors: [{ s: 0.29, w: 0.85, h: 1.95 }] },
+      // Right angled wing partitions (⊥ 40°39′ front, STL páry faset: stěny + dveřní křídla v STL, P4 s úzkým otvorem 0,43)
+      { x0: +3.84, y0: -4.10, x1: +4.94, y1: -2.78, t: 0.20, kind: 'partition', doors: [] },
+      { x0: +6.09, y0: -5.83, x1: +7.12, y1: -4.59, t: 0.50, kind: 'secondary', doors: [] },
+      { x0: +7.31, y0: -6.94, x1: +8.39, y1: -5.64, t: 0.25, kind: 'partition', doors: [] },
+      { x0: +4.44, y0: -7.60, x1: +5.00, y1: -9.30, t: 0.90, kind: 'load', doors: [{ s: 0.97, w: 0.43, h: 2.00 }] },
     ];
     const lowerWalls = [
       { x0: +0.65, y0: -9.71, x1: +0.65, y1: -1.75, t: 0.99, kind: 'load', doors: [{ s: 5.71, w: 0.90, h: 2.00 }] },
@@ -1802,7 +1802,7 @@ export function computeTOKonkretniSpec(rawOpts = {}) {
       hFloor, hInt, hKorpus, hRoof, hTotal, rRoof,
       twoStory: {
         kind: 'stairs', tBase, hLower, tSlabLow, zBaseBot, zLowerBot,
-        opening: { x0: -2.15, y0: -3.55, x1: -0.25, y1: -1.90 },
+        opening: { x0: -2.61, y0: -3.23, x1: -0.26, y1: -1.76 },
         lowerRoomPolyCCW, lowerWalls,
         bunks: [
           { cx: -5.80, cy: -2.55, len: 1.85, w: 0.78, tiers: 3, stepZ: 0.56 },
@@ -1823,8 +1823,8 @@ export function computeTOKonkretniSpec(rawOpts = {}) {
       roofRawOuter,
       roofCornerRadii,
       angledDitches: [
-        { pRear: [-6.95, -7.70], pFront: [-7.00, -5.40], nOut: [-1, 0], w: 2.35, lipT: 0.85, chamfer: 0.35, noFrontLip: true, zRimOverride: hFloor },
-        { pRear: [+3.45, -10.94], pFront: [+5.20, -9.18], nOut: [+0.709, -0.705], w: 2.25, lipT: 0.85, chamfer: 0.30, noFrontLip: true, zRimOverride: hFloor },
+        { pRear: [-6.95, -7.70], pFront: [-7.00, -5.40], nOut: [-1, 0], w: 2.35, lipT: 0.85, chamfer: 0.35, noFrontLip: true, closeFront: true, zRimOverride: hFloor },
+        { pRear: [+3.45, -10.94], pFront: [+5.20, -9.18], nOut: [+0.709, -0.705], w: 2.25, lipT: 0.85, chamfer: 0.30, noFrontLip: true, closeFront: true, zRimOverride: hFloor },
       ],
       footingChains: [
         [[-6.95, -7.70], [-6.63, -8.12], [-4.38, -8.93], [-3.65, -8.63], [-2.93, -8.24], [-0.55, -8.24]],
@@ -2398,6 +2398,10 @@ export function buildTOKonkretniModel(spec, csg = null) {
 
       if (!ad.noFrontLip) {
         mkBox(len + 0.1 - lipT, len + 0.1, 0.01, ad.w - lipT - 0.01, zFloorD - 0.02, zRimAd - 0.006);
+      }
+      // Closed diamond: front closing leg (retaining wall across the ditch width) — closes the otherwise open mouth toward the ear
+      if (ad.closeFront) {
+        mkBox(len + 0.08 + extF, len + 0.08 + extF + lipT, 0.01, ad.w, zFloorD - 0.02, zRimAd);
       }
       if (ad.mortarHood) {
         const mh = ad.mortarHood;
