@@ -1860,7 +1860,7 @@ export function computeTOKonkretniSpec(rawOpts = {}) {
         { role: 'velitel srubu (SV)',             x: -4.15, y: -2.55, facing: Math.PI / 2,  pose: 'commander' },
         { role: 'telefonista (T)',                x: -6.45, y: -2.55, facing: Math.PI / 2,  pose: 'loader' },
         { role: 'poddůstojník (Up4)',             x: +2.35, y: -2.65, facing: Math.PI / 2,  pose: 'commander' },
-        { role: 'strážný vchodu (SAS)',           x: -1.85, y: -5.65, facing: -Math.PI / 2, pose: 'gunner' },
+        { role: 'strážný vchodu (SAS)',           x: -1.45, y: -5.65, facing: -Math.PI / 2, pose: 'gunner' },
         // Lower floor: 6 resting on 2x 3-tier bunks + filtrovna F + umývárna + WC = 9 men
         { role: 'odpočívající voják (Um8 palanda 1/1)', floor: 'lower', pose: 'resting', x: -5.80, y: -2.55, zOff: 0.14, facing: 0 },
         { role: 'odpočívající voják (Um8 palanda 1/2)', floor: 'lower', pose: 'resting', x: -5.80, y: -2.55, zOff: 0.70, facing: 0 },
