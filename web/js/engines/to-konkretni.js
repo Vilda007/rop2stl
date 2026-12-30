@@ -2387,7 +2387,17 @@ export function buildTOKonkretniModel(spec, csg = null) {
       wallUW.push([-0.1 + lipT, 0.01]);
       wallUW.push([-0.1 + lipT, ad.w - lipT]);
       wallUW.push([len + 0.08 + extF, ad.w - lipT]);
-      wallUW.push([len + 0.08 + extF, ad.w]);
+      if (ad.closeFront) {
+        // Closed diamond: the front closing wall is integrated into the same
+        // ring as a notch (gallery stays at u=len+0.08, closing wall sits
+        // behind at full width). A separate leg prism would duplicate the
+        // faces collinear with the outer wall → non-manifold edges.
+        wallUW.push([len + 0.08 + extF, 0.01]);
+        wallUW.push([len + 0.08 + extF + lipT, 0.01]);
+        wallUW.push([len + 0.08 + extF + lipT, ad.w]);
+      } else {
+        wallUW.push([len + 0.08 + extF, ad.w]);
+      }
       if (ch > 0) {
         wallUW.push([-0.1 + ch, ad.w]);
         wallUW.push([-0.1, ad.w - ch]);
@@ -2399,10 +2409,7 @@ export function buildTOKonkretniModel(spec, csg = null) {
       if (!ad.noFrontLip) {
         mkBox(len + 0.1 - lipT, len + 0.1, 0.01, ad.w - lipT - 0.01, zFloorD - 0.02, zRimAd - 0.006);
       }
-      // Closed diamond: front closing leg (retaining wall across the ditch width) — closes the otherwise open mouth toward the ear
-      if (ad.closeFront) {
-        mkBox(len + 0.08 + extF, len + 0.08 + extF + lipT, 0.01, ad.w, zFloorD - 0.02, zRimAd);
-      }
+      // (closed diamond is now part of the retaining-wall ring above)
       if (ad.mortarHood) {
         const mh = ad.mortarHood;
         const zHoodTop = zRimAd + 0.22;
