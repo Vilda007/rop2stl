@@ -1,6 +1,11 @@
 ## 24. 12. 2026 — v1.4.0 — Sádrové licí formy, ocelové střílny, nové TO (T-S 27/28, K-S 15, T-S 70/71) a přepracované LO vz. 37
 # Changelog — rop2stl
 
+## 31. 12. 2026 — v1.5.0 — T-S 27 „Nad vesnicí" dle STL pramene (traverse, stropnice, interiéry), R246, render A-180 a notarizace DeusProof
+- Commit 38 změn od v1.4.0; canonical archiv `rop2stl-1.5.tar.gz` (GitHub Release v1.5.0) — SHA-256 `3652caa4419c14a57311e0eb7388a051a95248d6dd360e9132c47072e2682674`.
+- Notarizace **DeusProof** (proof of existence, hash-only — obsah nikdy neodešel z počítače): certifikát [`3ec03d30-1db4-4af4-b90d-1569045a02ac`](https://deusproof.com/verify/3ec03d30-1db4-4af4-b90d-1569045a02ac) (handle Klepeto; Bitcoin anchor usadí v horách hodin).
+- Detaily viz GitHub Release [v1.5.0](https://github.com/Vilda007/rop2stl/releases/tag/v1.5.0).
+
 Formát: každá tvarová i architektonická iterace modelu a generátoru = jeden záznam. Podrobnosti viz
 [docs/LECALIZUJ.md](docs/LECALIZUJ.md), [docs/PIPELINE-A-KVALITA.md](docs/PIPELINE-A-KVALITA.md),
 [docs/HISTORIE-MODELU-A-180.md](docs/HISTORIE-MODELU-A-180.md) a [specs/a-180-v16/spec.md](specs/a-180-v16/spec.md).
